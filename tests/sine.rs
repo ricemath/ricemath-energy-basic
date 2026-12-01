@@ -76,8 +76,14 @@ fn repeated_minimum_matches_single_within_two_ulp() {
     for (lo, hi) in [(-12.0_f64, -2.0), (4.0, 16.0), (20.0, 30.0), (8.0, 8.0)] {
         for base in [lo - 1.0, lo, 0.5 * lo + 0.5 * hi, hi, hi + 1.0] {
             let pairs = [
-                (hdd_single_sine(lo, hi, base), hdd_double_sine(lo, hi, lo, base)),
-                (cdd_single_sine(lo, hi, base), cdd_double_sine(lo, hi, lo, base)),
+                (
+                    hdd_single_sine(lo, hi, base),
+                    hdd_double_sine(lo, hi, lo, base),
+                ),
+                (
+                    cdd_single_sine(lo, hi, base),
+                    cdd_double_sine(lo, hi, lo, base),
+                ),
             ];
             for (single, double) in pairs {
                 let s = single.unwrap();
@@ -91,13 +97,23 @@ fn repeated_minimum_matches_single_within_two_ulp() {
 
 #[test]
 fn f32_agrees_with_f64_at_same_inputs() {
-    for (lo, hi, base) in [(-12.0_f32, -2.0, -5.0), (4.0, 16.0, 10.0), (20.0, 30.0, 25.0)] {
+    for (lo, hi, base) in [
+        (-12.0_f32, -2.0, -5.0),
+        (4.0, 16.0, 10.0),
+        (20.0, 30.0, 25.0),
+    ] {
         let (l, h, b) = (f64::from(lo), f64::from(hi), f64::from(base));
         let pairs = [
             (hdd_single_sine(lo, hi, base), hdd_single_sine(l, h, b)),
             (cdd_single_sine(lo, hi, base), cdd_single_sine(l, h, b)),
-            (hdd_double_sine(lo, hi, lo + 1.0, base), hdd_double_sine(l, h, l + 1.0, b)),
-            (cdd_double_sine(lo, hi, lo + 1.0, base), cdd_double_sine(l, h, l + 1.0, b)),
+            (
+                hdd_double_sine(lo, hi, lo + 1.0, base),
+                hdd_double_sine(l, h, l + 1.0, b),
+            ),
+            (
+                cdd_double_sine(lo, hi, lo + 1.0, base),
+                cdd_double_sine(l, h, l + 1.0, b),
+            ),
         ];
         let tol = 16.0 * f64::from(f32::EPSILON) * (l.abs() + h.abs() + b.abs());
         for (narrow, wide) in pairs {
@@ -114,7 +130,9 @@ fn invalid_inputs_report_first_argument_in_order() {
             (2.0, 1.0, f64::NAN, "t_max"),
             (1.0, 2.0, f64::NAN, "base"),
         ] {
-            assert!(matches!(single(lo, hi, base), Err(Error::InvalidInput { name: n, .. }) if n == name));
+            assert!(
+                matches!(single(lo, hi, base), Err(Error::InvalidInput { name: n, .. }) if n == name)
+            );
         }
     }
     for double in [hdd_double_sine::<f64>, cdd_double_sine::<f64>] {
@@ -125,7 +143,9 @@ fn invalid_inputs_report_first_argument_in_order() {
             (1.0, 2.0, f64::NAN, f64::NAN, "t_min_next"),
             (1.0, 2.0, 1.0, f64::NAN, "base"),
         ] {
-            assert!(matches!(double(lo, hi, next, base), Err(Error::InvalidInput { name: n, .. }) if n == name));
+            assert!(
+                matches!(double(lo, hi, next, base), Err(Error::InvalidInput { name: n, .. }) if n == name)
+            );
         }
     }
 }
