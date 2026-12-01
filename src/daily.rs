@@ -81,18 +81,36 @@ pub fn hdd_mean<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
 
 /// The cooling degree days of one day by the mean method, `max((t_min + t_max) / 2 - base, 0)`.
 ///
-/// The inputs are those of [`hdd_mean`].
+/// # Usage
+///
+/// Use it for the simplest cooling estimate; [`cdd_met_office`] counts a day that crosses the base.
+/// `t_min`, `t_max`: minimum and maximum of the day, finite, `t_max >= t_min`.
+/// `base`: finite. All three in one unit; the result is in degree days of that unit.
+/// In `f32`, very large values can overflow ([`Error::NoValue`]).
+/// Common mistakes: swapping `t_min` and `t_max`, or reusing the heating base for cooling.
 ///
 /// # Errors
 ///
-/// As [`hdd_mean`].
+/// [`Error::InvalidInput`] `"t_min"`, `"t_max"` or `"base"` for an input that is not finite,
+/// and `"t_max"` when `t_max < t_min`; [`Error::NoValue`] when the result overflows.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_energy_basic::daily::cdd_mean;
-/// assert_eq!(cdd_mean(20.0_f64, 30.0, 18.0).unwrap(), 7.0);
+/// use ricemath_energy_basic::cdd_mean;
+/// fn main() -> Result<(), ricemath_energy_basic::Error> {
+///     // Mean 25 degrees against a base of 18: 7 degree days.
+///     assert_eq!(cdd_mean(20.0_f64, 30.0, 18.0)?, 7.0);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`hdd_mean`]: the heating side of the same method.
+/// - [`cdd_met_office`]: four cases that count a day crossing the base.
+/// - [`cdd_single_sine`](crate::cdd_single_sine): a sine curve through the day.
+/// - [`cdd_hourly`](crate::cdd_hourly): from hourly temperatures.
 pub fn cdd_mean<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
     let mean = mean_of(t_min, t_max, base)?;
     finite(positive_part(mean - base), "overflow")
@@ -102,21 +120,38 @@ pub fn cdd_mean<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
 ///
 /// With `mean = (t_min + t_max) / 2`: `base - mean` when `t_max <= base`;
 /// `(base - t_min) / 2 - (t_max - base) / 4` when `mean <= base < t_max`;
-/// `(base - t_min) / 4` when `t_min < base < mean`; 0 when `t_min >= base`. The inputs are
-/// those of [`hdd_mean`].
+/// `(base - t_min) / 4` when `t_min < base < mean`; 0 when `t_min >= base`.
+///
+/// # Usage
+///
+/// Use it for the Met Office rule from a daily minimum and maximum; [`hdd_mean`] is simpler.
+/// `t_min`, `t_max`: finite, `t_max >= t_min`. `base`: finite.
+/// All three in one unit; the result is in degree days of that unit.
+/// In `f32`, very large values can overflow ([`Error::NoValue`]).
+/// Common mistakes: swapping `t_min` and `t_max`, or mixing Celsius and Fahrenheit.
 ///
 /// # Errors
 ///
-/// As [`hdd_mean`].
+/// [`Error::InvalidInput`] `"t_min"`, `"t_max"` or `"base"` for an input that is not finite,
+/// and `"t_max"` when `t_max < t_min`; [`Error::NoValue`] when the result overflows.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_energy_basic::daily::hdd_met_office;
-/// // t_max = 20 is above the base 15.5, the mean 12.5 is below it:
-/// // (15.5 - 5) / 2 - (20 - 15.5) / 4 = 5.25 - 1.125 = 4.125.
-/// assert_eq!(hdd_met_office(5.0_f64, 20.0, 15.5).unwrap(), 4.125);
+/// use ricemath_energy_basic::hdd_met_office;
+/// fn main() -> Result<(), ricemath_energy_basic::Error> {
+///     // (15.5 - 5) / 2 - (20 - 15.5) / 4 = 4.125.
+///     assert_eq!(hdd_met_office(5.0_f64, 20.0, 15.5)?, 4.125);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`cdd_met_office`]: the cooling side of the same method.
+/// - [`hdd_mean`]: uses only the daily mean.
+/// - [`hdd_single_sine`](crate::hdd_single_sine): a sine curve through the day.
+/// - [`hdd_double_sine`](crate::hdd_double_sine): also uses the next day's minimum.
 pub fn hdd_met_office<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
     let mean = mean_of(t_min, t_max, base)?;
     let quarter = T::from_f64(0.25);
@@ -136,20 +171,38 @@ pub fn hdd_met_office<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error>
 ///
 /// With `mean = (t_min + t_max) / 2`: `mean - base` when `t_min >= base`;
 /// `(t_max - base) / 2 - (base - t_min) / 4` when `t_min < base <= mean`;
-/// `(t_max - base) / 4` when `mean < base < t_max`; 0 when `t_max <= base`. The inputs are
-/// those of [`hdd_mean`].
+/// `(t_max - base) / 4` when `mean < base < t_max`; 0 when `t_max <= base`.
+///
+/// # Usage
+///
+/// Use it for the Met Office cooling rule from a daily minimum and maximum; [`cdd_mean`] is simpler.
+/// `t_min`, `t_max`: finite, `t_max >= t_min`. `base`: finite.
+/// All three in one unit; the result is in degree days of that unit.
+/// In `f32`, very large values can overflow ([`Error::NoValue`]).
+/// Common mistakes: swapping `t_min` and `t_max`, or mixing Celsius and Fahrenheit.
 ///
 /// # Errors
 ///
-/// As [`hdd_mean`].
+/// [`Error::InvalidInput`] `"t_min"`, `"t_max"` or `"base"` for an input that is not finite,
+/// and `"t_max"` when `t_max < t_min`; [`Error::NoValue`] when the result overflows.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_energy_basic::daily::cdd_met_office;
-/// // The mean 16 is below the base 18, t_max = 26 is above it: (26 - 18) / 4 = 2.
-/// assert_eq!(cdd_met_office(6.0_f64, 26.0, 18.0).unwrap(), 2.0);
+/// use ricemath_energy_basic::cdd_met_office;
+/// fn main() -> Result<(), ricemath_energy_basic::Error> {
+///     // The mean 16 is below the base 18, t_max = 26 is above it: (26 - 18) / 4 = 2.
+///     assert_eq!(cdd_met_office(6.0_f64, 26.0, 18.0)?, 2.0);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`hdd_met_office`]: the heating side of the same method.
+/// - [`cdd_mean`]: uses only the daily mean.
+/// - [`cdd_single_sine`](crate::cdd_single_sine): a sine curve through the day.
+/// - [`cdd_double_sine`](crate::cdd_double_sine): also uses the next day's minimum.
 pub fn cdd_met_office<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
     let mean = mean_of(t_min, t_max, base)?;
     let quarter = T::from_f64(0.25);
