@@ -122,11 +122,12 @@ fn finite_pair<T: Float>(first: T, second: T) -> Result<[T; 2], Error> {
 /// Both nodes need a path to outside. Zero coupling is allowed only if each node
 /// has its own outside path; do not supply resistances as conductances.
 ///
-///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first bad field or argument. [`Error::NoValue`] when
-/// `det` is not greater than 0, or a temperature is not finite.
+/// [`Error::InvalidInput`] names the first nonfinite field or argument, nonpositive
+/// capacity, or negative conductance. [`Error::NoValue`] means the conductance
+/// determinant is not positive (no outside path or numerical underflow), or a
+/// calculated temperature is nonfinite.
 ///
 /// # Examples
 ///
@@ -167,19 +168,21 @@ pub fn two_node_steady<T: Float>(
 /// Both nodes need a path to outside. Equal time constants are allowed;
 /// zero coupling does not by itself make a network invalid.
 ///
-///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first bad field. [`Error::NoValue`] when `det` is
-/// not greater than 0, or a time constant is not finite.
+/// [`Error::InvalidInput`] names the first nonfinite field, nonpositive capacity,
+/// or negative conductance. [`Error::NoValue`] means the conductance determinant
+/// is not positive (no outside path or numerical underflow), or a calculated
+/// time constant is nonfinite.
 ///
 /// # Examples
 ///
 /// ```
 /// use ricemath_energy_basic::{TwoNode, two_node_time_constants};
-/// let net = TwoNode { c_air: 2.0_f64, c_mass: 2.0, g_air_out: 1.0, g_air_mass: 0.0, g_mass_out: 1.0 };
+/// let net = TwoNode { c_air: 1e6_f64, c_mass: 1e6, g_air_out: 100.0, g_air_mass: 0.0, g_mass_out: 100.0 };
 /// let tau = two_node_time_constants(&net).unwrap();
-/// assert_eq!(tau, [2.0, 2.0]);
+/// // Two uncoupled nodes, each with a time constant of 1e4 seconds.
+/// assert_eq!(tau, [1e4, 1e4]);
 /// ```
 ///
 /// # See also
@@ -206,20 +209,22 @@ pub fn two_node_time_constants<T: Float>(net: &TwoNode<T>) -> Result<[T; 2], Err
 /// temperature unit. Both nodes need a path to outside even for `dt = 0`.
 /// Do not reverse the state order or mix hours with J/K capacities.
 ///
-///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] names the first bad input, in argument order (`"dt"`, then
-/// `"state"`, then `"t_out"`, `"q_air"`, `"q_mass"`). [`Error::NoValue`] when `det` is
-/// not greater than 0, or a temperature is not finite.
+/// [`Error::InvalidInput`] names the first nonfinite input, nonpositive capacity,
+/// negative conductance or negative `dt`. Network fields are checked before `dt`,
+/// `state`, `t_out`, `q_air`, `q_mass`. [`Error::NoValue`] means the conductance
+/// determinant is not positive (no outside path or numerical underflow), or a
+/// calculated temperature is nonfinite.
 ///
 /// # Examples
 ///
 /// ```
 /// use ricemath_energy_basic::{TwoNode, two_node_step};
-/// let net = TwoNode { c_air: 1.0_f64, c_mass: 1.0, g_air_out: 1.0, g_air_mass: 0.0, g_mass_out: 1.0 };
-/// let same = two_node_step(&net, 0.0, [20.0, 15.0], 0.0, 0.0, 0.0).unwrap();
-/// assert_eq!(same, [20.0, 15.0]);
+/// let net = TwoNode { c_air: 1e6_f64, c_mass: 1e7, g_air_out: 100.0, g_air_mass: 500.0, g_mass_out: 0.0 };
+/// // At equilibrium, a 600-second step preserves both temperatures.
+/// let same = two_node_step(&net, 600.0, [5.0, 5.0], -5.0, 1000.0, 0.0).unwrap();
+/// assert_eq!(same, [5.0, 5.0]);
 /// ```
 ///
 /// # See also

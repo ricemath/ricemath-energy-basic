@@ -108,7 +108,6 @@ fn check_double<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T) -> Result<
 /// in that unit. Equal extrema are valid; bases at or below `t_min` give zero.
 /// Do not reverse the extrema or expect this daily estimate to use hourly data.
 ///
-///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first nonfinite input, or `"t_max"` when below
@@ -142,7 +141,6 @@ pub fn hdd_single_sine<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error
 /// in that unit. Equal extrema are valid; bases at or above `t_max` give zero.
 /// Do not reverse the extrema or mix temperature units.
 ///
-///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first nonfinite input, or `"t_max"` when below
@@ -175,7 +173,6 @@ pub fn cdd_single_sine<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error
 /// Use one temperature unit (for example degrees Celsius); the result is degree
 /// days in that unit. Equal extrema are valid. `t_min_next` is the next day's
 /// minimum, not its maximum; it must not exceed the current `t_max`.
-///
 ///
 /// # Errors
 ///
@@ -211,7 +208,6 @@ pub fn hdd_double_sine<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T) -> 
 /// Use one temperature unit (for example degrees Celsius); the result is degree
 /// days in that unit. Equal extrema are valid. Do not pass the next day's maximum
 /// as `t_min_next` or mix temperature units.
-///
 ///
 /// # Errors
 ///
