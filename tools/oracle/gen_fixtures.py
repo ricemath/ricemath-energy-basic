@@ -288,7 +288,8 @@ def functions(density: int = 1) -> list[Fn]:
             for n in ["hdd_single_sine", "cdd_single_sine"]]
     out += [Fn(n, dbl_args, ["-"], double_points(density), "abs", errors=dbl_err)
             for n in ["hdd_double_sine", "cdd_double_sine"]]
-    out += [Fn(n, [("base", "f")], ["-"], hourly_points(density), "abs", [("temps", "f")], hourly_err)
+    out += [Fn(n, [("base", "f")], ["-"], hourly_points(density), "abs", [("temps", "f")],
+               hourly_err)
             for n in ["hdd_hourly", "cdd_hourly"]]
     out.append(Fn("degree_day_sum", [("base", "f")], DD_VARIANTS, sum_points(density), "abs", [],
                   [("heating/mean", [18.0], [[]], "InvalidInput:days"),
@@ -330,8 +331,8 @@ def functions(density: int = 1) -> list[Fn]:
                   [("q_stack", "n"), ("q_wind", "n"), ("n", "e"), ("b", "f")], ["-"],
                   gd([0.05, 0.0, 0.01], [0.02, 0.0], [0.67, 0.5, 1.0], [-0.33, 0.0, 0.5]),
                   errors=[("-", [0.01, 0.01, 1.0, -3.0], [], "NoValue")]))
-    out.append(Fn("power_law_fit", [], ["c", "n", "r2"], [([], s) for s in fit_data(density)], "cond",
-                  [("dp", "p"), ("q", "p")],
+    out.append(Fn("power_law_fit", [], ["c", "n", "r2"], [([], s) for s in fit_data(density)],
+                  "cond", [("dp", "p"), ("q", "p")],
                   [("c", [], [[], []], "InvalidInput:dp"),
                    ("c", [], [[10.0], [1.0]], "InvalidInput:dp"),
                    ("n", [], [[10.0, 20.0], [1.0]], "InvalidInput:q"),
@@ -347,20 +348,23 @@ def functions(density: int = 1) -> list[Fn]:
                       [0.0, 1500.0])], density)))
     set_args = [("r", "p"), ("c", "p"), ("dt", "p"), ("t0", "f"), ("t_out", "f"), ("t_set", "f")]
     out.append(Fn("rc1_heat_for_setpoint", set_args, ["-"],
-                  densify([p(r, c, dt, t0, to, ts) for (r, c), dt, t0, to, ts in itertools.product(
-                      TN, [600.0, 1.0, 3600.0, 1e6], [15.0, 22.0], [-10.0, 5.0], [21.0])], density)
-                  + [p(1.0, 1.0, 1e-30, 0.0, 0.0, 1e10)]))
+                  [*densify([p(r, c, dt, t0, to, ts)
+                             for (r, c), dt, t0, to, ts in itertools.product(
+                      TN, [600.0, 1.0, 3600.0, 1e6], [15.0, 22.0], [-10.0, 5.0], [21.0])], density),
+                   p(1.0, 1.0, 1e-30, 0.0, 0.0, 1e10)]))
     net_err = [("air", [*n, 10.0, 0.0, 0.0], [], "NoValue") for n in NO_PATH]
     out.append(Fn("two_node_steady", [*NET_ARGS, ("t_out", "f"), ("q_air", "f"),
                                       ("q_mass", "f")], ["air", "mass"],
                   densify([p(*n, to, qa, qm) for n, to, qa, qm in itertools.product(
                       NETS, [-5.0, 10.0], [0.0, 1000.0], [0.0, 300.0])], density), errors=net_err))
-    out.append(Fn("two_node_time_constants", NET_ARGS, ["long", "short"], densify([p(*n) for n in NETS], density),
+    out.append(Fn("two_node_time_constants", NET_ARGS, ["long", "short"],
+                  densify([p(*n) for n in NETS], density),
                   errors=[("long", n, [], "NoValue") for n in NO_PATH]))
     out.append(Fn("two_node_step", [*NET_ARGS, ("dt", "n"), ("state", "f"), ("state", "f"),
                                     ("t_out", "f"), ("q_air", "f"), ("q_mass", "f")],
                   ["air", "mass"],
-                  densify([p(*n, dt, s0, s1, to, qa, 0.0) for n, dt, (s0, s1), to, qa in itertools.product(
+                  densify([p(*n, dt, s0, s1, to, qa, 0.0)
+                           for n, dt, (s0, s1), to, qa in itertools.product(
                       NETS, [600.0, 0.0, 1e-3, 3600.0, 1e6], [(20.0, 15.0), (-5.0, 30.0)],
                       [-5.0], [0.0, 1000.0])], density),
                   errors=[("air", [*n, 60.0, 20.0, 15.0, 0.0, 0.0, 0.0], [], "NoValue")
@@ -638,8 +642,8 @@ def header(gen: Gen, n_rows: int, date: str) -> list[str]:
         gen_line,
         f"# file: {kind} values of every function of the plan; {n_rows} rows",
         *HEADER_TEXT,
-        *([f"# density: {gen.density} (grids and sampled row counts K times today's, today's "
-           "points kept)"] if gen.density > 1 else []),
+        *([(f"# density: {gen.density} (grids and sampled row counts K times today's, today's "
+            "points kept)")] if gen.density > 1 else []),
         (f"# largest difference of routes O and S in units of scale: {mp.nstr(st.s_diff, 3)} "
         f"over {st.s_rows} rows"),
         f"# largest mirror error per function/variant (units of eps * scale): {worst}",
