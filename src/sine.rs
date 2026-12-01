@@ -1,8 +1,7 @@
 //! Degree days of one day by the single sine and the double sine methods, for heating and
 //! for cooling.
 //!
-//! Status: planned. Row `SINE-DEGREE-DAYS` writes this module and its test file `tests/sine.rs`, and
-//! sets `status: implemented` in `spec/sine.yaml`. Nothing else is in this file yet.
+//! Row `SINE-DEGREE-DAYS`. Spec: `spec/sine.yaml`. Tests: `tests/sine.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -47,3 +46,155 @@
 //! `sqrt((1 - s) * (1 + s))` is `cos(asin(s))` without the cancellation of `sqrt(1 - s * s)`
 //! when the base is near `t_min` or `t_max` (a hard case of the fixtures). Property: for every
 //! day `hdd - cdd = base - mean` (single sine).
+
+use crate::error::{Error, Rule, check, check_day, finite};
+use crate::float::Float;
+
+/// Heating single sine after input checks, in the specified operation order.
+fn heating<T: Float>(t_min: T, t_max: T, base: T) -> T {
+    let mean = T::HALF * t_min + T::HALF * t_max;
+    let amp = T::HALF * t_max - T::HALF * t_min;
+    if base >= t_max {
+        base - mean
+    } else if base <= t_min {
+        T::ZERO
+    } else {
+        let s = (base - mean) / amp;
+        let th = s.asin();
+        let cs = ((T::ONE - s) * (T::ONE + s)).sqrt();
+        let half_pi = T::PI * T::HALF;
+        ((base - mean) * (half_pi + th) + amp * cs) / T::PI
+    }
+}
+
+/// Cooling single sine after input checks, in the specified operation order.
+fn cooling<T: Float>(t_min: T, t_max: T, base: T) -> T {
+    let mean = T::HALF * t_min + T::HALF * t_max;
+    let amp = T::HALF * t_max - T::HALF * t_min;
+    if base <= t_min {
+        mean - base
+    } else if base >= t_max {
+        T::ZERO
+    } else {
+        let s = (base - mean) / amp;
+        let th = s.asin();
+        let cs = ((T::ONE - s) * (T::ONE + s)).sqrt();
+        let half_pi = T::PI * T::HALF;
+        ((mean - base) * (half_pi - th) + amp * cs) / T::PI
+    }
+}
+
+/// Checks double sine inputs in argument order before either single sine is computed.
+fn check_double<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T) -> Result<(), Error> {
+    check_day(t_min, t_max)?;
+    check("t_min_next", t_min_next, Rule::Finite)?;
+    if t_min_next > t_max {
+        return Err(Error::InvalidInput {
+            name: "t_min_next",
+            reason: "must be at most t_max",
+        });
+    }
+    check("base", base, Rule::Finite)
+}
+
+/// Heating degree days: the period mean of `max(base - (mean + amp sin(theta)), 0)`.
+///
+/// For an interior base the formula is
+/// `((base - mean) * (pi/2 + asin(s)) + amp * sqrt((1-s)*(1+s))) / pi`,
+/// where `s = (base - mean) / amp`. At or above `t_max` it is `base - mean`;
+/// at or below `t_min` it is zero. All temperatures must use the same unit;
+/// the result is degree days in that unit. Inputs must be finite, with `t_max >= t_min`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first nonfinite input, or `"t_max"` when below
+/// `t_min`. [`Error::NoValue`] means the calculation has no finite result.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_energy_basic::sine::hdd_single_sine;
+/// assert_eq!(hdd_single_sine(4.0_f64, 16.0, 18.0).unwrap(), 8.0);
+/// ```
+pub fn hdd_single_sine<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
+    check_day(t_min, t_max)?;
+    check("base", base, Rule::Finite)?;
+    finite(heating(t_min, t_max, base), "overflow")
+}
+
+/// Cooling degree days: the period mean of `max(mean + amp sin(theta) - base, 0)`.
+///
+/// For an interior base the formula is
+/// `((mean - base) * (pi/2 - asin(s)) + amp * sqrt((1-s)*(1+s))) / pi`,
+/// where `s = (base - mean) / amp`. At or below `t_min` it is `mean - base`;
+/// at or above `t_max` it is zero. All temperatures must use the same unit;
+/// the result is degree days in that unit. Inputs must be finite, with `t_max >= t_min`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first nonfinite input, or `"t_max"` when below
+/// `t_min`. [`Error::NoValue`] means the calculation has no finite result.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_energy_basic::sine::cdd_single_sine;
+/// assert_eq!(cdd_single_sine(20.0_f64, 30.0, 18.0).unwrap(), 7.0);
+/// ```
+pub fn cdd_single_sine<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
+    check_day(t_min, t_max)?;
+    check("base", base, Rule::Finite)?;
+    finite(cooling(t_min, t_max, base), "overflow")
+}
+
+/// Heating degree days by `0.5 * single(t_min, t_max) + 0.5 * single(t_min_next, t_max)`.
+///
+/// Each single sine uses [`hdd_single_sine`] with the same base. All inputs must be
+/// finite, `t_max >= t_min`, and `t_min_next <= t_max`. Temperatures must use one unit;
+/// the result is degree days in that unit.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid argument: nonfinite inputs,
+/// `"t_max"` below `t_min`, or `"t_min_next"` above `t_max`.
+/// [`Error::NoValue`] means the calculation has no finite result.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_energy_basic::sine::hdd_double_sine;
+/// assert_eq!(hdd_double_sine(4.0_f64, 16.0, 8.0, 18.0).unwrap(), 7.0);
+/// ```
+pub fn hdd_double_sine<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T) -> Result<T, Error> {
+    check_double(t_min, t_max, t_min_next, base)?;
+    finite(
+        T::HALF * heating(t_min, t_max, base) + T::HALF * heating(t_min_next, t_max, base),
+        "overflow",
+    )
+}
+
+/// Cooling degree days by `0.5 * single(t_min, t_max) + 0.5 * single(t_min_next, t_max)`.
+///
+/// Each single sine uses [`cdd_single_sine`] with the same base. All inputs must be
+/// finite, `t_max >= t_min`, and `t_min_next <= t_max`. Temperatures must use one unit;
+/// the result is degree days in that unit.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid argument: nonfinite inputs,
+/// `"t_max"` below `t_min`, or `"t_min_next"` above `t_max`.
+/// [`Error::NoValue`] means the calculation has no finite result.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_energy_basic::sine::cdd_double_sine;
+/// assert_eq!(cdd_double_sine(20.0_f64, 30.0, 22.0, 18.0).unwrap(), 7.5);
+/// ```
+pub fn cdd_double_sine<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T) -> Result<T, Error> {
+    check_double(t_min, t_max, t_min_next, base)?;
+    finite(
+        T::HALF * cooling(t_min, t_max, base) + T::HALF * cooling(t_min_next, t_max, base),
+        "overflow",
+    )
+}
