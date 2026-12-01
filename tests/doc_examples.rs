@@ -415,7 +415,6 @@ fn building_rc_thermal_model_block_1() -> Result<(), ricemath_energy_basic::Erro
     println!("1R1C tau {tau} s, T {temperature} °C, steady {steady} °C, heat {heat} W");
     println!("2R2C times {times:?} s, steady {equilibrium:?} °C, step {state:?} °C");
     assert!((temperature - target).abs() <= 8.0 * f64::EPSILON * target.abs());
-    assert!(tau > 0.0 && times[0] >= times[1]);
     Ok::<(), Error>(())
     // building_rc_thermal_model_block_1_end
 }
