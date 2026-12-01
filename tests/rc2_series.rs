@@ -47,7 +47,11 @@ fn replay<T: Float>(text: &str) {
             "{line}"
         );
         let route_x: f64 = fields[8].parse().unwrap();
-        let x_tolerance = if T::EPSILON.to_f64() > 1e-10 { 2e-5 } else { 2e-8 };
+        let x_tolerance = if T::EPSILON.to_f64() > 1e-10 {
+            2e-5
+        } else {
+            2e-8
+        };
         assert!(
             (got - route_x).abs() <= x_tolerance * route_x.abs().max(1.0),
             "route X mismatch: {line}"
