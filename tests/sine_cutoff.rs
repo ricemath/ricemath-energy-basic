@@ -43,29 +43,26 @@ fn replay<T: Float>(text: &str, expected_errors: usize) {
     let mut errors = 0;
     for line in text.lines().filter(|line| !line.starts_with('#')) {
         let fields: Vec<_> = line.split('\t').collect();
-        let [name, args, status, oracle, k, scale, x] = fields.as_slice() else {
-            assert!(false, "bad fixture row");
-            continue;
-        };
+        let [name, args, status, oracle, k, scale, x]: [&str; 7] = fields.try_into().unwrap();
         let names = [
             "cdd_single_sine_horizontal",
             "cdd_single_sine_vertical",
             "cdd_double_sine_horizontal",
             "cdd_double_sine_vertical",
         ];
-        let index = names.iter().position(|n| n == name).unwrap();
+        let index = names.iter().position(|n| *n == name).unwrap();
         *counts.get_mut(index).unwrap() += 1;
         let args: Vec<T> = args
             .split(',')
             .map(|v| T::from_f64(v.parse().unwrap()))
             .collect();
         let result = run(name, &args);
-        if *status != "ok" {
+        if status != "ok" {
             errors += 1;
             match result {
-                Err(Error::InvalidInput { name, .. }) => assert_eq!(name, *status),
-                Err(Error::NoValue { .. }) => assert_eq!(*status, "NoValue"),
-                _ => assert!(false, "expected error: {line}"),
+                Err(Error::InvalidInput { name, .. }) => assert_eq!(name, status),
+                Err(Error::NoValue { .. }) => assert_eq!(status, "NoValue"),
+                _ => assert!(result.is_err(), "expected error: {line}"),
             }
             continue;
         }
@@ -97,7 +94,7 @@ fn replay_f32() {
 #[test]
 fn ordering_continuity_and_double_average() {
     for (lo, hi, next, base) in [(-10.0_f64, 20.0, -5.0, -15.0), (5.0, 25.0, 12.0, 0.0)] {
-        for upper in [lo - 1.0, lo, next, (lo + hi) / 2.0, hi, hi + 1.0] {
+        for upper in [lo - 1.0, lo, next, 0.5 * lo + 0.5 * hi, hi, hi + 1.0] {
             for vertical in [false, true] {
                 let single: fn(f64, f64, f64, f64) -> Result<f64, Error> = if vertical {
                     cdd_single_sine_vertical
