@@ -413,9 +413,10 @@ def to_mp(a: list[float]) -> list[mp.mpf]:
 class Gen:
     """The rows of one fixture file (one float type)."""
 
-    def __init__(self, dtype: type) -> None:
-        """Set the type of the file."""
+    def __init__(self, dtype: type, density: int = 1) -> None:
+        """Set the type of the file and the grid density."""
         self.t = dtype
+        self.density = density
         self.eps = float(np.finfo(dtype).eps)
         self.max = float(np.finfo(dtype).max)
         self.tiny = float(np.finfo(dtype).tiny)
@@ -637,6 +638,8 @@ def header(gen: Gen, n_rows: int, date: str) -> list[str]:
         gen_line,
         f"# file: {kind} values of every function of the plan; {n_rows} rows",
         *HEADER_TEXT,
+        *([f"# density: {gen.density} (grids and sampled row counts K times today's, today's "
+           "points kept)"] if gen.density > 1 else []),
         (f"# largest difference of routes O and S in units of scale: {mp.nstr(st.s_diff, 3)} "
         f"over {st.s_rows} rows"),
         f"# largest mirror error per function/variant (units of eps * scale): {worst}",
@@ -645,9 +648,10 @@ def header(gen: Gen, n_rows: int, date: str) -> list[str]:
     ]
 
 
-def write(dtype: type, date: str) -> tuple[str, int]:
+def write(dtype: type, date: str, density: int = 1,
+          folder: pathlib.Path = FIX) -> tuple[str, int]:
     """Write one fixture file; return its name and its number of data rows."""
-    gen = Gen(dtype)
+    gen = Gen(dtype, density)
     gen.run()
     out = []
     for r in gen.rows:
@@ -660,7 +664,7 @@ def write(dtype: type, date: str) -> tuple[str, int]:
         ]))
     name = "values_f32.tsv" if dtype is np.float32 else "values.tsv"
     lines = [*header(gen, len(out), date), "\t".join(COLUMNS), *out]
-    (FIX / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (folder / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"{name}: {len(out)} rows; O-S {mp.nstr(gen.st.s_diff, 3)}; dropped {gen.st.dropped}")
     return name, len(out)
 
@@ -669,13 +673,26 @@ def main() -> None:
     """Write both fixture files and the MANIFEST."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
+    ap.add_argument("--density", type=int, default=1)
+    ap.add_argument("--out", type=pathlib.Path)
     args = ap.parse_args()
-    FIX.mkdir(parents=True, exist_ok=True)
+    if args.density < 1:
+        ap.error("--density must be at least 1")
+    dense = args.density > 1
+    if dense and args.out is None:
+        ap.error("--out is required when --density is greater than 1")
+    folder = args.out if dense else FIX
+    if dense and folder.resolve() == FIX.resolve():
+        ap.error("--out must not be tests/fixtures/")
+    folder.mkdir(parents=True, exist_ok=True)
     try:
-        files = [write(np.float64, args.date), write(np.float32, args.date)]
+        files = [write(np.float64, args.date, args.density, folder),
+                 write(np.float32, args.date, args.density, folder)]
     except GenError as e:
         print(f"gen_fixtures: {e}", file=sys.stderr)
         sys.exit(1)
+    if dense:
+        return
     sources = ["tools/oracle/formulas.py", "tools/oracle/mirror.py", "tools/oracle/gen_fixtures.py"]
     m = [("# sha256 of each fixture file and of the generator sources; rows = data rows (0 for a"
          " source file). Written by tools/oracle/gen_fixtures.py; checked by"
