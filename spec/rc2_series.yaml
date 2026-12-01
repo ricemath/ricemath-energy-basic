@@ -1,0 +1,26 @@
+name: rc2_series
+module: rc2
+status: implemented
+row: TWO-NODE-SLICE-SIMULATION
+functions: [two_node_simulate]
+signatures: |
+  pub fn two_node_simulate<T: Float>(net: &TwoNode<T>, dt: T, state: [T; 2], t_out: &[T], q_air: &[T], q_mass: &[T], out: &mut [[T; 2]]) -> Result<(), Error>
+summary: "exact two-node simulation over input slices with caller-provided output"
+fixture: ../data/rc2_series.tsv two_node_simulate
+formula: "apply exact zero-order-hold transition from two_node_step at each slice index; compute transition and input coefficients once"
+range_note: "same net, dt, state, and slice value rules as two_node_step; all slices and output have equal nonzero length"
+citations:
+  - source: "mathematics of the two-node zero-order-hold step"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits and float mirror bound k eps scale"
+    test: tests/rc2_series.rs
+  - route: X
+    what: "scipy.signal.cont2discrete and dlsim in float64"
+    test: tests/rc2_series.rs
+  - route: P
+    what: "one step equals two_node_step; repeated steps equal replay; constant inputs approach steady state"
+    test: tests/rc2_series.rs
+types: [f32, f64]
