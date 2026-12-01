@@ -113,13 +113,10 @@ fn properties<T: Float>() -> Result<(), Error> {
     }
     for double in [hdd_double_triangle::<T>, cdd_double_triangle::<T>] {
         for next in [T::NAN, T::from_f64(3.0)] {
-            assert!(matches!(
-                double(T::ZERO, T::TWO, next, T::NAN),
-                Err(Error::InvalidInput {
-                    name: "t_min_next",
-                    ..
-                })
-            ));
+            let result = double(T::ZERO, T::TWO, next, T::NAN);
+            assert!(
+                matches!(result, Err(Error::InvalidInput { name, .. }) if name == "t_min_next")
+            );
         }
     }
     Ok(())
