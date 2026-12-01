@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: rc2
 module: rc2
-status: planned
+status: implemented
 row: RC-TWO-NODE
 functions: [two_node_steady, two_node_time_constants, two_node_step]
 signatures: |
