@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: infiltration
 module: infiltration
-status: planned
+status: implemented
 row: INFILTRATION-MODELS
 functions: [sherman_grimsrud_flow, enhanced_flow, air_changes_per_hour]
 signatures: |
