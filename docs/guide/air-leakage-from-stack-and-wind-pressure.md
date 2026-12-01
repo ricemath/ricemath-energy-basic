@@ -1,6 +1,6 @@
 # Compute air leakage from stack and wind pressure
 
-Compute signed stack and wind pressure differences (Pa), power-law air leakage (m³/s), reference leakage area (m²), and Walker–Wilson flow superposition with caller-supplied coefficients in SI units.
+Compute signed stack and wind pressure differences (Pa), power-law air leakage (m³/s), reference leakage area (m²), and Walker–Wilson flow superposition with caller-supplied coefficients in SI units. All numeric inputs must be finite. These units form one consistent example system.
 
 ## Compute pressures, leakage flow, and reference area
 
@@ -25,8 +25,6 @@ Ok::<(), Error>(())
 ```
 
 ## Inputs and units
-
-All numeric inputs must be finite. These units form one consistent example system.
 
 | Name | Unit | Valid range | Outside range |
 |---|---|---|---|
