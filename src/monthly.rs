@@ -53,23 +53,40 @@ fn erbs<T: Float>(t_mean: T, sigma: T, base: T, days: T, heating: bool) -> Resul
 ///
 /// The value computed is the stable form of that expression: `x = ln(1 + exp(-2 a |h|)) / (2 a)`
 /// (with `2 a` written `3.396` in the divisor), then `h + x` when `h > 0` and `x` otherwise,
-/// times `sigma * days * sqrt(days)`. `t_mean`, `sigma` and `base` are in one temperature
-/// unit; `days` is the length of the month; the result is in degree days of that unit.
-/// `t_mean` and `base` are finite. `sigma` and `days` are finite and greater than 0.
+/// times `sigma * days * sqrt(days)`.
+///
+/// # Usage
+///
+/// Use it when you have only monthly statistics; with daily data use [`hdd_mean`](crate::hdd_mean).
+/// `t_mean`: monthly mean temperature, finite. `base`: finite.
+/// `sigma`: standard deviation of the daily means, finite and greater than 0.
+/// `days`: length of the month, finite and greater than 0.
+/// One temperature unit throughout; the result is in degree days of that unit for the month.
+/// Common mistakes: passing the variance as `sigma`, or `sigma = 0`.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"t_mean"`, `"sigma"`, `"base"` or `"days"` for an input outside
 /// its domain; [`Error::NoValue`] when the result overflows.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // Mean 30 degrees below the base, sigma 1, 30 days: within 1e-8 relative of 900.
-/// let dd =
-///     ricemath_energy_basic::monthly::hdd_monthly_erbs(-12.0_f64, 1.0, 18.0, 30.0).unwrap();
-/// assert!((dd - 900.0).abs() <= 1e-8 * 900.0);
+/// use ricemath_energy_basic::hdd_monthly_erbs;
+/// fn main() -> Result<(), ricemath_energy_basic::Error> {
+///     // Mean 30 degrees below the base, sigma 1, 30 days: within 1e-8 relative of 900.
+///     let dd = hdd_monthly_erbs(-12.0_f64, 1.0, 18.0, 30.0)?;
+///     assert!((dd - 900.0).abs() <= 1e-8 * 900.0);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`cdd_monthly_erbs`]: the cooling side.
+/// - [`hdd_mean`](crate::hdd_mean): one day from its minimum and maximum.
+/// - [`degree_day_sum`](crate::degree_day_sum): a sum over many days of daily data.
+/// - [`degree_day_energy`](crate::degree_day_energy): the energy for these degree days.
 pub fn hdd_monthly_erbs<T: Float>(t_mean: T, sigma: T, base: T, days: T) -> Result<T, Error> {
     erbs(t_mean, sigma, base, days, true)
 }
@@ -79,23 +96,39 @@ pub fn hdd_monthly_erbs<T: Float>(t_mean: T, sigma: T, base: T, days: T) -> Resu
 /// with `a = 1.698`, `N = days` and `h = (t_mean - base) / (sigma * sqrt(days))`.
 ///
 /// The value computed is the same stable form as [`hdd_monthly_erbs`], with the sign of `h`
-/// reversed. `t_mean`, `sigma` and `base` are in one temperature unit; `days` is the length
-/// of the month; the result is in degree days of that unit. `t_mean` and `base` are finite.
-/// `sigma` and `days` are finite and greater than 0. Heating minus cooling equals
-/// `days * (base - t_mean)`.
+/// reversed. Heating minus cooling equals `days * (base - t_mean)`.
+///
+/// # Usage
+///
+/// Use it for cooling from monthly statistics; with daily data use [`cdd_mean`](crate::cdd_mean).
+/// `t_mean`: monthly mean temperature, finite. `base`: finite.
+/// `sigma`: standard deviation of the daily means, finite and greater than 0.
+/// `days`: length of the month, finite and greater than 0.
+/// One temperature unit throughout; the result is in degree days of that unit for the month.
+/// Common mistakes: passing the variance as `sigma`, or reusing the heating base.
 ///
 /// # Errors
 ///
-/// As [`hdd_monthly_erbs`].
+/// [`Error::InvalidInput`] `"t_mean"`, `"sigma"`, `"base"` or `"days"` for an input outside
+/// its domain; [`Error::NoValue`] when the result overflows.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // Mean 30 degrees above the base, sigma 1, 30 days: within 1e-8 relative of 900.
-/// let dd =
-///     ricemath_energy_basic::monthly::cdd_monthly_erbs(42.0_f64, 1.0, 12.0, 30.0).unwrap();
-/// assert!((dd - 900.0).abs() <= 1e-8 * 900.0);
+/// use ricemath_energy_basic::cdd_monthly_erbs;
+/// fn main() -> Result<(), ricemath_energy_basic::Error> {
+///     // Mean 30 degrees above the base, sigma 1, 30 days: within 1e-8 relative of 900.
+///     let dd = cdd_monthly_erbs(42.0_f64, 1.0, 12.0, 30.0)?;
+///     assert!((dd - 900.0).abs() <= 1e-8 * 900.0);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`hdd_monthly_erbs`]: the heating side.
+/// - [`cdd_mean`](crate::cdd_mean): one day from its minimum and maximum.
+/// - [`degree_day_sum`](crate::degree_day_sum): a sum over many days of daily data.
 pub fn cdd_monthly_erbs<T: Float>(t_mean: T, sigma: T, base: T, days: T) -> Result<T, Error> {
     erbs(t_mean, sigma, base, days, false)
 }
