@@ -266,6 +266,11 @@ fn cutoff<T: Float>(lo: T, hi: T, base: T, upper: T, vertical: bool) -> T {
 /// Uses `cdd(base) - cdd(upper)`. Temperatures use one unit; the result is degree days.
 /// Inputs must be finite, `t_min <= t_max`, and `upper > base`.
 ///
+/// # Usage
+///
+/// Use this cutoff to cap the daily cooling contribution at `upper - base`.
+/// Supply the daily extrema, base, and upper cutoff in one temperature unit.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first invalid argument, including `"upper"`
@@ -277,6 +282,11 @@ fn cutoff<T: Float>(lo: T, hi: T, base: T, upper: T, vertical: bool) -> T {
 /// use ricemath_energy_basic::sine::cdd_single_sine_horizontal;
 /// assert_eq!(cdd_single_sine_horizontal(10.0_f64, 20.0, 0.0, 5.0).unwrap(), 5.0);
 /// ```
+///
+/// # See also
+///
+/// [`cdd_single_sine_vertical`] excludes periods above the cutoff;
+/// [`cdd_double_sine_horizontal`] accepts different half-day minima.
 pub fn cdd_single_sine_horizontal<T: Float>(
     t_min: T,
     t_max: T,
@@ -295,6 +305,11 @@ pub fn cdd_single_sine_horizontal<T: Float>(
 /// cutoff. For an interior cutoff that fraction is `(pi/2 - asin(s_upper))/pi`.
 /// Temperatures use one unit; inputs are finite, `t_min <= t_max`, `upper > base`.
 ///
+/// # Usage
+///
+/// Use this cutoff when temperatures above `upper` contribute no cooling degree days.
+/// Supply the daily extrema, base, and upper cutoff in one temperature unit.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first invalid argument, including `"upper"`
@@ -306,6 +321,11 @@ pub fn cdd_single_sine_horizontal<T: Float>(
 /// use ricemath_energy_basic::sine::cdd_single_sine_vertical;
 /// assert_eq!(cdd_single_sine_vertical(10.0_f64, 20.0, 0.0, 5.0).unwrap(), 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`cdd_single_sine_horizontal`] caps the contribution above the cutoff;
+/// [`cdd_double_sine_vertical`] accepts different half-day minima.
 pub fn cdd_single_sine_vertical<T: Float>(
     t_min: T,
     t_max: T,
@@ -323,6 +343,11 @@ pub fn cdd_single_sine_vertical<T: Float>(
 /// Each half uses [`cdd_single_sine_horizontal`]. Temperatures use one unit.
 /// Inputs are finite, both minima are at most `t_max`, and `upper > base`.
 ///
+/// # Usage
+///
+/// Supply the two half-day minima and shared maximum to average their capped
+/// cooling contributions, using one temperature unit for all inputs.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first invalid argument in signature order.
@@ -334,6 +359,11 @@ pub fn cdd_single_sine_vertical<T: Float>(
 /// use ricemath_energy_basic::sine::cdd_double_sine_horizontal;
 /// assert_eq!(cdd_double_sine_horizontal(10.0_f64, 20.0, 12.0, 0.0, 5.0).unwrap(), 5.0);
 /// ```
+///
+/// # See also
+///
+/// [`cdd_single_sine_horizontal`] uses equal half days;
+/// [`cdd_double_sine_vertical`] excludes periods above the cutoff.
 pub fn cdd_double_sine_horizontal<T: Float>(
     t_min: T,
     t_max: T,
@@ -355,6 +385,11 @@ pub fn cdd_double_sine_horizontal<T: Float>(
 /// Each half uses [`cdd_single_sine_vertical`]. Temperatures use one unit.
 /// Inputs are finite, both minima are at most `t_max`, and `upper > base`.
 ///
+/// # Usage
+///
+/// Supply the two half-day minima and shared maximum to average cooling
+/// contributions below the upper cutoff, using one temperature unit for all inputs.
+///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first invalid argument in signature order.
@@ -366,6 +401,11 @@ pub fn cdd_double_sine_horizontal<T: Float>(
 /// use ricemath_energy_basic::sine::cdd_double_sine_vertical;
 /// assert_eq!(cdd_double_sine_vertical(10.0_f64, 20.0, 12.0, 0.0, 5.0).unwrap(), 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`cdd_single_sine_vertical`] uses equal half days;
+/// [`cdd_double_sine_horizontal`] caps contributions above the cutoff.
 pub fn cdd_double_sine_vertical<T: Float>(
     t_min: T,
     t_max: T,
