@@ -86,6 +86,16 @@ def cases() -> Iterator[Case]:
             yield net, dt, [20.0, -5.0], ts, qa, qm
 
 
+def error_cases() -> list[tuple[list[float], tuple[list[float], ...], str]]:
+    """Return deterministic invalid-input and no-value rows for replay tests."""
+    normal = ([0.0], [0.0], [0.0])
+    return [
+        ([4.0, 9.0, 1.0, 0.5, 0.25, -0.5, 10.0, -4.0], normal, "InvalidInput:dt"),
+        ([4.0, 9.0, 1.0, 0.5, 0.25, 0.5, 10.0, -4.0], ([float("nan")], [0.0], [0.0]), "InvalidInput:t_out"),
+        ([2.0, 2.0, 0.0, 1.0, 0.0, 0.5, 10.0, -4.0], normal, "NoValue"),
+    ]
+
+
 def scaled_step(
     net: list[float],
     dt: float,
@@ -174,6 +184,10 @@ def main() -> None:
                     f"two_node_simulate\t{variant}\t{args_text}\t{lists_text}\t-\t"
                     f"{exact:.17g}\t{scale:.17g}\t{k}\t{x:.17g}\n"
                 )
+            for args, values, error in error_cases():
+                args_text = ";".join(map(str, args))
+                lists_text = "|".join(";".join(map(str, part)) for part in values)
+                table.write(f"two_node_simulate\terror\t{args_text}\t{lists_text}\t{error}\t-\t-\t-\t-\n")
 
 
 if __name__ == "__main__":
