@@ -143,7 +143,6 @@ pub fn rc1_heat_for_setpoint<T: Float>(
     finite((t_ss - t_out) / r, "overflow")
 }
 
-
 /// Simulate 1R1C over equal-length outside-temperature and heat-input slices.
 ///
 /// Each output is the end temperature of its step. The next step starts at the previous
@@ -164,17 +163,42 @@ pub fn rc1_heat_for_setpoint<T: Float>(
 /// assert!(out[1] < out[0]);
 /// ```
 pub fn rc1_simulate<T: Float>(
-    r: T, c: T, dt: T, t0: T, t_out: &[T], q: &[T], out: &mut [T],
+    r: T,
+    c: T,
+    dt: T,
+    t0: T,
+    t_out: &[T],
+    q: &[T],
+    out: &mut [T],
 ) -> Result<(), Error> {
     check("r", r, Rule::Positive)?;
     check("c", c, Rule::Positive)?;
     check("dt", dt, Rule::NonNegative)?;
     check("t0", t0, Rule::Finite)?;
-    if t_out.is_empty() { return Err(Error::InvalidInput { name: "t_out", reason: "must have equal length at least one" }); }
-    if q.len() != t_out.len() { return Err(Error::InvalidInput { name: "q", reason: "must have same length as t_out" }); }
-    if out.len() < t_out.len() { return Err(Error::InvalidInput { name: "out", reason: "must be at least as long as inputs" }); }
-    for &v in t_out { check("t_out", v, Rule::Finite)?; }
-    for &v in q { check("q", v, Rule::Finite)?; }
+    if t_out.is_empty() {
+        return Err(Error::InvalidInput {
+            name: "t_out",
+            reason: "must have equal length at least one",
+        });
+    }
+    if q.len() != t_out.len() {
+        return Err(Error::InvalidInput {
+            name: "q",
+            reason: "must have same length as t_out",
+        });
+    }
+    if out.len() < t_out.len() {
+        return Err(Error::InvalidInput {
+            name: "out",
+            reason: "must be at least as long as inputs",
+        });
+    }
+    for &v in t_out {
+        check("t_out", v, Rule::Finite)?;
+    }
+    for &v in q {
+        check("q", v, Rule::Finite)?;
+    }
     let tau = r * c;
     finite(tau, "overflow")?;
     let e = finite(-(-(dt / tau)).exp_m1(), "overflow")?;
@@ -208,17 +232,42 @@ pub fn rc1_simulate<T: Float>(
 /// assert!((t[0] - 5.0).abs() < 1e-12);
 /// ```
 pub fn rc1_heat_for_setpoints<T: Float>(
-    r: T, c: T, dt: T, t0: T, t_out: &[T], t_set: &[T], out: &mut [T],
+    r: T,
+    c: T,
+    dt: T,
+    t0: T,
+    t_out: &[T],
+    t_set: &[T],
+    out: &mut [T],
 ) -> Result<(), Error> {
     check("r", r, Rule::Positive)?;
     check("c", c, Rule::Positive)?;
     check("dt", dt, Rule::Positive)?;
     check("t0", t0, Rule::Finite)?;
-    if t_out.is_empty() { return Err(Error::InvalidInput { name: "t_out", reason: "must have equal length at least one" }); }
-    if t_set.len() != t_out.len() { return Err(Error::InvalidInput { name: "t_set", reason: "must have same length as t_out" }); }
-    if out.len() < t_out.len() { return Err(Error::InvalidInput { name: "out", reason: "must be at least as long as inputs" }); }
-    for &v in t_out { check("t_out", v, Rule::Finite)?; }
-    for &v in t_set { check("t_set", v, Rule::Finite)?; }
+    if t_out.is_empty() {
+        return Err(Error::InvalidInput {
+            name: "t_out",
+            reason: "must have equal length at least one",
+        });
+    }
+    if t_set.len() != t_out.len() {
+        return Err(Error::InvalidInput {
+            name: "t_set",
+            reason: "must have same length as t_out",
+        });
+    }
+    if out.len() < t_out.len() {
+        return Err(Error::InvalidInput {
+            name: "out",
+            reason: "must be at least as long as inputs",
+        });
+    }
+    for &v in t_out {
+        check("t_out", v, Rule::Finite)?;
+    }
+    for &v in t_set {
+        check("t_set", v, Rule::Finite)?;
+    }
     let tau = r * c;
     finite(tau, "overflow")?;
     let e = finite(-(-(dt / tau)).exp_m1(), "overflow")?;
