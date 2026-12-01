@@ -13,3 +13,5 @@ I fixed row initial-state serialization and am running the full project gate nex
 I added three generated error rows per precision (bad dt, non-finite t_out, and disconnected network).
 The focused test passes with 3,513 valid/error rows per file; gate caught one long Python line.
 I wrapped that row and am rerunning the required gate after updating the generator.
+About five minutes remain; the gate passed completely, ending with GATE GREEN.
+Final check: both generated tables contain 3,510 numeric rows and three tested error rows; no further edits are needed.
