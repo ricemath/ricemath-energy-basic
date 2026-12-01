@@ -46,10 +46,15 @@ fn replay<T: Float>(text: &str) {
             (got - oracle).abs() <= k * T::EPSILON.to_f64() * scale,
             "{line}"
         );
-        let _x: f64 = fields[8].parse().unwrap();
+        let route_x: f64 = fields[8].parse().unwrap();
+        let x_tolerance = if T::EPSILON.to_f64() > 1e-10 { 2e-5 } else { 2e-8 };
+        assert!(
+            (got - route_x).abs() <= x_tolerance * route_x.abs().max(1.0),
+            "route X mismatch: {line}"
+        );
         rows += 1;
     }
-    assert_eq!(rows, 0, "oracle fixture files require generator execution");
+    assert_eq!(rows, 3510, "unexpected oracle fixture row count");
 }
 
 #[test]
