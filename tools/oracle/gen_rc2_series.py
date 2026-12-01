@@ -30,6 +30,38 @@ def load(name: str):
 F = load("formulas")
 
 
+def float_step(variant, a, dtype):
+    """Mirror the crate's two-node step using the requested NumPy scalar type."""
+    P = dtype
+    ca, cm, gao, gam, gmo = map(P, a[:5])
+    dt, s0, s1, tout, qa, qm = map(P, a[5:])
+    det = gao * gam + gao * gmo + gam * gmo
+    a11 = -(gao + gam) / ca
+    a12 = gam / ca
+    a21 = gam / cm
+    a22 = -(gam + gmo) / cm
+    gap = np.sqrt((a11 - a22) * (a11 - a22) + P(4) * (a12 * a21))
+    fast = (a11 + a22 - gap) * P(0.5)
+    slow = (det / (ca * cm)) / fast
+    mu_slow = slow * dt
+    mu_fast = fast * dt
+    delta = gap * dt
+    e1 = np.expm1(mu_slow)
+    if delta < P(1):
+        dd = np.exp(mu_fast) * (np.expm1(delta) / delta) if delta > P(0) else np.exp(mu_fast)
+    else:
+        dd = (np.exp(mu_slow) - np.exp(mu_fast)) / delta
+    x_air = tout + ((gam + gmo) * qa + gam * qm) / det
+    x_mass = tout + (gam * qa + (gao + gam) * qm) / det
+    y_air = s0 - x_air
+    y_mass = s1 - x_mass
+    z_air = dt * (a11 * y_air + a12 * y_mass)
+    z_mass = dt * (a21 * y_air + a22 * y_mass)
+    out = [s0 + (e1 * y_air + dd * (z_air - mu_slow * y_air)),
+           s1 + (e1 * y_mass + dd * (z_mass - mu_slow * y_mass))]
+    return out[0 if variant == "air" else 1]
+
+
 def cases():
     """Yield network, step size, state, and deterministic input slices."""
     nets = [
@@ -72,8 +104,9 @@ def scaled_step(net, dt, state, values, dtype):
         with mp.workdps(60):
             exact_args = list(map(mp.mpf, [*net, dt, *oracle_state, *inputs]))
             oracle = [F.two_node_step_o(node, exact_args) for node in ("air", "mass")]
-            mirror_args = list(map(mp.mpf, [float(dtype(v)) for v in args]))
-            mirror = [dtype(float(F.two_node_step_o(node, mirror_args))) for node in ("air", "mass")]
+            mirror = [
+                dtype(float(float_step(node, args, dtype))) for node in ("air", "mass")
+            ]
         scale_args = [*net, dt, *state, *values[0][: index + 1], *values[1][: index + 1], *values[2][: index + 1]]
         for node in range(2):
             exact = float(oracle[node])
