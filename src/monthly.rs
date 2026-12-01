@@ -39,7 +39,9 @@ fn erbs<T: Float>(t_mean: T, sigma: T, base: T, days: T, heating: bool) -> Resul
     } else {
         (t_mean - base) / (sigma * rn)
     };
-    let x = ((-(T::from_f64(2.0) * T::from_f64(1.698))) * h.abs()).exp().ln_1p()
+    let x = ((-(T::from_f64(2.0) * T::from_f64(1.698))) * h.abs())
+        .exp()
+        .ln_1p()
         / T::from_f64(3.396);
     let br = if h > T::ZERO { h + x } else { x };
     finite(sigma * days * rn * br, "overflow")

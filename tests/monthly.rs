@@ -3,8 +3,8 @@
 
 mod common;
 
-use ricemath_energy_basic::monthly::{cdd_monthly_erbs, hdd_monthly_erbs};
 use ricemath_energy_basic::Error;
+use ricemath_energy_basic::monthly::{cdd_monthly_erbs, hdd_monthly_erbs};
 
 /// Rows, error rows and route X rows of each function, the same in both fixture files.
 const COUNTS: (usize, usize, usize) = (102, 14, 87);
