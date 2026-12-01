@@ -49,17 +49,7 @@ Propagate errors with `?`, or correct the first argument named by `Error::Invali
 
 ## Accuracy in the validation fixtures
 
-| Function | f64 worst | f32 worst |
-|---|---|---|
-| `rc1_time_constant` | 0.000 | 0.081 |
-| `rc1_steady` | 0.107 | 0.063 |
-| `rc1_step` | 0.151 | 0.205 |
-| `rc1_heat_for_setpoint` | 0.220 | 0.201 |
-| `two_node_steady` | 0.358 | 0.169 |
-| `two_node_time_constants` | 0.273 | 0.553 |
-| `two_node_step` | 1.988 | 1.936 |
-
-The [report](../validation-report.json) measures error divided by epsilon times the fixture scale; [PLAN C8](../../PLAN.md#design-points) defines it. These are fixture results, not a universal relative-error bound or validation against measured buildings. The [1R1C spec](../../spec/rc1.yaml) and [two-node spec](../../spec/rc2.yaml) describe independent ODE and matrix validation routes.
+Across these seven functions, the largest reported `worst` is 1.988 for f64 and 1.936 for f32. The [report](../validation-report.json) measures error divided by epsilon times the fixture scale; [PLAN C8](../../PLAN.md#design-points) defines it. These are fixture results, not a universal relative-error bound or validation against measured buildings. The [1R1C spec](../../spec/rc1.yaml) and [two-node spec](../../spec/rc2.yaml) describe independent ODE and matrix validation routes.
 
 ## Pitfalls with time steps and f32 limits
 
