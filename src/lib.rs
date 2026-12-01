@@ -13,10 +13,10 @@
 //! returns a [`Result`] with the crate [`Error`]. The functions are generic over the sealed
 //! trait [`Float`].
 //!
-//! This crate is at its start: `PLAN.md` in the repository lists the rows that build it.
-//! Today the modules [`daily`] and [`rc1`] are written. Each other module holds the
-//! description of the functions that a row writes; functions are called by their module
-//! path, for example `ricemath_energy_basic::daily::hdd_met_office`.
+//! All modules are written: [`balance`], [`daily`], [`fit`], [`infiltration`], [`monthly`],
+//! [`power_law`], [`rc1`], [`rc2`], [`series`] and [`sine`]. Every function is re-exported at
+//! the crate root and is also reached by its module path, for example
+//! `ricemath_energy_basic::daily::hdd_met_office`.
 //!
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
@@ -51,10 +51,19 @@ pub use error::Error;
 pub use float::Float;
 pub use kinds::{DailyMethod, DegreeDayKind, PowerLawFit, TwoNode};
 
-// Root-level re-exports of the functions. A function row adds nothing here: the report row of
-// release 0.1 adds the re-exports of the functions that the other rows wrote.
+// Root-level re-exports of the functions of every function module. All modules are written.
+pub use balance::{balance_point, degree_day_energy, ua_from_energy};
 pub use daily::{cdd_mean, cdd_met_office, hdd_mean, hdd_met_office};
+pub use fit::power_law_fit;
+pub use infiltration::{air_changes_per_hour, enhanced_flow, sherman_grimsrud_flow};
+pub use monthly::{cdd_monthly_erbs, hdd_monthly_erbs};
+pub use power_law::{
+    leakage_area, power_law_flow, stack_pressure, superpose_flows, wind_pressure,
+};
 pub use rc1::{rc1_heat_for_setpoint, rc1_steady, rc1_step, rc1_time_constant};
+pub use rc2::{two_node_steady, two_node_step, two_node_time_constants};
+pub use series::{cdd_hourly, degree_day_sum, hdd_hourly};
+pub use sine::{cdd_double_sine, cdd_single_sine, hdd_double_sine, hdd_single_sine};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
