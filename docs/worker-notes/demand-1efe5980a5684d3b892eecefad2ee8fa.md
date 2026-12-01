@@ -9,3 +9,4 @@ I regenerated both precision tables successfully and am running the focused test
 Focused replay now passes all 3,510 rows in both f64 and f32, including scipy route X comparisons.
 The mismatch came from pairing prefixed inputs with the already-advanced per-step mirror state.
 I fixed row initial-state serialization and am running the full project gate next.
+- 2026-12-01T16:57:45Z launcher: no commit for 62 s; 467 s elapsed. Files changed so far: docs/worker-notes/demand-1efe5980a5684d3b892eecefad2ee8fa.md, spec/sine_cutoff.yaml, src/sine.rs, tests/data/rc2_series.tsv, tests/data/rc2_series_f32.tsv, tests/data/sine_cutoff.tsv, tests/data/sine_cutoff_f32.tsv, tests/rc2_series.rs, tests/sine_cutoff.rs, tools/oracle/gen_rc2_series.py, tools/oracle/gen_sine_cutoff.py.
