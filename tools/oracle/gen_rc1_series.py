@@ -71,14 +71,16 @@ def oracle(kind: str, a: list[float], dtype: type) -> tuple[float, float, float,
         q = np.array([base + 100.0 * math.cos(j * 0.2) for j in range(n)], dtype=np.float64)
         tout = np.array(seq, dtype=np.float64)
         # scipy discrete state-space response, zero-order-held recurrence.
-        A = math.exp(-dt / (r * c))
+        A = math.exp(-float(dtype(dt)) / (float(dtype(r)) * float(dtype(c))))
         B = (1.0 - A)
         state = t0
         for outside, heat in zip(tout, q):
             state = A * state + B * (outside + r * heat)
         _, y = signal.dlsim(([B], [1.0, -A], 1.0), q + tout / r, t=np.arange(n))
         # The transfer response starts from zero; add the decaying initial state.
-        x = repr(float(r * y[-1, 0] + t0 * A**n))
+        x = repr(float(r * y[-1, 0] + float(dtype(t0)) * A**n))
+        if not math.isfinite(float(y[-1, 0])):
+            x = "-"
     return o, float(scale), float(k), x
 
 
