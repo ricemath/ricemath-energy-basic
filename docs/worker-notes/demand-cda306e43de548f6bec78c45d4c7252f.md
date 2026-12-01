@@ -5,3 +5,5 @@ Initial integration test fails on all four missing symbols; CodeGraph has no ind
 Using the available local mpmath/numpy environment because the requested oracle interpreter is absent.
 Implemented all four cutoff functions; generated both numeric types with independent mpmath and numpy integration routes.
 Added implemented cutoff spec and route O/X/P replay tests; resolving compiler and lint feedback.
+Focused cutoff suite passes: 240 rows per type, including 68 f64 and 72 f32 error rows.
+Spec, formatting, Clippy and lint checks pass; full gate is running.
