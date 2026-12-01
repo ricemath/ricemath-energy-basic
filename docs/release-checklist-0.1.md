@@ -15,4 +15,4 @@ Nothing has been published. Complete these steps for the first publish:
 
 ## Gate
 
-The gate result must be recorded after running `tools/gate.sh` on the release head.
+`tools/gate.sh` passed on this head. Its last line was `GATE GREEN`.
