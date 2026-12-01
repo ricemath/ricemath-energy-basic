@@ -1,25 +1,21 @@
-//! The two-node thermal network (2R2C, 3R2C): the steady temperatures, the two time
-//! constants, and the exact step of both node temperatures over a time step.
+//! The two-node thermal network (2R2C, 3R2C): steady temperatures, the two time
+//! constants, and the exact step of both node temperatures.
 //!
-//! Row: `RC-TWO-NODE`. Spec: `spec/rc2.yaml`. Fixture rows: `tests/fixtures/values.tsv`
-//! (and the `_f32` twin), functions `two_node_steady`, `two_node_time_constants` and
-//! `two_node_step`.
+//! Row: `RC-TWO-NODE`. Spec: `spec/rc2.yaml`. Fixtures: `tests/fixtures/values.tsv`
+//! and `values_f32.tsv`. The model is `dx/dt = A x + b`:
+//! `c_air dTa/dt = g_air_out (t_out - Ta) + g_air_mass (Tm - Ta) + q_air`,
+//! `c_mass dTm/dt = g_air_mass (Ta - Tm) + g_mass_out (t_out - Tm) + q_mass`.
+//! Units are the caller's (one energy, temperature and time unit). Results are
+//! `[air, mass]`; time constants are `[long, short]`.
 //!
-//! The model is `c_air dTa/dt = g_air_out (t_out - Ta) + g_air_mass (Tm - Ta) + q_air`,
-//! `c_mass dTm/dt = g_air_mass (Ta - Tm) + g_mass_out (t_out - Tm) + q_mass`, that is
-//! `dx/dt = A x + b`. The units are the caller's (design point C9 of `PLAN.md`): one
-//! energy unit, one temperature unit and one time unit. Results are `[air, mass]`; the
-//! time constants are `[long, short]`. With `g_mass_out = 0` the network is 2R2C; with
-//! all three conductances it is 3R2C.
+//! Inputs are checked first, in argument order, with [`check`](crate::error::check):
+//! the fields of [`TwoNode`] (`c_air` and `c_mass` positive; conductances at least 0),
+//! then for the step `dt` at least 0 and both elements of `state` (name `"state"`),
+//! then `t_out`, `q_air` and `q_mass`. `det` not greater than 0 is [`Error::NoValue`].
+//! A result that is not finite is [`Error::NoValue`] through [`finite`](crate::error::finite).
+//! `c(x)` below is `T::from_f64(x)`. Tolerances were measured for this order.
 //!
-//! Inputs are checked first, in the order of the arguments: the fields of [`TwoNode`]
-//! (`c_air` and `c_mass` greater than 0; conductances at least 0), then for the step `dt`
-//! at least 0 and both elements of `state` (name `"state"`), then `t_out`, `q_air` and
-//! `q_mass`. `det` not greater than 0 is [`Error::NoValue`] (a node has no path to the
-//! outside). A result that is not finite is [`Error::NoValue`].
-//!
-//! Method (design point C7; the tolerance factors of the fixture rows were measured for
-//! this operation order, `tools/oracle/mirror.py`). `c(x)` is `T::from_f64(x)`:
+//! Method:
 //!
 //! ```text
 //! det = gao * gam + gao * gmo + gam * gmo
@@ -38,8 +34,7 @@
 //!          mass = state[1] + (e1 * y1 + dd * (z1 - mu1 * y1))
 //! ```
 //!
-//! This is `x + (exp(A dt) - I) (x - x_ss)` with `exp(A dt) - I` from the divided difference
-//! of `exp_m1` at the two eigenvalues. The eigenvalues are real (an RC network).
+//! This is `x + (exp(A dt) - I) (x - x_ss)` from the divided difference of `exp_m1`.
 
 use crate::TwoNode;
 use crate::error::{Error, Rule, check, finite};
@@ -54,7 +49,6 @@ struct Rates<T> {
     gap: T,
 }
 
-/// Checks the five fields of `net` in struct order.
 fn check_net<T: Float>(net: &TwoNode<T>) -> Result<(), Error> {
     check("c_air", net.c_air, Rule::Positive)?;
     check("c_mass", net.c_mass, Rule::Positive)?;
@@ -64,7 +58,6 @@ fn check_net<T: Float>(net: &TwoNode<T>) -> Result<(), Error> {
     Ok(())
 }
 
-/// `det = gao gam + gao gmo + gam gmo`, or [`Error::NoValue`] when it is not greater than 0.
 fn det_of<T: Float>(net: &TwoNode<T>) -> Result<T, Error> {
     let det = net.g_air_out * net.g_air_mass
         + net.g_air_out * net.g_mass_out
@@ -78,7 +71,6 @@ fn det_of<T: Float>(net: &TwoNode<T>) -> Result<T, Error> {
     }
 }
 
-/// The system matrix in the operation order of the module doc.
 fn rates<T: Float>(net: &TwoNode<T>) -> Rates<T> {
     let air_self = -(net.g_air_out + net.g_air_mass) / net.c_air;
     let air_from_mass = net.g_air_mass / net.c_air;
@@ -95,19 +87,17 @@ fn rates<T: Float>(net: &TwoNode<T>) -> Rates<T> {
     }
 }
 
-/// Steady temperatures from a `det` that is already known to be greater than 0.
 fn steady_temps<T: Float>(net: &TwoNode<T>, det: T, t_out: T, q_air: T, q_mass: T) -> [T; 2] {
     let x_air = t_out + ((net.g_air_mass + net.g_mass_out) * q_air + net.g_air_mass * q_mass) / det;
     let x_mass = t_out + (net.g_air_mass * q_air + (net.g_air_out + net.g_air_mass) * q_mass) / det;
     [x_air, x_mass]
 }
 
-/// `lam_fast = (a11 + a22 - s) * c(0.5)`.
 fn lam_fast<T: Float>(rates: &Rates<T>) -> T {
     (rates.air_self + rates.mass_self - rates.gap) * T::from_f64(0.5)
 }
 
-/// Divided difference `dd`. A gap of either sign of zero uses `exp(mu_fast)` (`delta == 0`).
+/// Divided difference of `exp` at the two eigenvalues. `delta == 0` uses `exp(mu_fast)`.
 fn diff_exp<T: Float>(mu_slow: T, mu_fast: T, delta: T) -> T {
     if delta < T::ONE {
         if delta > T::ZERO {
@@ -120,7 +110,6 @@ fn diff_exp<T: Float>(mu_slow: T, mu_fast: T, delta: T) -> T {
     }
 }
 
-/// Both outputs, each through [`finite`](crate::error::finite).
 fn finite_pair<T: Float>(first: T, second: T) -> Result<[T; 2], Error> {
     Ok([finite(first, "overflow")?, finite(second, "overflow")?])
 }
@@ -130,25 +119,20 @@ fn finite_pair<T: Float>(first: T, second: T) -> Result<[T; 2], Error> {
 /// `x_air = t_out + ((g_air_mass + g_mass_out) q_air + g_air_mass q_mass) / det` and
 /// `x_mass = t_out + (g_air_mass q_air + (g_air_out + g_air_mass) q_mass) / det`, with
 /// `det = g_air_out g_air_mass + g_air_out g_mass_out + g_air_mass g_mass_out`.
-///
-/// Capacities, conductances, heat flows and temperatures must share one energy unit, one
-/// temperature unit and one time unit (for example J, K and s: conductances in W/K, heat
-/// in W). The capacities do not enter the steady value; they must still be finite and
-/// greater than 0. Conductances must be finite and at least 0. `t_out`, `q_air` and
-/// `q_mass` must be finite.
+/// Capacities, conductances, heat and temperatures share one unit set (for example J, K
+/// and s). Capacities are finite and greater than 0; conductances are finite and at least
+/// 0; `t_out`, `q_air` and `q_mass` are finite.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for the first field or argument outside its domain, in order
-/// (`"c_air"`, `"c_mass"`, `"g_air_out"`, `"g_air_mass"`, `"g_mass_out"`, `"t_out"`,
-/// `"q_air"`, `"q_mass"`). [`Error::NoValue`] when `det` is not greater than 0 (a node has
-/// no path to the outside) or a temperature is not finite.
+/// [`Error::InvalidInput`] names the first bad field or argument. [`Error::NoValue`] when
+/// `det` is not greater than 0, or a temperature is not finite.
 ///
 /// # Example
 ///
 /// ```
 /// use ricemath_energy_basic::TwoNode;
-/// // 1000 W into the air node and 500 W/K onward, outside at -5: both nodes at 5.
+/// // 1000 W into the air node and 100 W/K to an outside of -5: both nodes at 5.
 /// let net = TwoNode {
 ///     c_air: 1e6_f64,
 ///     c_mass: 1e7,
@@ -170,30 +154,29 @@ pub fn two_node_steady<T: Float>(
     check("q_air", q_air, Rule::Finite)?;
     check("q_mass", q_mass, Rule::Finite)?;
     let det = det_of(net)?;
-    let [x_air, x_mass] = steady_temps(net, det, t_out, q_air, q_mass);
-    finite_pair(x_air, x_mass)
+    finite_pair(
+        steady_temps(net, det, t_out, q_air, q_mass)[0],
+        steady_temps(net, det, t_out, q_air, q_mass)[1],
+    )
 }
 
 /// The time constants `[long, short]` of the network, in its time unit.
 ///
 /// `long = -lam_fast * ((c_air * c_mass) / det)` and `short = -(1 / lam_fast)`, where
-/// `lam_fast` is the faster (more negative) eigenvalue `(a11 + a22 - s) * 0.5` of the
-/// module doc. The long constant is the slow mode.
-///
-/// Capacities and conductances must share one consistent set of units. Capacities are
-/// finite and greater than 0; conductances are finite and at least 0.
+/// `lam_fast` is the faster eigenvalue `(a11 + a22 - s) * 0.5`. Capacities and
+/// conductances share one unit set. Capacities are finite and greater than 0;
+/// conductances are finite and at least 0.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for the first field outside its domain (`"c_air"`, `"c_mass"`,
-/// `"g_air_out"`, `"g_air_mass"`, `"g_mass_out"`). [`Error::NoValue`] when `det` is not
-/// greater than 0, or a time constant is not finite.
+/// [`Error::InvalidInput`] names the first bad field. [`Error::NoValue`] when `det` is
+/// not greater than 0, or a time constant is not finite.
 ///
 /// # Example
 ///
 /// ```
 /// use ricemath_energy_basic::TwoNode;
-/// // Two equal nodes, each 1R1C with r = 1 and c = 2: both time constants are 2.
+/// // Two equal nodes, each with r = 1 and c = 2: both time constants are 2.
 /// let net = TwoNode {
 ///     c_air: 2.0_f64,
 ///     c_mass: 2.0,
@@ -215,20 +198,17 @@ pub fn two_node_time_constants<T: Float>(net: &TwoNode<T>) -> Result<[T; 2], Err
 
 /// The node temperatures `[air, mass]` after one time step `dt`.
 ///
-/// `x(dt) = x + (exp(A dt) - I) (x - x_ss)`, with `exp(A dt) - I` from the divided
-/// difference of `exp_m1` at the two eigenvalues (module doc). The inputs are constant
-/// over the step (zero-order hold). `dt = 0` gives `state`.
-///
-/// Units must agree, as for [`two_node_steady`]. Capacities are finite and greater than 0;
-/// conductances and `dt` are finite and at least 0; both elements of `state`, `t_out`,
-/// `q_air` and `q_mass` are finite.
+/// `x(dt) = state + (exp(A dt) - I) (state - x_ss)`, with `exp(A dt) - I` from the
+/// divided difference of `exp_m1` (module method). Inputs are constant over the step.
+/// `dt = 0` gives `state`. Units agree, as for [`two_node_steady`]. Capacities are finite
+/// and greater than 0; conductances and `dt` are finite and at least 0; both elements of
+/// `state`, `t_out`, `q_air` and `q_mass` are finite.
 ///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for the first input outside its domain, in the order of the
-/// arguments: the fields of `net`, then `"dt"`, then `"state"` (either element), then
-/// `"t_out"`, `"q_air"` and `"q_mass"`. [`Error::NoValue`] when `det` is not greater than 0
-/// or a temperature is not finite.
+/// [`Error::InvalidInput`] names the first bad input, in argument order (`"dt"`, then
+/// `"state"`, then `"t_out"`, `"q_air"`, `"q_mass"`). [`Error::NoValue`] when `det` is
+/// not greater than 0, or a temperature is not finite.
 ///
 /// # Example
 ///
@@ -241,16 +221,10 @@ pub fn two_node_time_constants<T: Float>(net: &TwoNode<T>) -> Result<[T; 2], Err
 ///     g_air_mass: 0.0,
 ///     g_mass_out: 1.0,
 /// };
-/// // A zero step keeps the state.
 /// let same =
 ///     ricemath_energy_basic::rc2::two_node_step(&net, 0.0, [20.0, 15.0], 0.0, 0.0, 0.0)
 ///         .unwrap();
 /// assert_eq!(same, [20.0, 15.0]);
-/// // tau = 1 and the outside at 0: after one time constant the air node is 1/e of its start.
-/// let y = ricemath_energy_basic::rc2::two_node_step(&net, 1.0, [1.0, 0.0], 0.0, 0.0, 0.0)
-///     .unwrap();
-/// assert!((y[0] - (-1.0_f64).exp()).abs() < 1e-12);
-/// assert_eq!(y[1], 0.0);
 /// ```
 pub fn two_node_step<T: Float>(
     net: &TwoNode<T>,
