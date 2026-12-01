@@ -198,3 +198,124 @@ pub fn cdd_double_sine<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T) -> 
         "overflow",
     )
 }
+
+/// Checks the upper cutoff after the ordinary sine arguments.
+fn check_upper<T: Float>(base: T, upper: T) -> Result<(), Error> {
+    check("upper", upper, Rule::Finite)?;
+    if upper <= base {
+        return Err(Error::InvalidInput {
+            name: "upper",
+            reason: "must be greater than base",
+        });
+    }
+    Ok(())
+}
+
+/// Cutoff cooling after input checks; vertical removes the capped contribution.
+fn cutoff<T: Float>(lo: T, hi: T, base: T, upper: T, vertical: bool) -> T {
+    let horizontal = cooling(lo, hi, base) - cooling(lo, hi, upper);
+    if !vertical || upper >= hi {
+        return horizontal;
+    }
+    let fraction = if upper < lo {
+        T::ONE
+    } else {
+        let mean = T::HALF * lo + T::HALF * hi;
+        let amp = T::HALF * hi - T::HALF * lo;
+        (T::PI * T::HALF - ((upper - mean) / amp).asin()) / T::PI
+    };
+    horizontal - (upper - base) * fraction
+}
+
+/// Cooling degree days with the temperature capped at `upper` (horizontal cutoff).
+///
+/// Uses `cdd(base) - cdd(upper)`. Temperatures use one unit; the result is degree days.
+/// Inputs must be finite, `t_min <= t_max`, and `upper > base`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid argument, including `"upper"`
+/// for a nonfinite cutoff or one at or below `base`. [`Error::NoValue`] means overflow.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_energy_basic::sine::cdd_single_sine_horizontal;
+/// assert_eq!(cdd_single_sine_horizontal(10.0_f64, 20.0, 0.0, 5.0).unwrap(), 5.0);
+/// ```
+pub fn cdd_single_sine_horizontal<T: Float>(t_min: T, t_max: T, base: T, upper: T) -> Result<T, Error> {
+    check_day(t_min, t_max)?;
+    check("base", base, Rule::Finite)?;
+    check_upper(base, upper)?;
+    finite(cutoff(t_min, t_max, base, upper, false), "overflow")
+}
+
+/// Cooling degree days with no contribution while temperature exceeds `upper`.
+///
+/// Subtracts `(upper - base)` times the fraction above `upper` from the horizontal
+/// cutoff. For an interior cutoff that fraction is `(pi/2 - asin(s_upper))/pi`.
+/// Temperatures use one unit; inputs are finite, `t_min <= t_max`, `upper > base`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid argument, including `"upper"`
+/// for a nonfinite cutoff or one at or below `base`. [`Error::NoValue`] means overflow.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_energy_basic::sine::cdd_single_sine_vertical;
+/// assert_eq!(cdd_single_sine_vertical(10.0_f64, 20.0, 0.0, 5.0).unwrap(), 0.0);
+/// ```
+pub fn cdd_single_sine_vertical<T: Float>(t_min: T, t_max: T, base: T, upper: T) -> Result<T, Error> {
+    check_day(t_min, t_max)?;
+    check("base", base, Rule::Finite)?;
+    check_upper(base, upper)?;
+    finite(cutoff(t_min, t_max, base, upper, true), "overflow")
+}
+
+/// Mean of horizontal cutoffs for `(t_min, t_max)` and `(t_min_next, t_max)`.
+///
+/// Each half uses [`cdd_single_sine_horizontal`]. Temperatures use one unit.
+/// Inputs are finite, both minima are at most `t_max`, and `upper > base`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid argument in signature order.
+/// [`Error::NoValue`] means the calculation has no finite result.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_energy_basic::sine::cdd_double_sine_horizontal;
+/// assert_eq!(cdd_double_sine_horizontal(10.0_f64, 20.0, 12.0, 0.0, 5.0).unwrap(), 5.0);
+/// ```
+pub fn cdd_double_sine_horizontal<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T, upper: T) -> Result<T, Error> {
+    check_double(t_min, t_max, t_min_next, base)?;
+    check_upper(base, upper)?;
+    finite(T::HALF * cutoff(t_min, t_max, base, upper, false)
+        + T::HALF * cutoff(t_min_next, t_max, base, upper, false), "overflow")
+}
+
+/// Mean of vertical cutoffs for `(t_min, t_max)` and `(t_min_next, t_max)`.
+///
+/// Each half uses [`cdd_single_sine_vertical`]. Temperatures use one unit.
+/// Inputs are finite, both minima are at most `t_max`, and `upper > base`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid argument in signature order.
+/// [`Error::NoValue`] means the calculation has no finite result.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_energy_basic::sine::cdd_double_sine_vertical;
+/// assert_eq!(cdd_double_sine_vertical(10.0_f64, 20.0, 12.0, 0.0, 5.0).unwrap(), 0.0);
+/// ```
+pub fn cdd_double_sine_vertical<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T, upper: T) -> Result<T, Error> {
+    check_double(t_min, t_max, t_min_next, base)?;
+    check_upper(base, upper)?;
+    finite(T::HALF * cutoff(t_min, t_max, base, upper, true)
+        + T::HALF * cutoff(t_min_next, t_max, base, upper, true), "overflow")
+}
