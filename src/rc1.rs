@@ -30,20 +30,30 @@ use crate::float::Float;
 
 /// The time constant `r c` of the node.
 ///
-/// `r` and `c` are finite and greater than 0.
+/// # Usage
+///
+/// Use this to estimate a one-node response time; use [`crate::two_node_time_constants`]
+/// when air and mass need separate nodes. Finite `r > 0` (K/W) and `c > 0` (J/K)
+/// give seconds; other consistent unit sets work too. Do not supply conductance as `r`.
+/// Large products can overflow, especially in `f32`; use `f64` for a wider range.
+///
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"r"` or `"c"` for an input outside its domain;
 /// [`Error::NoValue`] when the product overflows.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_energy_basic::rc1::rc1_time_constant;
+/// use ricemath_energy_basic::rc1_time_constant;
 /// // 0.005 K/W and 2e6 J/K: 1e4 s.
 /// assert!((rc1_time_constant(0.005_f64, 2e6).unwrap() - 1e4).abs() < 1e-9);
 /// ```
+///
+/// # See also
+///
+/// [`rc1_step`] advances temperature; [`crate::two_node_time_constants`] gives two response times.
 pub fn rc1_time_constant<T: Float>(r: T, c: T) -> Result<T, Error> {
     check("r", r, Rule::Positive)?;
     check("c", c, Rule::Positive)?;
@@ -52,19 +62,30 @@ pub fn rc1_time_constant<T: Float>(r: T, c: T) -> Result<T, Error> {
 
 /// The steady temperature `t_out + r q` of the node.
 ///
-/// `r` is finite and greater than 0; `t_out` and `q` are finite.
+/// # Usage
+///
+/// Use this for the equilibrium under constant outside temperature and heat input;
+/// use [`rc1_step`] for a finite duration. Supply finite `r > 0` in K/W, `t_out`
+/// in degrees Celsius and `q` in W, or equivalent consistent units. The result uses
+/// `t_out`'s temperature unit. Negative `q` means cooling, not an invalid input.
+/// Do not confuse resistance with conductance.
+///
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"r"`, `"t_out"` or `"q"`; [`Error::NoValue`] on overflow.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_energy_basic::rc1::rc1_steady;
+/// use ricemath_energy_basic::rc1_steady;
 /// // 2000 W through 0.005 K/W lifts the node 10 K above the outside.
 /// assert_eq!(rc1_steady(0.005_f64, -5.0, 2000.0).unwrap(), 5.0);
 /// ```
+///
+/// # See also
+///
+/// [`rc1_step`] gives a transient temperature; [`crate::two_node_steady`] separates air and mass.
 pub fn rc1_steady<T: Float>(r: T, t_out: T, q: T) -> Result<T, Error> {
     check("r", r, Rule::Positive)?;
     check("t_out", t_out, Rule::Finite)?;
@@ -75,22 +96,34 @@ pub fn rc1_steady<T: Float>(r: T, t_out: T, q: T) -> Result<T, Error> {
 /// The node temperature after one time step `dt` from `t0`, with `t_out` and `q` constant
 /// over the step: `t_ss + (t0 - t_ss) exp(-dt / (r c))`.
 ///
-/// `r`, `c` finite and greater than 0; `dt` finite and at least 0; `t0`, `t_out`, `q` finite.
-/// `dt = 0` gives `t0`.
+/// # Usage
+///
+/// Use this for a one-node temperature update with constant `t_out` and `q` over
+/// `dt`; use [`crate::two_node_step`] for separate air and mass temperatures.
+/// Supply finite `r > 0` (K/W), `c > 0` (J/K), `dt >= 0` (s), and finite `t0`,
+/// `t_out` (degrees Celsius) and `q` (W), or another consistent unit set.
+/// The result has the same temperature unit. `dt = 0` gives `t0` for ordinary
+/// representable inputs. Do not mix hours with capacities expressed in J/K.
+///
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for the first input outside its domain, in the order of the
 /// arguments; [`Error::NoValue`] on overflow.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_energy_basic::rc1::rc1_step;
+/// use ricemath_energy_basic::rc1_step;
 /// // One time constant: the node moves 1 - 1/e of the way to its steady temperature 0.
 /// let t1 = rc1_step(1.0_f64, 3600.0, 3600.0, 20.0, 0.0, 0.0).unwrap();
 /// assert!((t1 - 20.0 * (-1.0_f64).exp()).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// [`rc1_steady`] gives equilibrium; [`rc1_heat_for_setpoint`] solves for heat input;
+/// [`crate::two_node_step`] advances two nodes.
 pub fn rc1_step<T: Float>(r: T, c: T, dt: T, t0: T, t_out: T, q: T) -> Result<T, Error> {
     check("r", r, Rule::Positive)?;
     check("c", c, Rule::Positive)?;
@@ -107,22 +140,32 @@ pub fn rc1_step<T: Float>(r: T, c: T, dt: T, t0: T, t_out: T, q: T) -> Result<T,
 /// The constant heat input over one time step `dt` that takes the node from `t0` to `t_set`
 /// at the end of the step.
 ///
-/// `r`, `c` and `dt` finite and greater than 0; `t0`, `t_out` and `t_set` finite. The result
-/// is negative when the node must be cooled.
+/// # Usage
+///
+/// Use this to find constant heat input that reaches `t_set` after one step;
+/// use [`rc1_step`] when heat input is already known. Supply finite `r > 0` (K/W),
+/// `c > 0` (J/K), `dt > 0` (s), and finite `t0`, `t_out`, `t_set` in degrees Celsius,
+/// or another consistent unit set. The result is W in this unit set; negative means
+/// cooling. A zero duration is invalid, and a very short duration can overflow.
+///
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for the first input outside its domain; [`Error::NoValue`] when
 /// the result is not finite (a time step so small against `r c` that the heat overflows).
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_energy_basic::rc1::{rc1_heat_for_setpoint, rc1_step};
+/// use ricemath_energy_basic::{rc1_heat_for_setpoint, rc1_step};
 /// let q = rc1_heat_for_setpoint(0.01_f64, 1e6, 600.0, 15.0, 0.0, 20.0).unwrap();
 /// let t1 = rc1_step(0.01_f64, 1e6, 600.0, 15.0, 0.0, q).unwrap();
 /// assert!((t1 - 20.0).abs() < 1e-9);
 /// ```
+///
+/// # See also
+///
+/// [`rc1_step`] applies the resulting heat; [`rc1_steady`] gives equilibrium under constant heat.
 pub fn rc1_heat_for_setpoint<T: Float>(
     r: T,
     c: T,
