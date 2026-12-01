@@ -50,22 +50,37 @@ use crate::float::Float;
 
 /// Returns the Sherman-Grimsrud flow, `ela * sqrt(c_stack * |dt| + c_wind * wind²)`.
 ///
-/// The leakage area `ela`, temperature difference `dt`, and wind speed `wind`
-/// must use units consistent with the caller's coefficients and desired flow unit.
-/// All inputs must be finite. All except `dt` must be nonnegative; either sign
-/// of `dt` gives the same flow.
+/// # Usage
+///
+/// Use it when you have an effective leakage area; with `c` and `n` use [`enhanced_flow`].
+/// `ela`: leakage area, at least 0. `dt`: indoor-outdoor temperature difference, either sign.
+/// `wind`: wind speed, at least 0. `c_stack`, `c_wind`: your coefficients, at least 0.
+/// All finite. The units must agree with the coefficients (for example cm^2, K, m/s and L/s).
+/// Common mistakes: coefficients of one unit set with `ela` in another, or passing the two
+/// temperatures instead of their difference.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for the first invalid argument in argument
-/// order, or [`Error::NoValue`] if the result is not finite.
+/// [`Error::InvalidInput`] named `"dt"` when it is not finite, and `"ela"`, `"wind"`,
+/// `"c_stack"` or `"c_wind"` when it is not finite and at least 0 (the first in argument
+/// order). [`Error::NoValue`] when the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_energy_basic::infiltration::sherman_grimsrud_flow;
-/// assert_eq!(sherman_grimsrud_flow(2.0_f64, -4.0, 0.0, 1.0, 0.0), Ok(4.0));
+/// use ricemath_energy_basic::sherman_grimsrud_flow;
+/// fn main() -> Result<(), ricemath_energy_basic::Error> {
+///     // Illustrative coefficients of 1: 100 * sqrt(16 + 3^2) = 500.
+///     assert_eq!(sherman_grimsrud_flow(100.0_f64, -16.0, 3.0, 1.0, 1.0)?, 500.0);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`enhanced_flow`]: from a flow coefficient and exponent, with shelter.
+/// - [`air_changes_per_hour`]: the flow as air changes of a volume.
+/// - [`leakage_area`](crate::leakage_area): the leakage area from `c` and `n`.
 pub fn sherman_grimsrud_flow<T: Float>(
     ela: T,
     dt: T,
