@@ -1,3 +1,4 @@
+//! Tests for two-node slice simulation.
 use ricemath_energy_basic::rc2::{two_node_simulate, two_node_step};
 use ricemath_energy_basic::{Error, TwoNode};
 
