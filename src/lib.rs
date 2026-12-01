@@ -57,9 +57,7 @@ pub use daily::{cdd_mean, cdd_met_office, hdd_mean, hdd_met_office};
 pub use fit::power_law_fit;
 pub use infiltration::{air_changes_per_hour, enhanced_flow, sherman_grimsrud_flow};
 pub use monthly::{cdd_monthly_erbs, hdd_monthly_erbs};
-pub use power_law::{
-    leakage_area, power_law_flow, stack_pressure, superpose_flows, wind_pressure,
-};
+pub use power_law::{leakage_area, power_law_flow, stack_pressure, superpose_flows, wind_pressure};
 pub use rc1::{rc1_heat_for_setpoint, rc1_steady, rc1_step, rc1_time_constant};
 pub use rc2::{two_node_steady, two_node_step, two_node_time_constants};
 pub use series::{cdd_hourly, degree_day_sum, hdd_hourly};
