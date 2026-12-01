@@ -62,6 +62,10 @@ def scaled_step(net, dt, state, values, dtype):
         [[net[2] / net[0], 1 / net[0], 0], [net[4] / net[1], 0, 1 / net[1]]]
     )
     ad, bd, _, _, _ = cont2discrete((A, B, np.eye(2), np.zeros((2, 3))), dt, method="zoh")
+    us = np.column_stack(values)
+    _, y_out, _ = dlsim(
+        (ad, bd, np.eye(2), np.zeros((2, 3)), 1.0), us, x0=np.asarray(state)
+    )
     for index, inputs in enumerate(zip(*values, strict=True)):
         outside, air_heat, mass_heat = inputs
         args = [*net, dt, *mirror_state, outside, air_heat, mass_heat]
@@ -71,10 +75,6 @@ def scaled_step(net, dt, state, values, dtype):
             mirror_args = list(map(mp.mpf, [float(dtype(v)) for v in args]))
             mirror = [dtype(float(F.two_node_step_o(node, mirror_args))) for node in ("air", "mass")]
         scale_args = [*net, dt, *state, *values[0][: index + 1], *values[1][: index + 1], *values[2][: index + 1]]
-        us = np.column_stack([part[: index + 1] for part in values])
-        _, y_out, _ = dlsim(
-            (ad, bd, np.eye(2), np.zeros((2, 3)), 1.0), us, x0=np.asarray(state)
-        )
         for node in range(2):
             exact = float(oracle[node])
             got = float(mirror[node])
@@ -83,7 +83,8 @@ def scaled_step(net, dt, state, values, dtype):
             k = max(16, 2 ** int(np.ceil(np.log2(max(1.0, 4.0 * units)))))
             if abs(got - exact) > k * eps * scale:
                 raise RuntimeError("float mirror exceeded oracle bound")
-            rows.append((node, index, args, values, exact, scale, k, float(y_out[-1, node])))
+            prefix = tuple(part[: index + 1] for part in values)
+            rows.append((node, index, args, prefix, exact, scale, k, float(y_out[index, node])))
         oracle_state = list(map(mp.mpf, [float(value) for value in mirror]))
         mirror_state = mirror
     return rows
