@@ -1,5 +1,5 @@
 # gen_triangle.py v1; Python 3.13.16; mpmath 1.4.1; numpy 2.5.5; scipy 1.18.1; 2026-12-01; 60 digits
-# |y-o| <= k eps scale; scale=|o|+sum|args|; k power of 2 >=16, >=4x mirror error
+# |y-o| <= k eps scale; scale=|o|+sum|args|; k=2^n >=16, >=4x mirror error
 # function	arguments (comma separated)	status/name	o	k	scale	x
 hdd_single_triangle	0.0,20.0,-1.0	ok	0.0	16	21.0	0
 hdd_single_triangle	0.0,20.0,0.0	ok	0.0	16	20.0	0
