@@ -1,5 +1,6 @@
 //! Degree days of one day from its minimum and maximum temperature: the mean method and the
-//! four-case method of the UK Met Office, for heating and for cooling.
+//! four-case method of the UK Met Office, plus single and double triangles for heating and cooling.
+//! Triangle row: `TRIANGLE-DEGREE-DAYS`; spec `spec/triangle.yaml`; tests `tests/triangle.rs`.
 //!
 //! Row: seed. Spec: `spec/daily.yaml`. Fixture rows: `tests/fixtures/values.tsv` (and the
 //! `_f32` twin), functions `hdd_mean`, `cdd_mean`, `hdd_met_office` and `cdd_met_office`.
@@ -28,6 +29,99 @@
 
 use crate::error::{Error, Rule, check, check_day, finite};
 use crate::float::Float;
+
+/// Triangle area after validation; heating reflects the cooling profile about zero.
+fn triangle<T: Float>(t_min: T, t_max: T, base: T) -> T {
+    if base <= t_min {
+        T::HALF * t_min + T::HALF * t_max - base
+    } else if base >= t_max {
+        T::ZERO
+    } else {
+        let height = t_max - base;
+        height * height / (T::TWO * (t_max - t_min))
+    }
+}
+
+/// Checks all triangle inputs before evaluating either half day.
+fn triangle_inputs<T: Float>(lo: T, hi: T, next: T, base: T) -> Result<(), Error> {
+    check_day(lo, hi)?;
+    check("t_min_next", next, Rule::Finite)?;
+    if next > hi {
+        return Err(Error::InvalidInput {
+            name: "t_min_next",
+            reason: "must be at most t_max",
+        });
+    }
+    check("base", base, Rule::Finite)
+}
+
+/// Heating degree days for a linear rise from `t_min` to `t_max` and linear fall.
+/// Interior: `(base - t_min)^2 / (2 * (t_max - t_min))`; outside: mean method. Use one temperature unit.
+/// # Errors
+/// `InvalidInput` names the first nonfinite input, or `t_max` below `t_min`.
+/// `NoValue` indicates arithmetic overflow.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_energy_basic::daily::hdd_single_triangle(0.0_f64, 20.0, 10.0).unwrap(), 2.5);
+/// ```
+pub fn hdd_single_triangle<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
+    mean_of(t_min, t_max, base)?;
+    finite(triangle(-t_max, -t_min, -base), "overflow")
+}
+
+/// Cooling degree days for the linear profile of [`hdd_single_triangle`].
+/// # Errors
+/// As [`hdd_single_triangle`].
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_energy_basic::daily::cdd_single_triangle(0.0_f64, 20.0, 10.0).unwrap(), 2.5);
+/// ```
+pub fn cdd_single_triangle<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
+    mean_of(t_min, t_max, base)?;
+    finite(triangle(t_min, t_max, base), "overflow")
+}
+
+/// Heating degree days averaged over two linear half days with a shared maximum.
+/// The minima are `t_min` and `t_min_next`; both must be at most `t_max`.
+/// # Errors
+/// As [`hdd_single_triangle`], also `InvalidInput` for nonfinite `t_min_next` or
+/// `t_min_next > t_max`, checked before `base`.
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_energy_basic::daily::hdd_double_triangle(0.0_f64, 20.0, 0.0, 10.0).unwrap(), 2.5);
+/// ```
+pub fn hdd_double_triangle<T: Float>(
+    t_min: T,
+    t_max: T,
+    t_min_next: T,
+    base: T,
+) -> Result<T, Error> {
+    triangle_inputs(t_min, t_max, t_min_next, base)?;
+    finite(
+        T::HALF * triangle(-t_max, -t_min, -base) + T::HALF * triangle(-t_max, -t_min_next, -base),
+        "overflow",
+    )
+}
+
+/// Cooling degree days for the two half days of [`hdd_double_triangle`].
+/// # Errors
+/// As [`hdd_double_triangle`].
+/// # Examples
+/// ```
+/// assert_eq!(ricemath_energy_basic::daily::cdd_double_triangle(0.0_f64, 20.0, 0.0, 10.0).unwrap(), 2.5);
+/// ```
+pub fn cdd_double_triangle<T: Float>(
+    t_min: T,
+    t_max: T,
+    t_min_next: T,
+    base: T,
+) -> Result<T, Error> {
+    triangle_inputs(t_min, t_max, t_min_next, base)?;
+    finite(
+        T::HALF * triangle(t_min, t_max, base) + T::HALF * triangle(t_min_next, t_max, base),
+        "overflow",
+    )
+}
 
 /// Checks the inputs and gives the daily mean.
 fn mean_of<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
