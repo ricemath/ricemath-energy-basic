@@ -102,9 +102,9 @@ pub fn power_law_fit<T: Float>(dp: &[T], q: &[T]) -> Result<PowerLawFit<T>, Erro
     let mut sum_ln_dp = T::ZERO;
     let mut sum_ln_q = T::ZERO;
     for (&pressure, &flow) in core::iter::zip(dp, q) {
-        count += T::ONE;
-        sum_ln_dp += pressure.ln();
-        sum_ln_q += flow.ln();
+        count = count + T::ONE;
+        sum_ln_dp = sum_ln_dp + pressure.ln();
+        sum_ln_q = sum_ln_q + flow.ln();
     }
     let mean_ln_dp = sum_ln_dp / count;
     let mean_ln_q = sum_ln_q / count;
@@ -116,9 +116,9 @@ pub fn power_law_fit<T: Float>(dp: &[T], q: &[T]) -> Result<PowerLawFit<T>, Erro
     for (&pressure, &flow) in core::iter::zip(dp, q) {
         let dev_dp = pressure.ln() - mean_ln_dp;
         let dev_q = flow.ln() - mean_ln_q;
-        sum_sq_dp += dev_dp * dev_dp;
-        sum_prod += dev_dp * dev_q;
-        sum_sq_q += dev_q * dev_q;
+        sum_sq_dp = sum_sq_dp + dev_dp * dev_dp;
+        sum_prod = sum_prod + dev_dp * dev_q;
+        sum_sq_q = sum_sq_q + dev_q * dev_q;
     }
     if is_zero(sum_sq_dp) {
         return Err(Error::NoValue {

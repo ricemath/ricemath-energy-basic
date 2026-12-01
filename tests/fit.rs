@@ -17,7 +17,7 @@ fn within_rel(got: f64, want: f64, tol: f64) -> bool {
 fn on_the_power_law() -> ([f64; 5], [f64; 5]) {
     let dp = [10.0, 20.0, 30.0, 40.0, 50.0];
     let mut q = [0.0; 5];
-    for (flow, &pressure) in q.iter_mut().zip(dp) {
+    for (flow, pressure) in q.iter_mut().zip(dp) {
         *flow = 0.3 * pressure.powf(0.6);
     }
     (dp, q)
@@ -68,12 +68,7 @@ fn scaling_flows_keeps_n_and_doubles_c() {
     let base = power_law_fit(&dp, &q).unwrap();
     let doubled = q.map(|flow| flow * 2.0);
     let fit = power_law_fit(&dp, &doubled).unwrap();
-    assert!(
-        within_rel(fit.n, base.n, 1e-12),
-        "n {} {}",
-        fit.n,
-        base.n
-    );
+    assert!(within_rel(fit.n, base.n, 1e-12), "n {} {}", fit.n, base.n);
     assert!(
         within_rel(fit.c, base.c * 2.0, 1e-12),
         "c {} {}",
