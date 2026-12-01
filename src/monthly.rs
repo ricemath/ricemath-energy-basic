@@ -66,7 +66,8 @@ fn erbs<T: Float>(t_mean: T, sigma: T, base: T, days: T, heating: bool) -> Resul
 ///
 /// ```
 /// // Mean 30 degrees below the base, sigma 1, 30 days: within 1e-8 relative of 900.
-/// let dd = ricemath_energy_basic::monthly::hdd_monthly_erbs(-12.0_f64, 1.0, 18.0, 30.0).unwrap();
+/// let dd =
+///     ricemath_energy_basic::monthly::hdd_monthly_erbs(-12.0_f64, 1.0, 18.0, 30.0).unwrap();
 /// assert!((dd - 900.0).abs() <= 1e-8 * 900.0);
 /// ```
 pub fn hdd_monthly_erbs<T: Float>(t_mean: T, sigma: T, base: T, days: T) -> Result<T, Error> {
@@ -91,7 +92,8 @@ pub fn hdd_monthly_erbs<T: Float>(t_mean: T, sigma: T, base: T, days: T) -> Resu
 ///
 /// ```
 /// // Mean 30 degrees above the base, sigma 1, 30 days: within 1e-8 relative of 900.
-/// let dd = ricemath_energy_basic::monthly::cdd_monthly_erbs(42.0_f64, 1.0, 12.0, 30.0).unwrap();
+/// let dd =
+///     ricemath_energy_basic::monthly::cdd_monthly_erbs(42.0_f64, 1.0, 12.0, 30.0).unwrap();
 /// assert!((dd - 900.0).abs() <= 1e-8 * 900.0);
 /// ```
 pub fn cdd_monthly_erbs<T: Float>(t_mean: T, sigma: T, base: T, days: T) -> Result<T, Error> {
