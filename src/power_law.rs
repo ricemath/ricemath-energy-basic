@@ -47,26 +47,37 @@ fn check_n<T: Float>(n: T) -> Result<(), Error> {
 
 /// The stack pressure difference `rho_out g height (t_in - t_out) / t_in`.
 ///
-/// `rho_out` (outside density), `g`, `height` and the absolute temperatures `t_in` and
-/// `t_out` are one consistent set (for example kg/m^3, m/s^2, m and K; the result is then
-/// in Pa). `height` may be negative. `rho_out`, `g`, `t_in` and `t_out` are finite and
-/// greater than 0; `height` is finite.
+/// # Usage
+///
+/// Use it for the pressure from a temperature difference; for wind use [`wind_pressure`].
+/// `rho_out` (outside density), `g`: finite, greater than 0 (for example kg/m^3, m/s^2).
+/// `height`: from the neutral pressure plane, finite, may be negative (for example m).
+/// `t_in`, `t_out`: absolute temperatures, finite, greater than 0 (for example K).
+/// One consistent set; the units above give Pa.
+/// Common mistake: temperatures in Celsius instead of kelvin.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for the first of `"rho_out"`, `"g"`, `"height"`, `"t_in"` and
 /// `"t_out"` outside its domain; [`Error::NoValue`] when the pressure overflows.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // 1 * 2 * 4 * (300 - 150) / 300 = 4.
-/// assert_eq!(
-///     ricemath_energy_basic::power_law::stack_pressure(1.0_f64, 2.0, 4.0, 300.0, 150.0)
-///         .unwrap(),
-///     4.0
-/// );
+/// use ricemath_energy_basic::stack_pressure;
+/// fn main() -> Result<(), ricemath_energy_basic::Error> {
+///     // 2.5 m above the neutral plane, 20 K warmer inside: about 2.008 Pa.
+///     let dp = stack_pressure(1.2_f64, 9.81, 2.5, 293.15, 273.15)?;
+///     assert!((dp - 2.008).abs() < 1e-3);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`wind_pressure`]: the pressure difference from wind.
+/// - [`power_law_flow`]: the flow at this pressure difference.
+/// - [`superpose_flows`]: joins the stack flow with the wind flow.
 pub fn stack_pressure<T: Float>(
     rho_out: T,
     g: T,

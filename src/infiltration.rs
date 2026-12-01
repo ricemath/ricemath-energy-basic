@@ -102,23 +102,39 @@ pub fn sherman_grimsrud_flow<T: Float>(
 /// Returns the enhanced flow, `sqrt(qs² + qw²)`, where
 /// `qs = c * c_stack * |dt|^n` and `qw = c * c_wind * (shelter * wind)^(2n)`.
 ///
-/// Use temperature and wind units consistent with the caller's flow coefficient
-/// `c`, stack coefficient `c_stack`, and wind coefficient `c_wind`. The shelter
-/// factor and exponent are dimensionless. All inputs must be finite; `dt` may
-/// have either sign, `n` must satisfy `0 < n <= 1`, and the others must be
-/// nonnegative.
+/// # Usage
+///
+/// Use it with a fitted `c` and `n`; with only a leakage area use [`sherman_grimsrud_flow`].
+/// `c`: flow coefficient, at least 0. `n`: exponent, `0 < n <= 1`. `dt`: temperature
+/// difference, either sign. `wind`, `c_stack`, `c_wind`, `shelter`: at least 0. All finite.
+/// Temperature and wind units must agree with `c` and the coefficients.
+/// `shelter` multiplies the wind speed before the power; `n` and `shelter` are dimensionless.
+/// Common mistake: swapping `dt` and `wind`.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for the first invalid argument in argument
-/// order, or [`Error::NoValue`] if the result is not finite.
+/// [`Error::InvalidInput`] for the first argument outside its domain, in argument order:
+/// `"c"`, `"wind"`, `"c_stack"`, `"c_wind"`, `"shelter"` (finite, at least 0), `"n"` (not in
+/// `(0, 1]`) or `"dt"` (not finite). [`Error::NoValue`] when the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_energy_basic::infiltration::enhanced_flow;
-/// assert_eq!(enhanced_flow(2.0_f64, 1.0, -3.0, 0.0, 1.0, 0.0, 1.0), Ok(6.0));
+/// use ricemath_energy_basic::enhanced_flow;
+/// fn main() -> Result<(), ricemath_energy_basic::Error> {
+///     // Illustrative coefficients of 1: qs = 0.2, qw = 0.15, flow 0.25.
+///     let q = enhanced_flow(0.05_f64, 0.5, 16.0, 3.0, 1.0, 1.0, 1.0)?;
+///     assert!((q - 0.25).abs() < 1e-12);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`sherman_grimsrud_flow`]: the basic model with a leakage area.
+/// - [`power_law_fit`](crate::power_law_fit): gets `c` and `n` from a blower-door test.
+/// - [`superpose_flows`](crate::superpose_flows): another way to join stack and wind flows.
+/// - [`air_changes_per_hour`]: the flow as air changes of a volume.
 pub fn enhanced_flow<T: Float>(
     c: T,
     n: T,
@@ -153,21 +169,36 @@ fn check_exponent<T: Float>(n: T) -> Result<(), Error> {
 
 /// Returns air changes per hour, `3600 * flow / volume`.
 ///
-/// `flow` must be a volume per second in the same volume unit as `volume`
-/// (for example m³/s and m³). Both inputs must be finite; `flow` must be
-/// nonnegative and `volume` must be positive.
+/// # Usage
+///
+/// Use it to express an infiltration flow relative to the volume of the building.
+/// `flow`: volume per second, finite and at least 0 (for example m^3/s).
+/// `volume`: finite and greater than 0, in the same volume unit (for example m^3).
+/// The result is per hour.
+/// Common mistakes: a flow in L/s with a volume in m^3, or a flow already per hour.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for the first invalid argument in argument
-/// order, or [`Error::NoValue`] if the result is not finite.
+/// [`Error::InvalidInput`] `"flow"` when it is not finite and at least 0, `"volume"` when it
+/// is not finite and greater than 0; [`Error::NoValue`] when the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_energy_basic::infiltration::air_changes_per_hour;
-/// assert_eq!(air_changes_per_hour(0.5_f64, 900.0), Ok(2.0));
+/// use ricemath_energy_basic::air_changes_per_hour;
+/// fn main() -> Result<(), ricemath_energy_basic::Error> {
+///     // 0.05 m^3/s in a 360 m^3 house: 0.5 per hour.
+///     let ach = air_changes_per_hour(0.05_f64, 360.0)?;
+///     assert!((ach - 0.5).abs() < 1e-12);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`sherman_grimsrud_flow`]: a flow from a leakage area.
+/// - [`enhanced_flow`]: a flow from `c` and `n`.
+/// - [`power_law_flow`](crate::power_law_flow): a flow at a pressure difference.
 pub fn air_changes_per_hour<T: Float>(flow: T, volume: T) -> Result<T, Error> {
     check("flow", flow, Rule::NonNegative)?;
     check("volume", volume, Rule::Positive)?;
