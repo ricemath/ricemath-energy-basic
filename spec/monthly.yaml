@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: monthly
 module: monthly
-status: planned
+status: implemented
 row: MONTHLY-ERBS
 functions: [hdd_monthly_erbs, cdd_monthly_erbs]
 signatures: |
