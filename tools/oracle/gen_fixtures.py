@@ -25,9 +25,9 @@ import sys
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-import mpmath as mp
-import numpy as np
-import scipy
+import mpmath as mp  # pyright: ignore[reportMissingImports]
+import numpy as np  # pyright: ignore[reportMissingImports]
+import scipy  # pyright: ignore[reportMissingImports]
 
 if TYPE_CHECKING:
     from types import ModuleType
