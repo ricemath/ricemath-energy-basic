@@ -33,14 +33,11 @@
 //!          air  = state[0] + (e1 * y0 + dd * (z0 - mu1 * y0))
 //!          mass = state[1] + (e1 * y1 + dd * (z1 - mu1 * y1))
 //! ```
-//!
-//! This is `x + (exp(A dt) - I) (x - x_ss)` from the divided difference of `exp_m1`.
 
 use crate::TwoNode;
 use crate::error::{Error, Rule, check, finite};
 use crate::float::Float;
 
-/// `a11`, `a12`, `a21`, `a22` and the eigenvalue gap `s`.
 struct Rates<T> {
     air_self: T,
     air_from_mass: T,
@@ -97,7 +94,6 @@ fn lam_fast<T: Float>(rates: &Rates<T>) -> T {
     (rates.air_self + rates.mass_self - rates.gap) * T::from_f64(0.5)
 }
 
-/// Divided difference of `exp` at the two eigenvalues. `delta == 0` uses `exp(mu_fast)`.
 fn diff_exp<T: Float>(mu_slow: T, mu_fast: T, delta: T) -> T {
     if delta < T::ONE {
         if delta > T::ZERO {
@@ -132,14 +128,7 @@ fn finite_pair<T: Float>(first: T, second: T) -> Result<[T; 2], Error> {
 ///
 /// ```
 /// use ricemath_energy_basic::TwoNode;
-/// // 1000 W into the air node and 100 W/K to an outside of -5: both nodes at 5.
-/// let net = TwoNode {
-///     c_air: 1e6_f64,
-///     c_mass: 1e7,
-///     g_air_out: 100.0,
-///     g_air_mass: 500.0,
-///     g_mass_out: 0.0,
-/// };
+/// let net = TwoNode { c_air: 1e6_f64, c_mass: 1e7, g_air_out: 100.0, g_air_mass: 500.0, g_mass_out: 0.0 };
 /// let x = ricemath_energy_basic::rc2::two_node_steady(&net, -5.0, 1000.0, 0.0).unwrap();
 /// assert_eq!(x, [5.0, 5.0]);
 /// ```
@@ -174,14 +163,7 @@ pub fn two_node_steady<T: Float>(
 ///
 /// ```
 /// use ricemath_energy_basic::TwoNode;
-/// // Two equal nodes, each with r = 1 and c = 2: both time constants are 2.
-/// let net = TwoNode {
-///     c_air: 2.0_f64,
-///     c_mass: 2.0,
-///     g_air_out: 1.0,
-///     g_air_mass: 0.0,
-///     g_mass_out: 1.0,
-/// };
+/// let net = TwoNode { c_air: 2.0_f64, c_mass: 2.0, g_air_out: 1.0, g_air_mass: 0.0, g_mass_out: 1.0 };
 /// let tau = ricemath_energy_basic::rc2::two_node_time_constants(&net).unwrap();
 /// assert_eq!(tau, [2.0, 2.0]);
 /// ```
@@ -212,16 +194,8 @@ pub fn two_node_time_constants<T: Float>(net: &TwoNode<T>) -> Result<[T; 2], Err
 ///
 /// ```
 /// use ricemath_energy_basic::TwoNode;
-/// let net = TwoNode {
-///     c_air: 1.0_f64,
-///     c_mass: 1.0,
-///     g_air_out: 1.0,
-///     g_air_mass: 0.0,
-///     g_mass_out: 1.0,
-/// };
-/// let same =
-///     ricemath_energy_basic::rc2::two_node_step(&net, 0.0, [20.0, 15.0], 0.0, 0.0, 0.0)
-///         .unwrap();
+/// let net = TwoNode { c_air: 1.0_f64, c_mass: 1.0, g_air_out: 1.0, g_air_mass: 0.0, g_mass_out: 1.0 };
+/// let same = ricemath_energy_basic::rc2::two_node_step(&net, 0.0, [20.0, 15.0], 0.0, 0.0, 0.0).unwrap();
 /// assert_eq!(same, [20.0, 15.0]);
 /// ```
 pub fn two_node_step<T: Float>(
