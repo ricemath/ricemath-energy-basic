@@ -308,21 +308,28 @@ pub fn two_node_simulate<T: Float>(
     let delta = r.gap * dt;
     let e1 = mu_slow.exp_m1();
     let dd = diff_exp(mu_slow, mu_fast, delta);
-    let mut current = state;
-    for ((&outside, &air_heat), (&mass_heat, output)) in t_out
-        .iter()
-        .zip(q_air)
-        .zip(q_mass.iter().zip(out.iter_mut()))
-    {
+    let advance = |current: [T; 2], outside: T, air_heat: T, mass_heat: T| {
         let [x_air, x_mass] = steady_temps(net, det, outside, air_heat, mass_heat);
         let y_air = current[0] - x_air;
         let y_mass = current[1] - x_mass;
         let z_air = dt * (r.air_self * y_air + r.air_from_mass * y_mass);
         let z_mass = dt * (r.mass_from_air * y_air + r.mass_self * y_mass);
-        current = finite_pair(
+        finite_pair(
             current[0] + (e1 * y_air + dd * (z_air - mu_slow * y_air)),
             current[1] + (e1 * y_mass + dd * (z_mass - mu_slow * y_mass)),
-        )?;
+        )
+    };
+    let mut current = state;
+    for ((&outside, &air_heat), &mass_heat) in t_out.iter().zip(q_air).zip(q_mass) {
+        current = advance(current, outside, air_heat, mass_heat)?;
+    }
+    current = state;
+    for ((&outside, &air_heat), (&mass_heat, output)) in t_out
+        .iter()
+        .zip(q_air)
+        .zip(q_mass.iter().zip(out.iter_mut()))
+    {
+        current = advance(current, outside, air_heat, mass_heat)?;
         *output = current;
     }
     Ok(())
