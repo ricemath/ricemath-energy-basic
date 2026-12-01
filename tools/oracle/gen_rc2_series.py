@@ -108,7 +108,7 @@ def main():
             table.write("# bound: |y-o| <= k eps scale; scale=|o|+sum_step |argument|\n")
             table.write("function\tvariant\targs\tlist\terror\to\tscale\tk\tx\n")
             for node, _, args, values, exact, scale, k, x in rows:
-                args_text = ";".join(map(str, args[:7]))
+                args_text = ";".join(map(str, args[:8]))
                 lists_text = "|".join(";".join(map(str, part)) for part in values)
                 variant = "air" if node == 0 else "mass"
                 table.write(
