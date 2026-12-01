@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: balance
 module: balance
-status: planned
+status: implemented
 row: BALANCE-POINT-ENERGY
 functions: [balance_point, degree_day_energy, ua_from_energy]
 signatures: |
