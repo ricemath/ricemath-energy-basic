@@ -9,7 +9,7 @@ fn check(source: &str) -> Output {
         .args([
             "-I",
             "-c",
-            "import runpy, sys; from pathlib import Path; m = runpy.run_path(sys.argv[1]); faults = m['check_source'](sys.stdin.read(), Path('src/nested/sample.rs')); print('\n'.join(faults)); sys.exit(bool(faults))",
+            "import runpy, sys; from pathlib import Path; m = runpy.run_path(sys.argv[1]); faults = m['check_source'](sys.stdin.read(), Path('src/nested/sample.rs')); print(*faults, sep=chr(10)); sys.exit(bool(faults))",
             script,
         ])
         .stdin(Stdio::piped())
@@ -23,7 +23,9 @@ fn check(source: &str) -> Output {
         .expect("checker stdin")
         .write_all(source.as_bytes())
         .expect("write Rust source");
-    child.wait_with_output().expect("checker output")
+    let output = child.wait_with_output().expect("checker output");
+    assert!(output.stderr.is_empty(), "{output:?}");
+    output
 }
 
 const DOCS: &str = "/// # Usage\n/// # Examples\n/// # See also\n";
