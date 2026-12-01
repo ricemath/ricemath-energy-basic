@@ -53,24 +53,12 @@ def mirror(a: list[Scalar], dtype: type[Scalar], *, heating: bool) -> Scalar:
 
 def cases(dtype: type[Scalar], *, double: bool) -> Iterator[tuple[list[Scalar], str]]:
     """Cover flat, narrow, wide, negative and asymmetric days and invalid inputs."""
-    for low, high, next_low in [
-        (0, 20, 5),
-        (-30, -5, -40),
-        (10, 10, 10),
-        (1, 1.00001, 0.99999),
-        (-1e10, 1e10, -2e10),
-        (20, 40, 40),
-    ]:
+    for low, high, next_low in [(0, 20, 5), (-30, -5, -40), (10, 10, 10),
+                               (1, 1.00001, 0.99999), (-1e10, 1e10, -2e10), (20, 40, 40)]:
         lo, hi = dtype(low), dtype(high)
-        for base in [
-            lo - dtype(1),
-            lo,
-            np.nextafter(lo, hi),
-            dtype(0.5) * lo + dtype(0.5) * hi,
-            np.nextafter(hi, lo),
-            hi,
-            hi + dtype(1),
-        ]:
+        for base in [lo - dtype(1), lo, np.nextafter(lo, hi),
+                     dtype(0.5) * lo + dtype(0.5) * hi,
+                     np.nextafter(hi, lo), hi, hi + dtype(1)]:
             yield [lo, hi, dtype(next_low), base] if double else [lo, hi, base], "ok"
     normal = [dtype(v) for v in ([0, 20, 5, 10] if double else [0, 20, 10])]
     names = ["t_min", "t_max", "t_min_next", "base"] if double else ["t_min", "t_max", "base"]
@@ -133,12 +121,8 @@ def main() -> None:
             "# |y-o| <= k eps scale; scale=|o|+sum|args|; k power of two >=16, >=4x mirror error",
             "# function\targuments (comma separated)\tstatus/name\to\tk\tscale\tx",
         ]
-        for name in [
-            "hdd_single_triangle",
-            "cdd_single_triangle",
-            "hdd_double_triangle",
-            "cdd_double_triangle",
-        ]:
+        for name in ["hdd_single_triangle", "cdd_single_triangle",
+                     "hdd_double_triangle", "cdd_double_triangle"]:
             for args, status in cases(dtype, double="double" in name):
                 with np.errstate(over="ignore", invalid="ignore"):
                     result = (
