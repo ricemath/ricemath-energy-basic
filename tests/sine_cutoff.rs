@@ -98,18 +98,17 @@ fn replay_f32() {
 fn ordering_continuity_and_double_average() {
     for (lo, hi, next, base) in [(-10.0_f64, 20.0, -5.0, -15.0), (5.0, 25.0, 12.0, 0.0)] {
         for upper in [lo - 1.0, lo, next, (lo + hi) / 2.0, hi, hi + 1.0] {
-            for (single, double) in [
-                (
-                    cdd_single_sine_horizontal::<f64>
-                        as fn(f64, f64, f64, f64) -> Result<f64, Error>,
-                    cdd_double_sine_horizontal::<f64>
-                        as fn(f64, f64, f64, f64, f64) -> Result<f64, Error>,
-                ),
-                (
-                    cdd_single_sine_vertical::<f64>,
-                    cdd_double_sine_vertical::<f64>,
-                ),
-            ] {
+            for vertical in [false, true] {
+                let single: fn(f64, f64, f64, f64) -> Result<f64, Error> = if vertical {
+                    cdd_single_sine_vertical
+                } else {
+                    cdd_single_sine_horizontal
+                };
+                let double: fn(f64, f64, f64, f64, f64) -> Result<f64, Error> = if vertical {
+                    cdd_double_sine_vertical
+                } else {
+                    cdd_double_sine_horizontal
+                };
                 let s = single(lo, hi, base, upper).unwrap();
                 let d = double(lo, hi, next, base, upper).unwrap();
                 let other = single(next, hi, base, upper).unwrap();
