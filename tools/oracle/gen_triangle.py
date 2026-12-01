@@ -112,22 +112,18 @@ def main() -> None:
     target = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     target.mkdir(parents=True, exist_ok=True)
     for dtype, suffix in [(np.float64, ""), (np.float32, "_f32")]:
-        lines = [
-            (
-                f"# gen_triangle.py v1; Python {platform.python_version()}; "
-                f"mpmath {mp.__version__}; numpy {np.__version__}; "
-                f"scipy {scipy.__version__}; {date}; 60 digits"
-            ),
-            "# |y-o| <= k eps scale; scale=|o|+sum|args|; k power of two >=16, >=4x mirror error",
-            "# function\targuments (comma separated)\tstatus/name\to\tk\tscale\tx",
-        ]
+        header = (f"# gen_triangle.py v1; Python {platform.python_version()}; "
+                  f"mpmath {mp.__version__}; numpy {np.__version__}; "
+                  f"scipy {scipy.__version__}; {date}; 60 digits")
+        lines = [header,
+                 "# |y-o| <= k eps scale; scale=|o|+sum|args|; k power of two >=16, >=4x mirror error",
+                 "# function\targuments (comma separated)\tstatus/name\to\tk\tscale\tx"]
         for name in ["hdd_single_triangle", "cdd_single_triangle",
                      "hdd_double_triangle", "cdd_double_triangle"]:
             for args, status in cases(dtype, double="double" in name):
                 with np.errstate(over="ignore", invalid="ignore"):
-                    result = (
-                        numeric(name, args, dtype) if status == "ok" else f"{status}\t-\t-\t-\t-"
-                    )
+                    result = (numeric(name, args, dtype) if status == "ok"
+                              else f"{status}\t-\t-\t-\t-")
                 lines.append(f"{name}\t{','.join(str(float(v)) for v in args)}\t{result}")
         (target / f"triangle{suffix}.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
 

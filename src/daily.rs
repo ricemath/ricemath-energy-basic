@@ -72,7 +72,6 @@ pub fn hdd_single_triangle<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, E
 }
 
 /// Cooling degree days for the linear profile of [`hdd_single_triangle`].
-/// Interior area: `(t_max - base)^2 / (2 * (t_max - t_min))`.
 /// # Errors
 /// As [`hdd_single_triangle`].
 /// # Examples
