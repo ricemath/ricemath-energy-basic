@@ -267,3 +267,35 @@ fn balance_temperature_and_degree_day_energy_block_1() -> Result<(), ricemath_en
     Ok::<(), Error>(())
     // balance_temperature_and_degree_day_energy_block_1_end
 }
+
+#[test]
+fn readme_and_guide_links_resolve_and_index_covers_tasks() {
+    // Given the README and guides, when following local links, then targets exist and the index covers each task.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let readme = std::fs::read_to_string(root.join("README.md")).expect("README");
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md")).expect("guide index");
+    assert!(index.contains("## Which function do I need?"));
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide")).expect("guides") {
+        let path = entry.expect("guide entry").path();
+        if path.extension().is_some_and(|extension| extension == "md") {
+            pages.push(path);
+        }
+    }
+    for page in pages {
+        let text = std::fs::read_to_string(&page).expect("page");
+        for link in text.split("](").skip(1) {
+            let target = link.split_once(')').expect("link end").0;
+            assert!(!target.contains("://"), "external link: {target}");
+            let file = target.split('#').next().expect("link path");
+            let resolved = page.parent().expect("page folder").join(file);
+            assert!(resolved.exists(), "{}: {target}", page.display());
+            assert!(resolved.canonicalize().expect("target").starts_with(root));
+            if page.ends_with("README.md") && file.starts_with("docs/guide/") {
+                let name = file.strip_prefix("docs/guide/").expect("guide prefix");
+                assert!(index.contains(&format!("]({name})")), "index missing {name}");
+            }
+        }
+    }
+    assert!(readme.contains("docs/guide/index.md"));
+}
