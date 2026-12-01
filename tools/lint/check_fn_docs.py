@@ -11,7 +11,7 @@ import pathlib
 import re
 import sys
 
-FUNCTION = re.compile(r'\bpub\s+(?:(?:const|async|unsafe|extern)\s+)*fn\s+(\w+)\b')
+FUNCTION = re.compile(r"\bpub\s+(?:(?:const|async|unsafe|extern)\s+)*fn\s+(\w+)\b")
 TOKEN = re.compile(
     r'//[^\n]*|/\*|r(?P<hashes>\#*)".*?"(?P=hashes)'
     r'|"(?:\\.|[^"\\])*"|\'(?:\\.|[^\'\\\n])\'',

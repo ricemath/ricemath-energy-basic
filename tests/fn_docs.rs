@@ -44,6 +44,15 @@ fn given_missing_sections_when_checked_then_reports_location_and_all_sections() 
     ] {
         assert!(diagnostic.contains(expected), "{diagnostic}");
     }
+    for section in ["Usage", "Examples", "See also"] {
+        let source = format!(
+            "{}pub fn incomplete() {{}}",
+            DOCS.replace(&format!("/// # {section}\n"), "")
+        );
+        let output = check(&source);
+        assert_eq!(output.status.code(), Some(1));
+        assert!(String::from_utf8_lossy(&output.stdout).contains(&format!("# {section}")));
+    }
 }
 
 #[test]
