@@ -267,20 +267,38 @@ pub fn two_node_simulate<T: Float>(
     check("state", state[1], Rule::Finite)?;
     let len = t_out.len();
     if len == 0 {
-        return Err(Error::InvalidInput { name: "t_out", reason: "must not be empty" });
+        return Err(Error::InvalidInput {
+            name: "t_out",
+            reason: "must not be empty",
+        });
     }
     if q_air.len() != len {
-        return Err(Error::InvalidInput { name: "q_air", reason: "must have same length as t_out" });
+        return Err(Error::InvalidInput {
+            name: "q_air",
+            reason: "must have same length as t_out",
+        });
     }
     if q_mass.len() != len {
-        return Err(Error::InvalidInput { name: "q_mass", reason: "must have same length as t_out" });
+        return Err(Error::InvalidInput {
+            name: "q_mass",
+            reason: "must have same length as t_out",
+        });
     }
     if out.len() != len {
-        return Err(Error::InvalidInput { name: "out", reason: "must have same length as t_out" });
+        return Err(Error::InvalidInput {
+            name: "out",
+            reason: "must have same length as t_out",
+        });
     }
-    for &v in t_out { check("t_out", v, Rule::Finite)?; }
-    for &v in q_air { check("q_air", v, Rule::Finite)?; }
-    for &v in q_mass { check("q_mass", v, Rule::Finite)?; }
+    for &v in t_out {
+        check("t_out", v, Rule::Finite)?;
+    }
+    for &v in q_air {
+        check("q_air", v, Rule::Finite)?;
+    }
+    for &v in q_mass {
+        check("q_mass", v, Rule::Finite)?;
+    }
     let det = det_of(net)?;
     let r = rates(net);
     let fast = lam_fast(&r);
