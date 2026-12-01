@@ -41,9 +41,9 @@
 //! This is `x + (exp(A dt) - I) (x - x_ss)` with `exp(A dt) - I` from the divided difference
 //! of `exp_m1` at the two eigenvalues. The eigenvalues are real (an RC network).
 
+use crate::TwoNode;
 use crate::error::{Error, Rule, check, finite};
 use crate::float::Float;
-use crate::TwoNode;
 
 /// `a11`, `a12`, `a21`, `a22` and the eigenvalue gap `s`.
 struct Rates<T> {
@@ -97,10 +97,8 @@ fn rates<T: Float>(net: &TwoNode<T>) -> Rates<T> {
 
 /// Steady temperatures from a `det` that is already known to be greater than 0.
 fn steady_temps<T: Float>(net: &TwoNode<T>, det: T, t_out: T, q_air: T, q_mass: T) -> [T; 2] {
-    let x_air =
-        t_out + ((net.g_air_mass + net.g_mass_out) * q_air + net.g_air_mass * q_mass) / det;
-    let x_mass =
-        t_out + (net.g_air_mass * q_air + (net.g_air_out + net.g_air_mass) * q_mass) / det;
+    let x_air = t_out + ((net.g_air_mass + net.g_mass_out) * q_air + net.g_air_mass * q_mass) / det;
+    let x_mass = t_out + (net.g_air_mass * q_air + (net.g_air_out + net.g_air_mass) * q_mass) / det;
     [x_air, x_mass]
 }
 
