@@ -12,10 +12,16 @@ let pressures = [4.0_f64, 16.0, 64.0]; // Pa, positive magnitudes
 let flows = [0.02, 0.04, 0.08]; // m³/s
 let fit = power_law_fit(&pressures, &flows)?;
 let predicted = power_law_flow(fit.c, fit.n, 25.0)?; // m³/s at 25 Pa
-println!("c {}, n {}, log-space R² {}, predicted {predicted} m³/s", fit.c, fit.n, fit.r_squared);
+println!(
+    "c {}, n {}, log-space R² {}, predicted {predicted} m³/s",
+    fit.c, fit.n, fit.r_squared
+);
 assert!(fit.c > 0.0 && fit.n > 0.0 && fit.n <= 1.0);
 assert!(predicted > flows[1] && predicted < flows[2]);
-assert!(matches!(power_law_fit(&[4.0, 4.0], &[0.02, 0.03]), Err(Error::NoValue { .. })));
+assert!(matches!(
+    power_law_fit(&[4.0, 4.0], &[0.02, 0.03]),
+    Err(Error::NoValue { .. })
+));
 Ok::<(), Error>(())
 ```
 

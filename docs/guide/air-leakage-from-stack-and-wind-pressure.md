@@ -19,7 +19,10 @@ let combined = superpose_flows(qs.abs(), qw.abs(), n, 0.0)?;
 let area = leakage_area(c, n, 4.0, 1.2, 1.0)?; // Pa, kg/m³, discharge coefficient
 println!("Stack {stack} Pa, wind {wind} Pa, combined {combined} m³/s, area {area} m²");
 assert!(qs > 0.0 && qw < 0.0 && area > 0.0);
-assert!(matches!(superpose_flows(1.0, 1.0, 0.5, -3.0), Err(Error::NoValue { .. })));
+assert!(matches!(
+    superpose_flows(1.0, 1.0, 0.5, -3.0),
+    Err(Error::NoValue { .. })
+));
 Ok::<(), Error>(())
 ```
 
