@@ -63,9 +63,18 @@ fn f32_agrees_with_f64() {
     ] {
         let (aa, bb, cc) = (f64::from(a), f64::from(b), f64::from(c));
         for (got, want) in [
-            (balance_point(a, b, c).unwrap(), balance_point(aa, bb, cc).unwrap()),
-            (degree_day_energy(a, b, c).unwrap(), degree_day_energy(aa, bb, cc).unwrap()),
-            (ua_from_energy(a, b, c).unwrap(), ua_from_energy(aa, bb, cc).unwrap()),
+            (
+                balance_point(a, b, c).unwrap(),
+                balance_point(aa, bb, cc).unwrap(),
+            ),
+            (
+                degree_day_energy(a, b, c).unwrap(),
+                degree_day_energy(aa, bb, cc).unwrap(),
+            ),
+            (
+                ua_from_energy(a, b, c).unwrap(),
+                ua_from_energy(aa, bb, cc).unwrap(),
+            ),
         ] {
             assert!((f64::from(got) - want).abs() <= 8.0 * f64::from(f32::EPSILON) * want.abs());
         }
@@ -77,15 +86,48 @@ fn invalid_inputs<T: Float>() {
         degree_day_energy(T::ONE, T::ONE, T::ZERO),
         ua_from_energy(T::ONE, T::ONE, T::ZERO),
     ] {
-        assert!(matches!(result, Err(Error::InvalidInput { name: "efficiency", .. })));
+        assert!(matches!(
+            result,
+            Err(Error::InvalidInput {
+                name: "efficiency",
+                ..
+            })
+        ));
     }
-    assert!(matches!(balance_point(T::ONE, T::ZERO, T::ZERO), Err(Error::InvalidInput { name: "ua", .. })));
-    assert!(matches!(balance_point(T::NAN, T::NAN, T::ZERO), Err(Error::InvalidInput { name: "t_set", .. })));
-    assert!(matches!(balance_point(T::ONE, T::NAN, T::ZERO), Err(Error::InvalidInput { name: "gains", .. })));
-    assert!(matches!(degree_day_energy(-T::ONE, -T::ONE, T::ZERO), Err(Error::InvalidInput { name: "ua", .. })));
-    assert!(matches!(degree_day_energy(T::ONE, -T::ONE, T::ZERO), Err(Error::InvalidInput { name: "degree_days", .. })));
-    assert!(matches!(ua_from_energy(-T::ONE, T::ZERO, T::ZERO), Err(Error::InvalidInput { name: "energy", .. })));
-    assert!(matches!(ua_from_energy(T::ONE, T::ZERO, T::ZERO), Err(Error::InvalidInput { name: "degree_days", .. })));
+    assert!(matches!(
+        balance_point(T::ONE, T::ZERO, T::ZERO),
+        Err(Error::InvalidInput { name: "ua", .. })
+    ));
+    assert!(matches!(
+        balance_point(T::NAN, T::NAN, T::ZERO),
+        Err(Error::InvalidInput { name: "t_set", .. })
+    ));
+    assert!(matches!(
+        balance_point(T::ONE, T::NAN, T::ZERO),
+        Err(Error::InvalidInput { name: "gains", .. })
+    ));
+    assert!(matches!(
+        degree_day_energy(-T::ONE, -T::ONE, T::ZERO),
+        Err(Error::InvalidInput { name: "ua", .. })
+    ));
+    assert!(matches!(
+        degree_day_energy(T::ONE, -T::ONE, T::ZERO),
+        Err(Error::InvalidInput {
+            name: "degree_days",
+            ..
+        })
+    ));
+    assert!(matches!(
+        ua_from_energy(-T::ONE, T::ZERO, T::ZERO),
+        Err(Error::InvalidInput { name: "energy", .. })
+    ));
+    assert!(matches!(
+        ua_from_energy(T::ONE, T::ZERO, T::ZERO),
+        Err(Error::InvalidInput {
+            name: "degree_days",
+            ..
+        })
+    ));
 }
 
 #[test]
