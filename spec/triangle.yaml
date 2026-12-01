@@ -1,0 +1,29 @@
+name: triangle
+module: daily
+status: implemented
+row: TRIANGLE-DEGREE-DAYS
+functions: [hdd_single_triangle, cdd_single_triangle, hdd_double_triangle, cdd_double_triangle]
+signatures: |
+  pub fn hdd_single_triangle<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error>
+  pub fn cdd_single_triangle<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error>
+  pub fn hdd_double_triangle<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T) -> Result<T, Error>
+  pub fn cdd_double_triangle<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T) -> Result<T, Error>
+summary: "Heating and cooling degree days from single and double linear triangle profiles."
+fixture: ../data/triangle.tsv hdd_single_triangle
+formula: "d = t_max - t_min; mean = 0.5*t_min + 0.5*t_max; interior heating = (base-t_min)^2/(2*d), cooling = (t_max-base)^2/(2*d); outside the range use mean degree days; double = half of each single using t_min and t_min_next with shared t_max."
+range_note: "Finite inputs checked in argument order; t_min <= t_max and t_min_next <= t_max; InvalidInput names the failed argument; nonfinite arithmetic gives NoValue."
+citations:
+  - source: "Triangle profile integrated from its linear definition; no source text read."
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits; per-type NumPy mirror sets power-of-two k >= 16 and >= four times error/(eps*scale); scale = abs(o) + sum(abs(arguments)); replay values and errors with counts."
+    test: tests/triangle.rs
+  - route: X
+    what: "Independent NumPy trapezoid integration of the linear temperature profile; coarse comparison in the replay tests."
+    test: tests/triangle.rs
+  - route: P
+    what: "Heating minus cooling equals base minus profile mean; continuity at both endpoints; zero width agrees with mean method; both float types."
+    test: tests/triangle.rs
+types: [f32, f64]
