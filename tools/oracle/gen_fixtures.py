@@ -5,6 +5,8 @@ Run from the repository root with a Python that has mpmath, numpy and scipy (a f
     nice -n 10 python3 -I tools/oracle/gen_fixtures.py --date YYYY-MM-DD
 
 Writes tests/fixtures/values.tsv, tests/fixtures/values_f32.tsv and tests/fixtures/MANIFEST.
+--density K (default 1) leaves that output unchanged when K is 1. When K is greater than 1,
+--out DIR is required and the denser files are written only to DIR.
 Stops (exit 1) when routes O and S differ, when the float mirror of a stated method gives no
 value where the oracle has one (or a value where the oracle has none), when the mirror error
 is above MIRROR_LIMIT, or when a row cannot be computed.
@@ -23,9 +25,9 @@ import sys
 from dataclasses import dataclass, field
 from typing import TYPE_CHECKING
 
-import mpmath as mp
-import numpy as np
-import scipy
+import mpmath as mp  # pyright: ignore[reportMissingImports]
+import numpy as np  # pyright: ignore[reportMissingImports]
+import scipy  # pyright: ignore[reportMissingImports]
 
 if TYPE_CHECKING:
     from types import ModuleType
@@ -90,9 +92,12 @@ DAYS = [(-10.0, -2.0), (0.0, 10.0), (5.0, 20.0), (10.0, 18.0), (14.0, 30.0), (19
 BASES = [0.0, 10.0, 15.5, 18.0, 65.0]
 
 
-def day_points() -> list[tuple[list[float], list[list[float]]]]:
+def day_points(density: int = 1) -> list[tuple[list[float], list[list[float]]]]:
     """Return the grid of the one-day functions, with the hard cases."""
-    pts = [([tn, tx, b], []) for (tn, tx), b in itertools.product(DAYS, BASES)]
+    pts = densify(
+        [([tn, tx, b], []) for (tn, tx), b in itertools.product(DAYS, BASES)],
+        density,
+    )
     for tn, tx in [(5.0, 20.0), (-3.5, 11.0)]:
         m = 0.5 * (tn + tx)
         bases = [tn, tx, m, math.nextafter(tx, -INF), math.nextafter(tx, INF),
@@ -103,7 +108,7 @@ def day_points() -> list[tuple[list[float], list[list[float]]]]:
     return pts
 
 
-def double_points() -> list[tuple[list[float], list[list[float]]]]:
+def double_points(density: int = 1) -> list[tuple[list[float], list[list[float]]]]:
     """Return the grid of the double sine functions."""
     pts = []
     for (tn, tx), tn2, b in itertools.product(
@@ -111,53 +116,69 @@ def double_points() -> list[tuple[list[float], list[list[float]]]]:
     ):
         if tn2 <= tx:
             pts.append(([tn, tx, tn2, b], []))
+    pts = densify(pts, density)
     pts.append(([5.0, 20.0, 20.0, 19.999999], []))
     return pts
 
 
-def hourly_series(n: int, mean: float, amp: float) -> list[float]:
-    """Return n hourly temperatures of a daily sine with a weekly drift, two decimals."""
+def positions(n: int, density: int) -> list[int] | list[float]:
+    """Return sample positions 0 .. n - 1. Density above 1 fills between the integers."""
+    if density == 1 or n <= 1:
+        return list(range(n))
+    steps = (n - 1) * density
+    return [(n - 1) * j / steps for j in range(steps + 1)]
+
+
+def hourly_series(n: int, mean: float, amp: float, density: int = 1) -> list[float]:
+    """Return hourly temperatures of a daily sine with a weekly drift, two decimals."""
     return [round(mean + amp * math.sin(2 * math.pi * i / 24) + 0.3 * math.sin(i / 23.0), 2)
-            for i in range(n)]
+            for i in positions(n, density)]
 
 
-def hourly_points() -> list[tuple[list[float], list[list[float]]]]:
+def hourly_points(density: int = 1) -> list[tuple[list[float], list[list[float]]]]:
     """Return the grid of the hourly functions."""
-    pts = []
-    for lst in [hourly_series(24, 10.0, 8.0), hourly_series(168, 16.0, 6.0), [12.5],
-                hourly_series(24, 30.0, 4.0), hourly_series(744, -5.0, 9.0)]:
+    pts: list[tuple[list[float], list[list[float]]]] = []
+    series = [hourly_series(24, 10.0, 8.0, density), hourly_series(168, 16.0, 6.0, density),
+              [12.5], hourly_series(24, 30.0, 4.0, density), hourly_series(744, -5.0, 9.0, density)]
+    for lst in series:
         pts.extend(([b], [lst]) for b in [0.0, 15.5, 18.0, 24.0])
-    return pts
+    return densify(pts, density)
 
 
-def day_series(n: int, shift: float) -> list[float]:
-    """Return n (t_min, t_max) pairs, flattened."""
+def day_series(n: int, shift: float, density: int = 1) -> list[float]:
+    """Return (t_min, t_max) pairs, flattened. Density above 1 samples between the days."""
     out = []
-    for i in range(n):
+    for i in positions(n, density):
         m = shift + 9.0 * math.sin(2 * math.pi * i / 365) + 2.0 * math.sin(i * 0.7)
         amp = 5.0 + 2.0 * math.cos(i * 0.3)
         out += [round(m - amp, 2), round(m + amp, 2)]
     return out
 
 
-def sum_points() -> list[tuple[list[float], list[list[float]]]]:
+def sum_points(density: int = 1) -> list[tuple[list[float], list[list[float]]]]:
     """Return the grid of degree_day_sum."""
-    pts = []
-    for lst in [day_series(31, 8.0), day_series(1, 15.0), day_series(60, 12.0)]:
+    pts: list[tuple[list[float], list[list[float]]]] = []
+    series = [day_series(31, 8.0, density), day_series(1, 15.0, density),
+              day_series(60, 12.0, density)]
+    for lst in series:
         pts.extend(([b], [lst]) for b in [10.0, 15.5, 18.0])
-    return pts
+    return densify(pts, density)
 
 
-def erbs_points() -> list[tuple[list[float], list[list[float]]]]:
+def erbs_points(density: int = 1) -> list[tuple[list[float], list[list[float]]]]:
     """Return the grid of the monthly functions, with large |h| (the stable form)."""
-    pts = [([tm, sg, b, n], []) for tm, sg, b, n in itertools.product(
-        [-10.0, 0.0, 5.0, 10.0, 15.0, 18.0, 25.0], [1.0, 2.5, 5.0], [15.5, 18.0], [28.0, 31.0])]
+    pts = densify(
+        [([tm, sg, b, n], []) for tm, sg, b, n in itertools.product(
+            [-10.0, 0.0, 5.0, 10.0, 15.0, 18.0, 25.0], [1.0, 2.5, 5.0], [15.5, 18.0],
+            [28.0, 31.0])],
+        density,
+    )
     pts += [([40.0, 0.3, 10.0, 30.0], []), ([-20.0, 0.3, 18.0, 30.0], []),
             ([18.0, 2.0, 18.0, 30.0], []), ([17.9999, 2.0, 18.0, 1.0], [])]
     return pts
 
 
-def fit_data() -> list[list[list[float]]]:
+def fit_data(density: int = 1) -> list[list[list[float]]]:
     """Return the (dp, q) data sets of the fit."""
     noise = [0.013, -0.021, 0.008, 0.017, -0.011, -0.004, 0.009, -0.015, 0.002, 0.012]
     dp = [10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0, 45.0, 50.0, 60.0]
@@ -168,7 +189,9 @@ def fit_data() -> list[list[list[float]]]:
                  [round(0.5 * (50.0 + 0.001 * i) ** 0.6 * (1 + noise[i] * 1e-5), 9)
                   for i in range(6)]])
     sets.append([[1e-3, 1e-2, 1e-1], [5e3, 4e3, 3e3]])
-    return sets
+    if density == 1:
+        return sets
+    return [densify_curve(xs, ys, density) for xs, ys in sets]
 
 
 TN = [(0.01, 1e6), (0.005, 1e7)]
@@ -183,9 +206,61 @@ def p(*a: float) -> tuple[list[float], list[list[float]]]:
     return (list(a), [])
 
 
-def grid(*axes: list[float]) -> list[tuple[list[float], list[list[float]]]]:
+def densify(
+    points: list[tuple[list[float], list[list[float]]]],
+    density: int,
+) -> list[tuple[list[float], list[list[float]]]]:
+    """Return the grid with density times finer spacing along its stored order.
+
+    Today's points stay, in order, so they are a subset. density 1 returns the same
+    list. A segment whose list arguments differ in length stays two rows.
+    """
+    if density == 1 or len(points) < 2:
+        return points
+    out: list[tuple[list[float], list[list[float]]]] = []
+    for i, (cur_a, cur_l) in enumerate(points):
+        if i > 0:
+            prev_a, prev_l = points[i - 1]
+            same = len(cur_a) == len(prev_a) and len(cur_l) == len(prev_l)
+            same = same and all(len(u) == len(v) for u, v in zip(prev_l, cur_l, strict=True))
+            if same:
+                for step in range(1, density):
+                    t = step / density
+                    args = [x + (y - x) * t for x, y in zip(prev_a, cur_a, strict=True)]
+                    lists = [
+                        [x + (y - x) * t for x, y in zip(u, v, strict=True)]
+                        for u, v in zip(prev_l, cur_l, strict=True)
+                    ]
+                    out.append((args, lists))
+        out.append((cur_a, cur_l))
+    return out
+
+
+def densify_curve(xs: list[float], ys: list[float], density: int) -> list[list[float]]:
+    """Return the curve with density times finer spacing. Today's points stay in order."""
+    if density == 1 or len(xs) < 2:
+        return [xs, ys]
+    ox: list[float] = []
+    oy: list[float] = []
+    for i in range(1, len(xs)):
+        x0, x1 = xs[i - 1], xs[i]
+        y0, y1 = ys[i - 1], ys[i]
+        ox.append(x0)
+        oy.append(y0)
+        for step in range(1, density):
+            t = step / density
+            ox.append(x0 + (x1 - x0) * t)
+            oy.append(y0 + (y1 - y0) * t)
+    ox.append(xs[-1])
+    oy.append(ys[-1])
+    return [ox, oy]
+
+
+def grid(
+    *axes: list[float], density: int = 1,
+) -> list[tuple[list[float], list[list[float]]]]:
     """Return the product of the axes as grid points."""
-    return [p(*c) for c in itertools.product(*axes)]
+    return densify([p(*c) for c in itertools.product(*axes)], density)
 
 
 DAY_ARGS = [("t_min", "f"), ("t_max", "f"), ("base", "f")]
@@ -196,7 +271,7 @@ DD_VARIANTS = [f"{k}/{m}" for k in ["heating", "cooling"]
                for m in ["mean", "met_office", "single_sine"]]
 
 
-def functions() -> list[Fn]:
+def functions(density: int = 1) -> list[Fn]:
     """Return every function of the plan, in the order of the fixture file."""
     dbl_args = [("t_min", "f"), ("t_max", "f"), ("t_min_next", "f"), ("base", "f")]
     dbl_err = [("-", [5.0, 20.0, 21.0, 18.0], [], "InvalidInput:t_min_next"),
@@ -204,87 +279,94 @@ def functions() -> list[Fn]:
     hourly_err = [("-", [18.0], [[]], "InvalidInput:temps"),
                   ("-", [18.0], [[1.0, NAN]], "InvalidInput:temps"),
                   ("-", [NAN], [[1.0, 2.0]], "InvalidInput:base")]
-    out = [Fn(n, DAY_ARGS, ["-"], day_points(), "abs", errors=DAY_ERR)
+    def gd(*axes: list[float]) -> list[tuple[list[float], list[list[float]]]]:
+        return grid(*axes, density=density)
+
+    out = [Fn(n, DAY_ARGS, ["-"], day_points(density), "abs", errors=DAY_ERR)
            for n in ["hdd_mean", "cdd_mean", "hdd_met_office", "cdd_met_office"]]
-    out += [Fn(n, DAY_ARGS, ["-"], day_points(), "abs", errors=DAY_ERR)
+    out += [Fn(n, DAY_ARGS, ["-"], day_points(density), "abs", errors=DAY_ERR)
             for n in ["hdd_single_sine", "cdd_single_sine"]]
-    out += [Fn(n, dbl_args, ["-"], double_points(), "abs", errors=dbl_err)
+    out += [Fn(n, dbl_args, ["-"], double_points(density), "abs", errors=dbl_err)
             for n in ["hdd_double_sine", "cdd_double_sine"]]
-    out += [Fn(n, [("base", "f")], ["-"], hourly_points(), "abs", [("temps", "f")], hourly_err)
+    out += [Fn(n, [("base", "f")], ["-"], hourly_points(density), "abs", [("temps", "f")],
+               hourly_err)
             for n in ["hdd_hourly", "cdd_hourly"]]
-    out.append(Fn("degree_day_sum", [("base", "f")], DD_VARIANTS, sum_points(), "abs", [],
+    out.append(Fn("degree_day_sum", [("base", "f")], DD_VARIANTS, sum_points(density), "abs", [],
                   [("heating/mean", [18.0], [[]], "InvalidInput:days"),
                    ("cooling/met_office", [18.0], [[5.0, 4.0]], "InvalidInput:t_max"),
                    ("heating/single_sine", [18.0], [[NAN, 4.0]], "InvalidInput:t_min"),
                    ("heating/mean", [INF], [[1.0, 4.0]], "InvalidInput:base")]))
     erbs_args = [("t_mean", "f"), ("sigma", "p"), ("base", "f"), ("days", "p")]
-    out += [Fn(n, erbs_args, ["-"], erbs_points()) for n in ["hdd_monthly_erbs",
+    out += [Fn(n, erbs_args, ["-"], erbs_points(density)) for n in ["hdd_monthly_erbs",
                                                               "cdd_monthly_erbs"]]
     out.append(Fn("balance_point", [("t_set", "f"), ("gains", "f"), ("ua", "p")], ["-"],
-                  grid([18.0, 20.0, 21.0], [-100.0, 0.0, 500.0, 5000.0], [50.0, 250.0, 1000.0])))
+                  gd([18.0, 20.0, 21.0], [-100.0, 0.0, 500.0, 5000.0], [50.0, 250.0, 1000.0])))
     out.append(Fn("degree_day_energy", [("ua", "n"), ("degree_days", "n"), ("efficiency", "p")],
-                  ["-"], grid([0.0, 100.0, 250.0], [0.0, 1500.0, 3000.0], [0.8, 0.95, 3.5])))
+                  ["-"], gd([0.0, 100.0, 250.0], [0.0, 1500.0, 3000.0], [0.8, 0.95, 3.5])))
     out.append(Fn("ua_from_energy", [("energy", "n"), ("degree_days", "p"), ("efficiency", "p")],
-                  ["-"], grid([0.0, 1e6, 5e7], [150.0, 1500.0, 3000.0], [0.8, 1.0])))
+                  ["-"], gd([0.0, 1e6, 5e7], [150.0, 1500.0, 3000.0], [0.8, 1.0])))
     out.append(Fn("sherman_grimsrud_flow",
                   [("ela", "n"), ("dt", "f"), ("wind", "n"), ("c_stack", "n"), ("c_wind", "n")],
-                  ["-"], grid([0.01, 0.0, 0.05, 500.0], [10.0, -20.0, 0.0, 30.0], [3.0, 0.0, 10.0],
+                  ["-"], gd([0.01, 0.0, 0.05, 500.0], [10.0, -20.0, 0.0, 30.0], [3.0, 0.0, 10.0],
                               [2e-4, 0.0], [1e-4, 3e-4])))
     out.append(Fn("enhanced_flow",
                   [("c", "n"), ("n", "e"), ("dt", "f"), ("wind", "n"), ("c_stack", "n"),
                    ("c_wind", "n"), ("shelter", "n")],
-                  ["-"], grid([0.05, 0.2], [0.65, 0.5, 1.0], [25.0, -10.0, 0.0], [4.0, 0.0],
+                  ["-"], gd([0.05, 0.2], [0.65, 0.5, 1.0], [25.0, -10.0, 0.0], [4.0, 0.0],
                               [0.07, 0.1], [0.1], [0.5, 1.0])))
     out.append(Fn("air_changes_per_hour", [("flow", "n"), ("volume", "p")], ["-"],
-                  grid([0.0, 0.01, 0.1, 3.0], [100.0, 500.0])))
+                  gd([0.0, 0.01, 0.1, 3.0], [100.0, 500.0])))
     out.append(Fn("stack_pressure",
                   [("rho_out", "p"), ("g", "p"), ("height", "f"), ("t_in", "p"), ("t_out", "p")],
-                  ["-"], grid([1.2, 1.3], [9.81], [5.0, -3.0, 0.0], [293.15],
+                  ["-"], gd([1.2, 1.3], [9.81], [5.0, -3.0, 0.0], [293.15],
                               [263.15, 293.15, 303.15, 293.149])))
     out.append(Fn("wind_pressure", [("rho", "p"), ("cp", "f"), ("speed", "n")], ["-"],
-                  grid([1.2, 1.25], [0.7, -0.5, 0.0], [5.0, 0.0, 20.0])))
+                  gd([1.2, 1.25], [0.7, -0.5, 0.0], [5.0, 0.0, 20.0])))
     out.append(Fn("power_law_flow", [("c", "n"), ("n", "e"), ("dp", "f")], ["-"],
-                  grid([0.1, 0.01], [0.65, 0.5, 1.0], [4.0, -50.0, -4.0, 0.0, 1e-6, 50.0])))
+                  gd([0.1, 0.01], [0.65, 0.5, 1.0], [4.0, -50.0, -4.0, 0.0, 1e-6, 50.0])))
     out.append(Fn("leakage_area",
                   [("c", "n"), ("n", "e"), ("dp_ref", "p"), ("rho", "p"), ("cd", "p")], ["-"],
-                  grid([0.1, 0.01], [0.65, 0.5, 1.0], [4.0, 10.0, 50.0], [1.2], [1.0, 0.611])))
+                  gd([0.1, 0.01], [0.65, 0.5, 1.0], [4.0, 10.0, 50.0], [1.2], [1.0, 0.611])))
     out.append(Fn("superpose_flows",
                   [("q_stack", "n"), ("q_wind", "n"), ("n", "e"), ("b", "f")], ["-"],
-                  grid([0.05, 0.0, 0.01], [0.02, 0.0], [0.67, 0.5, 1.0], [-0.33, 0.0, 0.5]),
+                  gd([0.05, 0.0, 0.01], [0.02, 0.0], [0.67, 0.5, 1.0], [-0.33, 0.0, 0.5]),
                   errors=[("-", [0.01, 0.01, 1.0, -3.0], [], "NoValue")]))
-    out.append(Fn("power_law_fit", [], ["c", "n", "r2"], [([], s) for s in fit_data()], "cond",
-                  [("dp", "p"), ("q", "p")],
+    out.append(Fn("power_law_fit", [], ["c", "n", "r2"], [([], s) for s in fit_data(density)],
+                  "cond", [("dp", "p"), ("q", "p")],
                   [("c", [], [[], []], "InvalidInput:dp"),
                    ("c", [], [[10.0], [1.0]], "InvalidInput:dp"),
                    ("n", [], [[10.0, 20.0], [1.0]], "InvalidInput:q"),
                    ("n", [], [[10.0, 10.0, 10.0], [1.0, 2.0, 3.0]], "NoValue")]))
     out.append(Fn("rc1_time_constant", [("r", "p"), ("c", "p")], ["-"],
-                  [*grid([0.01, 0.001, 1.0], [1e6, 1e5, 1.0]), p(1e30, 1e30)]))
+                  [*gd([0.01, 0.001, 1.0], [1e6, 1e5, 1.0]), p(1e30, 1e30)]))
     out.append(Fn("rc1_steady", [("r", "p"), ("t_out", "f"), ("q", "f")], ["-"],
-                  grid([0.005, 0.05], [-10.0, 0.0, 20.0], [-1000.0, 0.0, 2000.0])))
+                  gd([0.005, 0.05], [-10.0, 0.0, 20.0], [-1000.0, 0.0, 2000.0])))
     step_args = [("r", "p"), ("c", "p"), ("dt", "n"), ("t0", "f"), ("t_out", "f"), ("q", "f")]
     out.append(Fn("rc1_step", step_args, ["-"],
-                  [p(r, c, dt, t0, to, q) for (r, c), dt, t0, to, q in itertools.product(
+                  densify([p(r, c, dt, t0, to, q) for (r, c), dt, t0, to, q in itertools.product(
                       TN, [60.0, 0.0, 1e-6, 1.0, 3600.0, 1e7], [20.0, -5.0], [-10.0, 10.0],
-                      [0.0, 1500.0])]))
+                      [0.0, 1500.0])], density)))
     set_args = [("r", "p"), ("c", "p"), ("dt", "p"), ("t0", "f"), ("t_out", "f"), ("t_set", "f")]
     out.append(Fn("rc1_heat_for_setpoint", set_args, ["-"],
-                  [p(r, c, dt, t0, to, ts) for (r, c), dt, t0, to, ts in itertools.product(
-                      TN, [600.0, 1.0, 3600.0, 1e6], [15.0, 22.0], [-10.0, 5.0], [21.0])]
-                  + [p(1.0, 1.0, 1e-30, 0.0, 0.0, 1e10)]))
+                  [*densify([p(r, c, dt, t0, to, ts)
+                             for (r, c), dt, t0, to, ts in itertools.product(
+                      TN, [600.0, 1.0, 3600.0, 1e6], [15.0, 22.0], [-10.0, 5.0], [21.0])], density),
+                   p(1.0, 1.0, 1e-30, 0.0, 0.0, 1e10)]))
     net_err = [("air", [*n, 10.0, 0.0, 0.0], [], "NoValue") for n in NO_PATH]
     out.append(Fn("two_node_steady", [*NET_ARGS, ("t_out", "f"), ("q_air", "f"),
                                       ("q_mass", "f")], ["air", "mass"],
-                  [p(*n, to, qa, qm) for n, to, qa, qm in itertools.product(
-                      NETS, [-5.0, 10.0], [0.0, 1000.0], [0.0, 300.0])], errors=net_err))
-    out.append(Fn("two_node_time_constants", NET_ARGS, ["long", "short"], [p(*n) for n in NETS],
+                  densify([p(*n, to, qa, qm) for n, to, qa, qm in itertools.product(
+                      NETS, [-5.0, 10.0], [0.0, 1000.0], [0.0, 300.0])], density), errors=net_err))
+    out.append(Fn("two_node_time_constants", NET_ARGS, ["long", "short"],
+                  densify([p(*n) for n in NETS], density),
                   errors=[("long", n, [], "NoValue") for n in NO_PATH]))
     out.append(Fn("two_node_step", [*NET_ARGS, ("dt", "n"), ("state", "f"), ("state", "f"),
                                     ("t_out", "f"), ("q_air", "f"), ("q_mass", "f")],
                   ["air", "mass"],
-                  [p(*n, dt, s0, s1, to, qa, 0.0) for n, dt, (s0, s1), to, qa in itertools.product(
+                  densify([p(*n, dt, s0, s1, to, qa, 0.0)
+                           for n, dt, (s0, s1), to, qa in itertools.product(
                       NETS, [600.0, 0.0, 1e-3, 3600.0, 1e6], [(20.0, 15.0), (-5.0, 30.0)],
-                      [-5.0], [0.0, 1000.0])],
+                      [-5.0], [0.0, 1000.0])], density),
                   errors=[("air", [*n, 60.0, 20.0, 15.0, 0.0, 0.0, 0.0], [], "NoValue")
                           for n in NO_PATH]))
     return out
@@ -335,9 +417,10 @@ def to_mp(a: list[float]) -> list[mp.mpf]:
 class Gen:
     """The rows of one fixture file (one float type)."""
 
-    def __init__(self, dtype: type) -> None:
-        """Set the type of the file."""
+    def __init__(self, dtype: type, density: int = 1) -> None:
+        """Set the type of the file and the grid density."""
         self.t = dtype
+        self.density = density
         self.eps = float(np.finfo(dtype).eps)
         self.max = float(np.finfo(dtype).max)
         self.tiny = float(np.finfo(dtype).tiny)
@@ -357,6 +440,7 @@ class Gen:
     def scale(self, fn: Fn, variant: str, row: Row) -> float:
         """Return the scale of a value row."""
         o = row.o
+        assert o is not None
         if fn.scale == "abs":
             if fn.name in {"hdd_hourly", "cdd_hourly"}:
                 n = len(row.lst[0])
@@ -427,6 +511,7 @@ class Gen:
         row.scale = self.scale(fn, variant, row)
         self.check_s(fn, variant, row)
         unit = self.eps * row.scale
+        assert mv is not None
         diff = abs(float(mp.mpf(float(mv)) - o))
         if unit == 0:
             if diff != 0:
@@ -457,7 +542,7 @@ class Gen:
         if xf is None:
             return
         x = xf(variant, list(row.a), [list(s) for s in row.lst])
-        if x is None:
+        if x is None or row.o is None:
             return
         if abs(x - float(row.o)) <= X_TOL * row.scale:
             row.x = x
@@ -484,7 +569,7 @@ class Gen:
 
     def run(self) -> None:
         """Compute every row of the file and set the tolerance factors."""
-        for fn in functions():
+        for fn in functions(self.density):
             start = len(self.rows)
             for variant in fn.variants:
                 for a, lst in fn.points:
@@ -559,6 +644,8 @@ def header(gen: Gen, n_rows: int, date: str) -> list[str]:
         gen_line,
         f"# file: {kind} values of every function of the plan; {n_rows} rows",
         *HEADER_TEXT,
+        *([(f"# density: {gen.density} (grids and sampled row counts K times today's, today's "
+            "points kept)")] if gen.density > 1 else []),
         (f"# largest difference of routes O and S in units of scale: {mp.nstr(st.s_diff, 3)} "
         f"over {st.s_rows} rows"),
         f"# largest mirror error per function/variant (units of eps * scale): {worst}",
@@ -567,22 +654,23 @@ def header(gen: Gen, n_rows: int, date: str) -> list[str]:
     ]
 
 
-def write(dtype: type, date: str) -> tuple[str, int]:
+def write(dtype: type, date: str, density: int = 1,
+          folder: pathlib.Path = FIX) -> tuple[str, int]:
     """Write one fixture file; return its name and its number of data rows."""
-    gen = Gen(dtype)
+    gen = Gen(dtype, density)
     gen.run()
     out = []
     for r in gen.rows:
         val = r.error == "-"
         out.append("\t".join([
             r.function, r.variant, ";".join(text(v) for v in r.a) if r.a else "-",
-            lst_text(r.lst), r.error, text(float(r.o)) if val else "-",
+            lst_text(r.lst), r.error, text(float(r.o)) if val and r.o is not None else "-",
             text(r.scale) if val else "-", str(r.k) if val else "-",
             text(r.x) if val and r.x is not None else "-",
         ]))
     name = "values_f32.tsv" if dtype is np.float32 else "values.tsv"
     lines = [*header(gen, len(out), date), "\t".join(COLUMNS), *out]
-    (FIX / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (folder / name).write_text("\n".join(lines) + "\n", encoding="utf-8")
     print(f"{name}: {len(out)} rows; O-S {mp.nstr(gen.st.s_diff, 3)}; dropped {gen.st.dropped}")
     return name, len(out)
 
@@ -591,13 +679,26 @@ def main() -> None:
     """Write both fixture files and the MANIFEST."""
     ap = argparse.ArgumentParser()
     ap.add_argument("--date", required=True)
+    ap.add_argument("--density", type=int, default=1)
+    ap.add_argument("--out", type=pathlib.Path)
     args = ap.parse_args()
-    FIX.mkdir(parents=True, exist_ok=True)
+    if args.density < 1:
+        ap.error("--density must be at least 1")
+    dense = args.density > 1
+    if dense and args.out is None:
+        ap.error("--out is required when --density is greater than 1")
+    folder = args.out if dense else FIX
+    if dense and folder.resolve() == FIX.resolve():
+        ap.error("--out must not be tests/fixtures/")
+    folder.mkdir(parents=True, exist_ok=True)
     try:
-        files = [write(np.float64, args.date), write(np.float32, args.date)]
+        files = [write(np.float64, args.date, args.density, folder),
+                 write(np.float32, args.date, args.density, folder)]
     except GenError as e:
         print(f"gen_fixtures: {e}", file=sys.stderr)
         sys.exit(1)
+    if dense:
+        return
     sources = ["tools/oracle/formulas.py", "tools/oracle/mirror.py", "tools/oracle/gen_fixtures.py"]
     m = [("# sha256 of each fixture file and of the generator sources; rows = data rows (0 for a"
          " source file). Written by tools/oracle/gen_fixtures.py; checked by"
