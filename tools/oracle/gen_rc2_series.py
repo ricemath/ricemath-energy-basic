@@ -6,6 +6,7 @@ import importlib.util
 import pathlib
 import platform
 import sys
+from typing import TYPE_CHECKING
 
 import mpmath as mp
 import numpy as np
@@ -14,13 +15,20 @@ from scipy.signal import cont2discrete, dlsim
 
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
+DType = type[np.float32] | type[np.float64]
+Case = tuple[list[float], float, list[float], list[float], list[float], list[float]]
+
+if TYPE_CHECKING:
+    from collections.abc import Iterator, Sequence
+    from types import ModuleType
 
 
-def load(name: str):
+def load(name: str) -> ModuleType:
     """Load an allowed oracle sibling by path."""
     spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
     if spec is None or spec.loader is None:
-        raise ImportError("could not load oracle module")
+        message = "could not load oracle module"
+        raise ImportError(message)
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
     spec.loader.exec_module(module)
@@ -30,7 +38,7 @@ def load(name: str):
 F = load("formulas")
 
 
-def float_step(variant, a, dtype):
+def float_step(variant: str, a: Sequence[float], dtype: DType) -> np.float32 | np.float64:
     """Mirror the crate's two-node step using the requested NumPy scalar type."""
     P = dtype
     ca, cm, gao, gam, gmo = map(P, a[:5])
@@ -62,7 +70,7 @@ def float_step(variant, a, dtype):
     return out[0 if variant == "air" else 1]
 
 
-def cases():
+def cases() -> Iterator[Case]:
     """Yield network, step size, state, and deterministic input slices."""
     nets = [
         [4.0, 9.0, 1.0, 0.5, 0.25],
@@ -78,7 +86,13 @@ def cases():
             yield net, dt, [20.0, -5.0], ts, qa, qm
 
 
-def scaled_step(net, dt, state, values, dtype):
+def scaled_step(
+    net: list[float],
+    dt: float,
+    state: list[float],
+    values: tuple[list[float], list[float], list[float]],
+    dtype: DType,
+) -> list[tuple[int, int, list[float], tuple[list[float], ...], float, float, int, float]]:
     """Return exact-oracle and float-mirror trajectories."""
     mirror_state = [dtype(value) for value in state]
     oracle_state = list(map(mp.mpf, state))
@@ -108,7 +122,14 @@ def scaled_step(net, dt, state, values, dtype):
             mirror = [
                 dtype(float(float_step(node, args, dtype))) for node in ("air", "mass")
             ]
-        scale_args = [*net, dt, *state, *values[0][: index + 1], *values[1][: index + 1], *values[2][: index + 1]]
+        scale_args = [
+            *net,
+            dt,
+            *state,
+            *values[0][: index + 1],
+            *values[1][: index + 1],
+            *values[2][: index + 1],
+        ]
         for node in range(2):
             exact = float(oracle[node])
             got = float(mirror[node])
@@ -116,15 +137,18 @@ def scaled_step(net, dt, state, values, dtype):
             units = abs(got - exact) / (eps * scale) if scale else 0.0
             k = max(16, 2 ** int(np.ceil(np.log2(max(1.0, 4.0 * units)))))
             if abs(got - exact) > k * eps * scale:
-                raise RuntimeError("float mirror exceeded oracle bound")
+                message = "float mirror exceeded oracle bound"
+                raise RuntimeError(message)
             prefix = tuple(part[: index + 1] for part in values)
-            rows.append((node, index, initial_args, prefix, exact, scale, k, float(y_out[index + 1, node])))
+            rows.append(
+                (node, index, initial_args, prefix, exact, scale, k, float(y_out[index + 1, node]))
+            )
         oracle_state = list(map(mp.mpf, [float(value) for value in mirror]))
         mirror_state = mirror
     return rows
 
 
-def main():
+def main() -> None:
     """Write f64 and f32 oracle tables."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
