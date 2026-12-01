@@ -1,0 +1,31 @@
+ricemath-energy-basic
+Copyright (c) 2026 Kevin J. Rice
+Licensed under MIT OR Apache-2.0 (see LICENSE-MIT and LICENSE-APACHE).
+
+Third-party material used to design and check this crate. No third-party code is in this
+repository: the Rust code is written new from the mathematics of the methods.
+
+1. The methods are those of the public method descriptions and papers named in spec/*.yaml
+   (the UK Met Office degree-day method, the single and double sine methods of Baskerville
+   and Emin and of Allen, the monthly degree days of Erbs, Klein and Beckman, the infiltration
+   model of Sherman and Grimsrud, the enhanced model and the power law of building air
+   leakage, the superposition of Walker and Wilson). No text source was read for the seed;
+   each source is cited as not read. No table of a handbook or standard is in this
+   repository.
+
+2. mpmath (Python package), version 1.4.1, BSD-3-Clause
+   Used only to compute the oracle values of the fixtures (routes O and S). No code of it is
+   in this repository; the generator imports it.
+
+3. numpy (Python package), version 2.5.5, BSD-3-Clause
+   Used only by the generator: the float64 and float32 mirror of the methods that sets the
+   tolerance factors, and route X values (polyfit, linalg). No code of it is in this
+   repository.
+
+4. scipy (Python package), version 1.18.1, BSD-3-Clause
+   Its public functions (integrate.quad, integrate.solve_ivp, linalg.expm) were called by the
+   generator for route X values. Its source was not read, and no code of it is in this
+   repository.
+
+5. libm (Rust crate), the only dependency, MIT OR Apache-2.0 (its own licence files ship
+   with the crate).

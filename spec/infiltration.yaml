@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: infiltration
+module: infiltration
+status: planned
+row: INFILTRATION-MODELS
+functions: [sherman_grimsrud_flow, enhanced_flow, air_changes_per_hour]
+signatures: |
+  pub fn sherman_grimsrud_flow<T: Float>(ela: T, dt: T, wind: T, c_stack: T, c_wind: T) -> Result<T, Error>
+  pub fn enhanced_flow<T: Float>(c: T, n: T, dt: T, wind: T, c_stack: T, c_wind: T, shelter: T) -> Result<T, Error>
+  pub fn air_changes_per_hour<T: Float>(flow: T, volume: T) -> Result<T, Error>
+summary: "air infiltration by the Sherman-Grimsrud model and by the enhanced model, and the air changes per hour"
+fixture: values.tsv sherman_grimsrud_flow
+formula: "Sherman-Grimsrud: Q = ELA sqrt(Cs |dT| + Cw U^2); enhanced: Qs = c Cs |dT|^n, Qw = c Cw (s U)^(2n), Q = sqrt(Qs^2 + Qw^2); ACH = 3600 Q / V"
+range_note: "ela, wind, c_stack, c_wind, c, shelter, flow at least 0; dt finite; n in (0, 1]; volume positive (else InvalidInput)"
+citations:
+  - source: "Sherman, M. H. and Grimsrud, D. T. (1980), infiltration-pressurization correlation: simplified physical modeling (paper; the LBL model)"
+    locator: "missing"
+    read: none
+  - source: "ASHRAE Handbook, Fundamentals, chapter on ventilation and infiltration (handbook; the basic and the enhanced model; no table is copied: the coefficients are caller inputs)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (Python package, BSD-3-Clause), version 1.4.1"
+    locator: "routes O and S only; the documentation was used, the source was not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/infiltration.rs
+  - route: X
+    what: "none independent: plain numpy float64 forms (coarse check) for the Sherman-Grimsrud model and the air changes; none for the enhanced model"
+    test: tests/infiltration.rs
+  - route: P
+    what: "the flow scales with ela and with c; with c_wind = 0 the flow is ela sqrt(c_stack |dt|); the sign of dt does not matter; f32 agrees with f64"
+    test: tests/infiltration.rs
+types: [f32, f64]

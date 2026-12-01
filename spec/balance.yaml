@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: balance
+module: balance
+status: planned
+row: BALANCE-POINT-ENERGY
+functions: [balance_point, degree_day_energy, ua_from_energy]
+signatures: |
+  pub fn balance_point<T: Float>(t_set: T, gains: T, ua: T) -> Result<T, Error>
+  pub fn degree_day_energy<T: Float>(ua: T, degree_days: T, efficiency: T) -> Result<T, Error>
+  pub fn ua_from_energy<T: Float>(energy: T, degree_days: T, efficiency: T) -> Result<T, Error>
+summary: "the balance-point temperature, the energy of a number of degree days, and the heat loss coefficient from a measured energy"
+fixture: values.tsv balance_point
+formula: "balance point: t_set - gains/ua; energy: 24 ua DD / efficiency; ua: energy efficiency / (24 DD)"
+range_note: "t_set, gains finite; ua positive (balance point) or at least 0 (energy); degree_days at least 0 (energy) or positive (ua); energy at least 0; efficiency positive (else InvalidInput)"
+citations:
+  - source: "the degree-day energy method (public method description; mathematics)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (Python package, BSD-3-Clause), version 1.4.1"
+    locator: "routes O and S only; the documentation was used, the source was not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/balance.rs
+  - route: X
+    what: "none independent: plain numpy float64 forms (coarse check)"
+    test: tests/balance.rs
+  - route: P
+    what: "ua_from_energy inverts degree_day_energy; zero gains give t_set; f32 agrees with f64"
+    test: tests/balance.rs
+types: [f32, f64]
