@@ -1,6 +1,6 @@
 [package]
 name = "ricemath-energy-basic"
-version = "0.0.0"
+version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
 description = "Basic building energy methods for f32 and f64: degree days (mean, Met Office, sine, hourly, monthly), infiltration (Sherman-Grimsrud, power law, blower-door fit) and small RC thermal models; no_std, no allocation, bit-identical on every platform through libm."

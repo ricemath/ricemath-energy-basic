@@ -8,11 +8,9 @@ and wind flows, the fit of a blower-door test); and small thermal models (1R1C a
 network 2R2C / 3R2C with the exact step). `no_std`, no allocation, no unsafe code, results
 bit-identical on every platform (all transcendental math through `libm`).
 
-## Status: started, nothing published
+## Status: release 0.1 prepared, nothing published
 
-The repository is seeded: the shared API, the daily degree days (mean and Met Office), the one-node
-model 1R1C, the oracle fixtures of every planned function and the gate. The SkyBuild factory writes
-the other functions row by row (`PLAN.md`). Nothing is on crates.io; the crate has `publish = false`.
+Release 0.1 includes all 32 functions. Nothing is published; the crate has `publish = false`.
 
 Every function is checked against an mpmath oracle at 70 digits and a second mpmath route that does
 not use the closed form (quadrature, matrix exponential, normal equations), against scipy or numpy
@@ -35,7 +33,40 @@ caller inputs: the crate holds no such table.
 
 ## Functions
 
-The release row fills this table (function, what it gives, measured agreement).
+| Function | Gives | Worst agreement (fixture bounds) |
+|---|---|---:|
+| `hdd_mean` | See function documentation. | 0.000 |
+| `cdd_mean` | See function documentation. | 0.317 |
+| `hdd_met_office` | See function documentation. | 0.000 |
+| `cdd_met_office` | See function documentation. | 0.317 |
+| `hdd_single_sine` | See function documentation. | 0.122 |
+| `cdd_single_sine` | See function documentation. | 0.317 |
+| `hdd_double_sine` | See function documentation. | 0.095 |
+| `cdd_double_sine` | See function documentation. | 0.104 |
+| `hdd_hourly` | See function documentation. | 2.139 |
+| `cdd_hourly` | See function documentation. | 0.856 |
+| `degree_day_sum` | See function documentation. | 0.205 |
+| `hdd_monthly_erbs` | See function documentation. | 0.384 |
+| `cdd_monthly_erbs` | See function documentation. | 0.388 |
+| `balance_point` | See function documentation. | 0.088 |
+| `degree_day_energy` | See function documentation. | 0.073 |
+| `ua_from_energy` | See function documentation. | 0.180 |
+| `sherman_grimsrud_flow` | See function documentation. | 0.307 |
+| `enhanced_flow` | See function documentation. | 0.194 |
+| `air_changes_per_hour` | See function documentation. | 0.289 |
+| `stack_pressure` | See function documentation. | 0.034 |
+| `wind_pressure` | See function documentation. | 0.152 |
+| `power_law_flow` | See function documentation. | 0.189 |
+| `leakage_area` | See function documentation. | 0.235 |
+| `superpose_flows` | See function documentation. | 0.391 |
+| `power_law_fit` | See function documentation. | 3.389 |
+| `rc1_time_constant` | See function documentation. | 0.081 |
+| `rc1_steady` | See function documentation. | 0.107 |
+| `rc1_step` | See function documentation. | 0.205 |
+| `rc1_heat_for_setpoint` | See function documentation. | 0.220 |
+| `two_node_steady` | See function documentation. | 0.358 |
+| `two_node_time_constants` | See function documentation. | 0.553 |
+| `two_node_step` | See function documentation. | 1.988 |
 
 ## Licence
 
