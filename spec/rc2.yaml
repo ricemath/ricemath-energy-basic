@@ -1,0 +1,35 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: rc2
+module: rc2
+status: planned
+row: RC-TWO-NODE
+functions: [two_node_steady, two_node_time_constants, two_node_step]
+signatures: |
+  pub fn two_node_steady<T: Float>(net: &TwoNode<T>, t_out: T, q_air: T, q_mass: T) -> Result<[T; 2], Error>
+  pub fn two_node_time_constants<T: Float>(net: &TwoNode<T>) -> Result<[T; 2], Error>
+  pub fn two_node_step<T: Float>(net: &TwoNode<T>, dt: T, state: [T; 2], t_out: T, q_air: T, q_mass: T) -> Result<[T; 2], Error>
+summary: "the two-node thermal network (2R2C, 3R2C): steady temperatures, the two time constants and the exact step over a time step"
+fixture: values.tsv two_node_steady
+formula: "dx/dt = A x + b with A = [[-(gao+gam)/ca, gam/ca], [gam/cm, -(gam+gmo)/cm]]; x_ss = -A^-1 b; tau = -1/lambda; x1 = x_ss + exp(A dt)(x0 - x_ss)"
+range_note: "c_air, c_mass positive; conductances at least 0; dt at least 0; state, t_out, q_air, q_mass finite (else InvalidInput with the name); NoValue when a node has no path to the outside"
+citations:
+  - source: "the matrix exponential of a 2 x 2 matrix with real eigenvalues (mathematics; Sylvester's formula and divided differences; no source text)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (Python package, BSD-3-Clause), version 1.4.1"
+    locator: "routes O and S only; the documentation was used, the source was not read"
+    read: none
+  - source: "scipy and numpy (Python packages, BSD-3-Clause), versions 1.18.1 and 2.5.5"
+    locator: "route X only (linalg.expm, linalg.solve, linalg.eigvals); the source was not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/rc2.rs
+  - route: X
+    what: "scipy.linalg.expm of the augmented 3 x 3 matrix, numpy.linalg.solve and numpy.linalg.eigvals in float64 (independent)"
+    test: tests/rc2.rs
+  - route: P
+    what: "dt = 0 gives the state; a long step reaches the steady state; two steps of dt equal one step of 2 dt; with g_air_mass = 0 each node is a 1R1C node (compare with rc1_step); f32 agrees with f64"
+    test: tests/rc2.rs
+types: [f32, f64]

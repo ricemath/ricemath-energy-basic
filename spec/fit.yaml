@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: fit
+module: fit
+status: planned
+row: BLOWER-DOOR-FIT
+functions: [power_law_fit]
+signatures: |
+  pub fn power_law_fit<T: Float>(dp: &[T], q: &[T]) -> Result<PowerLawFit<T>, Error>
+summary: "the fit of the power law q = c dp^n to the points of a blower-door test by least squares in the logarithms"
+fixture: values.tsv power_law_fit
+formula: "x = ln dp, y = ln q; n = Sxy/Sxx (centred sums), c = exp(mean y - n mean x), r^2 = Sxy^2/(Sxx Syy)"
+range_note: "dp at least 2 points; q of the same length; every element positive (else InvalidInput dp or q); NoValue when all dp are equal"
+citations:
+  - source: "ASTM E779 and ISO 9972 (standards of the fan pressurization test; the regression in the logarithms as public method descriptions; no text is copied)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (Python package, BSD-3-Clause), version 1.4.1"
+    locator: "routes O and S only; the documentation was used, the source was not read"
+    read: none
+  - source: "numpy (Python package, BSD-3-Clause), version 2.5.5"
+    locator: "route X only (polyfit, corrcoef); the source was not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/fit.rs
+  - route: X
+    what: "numpy.polyfit of degree 1 in the logarithms and numpy.corrcoef in float64 (independent)"
+    test: tests/fit.rs
+  - route: P
+    what: "points on an exact power law give that c and n with r^2 = 1; the fit does not change when all q are scaled (n) and scales c; the order of the points does not matter; f32 agrees with f64"
+    test: tests/fit.rs
+types: [f32, f64]

@@ -1,0 +1,185 @@
+//! The one-node thermal model 1R1C: one heat capacity `c` joined to the outside by one
+//! resistance `r`, with a heat input `q` at the node. Its time constant, its steady
+//! temperature, the exact step over a time step with constant inputs, and the heat input that
+//! reaches a set temperature at the end of one step.
+//!
+//! Row: seed. Spec: `spec/rc1.yaml`. Fixture rows: `tests/fixtures/values.tsv` (and the
+//! `_f32` twin), functions `rc1_time_constant`, `rc1_steady`, `rc1_step` and
+//! `rc1_heat_for_setpoint`.
+//!
+//! The model is `c dT/dt = (t_out - T) / r + q`. The units are the caller's (design point C9
+//! of `PLAN.md`): for example `r` in K/W, `c` in J/K, `q` in W, times in s, temperatures in
+//! degrees Celsius. Inputs are checked first, in the order of the arguments: `r` and `c`
+//! finite and greater than 0; `dt` finite and at least 0 (greater than 0 for
+//! `rc1_heat_for_setpoint`); temperatures and `q` finite. A result that is not finite is
+//! `Error::NoValue`. Method (design point C7; the tolerance factors of the fixture rows were
+//! measured for this operation order, `tools/oracle/mirror.py`):
+//!
+//! ```text
+//! tau = r * c
+//! steady:   t_ss = t_out + r * q
+//! step:     e = -exp_m1(-(dt / tau));  t1 = t0 + (t_ss - t0) * e
+//! setpoint: e = -exp_m1(-(dt / tau));  t_ss = t0 + (t_set - t0) / e;  q = (t_ss - t_out) / r
+//! ```
+//!
+//! `-exp_m1(-x)` is `1 - exp(-x)` without the cancellation of the plain form at a small time
+//! step. The step is exact for inputs that are constant over the step (zero-order hold).
+
+use crate::error::{Error, Rule, check, finite};
+use crate::float::Float;
+
+/// The time constant `r c` of the node.
+///
+/// `r` and `c` are finite and greater than 0.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"r"` or `"c"` for an input outside its domain;
+/// [`Error::NoValue`] when the product overflows.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_energy_basic::rc1::rc1_time_constant;
+/// // 0.005 K/W and 2e6 J/K: 1e4 s.
+/// assert!((rc1_time_constant(0.005_f64, 2e6).unwrap() - 1e4).abs() < 1e-9);
+/// ```
+pub fn rc1_time_constant<T: Float>(r: T, c: T) -> Result<T, Error> {
+    check("r", r, Rule::Positive)?;
+    check("c", c, Rule::Positive)?;
+    finite(r * c, "overflow")
+}
+
+/// The steady temperature `t_out + r q` of the node.
+///
+/// `r` is finite and greater than 0; `t_out` and `q` are finite.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"r"`, `"t_out"` or `"q"`; [`Error::NoValue`] on overflow.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_energy_basic::rc1::rc1_steady;
+/// // 2000 W through 0.005 K/W lifts the node 10 K above the outside.
+/// assert_eq!(rc1_steady(0.005_f64, -5.0, 2000.0).unwrap(), 5.0);
+/// ```
+pub fn rc1_steady<T: Float>(r: T, t_out: T, q: T) -> Result<T, Error> {
+    check("r", r, Rule::Positive)?;
+    check("t_out", t_out, Rule::Finite)?;
+    check("q", q, Rule::Finite)?;
+    finite(t_out + r * q, "overflow")
+}
+
+/// The node temperature after one time step `dt` from `t0`, with `t_out` and `q` constant
+/// over the step: `t_ss + (t0 - t_ss) exp(-dt / (r c))`.
+///
+/// `r`, `c` finite and greater than 0; `dt` finite and at least 0; `t0`, `t_out`, `q` finite.
+/// `dt = 0` gives `t0`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for the first input outside its domain, in the order of the
+/// arguments; [`Error::NoValue`] on overflow.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_energy_basic::rc1::rc1_step;
+/// // One time constant: the node moves 1 - 1/e of the way to its steady temperature 0.
+/// let t1 = rc1_step(1.0_f64, 3600.0, 3600.0, 20.0, 0.0, 0.0).unwrap();
+/// assert!((t1 - 20.0 * (-1.0_f64).exp()).abs() < 1e-12);
+/// ```
+pub fn rc1_step<T: Float>(r: T, c: T, dt: T, t0: T, t_out: T, q: T) -> Result<T, Error> {
+    check("r", r, Rule::Positive)?;
+    check("c", c, Rule::Positive)?;
+    check("dt", dt, Rule::NonNegative)?;
+    check("t0", t0, Rule::Finite)?;
+    check("t_out", t_out, Rule::Finite)?;
+    check("q", q, Rule::Finite)?;
+    let tau = r * c;
+    let t_ss = t_out + r * q;
+    let e = -(-(dt / tau)).exp_m1();
+    finite(t0 + (t_ss - t0) * e, "overflow")
+}
+
+/// The constant heat input over one time step `dt` that takes the node from `t0` to `t_set`
+/// at the end of the step.
+///
+/// `r`, `c` and `dt` finite and greater than 0; `t0`, `t_out` and `t_set` finite. The result
+/// is negative when the node must be cooled.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] for the first input outside its domain; [`Error::NoValue`] when
+/// the result is not finite (a time step so small against `r c` that the heat overflows).
+///
+/// # Example
+///
+/// ```
+/// use ricemath_energy_basic::rc1::{rc1_heat_for_setpoint, rc1_step};
+/// let q = rc1_heat_for_setpoint(0.01_f64, 1e6, 600.0, 15.0, 0.0, 20.0).unwrap();
+/// let t1 = rc1_step(0.01_f64, 1e6, 600.0, 15.0, 0.0, q).unwrap();
+/// assert!((t1 - 20.0).abs() < 1e-9);
+/// ```
+pub fn rc1_heat_for_setpoint<T: Float>(
+    r: T,
+    c: T,
+    dt: T,
+    t0: T,
+    t_out: T,
+    t_set: T,
+) -> Result<T, Error> {
+    check("r", r, Rule::Positive)?;
+    check("c", c, Rule::Positive)?;
+    check("dt", dt, Rule::Positive)?;
+    check("t0", t0, Rule::Finite)?;
+    check("t_out", t_out, Rule::Finite)?;
+    check("t_set", t_set, Rule::Finite)?;
+    let tau = r * c;
+    let e = -(-(dt / tau)).exp_m1();
+    let t_ss = t0 + (t_set - t0) / e;
+    finite((t_ss - t_out) / r, "overflow")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{rc1_heat_for_setpoint, rc1_steady, rc1_step, rc1_time_constant};
+    use crate::error::Error;
+
+    #[test]
+    fn step_limits() {
+        // dt = 0 keeps t0; a long step reaches the steady temperature.
+        assert_eq!(
+            rc1_step(0.01_f64, 1e5, 0.0, 12.5, 0.0, 100.0).unwrap(),
+            12.5
+        );
+        let ss = rc1_steady(0.01_f64, 0.0, 100.0).unwrap();
+        let t = rc1_step(0.01_f64, 1e5, 1e9, 12.5, 0.0, 100.0).unwrap();
+        assert!((t - ss).abs() < 1e-12);
+        // A very small step moves by about (t_ss - t0) dt / tau, without cancellation.
+        let t = rc1_step(1.0_f32, 1.0, 1e-6, 0.0, 1.0, 0.0).unwrap();
+        assert!((f64::from(t) - 9.999_995e-7).abs() <= 1e-12);
+    }
+
+    #[test]
+    fn errors() {
+        assert!(matches!(
+            rc1_time_constant(0.0_f64, 1.0),
+            Err(Error::InvalidInput { name: "r", .. })
+        ));
+        assert!(matches!(
+            rc1_step(1.0_f32, 1.0, -1.0, 0.0, 0.0, 0.0),
+            Err(Error::InvalidInput { name: "dt", .. })
+        ));
+        assert!(matches!(
+            rc1_heat_for_setpoint(1.0_f64, 1.0, 0.0, 0.0, 0.0, 1.0),
+            Err(Error::InvalidInput { name: "dt", .. })
+        ));
+        assert!(matches!(
+            rc1_time_constant(1e30_f32, 1e30),
+            Err(Error::NoValue { .. })
+        ));
+    }
+}

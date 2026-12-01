@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: daily
+module: daily
+status: implemented
+row: seed
+functions: [hdd_mean, cdd_mean, hdd_met_office, cdd_met_office]
+signatures: |
+  pub fn hdd_mean<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error>
+  pub fn cdd_mean<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error>
+  pub fn hdd_met_office<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error>
+  pub fn cdd_met_office<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error>
+summary: "the heating and cooling degree days of one day from its minimum and maximum: the mean method and the four-case method of the UK Met Office"
+fixture: values.tsv hdd_mean
+formula: "mean = (t_min + t_max)/2; mean method: max(base - mean, 0), max(mean - base, 0); Met Office heating: t_max <= base: base - mean; mean <= base: (base - t_min)/2 - (t_max - base)/4; t_min < base: (base - t_min)/4; else 0 (cooling mirrored)"
+range_note: "t_min, t_max, base finite and t_max >= t_min (else InvalidInput t_min, t_max or base); NoValue on overflow (f32)"
+citations:
+  - source: "UK Met Office, the degree-day equations of its published degree-day method (public method description, as quoted in the degree-day literature)"
+    locator: "missing"
+    read: none
+  - source: "CIBSE TM41, Degree-days: theory and application (guide; the plan names public method descriptions as the source)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (Python package, BSD-3-Clause), version 1.4.1"
+    locator: "routes O and S only; the documentation was used, the source was not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/daily.rs
+  - route: X
+    what: "none independent: a plain numpy float64 form of the mean method (coarse check); none for the Met Office method"
+    test: tests/daily.rs
+  - route: P
+    what: "hdd - cdd = base - mean in both methods; the four cases join without a jump (rows at base = t_min, t_max, mean and one ulp beside them); f32 agrees with f64; the input checks come first, in order"
+    test: tests/daily.rs
+types: [f32, f64]

@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "ricemath-energy-basic"
+version: 0.0.0
+license: "MIT OR Apache-2.0"
+authors:
+  - family-names: "Rice"
+    given-names: "Kevin J."
+abstract: "Basic building energy methods for f32 and f64: degree days (mean, Met Office, sine, hourly, monthly), infiltration models and the power law of air leakage with a blower-door fit, and small RC thermal models (1R1C, 2R2C, 3R2C) with the exact step."

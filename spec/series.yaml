@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: series
+module: series
+status: planned
+row: DEGREE-DAY-SERIES
+functions: [hdd_hourly, cdd_hourly, degree_day_sum]
+signatures: |
+  pub fn hdd_hourly<T: Float>(temps: &[T], base: T) -> Result<T, Error>
+  pub fn cdd_hourly<T: Float>(temps: &[T], base: T) -> Result<T, Error>
+  pub fn degree_day_sum<T: Float>(days: &[[T; 2]], base: T, kind: DegreeDayKind, method: DailyMethod) -> Result<T, Error>
+summary: "degree days from hourly temperatures, and the sum of the daily degree days of many days by a chosen method"
+fixture: values.tsv hdd_hourly
+formula: "hourly: sum over the hours of max(base - T, 0) (cooling: max(T - base, 0)) / 24; sum: the sum over the days of the daily function of the method"
+range_note: "temps and days not empty; every element finite; t_max >= t_min per day; base finite (else InvalidInput temps, days, t_min, t_max or base)"
+citations:
+  - source: "the definition of degree days from hourly data (public method description, as in CIBSE TM41; not read)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (Python package, BSD-3-Clause), version 1.4.1"
+    locator: "routes O and S only; the documentation was used, the source was not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/series.rs
+  - route: X
+    what: "none: the sums are checked against route O only"
+    test: tests/series.rs
+  - route: P
+    what: "the sum over one day equals the daily function; 24 equal hourly values give max(base - t, 0); heating minus cooling over the hours is base minus the mean; f32 agrees with f64"
+    test: tests/series.rs
+types: [f32, f64]

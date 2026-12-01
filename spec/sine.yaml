@@ -1,0 +1,39 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: sine
+module: sine
+status: planned
+row: SINE-DEGREE-DAYS
+functions: [hdd_single_sine, cdd_single_sine, hdd_double_sine, cdd_double_sine]
+signatures: |
+  pub fn hdd_single_sine<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error>
+  pub fn cdd_single_sine<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error>
+  pub fn hdd_double_sine<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T) -> Result<T, Error>
+  pub fn cdd_double_sine<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T) -> Result<T, Error>
+summary: "the heating and cooling degree days of one day by the single sine and the double sine methods"
+fixture: values.tsv hdd_single_sine
+formula: "T(theta) = mean + amp sin(theta); s = (base - mean)/amp; heating: ((base - mean)(pi/2 + asin s) + amp sqrt(1 - s^2))/pi inside (t_min, t_max), base - mean above t_max, 0 below t_min; cooling: ((mean - base)(pi/2 - asin s) + amp sqrt(1 - s^2))/pi; double sine: the mean of the single sine values of (t_min, t_max) and (t_min_next, t_max)"
+range_note: "t_min, t_max finite with t_max >= t_min; t_min_next finite with t_min_next <= t_max; base finite (else InvalidInput)"
+citations:
+  - source: "Baskerville, G. L. and Emin, P. (1969), rapid estimation of heat accumulation from maximum and minimum temperatures (paper; the single sine method)"
+    locator: "missing"
+    read: none
+  - source: "Allen, J. C. (1976), a modified sine wave method for calculating degree days (paper; the double sine method)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (Python package, BSD-3-Clause), version 1.4.1"
+    locator: "routes O and S only; the documentation was used, the source was not read"
+    read: none
+  - source: "scipy (Python package, BSD-3-Clause), version 1.18.1"
+    locator: "route X only (integrate.quad of the daily sine); the source was not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/sine.rs
+  - route: X
+    what: "scipy.integrate.quad of the positive part of the daily sine in float64 (independent of the closed form)"
+    test: tests/sine.rs
+  - route: P
+    what: "hdd - cdd = base - mean (single sine); the value joins the mean method when base is outside (t_min, t_max); rows with the base one ulp and 1e-7 amp beside t_max and t_min (the stable cos form); f32 agrees with f64"
+    test: tests/sine.rs
+types: [f32, f64]

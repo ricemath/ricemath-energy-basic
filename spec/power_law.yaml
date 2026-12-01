@@ -1,0 +1,37 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: power_law
+module: power_law
+status: planned
+row: POWER-LAW-LEAKAGE
+functions: [stack_pressure, wind_pressure, power_law_flow, leakage_area, superpose_flows]
+signatures: |
+  pub fn stack_pressure<T: Float>(rho_out: T, g: T, height: T, t_in: T, t_out: T) -> Result<T, Error>
+  pub fn wind_pressure<T: Float>(rho: T, cp: T, speed: T) -> Result<T, Error>
+  pub fn power_law_flow<T: Float>(c: T, n: T, dp: T) -> Result<T, Error>
+  pub fn leakage_area<T: Float>(c: T, n: T, dp_ref: T, rho: T, cd: T) -> Result<T, Error>
+  pub fn superpose_flows<T: Float>(q_stack: T, q_wind: T, n: T, b: T) -> Result<T, Error>
+summary: "the stack and wind pressure differences, the power-law flow through a leaky envelope, the leakage area at a reference pressure and the superposition of stack and wind flows"
+fixture: values.tsv stack_pressure
+formula: "stack: rho_out g h (T_in - T_out)/T_in; wind: rho Cp U^2/2; flow: sign(dp) c |dp|^n; area: c dp_ref^n sqrt(rho/(2 dp_ref))/Cd; superposition: (Qs^(1/n) + Qw^(1/n) + B (Qs Qw)^(1/(2n)))^n"
+range_note: "rho, g, t_in, t_out, dp_ref, cd positive; height, cp, dp, b finite; speed, c, q_stack, q_wind at least 0; n in (0, 1] (else InvalidInput); NoValue for a negative superposition sum"
+citations:
+  - source: "Walker, I. S. and Wilson, D. J. (1998), field validation of algebraic equations for stack and wind driven air infiltration calculations (paper; the superposition with an interaction factor, written from memory)"
+    locator: "missing"
+    read: none
+  - source: "the orifice and power-law relations of building air leakage (mathematics; public method descriptions)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (Python package, BSD-3-Clause), version 1.4.1"
+    locator: "routes O and S only; the documentation was used, the source was not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/power_law.rs
+  - route: X
+    what: "none independent: plain numpy float64 forms (coarse check); none for the superposition"
+    test: tests/power_law.rs
+  - route: P
+    what: "the flow is odd in dp; the superposition with b = 0 and one flow 0 gives the other flow; the stack pressure is 0 at equal temperatures; f32 agrees with f64"
+    test: tests/power_law.rs
+types: [f32, f64]

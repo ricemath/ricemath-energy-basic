@@ -1,0 +1,36 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: rc1
+module: rc1
+status: implemented
+row: seed
+functions: [rc1_time_constant, rc1_steady, rc1_step, rc1_heat_for_setpoint]
+signatures: |
+  pub fn rc1_time_constant<T: Float>(r: T, c: T) -> Result<T, Error>
+  pub fn rc1_steady<T: Float>(r: T, t_out: T, q: T) -> Result<T, Error>
+  pub fn rc1_step<T: Float>(r: T, c: T, dt: T, t0: T, t_out: T, q: T) -> Result<T, Error>
+  pub fn rc1_heat_for_setpoint<T: Float>(r: T, c: T, dt: T, t0: T, t_out: T, t_set: T) -> Result<T, Error>
+summary: "the one-node thermal model 1R1C: time constant, steady temperature, exact step over a time step and the heat that reaches a set temperature in one step"
+fixture: values.tsv rc1_time_constant
+formula: "c dT/dt = (t_out - T)/r + q; tau = r c; T_ss = t_out + r q; T1 = T0 + (T_ss - T0)(1 - exp(-dt/tau)); q_set = (T0 + (t_set - T0)/(1 - exp(-dt/tau)) - t_out)/r"
+range_note: "r, c positive; dt at least 0 (positive for the set temperature); temperatures and q finite (else InvalidInput with the name); NoValue when the result is not finite"
+citations:
+  - source: "the exact solution of a linear first-order ODE with constant input (mathematics; no source text)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (Python package, BSD-3-Clause), version 1.4.1"
+    locator: "routes O and S only; the documentation was used, the source was not read"
+    read: none
+  - source: "scipy (Python package, BSD-3-Clause), version 1.18.1"
+    locator: "route X only (integrate.solve_ivp); the source was not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/rc1.rs
+  - route: X
+    what: "scipy.integrate.solve_ivp (DOP853, rtol 1e-13) for rc1_step; plain numpy float64 forms (coarse) for the time constant and the steady temperature; none for the set temperature"
+    test: tests/rc1.rs
+  - route: P
+    what: "dt = 0 gives t0; a long step reaches the steady temperature; two steps of dt equal one step of 2 dt (within the bound); the set-temperature heat makes the step end at t_set; f32 agrees with f64"
+    test: tests/rc1.rs
+types: [f32, f64]

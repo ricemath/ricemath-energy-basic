@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: monthly
+module: monthly
+status: planned
+row: MONTHLY-ERBS
+functions: [hdd_monthly_erbs, cdd_monthly_erbs]
+signatures: |
+  pub fn hdd_monthly_erbs<T: Float>(t_mean: T, sigma: T, base: T, days: T) -> Result<T, Error>
+  pub fn cdd_monthly_erbs<T: Float>(t_mean: T, sigma: T, base: T, days: T) -> Result<T, Error>
+summary: "the monthly heating and cooling degree days of Erbs from the monthly mean temperature and the standard deviation of the daily means"
+fixture: values.tsv hdd_monthly_erbs
+formula: "h = (base - t_mean)/(sigma sqrt(N)); DD = sigma N^(3/2) (h/2 + ln(exp(-a h) + exp(a h))/(2a)), a = 1.698 (cooling: h with t_mean - base)"
+range_note: "t_mean, base finite; sigma, days positive (else InvalidInput)"
+citations:
+  - source: "Erbs, D. G., Klein, S. A. and Beckman, W. A. (1983), estimation of degree-days and ambient temperature bin data from monthly-average temperatures (paper; the form and a = 1.698 are written from memory of the textbook form)"
+    locator: "missing"
+    read: none
+  - source: "Duffie, J. A. and Beckman, W. A., Solar Engineering of Thermal Processes (book; quotes the form)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (Python package, BSD-3-Clause), version 1.4.1"
+    locator: "routes O and S only; the documentation was used, the source was not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits (routes O and S of the generator agree), values.tsv and its _f32 twin; the bound and the scale of the fixture header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/monthly.rs
+  - route: X
+    what: "none independent: the textbook form in numpy float64 (coarse check)"
+    test: tests/monthly.rs
+  - route: P
+    what: "heating minus cooling is days (base - t_mean); a large h gives days (base - t_mean); the value rises with base; f32 agrees with f64"
+    test: tests/monthly.rs
+types: [f32, f64]
