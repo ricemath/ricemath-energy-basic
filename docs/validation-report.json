@@ -1,5 +1,5 @@
 {"functions": [
-{"function": "hdd_mean", "type": "f64", "rows": 78, "error_rows": 10, "x_rows": 68, "worst": 0.001},
+{"function": "hdd_mean", "type": "f64", "rows": 78, "error_rows": 10, "x_rows": 68, "worst": 0.000},
 {"function": "cdd_mean", "type": "f64", "rows": 78, "error_rows": 10, "x_rows": 68, "worst": 0.317},
 {"function": "hdd_met_office", "type": "f64", "rows": 78, "error_rows": 10, "x_rows": 0, "worst": 0.000},
 {"function": "cdd_met_office", "type": "f64", "rows": 78, "error_rows": 10, "x_rows": 0, "worst": 0.317},
