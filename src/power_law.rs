@@ -67,16 +67,19 @@ fn check_n<T: Float>(n: T) -> Result<(), Error> {
 ///     4.0
 /// );
 /// ```
-pub fn stack_pressure<T: Float>(rho_out: T, g: T, height: T, t_in: T, t_out: T) -> Result<T, Error> {
+pub fn stack_pressure<T: Float>(
+    rho_out: T,
+    g: T,
+    height: T,
+    t_in: T,
+    t_out: T,
+) -> Result<T, Error> {
     check("rho_out", rho_out, Rule::Positive)?;
     check("g", g, Rule::Positive)?;
     check("height", height, Rule::Finite)?;
     check("t_in", t_in, Rule::Positive)?;
     check("t_out", t_out, Rule::Positive)?;
-    finite(
-        rho_out * g * height * ((t_in - t_out) / t_in),
-        "overflow",
-    )
+    finite(rho_out * g * height * ((t_in - t_out) / t_in), "overflow")
 }
 
 /// The wind pressure difference `rho cp speed^2 / 2`.
@@ -211,9 +214,7 @@ pub fn superpose_flows<T: Float>(q_stack: T, q_wind: T, n: T, b: T) -> Result<T,
     check_n(n)?;
     check("b", b, Rule::Finite)?;
     let inv = T::ONE / n;
-    let inner = q_stack.powf(inv)
-        + q_wind.powf(inv)
-        + b * (q_stack * q_wind).powf(inv * T::HALF);
+    let inner = q_stack.powf(inv) + q_wind.powf(inv) + b * (q_stack * q_wind).powf(inv * T::HALF);
     if inner < T::ZERO {
         Err(Error::NoValue {
             reason: "negative sum",

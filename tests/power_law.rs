@@ -106,9 +106,15 @@ fn stack_pressure_zero_when_temperatures_match() {
     ] {
         assert_eq!(stack_pressure(rho, g, h, t, t).unwrap(), 0.0);
     }
-    assert_eq!(stack_pressure(1.0_f32, 2.0, -4.0, 200.0, 200.0).unwrap(), 0.0);
+    assert_eq!(
+        stack_pressure(1.0_f32, 2.0, -4.0, 200.0, 200.0).unwrap(),
+        0.0
+    );
     // 1 * 1 * -4 * (200 - 100) / 200 = -2.
-    assert_eq!(stack_pressure(1.0_f64, 1.0, -4.0, 200.0, 100.0).unwrap(), -2.0);
+    assert_eq!(
+        stack_pressure(1.0_f64, 1.0, -4.0, 200.0, 100.0).unwrap(),
+        -2.0
+    );
     // 0.5 * 2 * -0.5 * 2^2 = -2.
     assert_eq!(wind_pressure(2.0_f64, -0.5, 2.0).unwrap(), -2.0);
 }
@@ -132,8 +138,12 @@ fn leakage_area_half_exponent_is_orifice() {
             "{c} {dp} {rho}: got {got} want {want}"
         );
     }
-    for (c, dp, rho) in [(2.0_f32, 4.0, 2.0), (0.25, 16.0, 8.0), (0.0, 4.0, 1.0), (0.5, 9.0, 2.0)]
-    {
+    for (c, dp, rho) in [
+        (2.0_f32, 4.0, 2.0),
+        (0.25, 16.0, 8.0),
+        (0.0, 4.0, 1.0),
+        (0.5, 9.0, 2.0),
+    ] {
         let got = leakage_area(c, 0.5, dp, rho, 1.0).unwrap();
         let want = c * (rho / 2.0).sqrt();
         let tol = 4.0 * f32::EPSILON * want.abs();
@@ -147,7 +157,10 @@ fn leakage_area_half_exponent_is_orifice() {
 fn agrees(narrow: f32, wide: f64) {
     let tol = 16.0 * f64::from(f32::EPSILON) * wide.abs();
     let diff = (f64::from(narrow) - wide).abs();
-    assert!(diff <= tol, "f32 {narrow} f64 {wide} diff {diff:e} tol {tol:e}");
+    assert!(
+        diff <= tol,
+        "f32 {narrow} f64 {wide} diff {diff:e} tol {tol:e}"
+    );
 }
 
 /// Route P: each f32 result is within 16 f32 eps, relative, of the f64 result.
@@ -174,8 +187,16 @@ fn f32_agrees_with_f64() {
         wind_pressure(rho, cp, speed).unwrap(),
         wind_pressure(f64::from(rho), f64::from(cp), f64::from(speed)).unwrap(),
     );
-    agrees(wind_pressure(1.5_f32, 0.25, 0.0).unwrap(), wind_pressure(1.5_f64, 0.25, 0.0).unwrap());
-    for (c, n, dp) in [(0.25_f32, 0.5, 4.0), (1.0, 0.75, -8.0), (0.0, 1.0, 3.0), (2.0, 1.0, 0.0)] {
+    agrees(
+        wind_pressure(1.5_f32, 0.25, 0.0).unwrap(),
+        wind_pressure(1.5_f64, 0.25, 0.0).unwrap(),
+    );
+    for (c, n, dp) in [
+        (0.25_f32, 0.5, 4.0),
+        (1.0, 0.75, -8.0),
+        (0.0, 1.0, 3.0),
+        (2.0, 1.0, 0.0),
+    ] {
         agrees(
             power_law_flow(c, n, dp).unwrap(),
             power_law_flow(f64::from(c), f64::from(n), f64::from(dp)).unwrap(),
@@ -254,7 +275,10 @@ fn negative_sum_and_bad_exponent() {
 fn inputs_are_checked_in_order() {
     assert!(matches!(
         stack_pressure(f64::NAN, f64::NAN, f64::NAN, f64::NAN, f64::NAN),
-        Err(Error::InvalidInput { name: "rho_out", .. })
+        Err(Error::InvalidInput {
+            name: "rho_out",
+            ..
+        })
     ));
     assert!(matches!(
         stack_pressure(1.0_f64, 9.0, 1.0, f64::NAN, f64::NAN),
