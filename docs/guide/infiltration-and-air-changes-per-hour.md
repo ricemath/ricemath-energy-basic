@@ -16,10 +16,8 @@ let volume = 300.0; // m³; both flows are m³/s with these illustrative coeffic
 let ach = air_changes_per_hour(basic, volume)?;
 println!("Basic {basic} m³/s, enhanced {enhanced} m³/s, basic ACH {ach} h⁻¹");
 assert!(basic > 0.0 && enhanced > 0.0 && ach > 0.0);
-assert!(matches!(
-    air_changes_per_hour(basic, 0.0),
-    Err(Error::InvalidInput { .. })
-));
+let error = air_changes_per_hour(basic, 0.0).expect_err("zero volume");
+assert!(matches!(error, Error::InvalidInput { .. }));
 Ok::<(), Error>(())
 ```
 
@@ -44,13 +42,7 @@ Use `?` or correct the first argument named by `Error::InvalidInput { name, reas
 
 ## Accuracy in the validation fixtures
 
-| Function | f64 worst | f32 worst |
-|---|---|---|
-| `sherman_grimsrud_flow` | 0.307 | 0.238 |
-| `enhanced_flow` | 0.194 | 0.153 |
-| `air_changes_per_hour` | 0.289 | 0.174 |
-
-The [report](../validation-report.json) measures error divided by epsilon times the fixture scale; [PLAN C8](../../PLAN.md#design-points) defines it. These are fixture results, not a universal relative-error bound or measured-building validation. The [spec](../../spec/infiltration.yaml) records citations as `read: none`; the method text has not been checked against them. Route X has no enhanced-model comparison.
+Across these three functions, the largest reported `worst` is 0.307 for f64 and 0.238 for f32. The [report](../validation-report.json) measures error divided by epsilon times the fixture scale; [PLAN C8](../../PLAN.md#design-points) defines it. These are fixture results, not a universal relative-error bound or measured-building validation. The [spec](../../spec/infiltration.yaml) records citations as `read: none`; the method text has not been checked against them. Route X has no enhanced-model comparison.
 
 ## Pitfalls with coefficients and f32 limits
 

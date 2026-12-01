@@ -12,16 +12,11 @@ let pressures = [4.0_f64, 16.0, 64.0]; // Pa, positive magnitudes
 let flows = [0.02, 0.04, 0.08]; // m³/s
 let fit = power_law_fit(&pressures, &flows)?;
 let predicted = power_law_flow(fit.c, fit.n, 25.0)?; // m³/s at 25 Pa
-println!(
-    "c {}, n {}, log-space R² {}, predicted {predicted} m³/s",
-    fit.c, fit.n, fit.r_squared
-);
+println!("Fit {fit:?}, predicted {predicted} m³/s");
 assert!(fit.c > 0.0 && fit.n > 0.0 && fit.n <= 1.0);
 assert!(predicted > flows[1] && predicted < flows[2]);
-assert!(matches!(
-    power_law_fit(&[4.0, 4.0], &[0.02, 0.03]),
-    Err(Error::NoValue { .. })
-));
+let error = power_law_fit(&[4.0, 4.0], &[0.02, 0.03]).expect_err("no pressure spread");
+assert!(matches!(error, Error::NoValue { .. }));
 Ok::<(), Error>(())
 ```
 
@@ -40,11 +35,7 @@ Use `?` or correct the slice named by `Error::InvalidInput { name, reason }`. Eq
 
 ## Accuracy in the validation fixtures
 
-| Function | f64 worst | f32 worst |
-|---|---|---|
-| `power_law_fit` | 3.389 | 1.625 |
-
-The [report](../validation-report.json) measures error divided by epsilon times the fixture scale; [PLAN C8](../../PLAN.md#design-points) defines it. These are fixture results, not a universal relative-error bound or a measurement uncertainty estimate. The [spec](../../spec/fit.yaml) records method citations as `read: none`. Route X compares with numpy log-space regression; Rust properties check exact power laws and flow scaling.
+The reported `worst` for `power_law_fit` is 3.389 for f64 and 1.625 for f32. The [report](../validation-report.json) measures error divided by epsilon times the fixture scale; [PLAN C8](../../PLAN.md#design-points) defines it. These are fixture results, not a universal relative-error bound or a measurement uncertainty estimate. The [spec](../../spec/fit.yaml) records method citations as `read: none`. Route X compares with numpy log-space regression; Rust properties check exact power laws and flow scaling.
 
 ## Pitfalls with regression and f32 limits
 

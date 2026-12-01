@@ -19,10 +19,8 @@ let combined = superpose_flows(qs.abs(), qw.abs(), n, 0.0)?;
 let area = leakage_area(c, n, 4.0, 1.2, 1.0)?; // Pa, kg/m³, discharge coefficient
 println!("Stack {stack} Pa, wind {wind} Pa, combined {combined} m³/s, area {area} m²");
 assert!(qs > 0.0 && qw < 0.0 && area > 0.0);
-assert!(matches!(
-    superpose_flows(1.0, 1.0, 0.5, -3.0),
-    Err(Error::NoValue { .. })
-));
+let error = superpose_flows(1.0, 1.0, 0.5, -3.0).expect_err("negative inner sum");
+assert!(matches!(error, Error::NoValue { .. }));
 Ok::<(), Error>(())
 ```
 
@@ -32,8 +30,7 @@ All numeric inputs must be finite. These units form one consistent example syste
 
 | Name | Unit | Valid range | Outside range |
 |---|---|---|---|
-| `rho_out`, `rho` | kg/m³ | > 0 | `InvalidInput` |
-| `g` | m/s² | > 0 | `InvalidInput` |
+| `rho_out`, `rho`; `g` | kg/m³; m/s² | > 0 | `InvalidInput` |
 | `height` | m from neutral pressure plane | Either sign | `InvalidInput` |
 | `t_in`, `t_out` | Absolute K | > 0 | `InvalidInput` |
 | `cp`, `b` | Dimensionless pressure / interaction coefficient | Either sign | `InvalidInput` |
@@ -49,15 +46,7 @@ Propagate errors with `?`, or correct the first argument named by `Error::Invali
 
 ## Accuracy in the validation fixtures
 
-| Function | f64 worst | f32 worst |
-|---|---|---|
-| `stack_pressure` | 0.031 | 0.034 |
-| `wind_pressure` | 0.152 | 0.040 |
-| `power_law_flow` | 0.189 | 0.100 |
-| `leakage_area` | 0.235 | 0.102 |
-| `superpose_flows` | 0.391 | 0.391 |
-
-The [report](../validation-report.json) measures error divided by epsilon times the fixture scale; see [PLAN C8](../../PLAN.md#design-points). These are fixture results, not a universal relative-error bound or validation against measured buildings. The [spec](../../spec/power_law.yaml) records citations as `read: none`. The Walker–Wilson form was written from memory; route X has no superposition comparison.
+Across these five functions, the largest reported `worst` is 0.391 for both f64 and f32. The [report](../validation-report.json) measures error divided by epsilon times the fixture scale; see [PLAN C8](../../PLAN.md#design-points). These are fixture results, not a universal relative-error bound or validation against measured buildings. The [spec](../../spec/power_law.yaml) records citations as `read: none`. The Walker–Wilson form was written from memory; route X has no superposition comparison.
 
 ## Pitfalls with signed flows and f32 limits
 

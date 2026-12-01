@@ -334,10 +334,8 @@ fn infiltration_and_air_changes_per_hour_block_1() -> Result<(), ricemath_energy
     let ach = air_changes_per_hour(basic, volume)?;
     println!("Basic {basic} m³/s, enhanced {enhanced} m³/s, basic ACH {ach} h⁻¹");
     assert!(basic > 0.0 && enhanced > 0.0 && ach > 0.0);
-    assert!(matches!(
-        air_changes_per_hour(basic, 0.0),
-        Err(Error::InvalidInput { .. })
-    ));
+    let error = air_changes_per_hour(basic, 0.0).expect_err("zero volume");
+    assert!(matches!(error, Error::InvalidInput { .. }));
     Ok::<(), Error>(())
     // infiltration_and_air_changes_per_hour_block_1_end
 }
@@ -358,10 +356,8 @@ fn air_leakage_from_stack_and_wind_pressure_block_1() -> Result<(), ricemath_ene
     let area = leakage_area(c, n, 4.0, 1.2, 1.0)?; // Pa, kg/m³, discharge coefficient
     println!("Stack {stack} Pa, wind {wind} Pa, combined {combined} m³/s, area {area} m²");
     assert!(qs > 0.0 && qw < 0.0 && area > 0.0);
-    assert!(matches!(
-        superpose_flows(1.0, 1.0, 0.5, -3.0),
-        Err(Error::NoValue { .. })
-    ));
+    let error = superpose_flows(1.0, 1.0, 0.5, -3.0).expect_err("negative inner sum");
+    assert!(matches!(error, Error::NoValue { .. }));
     Ok::<(), Error>(())
     // air_leakage_from_stack_and_wind_pressure_block_1_end
 }
@@ -375,16 +371,11 @@ fn blower_door_power_law_fit_block_1() -> Result<(), ricemath_energy_basic::Erro
     let flows = [0.02, 0.04, 0.08]; // m³/s
     let fit = power_law_fit(&pressures, &flows)?;
     let predicted = power_law_flow(fit.c, fit.n, 25.0)?; // m³/s at 25 Pa
-    println!(
-        "c {}, n {}, log-space R² {}, predicted {predicted} m³/s",
-        fit.c, fit.n, fit.r_squared
-    );
+    println!("Fit {fit:?}, predicted {predicted} m³/s");
     assert!(fit.c > 0.0 && fit.n > 0.0 && fit.n <= 1.0);
     assert!(predicted > flows[1] && predicted < flows[2]);
-    assert!(matches!(
-        power_law_fit(&[4.0, 4.0], &[0.02, 0.03]),
-        Err(Error::NoValue { .. })
-    ));
+    let error = power_law_fit(&[4.0, 4.0], &[0.02, 0.03]).expect_err("no pressure spread");
+    assert!(matches!(error, Error::NoValue { .. }));
     Ok::<(), Error>(())
     // blower_door_power_law_fit_block_1_end
 }
