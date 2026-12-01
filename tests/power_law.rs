@@ -300,6 +300,11 @@ fn inputs_are_checked_in_order() {
         power_law_flow(-1.0_f64, 0.0, f64::NAN),
         Err(Error::InvalidInput { name: "c", .. })
     ));
+}
+
+/// Later arguments are named only when the earlier ones are valid. Overflow is `NoValue`.
+#[test]
+fn later_inputs_and_overflow() {
     assert!(matches!(
         power_law_flow(1.0_f64, 0.65, f64::INFINITY),
         Err(Error::InvalidInput { name: "dp", .. })
