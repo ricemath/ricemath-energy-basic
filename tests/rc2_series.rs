@@ -27,7 +27,7 @@ fn replay<T: Float>(text: &str) {
             g_mass_out: args[4],
         };
         let mut output = vec![[T::ZERO; 2]; lists[0].len()];
-        two_node_simulate(
+        let result = two_node_simulate(
             &net,
             args[5],
             [args[6], args[7]],
@@ -35,8 +35,24 @@ fn replay<T: Float>(text: &str) {
             &lists[1],
             &lists[2],
             &mut output,
-        )
-        .unwrap();
+        );
+        if fields[4] != "-" {
+            match fields[4] {
+                "InvalidInput:dt" => assert!(matches!(
+                    result,
+                    Err(Error::InvalidInput { name: "dt", .. })
+                )),
+                "InvalidInput:t_out" => assert!(matches!(
+                    result,
+                    Err(Error::InvalidInput { name: "t_out", .. })
+                )),
+                "NoValue" => assert!(matches!(result, Err(Error::NoValue { .. }))),
+                error => panic!("unknown fixture error: {error}"),
+            }
+            rows += 1;
+            continue;
+        }
+        result.unwrap();
         let node = usize::from(fields[1] == "mass");
         let got = output[lists[0].len() - 1][node].to_f64();
         let oracle: f64 = fields[5].parse().unwrap();
@@ -58,7 +74,7 @@ fn replay<T: Float>(text: &str) {
         );
         rows += 1;
     }
-    assert_eq!(rows, 3510, "unexpected oracle fixture row count");
+    assert_eq!(rows, 3513, "unexpected oracle fixture row count");
 }
 
 #[test]
