@@ -1,0 +1,27 @@
+description = "Rust building energy calculations: heating and cooling degree days by mean, UK Met Office, single/double sine and Erbs monthly methods; Sherman-Grimsrud infiltration, blower-door power-law fits and 1R1C/2R2C/3R2C thermal models. Supports f32, f64 and no_std without allocation."
+topics = [
+    "rust", "no-std", "building-energy", "building-physics", "degree-days",
+    "heating-degree-days", "cooling-degree-days", "met-office", "single-sine",
+    "double-sine", "erbs", "infiltration", "sherman-grimsrud", "air-leakage",
+    "air-changes-per-hour", "blower-door", "power-law", "thermal-model",
+    "rc-model", "heat-loss",
+]
+search_phrases = [
+    "Rust heating degree days",
+    "Rust cooling degree days",
+    "UK Met Office degree day calculation",
+    "Baskerville Emin single sine degree days",
+    "Allen double sine degree days",
+    "Erbs monthly degree days",
+    "degree days from hourly temperatures",
+    "building balance point temperature",
+    "degree day heating energy Wh",
+    "Sherman Grimsrud LBL infiltration model",
+    "enhanced infiltration model Rust",
+    "air changes per hour from airflow",
+    "stack and wind pressure air leakage",
+    "blower door power law fit",
+    "1R1C exact thermal model step",
+    "2R2C 3R2C building thermal model",
+    "no_std building energy calculations",
+]
