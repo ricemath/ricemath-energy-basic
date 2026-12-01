@@ -8,3 +8,17 @@
 - Power law: stack and wind pressure, flow, leakage area, superposition and blower-door fit.
 - RC models: 1R1C and two-node 2R2C / 3R2C.
 - Validation report and tests cover all 32 functions for f32 and f64.
+
+## Owner release checklist
+
+Nothing has been published. Before the first publish:
+
+1. Check the MIT OR Apache-2.0 licence files and notices.
+2. Review the release, then remove `publish = false` in `Cargo.toml`.
+3. Review `cargo package --list` output.
+4. Run `cargo publish --dry-run`.
+5. Create and push the 0.1.0 tag when ready.
+
+Open points from `PLAN.md`: the method forms in adjustment 3 were written from memory and were not checked against sources. Adjustment 1 makes infiltration coefficients caller inputs; no handbook or standard tables are included. The gate pa <<cut 50 chars by kit>>
+
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 26 bytes)
