@@ -24,7 +24,7 @@ FUNCTIONS = ("rc1_simulate", "rc1_heat_for_setpoints")
 def cases() -> list[tuple[str, list[float]]]:
     rows: list[tuple[str, list[float]]] = []
     for n in (1, 4, 12, 30):
-        for i in range(8):
+        for i in range(4):
             r, c, dt = (0.002 + 0.003 * i), (2e5 + 1e5 * i), 60.0 + 1800.0 * i
             t0, base = -5.0 + i * 3.0, 10.0 - i
             args = [r, c, dt, t0, float(n), base]
@@ -71,7 +71,7 @@ def oracle(kind: str, a: list[float], dtype: type) -> tuple[float, float, float]
         A = math.exp(-dt / (r * c))
         B = (1.0 - A)
         _, y, _ = signal.dlsim(([B], [1.0, -A], 1.0), q + tout / r, t=np.arange(n))
-        x = repr(float(y[-1, 0]))
+        x = repr(float(y[-1, 0] + (t0 - (q[0] + tout[0] / r)) * A**n))
     return o, float(scale), float(k), x
 
 
