@@ -35,7 +35,13 @@ fn given_missing_sections_when_checked_then_reports_location_and_all_sections() 
     let output = check("pub fn bare() {}\n");
     assert_eq!(output.status.code(), Some(1));
     let diagnostic = String::from_utf8_lossy(&output.stdout);
-    for expected in ["src/nested/sample.rs:1", "bare", "# Usage", "# Examples", "# See also"] {
+    for expected in [
+        "src/nested/sample.rs:1",
+        "bare",
+        "# Usage",
+        "# Examples",
+        "# See also",
+    ] {
         assert!(diagnostic.contains(expected), "{diagnostic}");
     }
 }
@@ -72,7 +78,9 @@ fn given_attributes_and_non_items_when_checked_then_only_checks_public_items() {
 
 #[test]
 fn given_example_headings_when_checked_then_do_not_count_as_sections() {
-    let output = check("/// ```text\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\npub fn bare() {}");
+    let output = check(
+        "/// ```text\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\npub fn bare() {}",
+    );
     assert_eq!(output.status.code(), Some(1));
 }
 
