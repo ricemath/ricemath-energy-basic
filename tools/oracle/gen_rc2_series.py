@@ -54,11 +54,13 @@ def main():
                 arg = [t(x) for x in [*net, dt, *curf, to, a, m]]
                 mirror = np.array([F.two_node_step_o(v, list(map(mp.mpf, [float(x) for x in arg]))) for v in ('air','mass')], dtype=dtype)
                 # Route X: scipy discrete zero-order-hold system (float64, coarse check).
-                A, B, _, _, _ = cont2discrete((np.array([[-(net[2]+net[3])/net[0], net[3]/net[0]], [net[3]/net[1], -(net[3]+net[4])/net[1]]]), np.array([[net[2]/net[0],1/net[0],0],[net[4]/net[1],0,1/net[1]]]), np.eye(2), np.zeros((2,3))), dt, method='zoh')
-                # Coarse independently evaluated value is emitted for each transition.
-                x = np.array(curf,dtype=float)
-                u = np.array([to,a,m],dtype=float)
-                xnext = A @ x + B @ u
+                amat = np.array([[-(net[2]+net[3])/net[0], net[3]/net[0]], [net[3]/net[1], -(net[3]+net[4])/net[1]]])
+                bmat = np.array([[net[2]/net[0],1/net[0],0],[net[4]/net[1],0,1/net[1]]])
+                Ad, Bd, _, _, _ = cont2discrete((amat, bmat, np.eye(2), np.zeros((2,3))), dt, method='zoh')
+                # Route X runs independent scipy dlsim over the full prefix.
+                us = np.column_stack((np.asarray(ts[:i+1]), np.asarray(qa[:i+1]), np.asarray(qm[:i+1])))
+                tout_x, yout, _ = dlsim((Ad, Bd, np.eye(2), np.zeros((2,3)), 1.0), us, x0=np.asarray(state))
+                xnext = yout[-1]
                 for j in range(2):
                     o = float(oracle[j]); y=float(mirror[j]); scale=abs(o)+sum(abs(float(z)) for z in arg)
                     ratio=abs(y-o)/(eps*scale) if scale else 0.0
