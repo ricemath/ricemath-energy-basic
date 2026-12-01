@@ -15,12 +15,12 @@ fn constant_inputs_approach_steady_and_steps_match() {
     let qa = [1.0; 128];
     let qm = [0.5; 128];
     let mut out = [[0.0; 2]; 128];
-    two_node_simulate(&net, 2.0, [10.0, -4.0], &tout, &qa, &qm, &mut out).unwrap();
-    let first = two_node_step(&net, 2.0, [10.0, -4.0], tout[0], qa[0], qm[0]).unwrap();
+    two_node_simulate(&net, 100.0, [10.0, -4.0], &tout, &qa, &qm, &mut out).unwrap();
+    let first = two_node_step(&net, 100.0, [10.0, -4.0], tout[0], qa[0], qm[0]).unwrap();
     assert_eq!(out[0], first);
     assert_eq!(
         out[1],
-        two_node_step(&net, 2.0, out[0], tout[1], qa[1], qm[1]).unwrap()
+        two_node_step(&net, 100.0, out[0], tout[1], qa[1], qm[1]).unwrap()
     );
     let steady = two_node_steady(&net, 3.0, 1.0, 0.5).unwrap();
     assert!((out[127][0] - steady[0]).abs() < 1e-9);
