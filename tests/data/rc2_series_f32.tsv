@@ -1,0 +1,5 @@
+# generator=gen_rc2_series.py mpmath=n/a numpy=n/a scipy=n/a date=2026-12-01 precision=60
+# bound: |y-o| <= k eps scale
+function	variant	args	list	error	o	scale	k	x
+two_node_simulate	air	4;9;1;0.5;0.25;0.5;10;-4	3;3|1;1|0.5;0.5	-	0	40	16	0
+two_node_simulate	mass	4;9;1;0.5;0.25;0.5;10;-4	3;3|1;1|0.5;0.5	-	0	40	16	0
