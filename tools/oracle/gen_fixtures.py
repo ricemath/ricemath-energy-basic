@@ -271,7 +271,7 @@ DD_VARIANTS = [f"{k}/{m}" for k in ["heating", "cooling"]
                for m in ["mean", "met_office", "single_sine"]]
 
 
-def functions() -> list[Fn]:
+def functions(density: int = 1) -> list[Fn]:
     """Return every function of the plan, in the order of the fixture file."""
     dbl_args = [("t_min", "f"), ("t_max", "f"), ("t_min_next", "f"), ("base", "f")]
     dbl_err = [("-", [5.0, 20.0, 21.0, 18.0], [], "InvalidInput:t_min_next"),
@@ -279,87 +279,90 @@ def functions() -> list[Fn]:
     hourly_err = [("-", [18.0], [[]], "InvalidInput:temps"),
                   ("-", [18.0], [[1.0, NAN]], "InvalidInput:temps"),
                   ("-", [NAN], [[1.0, 2.0]], "InvalidInput:base")]
-    out = [Fn(n, DAY_ARGS, ["-"], day_points(), "abs", errors=DAY_ERR)
+    def gd(*axes: list[float]) -> list[tuple[list[float], list[list[float]]]]:
+        return grid(*axes, density=density)
+
+    out = [Fn(n, DAY_ARGS, ["-"], day_points(density), "abs", errors=DAY_ERR)
            for n in ["hdd_mean", "cdd_mean", "hdd_met_office", "cdd_met_office"]]
-    out += [Fn(n, DAY_ARGS, ["-"], day_points(), "abs", errors=DAY_ERR)
+    out += [Fn(n, DAY_ARGS, ["-"], day_points(density), "abs", errors=DAY_ERR)
             for n in ["hdd_single_sine", "cdd_single_sine"]]
-    out += [Fn(n, dbl_args, ["-"], double_points(), "abs", errors=dbl_err)
+    out += [Fn(n, dbl_args, ["-"], double_points(density), "abs", errors=dbl_err)
             for n in ["hdd_double_sine", "cdd_double_sine"]]
-    out += [Fn(n, [("base", "f")], ["-"], hourly_points(), "abs", [("temps", "f")], hourly_err)
+    out += [Fn(n, [("base", "f")], ["-"], hourly_points(density), "abs", [("temps", "f")], hourly_err)
             for n in ["hdd_hourly", "cdd_hourly"]]
-    out.append(Fn("degree_day_sum", [("base", "f")], DD_VARIANTS, sum_points(), "abs", [],
+    out.append(Fn("degree_day_sum", [("base", "f")], DD_VARIANTS, sum_points(density), "abs", [],
                   [("heating/mean", [18.0], [[]], "InvalidInput:days"),
                    ("cooling/met_office", [18.0], [[5.0, 4.0]], "InvalidInput:t_max"),
                    ("heating/single_sine", [18.0], [[NAN, 4.0]], "InvalidInput:t_min"),
                    ("heating/mean", [INF], [[1.0, 4.0]], "InvalidInput:base")]))
     erbs_args = [("t_mean", "f"), ("sigma", "p"), ("base", "f"), ("days", "p")]
-    out += [Fn(n, erbs_args, ["-"], erbs_points()) for n in ["hdd_monthly_erbs",
+    out += [Fn(n, erbs_args, ["-"], erbs_points(density)) for n in ["hdd_monthly_erbs",
                                                               "cdd_monthly_erbs"]]
     out.append(Fn("balance_point", [("t_set", "f"), ("gains", "f"), ("ua", "p")], ["-"],
-                  grid([18.0, 20.0, 21.0], [-100.0, 0.0, 500.0, 5000.0], [50.0, 250.0, 1000.0])))
+                  gd([18.0, 20.0, 21.0], [-100.0, 0.0, 500.0, 5000.0], [50.0, 250.0, 1000.0])))
     out.append(Fn("degree_day_energy", [("ua", "n"), ("degree_days", "n"), ("efficiency", "p")],
-                  ["-"], grid([0.0, 100.0, 250.0], [0.0, 1500.0, 3000.0], [0.8, 0.95, 3.5])))
+                  ["-"], gd([0.0, 100.0, 250.0], [0.0, 1500.0, 3000.0], [0.8, 0.95, 3.5])))
     out.append(Fn("ua_from_energy", [("energy", "n"), ("degree_days", "p"), ("efficiency", "p")],
-                  ["-"], grid([0.0, 1e6, 5e7], [150.0, 1500.0, 3000.0], [0.8, 1.0])))
+                  ["-"], gd([0.0, 1e6, 5e7], [150.0, 1500.0, 3000.0], [0.8, 1.0])))
     out.append(Fn("sherman_grimsrud_flow",
                   [("ela", "n"), ("dt", "f"), ("wind", "n"), ("c_stack", "n"), ("c_wind", "n")],
-                  ["-"], grid([0.01, 0.0, 0.05, 500.0], [10.0, -20.0, 0.0, 30.0], [3.0, 0.0, 10.0],
+                  ["-"], gd([0.01, 0.0, 0.05, 500.0], [10.0, -20.0, 0.0, 30.0], [3.0, 0.0, 10.0],
                               [2e-4, 0.0], [1e-4, 3e-4])))
     out.append(Fn("enhanced_flow",
                   [("c", "n"), ("n", "e"), ("dt", "f"), ("wind", "n"), ("c_stack", "n"),
                    ("c_wind", "n"), ("shelter", "n")],
-                  ["-"], grid([0.05, 0.2], [0.65, 0.5, 1.0], [25.0, -10.0, 0.0], [4.0, 0.0],
+                  ["-"], gd([0.05, 0.2], [0.65, 0.5, 1.0], [25.0, -10.0, 0.0], [4.0, 0.0],
                               [0.07, 0.1], [0.1], [0.5, 1.0])))
     out.append(Fn("air_changes_per_hour", [("flow", "n"), ("volume", "p")], ["-"],
-                  grid([0.0, 0.01, 0.1, 3.0], [100.0, 500.0])))
+                  gd([0.0, 0.01, 0.1, 3.0], [100.0, 500.0])))
     out.append(Fn("stack_pressure",
                   [("rho_out", "p"), ("g", "p"), ("height", "f"), ("t_in", "p"), ("t_out", "p")],
-                  ["-"], grid([1.2, 1.3], [9.81], [5.0, -3.0, 0.0], [293.15],
+                  ["-"], gd([1.2, 1.3], [9.81], [5.0, -3.0, 0.0], [293.15],
                               [263.15, 293.15, 303.15, 293.149])))
     out.append(Fn("wind_pressure", [("rho", "p"), ("cp", "f"), ("speed", "n")], ["-"],
-                  grid([1.2, 1.25], [0.7, -0.5, 0.0], [5.0, 0.0, 20.0])))
+                  gd([1.2, 1.25], [0.7, -0.5, 0.0], [5.0, 0.0, 20.0])))
     out.append(Fn("power_law_flow", [("c", "n"), ("n", "e"), ("dp", "f")], ["-"],
-                  grid([0.1, 0.01], [0.65, 0.5, 1.0], [4.0, -50.0, -4.0, 0.0, 1e-6, 50.0])))
+                  gd([0.1, 0.01], [0.65, 0.5, 1.0], [4.0, -50.0, -4.0, 0.0, 1e-6, 50.0])))
     out.append(Fn("leakage_area",
                   [("c", "n"), ("n", "e"), ("dp_ref", "p"), ("rho", "p"), ("cd", "p")], ["-"],
-                  grid([0.1, 0.01], [0.65, 0.5, 1.0], [4.0, 10.0, 50.0], [1.2], [1.0, 0.611])))
+                  gd([0.1, 0.01], [0.65, 0.5, 1.0], [4.0, 10.0, 50.0], [1.2], [1.0, 0.611])))
     out.append(Fn("superpose_flows",
                   [("q_stack", "n"), ("q_wind", "n"), ("n", "e"), ("b", "f")], ["-"],
-                  grid([0.05, 0.0, 0.01], [0.02, 0.0], [0.67, 0.5, 1.0], [-0.33, 0.0, 0.5]),
+                  gd([0.05, 0.0, 0.01], [0.02, 0.0], [0.67, 0.5, 1.0], [-0.33, 0.0, 0.5]),
                   errors=[("-", [0.01, 0.01, 1.0, -3.0], [], "NoValue")]))
-    out.append(Fn("power_law_fit", [], ["c", "n", "r2"], [([], s) for s in fit_data()], "cond",
+    out.append(Fn("power_law_fit", [], ["c", "n", "r2"], [([], s) for s in fit_data(density)], "cond",
                   [("dp", "p"), ("q", "p")],
                   [("c", [], [[], []], "InvalidInput:dp"),
                    ("c", [], [[10.0], [1.0]], "InvalidInput:dp"),
                    ("n", [], [[10.0, 20.0], [1.0]], "InvalidInput:q"),
                    ("n", [], [[10.0, 10.0, 10.0], [1.0, 2.0, 3.0]], "NoValue")]))
     out.append(Fn("rc1_time_constant", [("r", "p"), ("c", "p")], ["-"],
-                  [*grid([0.01, 0.001, 1.0], [1e6, 1e5, 1.0]), p(1e30, 1e30)]))
+                  [*gd([0.01, 0.001, 1.0], [1e6, 1e5, 1.0]), p(1e30, 1e30)]))
     out.append(Fn("rc1_steady", [("r", "p"), ("t_out", "f"), ("q", "f")], ["-"],
-                  grid([0.005, 0.05], [-10.0, 0.0, 20.0], [-1000.0, 0.0, 2000.0])))
+                  gd([0.005, 0.05], [-10.0, 0.0, 20.0], [-1000.0, 0.0, 2000.0])))
     step_args = [("r", "p"), ("c", "p"), ("dt", "n"), ("t0", "f"), ("t_out", "f"), ("q", "f")]
     out.append(Fn("rc1_step", step_args, ["-"],
-                  [p(r, c, dt, t0, to, q) for (r, c), dt, t0, to, q in itertools.product(
+                  densify([p(r, c, dt, t0, to, q) for (r, c), dt, t0, to, q in itertools.product(
                       TN, [60.0, 0.0, 1e-6, 1.0, 3600.0, 1e7], [20.0, -5.0], [-10.0, 10.0],
-                      [0.0, 1500.0])]))
+                      [0.0, 1500.0])], density)))
     set_args = [("r", "p"), ("c", "p"), ("dt", "p"), ("t0", "f"), ("t_out", "f"), ("t_set", "f")]
     out.append(Fn("rc1_heat_for_setpoint", set_args, ["-"],
-                  [p(r, c, dt, t0, to, ts) for (r, c), dt, t0, to, ts in itertools.product(
-                      TN, [600.0, 1.0, 3600.0, 1e6], [15.0, 22.0], [-10.0, 5.0], [21.0])]
+                  densify([p(r, c, dt, t0, to, ts) for (r, c), dt, t0, to, ts in itertools.product(
+                      TN, [600.0, 1.0, 3600.0, 1e6], [15.0, 22.0], [-10.0, 5.0], [21.0])], density)
                   + [p(1.0, 1.0, 1e-30, 0.0, 0.0, 1e10)]))
     net_err = [("air", [*n, 10.0, 0.0, 0.0], [], "NoValue") for n in NO_PATH]
     out.append(Fn("two_node_steady", [*NET_ARGS, ("t_out", "f"), ("q_air", "f"),
                                       ("q_mass", "f")], ["air", "mass"],
-                  [p(*n, to, qa, qm) for n, to, qa, qm in itertools.product(
-                      NETS, [-5.0, 10.0], [0.0, 1000.0], [0.0, 300.0])], errors=net_err))
-    out.append(Fn("two_node_time_constants", NET_ARGS, ["long", "short"], [p(*n) for n in NETS],
+                  densify([p(*n, to, qa, qm) for n, to, qa, qm in itertools.product(
+                      NETS, [-5.0, 10.0], [0.0, 1000.0], [0.0, 300.0])], density), errors=net_err))
+    out.append(Fn("two_node_time_constants", NET_ARGS, ["long", "short"], densify([p(*n) for n in NETS], density),
                   errors=[("long", n, [], "NoValue") for n in NO_PATH]))
     out.append(Fn("two_node_step", [*NET_ARGS, ("dt", "n"), ("state", "f"), ("state", "f"),
                                     ("t_out", "f"), ("q_air", "f"), ("q_mass", "f")],
                   ["air", "mass"],
-                  [p(*n, dt, s0, s1, to, qa, 0.0) for n, dt, (s0, s1), to, qa in itertools.product(
+                  densify([p(*n, dt, s0, s1, to, qa, 0.0) for n, dt, (s0, s1), to, qa in itertools.product(
                       NETS, [600.0, 0.0, 1e-3, 3600.0, 1e6], [(20.0, 15.0), (-5.0, 30.0)],
-                      [-5.0], [0.0, 1000.0])],
+                      [-5.0], [0.0, 1000.0])], density),
                   errors=[("air", [*n, 60.0, 20.0, 15.0, 0.0, 0.0, 0.0], [], "NoValue")
                           for n in NO_PATH]))
     return out
@@ -559,7 +562,7 @@ class Gen:
 
     def run(self) -> None:
         """Compute every row of the file and set the tolerance factors."""
-        for fn in functions():
+        for fn in functions(self.density):
             start = len(self.rows)
             for variant in fn.variants:
                 for a, lst in fn.points:
