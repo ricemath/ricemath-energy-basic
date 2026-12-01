@@ -1,15 +1,14 @@
 """Generate upper-cutoff references without calling the Rust implementation."""
 
 import argparse
-from collections.abc import Iterator
 import math
 import pathlib
 import platform
+from collections.abc import Iterator
 
 import mpmath as mp
 import numpy as np
 import scipy
-
 
 Scalar = mp.mpf | np.float32 | np.float64
 DType = type[np.float32] | type[np.float64]
@@ -133,8 +132,10 @@ def generate(dtype: DType, date: str) -> None:
     """Write generated rows with measured power-of-two bounds and provenance."""
     lines = [
         f"# generator: tools/oracle/gen_sine_cutoff.py version 1; date: {date}",
-        f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
-        f"numpy {np.__version__}; scipy {scipy.__version__}",
+        (
+            f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
+            f"numpy {np.__version__}; scipy {scipy.__version__}"
+        ),
         "# Route O: mpmath 60 digits; route X: numpy trapezoid, 100000 intervals",
         "# bound: |y-o| <= k eps scale; scale = |o| + sum |argument|",
         "# k: power of two >= 16 and >= 4 * numpy float mirror error / (eps scale)",
@@ -165,7 +166,7 @@ def generate(dtype: DType, date: str) -> None:
                 k = 16
                 while k < ratio:
                     k *= 2
-                x = integration(args, vertical=vertical)
+                x = float(integration(args, vertical=vertical))
                 lines.append(
                     f"{name}\t{encoded}\tok\t{mp.nstr(oracle, 65)}\t{k}\t"
                     f"{mp.nstr(scale, 65)}\t{x!r}"

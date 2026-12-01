@@ -1,0 +1,30 @@
+# Upper cutoffs share the existing sine module.
+name: sine_cutoff
+module: sine
+status: implemented
+row: SINE-UPPER-CUTOFFS
+functions: [cdd_single_sine_horizontal, cdd_single_sine_vertical, cdd_double_sine_horizontal, cdd_double_sine_vertical]
+signatures: |
+  pub fn cdd_single_sine_horizontal<T: Float>(t_min: T, t_max: T, base: T, upper: T) -> Result<T, Error>
+  pub fn cdd_single_sine_vertical<T: Float>(t_min: T, t_max: T, base: T, upper: T) -> Result<T, Error>
+  pub fn cdd_double_sine_horizontal<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T, upper: T) -> Result<T, Error>
+  pub fn cdd_double_sine_vertical<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T, upper: T) -> Result<T, Error>
+summary: "Horizontal and vertical upper cutoffs for cooling single and double sine degree days"
+fixture: ../data/sine_cutoff.tsv cdd_single_sine_horizontal
+formula: "Horizontal = cdd(base) - cdd(upper); vertical = horizontal - (upper-base)*f, where f = (pi/2-asin((upper-mean)/amp))/pi inside the day range, 1 below it and 0 at or above its maximum. Double = half of each single sine value. A constant day at upper contributes normally."
+range_note: "Finite arguments in signature order; t_max >= t_min; t_min_next <= t_max; upper > base, else InvalidInput naming the argument. Nonfinite calculation: NoValue."
+citations:
+  - source: "Sine cutoff equations supplied in the task; no source text read"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits; f64 and f32 fixtures; k is a power of two >= 16 and >= four times measured numpy mirror error in eps scale; scale = abs(o) + sum abs(arguments); error variants and names"
+    test: tests/sine_cutoff.rs
+  - route: X
+    what: "Independent numpy trapezoid integration with 100000 intervals; coarse absolute bound 8e-5 scale"
+    test: tests/sine_cutoff.rs
+  - route: P
+    what: "Cutoff above maximum equals ordinary cooling; vertical <= horizontal; continuity at both minima and maximum for nonconstant days; double averages its two halves; constant-day boundaries"
+    test: tests/sine_cutoff.rs
+types: [f32, f64]
