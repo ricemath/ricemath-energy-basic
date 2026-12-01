@@ -203,10 +203,10 @@ pub fn rc1_simulate<T: Float>(
     finite(tau, "overflow")?;
     let e = finite(-(-(dt / tau)).exp_m1(), "overflow")?;
     let mut start = t0;
-    for k in 0..t_out.len() {
-        let steady = finite(t_out[k] + r * q[k], "overflow")?;
-        out[k] = finite(start + (steady - start) * e, "overflow")?;
-        start = out[k];
+    for ((&outside, &heat), result) in t_out.iter().zip(q).zip(out.iter_mut()) {
+        let steady = finite(outside + r * heat, "overflow")?;
+        *result = finite(start + (steady - start) * e, "overflow")?;
+        start = *result;
     }
     Ok(())
 }
@@ -272,10 +272,10 @@ pub fn rc1_heat_for_setpoints<T: Float>(
     finite(tau, "overflow")?;
     let e = finite(-(-(dt / tau)).exp_m1(), "overflow")?;
     let mut start = t0;
-    for k in 0..t_out.len() {
-        let steady = finite(start + (t_set[k] - start) / e, "overflow")?;
-        out[k] = finite((steady - t_out[k]) / r, "overflow")?;
-        start = t_set[k];
+    for ((&outside, &setpoint), result) in t_out.iter().zip(t_set).zip(out.iter_mut()) {
+        let steady = finite(start + (setpoint - start) / e, "overflow")?;
+        *result = finite((steady - outside) / r, "overflow")?;
+        start = setpoint;
     }
     Ok(())
 }
