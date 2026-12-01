@@ -231,3 +231,77 @@ pub fn two_node_step<T: Float>(
     let mass = t_mass + (e1 * y_mass + dd * (z_mass - mu_slow * y_mass));
     finite_pair(air, mass)
 }
+
+/// Simulates the two-node network over zero-order-hold input slices.
+///
+/// Each output is `[air, mass]` at the end of its step. The exact transition matrix and
+/// input coefficients are computed once, then applied to each step. Inputs follow the
+/// rules of [`two_node_step`]; all three input slices and `out` must have equal nonzero
+/// lengths. `out` is not modified if validation fails.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for the first invalid argument or unequal slice lengths.
+/// Returns [`Error::NoValue`] when the network has no path to outside or any output overflows.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_energy_basic::TwoNode;
+/// let net = TwoNode { c_air: 1.0_f64, c_mass: 1.0, g_air_out: 1.0, g_air_mass: 0.0, g_mass_out: 1.0 };
+/// let mut out = [[0.0; 2]; 1];
+/// ricemath_energy_basic::rc2::two_node_simulate(&net, 1.0, [20.0, 15.0], &[0.0], &[0.0], &[0.0], &mut out).unwrap();
+/// ```
+pub fn two_node_simulate<T: Float>(
+    net: &TwoNode<T>,
+    dt: T,
+    state: [T; 2],
+    t_out: &[T],
+    q_air: &[T],
+    q_mass: &[T],
+    out: &mut [[T; 2]],
+) -> Result<(), Error> {
+    check_net(net)?;
+    check("dt", dt, Rule::NonNegative)?;
+    check("state", state[0], Rule::Finite)?;
+    check("state", state[1], Rule::Finite)?;
+    let len = t_out.len();
+    if len == 0 {
+        return Err(Error::InvalidInput { name: "t_out", reason: "must not be empty" });
+    }
+    if q_air.len() != len {
+        return Err(Error::InvalidInput { name: "q_air", reason: "must have same length as t_out" });
+    }
+    if q_mass.len() != len {
+        return Err(Error::InvalidInput { name: "q_mass", reason: "must have same length as t_out" });
+    }
+    if out.len() != len {
+        return Err(Error::InvalidInput { name: "out", reason: "must have same length as t_out" });
+    }
+    for &v in t_out { check("t_out", v, Rule::Finite)?; }
+    for &v in q_air { check("q_air", v, Rule::Finite)?; }
+    for &v in q_mass { check("q_mass", v, Rule::Finite)?; }
+    let det = det_of(net)?;
+    let r = rates(net);
+    let fast = lam_fast(&r);
+    let slow = (det / (net.c_air * net.c_mass)) / fast;
+    let mu_slow = slow * dt;
+    let mu_fast = fast * dt;
+    let delta = r.gap * dt;
+    let e1 = mu_slow.exp_m1();
+    let dd = diff_exp(mu_slow, mu_fast, delta);
+    let mut current = state;
+    for k in 0..len {
+        let [x_air, x_mass] = steady_temps(net, det, t_out[k], q_air[k], q_mass[k]);
+        let y_air = current[0] - x_air;
+        let y_mass = current[1] - x_mass;
+        let z_air = dt * (r.air_self * y_air + r.air_from_mass * y_mass);
+        let z_mass = dt * (r.mass_from_air * y_air + r.mass_self * y_mass);
+        current = finite_pair(
+            current[0] + (e1 * y_air + dd * (z_air - mu_slow * y_air)),
+            current[1] + (e1 * y_mass + dd * (z_mass - mu_slow * y_mass)),
+        )?;
+        out[k] = current;
+    }
+    Ok(())
+}
