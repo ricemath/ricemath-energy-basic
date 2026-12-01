@@ -191,6 +191,12 @@ pub fn rc1_heat_for_setpoint<T: Float>(
 /// output. `r` and `c` are positive; `dt` is non-negative; all values are finite; slices
 /// have equal length at least one and `out` is long enough.
 ///
+/// # Usage
+///
+/// Use this for a series of one-node temperature updates with a fixed `dt`; use
+/// [`rc1_step`] for one step. Units are those of [`rc1_step`]. `t0` is the start of the
+/// first step. Elements of `out` beyond the input length are not written.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for an invalid scalar, slice length, or slice value, and
@@ -204,6 +210,11 @@ pub fn rc1_heat_for_setpoint<T: Float>(
 /// rc1_simulate(1.0, 10.0, 1.0, 20.0, &[0.0, 0.0], &[0.0, 0.0], &mut out).unwrap();
 /// assert!(out[1] < out[0]);
 /// ```
+///
+/// # See also
+///
+/// [`rc1_heat_for_setpoints`] solves for the heat series;
+/// [`crate::rc2::two_node_simulate`] simulates two nodes.
 pub fn rc1_simulate<T: Float>(
     r: T,
     c: T,
@@ -258,6 +269,12 @@ pub fn rc1_simulate<T: Float>(
 /// Inputs follow [`rc1_simulate`], with `t_set` replacing `q`; `dt` must be positive. Each
 /// output is the heat held over that step, and the next step starts at the requested setpoint.
 ///
+/// # Usage
+///
+/// Use this to find the heat series that follows a setpoint series; use
+/// [`rc1_heat_for_setpoint`] for one step. Units are those of [`rc1_heat_for_setpoint`];
+/// negative heat means cooling.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for an invalid input and [`Error::NoValue`] if a result is
@@ -273,6 +290,10 @@ pub fn rc1_simulate<T: Float>(
 /// rc1_simulate(1.0, 10.0, 1.0, 0.0, &[0.0], &q, &mut t).unwrap();
 /// assert!((t[0] - 5.0).abs() < 1e-12);
 /// ```
+///
+/// # See also
+///
+/// [`rc1_heat_for_setpoint`] solves one step; [`rc1_simulate`] applies a known heat series.
 pub fn rc1_heat_for_setpoints<T: Float>(
     r: T,
     c: T,
