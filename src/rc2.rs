@@ -8,11 +8,11 @@
 //! Units are the caller's (one energy, temperature and time unit). Results are
 //! `[air, mass]`; time constants are `[long, short]`.
 //!
-//! Inputs are checked first, in argument order, with [`check`](crate::error::check):
+//! Inputs are checked first, in argument order, with `crate::error::check`:
 //! the fields of [`TwoNode`] (`c_air` and `c_mass` positive; conductances at least 0),
 //! then for the step `dt` at least 0 and both elements of `state` (name `"state"`),
 //! then `t_out`, `q_air` and `q_mass`. `det` not greater than 0 is [`Error::NoValue`].
-//! A result that is not finite is [`Error::NoValue`] through [`finite`](crate::error::finite).
+//! A result that is not finite is [`Error::NoValue`] through `crate::error::finite`.
 //! `c(x)` below is `T::from_f64(x)`. Tolerances were measured for this order.
 //!
 //! Method:
