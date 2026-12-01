@@ -34,12 +34,15 @@ fn replay<T: Float>(data: &str) -> Result<(), Box<dyn core::error::Error>> {
             let (o, k, scale, x): (f64, f64, f64, f64) =
                 (oracle.parse()?, k.parse()?, scale.parse()?, x.parse()?);
             assert!(k >= 16.0 && k.log2().fract() == 0.0);
-            assert!(y.is_finite() && scale.is_finite());
+            assert!(y.is_finite() && scale > 0.0);
+            let bound = |factor: f64| {
+                factor * o.abs() + a.iter().map(|v| factor * v.to_f64().abs()).sum::<f64>()
+            };
             assert!(
-                (y - o).abs() <= k * T::EPSILON.to_f64() * scale,
+                (y - o).abs() <= bound(k * T::EPSILON.to_f64()),
                 "{line}: {y}"
             );
-            assert!((y - x).abs() <= (1e-7 + k * T::EPSILON.to_f64()) * scale);
+            assert!((y - x).abs() <= bound(1e-7 + k * T::EPSILON.to_f64()));
             *x_rows += 1;
         } else {
             *errors += 1;
