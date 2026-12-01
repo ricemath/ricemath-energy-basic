@@ -107,10 +107,17 @@ pub fn cdd_single_triangle<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, E
 /// assert_eq!(hdd_double_triangle(0.0_f64, 20.0, 0.0, 10.0)?, 2.5);
 /// # Ok::<(), ricemath_energy_basic::Error>(())
 /// ```
-pub fn hdd_double_triangle<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T) -> Result<T, Error> {
+pub fn hdd_double_triangle<T: Float>(
+    t_min: T,
+    t_max: T,
+    t_min_next: T,
+    base: T,
+) -> Result<T, Error> {
     triangle_inputs(t_min, t_max, t_min_next, base)?;
-    finite(T::HALF * triangle(-t_max, -t_min, -base)
-        + T::HALF * triangle(-t_max, -t_min_next, -base), "overflow")
+    finite(
+        T::HALF * triangle(-t_max, -t_min, -base) + T::HALF * triangle(-t_max, -t_min_next, -base),
+        "overflow",
+    )
 }
 
 /// Cooling degree days for the two half days of [`hdd_double_triangle`].
@@ -124,10 +131,17 @@ pub fn hdd_double_triangle<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T)
 /// assert_eq!(cdd_double_triangle(0.0_f64, 20.0, 0.0, 10.0)?, 2.5);
 /// # Ok::<(), ricemath_energy_basic::Error>(())
 /// ```
-pub fn cdd_double_triangle<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T) -> Result<T, Error> {
+pub fn cdd_double_triangle<T: Float>(
+    t_min: T,
+    t_max: T,
+    t_min_next: T,
+    base: T,
+) -> Result<T, Error> {
     triangle_inputs(t_min, t_max, t_min_next, base)?;
-    finite(T::HALF * triangle(t_min, t_max, base)
-        + T::HALF * triangle(t_min_next, t_max, base), "overflow")
+    finite(
+        T::HALF * triangle(t_min, t_max, base) + T::HALF * triangle(t_min_next, t_max, base),
+        "overflow",
+    )
 }
 
 /// Checks the inputs and gives the daily mean.
