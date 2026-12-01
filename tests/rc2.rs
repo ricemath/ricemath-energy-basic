@@ -119,7 +119,9 @@ fn two_steps_equal_one_double_step() {
 #[test]
 fn decoupled_air_matches_rc1() {
     for (c_air, c_mass, g_air_out, g_mass_out, dt, t_air, t_mass, t_out, q_air, q_mass) in [
-        (1e6, 1e6, 100.0, 100.0, 600.0, 20.0, 40.0, -5.0, 1000.0, 200.0),
+        (
+            1e6, 1e6, 100.0, 100.0, 600.0, 20.0, 40.0, -5.0, 1000.0, 200.0,
+        ),
         (2e5, 3e5, 40.0, 80.0, 3600.0, 18.0, 12.0, 3.0, 500.0, -100.0),
     ] {
         let n = net(c_air, c_mass, g_air_out, 0.0, g_mass_out);
@@ -136,10 +138,7 @@ fn decoupled_air_matches_rc1() {
 /// Route P: `f32` agrees with `f64` within `1e-4` absolute, for 2 networks.
 #[test]
 fn f32_agrees_with_f64() {
-    let doubles = [
-        net(4.0, 9.0, 1.0, 0.5, 0.25),
-        net(1.0, 1.0, 2.0, 0.0, 2.0),
-    ];
+    let doubles = [net(4.0, 9.0, 1.0, 0.5, 0.25), net(1.0, 1.0, 2.0, 0.0, 2.0)];
     let floats = [
         TwoNode {
             c_air: 4.0_f32,
@@ -211,7 +210,14 @@ fn route_p_errors() {
         Err(Error::InvalidInput { name: "state", .. })
     ));
     assert!(matches!(
-        two_node_step(&base, -1.0, [f64::NAN, f64::NAN], f64::NAN, f64::NAN, f64::NAN),
+        two_node_step(
+            &base,
+            -1.0,
+            [f64::NAN, f64::NAN],
+            f64::NAN,
+            f64::NAN,
+            f64::NAN
+        ),
         Err(Error::InvalidInput { name: "dt", .. })
     ));
 }
