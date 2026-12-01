@@ -7,3 +7,5 @@ Implemented all four cutoff functions; generated both numeric types with indepen
 Added implemented cutoff spec and route O/X/P replay tests; resolving compiler and lint feedback.
 Focused cutoff suite passes: 240 rows per type, including 68 f64 and 72 f32 error rows.
 Spec, formatting, Clippy and lint checks pass; full gate is running.
+Full tests, doctests and documentation checks pass; checking the final microcontroller no_std build.
+Complete: four APIs, generator, two generated datasets, Rust tests and implemented spec; tools/gate.sh ended GATE GREEN, including no_std microcontroller build.
