@@ -195,23 +195,14 @@ fn route_p_errors() {
         "c_mass",
     );
     let base = node(1e6, 1e7, 100.0, 500.0, 0.0);
+    let nan = f64::NAN;
     assert_invalid(
-        two_node_step(&base, 60.0, [f64::NAN, 15.0], 0.0, 0.0, 0.0),
+        two_node_step(&base, 60.0, [nan, 15.0], 0.0, 0.0, 0.0),
         "state",
     );
     assert_invalid(
-        two_node_step(&base, 60.0, [20.0, f64::NAN], 0.0, 0.0, 0.0),
+        two_node_step(&base, 60.0, [20.0, nan], 0.0, 0.0, 0.0),
         "state",
     );
-    assert_invalid(
-        two_node_step(
-            &base,
-            -1.0,
-            [f64::NAN, f64::NAN],
-            f64::NAN,
-            f64::NAN,
-            f64::NAN,
-        ),
-        "dt",
-    );
+    assert_invalid(two_node_step(&base, -1.0, [nan, nan], nan, nan, nan), "dt");
 }
