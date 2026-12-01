@@ -1,0 +1,28 @@
+# Spec of slice simulation functions; checked by tools/check_specs.py.
+name: rc1_series
+module: rc1
+status: implemented
+row: RC1-SLICE-SIMULATION
+functions: [rc1_simulate, rc1_heat_for_setpoints]
+signatures: |
+  pub fn rc1_simulate<T: Float>(r: T, c: T, dt: T, t0: T, t_out: &[T], q: &[T], out: &mut [T]) -> Result<(), Error>
+  pub fn rc1_heat_for_setpoints<T: Float>(r: T, c: T, dt: T, t0: T, t_out: &[T], t_set: &[T], out: &mut [T]) -> Result<(), Error>
+summary: "simulate 1R1C over input slices and calculate heat series for requested end temperatures"
+fixture: ../data/rc1_series.tsv rc1_simulate
+formula: "e = -exp_m1(-(dt/(r c))); each step uses rc1_step inputs and stores end temperature; the next start is the previous output; for setpoints each step uses rc1_heat_for_setpoint and next start is t_set"
+range_note: "r and c positive; dt non-negative for simulation and positive for setpoint heat; t0 and slice values finite; equal slice lengths at least one; output long enough; InvalidInput names first invalid input; NoValue for non-finite intermediate results"
+citations:
+  - source: "the exact solution of a linear first-order ODE with constant input (mathematics; no source text)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits and float mirror-derived k eps scale bound; named error rows"
+    test: tests/rc1_series.rs
+  - route: X
+    what: "scipy.signal.dlsim of the discrete system, coarse float64 comparison"
+    test: tests/rc1_series.rs
+  - route: P
+    what: "outputs equal repeated rc1_step bit for bit; constant inputs converge to rc1_steady; setpoint heat followed by simulation reaches requested temperatures"
+    test: tests/rc1_series.rs
+types: [f32, f64]
