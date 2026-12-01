@@ -97,6 +97,7 @@ fn sum_over_one_day_equals_the_daily_function() {
 
 #[test]
 fn equal_hours_give_the_difference_to_the_base() {
+    let mut over = Vec::new();
     for t in [-17.3_f64, 0.1, 9.7, 15.5, 31.9] {
         for base in [-5.0, 15.5, 18.3] {
             let temps = [t; 24];
@@ -105,10 +106,14 @@ fn equal_hours_give_the_difference_to_the_base() {
                 (cdd_hourly(&temps, base), (t - base).max(0.0)),
             ];
             for (got, want) in pairs {
-                assert!(got.unwrap().to_bits().abs_diff(want.to_bits()) <= 2);
+                let ulps = got.unwrap().to_bits().abs_diff(want.to_bits());
+                if ulps > 2 {
+                    over.push(format!("t={t} base={base}: {ulps} ulp"));
+                }
             }
         }
     }
+    assert!(over.is_empty(), "{over:?}");
 }
 
 #[test]
