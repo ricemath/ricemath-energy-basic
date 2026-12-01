@@ -1,9 +1,8 @@
 # PLAN: ricemath-energy-basic
 
-Status 2026-12-01: repository seeded (shared API, `daily` and `rc1` with tests, oracle and fixtures
-of every planned function, stubs and specs, gate with lint standard v1). The rows below are drafted
-for the SkyBuild project of this repository; a row key is written here by its tail (the service adds
-the project prefix `ENERGY-`). Nothing is published. Plan source: the owner's `ricemathplan`
+Status 2026-12-01: release 0.1 prepared; all rows done, nothing published. The rows below are
+drafted for the SkyBuild project of this repository; a row key is written here by its tail (the service
+adds the project prefix `ENERGY-`). Plan source: the owner's `ricemathplan`
 directory (domains/build-heat-building-physics.md row BUILD-6; 08-owner-decisions.md, D13;
 14-citations-and-validation.md; 29-lint-standard-and-refactory.md).
 
