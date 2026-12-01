@@ -116,7 +116,7 @@ def main() -> None:
                   f"mpmath {mp.__version__}; numpy {np.__version__}; "
                   f"scipy {scipy.__version__}; {date}; 60 digits")
         lines = [header,
-                 "# |y-o| <= k eps scale; scale=|o|+sum|args|; k power of two >=16, >=4x mirror error",
+                 "# |y-o| <= k eps scale; scale=|o|+sum|args|; k power of 2 >=16, >=4x mirror error",
                  "# function\targuments (comma separated)\tstatus/name\to\tk\tscale\tx"]
         for name in ["hdd_single_triangle", "cdd_single_triangle",
                      "hdd_double_triangle", "cdd_double_triangle"]:

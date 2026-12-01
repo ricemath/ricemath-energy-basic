@@ -56,15 +56,13 @@ fn triangle_inputs<T: Float>(lo: T, hi: T, next: T, base: T) -> Result<(), Error
 }
 
 /// Heating degree days for a linear rise from `t_min` to `t_max` and linear fall.
-/// Interior area: `(base - t_min)^2 / (2 * (t_max - t_min))`.
-/// Outside the range, use the mean method. All temperatures use one unit.
+/// Interior: `(base - t_min)^2 / (2 * (t_max - t_min))`; outside: mean method. Use one temperature unit.
 /// # Errors
 /// `InvalidInput` names the first nonfinite input, or `t_max` below `t_min`.
 /// `NoValue` indicates arithmetic overflow.
 /// # Examples
 /// ```
-/// use ricemath_energy_basic::daily::hdd_single_triangle;
-/// assert_eq!(hdd_single_triangle(0.0_f64, 20.0, 10.0).unwrap(), 2.5);
+/// assert_eq!(ricemath_energy_basic::daily::hdd_single_triangle(0.0_f64, 20.0, 10.0).unwrap(), 2.5);
 /// ```
 pub fn hdd_single_triangle<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
     mean_of(t_min, t_max, base)?;
@@ -76,8 +74,7 @@ pub fn hdd_single_triangle<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, E
 /// As [`hdd_single_triangle`].
 /// # Examples
 /// ```
-/// use ricemath_energy_basic::daily::cdd_single_triangle;
-/// assert_eq!(cdd_single_triangle(0.0_f64, 20.0, 10.0).unwrap(), 2.5);
+/// assert_eq!(ricemath_energy_basic::daily::cdd_single_triangle(0.0_f64, 20.0, 10.0).unwrap(), 2.5);
 /// ```
 pub fn cdd_single_triangle<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
     mean_of(t_min, t_max, base)?;
@@ -91,8 +88,7 @@ pub fn cdd_single_triangle<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, E
 /// `t_min_next > t_max`, checked before `base`.
 /// # Examples
 /// ```
-/// use ricemath_energy_basic::daily::hdd_double_triangle;
-/// assert_eq!(hdd_double_triangle(0.0_f64, 20.0, 0.0, 10.0).unwrap(), 2.5);
+/// assert_eq!(ricemath_energy_basic::daily::hdd_double_triangle(0.0_f64, 20.0, 0.0, 10.0).unwrap(), 2.5);
 /// ```
 pub fn hdd_double_triangle<T: Float>(
     t_min: T,
@@ -112,8 +108,7 @@ pub fn hdd_double_triangle<T: Float>(
 /// As [`hdd_double_triangle`].
 /// # Examples
 /// ```
-/// use ricemath_energy_basic::daily::cdd_double_triangle;
-/// assert_eq!(cdd_double_triangle(0.0_f64, 20.0, 0.0, 10.0).unwrap(), 2.5);
+/// assert_eq!(ricemath_energy_basic::daily::cdd_double_triangle(0.0_f64, 20.0, 0.0, 10.0).unwrap(), 2.5);
 /// ```
 pub fn cdd_double_triangle<T: Float>(
     t_min: T,
