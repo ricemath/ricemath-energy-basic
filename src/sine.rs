@@ -99,23 +99,32 @@ fn check_double<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T) -> Result<
 
 /// Heating degree days: the period mean of `max(base - (mean + amp sin(theta)), 0)`.
 ///
-/// For an interior base the formula is
-/// `((base - mean) * (pi/2 + asin(s)) + amp * sqrt((1-s)*(1+s))) / pi`,
-/// where `s = (base - mean) / amp`. At or above `t_max` it is `base - mean`;
-/// at or below `t_min` it is zero. All temperatures must use the same unit;
-/// the result is degree days in that unit. Inputs must be finite, with `t_max >= t_min`.
+/// # Usage
+///
+/// Use daily extrema to estimate heating degree days with a sinusoidal day;
+/// use [`hdd_double_sine`] when the next day's minimum is available.
+/// `t_min`, `t_max` and `base` must be finite, with `t_max >= t_min`, all in one
+/// temperature unit (for example degrees Celsius). The result is degree days
+/// in that unit. Equal extrema are valid; bases at or below `t_min` give zero.
+/// Do not reverse the extrema or expect this daily estimate to use hourly data.
+///
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first nonfinite input, or `"t_max"` when below
 /// `t_min`. [`Error::NoValue`] means the calculation has no finite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_energy_basic::sine::hdd_single_sine;
+/// use ricemath_energy_basic::hdd_single_sine;
 /// assert_eq!(hdd_single_sine(4.0_f64, 16.0, 18.0).unwrap(), 8.0);
 /// ```
+///
+/// # See also
+///
+/// [`cdd_single_sine`] counts cooling; [`hdd_double_sine`] uses the next minimum;
+/// [`crate::degree_day_sum`] sums multiple days.
 pub fn hdd_single_sine<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
     check_day(t_min, t_max)?;
     check("base", base, Rule::Finite)?;
@@ -124,23 +133,32 @@ pub fn hdd_single_sine<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error
 
 /// Cooling degree days: the period mean of `max(mean + amp sin(theta) - base, 0)`.
 ///
-/// For an interior base the formula is
-/// `((mean - base) * (pi/2 - asin(s)) + amp * sqrt((1-s)*(1+s))) / pi`,
-/// where `s = (base - mean) / amp`. At or below `t_min` it is `mean - base`;
-/// at or above `t_max` it is zero. All temperatures must use the same unit;
-/// the result is degree days in that unit. Inputs must be finite, with `t_max >= t_min`.
+/// # Usage
+///
+/// Use daily extrema to estimate cooling degree days with a sinusoidal day;
+/// use [`cdd_double_sine`] when the next day's minimum is available.
+/// `t_min`, `t_max` and `base` must be finite, with `t_max >= t_min`, all in one
+/// temperature unit (for example degrees Celsius). The result is degree days
+/// in that unit. Equal extrema are valid; bases at or above `t_max` give zero.
+/// Do not reverse the extrema or mix temperature units.
+///
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first nonfinite input, or `"t_max"` when below
 /// `t_min`. [`Error::NoValue`] means the calculation has no finite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_energy_basic::sine::cdd_single_sine;
+/// use ricemath_energy_basic::cdd_single_sine;
 /// assert_eq!(cdd_single_sine(20.0_f64, 30.0, 18.0).unwrap(), 7.0);
 /// ```
+///
+/// # See also
+///
+/// [`hdd_single_sine`] counts heating; [`cdd_double_sine`] uses the next minimum;
+/// [`crate::degree_day_sum`] sums multiple days.
 pub fn cdd_single_sine<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
     check_day(t_min, t_max)?;
     check("base", base, Rule::Finite)?;
@@ -149,9 +167,15 @@ pub fn cdd_single_sine<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error
 
 /// Heating degree days by `0.5 * single(t_min, t_max) + 0.5 * single(t_min_next, t_max)`.
 ///
-/// Each single sine uses [`hdd_single_sine`] with the same base. All inputs must be
-/// finite, `t_max >= t_min`, and `t_min_next <= t_max`. Temperatures must use one unit;
-/// the result is degree days in that unit.
+/// # Usage
+///
+/// Use this heating estimate when the next day's minimum is known; use
+/// [`hdd_single_sine`] when only the current day's extrema are available.
+/// All inputs must be finite, `t_min <= t_max` and `t_min_next <= t_max`.
+/// Use one temperature unit (for example degrees Celsius); the result is degree
+/// days in that unit. Equal extrema are valid. `t_min_next` is the next day's
+/// minimum, not its maximum; it must not exceed the current `t_max`.
+///
 ///
 /// # Errors
 ///
@@ -159,12 +183,16 @@ pub fn cdd_single_sine<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error
 /// `"t_max"` below `t_min`, or `"t_min_next"` above `t_max`.
 /// [`Error::NoValue`] means the calculation has no finite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_energy_basic::sine::hdd_double_sine;
+/// use ricemath_energy_basic::hdd_double_sine;
 /// assert_eq!(hdd_double_sine(4.0_f64, 16.0, 8.0, 18.0).unwrap(), 7.0);
 /// ```
+///
+/// # See also
+///
+/// [`hdd_single_sine`] uses one pair of extrema; [`cdd_double_sine`] counts cooling.
 pub fn hdd_double_sine<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T) -> Result<T, Error> {
     check_double(t_min, t_max, t_min_next, base)?;
     finite(
@@ -175,9 +203,15 @@ pub fn hdd_double_sine<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T) -> 
 
 /// Cooling degree days by `0.5 * single(t_min, t_max) + 0.5 * single(t_min_next, t_max)`.
 ///
-/// Each single sine uses [`cdd_single_sine`] with the same base. All inputs must be
-/// finite, `t_max >= t_min`, and `t_min_next <= t_max`. Temperatures must use one unit;
-/// the result is degree days in that unit.
+/// # Usage
+///
+/// Use this cooling estimate when the next day's minimum is known; use
+/// [`cdd_single_sine`] when only the current day's extrema are available.
+/// All inputs must be finite, `t_min <= t_max` and `t_min_next <= t_max`.
+/// Use one temperature unit (for example degrees Celsius); the result is degree
+/// days in that unit. Equal extrema are valid. Do not pass the next day's maximum
+/// as `t_min_next` or mix temperature units.
+///
 ///
 /// # Errors
 ///
@@ -185,12 +219,16 @@ pub fn hdd_double_sine<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T) -> 
 /// `"t_max"` below `t_min`, or `"t_min_next"` above `t_max`.
 /// [`Error::NoValue`] means the calculation has no finite result.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_energy_basic::sine::cdd_double_sine;
+/// use ricemath_energy_basic::cdd_double_sine;
 /// assert_eq!(cdd_double_sine(20.0_f64, 30.0, 22.0, 18.0).unwrap(), 7.5);
 /// ```
+///
+/// # See also
+///
+/// [`cdd_single_sine`] uses one pair of extrema; [`hdd_double_sine`] counts heating.
 pub fn cdd_double_sine<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T) -> Result<T, Error> {
     check_double(t_min, t_max, t_min_next, base)?;
     finite(

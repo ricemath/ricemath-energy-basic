@@ -112,26 +112,35 @@ fn finite_pair<T: Float>(first: T, second: T) -> Result<[T; 2], Error> {
 
 /// The steady temperatures `[air, mass]` of the two nodes.
 ///
-/// `x_air = t_out + ((g_air_mass + g_mass_out) q_air + g_air_mass q_mass) / det` and
-/// `x_mass = t_out + (g_air_mass q_air + (g_air_out + g_air_mass) q_mass) / det`, with
-/// `det = g_air_out g_air_mass + g_air_out g_mass_out + g_air_mass g_mass_out`.
-/// Capacities, conductances, heat and temperatures share one unit set (for example J, K
-/// and s). Capacities are finite and greater than 0; conductances are finite and at least
-/// 0; `t_out`, `q_air` and `q_mass` are finite.
+/// # Usage
+///
+/// Use this for equilibrium `[air, mass]` temperatures; use [`two_node_step`] for
+/// finite-duration updates or [`crate::rc1_steady`] for a single node.
+/// All inputs must be finite: `net.c_air`, `net.c_mass` > 0 (J/K), and all three
+/// conductances >= 0 (W/K); `t_out` is in degrees Celsius and `q_air`, `q_mass` in W.
+/// Equivalent consistent units work; results use the temperature unit of `t_out`.
+/// Both nodes need a path to outside. Zero coupling is allowed only if each node
+/// has its own outside path; do not supply resistances as conductances.
+///
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first bad field or argument. [`Error::NoValue`] when
 /// `det` is not greater than 0, or a temperature is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_energy_basic::TwoNode;
+/// use ricemath_energy_basic::{TwoNode, two_node_steady};
 /// let net = TwoNode { c_air: 1e6_f64, c_mass: 1e7, g_air_out: 100.0, g_air_mass: 500.0, g_mass_out: 0.0 };
-/// let x = ricemath_energy_basic::rc2::two_node_steady(&net, -5.0, 1000.0, 0.0).unwrap();
+/// let x = two_node_steady(&net, -5.0, 1000.0, 0.0).unwrap();
 /// assert_eq!(x, [5.0, 5.0]);
 /// ```
+///
+/// # See also
+///
+/// [`two_node_step`] advances temperatures; [`two_node_time_constants`] gives response times;
+/// [`crate::rc1_steady`] uses a single node.
 pub fn two_node_steady<T: Float>(
     net: &TwoNode<T>,
     t_out: T,
@@ -149,24 +158,33 @@ pub fn two_node_steady<T: Float>(
 
 /// The time constants `[long, short]` of the network, in its time unit.
 ///
-/// `long = -lam_fast * ((c_air * c_mass) / det)` and `short = -(1 / lam_fast)`, where
-/// `lam_fast` is the faster eigenvalue `(a11 + a22 - s) * 0.5`. Capacities and
-/// conductances share one unit set. Capacities are finite and greater than 0;
-/// conductances are finite and at least 0.
+/// # Usage
+///
+/// Use this to estimate slow and fast response times, returned as `[long, short]`;
+/// use [`crate::rc1_time_constant`] for a one-node model. All network fields must be
+/// finite: `c_air`, `c_mass` > 0 (J/K), all three conductances >= 0 (W/K).
+/// Results are seconds with these units; other consistent unit sets work.
+/// Both nodes need a path to outside. Equal time constants are allowed;
+/// zero coupling does not by itself make a network invalid.
+///
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names the first bad field. [`Error::NoValue`] when `det` is
 /// not greater than 0, or a time constant is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_energy_basic::TwoNode;
+/// use ricemath_energy_basic::{TwoNode, two_node_time_constants};
 /// let net = TwoNode { c_air: 2.0_f64, c_mass: 2.0, g_air_out: 1.0, g_air_mass: 0.0, g_mass_out: 1.0 };
-/// let tau = ricemath_energy_basic::rc2::two_node_time_constants(&net).unwrap();
+/// let tau = two_node_time_constants(&net).unwrap();
 /// assert_eq!(tau, [2.0, 2.0]);
 /// ```
+///
+/// # See also
+///
+/// [`two_node_step`] advances temperatures; [`crate::rc1_time_constant`] gives one response time.
 pub fn two_node_time_constants<T: Float>(net: &TwoNode<T>) -> Result<[T; 2], Error> {
     check_net(net)?;
     let det = det_of(net)?;
@@ -178,10 +196,16 @@ pub fn two_node_time_constants<T: Float>(net: &TwoNode<T>) -> Result<[T; 2], Err
 
 /// The node temperatures `[air, mass]` after one time step `dt`.
 ///
-/// `x(dt) = state + (exp(A dt) - I) (state - x_ss)` from the divided difference of
-/// `exp_m1` (module method). Inputs are constant over the step. `dt = 0` gives `state`.
-/// Units agree, as for [`two_node_steady`]. Capacities are finite and greater than 0;
-/// conductances and `dt` are at least 0; `state`, `t_out`, `q_air` and `q_mass` are finite.
+/// # Usage
+///
+/// Use this to update `[air, mass]` temperatures with constant outside temperature
+/// and heat inputs over `dt`; use [`crate::rc1_step`] for a single node.
+/// All inputs must be finite: capacities > 0 (J/K), conductances >= 0 (W/K),
+/// `dt >= 0` (s), `state = [air, mass]` and `t_out` (degrees Celsius),
+/// `q_air`, `q_mass` (W). Other consistent unit sets work; results use the same
+/// temperature unit. Both nodes need a path to outside even for `dt = 0`.
+/// Do not reverse the state order or mix hours with J/K capacities.
+///
 ///
 /// # Errors
 ///
@@ -189,14 +213,19 @@ pub fn two_node_time_constants<T: Float>(net: &TwoNode<T>) -> Result<[T; 2], Err
 /// `"state"`, then `"t_out"`, `"q_air"`, `"q_mass"`). [`Error::NoValue`] when `det` is
 /// not greater than 0, or a temperature is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_energy_basic::TwoNode;
+/// use ricemath_energy_basic::{TwoNode, two_node_step};
 /// let net = TwoNode { c_air: 1.0_f64, c_mass: 1.0, g_air_out: 1.0, g_air_mass: 0.0, g_mass_out: 1.0 };
-/// let same = ricemath_energy_basic::rc2::two_node_step(&net, 0.0, [20.0, 15.0], 0.0, 0.0, 0.0).unwrap();
+/// let same = two_node_step(&net, 0.0, [20.0, 15.0], 0.0, 0.0, 0.0).unwrap();
 /// assert_eq!(same, [20.0, 15.0]);
 /// ```
+///
+/// # See also
+///
+/// [`two_node_steady`] gives equilibrium; [`two_node_time_constants`] gives response times;
+/// [`crate::rc1_step`] uses a single node.
 pub fn two_node_step<T: Float>(
     net: &TwoNode<T>,
     dt: T,

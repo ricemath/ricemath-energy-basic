@@ -50,52 +50,80 @@ fn hourly<T: Float>(temps: &[T], base: T, difference: impl Fn(T, T) -> T) -> Res
 
 /// The heating degree days of hourly temperatures, `sum(max(base - t, 0)) / 24`.
 ///
-/// `temps` holds one temperature per hour (any count, not empty) and `base` is the base
-/// temperature, all finite and in one temperature unit. The result is in degree days of
-/// that unit.
+/// # Usage
+///
+/// Use measured hourly temperatures for accumulated heating degree days;
+/// use [`degree_day_sum`] when only daily minima and maxima are available.
+/// `temps` must be nonempty with finite values, and `base` must be finite, all in
+/// one temperature unit (for example degrees Celsius). The result is degree days
+/// in that unit. Each sample represents one hour; any number of hours is allowed.
+/// Do not pass daily means or divide by 24 again.
+///
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"temps"` for an empty slice or an element that is not finite,
 /// and `"base"` for a base that is not finite; [`Error::NoValue`] when the sum overflows.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_energy_basic::series::hdd_hourly;
+/// use ricemath_energy_basic::hdd_hourly;
 /// // 24 hours at 10 degrees against a base of 18: 8 degree days.
 /// assert_eq!(hdd_hourly(&[10.0_f64; 24], 18.0).unwrap(), 8.0);
 /// assert_eq!(hdd_hourly(&[20.0_f64; 24], 18.0).unwrap(), 0.0);
 /// ```
+///
+/// # See also
+///
+/// [`cdd_hourly`] counts cooling; [`degree_day_sum`] uses daily extrema.
 pub fn hdd_hourly<T: Float>(temps: &[T], base: T) -> Result<T, Error> {
     hourly(temps, base, |t, b| b - t)
 }
 
 /// The cooling degree days of hourly temperatures, `sum(max(t - base, 0)) / 24`.
 ///
-/// The inputs are those of [`hdd_hourly`].
+/// # Usage
+///
+/// Use measured hourly temperatures for accumulated cooling degree days;
+/// use [`degree_day_sum`] when only daily minima and maxima are available.
+/// `temps` must be nonempty with finite values, and `base` must be finite, all in
+/// one temperature unit (for example degrees Celsius). The result is degree days
+/// in that unit. Each sample represents one hour; partial days are allowed.
+/// Do not pass irregularly spaced samples or divide by 24 again.
+///
 ///
 /// # Errors
 ///
-/// As [`hdd_hourly`].
+/// [`Error::InvalidInput`] names `"temps"` for an empty slice or a nonfinite
+/// sample, or `"base"` for a nonfinite base. [`Error::NoValue`] means the sum overflows.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_energy_basic::series::cdd_hourly;
+/// use ricemath_energy_basic::cdd_hourly;
 /// // 12 hours at 22 degrees against a base of 18: 12 * 4 / 24 = 2 degree days.
 /// assert_eq!(cdd_hourly(&[22.0_f64; 12], 18.0).unwrap(), 2.0);
 /// ```
+///
+/// # See also
+///
+/// [`hdd_hourly`] counts heating; [`degree_day_sum`] uses daily extrema.
 pub fn cdd_hourly<T: Float>(temps: &[T], base: T) -> Result<T, Error> {
     hourly(temps, base, |t, b| t - b)
 }
 
 /// The sum of the daily degree days of many days, `sum(daily(t_min, t_max, base))`.
 ///
-/// `days` holds `[t_min, t_max]` per day (not empty) and `base` is the base temperature, all
-/// finite and in one temperature unit, with `t_max >= t_min` in every day. `kind` selects
-/// heating or cooling and `method` the daily function (modules [`crate::daily`] and
-/// [`crate::sine`]). The result is in degree days of that unit.
+/// # Usage
+///
+/// Use daily extrema to sum heating or cooling degree days by `kind` and `method`
+/// (`Mean`, `MetOffice` or `SingleSine`); use [`hdd_hourly`] or [`cdd_hourly`] for
+/// hourly measurements. `days` must be nonempty and hold finite `[t_min, t_max]`
+/// pairs with `t_max >= t_min`; `base` must be finite. Use one temperature unit
+/// (for example degrees Celsius); the result is degree days in that unit.
+/// Do not reverse each pair or pass hourly temperatures as daily extrema.
+///
 ///
 /// # Errors
 ///
@@ -103,16 +131,21 @@ pub fn cdd_hourly<T: Float>(temps: &[T], base: T) -> Result<T, Error> {
 /// function for the first day that fails, unchanged: `"t_min"`, `"t_max"` or `"base"`, or
 /// [`Error::NoValue`]. Also [`Error::NoValue`] when the sum overflows.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_energy_basic::series::degree_day_sum;
+/// use ricemath_energy_basic::degree_day_sum;
 /// use ricemath_energy_basic::{DailyMethod, DegreeDayKind};
 /// // The daily means are 5 and 15 against a base of 15: 10 + 0 degree days.
 /// let days = [[0.0_f64, 10.0], [10.0, 20.0]];
 /// let sum = degree_day_sum(&days, 15.0, DegreeDayKind::Heating, DailyMethod::Mean);
 /// assert_eq!(sum.unwrap(), 10.0);
 /// ```
+///
+/// # See also
+///
+/// [`hdd_hourly`] and [`cdd_hourly`] use hourly data;
+/// [`hdd_single_sine`] and [`cdd_single_sine`] estimate one day with a sine.
 pub fn degree_day_sum<T: Float>(
     days: &[[T; 2]],
     base: T,
