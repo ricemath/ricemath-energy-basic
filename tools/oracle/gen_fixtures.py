@@ -440,6 +440,7 @@ class Gen:
     def scale(self, fn: Fn, variant: str, row: Row) -> float:
         """Return the scale of a value row."""
         o = row.o
+        assert o is not None
         if fn.scale == "abs":
             if fn.name in {"hdd_hourly", "cdd_hourly"}:
                 n = len(row.lst[0])
@@ -510,6 +511,7 @@ class Gen:
         row.scale = self.scale(fn, variant, row)
         self.check_s(fn, variant, row)
         unit = self.eps * row.scale
+        assert mv is not None
         diff = abs(float(mp.mpf(float(mv)) - o))
         if unit == 0:
             if diff != 0:
@@ -540,7 +542,7 @@ class Gen:
         if xf is None:
             return
         x = xf(variant, list(row.a), [list(s) for s in row.lst])
-        if x is None:
+        if x is None or row.o is None:
             return
         if abs(x - float(row.o)) <= X_TOL * row.scale:
             row.x = x
@@ -662,7 +664,7 @@ def write(dtype: type, date: str, density: int = 1,
         val = r.error == "-"
         out.append("\t".join([
             r.function, r.variant, ";".join(text(v) for v in r.a) if r.a else "-",
-            lst_text(r.lst), r.error, text(float(r.o)) if val else "-",
+            lst_text(r.lst), r.error, text(float(r.o)) if val and r.o is not None else "-",
             text(r.scale) if val else "-", str(r.k) if val else "-",
             text(r.x) if val and r.x is not None else "-",
         ]))
