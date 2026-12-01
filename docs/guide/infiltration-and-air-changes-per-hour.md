@@ -1,6 +1,6 @@
 # Compute infiltration and air changes per hour
 
-Compute building air infiltration flow and air changes per hour (ACH, h⁻¹) with the Sherman–Grimsrud (basic LBL) model or the enhanced model. Flow units follow your coefficients; `air_changes_per_hour` takes volume per second and returns h⁻¹.
+Compute building air infiltration flow and air changes per hour (ACH, h⁻¹) with the Sherman–Grimsrud (basic LBL) model or the enhanced model. Flow units follow your coefficients; `air_changes_per_hour` takes volume per second and returns h⁻¹. All numeric inputs must be finite. Coefficient units must make each model's output a flow in your chosen units.
 
 ## Compute flow and convert it to ACH
 
@@ -22,8 +22,6 @@ Ok::<(), Error>(())
 ```
 
 ## Inputs and units
-
-All numeric inputs must be finite. Coefficient units must make each model's output a flow in your chosen units.
 
 | Name | Unit | Valid range | Outside range |
 |---|---|---|---|
