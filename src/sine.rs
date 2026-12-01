@@ -243,7 +243,12 @@ fn cutoff<T: Float>(lo: T, hi: T, base: T, upper: T, vertical: bool) -> T {
 /// use ricemath_energy_basic::sine::cdd_single_sine_horizontal;
 /// assert_eq!(cdd_single_sine_horizontal(10.0_f64, 20.0, 0.0, 5.0).unwrap(), 5.0);
 /// ```
-pub fn cdd_single_sine_horizontal<T: Float>(t_min: T, t_max: T, base: T, upper: T) -> Result<T, Error> {
+pub fn cdd_single_sine_horizontal<T: Float>(
+    t_min: T,
+    t_max: T,
+    base: T,
+    upper: T,
+) -> Result<T, Error> {
     check_day(t_min, t_max)?;
     check("base", base, Rule::Finite)?;
     check_upper(base, upper)?;
@@ -267,7 +272,12 @@ pub fn cdd_single_sine_horizontal<T: Float>(t_min: T, t_max: T, base: T, upper: 
 /// use ricemath_energy_basic::sine::cdd_single_sine_vertical;
 /// assert_eq!(cdd_single_sine_vertical(10.0_f64, 20.0, 0.0, 5.0).unwrap(), 0.0);
 /// ```
-pub fn cdd_single_sine_vertical<T: Float>(t_min: T, t_max: T, base: T, upper: T) -> Result<T, Error> {
+pub fn cdd_single_sine_vertical<T: Float>(
+    t_min: T,
+    t_max: T,
+    base: T,
+    upper: T,
+) -> Result<T, Error> {
     check_day(t_min, t_max)?;
     check("base", base, Rule::Finite)?;
     check_upper(base, upper)?;
@@ -290,11 +300,20 @@ pub fn cdd_single_sine_vertical<T: Float>(t_min: T, t_max: T, base: T, upper: T)
 /// use ricemath_energy_basic::sine::cdd_double_sine_horizontal;
 /// assert_eq!(cdd_double_sine_horizontal(10.0_f64, 20.0, 12.0, 0.0, 5.0).unwrap(), 5.0);
 /// ```
-pub fn cdd_double_sine_horizontal<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T, upper: T) -> Result<T, Error> {
+pub fn cdd_double_sine_horizontal<T: Float>(
+    t_min: T,
+    t_max: T,
+    t_min_next: T,
+    base: T,
+    upper: T,
+) -> Result<T, Error> {
     check_double(t_min, t_max, t_min_next, base)?;
     check_upper(base, upper)?;
-    finite(T::HALF * cutoff(t_min, t_max, base, upper, false)
-        + T::HALF * cutoff(t_min_next, t_max, base, upper, false), "overflow")
+    finite(
+        T::HALF * cutoff(t_min, t_max, base, upper, false)
+            + T::HALF * cutoff(t_min_next, t_max, base, upper, false),
+        "overflow",
+    )
 }
 
 /// Mean of vertical cutoffs for `(t_min, t_max)` and `(t_min_next, t_max)`.
@@ -313,9 +332,18 @@ pub fn cdd_double_sine_horizontal<T: Float>(t_min: T, t_max: T, t_min_next: T, b
 /// use ricemath_energy_basic::sine::cdd_double_sine_vertical;
 /// assert_eq!(cdd_double_sine_vertical(10.0_f64, 20.0, 12.0, 0.0, 5.0).unwrap(), 0.0);
 /// ```
-pub fn cdd_double_sine_vertical<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T, upper: T) -> Result<T, Error> {
+pub fn cdd_double_sine_vertical<T: Float>(
+    t_min: T,
+    t_max: T,
+    t_min_next: T,
+    base: T,
+    upper: T,
+) -> Result<T, Error> {
     check_double(t_min, t_max, t_min_next, base)?;
     check_upper(base, upper)?;
-    finite(T::HALF * cutoff(t_min, t_max, base, upper, true)
-        + T::HALF * cutoff(t_min_next, t_max, base, upper, true), "overflow")
+    finite(
+        T::HALF * cutoff(t_min, t_max, base, upper, true)
+            + T::HALF * cutoff(t_min_next, t_max, base, upper, true),
+        "overflow",
+    )
 }
