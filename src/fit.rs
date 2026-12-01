@@ -127,11 +127,11 @@ pub fn power_law_fit<T: Float>(dp: &[T], q: &[T]) -> Result<PowerLawFit<T>, Erro
     }
     let n = sum_prod / sum_sq_dp;
     let c = (mean_ln_q - n * mean_ln_dp).exp();
-    let ratio = (sum_prod * sum_prod) / (sum_sq_dp * sum_sq_q);
-    let r_squared = if is_zero(sum_sq_q) || ratio > T::ONE {
+    let r_squared = if is_zero(sum_sq_q) {
         T::ONE
     } else {
-        ratio
+        let ratio = (sum_prod * sum_prod) / (sum_sq_dp * sum_sq_q);
+        if ratio > T::ONE { T::ONE } else { ratio }
     };
     Ok(PowerLawFit {
         c: finite(c, "overflow")?,
