@@ -135,7 +135,7 @@ fn package_and_repository_metadata_meet_search_limits() {
 
 #[test]
 fn guide_pages_have_sections_and_matching_runnable_blocks() {
-    // Given the first four tasks, when reading each guide, then its sections and tested block exist.
+    // Given the README tasks, when reading each guide, then its sections and tested block exist.
     let pages = [
         (
             "daily_heating_and_cooling_degree_days",
@@ -152,6 +152,22 @@ fn guide_pages_have_sections_and_matching_runnable_blocks() {
         (
             "balance_temperature_and_degree_day_energy",
             include_str!("../docs/guide/balance-temperature-and-degree-day-energy.md"),
+        ),
+        (
+            "infiltration_and_air_changes_per_hour",
+            include_str!("../docs/guide/infiltration-and-air-changes-per-hour.md"),
+        ),
+        (
+            "air_leakage_from_stack_and_wind_pressure",
+            include_str!("../docs/guide/air-leakage-from-stack-and-wind-pressure.md"),
+        ),
+        (
+            "blower_door_power_law_fit",
+            include_str!("../docs/guide/blower-door-power-law-fit.md"),
+        ),
+        (
+            "building_rc_thermal_model",
+            include_str!("../docs/guide/building-rc-thermal-model.md"),
         ),
     ];
     let source = include_str!("doc_examples.rs");
@@ -266,4 +282,130 @@ fn balance_temperature_and_degree_day_energy_block_1() -> Result<(), ricemath_en
     assert_eq!(ua.to_bits(), recovered.to_bits());
     Ok::<(), Error>(())
     // balance_temperature_and_degree_day_energy_block_1_end
+}
+
+#[test]
+fn readme_and_guide_links_resolve_and_index_covers_tasks() {
+    // Given the README and guides, when following local links, then targets exist and the index covers each task.
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"));
+    let readme = std::fs::read_to_string(root.join("README.md")).expect("README");
+    let index = std::fs::read_to_string(root.join("docs/guide/index.md")).expect("guide index");
+    assert!(index.contains("## Which function do I need?"));
+    let mut pages = vec![root.join("README.md")];
+    for entry in std::fs::read_dir(root.join("docs/guide")).expect("guides") {
+        let path = entry.expect("guide entry").path();
+        if path.extension().is_some_and(|extension| extension == "md") {
+            pages.push(path);
+        }
+    }
+    for page in pages {
+        let text = std::fs::read_to_string(&page).expect("page");
+        for link in text.split("](").skip(1) {
+            let target = link.split_once(')').expect("link end").0;
+            assert!(!target.contains("://"), "external link: {target}");
+            let file = target.split('#').next().expect("link path");
+            let resolved = page.parent().expect("page folder").join(file);
+            assert!(resolved.exists(), "{}: {target}", page.display());
+            assert!(resolved.canonicalize().expect("target").starts_with(root));
+            if page.ends_with("README.md") && file.starts_with("docs/guide/") {
+                let name = file.strip_prefix("docs/guide/").expect("guide prefix");
+                if name != "index.md" {
+                    assert!(
+                        index.contains(&format!("]({name})")),
+                        "index missing {name}"
+                    );
+                }
+            }
+        }
+    }
+    assert!(readme.contains("docs/guide/index.md"));
+}
+
+#[test]
+fn infiltration_and_air_changes_per_hour_block_1() -> Result<(), ricemath_energy_basic::Error> {
+    // Given valid model inputs, when the guide example runs, then its outputs and boundary checks hold.
+    // infiltration_and_air_changes_per_hour_block_1_start
+    use ricemath_energy_basic::{
+        Error, air_changes_per_hour, enhanced_flow, sherman_grimsrud_flow,
+    };
+    let basic = sherman_grimsrud_flow(0.01_f64, -16.0, 3.0, 1.0, 1.0)?;
+    let enhanced = enhanced_flow(0.01, 0.5, -16.0, 3.0, 1.0, 1.0, 1.0)?;
+    let volume = 300.0; // m³; both flows are m³/s with these illustrative coefficients
+    let ach = air_changes_per_hour(basic, volume)?;
+    println!("Basic {basic} m³/s, enhanced {enhanced} m³/s, basic ACH {ach} h⁻¹");
+    assert!(basic > 0.0 && enhanced > 0.0 && ach > 0.0);
+    let error = air_changes_per_hour(basic, 0.0).expect_err("zero volume");
+    assert!(matches!(error, Error::InvalidInput { .. }));
+    Ok::<(), Error>(())
+    // infiltration_and_air_changes_per_hour_block_1_end
+}
+
+#[test]
+fn air_leakage_from_stack_and_wind_pressure_block_1() -> Result<(), ricemath_energy_basic::Error> {
+    // Given valid model inputs, when the guide example runs, then its outputs and boundary checks hold.
+    // air_leakage_from_stack_and_wind_pressure_block_1_start
+    use ricemath_energy_basic::{
+        Error, leakage_area, power_law_flow, stack_pressure, superpose_flows, wind_pressure,
+    };
+    let stack = stack_pressure(1.2_f64, 9.81, 3.0, 293.15, 273.15)?; // kg/m³, m/s², m, K, K
+    let wind = wind_pressure(1.2, -0.5, 3.0)?; // kg/m³, pressure coefficient, m/s
+    let (c, n) = (0.01, 0.65); // m³/s/Paⁿ, dimensionless
+    let qs = power_law_flow(c, n, stack)?;
+    let qw = power_law_flow(c, n, wind)?;
+    let combined = superpose_flows(qs.abs(), qw.abs(), n, 0.0)?;
+    let area = leakage_area(c, n, 4.0, 1.2, 1.0)?; // Pa, kg/m³, discharge coefficient
+    println!("Stack {stack} Pa, wind {wind} Pa, combined {combined} m³/s, area {area} m²");
+    assert!(qs > 0.0 && qw < 0.0 && area > 0.0);
+    let error = superpose_flows(1.0, 1.0, 0.5, -3.0).expect_err("negative inner sum");
+    assert!(matches!(error, Error::NoValue { .. }));
+    Ok::<(), Error>(())
+    // air_leakage_from_stack_and_wind_pressure_block_1_end
+}
+
+#[test]
+fn blower_door_power_law_fit_block_1() -> Result<(), ricemath_energy_basic::Error> {
+    // Given valid model inputs, when the guide example runs, then its outputs and boundary checks hold.
+    // blower_door_power_law_fit_block_1_start
+    use ricemath_energy_basic::{Error, power_law_fit, power_law_flow};
+    let pressures = [4.0_f64, 16.0, 64.0]; // Pa, positive magnitudes
+    let flows = [0.02, 0.04, 0.08]; // m³/s
+    let fit = power_law_fit(&pressures, &flows)?;
+    let predicted = power_law_flow(fit.c, fit.n, 25.0)?; // m³/s at 25 Pa
+    println!("Fit {fit:?}, predicted {predicted} m³/s");
+    assert!(fit.c > 0.0 && fit.n > 0.0 && fit.n <= 1.0);
+    assert!(predicted > flows[1] && predicted < flows[2]);
+    let error = power_law_fit(&[4.0, 4.0], &[0.02, 0.03]).expect_err("no pressure spread");
+    assert!(matches!(error, Error::NoValue { .. }));
+    Ok::<(), Error>(())
+    // blower_door_power_law_fit_block_1_end
+}
+
+#[test]
+fn building_rc_thermal_model_block_1() -> Result<(), ricemath_energy_basic::Error> {
+    // Given valid model inputs, when the guide example runs, then its outputs and boundary checks hold.
+    // building_rc_thermal_model_block_1_start
+    use ricemath_energy_basic::{
+        Error, TwoNode, rc1_heat_for_setpoint, rc1_steady, rc1_step, rc1_time_constant,
+        two_node_steady, two_node_step, two_node_time_constants,
+    };
+    let (r, c, dt, initial, outside, target) = (0.01_f64, 1.0e6, 3600.0, 20.0, 5.0, 21.0);
+    let tau = rc1_time_constant(r, c)?;
+    let heat = rc1_heat_for_setpoint(r, c, dt, initial, outside, target)?;
+    let temperature = rc1_step(r, c, dt, initial, outside, heat)?;
+    let steady = rc1_steady(r, outside, heat)?;
+    let net = TwoNode {
+        c_air: c,
+        c_mass: 1.0e7,
+        g_air_out: 1.0 / r,
+        g_air_mass: 50.0,
+        g_mass_out: 0.0,
+    };
+    let times = two_node_time_constants(&net)?;
+    let equilibrium = two_node_steady(&net, outside, heat, 0.0)?;
+    let state = two_node_step(&net, dt, [initial, initial], outside, heat, 0.0)?;
+    println!("1R1C tau {tau} s, T {temperature} °C, steady {steady} °C, heat {heat} W");
+    println!("2R2C times {times:?} s, steady {equilibrium:?} °C, step {state:?} °C");
+    assert!((temperature - target).abs() <= 8.0 * f64::EPSILON * target.abs());
+    Ok::<(), Error>(())
+    // building_rc_thermal_model_block_1_end
 }
