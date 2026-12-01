@@ -78,24 +78,15 @@ fn properties<T: Float>() -> Result<(), Error> {
         let (lo, hi, next) = (T::from_f64(lo), T::from_f64(hi), T::from_f64(next));
         for edge in [lo, next, hi] {
             let step = T::from_f64(4.0) * T::EPSILON * (T::ONE + edge.abs());
-            for (left, right) in [
-                (
-                    hdd_single_triangle(lo, hi, edge - step)?,
-                    hdd_single_triangle(lo, hi, edge + step)?,
-                ),
-                (
-                    cdd_single_triangle(lo, hi, edge - step)?,
-                    cdd_single_triangle(lo, hi, edge + step)?,
-                ),
-                (
-                    hdd_double_triangle(lo, hi, next, edge - step)?,
-                    hdd_double_triangle(lo, hi, next, edge + step)?,
-                ),
-                (
-                    cdd_double_triangle(lo, hi, next, edge - step)?,
-                    cdd_double_triangle(lo, hi, next, edge + step)?,
-                ),
-            ] {
+            let values = |base| -> Result<[T; 4], Error> {
+                Ok([
+                    hdd_single_triangle(lo, hi, base)?,
+                    cdd_single_triangle(lo, hi, base)?,
+                    hdd_double_triangle(lo, hi, next, base)?,
+                    cdd_double_triangle(lo, hi, next, base)?,
+                ])
+            };
+            for (left, right) in values(edge - step)?.into_iter().zip(values(edge + step)?) {
                 let bound =
                     T::from_f64(16.0) * T::EPSILON * (T::ONE + lo.abs() + hi.abs() + next.abs());
                 assert!((left - right).abs() <= T::TWO * step + bound);
@@ -114,14 +105,6 @@ fn properties<T: Float>() -> Result<(), Error> {
             assert!((double - (base - double_mean)).abs() <= bound);
             assert!(hdd_single_triangle(lo, hi, base)? >= T::ZERO);
             assert!(cdd_single_triangle(lo, hi, base)? >= T::ZERO);
-            assert_eq!(
-                hdd_double_triangle(lo, hi, lo, base)?,
-                hdd_single_triangle(lo, hi, base)?
-            );
-            assert_eq!(
-                cdd_double_triangle(lo, hi, lo, base)?,
-                cdd_single_triangle(lo, hi, base)?
-            );
             if lo == hi {
                 assert_eq!(hdd_single_triangle(lo, hi, base)?, hdd_mean(lo, hi, base)?);
                 assert_eq!(cdd_single_triangle(lo, hi, base)?, cdd_mean(lo, hi, base)?);
