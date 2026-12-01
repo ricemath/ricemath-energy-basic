@@ -91,7 +91,11 @@ def error_cases() -> list[tuple[list[float], tuple[list[float], ...], str]]:
     normal = ([0.0], [0.0], [0.0])
     return [
         ([4.0, 9.0, 1.0, 0.5, 0.25, -0.5, 10.0, -4.0], normal, "InvalidInput:dt"),
-        ([4.0, 9.0, 1.0, 0.5, 0.25, 0.5, 10.0, -4.0], ([float("nan")], [0.0], [0.0]), "InvalidInput:t_out"),
+        (
+            [4.0, 9.0, 1.0, 0.5, 0.25, 0.5, 10.0, -4.0],
+            ([float("nan")], [0.0], [0.0]),
+            "InvalidInput:t_out",
+        ),
         ([2.0, 2.0, 0.0, 1.0, 0.0, 0.5, 10.0, -4.0], normal, "NoValue"),
     ]
 
