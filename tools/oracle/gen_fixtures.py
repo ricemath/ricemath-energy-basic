@@ -5,6 +5,8 @@ Run from the repository root with a Python that has mpmath, numpy and scipy (a f
     nice -n 10 python3 -I tools/oracle/gen_fixtures.py --date YYYY-MM-DD
 
 Writes tests/fixtures/values.tsv, tests/fixtures/values_f32.tsv and tests/fixtures/MANIFEST.
+--density K (default 1) leaves that output unchanged when K is 1. When K is greater than 1,
+--out DIR is required and the denser files are written only to DIR.
 Stops (exit 1) when routes O and S differ, when the float mirror of a stated method gives no
 value where the oracle has one (or a value where the oracle has none), when the mirror error
 is above MIRROR_LIMIT, or when a row cannot be computed.
@@ -90,9 +92,12 @@ DAYS = [(-10.0, -2.0), (0.0, 10.0), (5.0, 20.0), (10.0, 18.0), (14.0, 30.0), (19
 BASES = [0.0, 10.0, 15.5, 18.0, 65.0]
 
 
-def day_points() -> list[tuple[list[float], list[list[float]]]]:
+def day_points(density: int = 1) -> list[tuple[list[float], list[list[float]]]]:
     """Return the grid of the one-day functions, with the hard cases."""
-    pts = [([tn, tx, b], []) for (tn, tx), b in itertools.product(DAYS, BASES)]
+    pts = densify(
+        [([tn, tx, b], []) for (tn, tx), b in itertools.product(DAYS, BASES)],
+        density,
+    )
     for tn, tx in [(5.0, 20.0), (-3.5, 11.0)]:
         m = 0.5 * (tn + tx)
         bases = [tn, tx, m, math.nextafter(tx, -INF), math.nextafter(tx, INF),
@@ -103,7 +108,7 @@ def day_points() -> list[tuple[list[float], list[list[float]]]]:
     return pts
 
 
-def double_points() -> list[tuple[list[float], list[list[float]]]]:
+def double_points(density: int = 1) -> list[tuple[list[float], list[list[float]]]]:
     """Return the grid of the double sine functions."""
     pts = []
     for (tn, tx), tn2, b in itertools.product(
@@ -111,53 +116,69 @@ def double_points() -> list[tuple[list[float], list[list[float]]]]:
     ):
         if tn2 <= tx:
             pts.append(([tn, tx, tn2, b], []))
+    pts = densify(pts, density)
     pts.append(([5.0, 20.0, 20.0, 19.999999], []))
     return pts
 
 
-def hourly_series(n: int, mean: float, amp: float) -> list[float]:
-    """Return n hourly temperatures of a daily sine with a weekly drift, two decimals."""
+def positions(n: int, density: int) -> list[int] | list[float]:
+    """Return sample positions 0 .. n - 1. Density above 1 fills between the integers."""
+    if density == 1 or n <= 1:
+        return list(range(n))
+    steps = (n - 1) * density
+    return [(n - 1) * j / steps for j in range(steps + 1)]
+
+
+def hourly_series(n: int, mean: float, amp: float, density: int = 1) -> list[float]:
+    """Return hourly temperatures of a daily sine with a weekly drift, two decimals."""
     return [round(mean + amp * math.sin(2 * math.pi * i / 24) + 0.3 * math.sin(i / 23.0), 2)
-            for i in range(n)]
+            for i in positions(n, density)]
 
 
-def hourly_points() -> list[tuple[list[float], list[list[float]]]]:
+def hourly_points(density: int = 1) -> list[tuple[list[float], list[list[float]]]]:
     """Return the grid of the hourly functions."""
-    pts = []
-    for lst in [hourly_series(24, 10.0, 8.0), hourly_series(168, 16.0, 6.0), [12.5],
-                hourly_series(24, 30.0, 4.0), hourly_series(744, -5.0, 9.0)]:
+    pts: list[tuple[list[float], list[list[float]]]] = []
+    series = [hourly_series(24, 10.0, 8.0, density), hourly_series(168, 16.0, 6.0, density),
+              [12.5], hourly_series(24, 30.0, 4.0, density), hourly_series(744, -5.0, 9.0, density)]
+    for lst in series:
         pts.extend(([b], [lst]) for b in [0.0, 15.5, 18.0, 24.0])
-    return pts
+    return densify(pts, density)
 
 
-def day_series(n: int, shift: float) -> list[float]:
-    """Return n (t_min, t_max) pairs, flattened."""
+def day_series(n: int, shift: float, density: int = 1) -> list[float]:
+    """Return (t_min, t_max) pairs, flattened. Density above 1 samples between the days."""
     out = []
-    for i in range(n):
+    for i in positions(n, density):
         m = shift + 9.0 * math.sin(2 * math.pi * i / 365) + 2.0 * math.sin(i * 0.7)
         amp = 5.0 + 2.0 * math.cos(i * 0.3)
         out += [round(m - amp, 2), round(m + amp, 2)]
     return out
 
 
-def sum_points() -> list[tuple[list[float], list[list[float]]]]:
+def sum_points(density: int = 1) -> list[tuple[list[float], list[list[float]]]]:
     """Return the grid of degree_day_sum."""
-    pts = []
-    for lst in [day_series(31, 8.0), day_series(1, 15.0), day_series(60, 12.0)]:
+    pts: list[tuple[list[float], list[list[float]]]] = []
+    series = [day_series(31, 8.0, density), day_series(1, 15.0, density),
+              day_series(60, 12.0, density)]
+    for lst in series:
         pts.extend(([b], [lst]) for b in [10.0, 15.5, 18.0])
-    return pts
+    return densify(pts, density)
 
 
-def erbs_points() -> list[tuple[list[float], list[list[float]]]]:
+def erbs_points(density: int = 1) -> list[tuple[list[float], list[list[float]]]]:
     """Return the grid of the monthly functions, with large |h| (the stable form)."""
-    pts = [([tm, sg, b, n], []) for tm, sg, b, n in itertools.product(
-        [-10.0, 0.0, 5.0, 10.0, 15.0, 18.0, 25.0], [1.0, 2.5, 5.0], [15.5, 18.0], [28.0, 31.0])]
+    pts = densify(
+        [([tm, sg, b, n], []) for tm, sg, b, n in itertools.product(
+            [-10.0, 0.0, 5.0, 10.0, 15.0, 18.0, 25.0], [1.0, 2.5, 5.0], [15.5, 18.0],
+            [28.0, 31.0])],
+        density,
+    )
     pts += [([40.0, 0.3, 10.0, 30.0], []), ([-20.0, 0.3, 18.0, 30.0], []),
             ([18.0, 2.0, 18.0, 30.0], []), ([17.9999, 2.0, 18.0, 1.0], [])]
     return pts
 
 
-def fit_data() -> list[list[list[float]]]:
+def fit_data(density: int = 1) -> list[list[list[float]]]:
     """Return the (dp, q) data sets of the fit."""
     noise = [0.013, -0.021, 0.008, 0.017, -0.011, -0.004, 0.009, -0.015, 0.002, 0.012]
     dp = [10.0, 15.0, 20.0, 25.0, 30.0, 35.0, 40.0, 45.0, 50.0, 60.0]
@@ -168,7 +189,9 @@ def fit_data() -> list[list[list[float]]]:
                  [round(0.5 * (50.0 + 0.001 * i) ** 0.6 * (1 + noise[i] * 1e-5), 9)
                   for i in range(6)]])
     sets.append([[1e-3, 1e-2, 1e-1], [5e3, 4e3, 3e3]])
-    return sets
+    if density == 1:
+        return sets
+    return [densify_curve(xs, ys, density) for xs, ys in sets]
 
 
 TN = [(0.01, 1e6), (0.005, 1e7)]
@@ -183,9 +206,61 @@ def p(*a: float) -> tuple[list[float], list[list[float]]]:
     return (list(a), [])
 
 
-def grid(*axes: list[float]) -> list[tuple[list[float], list[list[float]]]]:
+def densify(
+    points: list[tuple[list[float], list[list[float]]]],
+    density: int,
+) -> list[tuple[list[float], list[list[float]]]]:
+    """Return the grid with density times finer spacing along its stored order.
+
+    Today's points stay, in order, so they are a subset. density 1 returns the same
+    list. A segment whose list arguments differ in length stays two rows.
+    """
+    if density == 1 or len(points) < 2:
+        return points
+    out: list[tuple[list[float], list[list[float]]]] = []
+    for i, (cur_a, cur_l) in enumerate(points):
+        if i > 0:
+            prev_a, prev_l = points[i - 1]
+            same = len(cur_a) == len(prev_a) and len(cur_l) == len(prev_l)
+            same = same and all(len(u) == len(v) for u, v in zip(prev_l, cur_l, strict=True))
+            if same:
+                for step in range(1, density):
+                    t = step / density
+                    args = [x + (y - x) * t for x, y in zip(prev_a, cur_a, strict=True)]
+                    lists = [
+                        [x + (y - x) * t for x, y in zip(u, v, strict=True)]
+                        for u, v in zip(prev_l, cur_l, strict=True)
+                    ]
+                    out.append((args, lists))
+        out.append((cur_a, cur_l))
+    return out
+
+
+def densify_curve(xs: list[float], ys: list[float], density: int) -> list[list[float]]:
+    """Return the curve with density times finer spacing. Today's points stay in order."""
+    if density == 1 or len(xs) < 2:
+        return [xs, ys]
+    ox: list[float] = []
+    oy: list[float] = []
+    for i in range(1, len(xs)):
+        x0, x1 = xs[i - 1], xs[i]
+        y0, y1 = ys[i - 1], ys[i]
+        ox.append(x0)
+        oy.append(y0)
+        for step in range(1, density):
+            t = step / density
+            ox.append(x0 + (x1 - x0) * t)
+            oy.append(y0 + (y1 - y0) * t)
+    ox.append(xs[-1])
+    oy.append(ys[-1])
+    return [ox, oy]
+
+
+def grid(
+    *axes: list[float], density: int = 1,
+) -> list[tuple[list[float], list[list[float]]]]:
     """Return the product of the axes as grid points."""
-    return [p(*c) for c in itertools.product(*axes)]
+    return densify([p(*c) for c in itertools.product(*axes)], density)
 
 
 DAY_ARGS = [("t_min", "f"), ("t_max", "f"), ("base", "f")]
