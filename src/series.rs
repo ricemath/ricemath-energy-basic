@@ -59,7 +59,6 @@ fn hourly<T: Float>(temps: &[T], base: T, difference: impl Fn(T, T) -> T) -> Res
 /// in that unit. Each sample represents one hour; any number of hours is allowed.
 /// Do not pass daily means or divide by 24 again.
 ///
-///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"temps"` for an empty slice or an element that is not finite,
@@ -92,7 +91,6 @@ pub fn hdd_hourly<T: Float>(temps: &[T], base: T) -> Result<T, Error> {
 /// in that unit. Each sample represents one hour; partial days are allowed.
 /// Do not pass irregularly spaced samples or divide by 24 again.
 ///
-///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] names `"temps"` for an empty slice or a nonfinite
@@ -124,12 +122,12 @@ pub fn cdd_hourly<T: Float>(temps: &[T], base: T) -> Result<T, Error> {
 /// (for example degrees Celsius); the result is degree days in that unit.
 /// Do not reverse each pair or pass hourly temperatures as daily extrema.
 ///
-///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"days"` for an empty slice. Otherwise the error of the daily
-/// function for the first day that fails, unchanged: `"t_min"`, `"t_max"` or `"base"`, or
-/// [`Error::NoValue`]. Also [`Error::NoValue`] when the sum overflows.
+/// function for the first day that fails: a nonfinite `"t_min"`, `"t_max"` or `"base"`,
+/// or `"t_max"` below `t_min`. [`Error::NoValue`] means a daily calculation is
+/// nonfinite or the accumulated sum overflows.
 ///
 /// # Examples
 ///

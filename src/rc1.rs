@@ -37,10 +37,9 @@ use crate::float::Float;
 /// give seconds; other consistent unit sets work too. Do not supply conductance as `r`.
 /// Large products can overflow, especially in `f32`; use `f64` for a wider range.
 ///
-///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"r"` or `"c"` for an input outside its domain;
+/// [`Error::InvalidInput`] names `"r"` or `"c"` for a nonfinite or nonpositive input;
 /// [`Error::NoValue`] when the product overflows.
 ///
 /// # Examples
@@ -70,10 +69,10 @@ pub fn rc1_time_constant<T: Float>(r: T, c: T) -> Result<T, Error> {
 /// `t_out`'s temperature unit. Negative `q` means cooling, not an invalid input.
 /// Do not confuse resistance with conductance.
 ///
-///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] `"r"`, `"t_out"` or `"q"`; [`Error::NoValue`] on overflow.
+/// [`Error::InvalidInput`] names `"r"` for a nonfinite or nonpositive resistance,
+/// or `"t_out"` or `"q"` for a nonfinite value. [`Error::NoValue`] means overflow.
 ///
 /// # Examples
 ///
@@ -105,11 +104,11 @@ pub fn rc1_steady<T: Float>(r: T, t_out: T, q: T) -> Result<T, Error> {
 /// The result has the same temperature unit. `dt = 0` gives `t0` for ordinary
 /// representable inputs. Do not mix hours with capacities expressed in J/K.
 ///
-///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for the first input outside its domain, in the order of the
-/// arguments; [`Error::NoValue`] on overflow.
+/// [`Error::InvalidInput`] names the first nonfinite input, nonpositive `r` or `c`,
+/// or negative `dt`, in argument order. [`Error::NoValue`] means the calculation
+/// produces a nonfinite result, for example through overflow.
 ///
 /// # Examples
 ///
@@ -148,11 +147,11 @@ pub fn rc1_step<T: Float>(r: T, c: T, dt: T, t0: T, t_out: T, q: T) -> Result<T,
 /// or another consistent unit set. The result is W in this unit set; negative means
 /// cooling. A zero duration is invalid, and a very short duration can overflow.
 ///
-///
 /// # Errors
 ///
-/// [`Error::InvalidInput`] for the first input outside its domain; [`Error::NoValue`] when
-/// the result is not finite (a time step so small against `r c` that the heat overflows).
+/// [`Error::InvalidInput`] names the first nonfinite input or nonpositive `r`, `c`
+/// or `dt`, in argument order. [`Error::NoValue`] means a nonfinite result,
+/// for example when `dt` is so small relative to `r c` that the heat overflows.
 ///
 /// # Examples
 ///
