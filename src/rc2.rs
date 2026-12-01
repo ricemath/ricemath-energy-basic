@@ -178,11 +178,10 @@ pub fn two_node_time_constants<T: Float>(net: &TwoNode<T>) -> Result<[T; 2], Err
 
 /// The node temperatures `[air, mass]` after one time step `dt`.
 ///
-/// `x(dt) = state + (exp(A dt) - I) (state - x_ss)`, with `exp(A dt) - I` from the
-/// divided difference of `exp_m1` (module method). Inputs are constant over the step.
-/// `dt = 0` gives `state`. Units agree, as for [`two_node_steady`]. Capacities are finite
-/// and greater than 0; conductances and `dt` are finite and at least 0; both elements of
-/// `state`, `t_out`, `q_air` and `q_mass` are finite.
+/// `x(dt) = state + (exp(A dt) - I) (state - x_ss)` from the divided difference of
+/// `exp_m1` (module method). Inputs are constant over the step. `dt = 0` gives `state`.
+/// Units agree, as for [`two_node_steady`]. Capacities are finite and greater than 0;
+/// conductances and `dt` are at least 0; `state`, `t_out`, `q_air` and `q_mass` are finite.
 ///
 /// # Errors
 ///

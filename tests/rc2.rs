@@ -66,7 +66,6 @@ fn within(got: [f64; 2], expect: [f64; 2], bound: f64) {
     );
 }
 
-/// Route P: `dt = 0` gives the state exactly.
 #[test]
 fn dt_zero_keeps_the_state() {
     for n in [
@@ -81,7 +80,6 @@ fn dt_zero_keeps_the_state() {
     }
 }
 
-/// Route P: a step of `1e9` reaches the steady state within `1e-9`, for 2 networks.
 #[test]
 fn long_step_reaches_steady_state() {
     for n in [
@@ -94,7 +92,6 @@ fn long_step_reaches_steady_state() {
     }
 }
 
-/// Route P: two steps of `dt` equal one step of `2 dt`, for 3 networks.
 #[test]
 fn two_steps_equal_one_double_step() {
     let state = [20.0, 15.0];
@@ -112,7 +109,6 @@ fn two_steps_equal_one_double_step() {
     }
 }
 
-/// Route P: `g_air_mass = 0` makes the air node match `rc1_step` (`r = 1 / g_air_out`).
 #[test]
 fn decoupled_air_matches_rc1() {
     for (c_air, c_mass, gao, gmo, dt, t_air, t_mass, t_out, q_air, q_mass) in [
@@ -142,7 +138,6 @@ fn widen(n: TwoNode<f32>) -> TwoNode<f64> {
     }
 }
 
-/// Route P: `f32` agrees with `f64` within `1e-4` absolute, for 2 networks.
 #[test]
 fn f32_agrees_with_f64() {
     for narrow in [
@@ -150,25 +145,21 @@ fn f32_agrees_with_f64() {
         node(1.0, 1.0, 2.0, 0.0, 2.0),
     ] {
         let wide = widen(narrow);
+        let steady = two_node_steady(&narrow, -5.0, 2.0, 0.5).unwrap();
         within(
             two_node_steady(&wide, -5.0, 2.0, 0.5).unwrap(),
-            two_node_steady(&narrow, -5.0, 2.0, 0.5)
-                .unwrap()
-                .map(f64::from),
+            steady.map(f64::from),
             1e-4,
         );
+        let tau = two_node_time_constants(&narrow).unwrap();
         within(
             two_node_time_constants(&wide).unwrap(),
-            two_node_time_constants(&narrow).unwrap().map(f64::from),
+            tau.map(f64::from),
             1e-4,
         );
-        within(
-            two_node_step(&wide, 0.5, [10.0, -4.0], 2.0, 1.0, -0.5).unwrap(),
-            two_node_step(&narrow, 0.5, [10.0, -4.0], 2.0, 1.0, -0.5)
-                .unwrap()
-                .map(f64::from),
-            1e-4,
-        );
+        let stepped = two_node_step(&narrow, 0.5, [10.0, -4.0], 2.0, 1.0, -0.5).unwrap();
+        let wide_step = two_node_step(&wide, 0.5, [10.0, -4.0], 2.0, 1.0, -0.5).unwrap();
+        within(wide_step, stepped.map(f64::from), 1e-4);
     }
 }
 
@@ -176,7 +167,6 @@ fn assert_invalid(err: Result<[f64; 2], Error>, name: &str) {
     assert!(matches!(err, Err(Error::InvalidInput { name: got, .. }) if got == name));
 }
 
-/// Route P: no path outside, a zero mass capacity, and a NaN state (after `dt`).
 #[test]
 fn route_p_errors() {
     let isolated = node(1e6, 1e7, 0.0, 500.0, 0.0);
