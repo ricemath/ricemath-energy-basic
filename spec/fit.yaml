@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: fit
 module: fit
-status: planned
+status: implemented
 row: BLOWER-DOOR-FIT
 functions: [power_law_fit]
 signatures: |
