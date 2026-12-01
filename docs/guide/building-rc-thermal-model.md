@@ -1,10 +1,8 @@
 # Step a building RC thermal model
 
-Compute building temperature (°C or K) with the exact constant-input step of a 1R1C model or a two-node 2R2C / 3R2C thermal network, plus steady temperatures, time constants (s), and 1R1C setpoint heat (W).
+Compute building temperature (°C or K) with the exact constant-input step of a 1R1C model or a two-node 2R2C / 3R2C thermal network, plus steady temperatures, time constants (s), and 1R1C setpoint heat (W). All inputs must be finite. The example uses K/W, J/K, W, s and °C in a function returning `Result<(), Error>`.
 
 ## Compute a temperature step and heat for a setpoint
-
-Run this body in a function returning `Result<(), Error>`. All numeric inputs must be finite. SI inputs use K/W, J/K, W and s; temperatures consistently use °C.
 
 ```rust
 use ricemath_energy_basic::{
@@ -29,10 +27,7 @@ let state = two_node_step(&net, dt, [initial, initial], outside, heat, 0.0)?;
 println!("1R1C tau {tau} s, T {temperature} °C, steady {steady} °C, heat {heat} W");
 println!("2R2C times {times:?} s, steady {equilibrium:?} °C, step {state:?} °C");
 assert!((temperature - target).abs() <= 8.0 * f64::EPSILON * target.abs());
-assert_eq!(
-    rc1_step(r, c, 0.0, initial, outside, heat)?.to_bits(),
-    initial.to_bits()
-);
+assert!(tau > 0.0 && times[0] >= times[1]);
 Ok::<(), Error>(())
 ```
 
