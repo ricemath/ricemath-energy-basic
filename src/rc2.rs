@@ -154,10 +154,8 @@ pub fn two_node_steady<T: Float>(
     check("q_air", q_air, Rule::Finite)?;
     check("q_mass", q_mass, Rule::Finite)?;
     let det = det_of(net)?;
-    finite_pair(
-        steady_temps(net, det, t_out, q_air, q_mass)[0],
-        steady_temps(net, det, t_out, q_air, q_mass)[1],
-    )
+    let [x_air, x_mass] = steady_temps(net, det, t_out, q_air, q_mass);
+    finite_pair(x_air, x_mass)
 }
 
 /// The time constants `[long, short]` of the network, in its time unit.

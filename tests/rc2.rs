@@ -116,7 +116,9 @@ fn two_steps_equal_one_double_step() {
 #[test]
 fn decoupled_air_matches_rc1() {
     for (c_air, c_mass, gao, gmo, dt, t_air, t_mass, t_out, q_air, q_mass) in [
-        (1e6, 1e6, 100.0, 100.0, 600.0, 20.0, 40.0, -5.0, 1000.0, 200.0),
+        (
+            1e6, 1e6, 100.0, 100.0, 600.0, 20.0, 40.0, -5.0, 1000.0, 200.0,
+        ),
         (2e5, 3e5, 40.0, 80.0, 3600.0, 18.0, 12.0, 3.0, 500.0, -100.0),
     ] {
         let n = node(c_air, c_mass, gao, 0.0, gmo);
@@ -202,7 +204,14 @@ fn route_p_errors() {
         "state",
     );
     assert_invalid(
-        two_node_step(&base, -1.0, [f64::NAN, f64::NAN], f64::NAN, f64::NAN, f64::NAN),
+        two_node_step(
+            &base,
+            -1.0,
+            [f64::NAN, f64::NAN],
+            f64::NAN,
+            f64::NAN,
+            f64::NAN,
+        ),
         "dt",
     );
 }
