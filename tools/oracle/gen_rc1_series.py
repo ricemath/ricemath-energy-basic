@@ -33,11 +33,12 @@ def cases() -> list[tuple[str, list[float]]]:
     return rows
 
 
-def oracle(kind: str, a: list[float], dtype: type) -> tuple[float, float, float]:
+def oracle(kind: str, a: list[float], dtype: type) -> tuple[float, float, float, str]:
     r, c, dt, t0, count, base = a[:6]
     n = int(count)
     seq = [base + 2.0 * math.sin(k * 0.7) for k in range(n)]
     target = a[6] if kind == "set" else None
+    last = mp.mpf("0")
     with mp.workdps(60):
         mr, mc, md = map(mp.mpf, (str(dtype(r)), str(dtype(c)), str(dtype(dt))))
         e = -mp.expm1(-md / (mr * mc))
@@ -50,14 +51,16 @@ def oracle(kind: str, a: list[float], dtype: type) -> tuple[float, float, float]
                 ss = to + mr * q
                 scale += abs(ss - start) + abs(md / (mr * mc))
                 start = start + (ss - start) * e
+                last = start
         else:
             for outside in seq:
                 to = mp.mpf(str(dtype(outside)))
                 ts = mp.mpf(str(dtype(target)))
                 ss = start + (ts - start) / e
+                last = (ss - to) / mr
                 scale += abs(ts - start) / abs(e) + abs((ss - to) / mr)
                 start = ts
-        o = float(start)
+        o = float(last)
     # Bound scale follows PLAN's sum-of-step-argument conditioning rule.
     eps = np.finfo(dtype).eps
     mirror = dtype(o)
@@ -70,8 +73,12 @@ def oracle(kind: str, a: list[float], dtype: type) -> tuple[float, float, float]
         # scipy discrete state-space response, zero-order-held recurrence.
         A = math.exp(-dt / (r * c))
         B = (1.0 - A)
+        state = t0
+        for outside, heat in zip(tout, q):
+            state = A * state + B * (outside + r * heat)
         _, y = signal.dlsim(([B], [1.0, -A], 1.0), q + tout / r, t=np.arange(n))
-        x = repr(float(y[-1, 0] + (t0 - (q[0] + tout[0] / r)) * A**n))
+        # The transfer response starts from zero; add the decaying initial state.
+        x = repr(float(r * y[-1, 0] + t0 * A**n))
     return o, float(scale), float(k), x
 
 
