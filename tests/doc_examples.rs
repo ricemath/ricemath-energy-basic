@@ -137,15 +137,34 @@ fn package_and_repository_metadata_meet_search_limits() {
 fn guide_pages_have_sections_and_matching_runnable_blocks() {
     // Given the first four tasks, when reading each guide, then its sections and tested block exist.
     let pages = [
-        ("daily_heating_and_cooling_degree_days", include_str!("../docs/guide/daily-heating-and-cooling-degree-days.md")),
-        ("degree_days_from_hourly_and_daily_temperatures", include_str!("../docs/guide/degree-days-from-hourly-and-daily-temperatures.md")),
-        ("monthly_degree_days_erbs", include_str!("../docs/guide/monthly-degree-days-erbs.md")),
-        ("balance_temperature_and_degree_day_energy", include_str!("../docs/guide/balance-temperature-and-degree-day-energy.md")),
+        (
+            "daily_heating_and_cooling_degree_days",
+            include_str!("../docs/guide/daily-heating-and-cooling-degree-days.md"),
+        ),
+        (
+            "degree_days_from_hourly_and_daily_temperatures",
+            include_str!("../docs/guide/degree-days-from-hourly-and-daily-temperatures.md"),
+        ),
+        (
+            "monthly_degree_days_erbs",
+            include_str!("../docs/guide/monthly-degree-days-erbs.md"),
+        ),
+        (
+            "balance_temperature_and_degree_day_energy",
+            include_str!("../docs/guide/balance-temperature-and-degree-day-energy.md"),
+        ),
     ];
     let source = include_str!("doc_examples.rs");
     for (name, page) in pages {
         assert!(page.lines().count() <= 70, "{name}");
-        for section in ["## Compute", "## Inputs", "## Errors", "## Accuracy", "## Pitfalls", "## Related"] {
+        for section in [
+            "## Compute",
+            "## Inputs",
+            "## Errors",
+            "## Accuracy",
+            "## Pitfalls",
+            "## Related",
+        ] {
             assert!(page.contains(section), "{name}: {section}");
         }
         let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
@@ -153,9 +172,98 @@ fn guide_pages_have_sections_and_matching_runnable_blocks() {
         let block = blocks[0].split_once("```").expect("closed fence").0;
         let start = format!("// {name}_block_1_start\n");
         let end = format!("// {name}_block_1_end");
-        let body = source.split_once(&start).expect("test start").1
-            .split_once(&end).expect("test end").0;
+        let body = source
+            .split_once(&start)
+            .expect("test start")
+            .1
+            .split_once(&end)
+            .expect("test end")
+            .0;
         let normalized = |text: &str| text.split_whitespace().collect::<Vec<_>>().join(" ");
         assert_eq!(normalized(block), normalized(body), "{name}");
     }
+}
+
+#[test]
+fn daily_heating_and_cooling_degree_days_block_1() -> Result<(), ricemath_energy_basic::Error> {
+    // Given daily extrema, when each daily method runs, then both degree-day quantities are finite.
+    // daily_heating_and_cooling_degree_days_block_1_start
+    use ricemath_energy_basic::{Error, cdd_mean, cdd_met_office, hdd_mean, hdd_met_office};
+    use ricemath_energy_basic::{
+        cdd_double_sine, cdd_single_sine, hdd_double_sine, hdd_single_sine,
+    };
+    let (minimum, maximum, next_minimum, base) = (5.0_f64, 20.0, 6.0, 15.5); // °C
+    let heating = [
+        hdd_mean(minimum, maximum, base)?,
+        hdd_met_office(minimum, maximum, base)?,
+        hdd_single_sine(minimum, maximum, base)?,
+        hdd_double_sine(minimum, maximum, next_minimum, base)?,
+    ];
+    let cooling = [
+        cdd_mean(minimum, maximum, base)?,
+        cdd_met_office(minimum, maximum, base)?,
+        cdd_single_sine(minimum, maximum, base)?,
+        cdd_double_sine(minimum, maximum, next_minimum, base)?,
+    ];
+    println!("Mean, Met Office, single sine, double sine: HDD {heating:?}, CDD {cooling:?} °C·day");
+    assert!(
+        heating
+            .iter()
+            .chain(&cooling)
+            .all(|dd| dd.is_finite() && *dd >= 0.0)
+    );
+    Ok::<(), Error>(())
+    // daily_heating_and_cooling_degree_days_block_1_end
+}
+
+#[test]
+fn degree_days_from_hourly_and_daily_temperatures_block_1()
+-> Result<(), ricemath_energy_basic::Error> {
+    // Given hourly samples and daily extrema, when summed, then a constant day gives equal heating DD.
+    // degree_days_from_hourly_and_daily_temperatures_block_1_start
+    use ricemath_energy_basic::{DailyMethod, DegreeDayKind, Error};
+    use ricemath_energy_basic::{cdd_hourly, degree_day_sum, hdd_hourly};
+    let hours = [10.0_f64; 24]; // °C, one sample per hour
+    let days = [[10.0, 10.0]]; // °C, [minimum, maximum] per day
+    let base = 18.0; // °C
+    let heating = hdd_hourly(&hours, base)?;
+    let cooling = cdd_hourly(&hours, base)?;
+    let daily = degree_day_sum(&days, base, DegreeDayKind::Heating, DailyMethod::Mean)?;
+    println!("Hourly HDD {heating}, CDD {cooling}; daily mean HDD {daily} °C·day");
+    assert_eq!(heating.to_bits(), daily.to_bits());
+    Ok::<(), Error>(())
+    // degree_days_from_hourly_and_daily_temperatures_block_1_end
+}
+
+#[test]
+fn monthly_degree_days_erbs_block_1() -> Result<(), ricemath_energy_basic::Error> {
+    // Given monthly statistics, when Erbs runs, then heating minus cooling matches the monthly deficit.
+    // monthly_degree_days_erbs_block_1_start
+    use ricemath_energy_basic::{Error, cdd_monthly_erbs, hdd_monthly_erbs};
+    let (mean, sigma, base, days) = (-12.0_f64, 1.0, 18.0, 30.0); // °C, K, °C, days
+    let heating = hdd_monthly_erbs(mean, sigma, base, days)?;
+    let cooling = cdd_monthly_erbs(mean, sigma, base, days)?;
+    println!("Erbs HDD {heating}, CDD {cooling} °C·day for the month");
+    assert!((heating - cooling - days * (base - mean)).abs() <= f64::EPSILON * heating);
+    Ok::<(), Error>(())
+    // monthly_degree_days_erbs_block_1_end
+}
+
+#[test]
+fn balance_temperature_and_degree_day_energy_block_1() -> Result<(), ricemath_energy_basic::Error> {
+    // Given gains and a heat loss coefficient, when computing energy and its inverse, then UA is recovered.
+    // balance_temperature_and_degree_day_energy_block_1_start
+    use ricemath_energy_basic::{
+        Error, balance_point, degree_day_energy, hdd_mean, ua_from_energy,
+    };
+    let (setpoint, gains, ua) = (21.0_f64, 600.0, 200.0); // °C, W, W/K
+    let base = balance_point(setpoint, gains, ua)?;
+    let dd = hdd_mean(5.0, 15.0, base)?; // °C extrema; result °C·day
+    let efficiency = 1.0; // ratio, not percent
+    let energy = degree_day_energy(ua, dd, efficiency)?; // Wh
+    let recovered = ua_from_energy(energy, dd, efficiency)?; // W/K
+    println!("Base {base} °C, HDD {dd} °C·day, energy {energy} Wh, UA {recovered} W/K");
+    assert_eq!(ua.to_bits(), recovered.to_bits());
+    Ok::<(), Error>(())
+    // balance_temperature_and_degree_day_energy_block_1_end
 }
