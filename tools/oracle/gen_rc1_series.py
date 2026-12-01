@@ -70,7 +70,7 @@ def oracle(kind: str, a: list[float], dtype: type) -> tuple[float, float, float]
         # scipy discrete state-space response, zero-order-held recurrence.
         A = math.exp(-dt / (r * c))
         B = (1.0 - A)
-        _, y, _ = signal.dlsim(([B], [1.0, -A], 1.0), q + tout / r, t=np.arange(n))
+        _, y = signal.dlsim(([B], [1.0, -A], 1.0), q + tout / r, t=np.arange(n))
         x = repr(float(y[-1, 0] + (t0 - (q[0] + tout[0] / r)) * A**n))
     return o, float(scale), float(k), x
 
