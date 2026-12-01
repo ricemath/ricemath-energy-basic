@@ -6,10 +6,10 @@ use std::fs;
 use std::path::PathBuf;
 
 use ricemath_energy_basic::{
-    DailyMethod, DegreeDayKind, Float, TwoNode, air_changes_per_hour, balance_point, cdd_double_sine,
-    cdd_hourly, cdd_mean, cdd_met_office, cdd_monthly_erbs, cdd_single_sine, degree_day_energy,
-    degree_day_sum, enhanced_flow, hdd_double_sine, hdd_hourly, hdd_mean, hdd_met_office,
-    hdd_monthly_erbs, hdd_single_sine, leakage_area, power_law_fit, power_law_flow,
+    DailyMethod, DegreeDayKind, Float, TwoNode, air_changes_per_hour, balance_point,
+    cdd_double_sine, cdd_hourly, cdd_mean, cdd_met_office, cdd_monthly_erbs, cdd_single_sine,
+    degree_day_energy, degree_day_sum, enhanced_flow, hdd_double_sine, hdd_hourly, hdd_mean,
+    hdd_met_office, hdd_monthly_erbs, hdd_single_sine, leakage_area, power_law_fit, power_law_flow,
     rc1_heat_for_setpoint, rc1_steady, rc1_step, rc1_time_constant, sherman_grimsrud_flow,
     stack_pressure, superpose_flows, two_node_steady, two_node_step, two_node_time_constants,
     ua_from_energy, wind_pressure,
@@ -108,9 +108,7 @@ fn replay_degree_days<T: Float>(name: &str) -> common::Report {
 /// [`replay_networks`].
 fn replay_envelope<T: Float>(name: &str) -> common::Report {
     match name {
-        "balance_point" => {
-            common::replay::<T, _>(name, |_, a, _| balance_point(a[0], a[1], a[2]))
-        }
+        "balance_point" => common::replay::<T, _>(name, |_, a, _| balance_point(a[0], a[1], a[2])),
         "degree_day_energy" => {
             common::replay::<T, _>(name, |_, a, _| degree_day_energy(a[0], a[1], a[2]))
         }
@@ -126,18 +124,16 @@ fn replay_envelope<T: Float>(name: &str) -> common::Report {
         "air_changes_per_hour" => {
             common::replay::<T, _>(name, |_, a, _| air_changes_per_hour(a[0], a[1]))
         }
-        "stack_pressure" => common::replay::<T, _>(name, |_, a, _| {
-            stack_pressure(a[0], a[1], a[2], a[3], a[4])
-        }),
-        "wind_pressure" => {
-            common::replay::<T, _>(name, |_, a, _| wind_pressure(a[0], a[1], a[2]))
+        "stack_pressure" => {
+            common::replay::<T, _>(name, |_, a, _| stack_pressure(a[0], a[1], a[2], a[3], a[4]))
         }
+        "wind_pressure" => common::replay::<T, _>(name, |_, a, _| wind_pressure(a[0], a[1], a[2])),
         "power_law_flow" => {
             common::replay::<T, _>(name, |_, a, _| power_law_flow(a[0], a[1], a[2]))
         }
-        "leakage_area" => common::replay::<T, _>(name, |_, a, _| {
-            leakage_area(a[0], a[1], a[2], a[3], a[4])
-        }),
+        "leakage_area" => {
+            common::replay::<T, _>(name, |_, a, _| leakage_area(a[0], a[1], a[2], a[3], a[4]))
+        }
         "superpose_flows" => {
             common::replay::<T, _>(name, |_, a, _| superpose_flows(a[0], a[1], a[2], a[3]))
         }
@@ -159,9 +155,9 @@ fn replay_networks<T: Float>(name: &str) -> common::Report {
             common::replay::<T, _>(name, |_, a, _| rc1_time_constant(a[0], a[1]))
         }
         "rc1_steady" => common::replay::<T, _>(name, |_, a, _| rc1_steady(a[0], a[1], a[2])),
-        "rc1_step" => common::replay::<T, _>(name, |_, a, _| {
-            rc1_step(a[0], a[1], a[2], a[3], a[4], a[5])
-        }),
+        "rc1_step" => {
+            common::replay::<T, _>(name, |_, a, _| rc1_step(a[0], a[1], a[2], a[3], a[4], a[5]))
+        }
         "rc1_heat_for_setpoint" => common::replay::<T, _>(name, |_, a, _| {
             rc1_heat_for_setpoint(a[0], a[1], a[2], a[3], a[4], a[5])
         }),
@@ -234,8 +230,7 @@ fn report_equals_the_committed_file() {
         fs::write(&path, text).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
         return;
     }
-    let committed =
-        fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    let committed = fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
     assert_eq!(
         committed,
         text,
