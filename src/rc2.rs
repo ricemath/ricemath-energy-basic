@@ -273,12 +273,18 @@ pub fn two_node_step<T: Float>(
 /// rules of [`two_node_step`]; all three input slices and `out` must have equal nonzero
 /// lengths. `out` is not modified if validation fails.
 ///
+/// # Usage
+///
+/// Use this for a series of temperature updates with a fixed `dt`; use [`two_node_step`]
+/// for one step. `state = [air, mass]` is the start of the first step. Units are those of
+/// [`two_node_step`], for example J/K, W/K, s, degrees Celsius and W.
+///
 /// # Errors
 ///
 /// Returns [`Error::InvalidInput`] for the first invalid argument or unequal slice lengths.
 /// Returns [`Error::NoValue`] when the network has no path to outside or any output overflows.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
 /// use ricemath_energy_basic::TwoNode;
@@ -286,6 +292,11 @@ pub fn two_node_step<T: Float>(
 /// let mut out = [[0.0; 2]; 1];
 /// ricemath_energy_basic::rc2::two_node_simulate(&net, 1.0, [20.0, 15.0], &[0.0], &[0.0], &[0.0], &mut out).unwrap();
 /// ```
+///
+/// # See also
+///
+/// [`two_node_step`] advances one step; [`two_node_steady`] gives equilibrium;
+/// [`crate::rc1::rc1_simulate`] simulates a single node.
 pub fn two_node_simulate<T: Float>(
     net: &TwoNode<T>,
     dt: T,
