@@ -2,8 +2,7 @@
 //! effective leakage area), the enhanced model (flow coefficient and exponent), and the air
 //! changes per hour.
 //!
-//! Status: planned. Row `INFILTRATION-MODELS` writes this module and its test file `tests/infiltration.rs`, and
-//! sets `status: implemented` in `spec/infiltration.yaml`. Nothing else is in this file yet.
+//! Row `INFILTRATION-MODELS`; replay and property tests are in `tests/infiltration.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -45,3 +44,120 @@
 //! ```
 //!
 //! Property: with `n = 0.5` and `c_wind = 0`, the enhanced flow is `c * c_stack * sqrt(|dt|)`.
+
+use crate::error::{Error, Rule, check, finite};
+use crate::float::Float;
+
+/// Returns the Sherman-Grimsrud flow, `ela * sqrt(c_stack * |dt| + c_wind * wind²)`.
+///
+/// The leakage area `ela`, temperature difference `dt`, and wind speed `wind`
+/// must use units consistent with the caller's coefficients and desired flow unit.
+/// All inputs must be finite. All except `dt` must be nonnegative; either sign
+/// of `dt` gives the same flow.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for the first invalid argument in argument
+/// order, or [`Error::NoValue`] if the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_energy_basic::infiltration::sherman_grimsrud_flow;
+/// assert_eq!(sherman_grimsrud_flow(2.0_f64, -4.0, 0.0, 1.0, 0.0), Ok(4.0));
+/// ```
+pub fn sherman_grimsrud_flow<T: Float>(
+    ela: T,
+    dt: T,
+    wind: T,
+    c_stack: T,
+    c_wind: T,
+) -> Result<T, Error> {
+    check("ela", ela, Rule::NonNegative)?;
+    check("dt", dt, Rule::Finite)?;
+    check("wind", wind, Rule::NonNegative)?;
+    check("c_stack", c_stack, Rule::NonNegative)?;
+    check("c_wind", c_wind, Rule::NonNegative)?;
+    finite(
+        ela * (c_stack * dt.abs() + c_wind * (wind * wind)).sqrt(),
+        "Sherman-Grimsrud flow is not finite",
+    )
+}
+
+/// Returns the enhanced flow, `sqrt(qs² + qw²)`, where
+/// `qs = c * c_stack * |dt|^n` and `qw = c * c_wind * (shelter * wind)^(2n)`.
+///
+/// Use temperature and wind units consistent with the caller's flow coefficient
+/// `c`, stack coefficient `c_stack`, and wind coefficient `c_wind`. The shelter
+/// factor and exponent are dimensionless. All inputs must be finite; `dt` may
+/// have either sign, `n` must satisfy `0 < n <= 1`, and the others must be
+/// nonnegative.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for the first invalid argument in argument
+/// order, or [`Error::NoValue`] if the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_energy_basic::infiltration::enhanced_flow;
+/// assert_eq!(enhanced_flow(2.0_f64, 1.0, -3.0, 0.0, 1.0, 0.0, 1.0), Ok(6.0));
+/// ```
+pub fn enhanced_flow<T: Float>(
+    c: T,
+    n: T,
+    dt: T,
+    wind: T,
+    c_stack: T,
+    c_wind: T,
+    shelter: T,
+) -> Result<T, Error> {
+    check("c", c, Rule::NonNegative)?;
+    check_exponent(n)?;
+    check("dt", dt, Rule::Finite)?;
+    check("wind", wind, Rule::NonNegative)?;
+    check("c_stack", c_stack, Rule::NonNegative)?;
+    check("c_wind", c_wind, Rule::NonNegative)?;
+    check("shelter", shelter, Rule::NonNegative)?;
+    let qs = c * c_stack * dt.abs().powf(n);
+    let qw = c * c_wind * (shelter * wind).powf(T::from_f64(2.0) * n);
+    finite((qs * qs + qw * qw).sqrt(), "enhanced flow is not finite")
+}
+
+fn check_exponent<T: Float>(n: T) -> Result<(), Error> {
+    check("n", n, Rule::Positive)?;
+    if n > T::ONE {
+        return Err(Error::InvalidInput {
+            name: "n",
+            reason: "must be greater than 0 and at most 1",
+        });
+    }
+    Ok(())
+}
+
+/// Returns air changes per hour, `3600 * flow / volume`.
+///
+/// `flow` must be a volume per second in the same volume unit as `volume`
+/// (for example m³/s and m³). Both inputs must be finite; `flow` must be
+/// nonnegative and `volume` must be positive.
+///
+/// # Errors
+///
+/// Returns [`Error::InvalidInput`] for the first invalid argument in argument
+/// order, or [`Error::NoValue`] if the result is not finite.
+///
+/// # Example
+///
+/// ```
+/// use ricemath_energy_basic::infiltration::air_changes_per_hour;
+/// assert_eq!(air_changes_per_hour(0.5_f64, 900.0), Ok(2.0));
+/// ```
+pub fn air_changes_per_hour<T: Float>(flow: T, volume: T) -> Result<T, Error> {
+    check("flow", flow, Rule::NonNegative)?;
+    check("volume", volume, Rule::Positive)?;
+    finite(
+        T::from_f64(3600.0) * flow / volume,
+        "air changes per hour is not finite",
+    )
+}
