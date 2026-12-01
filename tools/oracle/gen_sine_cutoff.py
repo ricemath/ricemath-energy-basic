@@ -1,6 +1,7 @@
 """Generate upper-cutoff references without calling the Rust implementation."""
 
 import argparse
+from collections.abc import Iterator
 import math
 import pathlib
 import platform
@@ -10,8 +11,20 @@ import numpy as np
 import scipy
 
 
-def single(lo, hi, base, upper, *, vertical, dtype=None):
+Scalar = mp.mpf | np.float32 | np.float64
+DType = type[np.float32] | type[np.float64]
+
+
+def single(
+    day: list[Scalar],
+    base: Scalar,
+    upper: Scalar,
+    *,
+    vertical: bool,
+    dtype: DType | None = None,
+) -> Scalar:
     """Evaluate the closed form in mpmath or a per-type numpy float mirror."""
+    lo, hi = day
     cast = mp.mpf if dtype is None else dtype
     half, one = cast(0.5), cast(1)
     pi = mp.pi if dtype is None else cast(np.pi)
@@ -19,7 +32,7 @@ def single(lo, hi, base, upper, *, vertical, dtype=None):
     sqrt = mp.sqrt if dtype is None else np.sqrt
     mean, amp = half * lo + half * hi, half * hi - half * lo
 
-    def cooling(b):
+    def cooling(b: Scalar) -> Scalar:
         if b <= lo:
             return mean - b
         if b >= hi:
@@ -34,18 +47,18 @@ def single(lo, hi, base, upper, *, vertical, dtype=None):
     return horizontal - (upper - base) * fraction
 
 
-def evaluate(args, *, vertical, dtype=None):
+def evaluate(args: list[Scalar], *, vertical: bool, dtype: DType | None = None) -> Scalar:
     """Average the two independent sine halves for the double method."""
     lo, hi, *rest = args
     base, upper = rest[-2:]
-    y = single(lo, hi, base, upper, vertical=vertical, dtype=dtype)
+    y = single([lo, hi], base, upper, vertical=vertical, dtype=dtype)
     if len(args) == 5:
         half = mp.mpf(0.5) if dtype is None else dtype(0.5)
-        return half * y + half * single(rest[0], hi, base, upper, vertical=vertical, dtype=dtype)
+        return half * y + half * single([rest[0], hi], base, upper, vertical=vertical, dtype=dtype)
     return y
 
 
-def error(args):
+def error(args: list[Scalar]) -> str | None:
     """Check arguments in signature order, independently of the implementation."""
     names = ["t_min", "t_max", "base", "upper"]
     if len(args) == 5:
@@ -62,13 +75,25 @@ def error(args):
     return None
 
 
-def cases(*, double):
+def cases(*, double: bool) -> Iterator[list[float]]:
     """Cover endpoints, adjacent floats, flat days, both halves, and invalid inputs."""
-    for lo, hi, base in [(-10, 20, -15), (5, 25, 10), (10, 20, 0),
-                         (-30, -10, -25), (8, 8, 0), (0, 30, 15), (0, 1, -1)]:
-        for upper in [base + 0.5, max(base + 1, lo), max(base + 1, (lo + hi) / 2),
-                      max(base + 1, hi), max(base + 1, hi + 5),
-                      max(base + 1, hi - (hi - lo) * 1e-7)]:
+    for lo, hi, base in [
+        (-10, 20, -15),
+        (5, 25, 10),
+        (10, 20, 0),
+        (-30, -10, -25),
+        (8, 8, 0),
+        (0, 30, 15),
+        (0, 1, -1),
+    ]:
+        for upper in [
+            base + 0.5,
+            max(base + 1, lo),
+            max(base + 1, (lo + hi) / 2),
+            max(base + 1, hi),
+            max(base + 1, hi + 5),
+            max(base + 1, hi - (hi - lo) * 1e-7),
+        ]:
             yield [lo, hi, *([lo + (hi - lo) / 3] if double else []), base, upper]
     normal = [0, 20, *([5] if double else []), 10, 15]
     for index in range(len(normal)):
@@ -84,15 +109,19 @@ def cases(*, double):
     yield [3e38, 3e38, *([3e38] if double else []), -3e38, 3.1e38]
 
 
-def integration(args, *, vertical):
+def integration(args: list[Scalar], *, vertical: bool) -> float:
     """Route X: numpy trapezoid on 100,000 intervals, independent of the closed form."""
     lo, hi, *rest = map(float, args)
     base, upper = rest[-2:]
     theta = np.linspace(-np.pi / 2, 3 * np.pi / 2, 100001)
 
-    def day(low):
+    def day(low: float) -> float:
         temps = 0.5 * low + 0.5 * hi + (0.5 * hi - 0.5 * low) * np.sin(theta)
-        values = np.maximum(temps - base, 0) if vertical else np.maximum(np.minimum(temps, upper) - base, 0)
+        values = (
+            np.maximum(temps - base, 0)
+            if vertical
+            else np.maximum(np.minimum(temps, upper) - base, 0)
+        )
         if vertical:
             values = np.where(temps > upper, 0, values)
         return np.trapezoid(values, theta) / (2 * np.pi)
@@ -100,18 +129,23 @@ def integration(args, *, vertical):
     return day(lo) if len(args) == 4 else 0.5 * day(lo) + 0.5 * day(rest[0])
 
 
-def generate(dtype, date):
+def generate(dtype: DType, date: str) -> None:
     """Write generated rows with measured power-of-two bounds and provenance."""
-    lines = [f"# generator: tools/oracle/gen_sine_cutoff.py version 1; date: {date}",
-             f"# Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
-             "# Route O: mpmath 60 digits; route X: numpy trapezoid, 100000 intervals",
-             "# bound: |y-o| <= k eps scale; scale = |o| + sum |argument|",
-             "# k: power of two >= 16 and >= 4 * numpy float mirror error / (eps scale)",
-             "# function\targuments\tstatus\to\tk\tscale\tx"]
+    lines = [
+        f"# generator: tools/oracle/gen_sine_cutoff.py version 1; date: {date}",
+        f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
+        f"numpy {np.__version__}; scipy {scipy.__version__}",
+        "# Route O: mpmath 60 digits; route X: numpy trapezoid, 100000 intervals",
+        "# bound: |y-o| <= k eps scale; scale = |o| + sum |argument|",
+        "# k: power of two >= 16 and >= 4 * numpy float mirror error / (eps scale)",
+        "# function\targuments\tstatus\to\tk\tscale\tx",
+    ]
     eps = mp.mpf(float(np.finfo(dtype).eps))
     for double in [False, True]:
         for vertical in [False, True]:
-            name = f"cdd_{'double' if double else 'single'}_sine_{'vertical' if vertical else 'horizontal'}"
+            kind = "double" if double else "single"
+            method = "vertical" if vertical else "horizontal"
+            name = f"cdd_{kind}_sine_{method}"
             for raw in cases(double=double):
                 args = list(map(dtype, raw))
                 encoded = ",".join(repr(float(v)) for v in args)
@@ -119,7 +153,7 @@ def generate(dtype, date):
                 if status:
                     lines.append(f"{name}\t{encoded}\t{status}\t0\t16\t0\t0")
                     continue
-                exact = list(map(lambda v: mp.mpf(float(v)), args))
+                exact = [mp.mpf(float(v)) for v in args]
                 oracle = evaluate(exact, vertical=vertical)
                 with np.errstate(all="ignore"):
                     mirror = evaluate(args, vertical=vertical, dtype=dtype)
@@ -132,14 +166,17 @@ def generate(dtype, date):
                 while k < ratio:
                     k *= 2
                 x = integration(args, vertical=vertical)
-                lines.append(f"{name}\t{encoded}\tok\t{mp.nstr(oracle, 65)}\t{k}\t{mp.nstr(scale, 65)}\t{x!r}")
+                lines.append(
+                    f"{name}\t{encoded}\tok\t{mp.nstr(oracle, 65)}\t{k}\t"
+                    f"{mp.nstr(scale, 65)}\t{x!r}"
+                )
     suffix = "_f32" if dtype == np.float32 else ""
     target = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     target.mkdir(exist_ok=True)
     (target / f"sine_cutoff{suffix}.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
 
-def main():
+def main() -> None:
     """Generate both supported types with an explicit reproducible date."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
