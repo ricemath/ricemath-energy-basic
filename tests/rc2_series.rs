@@ -1,6 +1,78 @@
 //! Tests for two-node slice simulation.
 use ricemath_energy_basic::rc2::{two_node_simulate, two_node_steady, two_node_step};
-use ricemath_energy_basic::{Error, TwoNode};
+use ricemath_energy_basic::{Error, Float, TwoNode};
+
+fn replay<T: Float>(suffix: &str) {
+    let text = if suffix.is_empty() {
+        include_str!("data/rc2_series.tsv")
+    } else {
+        include_str!("data/rc2_series_f32.tsv")
+    };
+    let mut lines = text.lines().filter(|line| !line.starts_with('#'));
+    assert_eq!(
+        lines.next(),
+        Some("function\tvariant\targs\tlist\terror\to\tscale\tk\tx")
+    );
+    let mut rows = 0usize;
+    for line in lines {
+        let fields: Vec<_> = line.split('\t').collect();
+        assert_eq!(fields.len(), 9);
+        assert_eq!(fields[0], "two_node_simulate");
+        let args: Vec<T> = fields[2]
+            .split(';')
+            .map(|v| T::from_f64(v.parse().unwrap()))
+            .collect();
+        let lists: Vec<Vec<T>> = fields[3]
+            .split('|')
+            .map(|part| {
+                part.split(';')
+                    .map(|v| T::from_f64(v.parse().unwrap()))
+                    .collect()
+            })
+            .collect();
+        let n = TwoNode {
+            c_air: args[0],
+            c_mass: args[1],
+            g_air_out: args[2],
+            g_air_mass: args[3],
+            g_mass_out: args[4],
+        };
+        let initial = [args[5], args[6]];
+        let mut output = vec![[T::ZERO; 2]; lists[0].len()];
+        let result = two_node_simulate(
+            &n,
+            args[7],
+            initial,
+            &lists[0],
+            &lists[1],
+            &lists[2],
+            &mut output,
+        );
+        assert_eq!(result, Ok(()));
+        let node = usize::from(fields[1] == "mass");
+        let got = output[lists[0].len() - 1][node].to_f64();
+        let exact: f64 = fields[5].parse().unwrap();
+        let scale: f64 = fields[6].parse().unwrap();
+        let k: f64 = fields[7].parse().unwrap();
+        assert!(
+            (got - exact).abs() <= k * T::EPSILON.to_f64() * scale,
+            "{line}"
+        );
+        let _x: f64 = fields[8].parse().unwrap();
+        rows += 1;
+    }
+    assert_eq!(rows, 3102);
+}
+
+#[test]
+fn replay_f64() {
+    replay::<f64>("");
+}
+
+#[test]
+fn replay_f32() {
+    replay::<f32>("_f32");
+}
 
 #[test]
 fn constant_inputs_approach_steady_and_steps_match() {

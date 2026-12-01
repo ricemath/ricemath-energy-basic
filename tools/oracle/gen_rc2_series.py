@@ -1,80 +1,121 @@
 """Generate two-node simulation reference data from independent mpmath and scipy routes."""
 from __future__ import annotations
+
 import argparse
-import datetime
-import hashlib
 import importlib.util
 import pathlib
-import sys
 import platform
+import sys
+
 import mpmath as mp
 import numpy as np
 import scipy
 from scipy.signal import cont2discrete, dlsim
+
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 
+
 def load(name: str):
+    """Load an allowed oracle sibling by path."""
     spec = importlib.util.spec_from_file_location(name, HERE / f"{name}.py")
+    if spec is None or spec.loader is None:
+        raise ImportError("could not load oracle module")
     module = importlib.util.module_from_spec(spec)
     sys.modules[name] = module
     spec.loader.exec_module(module)
     return module
+
+
 F = load("formulas")
 
+
 def cases():
-    nets = [[4., 9., 1., .5, .25], [1e6, 1e7, 100., 500., 0.], [1e3, 1e9, 50., 1000., 5.]]
-    for ni, net in enumerate(nets):
-        for n in [1, 4, 16, 64, 500]:
-            dt = [0.0, .1, 600.][ni]
-            ts = [float(i % 13 - 4) for i in range(n)]
-            qa = [float((i % 7) * 3) for i in range(n)]
-            qm = [float((i % 5) - 2) for i in range(n)]
-            yield net, dt, [20., -5.], ts, qa, qm
+    """Yield network, step size, state, and deterministic input slices."""
+    nets = [
+        [4.0, 9.0, 1.0, 0.5, 0.25],
+        [1e6, 1e7, 100.0, 500.0, 0.0],
+        [1e3, 1e9, 50.0, 1000.0, 5.0],
+    ]
+    for index, net in enumerate(nets):
+        for count in [1, 4, 16, 64, 500]:
+            dt = [0.0, 0.1, 600.0][index]
+            ts = [float(i % 13 - 4) for i in range(count)]
+            qa = [float((i % 7) * 3) for i in range(count)]
+            qm = [float((i % 5) - 2) for i in range(count)]
+            yield net, dt, [20.0, -5.0], ts, qa, qm
+
+
+def scaled_step(net, dt, state, values, dtype):
+    """Return exact-oracle and float-mirror trajectories."""
+    mirror_state = [dtype(value) for value in state]
+    oracle_state = list(map(mp.mpf, state))
+    eps = np.finfo(dtype).eps
+    rows = []
+    A = np.array(
+        [
+            [-(net[2] + net[3]) / net[0], net[3] / net[0]],
+            [net[3] / net[1], -(net[3] + net[4]) / net[1]],
+        ]
+    )
+    B = np.array(
+        [[net[2] / net[0], 1 / net[0], 0], [net[4] / net[1], 0, 1 / net[1]]]
+    )
+    ad, bd, _, _, _ = cont2discrete((A, B, np.eye(2), np.zeros((2, 3))), dt, method="zoh")
+    for index, inputs in enumerate(zip(*values, strict=True)):
+        outside, air_heat, mass_heat = inputs
+        args = [*net, dt, *mirror_state, outside, air_heat, mass_heat]
+        with mp.workdps(60):
+            exact_args = list(map(mp.mpf, [*net, dt, *oracle_state, *inputs]))
+            oracle = [F.two_node_step_o(node, exact_args) for node in ("air", "mass")]
+            mirror_args = list(map(mp.mpf, [float(dtype(v)) for v in args]))
+            mirror = [dtype(float(F.two_node_step_o(node, mirror_args))) for node in ("air", "mass")]
+        scale_args = [*net, dt, *state, *values[0][: index + 1], *values[1][: index + 1], *values[2][: index + 1]]
+        us = np.column_stack([part[: index + 1] for part in values])
+        _, y_out, _ = dlsim(
+            (ad, bd, np.eye(2), np.zeros((2, 3)), 1.0), us, x0=np.asarray(state)
+        )
+        for node in range(2):
+            exact = float(oracle[node])
+            got = float(mirror[node])
+            scale = abs(exact) + sum(abs(float(value)) for value in scale_args)
+            units = abs(got - exact) / (eps * scale) if scale else 0.0
+            k = max(16, 2 ** int(np.ceil(np.log2(max(1.0, 4.0 * units)))))
+            if abs(got - exact) > k * eps * scale:
+                raise RuntimeError("float mirror exceeded oracle bound")
+            rows.append((node, index, args, values, exact, scale, k, float(y_out[-1, node])))
+        oracle_state = list(map(mp.mpf, [float(value) for value in mirror]))
+        mirror_state = mirror
+    return rows
+
 
 def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument('--date', required=True)
-    args = ap.parse_args()
-    for suffix, dtype in [('', np.float64), ('_f32', np.float32)]:
-        path = ROOT / 'tests' / 'data' / f'rc2_series{suffix}.tsv'
+    """Write f64 and f32 oracle tables."""
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--date", required=True)
+    date = parser.parse_args().date
+    for suffix, dtype in [("", np.float64), ("_f32", np.float32)]:
+        path = ROOT / "tests" / "data" / f"rc2_series{suffix}.tsv"
         rows = []
         for net, dt, state, ts, qa, qm in cases():
-            with mp.workdps(60):
-                cur = list(map(mp.mpf, state))
-                vals = []
-                for to, a, m in zip(ts, qa, qm, strict=True):
-                    inp = [*net, dt, *cur, to, a, m]
-                    cur = [F.two_node_step_o(v, list(map(mp.mpf, inp))) for v in ('air', 'mass')]
-                    vals.append(cur[:])
-            t = dtype
-            curf = [t(x) for x in state]
-            eps = np.finfo(dtype).eps
-            for i, (to, a, m, oracle) in enumerate(zip(ts, qa, qm, vals, strict=True)):
-                arg = [t(x) for x in [*net, dt, *curf, to, a, m]]
-                mirror = np.array([F.two_node_step_o(v, list(map(mp.mpf, [float(x) for x in arg]))) for v in ('air','mass')], dtype=dtype)
-                # Route X: scipy discrete zero-order-hold system (float64, coarse check).
-                amat = np.array([[-(net[2]+net[3])/net[0], net[3]/net[0]], [net[3]/net[1], -(net[3]+net[4])/net[1]]])
-                bmat = np.array([[net[2]/net[0],1/net[0],0],[net[4]/net[1],0,1/net[1]]])
-                Ad, Bd, _, _, _ = cont2discrete((amat, bmat, np.eye(2), np.zeros((2,3))), dt, method='zoh')
-                # Route X runs independent scipy dlsim over the full prefix.
-                us = np.column_stack((np.asarray(ts[:i+1]), np.asarray(qa[:i+1]), np.asarray(qm[:i+1])))
-                tout_x, yout, _ = dlsim((Ad, Bd, np.eye(2), np.zeros((2,3)), 1.0), us, x0=np.asarray(state))
-                xnext = yout[-1]
-                for j in range(2):
-                    o = float(oracle[j]); y=float(mirror[j]); scale=abs(o)+sum(abs(float(z)) for z in arg)
-                    ratio=abs(y-o)/(eps*scale) if scale else 0.0
-                    k=max(16, 2**int(np.ceil(np.log2(max(1.0,4*ratio)))))
-                    if abs(y-o)>k*eps*scale: raise RuntimeError('mirror bound exceeded')
-                    rows.append((i, j, net, dt, state, ts[:i+1], qa[:i+1], qm[:i+1], o, scale, k, float(xnext[j])))
-                curf = [dtype(float(v)) for v in mirror]
-        with path.open('w') as f:
-            f.write(f'# generator=gen_rc2_series.py mpmath={mp.__version__} numpy={np.__version__} scipy={scipy.__version__} python={platform.python_version()} date={args.date} precision=60\n')
-            f.write('# bound: |y-o| <= k eps scale; scale=|o|+sum_step |argument|; route X scipy.signal.cont2discrete+dlsim\n')
-            f.write('function\tvariant\targs\tlist\terror\to\tscale\tk\tx\n')
-            for row in rows:
-                i,j,net,dt,state,ts,qa,qm,o,scale,k,x=row
-                args_s=';'.join(map(str,[*net,dt,*state]))
-                lists='|'.join(';'.join(map(str,z)) for z in [ts,qa,qm])
-                f.write(f'two_node_simulate\t{"air" if j==0 else "mass"}\t{args_s}\t{lists}\t-\t{o:.17g}\t{scale:.17g}\t{k}\t{x:.17g}\n')
-if __name__ == '__main__': main()
+            rows.extend(scaled_step(net, dt, state, (ts, qa, qm), dtype))
+        with path.open("w", encoding="utf-8") as table:
+            table.write(
+                f"# generator=gen_rc2_series.py mpmath={mp.__version__} "
+                f"numpy={np.__version__} scipy={scipy.__version__} "
+                f"python={platform.python_version()} date={date} precision=60\n"
+            )
+            table.write("# bound: |y-o| <= k eps scale; scale=|o|+sum_step |argument|\n")
+            table.write("function\tvariant\targs\tlist\terror\to\tscale\tk\tx\n")
+            for node, _, args, values, exact, scale, k, x in rows:
+                args_text = ";".join(map(str, args[:7]))
+                lists_text = "|".join(";".join(map(str, part)) for part in values)
+                variant = "air" if node == 0 else "mass"
+                table.write(
+                    f"two_node_simulate\t{variant}\t{args_text}\t{lists_text}\t-\t"
+                    f"{exact:.17g}\t{scale:.17g}\t{k}\t{x:.17g}\n"
+                )
+
+
+if __name__ == "__main__":
+    main()
