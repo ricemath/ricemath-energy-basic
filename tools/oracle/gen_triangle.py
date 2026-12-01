@@ -1,17 +1,20 @@
 """Generate independent triangle references; no library under test is called."""
 
 import argparse
-import datetime
+import datetime as dt
 import math
 import pathlib
 import platform
+from collections.abc import Iterator
 
 import mpmath as mp
 import numpy as np
 import scipy
 
+Scalar = np.float32 | np.float64
 
-def area(lo, hi, base, *, heating):
+
+def area(lo: mp.mpf, hi: mp.mpf, base: mp.mpf, *, heating: bool) -> mp.mpf:
     """Integrate a linear half day, with arithmetic supplied by the caller."""
     mean = lo / 2 + hi / 2
     if heating:
@@ -27,12 +30,12 @@ def area(lo, hi, base, *, heating):
     return (hi - base) * (hi - base) / (2 * (hi - lo))
 
 
-def mirror(a, dtype, *, heating):
+def mirror(a: list[Scalar], dtype: type[Scalar], *, heating: bool) -> Scalar:
     """Mirror each floating operation, including intermediate rounding."""
     lo, hi, *rest = a
     base = rest[-1]
 
-    def single(low):
+    def single(low: Scalar) -> Scalar:
         mean = dtype(0.5) * low + dtype(0.5) * hi
         outside = base >= hi if heating else base <= low
         zero = base <= low if heating else base >= hi
@@ -48,14 +51,26 @@ def mirror(a, dtype, *, heating):
     return dtype(0.5) * single(lo) + dtype(0.5) * single(rest[0])
 
 
-def cases(dtype, *, double):
+def cases(dtype: type[Scalar], *, double: bool) -> Iterator[tuple[list[Scalar], str]]:
     """Cover flat, narrow, wide, negative and asymmetric days and invalid inputs."""
-    for low, high, next_low in [(0, 20, 5), (-30, -5, -40), (10, 10, 10),
-                               (1, 1.00001, 0.99999), (-1e10, 1e10, -2e10), (20, 40, 40)]:
+    for low, high, next_low in [
+        (0, 20, 5),
+        (-30, -5, -40),
+        (10, 10, 10),
+        (1, 1.00001, 0.99999),
+        (-1e10, 1e10, -2e10),
+        (20, 40, 40),
+    ]:
         lo, hi = dtype(low), dtype(high)
-        for base in [lo - dtype(1), lo, np.nextafter(lo, hi),
-                     dtype(0.5) * lo + dtype(0.5) * hi,
-                     np.nextafter(hi, lo), hi, hi + dtype(1)]:
+        for base in [
+            lo - dtype(1),
+            lo,
+            np.nextafter(lo, hi),
+            dtype(0.5) * lo + dtype(0.5) * hi,
+            np.nextafter(hi, lo),
+            hi,
+            hi + dtype(1),
+        ]:
             yield [lo, hi, dtype(next_low), base] if double else [lo, hi, base], "ok"
     normal = [dtype(v) for v in ([0, 20, 5, 10] if double else [0, 20, 10])]
     names = ["t_min", "t_max", "t_min_next", "base"] if double else ["t_min", "t_max", "base"]
@@ -64,7 +79,7 @@ def cases(dtype, *, double):
             args = normal.copy()
             args[index] = dtype(bad)
             yield args, name
-    for index, value in ([(1, -1), (2, 21)] if double else [(1, -1)]):
+    for index, value in [(1, -1), (2, 21)] if double else [(1, -1)]:
         args = normal.copy()
         args[index] = dtype(value)
         yield args, names[index]
@@ -77,7 +92,7 @@ def cases(dtype, *, double):
         yield [dtype(sign) * large] * (len(normal) - 1) + [-dtype(sign) * large], "ok"
 
 
-def numeric(name, args, dtype):
+def numeric(name: str, args: list[Scalar], dtype: type[Scalar]) -> str:
     """Return O, measured bound and independent coarse X quadrature."""
     heating = name.startswith("hdd")
     exact = [mp.mpf(float(v)) for v in args]
@@ -100,24 +115,35 @@ def numeric(name, args, dtype):
     return f"ok\t{mp.nstr(o, 65)}\t{k}\t{mp.nstr(scale, 65)}\t{x:.17g}"
 
 
-def main():
+def main() -> None:
     """Write deterministic reference files for the supplied generation date."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", type=datetime.date.fromisoformat, required=True)
+    parser.add_argument("--date", type=dt.date.fromisoformat, required=True)
     date = parser.parse_args().date
     mp.mp.dps = 60
     target = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     target.mkdir(parents=True, exist_ok=True)
     for dtype, suffix in [(np.float64, ""), (np.float32, "_f32")]:
-        lines = [f"# gen_triangle.py v1; Python {platform.python_version()}; mpmath {mp.__version__}; "
-                 f"numpy {np.__version__}; scipy {scipy.__version__}; {date}; 60 digits",
-                 "# |y-o| <= k eps scale; scale=|o|+sum|args|; k power of two >=16, >=4x mirror error",
-                 "# function\targuments (comma separated)\tstatus/name\to\tk\tscale\tx"]
-        for name in ["hdd_single_triangle", "cdd_single_triangle",
-                     "hdd_double_triangle", "cdd_double_triangle"]:
+        lines = [
+            (
+                f"# gen_triangle.py v1; Python {platform.python_version()}; "
+                f"mpmath {mp.__version__}; numpy {np.__version__}; "
+                f"scipy {scipy.__version__}; {date}; 60 digits"
+            ),
+            "# |y-o| <= k eps scale; scale=|o|+sum|args|; k power of two >=16, >=4x mirror error",
+            "# function\targuments (comma separated)\tstatus/name\to\tk\tscale\tx",
+        ]
+        for name in [
+            "hdd_single_triangle",
+            "cdd_single_triangle",
+            "hdd_double_triangle",
+            "cdd_double_triangle",
+        ]:
             for args, status in cases(dtype, double="double" in name):
                 with np.errstate(over="ignore", invalid="ignore"):
-                    result = numeric(name, args, dtype) if status == "ok" else f"{status}\t-\t-\t-\t-"
+                    result = (
+                        numeric(name, args, dtype) if status == "ok" else f"{status}\t-\t-\t-\t-"
+                    )
                 lines.append(f"{name}\t{','.join(str(float(v)) for v in args)}\t{result}")
         (target / f"triangle{suffix}.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
