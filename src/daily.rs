@@ -43,22 +43,37 @@ fn positive_part<T: Float>(v: T) -> T {
 
 /// The heating degree days of one day by the mean method, `max(base - (t_min + t_max) / 2, 0)`.
 ///
-/// `t_min` and `t_max` are the minimum and the maximum temperature of the day and `base` the
-/// base temperature, all finite, with `t_max >= t_min`.
+/// # Usage
+///
+/// Use it for the simplest daily estimate; when the temperature crosses the base within the
+/// day, [`hdd_met_office`] or [`hdd_single_sine`](crate::hdd_single_sine) count the part below.
+/// `t_min`, `t_max`: minimum and maximum of the day, finite, `t_max >= t_min`.
+/// `base`: finite. All three in one unit; the result is in degree days of that unit.
+/// In `f32`, very large values can overflow ([`Error::NoValue`]).
+/// Common mistakes: swapping `t_min` and `t_max`, or a base in Celsius with data in Fahrenheit.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] `"t_min"`, `"t_max"` or `"base"` for an input that is not finite,
 /// and `"t_max"` when `t_max < t_min`; [`Error::NoValue`] when the result overflows.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_energy_basic::daily::hdd_mean;
-/// // Mean 10 degrees against a base of 18: 8 degree days.
-/// assert_eq!(hdd_mean(4.0_f64, 16.0, 18.0).unwrap(), 8.0);
-/// assert_eq!(hdd_mean(20.0_f64, 30.0, 18.0).unwrap(), 0.0);
+/// use ricemath_energy_basic::hdd_mean;
+/// fn main() -> Result<(), ricemath_energy_basic::Error> {
+///     // Mean 10 degrees against a base of 18: 8 degree days.
+///     assert_eq!(hdd_mean(4.0_f64, 16.0, 18.0)?, 8.0);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`cdd_mean`]: the cooling side of the same method.
+/// - [`hdd_met_office`]: four cases that count a day crossing the base.
+/// - [`hdd_single_sine`](crate::hdd_single_sine): a sine curve through the day.
+/// - [`hdd_hourly`](crate::hdd_hourly): from hourly temperatures.
 pub fn hdd_mean<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
     let mean = mean_of(t_min, t_max, base)?;
     finite(positive_part(base - mean), "overflow")
