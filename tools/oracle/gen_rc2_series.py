@@ -62,7 +62,7 @@ def scaled_step(net, dt, state, values, dtype):
         [[net[2] / net[0], 1 / net[0], 0], [net[4] / net[1], 0, 1 / net[1]]]
     )
     ad, bd, _, _, _ = cont2discrete((A, B, np.eye(2), np.zeros((2, 3))), dt, method="zoh")
-    us = np.column_stack(values)
+    us = np.vstack((np.column_stack(values), np.zeros((1, 3))))
     _, y_out, _ = dlsim(
         (ad, bd, np.eye(2), np.zeros((2, 3)), 1.0), us, x0=np.asarray(state)
     )
@@ -84,7 +84,7 @@ def scaled_step(net, dt, state, values, dtype):
             if abs(got - exact) > k * eps * scale:
                 raise RuntimeError("float mirror exceeded oracle bound")
             prefix = tuple(part[: index + 1] for part in values)
-            rows.append((node, index, args, prefix, exact, scale, k, float(y_out[index, node])))
+            rows.append((node, index, args, prefix, exact, scale, k, float(y_out[index + 1, node])))
         oracle_state = list(map(mp.mpf, [float(value) for value in mirror]))
         mirror_state = mirror
     return rows
