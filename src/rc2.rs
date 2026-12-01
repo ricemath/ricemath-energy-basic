@@ -309,8 +309,12 @@ pub fn two_node_simulate<T: Float>(
     let e1 = mu_slow.exp_m1();
     let dd = diff_exp(mu_slow, mu_fast, delta);
     let mut current = state;
-    for k in 0..len {
-        let [x_air, x_mass] = steady_temps(net, det, t_out[k], q_air[k], q_mass[k]);
+    for ((&outside, &air_heat), (&mass_heat, output)) in t_out
+        .iter()
+        .zip(q_air)
+        .zip(q_mass.iter().zip(out.iter_mut()))
+    {
+        let [x_air, x_mass] = steady_temps(net, det, outside, air_heat, mass_heat);
         let y_air = current[0] - x_air;
         let y_mass = current[1] - x_mass;
         let z_air = dt * (r.air_self * y_air + r.air_from_mass * y_mass);
@@ -319,7 +323,7 @@ pub fn two_node_simulate<T: Float>(
             current[0] + (e1 * y_air + dd * (z_air - mu_slow * y_air)),
             current[1] + (e1 * y_mass + dd * (z_mass - mu_slow * y_mass)),
         )?;
-        out[k] = current;
+        *output = current;
     }
     Ok(())
 }
