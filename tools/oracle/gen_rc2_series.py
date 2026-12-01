@@ -101,6 +101,7 @@ def scaled_step(net, dt, state, values, dtype):
     for index, inputs in enumerate(zip(*values, strict=True)):
         outside, air_heat, mass_heat = inputs
         args = [*net, dt, *mirror_state, outside, air_heat, mass_heat]
+        initial_args = [*net, dt, *state, outside, air_heat, mass_heat]
         with mp.workdps(60):
             exact_args = list(map(mp.mpf, [*net, dt, *oracle_state, *inputs]))
             oracle = [F.two_node_step_o(node, exact_args) for node in ("air", "mass")]
@@ -117,7 +118,7 @@ def scaled_step(net, dt, state, values, dtype):
             if abs(got - exact) > k * eps * scale:
                 raise RuntimeError("float mirror exceeded oracle bound")
             prefix = tuple(part[: index + 1] for part in values)
-            rows.append((node, index, args, prefix, exact, scale, k, float(y_out[index + 1, node])))
+            rows.append((node, index, initial_args, prefix, exact, scale, k, float(y_out[index + 1, node])))
         oracle_state = list(map(mp.mpf, [float(value) for value in mirror]))
         mirror_state = mirror
     return rows
