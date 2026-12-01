@@ -54,19 +54,16 @@ fn flow_properties<T: Float>() {
             sherman_grimsrud_flow(ela, dt, wind, c_stack, T::ZERO).unwrap(),
             ela * (c_stack * dt.abs()).sqrt(),
         );
-        let enhanced = enhanced_flow(ela, T::HALF, -dt, wind, c_stack, T::ZERO, T::ONE)
-            .unwrap();
+        let enhanced = enhanced_flow(ela, T::HALF, -dt, wind, c_stack, T::ZERO, T::ONE).unwrap();
         let expected = ela * c_stack * dt.abs().sqrt();
         assert!((enhanced - expected).abs() <= T::from_f64(4.0) * T::EPSILON * expected);
         within_two_ulps(
             sherman_grimsrud_flow(T::TWO * ela, dt, wind, c_stack, c_wind).unwrap(),
             T::TWO * q,
         );
-        let enhanced = enhanced_flow(ela, T::HALF, dt, wind, c_stack, c_wind, T::HALF)
-            .unwrap();
+        let enhanced = enhanced_flow(ela, T::HALF, dt, wind, c_stack, c_wind, T::HALF).unwrap();
         within_two_ulps(
-            enhanced_flow(T::TWO * ela, T::HALF, dt, wind, c_stack, c_wind, T::HALF)
-                .unwrap(),
+            enhanced_flow(T::TWO * ela, T::HALF, dt, wind, c_stack, c_wind, T::HALF).unwrap(),
             T::TWO * enhanced,
         );
     }
@@ -94,24 +91,31 @@ fn f32_agrees_with_f64() {
                 for (got, want) in [
                     (
                         sherman_grimsrud_flow(1.25, dt, wind, 0.375, 0.625).unwrap(),
-                        sherman_grimsrud_flow(
-                            1.25, f64::from(dt), f64::from(wind), 0.375, 0.625,
-                        ).unwrap(),
+                        sherman_grimsrud_flow(1.25, f64::from(dt), f64::from(wind), 0.375, 0.625)
+                            .unwrap(),
                     ),
                     (
                         enhanced_flow(1.25, n, dt, wind, 0.375, 0.625, 0.5).unwrap(),
                         enhanced_flow(
-                            1.25, f64::from(n), f64::from(dt), f64::from(wind),
-                            0.375, 0.625, 0.5,
-                        ).unwrap(),
+                            1.25,
+                            f64::from(n),
+                            f64::from(dt),
+                            f64::from(wind),
+                            0.375,
+                            0.625,
+                            0.5,
+                        )
+                        .unwrap(),
                     ),
                     (
                         air_changes_per_hour(wind, 375.0).unwrap(),
                         air_changes_per_hour(f64::from(wind), 375.0).unwrap(),
                     ),
                 ] {
-                    assert!((f64::from(got) - want).abs()
-                        <= 16.0 * f64::from(f32::EPSILON) * want.abs());
+                    assert!(
+                        (f64::from(got) - want).abs()
+                            <= 16.0 * f64::from(f32::EPSILON) * want.abs()
+                    );
                 }
             }
         }
@@ -120,8 +124,19 @@ fn f32_agrees_with_f64() {
 
 fn invalid_inputs<T: Float>() {
     assert!(matches!(
-        enhanced_flow(T::ONE, T::from_f64(1.5), T::NAN, T::ZERO, T::ONE, T::ONE, T::ONE),
-        Err(Error::InvalidInput { name: "n", reason: "must be greater than 0 and at most 1" })
+        enhanced_flow(
+            T::ONE,
+            T::from_f64(1.5),
+            T::NAN,
+            T::ZERO,
+            T::ONE,
+            T::ONE,
+            T::ONE
+        ),
+        Err(Error::InvalidInput {
+            name: "n",
+            reason: "must be greater than 0 and at most 1"
+        })
     ));
     assert!(matches!(
         enhanced_flow(-T::ONE, T::ZERO, T::NAN, T::ZERO, T::ONE, T::ONE, T::ONE),
