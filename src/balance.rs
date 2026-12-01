@@ -43,21 +43,36 @@ use crate::float::Float;
 
 /// Returns the balance-point temperature, `t_set - gains / ua`.
 ///
-/// Use one temperature unit for `t_set` and the result. The power unit of `gains`
-/// must match that of the heat loss coefficient `ua` (for example W and W/K).
-/// `t_set` and `gains` must be finite; `ua` must be finite and positive.
+/// # Usage
+///
+/// Use it to find the base temperature for degree days from the set temperature and gains.
+/// `t_set`: finite, any temperature unit (the result has the same unit).
+/// `gains`: mean internal and solar gains, finite (for example W).
+/// `ua`: heat loss coefficient, finite and greater than 0, in the unit of `gains` per degree
+/// (for example W/K).
+/// Common mistake: `gains` in kW with `ua` in W/K.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for the first invalid argument, in argument
-/// order, or [`Error::NoValue`] if the result is not finite.
+/// [`Error::InvalidInput`] named `"t_set"` or `"gains"` when it is not finite, and `"ua"`
+/// when it is not finite and greater than 0 (the first in argument order).
+/// [`Error::NoValue`] when the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_energy_basic::balance::balance_point;
-/// assert_eq!(balance_point(21.0_f64, 300.0, 100.0), Ok(18.0));
+/// use ricemath_energy_basic::balance_point;
+/// fn main() -> Result<(), ricemath_energy_basic::Error> {
+///     // Set point 21 degrees C, gains 600 W, 200 W/K: 18 degrees C.
+///     assert_eq!(balance_point(21.0_f64, 600.0, 200.0)?, 18.0);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`degree_day_energy`]: the energy for degree days counted against this base.
+/// - [`hdd_met_office`](crate::hdd_met_office): heating degree days of a day against a base.
 pub fn balance_point<T: Float>(t_set: T, gains: T, ua: T) -> Result<T, Error> {
     check("t_set", t_set, Rule::Finite)?;
     check("gains", gains, Rule::Finite)?;
@@ -70,23 +85,38 @@ pub fn balance_point<T: Float>(t_set: T, gains: T, ua: T) -> Result<T, Error> {
 
 /// Returns degree-day energy, `24 * ua * degree_days / efficiency`.
 ///
-/// The temperature unit of the degree days must match that in the heat loss
-/// coefficient `ua`. Energy uses the power unit of `ua` times hours (Wh for
-/// W/K and kelvin days). `efficiency` is dimensionless and may exceed one.
-/// `ua` and `degree_days` must be finite and nonnegative; `efficiency` must be
-/// finite and positive.
+/// # Usage
+///
+/// Use it to estimate energy from degree days; to find `ua` from a meter use [`ua_from_energy`].
+/// `ua`: heat loss coefficient, finite and at least 0 (for example W/K).
+/// `degree_days`: finite and at least 0, in the temperature unit of `ua`.
+/// `efficiency`: dimensionless, finite and greater than 0; it may exceed 1.
+/// The result is in the power unit of `ua` times hours (Wh for W/K and kelvin days).
+/// Common mistakes: giving degree hours (the factor 24 is applied here), or efficiency in percent.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for the first invalid argument, in argument
-/// order, or [`Error::NoValue`] if the result is not finite.
+/// [`Error::InvalidInput`] named `"ua"` or `"degree_days"` when it is not finite and at
+/// least 0, and `"efficiency"` when it is not finite and greater than 0 (the first in
+/// argument order). [`Error::NoValue`] when the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_energy_basic::balance::degree_day_energy;
-/// assert_eq!(degree_day_energy(100.0_f64, 10.0, 0.5), Ok(48000.0));
+/// use ricemath_energy_basic::degree_day_energy;
+/// fn main() -> Result<(), ricemath_energy_basic::Error> {
+///     // 200 W/K, 2000 kelvin days, efficiency 0.8: 12 MWh.
+///     let wh = degree_day_energy(200.0_f64, 2000.0, 0.8)?;
+///     assert!((wh - 12.0e6).abs() < 1e-3);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`ua_from_energy`]: the inverse, `ua` from a measured energy.
+/// - [`balance_point`]: the base temperature for the degree days.
+/// - [`degree_day_sum`](crate::degree_day_sum): the degree days of many days.
 pub fn degree_day_energy<T: Float>(ua: T, degree_days: T, efficiency: T) -> Result<T, Error> {
     check("ua", ua, Rule::NonNegative)?;
     check("degree_days", degree_days, Rule::NonNegative)?;
@@ -99,22 +129,37 @@ pub fn degree_day_energy<T: Float>(ua: T, degree_days: T, efficiency: T) -> Resu
 
 /// Returns the heat loss coefficient, `energy * efficiency / (24 * degree_days)`.
 ///
-/// Energy must use the desired power unit times hours, and degree days must use
-/// the desired temperature unit (Wh and kelvin days give W/K).
-/// `efficiency` is dimensionless and may exceed one. `energy` must be finite
-/// and nonnegative; `degree_days` and `efficiency` must be finite and positive.
+/// # Usage
+///
+/// Use it to find `ua` from a metered energy; for the energy from `ua` use [`degree_day_energy`].
+/// `energy`: finite and at least 0, power unit times hours (for example Wh).
+/// `degree_days`: finite and greater than 0, for the same period as `energy`.
+/// `efficiency`: dimensionless, finite and greater than 0; it may exceed 1.
+/// Wh and kelvin days give W/K.
+/// Common mistakes: energy in kWh when W/K is wanted, or zero degree days.
 ///
 /// # Errors
 ///
-/// Returns [`Error::InvalidInput`] for the first invalid argument, in argument
-/// order, or [`Error::NoValue`] if the result is not finite.
+/// [`Error::InvalidInput`] named `"energy"` when it is not finite and at least 0, and
+/// `"degree_days"` or `"efficiency"` when it is not finite and greater than 0 (the first in
+/// argument order). [`Error::NoValue`] when the result is not finite.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// use ricemath_energy_basic::balance::ua_from_energy;
-/// assert_eq!(ua_from_energy(48000.0_f64, 10.0, 0.5), Ok(100.0));
+/// use ricemath_energy_basic::ua_from_energy;
+/// fn main() -> Result<(), ricemath_energy_basic::Error> {
+///     // 12 MWh over 2000 kelvin days at efficiency 0.8: 200 W/K.
+///     let ua = ua_from_energy(12.0e6_f64, 2000.0, 0.8)?;
+///     assert!((ua - 200.0).abs() < 1e-9);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`degree_day_energy`]: the inverse, energy from `ua`.
+/// - [`balance_point`]: uses `ua` to find the base temperature.
 pub fn ua_from_energy<T: Float>(energy: T, degree_days: T, efficiency: T) -> Result<T, Error> {
     check("energy", energy, Rule::NonNegative)?;
     check("degree_days", degree_days, Rule::Positive)?;
