@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: power_law
 module: power_law
-status: planned
+status: implemented
 row: POWER-LAW-LEAKAGE
 functions: [stack_pressure, wind_pressure, power_law_flow, leakage_area, superpose_flows]
 signatures: |
