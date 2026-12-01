@@ -16,7 +16,10 @@ let volume = 300.0; // m³; both flows are m³/s with these illustrative coeffic
 let ach = air_changes_per_hour(basic, volume)?;
 println!("Basic {basic} m³/s, enhanced {enhanced} m³/s, basic ACH {ach} h⁻¹");
 assert!(basic > 0.0 && enhanced > 0.0 && ach > 0.0);
-assert!(matches!(air_changes_per_hour(basic, 0.0), Err(Error::InvalidInput { .. })));
+assert!(matches!(
+    air_changes_per_hour(basic, 0.0),
+    Err(Error::InvalidInput { .. })
+));
 Ok::<(), Error>(())
 ```
 

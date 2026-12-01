@@ -4,7 +4,7 @@ Compute building temperature (°C or K) with the exact constant-input step of a 
 
 ## Compute a temperature step and heat for a setpoint
 
-Run this body in a function returning `Result<(), Error>`. SI inputs use K/W, J/K, W and s; temperatures consistently use °C.
+Run this body in a function returning `Result<(), Error>`. All numeric inputs must be finite. SI inputs use K/W, J/K, W and s; temperatures consistently use °C.
 
 ```rust
 use ricemath_energy_basic::{
@@ -17,7 +17,11 @@ let heat = rc1_heat_for_setpoint(r, c, dt, initial, outside, target)?;
 let temperature = rc1_step(r, c, dt, initial, outside, heat)?;
 let steady = rc1_steady(r, outside, heat)?;
 let net = TwoNode {
-    c_air: c, c_mass: 1.0e7, g_air_out: 1.0 / r, g_air_mass: 50.0, g_mass_out: 0.0,
+    c_air: c,
+    c_mass: 1.0e7,
+    g_air_out: 1.0 / r,
+    g_air_mass: 50.0,
+    g_mass_out: 0.0,
 };
 let times = two_node_time_constants(&net)?;
 let equilibrium = two_node_steady(&net, outside, heat, 0.0)?;
@@ -25,13 +29,14 @@ let state = two_node_step(&net, dt, [initial, initial], outside, heat, 0.0)?;
 println!("1R1C tau {tau} s, T {temperature} °C, steady {steady} °C, heat {heat} W");
 println!("2R2C times {times:?} s, steady {equilibrium:?} °C, step {state:?} °C");
 assert!((temperature - target).abs() <= 8.0 * f64::EPSILON * target.abs());
-assert_eq!(rc1_step(r, c, 0.0, initial, outside, heat)?.to_bits(), initial.to_bits());
+assert_eq!(
+    rc1_step(r, c, 0.0, initial, outside, heat)?.to_bits(),
+    initial.to_bits()
+);
 Ok::<(), Error>(())
 ```
 
 ## Inputs and units
-
-All numeric inputs must be finite. Use one consistent energy, temperature and time system.
 
 | Name | Unit | Valid range | Outside range |
 |---|---|---|---|

@@ -4,7 +4,7 @@ Compute building heating and cooling degree days (°C·day or °F·day), air inf
 
 ## What you can compute
 
-The guide paths below are reserved for the next documentation rows; the pages are not present yet.
+Use the [guide index and “Which function do I need?” map](docs/guide/index.md) to choose a task.
 
 - [Compute daily heating and cooling degree days](docs/guide/daily-heating-and-cooling-degree-days.md): mean, UK Met Office, single sine and double sine.
 - [Sum degree days from hourly or daily temperatures](docs/guide/degree-days-from-hourly-and-daily-temperatures.md).
