@@ -132,3 +132,30 @@ fn package_and_repository_metadata_meet_search_limits() {
         .0;
     assert!((10..=20).contains(&quoted_values(phrases).len()));
 }
+
+#[test]
+fn guide_pages_have_sections_and_matching_runnable_blocks() {
+    // Given the first four tasks, when reading each guide, then its sections and tested block exist.
+    let pages = [
+        ("daily_heating_and_cooling_degree_days", include_str!("../docs/guide/daily-heating-and-cooling-degree-days.md")),
+        ("degree_days_from_hourly_and_daily_temperatures", include_str!("../docs/guide/degree-days-from-hourly-and-daily-temperatures.md")),
+        ("monthly_degree_days_erbs", include_str!("../docs/guide/monthly-degree-days-erbs.md")),
+        ("balance_temperature_and_degree_day_energy", include_str!("../docs/guide/balance-temperature-and-degree-day-energy.md")),
+    ];
+    let source = include_str!("doc_examples.rs");
+    for (name, page) in pages {
+        assert!(page.lines().count() <= 70, "{name}");
+        for section in ["## Compute", "## Inputs", "## Errors", "## Accuracy", "## Pitfalls", "## Related"] {
+            assert!(page.contains(section), "{name}: {section}");
+        }
+        let blocks: Vec<_> = page.split("```rust\n").skip(1).collect();
+        assert_eq!(blocks.len(), 1, "{name}");
+        let block = blocks[0].split_once("```").expect("closed fence").0;
+        let start = format!("// {name}_block_1_start\n");
+        let end = format!("// {name}_block_1_end");
+        let body = source.split_once(&start).expect("test start").1
+            .split_once(&end).expect("test end").0;
+        let normalized = |text: &str| text.split_whitespace().collect::<Vec<_>>().join(" ");
+        assert_eq!(normalized(block), normalized(body), "{name}");
+    }
+}
