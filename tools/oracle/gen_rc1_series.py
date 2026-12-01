@@ -6,7 +6,7 @@ Run with the project oracle environment:
 from __future__ import annotations
 
 import argparse
-import datetime
+import datetime as dt
 import math
 import pathlib
 import platform
@@ -22,6 +22,7 @@ FUNCTIONS = ("rc1_simulate", "rc1_heat_for_setpoints")
 
 
 def cases() -> list[tuple[str, list[float]]]:
+    """Return deterministic simulation and setpoint cases."""
     rows: list[tuple[str, list[float]]] = []
     for n in (1, 4, 12, 30):
         for i in range(4):
@@ -34,6 +35,7 @@ def cases() -> list[tuple[str, list[float]]]:
 
 
 def oracle(kind: str, a: list[float], dtype: type) -> tuple[float, float, float, str]:
+    """Calculate the high-precision result, bound scale, and optional X value."""
     r, c, dt, t0, count, base = a[:6]
     n = int(count)
     seq = [base + 2.0 * math.sin(k * 0.7) for k in range(n)]
@@ -74,7 +76,7 @@ def oracle(kind: str, a: list[float], dtype: type) -> tuple[float, float, float,
         A = math.exp(-float(dtype(dt)) / (float(dtype(r)) * float(dtype(c))))
         B = (1.0 - A)
         state = t0
-        for outside, heat in zip(tout, q):
+        for outside, heat in zip(tout, q, strict=True):
             state = A * state + B * (outside + r * heat)
         _, y = signal.dlsim(([B], [1.0, -A], 1.0), q + tout / r, t=np.arange(n))
         # The transfer response starts from zero; add the decaying initial state.
@@ -85,6 +87,7 @@ def oracle(kind: str, a: list[float], dtype: type) -> tuple[float, float, float,
 
 
 def write(dtype: type, date: str) -> None:
+    """Write one generated oracle table."""
     path = OUT / ("rc1_series_f32.tsv" if dtype is np.float32 else "rc1_series.tsv")
     OUT.mkdir(parents=True, exist_ok=True)
     rows = []
@@ -102,9 +105,13 @@ def write(dtype: type, date: str) -> None:
         scalars = ";".join(str(dtype(v)) for v in a[:4])
         rows.append("\t".join([fn, scalars, extra, repr(o), repr(scale), str(int(k)), x]))
     header = [
-        f"# generator tools/oracle/gen_rc1_series.py 1.0; python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; date {date}",
-        "# bound: |y-o| <= k eps scale; scale is |initial| plus per-step argument magnitudes; k is power of two >= 4 mirror error and >= 16",
-        "# columns function, scalar args r;c;dt;t0, lists first=t_out then q or t_set, oracle o, scale, k, x (scipy dlsim or -)",
+        (f"# generator tools/oracle/gen_rc1_series.py 1.0; python {platform.python_version()}; "
+         f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}; "
+         f"date {date}"),
+        ("# bound: |y-o| <= k eps scale; scale is |initial| plus per-step argument magnitudes; "
+         "k is power of two >= 4 mirror error and >= 16"),
+        ("# columns function, scalar args r;c;dt;t0, lists first=t_out then q or t_set, "
+         "oracle o, scale, k, x (scipy dlsim or -)"),
         "function\targs\tlists\to\tscale\tk\tx",
         *rows,
     ]
@@ -112,10 +119,11 @@ def write(dtype: type, date: str) -> None:
 
 
 def main() -> None:
+    """Parse options and generate the f32 and f64 tables."""
     parser = argparse.ArgumentParser()
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
-    datetime.date.fromisoformat(args.date)
+    dt.date.fromisoformat(args.date)
     write(np.float64, args.date)
     write(np.float32, args.date)
 
