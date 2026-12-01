@@ -95,24 +95,36 @@ pub fn stack_pressure<T: Float>(
 
 /// The wind pressure difference `rho cp speed^2 / 2`.
 ///
-/// `rho` and `speed` are one consistent set (for example kg/m^3 and m/s; the result is then
-/// in Pa). `cp` is dimensionless and may be negative. `rho` is finite and greater than 0,
-/// `cp` is finite and `speed` is finite and at least 0.
+/// # Usage
+///
+/// Use it for the pressure from wind; for a temperature difference use [`stack_pressure`].
+/// `rho`: air density, finite, greater than 0. `speed`: finite, at least 0.
+/// `cp`: wind pressure coefficient, dimensionless, finite, any sign (your input).
+/// kg/m^3 and m/s give Pa.
+/// Common mistake: a wind speed in km/h.
 ///
 /// # Errors
 ///
 /// [`Error::InvalidInput`] for the first of `"rho"`, `"cp"` and `"speed"` outside its
 /// domain; [`Error::NoValue`] when the pressure overflows.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // 0.5 * 2 * 1 * 2^2 = 4.
-/// assert_eq!(
-///     ricemath_energy_basic::power_law::wind_pressure(2.0_f64, 1.0, 2.0).unwrap(),
-///     4.0
-/// );
+/// use ricemath_energy_basic::wind_pressure;
+/// fn main() -> Result<(), ricemath_energy_basic::Error> {
+///     // 0.5 * 1.2 * 0.5 * 4^2 = 4.8 Pa.
+///     let dp = wind_pressure(1.2_f64, 0.5, 4.0)?;
+///     assert!((dp - 4.8).abs() < 1e-12);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`stack_pressure`]: the pressure difference from temperature.
+/// - [`power_law_flow`]: the flow at this pressure difference.
+/// - [`superpose_flows`]: joins the wind flow with the stack flow.
 pub fn wind_pressure<T: Float>(rho: T, cp: T, speed: T) -> Result<T, Error> {
     check("rho", rho, Rule::Positive)?;
     check("cp", cp, Rule::Finite)?;
@@ -122,9 +134,13 @@ pub fn wind_pressure<T: Float>(rho: T, cp: T, speed: T) -> Result<T, Error> {
 
 /// The power-law flow `sign(dp) c |dp|^n`.
 ///
-/// `c` and `dp` are one consistent set (for example m^3/s/Pa^n and Pa; the result is then a
-/// volume flow in m^3/s). `c` is finite and at least 0, `dp` is finite (it may be negative)
-/// and `n` is in `(0, 1]`. `dp == 0` gives 0 without a power.
+/// # Usage
+///
+/// Use it for the flow at a pressure difference; to get `c` and `n` use [`power_law_fit`](crate::power_law_fit).
+/// `c`: flow coefficient, finite, at least 0 (for example m^3/s/Pa^n).
+/// `n`: exponent in `(0, 1]`. `dp`: pressure difference, finite, may be negative (for example Pa).
+/// A negative `dp` gives a negative flow; `dp == 0` gives 0.
+/// Common mistakes: swapping `n` and `dp`, or `c` fitted in other units than `dp`.
 ///
 /// # Errors
 ///
@@ -132,22 +148,24 @@ pub fn wind_pressure<T: Float>(rho: T, cp: T, speed: T) -> Result<T, Error> {
 /// not in `(0, 1]` (`n > 1` says `must be greater than 0 and at most 1`), `"dp"` when `dp`
 /// is not finite; [`Error::NoValue`] when the flow overflows.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// assert_eq!(
-///     ricemath_energy_basic::power_law::power_law_flow(2.0_f64, 1.0, 3.0).unwrap(),
-///     6.0
-/// );
-/// assert_eq!(
-///     ricemath_energy_basic::power_law::power_law_flow(2.0_f64, 1.0, -3.0).unwrap(),
-///     -6.0
-/// );
-/// assert_eq!(
-///     ricemath_energy_basic::power_law::power_law_flow(2.0_f64, 1.0, 0.0).unwrap(),
-///     0.0
-/// );
+/// use ricemath_energy_basic::power_law_flow;
+/// fn main() -> Result<(), ricemath_energy_basic::Error> {
+///     // 0.02 * 25^0.5 = 0.1, with the sign of dp.
+///     let q = power_law_flow(0.02_f64, 0.5, -25.0)?;
+///     assert!((q + 0.1).abs() < 1e-12);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`power_law_fit`](crate::power_law_fit): the reverse step, `c` and `n` from test points.
+/// - [`leakage_area`]: the same law as an area at a reference pressure.
+/// - [`stack_pressure`]: a pressure difference from temperature.
+/// - [`wind_pressure`]: a pressure difference from wind.
 pub fn power_law_flow<T: Float>(c: T, n: T, dp: T) -> Result<T, Error> {
     check("c", c, Rule::NonNegative)?;
     check_n(n)?;
@@ -163,13 +181,17 @@ pub fn power_law_flow<T: Float>(c: T, n: T, dp: T) -> Result<T, Error> {
 
 /// The leakage area `c dp_ref^n sqrt(rho / (2 dp_ref)) / cd` at a reference pressure.
 ///
-/// `c`, `dp_ref` and `rho` are one consistent set (for example m^3/s/Pa^n, Pa and kg/m^3;
-/// the result is then an area in m^2). `cd` is the discharge coefficient (1 for an effective
-/// leakage area). `c` is finite and at least 0, `n` is in `(0, 1]` and `dp_ref`, `rho` and
-/// `cd` are finite and greater than 0.
-///
 /// With `n = 1/2` and `cd = 1` the area is `c sqrt(rho / 2)`, the orifice that passes
 /// `power_law_flow(c, n, dp_ref)`.
+///
+/// # Usage
+///
+/// Use it to state leakage as an area; for the flow itself use [`power_law_flow`].
+/// `c`: finite, at least 0 (for example m^3/s/Pa^n). `n`: in `(0, 1]`.
+/// `dp_ref` (reference pressure), `rho` (density): finite, greater than 0 (Pa, kg/m^3).
+/// `cd`: discharge coefficient, finite, greater than 0 (1 for an effective leakage area).
+/// The units above give m^2.
+/// Common mistake: an area in m^2 passed where coefficients expect cm^2.
 ///
 /// # Errors
 ///
@@ -177,15 +199,23 @@ pub fn power_law_flow<T: Float>(c: T, n: T, dp: T) -> Result<T, Error> {
 /// outside its domain (`n > 1` says `must be greater than 0 and at most 1`);
 /// [`Error::NoValue`] when the area overflows.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // 2 * 4^0.5 * sqrt(2 / (2 * 4)) / 1 = 2.
-/// assert_eq!(
-///     ricemath_energy_basic::power_law::leakage_area(2.0_f64, 0.5, 4.0, 2.0, 1.0).unwrap(),
-///     2.0
-/// );
+/// use ricemath_energy_basic::leakage_area;
+/// fn main() -> Result<(), ricemath_energy_basic::Error> {
+///     // 0.01 * 4^0.5 * sqrt(1.2 / 8) m^2.
+///     let area = leakage_area(0.01_f64, 0.5, 4.0, 1.2, 1.0)?;
+///     assert!((area - 0.02 * 0.15_f64.sqrt()).abs() < 1e-12);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`power_law_flow`]: the flow that the area stands for.
+/// - [`power_law_fit`](crate::power_law_fit): `c` and `n` from test points.
+/// - [`sherman_grimsrud_flow`](crate::sherman_grimsrud_flow): infiltration from a leakage area.
 pub fn leakage_area<T: Float>(c: T, n: T, dp_ref: T, rho: T, cd: T) -> Result<T, Error> {
     check("c", c, Rule::NonNegative)?;
     check_n(n)?;
@@ -200,9 +230,14 @@ pub fn leakage_area<T: Float>(c: T, n: T, dp_ref: T, rho: T, cd: T) -> Result<T,
 
 /// The superposition `(q_stack^(1/n) + q_wind^(1/n) + b (q_stack q_wind)^(1/(2n)))^n`.
 ///
-/// `q_stack` and `q_wind` are volume flows in one unit (for example m^3/s); the result is
-/// in that unit. Both are finite and at least 0, `n` is in `(0, 1]` and `b` is finite.
 /// With `q_wind = 0` the result is `q_stack`. A negative sum inside the power gives no value.
+///
+/// # Usage
+///
+/// Use it to join a stack flow and a wind flow; [`enhanced_flow`](crate::enhanced_flow) does both in one model.
+/// `q_stack`, `q_wind`: finite, at least 0, in one unit (the result has that unit).
+/// `n`: flow exponent in `(0, 1]`. `b`: interaction factor, finite (your input).
+/// Common mistakes: signed flows from a negative `dp`, or flows in different units.
 ///
 /// # Errors
 ///
@@ -210,15 +245,24 @@ pub fn leakage_area<T: Float>(c: T, n: T, dp_ref: T, rho: T, cd: T) -> Result<T,
 /// outside its domain (`n > 1` says `must be greater than 0 and at most 1`);
 /// [`Error::NoValue`] when the sum inside the power is negative or the result overflows.
 ///
-/// # Example
+/// # Examples
 ///
 /// ```
-/// // n = 1 and b = 0: the flows add, 3 + 5 = 8.
-/// assert_eq!(
-///     ricemath_energy_basic::power_law::superpose_flows(3.0_f64, 5.0, 1.0, 0.0).unwrap(),
-///     8.0
-/// );
+/// use ricemath_energy_basic::superpose_flows;
+/// fn main() -> Result<(), ricemath_energy_basic::Error> {
+///     // n = 0.5 and b = 0: sqrt(0.03^2 + 0.04^2) = 0.05.
+///     let q = superpose_flows(0.03_f64, 0.04, 0.5, 0.0)?;
+///     assert!((q - 0.05).abs() < 1e-12);
+///     Ok(())
+/// }
 /// ```
+///
+/// # See also
+///
+/// - [`power_law_flow`]: each of the two flows from its pressure difference.
+/// - [`stack_pressure`]: the pressure behind the stack flow.
+/// - [`wind_pressure`]: the pressure behind the wind flow.
+/// - [`enhanced_flow`](crate::enhanced_flow): stack and wind joined in quadrature.
 pub fn superpose_flows<T: Float>(q_stack: T, q_wind: T, n: T, b: T) -> Result<T, Error> {
     check("q_stack", q_stack, Rule::NonNegative)?;
     check("q_wind", q_wind, Rule::NonNegative)?;
