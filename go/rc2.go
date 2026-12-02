@@ -4,16 +4,8 @@ func rcCheckNet[T Float](n *TwoNode[T]) error {
 	if n == nil {
 		return &InvalidInputError{Name: "net", Reason: "must not be nil"}
 	}
-	for _, v := range []struct {
-		name  string
-		value T
-		rule  rule
-	}{{"c_air", n.CAir, positiveRule}, {"c_mass", n.CMass, positiveRule}, {"g_air_out", n.GAirOut, nonNegativeRule}, {"g_air_mass", n.GAirMass, nonNegativeRule}, {"g_mass_out", n.GMassOut, nonNegativeRule}} {
-		if err := check(v.name, v.value, v.rule); err != nil {
-			return err
-		}
-	}
-	return nil
+	return rcFirstError(check("c_air", n.CAir, positiveRule), check("c_mass", n.CMass, positiveRule),
+		check("g_air_out", n.GAirOut, nonNegativeRule), check("g_air_mass", n.GAirMass, nonNegativeRule), check("g_mass_out", n.GMassOut, nonNegativeRule))
 }
 
 func rcDet[T Float](n *TwoNode[T]) (T, error) {
@@ -29,10 +21,8 @@ func rcSteady[T Float](n *TwoNode[T], det, tOut, qAir, qMass T) [2]T {
 }
 
 func rcPair[T Float](p [2]T) ([2]T, error) {
-	for _, v := range p {
-		if _, err := finite(v, "overflow"); err != nil {
-			return [2]T{}, err
-		}
+	if !isFinite(p[0]) || !isFinite(p[1]) {
+		return [2]T{}, &NoValueError{Reason: "overflow"}
 	}
 	return p, nil
 }
@@ -63,10 +53,7 @@ func rcDiffExp[T Float](slow, fast, delta T) T {
 // or any consistent units. InvalidInputError names the first invalid input;
 // NoValueError means no outside path or nonfinite output.
 func TwoNodeSteady[T Float](net *TwoNode[T], tOut, qAir, qMass T) ([2]T, error) {
-	if err := rcCheckNet(net); err != nil {
-		return [2]T{}, err
-	}
-	if err := checkInputs([3]string{"t_out", "q_air", "q_mass"}, [3]T{tOut, qAir, qMass}, [3]rule{}); err != nil {
+	if err := rcFirstError(rcCheckNet(net), checkInputs([3]string{"t_out", "q_air", "q_mass"}, [3]T{tOut, qAir, qMass}, [3]rule{})); err != nil {
 		return [2]T{}, err
 	}
 	det, err := rcDet(net)
@@ -117,13 +104,7 @@ func rcAdvance[T Float](net *TwoNode[T], det, dt T) func([2]T, T, T, T) ([2]T, e
 // InvalidInputError names invalid fields, negative dt or nonfinite inputs;
 // NoValueError means no outside path (even for dt=0) or nonfinite output.
 func TwoNodeStep[T Float](net *TwoNode[T], dt T, state [2]T, tOut, qAir, qMass T) ([2]T, error) {
-	if err := rcCheckNet(net); err != nil {
-		return [2]T{}, err
-	}
-	if err := rcState(dt, state); err != nil {
-		return [2]T{}, err
-	}
-	if err := checkInputs([3]string{"t_out", "q_air", "q_mass"}, [3]T{tOut, qAir, qMass}, [3]rule{}); err != nil {
+	if err := rcFirstError(rcFirstError(rcCheckNet(net), rcState(dt, state)), checkInputs([3]string{"t_out", "q_air", "q_mass"}, [3]T{tOut, qAir, qMass}, [3]rule{})); err != nil {
 		return [2]T{}, err
 	}
 	det, err := rcDet(net)
@@ -161,13 +142,7 @@ func rc2Slices[T Float](outside, qa, qm []T, out [][2]T) error {
 // InvalidInputError names the first invalid input; NoValueError means no outside
 // path or overflow. Every output is checked before any output is written.
 func TwoNodeSimulate[T Float](net *TwoNode[T], dt T, state [2]T, tOut, qAir, qMass []T, out [][2]T) error {
-	if err := rcCheckNet(net); err != nil {
-		return err
-	}
-	if err := rcState(dt, state); err != nil {
-		return err
-	}
-	if err := rc2Slices(tOut, qAir, qMass, out); err != nil {
+	if err := rcFirstError(rcFirstError(rcCheckNet(net), rcState(dt, state)), rc2Slices(tOut, qAir, qMass, out)); err != nil {
 		return err
 	}
 	det, err := rcDet(net)

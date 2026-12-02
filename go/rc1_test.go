@@ -2,9 +2,10 @@ package energybasic
 
 import (
 	"errors"
-	"github.com/ricemath/ricemath-energy-basic-rust/go/internal/fixture"
 	"math"
 	"testing"
+
+	"github.com/ricemath/ricemath-energy-basic-rust/go/internal/fixture"
 )
 
 func TestRc1StepReplay(t *testing.T) { rc1Replay[float64](t); rc1Replay[float32](t) }
