@@ -7,6 +7,7 @@ import "math"
 // evaluating float32 inputs in float64 before rounding back to T. Agreement is
 // judged by the fixture tolerances, not assumed bit identity for transcendental math.
 func is32[T Float]() bool { return T(1)+T(0x1p-24) == T(1) }
+
 func epsilon[T Float]() T {
 	if is32[T]() {
 		return T(0x1p-23)
@@ -52,6 +53,7 @@ func check[T Float](name string, v T, r rule) error {
 	}
 	return nil
 }
+
 func checkDay[T Float](tMin, tMax T) error {
 	if err := check("t_min", tMin, finiteRule); err != nil {
 		return err
@@ -64,6 +66,7 @@ func checkDay[T Float](tMin, tMax T) error {
 	}
 	return nil
 }
+
 func finite[T Float](v T, reason string) (T, error) {
 	if !isFinite(v) {
 		return 0, &NoValueError{Reason: reason}
