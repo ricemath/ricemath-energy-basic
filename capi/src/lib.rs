@@ -346,7 +346,7 @@ macro_rules! general {
 
 unsafe fn slice_in<'a, V>(p: *const V, len: usize, name: &'static str) -> Result<&'a [V], Fail> {
     if len
-        .checked_mul(core::mem::size_of::<V>())
+        .checked_mul(size_of::<V>())
         .is_none_or(|bytes| bytes > isize::MAX.unsigned_abs())
     {
         return Err(Error::InvalidInput {
@@ -976,9 +976,12 @@ mod tests {
         });
     }
 
-    trait Bits {
+    trait Bits: Copy {
         type Output: Copy + core::fmt::Debug + PartialEq;
         fn bits(self) -> Self::Output;
+    }
+    fn equal_bits<T: Bits>(actual: T, expected: T) {
+        equal(actual.bits(), expected.bits());
     }
     macro_rules! bits {
         ($t:ty, $u:ty) => {
@@ -1009,12 +1012,12 @@ mod tests {
             let mut out = $marker;
             let mut detail = dirty_detail();
             equal(call!($f($($arg),+, &raw mut out, &raw mut detail)), $code);
-            equal(out.bits(), ($expected).bits());
+            equal_bits(out, $expected);
             equal(detail.code, $code);
             $(detail_matches(&detail, $code, $field, $reason);)?
             out = $marker;
             equal(call!($f($($arg),+, &raw mut out, core::ptr::null_mut())), $code);
-            equal(out.bits(), ($expected).bits());
+            equal_bits(out, $expected);
         }};
         (null, $f:ident, ($($arg:expr),+), $code:expr) => {
             equal(call!($f($($arg),+, core::ptr::null_mut(), core::ptr::null_mut())), $code);
