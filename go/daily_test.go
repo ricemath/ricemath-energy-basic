@@ -98,6 +98,7 @@ func replayData[T Float](t *testing.T, name string, want int) {
 				bound = k * float64(epsilon[T]()) * s
 				xb = bound + 1e-6*s
 			}
+			r.Worst = math.Max(r.Worst, math.Abs(float64(v)-o[i])/(bound/k))
 			require(t, isFinite(v) && math.Abs(float64(v)-o[i]) <= bound && math.Abs(float64(v)-x[i]) <= xb, "%s: got %v want %v bound %v", f, v, o[i], bound)
 		}
 	}

@@ -1,6 +1,7 @@
 package energybasic
 
 import (
+	"errors"
 	"math"
 	"testing"
 )
@@ -87,4 +88,14 @@ func TestNewPowerLawFitF32AgreesWithF64(t *testing.T) {
 		b := []float64{w.C, w.N, w.RSquared}[i]
 		require(t, math.Abs(float64(a)-b) <= 1e-4*math.Abs(b), "precision")
 	}
+}
+
+func TestNewPowerLawFitRejectedInputs(t *testing.T) {
+	for i, pair := range [][2][]float64{{{4}, {1}}, {nil, nil}, {{4, 10}, {1}}, {{4, 10}, {1, 2, 3}}, {{0, 10}, {-1, 1}}} {
+		_, err := NewPowerLawFit(pair[0], pair[1])
+		var invalid *InvalidInputError
+		require(t, errors.As(err, &invalid) && invalid.Name == []string{"dp", "dp", "q", "q", "dp"}[i], "input order: %v", err)
+	}
+	_, err := NewPowerLawFit([]float64{10, 10, 10}, []float64{1, 2, 3})
+	require(t, errors.Is(err, ErrNoValue), "equal pressures: %v", err)
 }
