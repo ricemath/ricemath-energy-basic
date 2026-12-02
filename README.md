@@ -126,6 +126,8 @@ The C library `capi/` gives the functions listed in [docs/c-api.md](docs/c-api.m
 It uses `unsafe` only at the C boundary, and the Rust crate has no unsafe code.
 The C library is not published.
 
+A pure Go port of every function is in `go/` (package `energybasic`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+
 ## JavaScript and WebAssembly
 
 The WebAssembly module `wasm/` exposes the C library through the JavaScript wrapper `wasm/js/`, with TypeScript declarations.
