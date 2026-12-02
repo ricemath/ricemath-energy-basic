@@ -108,7 +108,7 @@ fn whole<I: core::str::FromStr>(value: f64) -> Result<I, Fault> {
         .map_err(|_| Fault::BadCall("integer out of range"))
 }
 macro_rules! extended {
-    ($name:ident, $t:ty, $steady:ident, $tau:ident, $step:ident, $fit:ident, $hdd:ident, $cdd:ident, $sum:ident) => {
+    ($name:ident, $t:ty; $steady:ident, $tau:ident, $step:ident, $fit:ident, $hdd:ident, $cdd:ident, $sum:ident) => {
         mod $name {
             use super::*;
             fn network(
@@ -267,28 +267,8 @@ macro_rules! extended {
         }
     };
 }
-extended!(
-    extended_f64,
-    f64,
-    rm_energybasic_two_node_steady,
-    rm_energybasic_two_node_time_constants,
-    rm_energybasic_two_node_step,
-    rm_energybasic_power_law_fit,
-    rm_energybasic_hdd_hourly,
-    rm_energybasic_cdd_hourly,
-    rm_energybasic_degree_day_sum
-);
-extended!(
-    extended_f32,
-    f32,
-    rm_energybasic_two_node_steady_f32,
-    rm_energybasic_two_node_time_constants_f32,
-    rm_energybasic_two_node_step_f32,
-    rm_energybasic_power_law_fit_f32,
-    rm_energybasic_hdd_hourly_f32,
-    rm_energybasic_cdd_hourly_f32,
-    rm_energybasic_degree_day_sum_f32
-);
+extended! { extended_f64, f64; rm_energybasic_two_node_steady, rm_energybasic_two_node_time_constants, rm_energybasic_two_node_step, rm_energybasic_power_law_fit, rm_energybasic_hdd_hourly, rm_energybasic_cdd_hourly, rm_energybasic_degree_day_sum }
+extended! { extended_f32, f32; rm_energybasic_two_node_steady_f32, rm_energybasic_two_node_time_constants_f32, rm_energybasic_two_node_step_f32, rm_energybasic_power_law_fit_f32, rm_energybasic_hdd_hourly_f32, rm_energybasic_cdd_hourly_f32, rm_energybasic_degree_day_sum_f32 }
 struct State {
     args: Vec<f64>,
     results: Vec<f64>,
