@@ -118,6 +118,22 @@ func rows(t testing.TB, f32 bool) []row {
 	return out
 }
 
+func sliceValue(typ reflect.Type, ns []float64) reflect.Value {
+	width := 1
+	if typ.Elem().Kind() == reflect.Array {
+		width = 2
+	}
+	v := reflect.MakeSlice(typ, len(ns)/width, len(ns)/width)
+	for j, n := range ns {
+		el := v.Index(j / width)
+		if width == 2 {
+			el = el.Index(j % width)
+		}
+		el.SetFloat(n)
+	}
+	return v
+}
+
 // invoke adapts the public signatures, including structured inputs and selected outputs.
 func invoke(fn any, r row) (float64, error) {
 	f := reflect.ValueOf(fn)
@@ -128,34 +144,23 @@ func invoke(fn any, r row) (float64, error) {
 	for i := range in {
 		typ := f.Type().In(i)
 		v := reflect.New(typ).Elem()
-		switch typ.Kind() {
-		case reflect.Pointer:
+		switch {
+		case typ.Kind() == reflect.Pointer:
 			v.Set(reflect.New(typ.Elem()))
 			for j := range 5 {
 				v.Elem().Field(j).SetFloat(a[scalar])
 				scalar++
 			}
-		case reflect.Slice:
+		case typ.Kind() == reflect.Slice:
 			ns := numbers(lists[list])
 			list++
-			width := 1
-			if typ.Elem().Kind() == reflect.Array {
-				width = 2
-			}
-			v.Set(reflect.MakeSlice(typ, len(ns)/width, len(ns)/width))
-			for j, n := range ns {
-				el := v.Index(j / width)
-				if width == 2 {
-					el = el.Index(j % width)
-				}
-				el.SetFloat(n)
-			}
-		case reflect.Array:
+			v = sliceValue(typ, ns)
+		case typ.Kind() == reflect.Array:
 			for j := range v.Len() {
 				v.Index(j).SetFloat(a[scalar])
 				scalar++
 			}
-		case reflect.Int:
+		case typ.Kind() == reflect.Int:
 			parts := strings.Split(r.variant, "/")
 			if typ == reflect.TypeFor[energybasic.DegreeDayKind]() {
 				v.SetInt(int64(map[string]energybasic.DegreeDayKind{"cooling": energybasic.DegreeDayKindCooling}[parts[0]]))
