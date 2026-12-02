@@ -1,5 +1,3 @@
-"""Typed daily degree-day API."""
-
 __version__: str
 
 class LibraryNotFoundError(OSError): ...
