@@ -80,18 +80,9 @@ fn compare<T: Float>(
     let mut detail = fresh_detail(true);
     let (status, output) = call(&raw mut detail);
     // Conversion to f64 is exact for f32, including signed zero; these bits preserve equality.
-    let bits = |values: &[T]| {
-        values
-            .iter()
-            .map(|v| v.to_f64().to_bits())
-            .collect::<Vec<_>>()
-    };
+    let bits = |vs: &[T]| vs.iter().map(|v| v.to_f64().to_bits()).collect::<Vec<_>>();
     let expected = code(&row.error, positions);
-    let marker = |values: &[T]| {
-        values
-            .iter()
-            .all(|v| v.to_f64().to_bits() == 123.0_f64.to_bits())
-    };
+    let marker = |vs: &[T]| bits(vs).iter().all(|b| *b == 123.0_f64.to_bits());
     match core {
         Ok(values) => {
             row.error == "-"
@@ -206,12 +197,7 @@ fn replay<T: Float>(
     }
     for spec in &specs {
         let got = counts.get(spec.name).copied().unwrap_or_default();
-        let errors = spec.errors
-            + if T::MANTISSA_DIGITS == 24 {
-                spec.extra32
-            } else {
-                0
-            };
+        let errors = spec.errors + usize::from(T::MANTISSA_DIGITS == 24) * spec.extra32;
         assert!(
             got.0 >= spec.rows && got.1 >= errors,
             "{file}: {} counts {got:?}, minima ({}, {errors})",
