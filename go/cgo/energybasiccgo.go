@@ -119,24 +119,16 @@ func scalar[T energybasic.Float](op C.int, args ...T) (T, error) {
 }
 
 // HddMean calls the Rust hdd_mean calculation in float64.
-func HddMean(lo, hi, base float64) (float64, error) {
-	return scalar(C.op_hdd_mean, lo, hi, base)
-}
+func HddMean(lo, hi, base float64) (float64, error) { return scalar(C.op_hdd_mean, lo, hi, base) }
 
 // HddMeanF32 calls the Rust hdd_mean calculation in float32.
-func HddMeanF32(lo, hi, base float32) (float32, error) {
-	return scalar(C.op_hdd_mean, lo, hi, base)
-}
+func HddMeanF32(lo, hi, base float32) (float32, error) { return scalar(C.op_hdd_mean, lo, hi, base) }
 
 // CddMean calls the Rust cdd_mean calculation in float64.
-func CddMean(lo, hi, base float64) (float64, error) {
-	return scalar(C.op_cdd_mean, lo, hi, base)
-}
+func CddMean(lo, hi, base float64) (float64, error) { return scalar(C.op_cdd_mean, lo, hi, base) }
 
 // CddMeanF32 calls the Rust cdd_mean calculation in float32.
-func CddMeanF32(lo, hi, base float32) (float32, error) {
-	return scalar(C.op_cdd_mean, lo, hi, base)
-}
+func CddMeanF32(lo, hi, base float32) (float32, error) { return scalar(C.op_cdd_mean, lo, hi, base) }
 
 // HddMetOffice calls the Rust hdd_met_office calculation in float64.
 func HddMetOffice(lo, hi, base float64) (float64, error) {
