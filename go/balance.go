@@ -4,13 +4,7 @@ package energybasic
 // gains uses power, ua power/temperature. InvalidInputError names the first of
 // t_set, gains (finite), ua (finite and positive); NoValueError means overflow.
 func BalancePoint[T Float](tSet T, gains T, ua T) (T, error) {
-	if err := check("t_set", tSet, finiteRule); err != nil {
-		return 0, err
-	}
-	if err := check("gains", gains, finiteRule); err != nil {
-		return 0, err
-	}
-	if err := check("ua", ua, positiveRule); err != nil {
+	if err := checkInputs([3]string{"t_set", "gains", "ua"}, [3]T{tSet, gains, ua}, [3]rule{finiteRule, finiteRule, positiveRule}); err != nil {
 		return 0, err
 	}
 	return finite(tSet-gains/ua, "balance-point temperature is not finite")
@@ -21,13 +15,7 @@ func BalancePoint[T Float](tSet T, gains T, ua T) (T, error) {
 // degree_days (finite, nonnegative), efficiency (finite, positive).
 // NoValueError means a nonfinite result; efficiency may exceed 1.
 func DegreeDayEnergy[T Float](ua T, degreeDays T, efficiency T) (T, error) {
-	if err := check("ua", ua, nonNegativeRule); err != nil {
-		return 0, err
-	}
-	if err := check("degree_days", degreeDays, nonNegativeRule); err != nil {
-		return 0, err
-	}
-	if err := check("efficiency", efficiency, positiveRule); err != nil {
+	if err := checkInputs([3]string{"ua", "degree_days", "efficiency"}, [3]T{ua, degreeDays, efficiency}, [3]rule{nonNegativeRule, nonNegativeRule, positiveRule}); err != nil {
 		return 0, err
 	}
 	return finite(fromF64[T](24)*ua*degreeDays/efficiency, "degree-day energy is not finite")
@@ -38,14 +26,17 @@ func DegreeDayEnergy[T Float](ua T, degreeDays T, efficiency T) (T, error) {
 // nonnegative), degree_days, efficiency (finite, positive). NoValueError means a
 // nonfinite result; efficiency is dimensionless and may exceed 1.
 func UaFromEnergy[T Float](energy T, degreeDays T, efficiency T) (T, error) {
-	if err := check("energy", energy, nonNegativeRule); err != nil {
-		return 0, err
-	}
-	if err := check("degree_days", degreeDays, positiveRule); err != nil {
-		return 0, err
-	}
-	if err := check("efficiency", efficiency, positiveRule); err != nil {
+	if err := checkInputs([3]string{"energy", "degree_days", "efficiency"}, [3]T{energy, degreeDays, efficiency}, [3]rule{nonNegativeRule, positiveRule, positiveRule}); err != nil {
 		return 0, err
 	}
 	return finite(energy*efficiency/(fromF64[T](24)*degreeDays), "heat loss coefficient is not finite")
+}
+
+func checkInputs[T Float](names [3]string, values [3]T, rules [3]rule) error {
+	for i, v := range values {
+		if err := check(names[i], v, rules[i]); err != nil {
+			return err
+		}
+	}
+	return nil
 }

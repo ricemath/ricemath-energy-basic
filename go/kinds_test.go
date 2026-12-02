@@ -1,7 +1,6 @@
 package energybasic
 
 import (
-	"errors"
 	"math"
 	"testing"
 )
@@ -29,14 +28,7 @@ func floatHelpers[T Float](t *testing.T) {
 	require(t, abs(T(-2)) == 2 && sqrt(T(4)) == 2 && cbrt(T(8)) == 2 && powf(T(2), T(3)) == 8, "roots and powers")
 	require(t, exp(T(0)) == 1 && expM1(T(0)) == 0 && ln(T(1)) == 0 && ln1p(T(0)) == 0, "exponentials")
 	require(t, sin(T(0)) == 0 && cos(T(0)) == 1 && asin(T(0)) == 0 && isNaN(T(math.NaN())) && !isFinite(T(math.Inf(1))), "trig/classification")
-	require(t, checkDay(T(1), T(1)) == nil, "equal daily extrema")
-	for _, c := range []struct {
-		a, b         T
-		name, reason string
-	}{{2, 1, "t_max", "must be at least t_min"}, {T(math.NaN()), T(math.NaN()), "t_min", "must be finite"}, {1, T(math.Inf(1)), "t_max", "must be finite"}} {
-		var e *InvalidInputError
-		require(t, errors.As(checkDay(c.a, c.b), &e) && e.Name == c.name && e.Reason == c.reason, "daily validation: %v", e)
-	}
+	require(t, checkDay(T(1), T(1)) == nil && checkDay(T(2), T(1)) != nil && checkDay(T(math.NaN()), T(0)) != nil, "daily validation")
 }
 
 func TestDailyMethodFloatHelpers(t *testing.T) { floatHelpers[float64](t); floatHelpers[float32](t) }

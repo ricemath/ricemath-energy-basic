@@ -48,9 +48,7 @@ func lists[T Float](field string) [][]T {
 	fields := strings.Split(field, "|")
 	a := make([][]T, len(fields))
 	for i, v := range fields {
-		if v != "()" {
-			a[i] = args[T](v)
-		}
+		a[i] = args[T](strings.ReplaceAll(v, "()", "-"))
 	}
 	return a
 }
@@ -80,7 +78,7 @@ func replay[T Float](t replayTester, function string, f func(string, []T, [][]T)
 		}
 	}
 	r := replayReport{}
-	failures := make([]string, 0)
+	failures := make(replayFailures, 0)
 	for _, row := range table.Rows {
 		col := func(c string) string { return row[table.Col(c)] }
 		if col("function") != function {
@@ -96,12 +94,8 @@ func replay[T Float](t replayTester, function string, f func(string, []T, [][]T)
 		got, err := f(col("variant"), a, l)
 		failures = append(failures, checkReplayRow(at, col, got, err, &r)...)
 	}
-	if r.Rows == 0 {
-		failures = append(failures, name+": no rows of "+function)
-	}
-	if r.ErrorRows > r.Rows || r.XRows > r.Rows || !isFinite(r.Worst) {
-		failures = append(failures, "inconsistent report")
-	}
+	failures.check(r.Rows > 0, "%s: no rows of %s", name, function)
+	failures.check(r.ErrorRows <= r.Rows && r.XRows <= r.Rows && isFinite(r.Worst), "inconsistent report")
 	if len(failures) > 0 {
 		t.Errorf("failed rows: %d\n%s", len(failures), strings.Join(failures, "\n"))
 	}
@@ -109,17 +103,12 @@ func replay[T Float](t replayTester, function string, f func(string, []T, [][]T)
 }
 
 func checkReplayRow[T Float](at string, col func(string) string, got T, err error, r *replayReport) []string {
-	failures := make([]string, 0, 2)
+	failures := make(replayFailures, 0, 2)
 	if want := col("error"); want != "-" {
 		r.ErrorRows++
-		ok := errors.Is(err, ErrNoValue)
-		if name, invalid := strings.CutPrefix(want, "InvalidInput:"); invalid {
-			var e *InvalidInputError
-			ok = errors.As(err, &e) && e.Name == name
-		}
-		if !ok {
-			failures = append(failures, fmt.Sprintf("%s: expected %s, got %v, %v", at, want, got, err))
-		}
+		var e *InvalidInputError
+		ok := want == "NoValue" && errors.Is(err, ErrNoValue) || errors.As(err, &e) && want == "InvalidInput:"+e.Name
+		failures.check(ok, "%s: expected %s, got %v, %v", at, want, got, err)
 		return failures
 	}
 	if err != nil {
@@ -128,19 +117,13 @@ func checkReplayRow[T Float](at string, col func(string) string, got T, err erro
 	y, o := float64(got), num(col("o"))
 	unit := float64(epsilon[T]()) * num(col("scale"))
 	bound := num(col("k")) * unit
-	if unit > 0 {
-		if units := math.Abs(y-o) / unit; isFinite(units) {
-			r.Worst = math.Max(r.Worst, units)
-		}
+	if units := math.Abs(y-o) / unit; unit > 0 && isFinite(units) {
+		r.Worst = math.Max(r.Worst, units)
 	}
-	if math.Abs(y-o) > bound || math.IsNaN(y) {
-		failures = append(failures, fmt.Sprintf("%s: route O: got %e oracle %e error %e bound %e", at, y, o, math.Abs(y-o), bound))
-	}
+	failures.check(math.Abs(y-o) <= bound && !math.IsNaN(y), "%s: route O: got %e oracle %e error %e bound %e", at, y, o, math.Abs(y-o), bound)
 	if x, ok := opt(col("x")); ok {
 		r.XRows++
-		if math.Abs(y-x) > bound+math.Abs(x-o) || math.IsNaN(y) {
-			failures = append(failures, fmt.Sprintf("%s: route X: got %e x %e", at, y, x))
-		}
+		failures.check(math.Abs(y-x) <= bound+math.Abs(x-o) && !math.IsNaN(y), "%s: route X: got %e x %e", at, y, x)
 	}
 	return failures
 }
@@ -165,4 +148,12 @@ func TestReplayRejectsWrongValuesAndMissingRows(t *testing.T) {
 	r := &replayRecorder{}
 	replay3(r, "absent", BalancePoint[float64])
 	require(t, len(r.messages) == 1, "missing rows accepted")
+}
+
+type replayFailures []string
+
+func (f *replayFailures) check(ok bool, format string, a ...any) {
+	if !ok {
+		*f = append(*f, fmt.Sprintf(format, a...))
+	}
 }
