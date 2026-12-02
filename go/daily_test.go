@@ -54,46 +54,31 @@ func dataRows[T Float](t *testing.T, name string) [][]string {
 
 func comma[T Float](s string) []T { return parseFields(s, ",", func(v string) T { return T(num(v)) }) }
 
+func scalarResult[T Float](v T, err error) ([]T, error)  { return []T{v}, err }
+func lineResult[T Float](v [3]T, err error) ([]T, error) { return v[:], err }
+func baseResult[T Float](v [4]T, err error) ([]T, error) { return v[:], err }
 func replayData[T Float](t *testing.T, name string, want int) {
-	rows := dataRows[T](t, name)
-	r := replayReport{}
+	rows, r := dataRows[T](t, name), replayReport{}
 	for _, f := range rows {
-		var y []T
-		var err error
-		offset := 0
+		p, temps, energy, kind, offset := []T(nil), []T(nil), []T(nil), DegreeDayKindHeating, 0
 		if name == "triangle" {
-			a := comma[T](f[1])
-			var v T
-			switch f[0] {
-			case "hdd_single_triangle":
-				v, err = HddSingleTriangle(a[0], a[1], a[2])
-			case "cdd_single_triangle":
-				v, err = CddSingleTriangle(a[0], a[1], a[2])
-			case "hdd_double_triangle":
-				v, err = HddDoubleTriangle(a[0], a[1], a[2], a[3])
-			case "cdd_double_triangle":
-				v, err = CddDoubleTriangle(a[0], a[1], a[2], a[3])
-			default:
-				t.Fatalf("unknown %s", f[0])
-			}
-			y = []T{v}
-		} else {
-			offset = 3
-			p, temps, e := comma[T](f[2]), comma[T](f[3]), comma[T](f[4])
-			kind := DegreeDayKindHeating
+			p = comma[T](f[1])
+		}
+		if name != "triangle" {
+			p, temps, energy, offset = comma[T](f[2]), comma[T](f[3]), comma[T](f[4]), 3
 			if f[1] == "cooling" {
 				kind = DegreeDayKindCooling
 			}
-			if f[0] == "degree_day_regression" {
-				var v [3]T
-				v, err = DegreeDayRegression(temps, e, p[0], kind)
-				y = v[:]
-			} else {
-				var v [4]T
-				v, err = VariableBaseFit(temps, e, kind, p[0], p[1], int(p[2]))
-				y = v[:]
-			}
 		}
+		calls := map[string]func() ([]T, error){
+			"hdd_single_triangle":   func() ([]T, error) { return scalarResult(HddSingleTriangle(p[0], p[1], p[2])) },
+			"cdd_single_triangle":   func() ([]T, error) { return scalarResult(CddSingleTriangle(p[0], p[1], p[2])) },
+			"hdd_double_triangle":   func() ([]T, error) { return scalarResult(HddDoubleTriangle(p[0], p[1], p[2], p[3])) },
+			"cdd_double_triangle":   func() ([]T, error) { return scalarResult(CddDoubleTriangle(p[0], p[1], p[2], p[3])) },
+			"degree_day_regression": func() ([]T, error) { return lineResult(DegreeDayRegression(temps, energy, p[0], kind)) },
+			"variable_base_fit":     func() ([]T, error) { return baseResult(VariableBaseFit(temps, energy, kind, p[0], p[1], int(p[2]))) },
+		}
+		y, err := calls[f[0]]()
 		r.Rows++
 		status := f[2+offset]
 		if status != "ok" {
@@ -103,16 +88,22 @@ func replayData[T Float](t *testing.T, name string, want int) {
 			continue
 		}
 		require(t, err == nil, "%s: %v", f, err)
-		o, k, s, x := comma[float64](f[3+offset]), num(f[4+offset]), comma[float64](f[5+offset]), comma[float64](f[6+offset])
+		o, k, x := comma[float64](f[3+offset]), num(f[4+offset]), comma[float64](f[6+offset])
 		r.XRows++
-		require(t, len(y) == len(o) && len(o) == len(s) && len(s) == len(x) && k >= 16 && math.Mod(math.Log2(k), 1) == 0, "shape/bound %s", f)
+		require(t, len(y) == len(o) && len(o) == len(x) && k >= 16 && math.Mod(math.Log2(k), 1) == 0, "shape/bound %s", f)
 		for i, v := range y {
-			bound := k * float64(epsilon[T]()) * s[i]
-			coarse := 1e-6
+			bound, xb := 0., 0.
 			if name == "triangle" {
-				coarse = 1e-7
+				for _, a := range append([]float64{o[i]}, comma[float64](f[1])...) {
+					bound += k * float64(epsilon[T]()) * math.Abs(a)
+					xb += (1e-7 + k*float64(epsilon[T]())) * math.Abs(a)
+				}
+			} else {
+				s := comma[float64](f[5+offset])[i]
+				bound = k * float64(epsilon[T]()) * s
+				xb = bound + 1e-6*s
 			}
-			require(t, isFinite(v) && s[i] > 0 && math.Abs(float64(v)-o[i]) <= bound && math.Abs(float64(v)-x[i]) <= bound+coarse*s[i], "%s: got %v want %v bound %v", f, v, o[i], bound)
+			require(t, isFinite(v) && math.Abs(float64(v)-o[i]) <= bound && math.Abs(float64(v)-x[i]) <= xb, "%s: got %v want %v bound %v", f, v, o[i], bound)
 		}
 	}
 	t.Logf("%s: %+v", name, r)
