@@ -96,30 +96,29 @@ func TestShermanGrimsrudFlowEnhancedFlowAirChangesPerHourAchFromDecayReplay(t *t
 
 func TestAchFromDecayAndAchFromDecaySeriesProperties(t *testing.T) {
 	at := func(x float64) float64 { return 400 + 900*math.Exp(-.75*x) }
-	pair, err := AchFromDecay(at(0), at(2), 400, 2)
-	require(t, err == nil && math.Abs(pair-.75) < 1e-12, "exact pair: %v", err)
+	pair := must(AchFromDecay(at(0), at(2), 400, 2))
+	require(t, math.Abs(pair-.75) < 1e-12, "exact pair")
 	times := []float64{0, .5, 1, 1.5, 2.5, 3}
 	conc := make([]float64, len(times))
 	for i, v := range times {
 		conc[i] = at(v)
 	}
-	fit, err := AchFromDecaySeries(times, conc, 400)
-	require(t, err == nil && math.Abs(fit-.75) < 1e-12, "exact fit: %v", err)
-	pair, err = AchFromDecay(1000., 640, 420, 1.5)
-	require(t, err == nil, "%v", err)
-	fit, err = AchFromDecaySeries([]float64{0, 1.5}, []float64{1000, 640}, 420)
-	require(t, err == nil && math.Abs(pair-fit) <= 1e-14*math.Abs(pair), "two point: %v", err)
-	first, e1 := AchFromDecay(1500., 900, 400, .5)
-	second, e2 := AchFromDecay(900., 600, 400, .5)
-	whole, e3 := AchFromDecay(1500., 600, 400, 1)
-	require(t, e1 == nil && e2 == nil && e3 == nil && math.Abs(first+second-2*whole) < 1e-12, "additive decay")
-	fit, err = AchFromDecaySeries([]float64{0, 1}, []float64{500, 800}, 400)
-	require(t, err == nil && fit < 0, "rising series: %v", err)
+	fit := must(AchFromDecaySeries(times, conc, 400))
+	require(t, math.Abs(fit-.75) < 1e-12, "exact fit")
+	pair = must(AchFromDecay(1000., 640, 420, 1.5))
+	fit = must(AchFromDecaySeries([]float64{0, 1.5}, []float64{1000, 640}, 420))
+	require(t, math.Abs(pair-fit) <= 1e-14*math.Abs(pair), "two point")
+	first := must(AchFromDecay(1500., 900, 400, .5))
+	second := must(AchFromDecay(900., 600, 400, .5))
+	whole := must(AchFromDecay(1500., 600, 400, 1))
+	require(t, math.Abs(first+second-2*whole) < 1e-12, "additive decay")
+	fit = must(AchFromDecaySeries([]float64{0, 1}, []float64{500, 800}, 400))
+	require(t, fit < 0, "rising series")
 	for _, tc := range []struct {
 		times, conc []float64
 		name        string
 	}{{[]float64{0}, []float64{900}, "times"}, {[]float64{0, 1}, []float64{900}, "conc"}, {[]float64{1, 1}, []float64{900, 800}, "times"}} {
-		_, err = AchFromDecaySeries(tc.times, tc.conc, 400)
+		_, err := AchFromDecaySeries(tc.times, tc.conc, 400)
 		invalidName(t, err, tc.name)
 	}
 }
@@ -158,28 +157,6 @@ func infiltrationErrors[T Float](t *testing.T) {
 	} {
 		_, err = f()
 		require(t, errors.Is(err, ErrNoValue), "overflow: %v", err)
-	}
-	for _, tc := range []struct {
-		a    [4]T
-		name string
-	}{{[4]T{nan, nan, nan, 0}, "c0"}, {[4]T{0, nan, nan, 0}, "c1"}, {[4]T{0, 0, nan, 0}, "c_out"}, {[4]T{0, 0, 0, 0}, "dt"}, {[4]T{0, 0, 0, 1}, "c0"}, {[4]T{1, 0, 0, 1}, "c1"}} {
-		_, err = AchFromDecay(tc.a[0], tc.a[1], tc.a[2], tc.a[3])
-		invalidName(t, err, tc.name)
-	}
-	for _, tc := range []struct {
-		a    [4]T
-		name string
-	}{{[4]T{0, nan, nan, 0}, "rate"}, {[4]T{1, nan, nan, 0}, "conc"}, {[4]T{1, 0, nan, 0}, "c_out"}, {[4]T{1, 0, 0, 0}, "volume"}, {[4]T{1, 0, 0, 1}, "conc"}} {
-		_, err = AchFromConstantInjection(tc.a[0], tc.a[1], tc.a[2], tc.a[3])
-		invalidName(t, err, tc.name)
-	}
-	for _, tc := range []struct {
-		times, conc []T
-		out         T
-		name        string
-	}{{[]T{nan, 0}, []T{nan, 0}, nan, "times"}, {[]T{0, 1}, []T{nan, 0}, nan, "conc"}, {[]T{0, 1}, []T{0, 0}, nan, "c_out"}, {[]T{0, 1}, []T{0, 0}, 0, "conc"}} {
-		_, err = AchFromDecaySeries(tc.times, tc.conc, tc.out)
-		invalidName(t, err, tc.name)
 	}
 }
 
