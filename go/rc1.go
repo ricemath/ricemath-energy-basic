@@ -127,9 +127,9 @@ func rc1Series[T Float](r, c, dt, t0 T, outside, second, out []T, setpoint bool)
 	for i, outside := range outside {
 		var value T
 		if setpoint {
-			steady, err := finite(start+(second[i]-start)/e, "overflow")
-			if err != nil {
-				return err
+			steady, steadyErr := finite(start+(second[i]-start)/e, "overflow")
+			if steadyErr != nil {
+				return steadyErr
 			}
 			value, err = finite((steady-outside)/r, "overflow")
 		} else {
