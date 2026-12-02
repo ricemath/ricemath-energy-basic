@@ -69,6 +69,7 @@ def structs(source: str) -> list[str]:
     for match in matches:
         name, generic, body = match.groups()
         require(name in STRUCTS, match[0])
+        require(bool(generic) == (name != "RmEnergybasicErrorDetail"), match[0])
         fields = re.sub(r"(?m)^\s*///[^\n]*\n", "", body).strip().rstrip(",").split(",")
         for real, suffix in ([("double", ""), ("float", "_f32")] if generic else [("", "")]):
             declarations = []
@@ -116,7 +117,7 @@ def exports(source: str) -> list[str]:
             params = [KINDS[kind].format(r=real, s=suffix, a=arg) for arg, kind in parameters]
             params.append("rm_energybasic_error_detail *detail")
             result.append(f"int32_t {function}({', '.join(params)});")
-    fixed = re.findall(r'^pub (?:unsafe )?extern "C" fn (\w+)\(', source, re.MULTILINE)
+    fixed = re.findall(r'\bpub\s+(?:unsafe\s+)?extern\s+"C"\s+fn\s+(\w+)\s*\(', source)
     require(len(fixed) == len(FIXED) and set(fixed) == set(FIXED), f"fixed exports: {fixed}")
     result.extend(FIXED[name] for name in fixed)
     return result
