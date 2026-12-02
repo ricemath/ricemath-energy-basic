@@ -30,31 +30,18 @@ fn numbers<T: Float>(text: &str) -> Vec<T> {
         .collect()
 }
 
-fn dirty_detail() -> Detail {
+fn detail(dirty: bool) -> Detail {
+    let n = u32::from(dirty);
     Detail {
-        code: -1,
-        set: 99,
-        expected: 11,
-        found: 22,
-        index: 33,
-        expected_value: 44.0,
-        found_value: 55.0,
-        field: [90; 32],
-        reason: [90; 128],
-    }
-}
-
-fn empty_detail() -> Detail {
-    Detail {
-        code: 0,
-        set: 0,
-        expected: 0,
-        found: 0,
-        index: 0,
-        expected_value: 0.0,
-        found_value: 0.0,
-        field: [0; 32],
-        reason: [0; 128],
+        code: -i32::try_from(n).unwrap(),
+        set: n,
+        expected: u64::from(n),
+        found: u64::from(n),
+        index: u64::from(n),
+        expected_value: f64::from(n),
+        found_value: f64::from(n),
+        field: [i8::try_from(n).unwrap(); 32],
+        reason: [i8::try_from(n).unwrap(); 128],
     }
 }
 
@@ -91,7 +78,7 @@ fn compare<T: Float>(
     core: Result<Vec<T>, Error>,
     mut call: impl FnMut(*mut Detail) -> (i32, Vec<T>),
 ) -> bool {
-    let mut detail = dirty_detail();
+    let mut detail = detail(true);
     let (status, output) = call(&raw mut detail);
     // Conversion to f64 is exact for f32, including signed zero; these bits preserve equality.
     let bits = |values: &[T]| {
@@ -112,7 +99,7 @@ fn compare<T: Float>(
                 && expected == Some(status)
                 && status == 0
                 && bits(&values) == bits(&output)
-                && detail == empty_detail()
+                && detail == self::detail(false)
         }
         Err(error) => {
             let (text, field) = match &error {
@@ -183,26 +170,28 @@ fn replay<T: Float>(
             continue;
         }
         assert_eq!(fields.len(), if cutoff { 7 } else { 9 }, "{file}: {line}");
-        let row = if cutoff {
-            Row {
-                function: fields[0],
-                variant: "-",
-                args: fields[1],
-                list: "-",
-                error: match fields[2] {
-                    "ok" => "-".to_owned(),
-                    "NoValue" => "NoValue".to_owned(),
-                    s => format!("InvalidInput:{s}"),
-                },
-            }
+        let (function, variant, args, list, error) = if cutoff {
+            let error = match fields[2] {
+                "ok" => "-".to_owned(),
+                "NoValue" => "NoValue".to_owned(),
+                s => format!("InvalidInput:{s}"),
+            };
+            (fields[0], "-", fields[1], "-", error)
         } else {
-            Row {
-                function: fields[0],
-                variant: fields[1],
-                args: fields[2],
-                list: fields[3],
-                error: fields[4].to_owned(),
-            }
+            (
+                fields[0],
+                fields[1],
+                fields[2],
+                fields[3],
+                fields[4].to_owned(),
+            )
+        };
+        let row = Row {
+            function,
+            variant,
+            args,
+            list,
+            error,
         };
         let Some(spec) = specs
             .iter()
@@ -407,47 +396,25 @@ scalars! {
     sine::cdd_double_sine_vertical, rm_energybasic_cdd_double_sine_vertical, rm_energybasic_cdd_double_sine_vertical_f32, (t_min, t_max, t_min_next, base, upper), 62, 19, 1, true;
 }
 
-fn other_specs(specs: &mut Vec<Spec>) {
-    // Explicit core error names and C positions, independent of the library aliases.
-    let net = "c_air:0 c_mass:0 g_air_out:0 g_air_mass:0 g_mass_out:0";
-    for (name, rows, errors, positions) in [
-        (
-            "two_node_steady",
-            124,
-            28,
-            format!("{net} t_out:1 q_air:2 q_mass:3"),
-        ),
-        ("two_node_time_constants", 31, 19, net.to_owned()),
-        (
-            "two_node_step",
-            277,
-            37,
-            format!("{net} dt:1 state:2 t_out:3 q_air:4 q_mass:5"),
-        ),
-        ("power_law_fit", 27, 12, "dp:0 q:2".to_owned()),
-        ("hdd_hourly", 29, 9, "temps:0 base:2".to_owned()),
-        ("cdd_hourly", 29, 9, "temps:0 base:2".to_owned()),
-        (
-            "degree_day_sum",
-            61,
-            7,
-            "days:0 t_min:0 t_max:0 base:2".to_owned(),
-        ),
-    ] {
-        let positions = positions
-            .split_whitespace()
-            .map(|s| {
+macro_rules! other_specs {
+    ($specs:ident; $($name:literal, $rows:literal, $errors:literal, $positions:literal;)+) => {$(
+        $specs.push(Spec { name: $name, rows: $rows, errors: $errors, extra32: 0, cutoff: false,
+            positions: $positions.split_whitespace().map(|s| {
                 let (field, pos) = s.split_once(':').unwrap();
                 (field.to_owned(), Some(pos.parse().unwrap()))
-            })
-            .collect();
-        specs.push(Spec {
-            name,
-            rows,
-            errors,
-            extra32: 0,
-            cutoff: false,
-            positions,
-        });
+            }).collect() });
+    )+};
+}
+
+fn other_specs(specs: &mut Vec<Spec>) {
+    // Explicit core error names and C positions, independent of the library aliases.
+    other_specs! { specs;
+        "two_node_steady", 124, 28, "c_air:0 c_mass:0 g_air_out:0 g_air_mass:0 g_mass_out:0 t_out:1 q_air:2 q_mass:3";
+        "two_node_time_constants", 31, 19, "c_air:0 c_mass:0 g_air_out:0 g_air_mass:0 g_mass_out:0";
+        "two_node_step", 277, 37, "c_air:0 c_mass:0 g_air_out:0 g_air_mass:0 g_mass_out:0 dt:1 state:2 t_out:3 q_air:4 q_mass:5";
+        "power_law_fit", 27, 12, "dp:0 q:2";
+        "hdd_hourly", 29, 9, "temps:0 base:2";
+        "cdd_hourly", 29, 9, "temps:0 base:2";
+        "degree_day_sum", 61, 7, "days:0 t_min:0 t_max:0 base:2";
     }
 }
