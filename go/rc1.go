@@ -1,12 +1,19 @@
 package energybasic
 
+// rcFirstError preserves argument order when several independent checks fail.
+func rcFirstError(checks ...error) error {
+	for _, err := range checks {
+		if err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // Rc1TimeConstant returns r*c in time units (K/W times J/K gives seconds).
 // InvalidInputError names nonfinite or nonpositive r or c; NoValueError means overflow.
 func Rc1TimeConstant[T Float](r, c T) (T, error) {
-	if err := check("r", r, positiveRule); err != nil {
-		return 0, err
-	}
-	if err := check("c", c, positiveRule); err != nil {
+	if err := rcFirstError(check("r", r, positiveRule), check("c", c, positiveRule)); err != nil {
 		return 0, err
 	}
 	return finite(T(r*c), "overflow")
@@ -32,13 +39,7 @@ func rc1Check[T Float](r, c, dt, t0 T, duration rule) error {
 // Units: K/W, J/K, s, K or Celsius, W. InvalidInputError names invalid inputs;
 // r/c must be positive, dt nonnegative. NoValueError means nonfinite output.
 func Rc1Step[T Float](r, c, dt, t0, tOut, q T) (T, error) {
-	if err := rc1Check(r, c, dt, t0, nonNegativeRule); err != nil {
-		return 0, err
-	}
-	if err := check("t_out", tOut, finiteRule); err != nil {
-		return 0, err
-	}
-	if err := check("q", q, finiteRule); err != nil {
+	if err := rcFirstError(rcFirstError(rc1Check(r, c, dt, t0, nonNegativeRule), check("t_out", tOut, finiteRule)), check("q", q, finiteRule)); err != nil {
 		return 0, err
 	}
 	tau := r * c
@@ -51,13 +52,7 @@ func Rc1Step[T Float](r, c, dt, t0, tOut, q T) (T, error) {
 // Units: W, K/W, J/K, s, consistent temperatures. InvalidInputError names invalid
 // inputs (r/c/dt positive); NoValueError means nonfinite output.
 func Rc1HeatForSetpoint[T Float](r, c, dt, t0, tOut, tSet T) (T, error) {
-	if err := rc1Check(r, c, dt, t0, positiveRule); err != nil {
-		return 0, err
-	}
-	if err := check("t_out", tOut, finiteRule); err != nil {
-		return 0, err
-	}
-	if err := check("t_set", tSet, finiteRule); err != nil {
+	if err := rcFirstError(rcFirstError(rc1Check(r, c, dt, t0, positiveRule), check("t_out", tOut, finiteRule)), check("t_set", tSet, finiteRule)); err != nil {
 		return 0, err
 	}
 	e := -expM1(-(dt / T(r*c)))
@@ -95,36 +90,28 @@ func rc1Series[T Float](r, c, dt, t0 T, outside, second, out []T, setpoint bool)
 	if setpoint {
 		duration, name = positiveRule, "t_set"
 	}
-	if err := rc1Check(r, c, dt, t0, duration); err != nil {
+	if err := rcFirstError(rc1Check(r, c, dt, t0, duration), rc1Slices(outside, second, out, name)); err != nil {
 		return err
 	}
-	if err := rc1Slices(outside, second, out, name); err != nil {
-		return err
-	}
-	tau, err := finite(T(r*c), "overflow")
-	if err != nil {
-		return err
-	}
-	e, err := finite(-expM1(-(dt / tau)), "overflow")
-	if err != nil {
-		return err
+	tau := r * c
+	e := -expM1(-(dt / tau))
+	if !isFinite(tau) || !isFinite(e) {
+		return &NoValueError{Reason: "overflow"}
 	}
 	start := t0
 	for i, outside := range outside {
-		var value T
+		steady := outside + T(r*second[i])
 		if setpoint {
-			steady, steadyErr := finite(start+(second[i]-start)/e, "overflow")
-			if steadyErr != nil {
-				return steadyErr
-			}
-			value, err = finite((steady-outside)/r, "overflow")
-		} else {
-			steady, e2 := finite(outside+T(r*second[i]), "overflow")
-			if e2 != nil {
-				return e2
-			}
-			value, err = finite(start+T(T(steady-start)*e), "overflow")
+			steady = start + (second[i]-start)/e
 		}
+		if !isFinite(steady) {
+			return &NoValueError{Reason: "overflow"}
+		}
+		value := start + T(T(steady-start)*e)
+		if setpoint {
+			value = (steady - outside) / r
+		}
+		value, err := finite(value, "overflow")
 		if err != nil {
 			return err
 		}
