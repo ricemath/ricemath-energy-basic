@@ -184,7 +184,6 @@ fn bin_slice<T: Float>(name: &'static str, values: &[T], rule: Rule) -> Result<(
     }
     Ok(())
 }
-
 /// Checks paired bin temperatures and durations before any arithmetic.
 fn bin_inputs<T: Float>(bin_temps: &[T], hours: &[T]) -> Result<(), Error> {
     bin_slice("bin_temps", bin_temps, Rule::Finite)?;
@@ -197,15 +196,12 @@ fn bin_inputs<T: Float>(bin_temps: &[T], hours: &[T]) -> Result<(), Error> {
     }
     Ok(())
 }
-
 /// Adds hourly sample counts to temperature bins.
 /// # Usage
-/// Bins are `[lowest + j * width, lowest + (j + 1) * width)`; clamp outliers
-/// to the first or last bin. `temps` and `hours` are nonempty; counts are finite
-/// and nonnegative. Existing counts are retained. Edges are computed in `T`.
+/// Use `[lowest + j * width, lowest + (j + 1) * width)` with clamped outliers and edges in `T`.
+/// Slices must be nonempty; retain existing finite, nonnegative counts.
 /// # Errors
-/// [`Error::InvalidInput`] names the first invalid argument: nonfinite `temps`
-/// or `lowest`, nonpositive/nonfinite `width`, or empty/invalid `hours`.
+/// [`Error::InvalidInput`]: nonfinite temperatures/lowest, nonpositive width, or invalid hours.
 /// [`Error::NoValue`] means an interior edge overflows. Errors leave `hours` unchanged.
 /// # Examples
 /// ```
@@ -245,15 +241,13 @@ pub fn temperature_bins<T: Float>(
     }
     Ok(())
 }
-
 /// Degree days from representative bin temperatures and hours.
 /// # Usage
-/// Supply equally long nonempty slices, finite temperatures, nonnegative finite
-/// hours and a finite base. Left-to-right sums in `T`, without compensation:
-/// `sum(hours * max(base - temperature, 0)) / 24`; cooling reverses the difference.
+/// Use matching nonempty slices, finite temperatures/base and nonnegative finite hours.
+/// Sum `hours * max(base - t, 0)` left to right in `T`, uncompensated, then divide by 24;
+/// cooling reverses the difference.
 /// # Errors
-/// [`Error::InvalidInput`] names `bin_temps`, `hours` or `base`, in argument order.
-/// [`Error::NoValue`] means the sum overflows.
+/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`] means overflow.
 /// # Examples
 /// ```
 /// use ricemath_energy_basic::{series::degree_days_from_bins, DegreeDayKind};
@@ -281,12 +275,10 @@ pub fn degree_days_from_bins<T: Float>(
     }
     finite(sum / T::from_f64(24.0), "overflow")
 }
-
 /// Heating energy from temperature bins, `sum(hours * ua * max(balance - t, 0) / efficiency)`.
 /// # Usage
-/// Supply equally long nonempty slices, finite temperatures, nonnegative finite
-/// hours and `ua`, a finite balance temperature, and positive finite efficiency.
-/// Units must be consistent; sums run left to right in `T`, without compensation.
+/// Use matching nonempty slices, finite temperatures/balance, nonnegative finite hours/`ua`,
+/// and positive finite efficiency. Keep consistent units; sum left to right in `T`, uncompensated.
 /// # Errors
 /// [`Error::InvalidInput`] names the first invalid argument: `bin_temps`, `hours`,
 /// `ua`, `balance` or `efficiency`. [`Error::NoValue`] means arithmetic overflows.

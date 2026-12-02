@@ -7,10 +7,8 @@ import pathlib
 import platform
 from collections.abc import Iterable
 from fractions import Fraction as Q
-
 import numpy as np
 from numpy.typing import NDArray
-
 type Case = tuple[str, str, list[float], list[float], list[float], str]
 type DType = type[np.float32 | np.float64]
 
