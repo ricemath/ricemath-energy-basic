@@ -2,3 +2,4 @@ Port the ten RC1 and RC2 functions into four new Go files.
 Preserve Rust validation order and floating-point operation order.
 Write failing tests first, replay generated fixtures, then run the project gate.
 Read source and shared Go replay helpers; CodeGraph index is empty, so source reads are required.
+- 2026-12-02T21:30:52Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-48dd5866e4c5411d98f3d364cf5ebcdc.md.
