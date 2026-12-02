@@ -359,40 +359,21 @@ unsafe fn slice_in<'a, V>(p: *const V, len: usize, name: &'static str) -> Result
     Ok(unsafe { core::slice::from_raw_parts(p, len) })
 }
 
-unsafe fn steady_body<T: Float>(
-    net: *const RmEnergybasicTwoNode<T>,
-    t_out: T,
-    q_air: T,
-    q_mass: T,
-    out: *mut [T; 2],
-) -> Result<(), Fail> {
-    not_null(net, "net")?;
-    not_null(out, "out")?;
-    // SAFETY: net is nonnull and the caller guarantees a readable network.
-    let net = two_node_in(unsafe { &*net });
-    let value = rc2::two_node_steady(&net, t_out, q_air, q_mass)?;
-    // SAFETY: out is nonnull and the caller guarantees writable storage.
-    unsafe {
-        out.write(value);
-    }
-    Ok(())
+macro_rules! network_body {
+    ($($body:ident, $f:path, ($($arg:ident),*));+) => {$(
+        unsafe fn $body<T: Float>(net: *const RmEnergybasicTwoNode<T>, $($arg: T,)* out: *mut [T; 2]) -> Result<(), Fail> {
+            not_null(net, "net")?;
+            not_null(out, "out")?;
+            // SAFETY: net is nonnull and the caller guarantees a readable network.
+            let net = two_node_in(unsafe { &*net });
+            let value = $f(&net, $($arg),*)?;
+            // SAFETY: out is nonnull and the caller guarantees writable storage.
+            unsafe { out.write(value) };
+            Ok(())
+        }
+    )+};
 }
-
-unsafe fn tau_body<T: Float>(
-    net: *const RmEnergybasicTwoNode<T>,
-    out: *mut [T; 2],
-) -> Result<(), Fail> {
-    not_null(net, "net")?;
-    not_null(out, "out")?;
-    // SAFETY: net is nonnull and the caller guarantees a readable network.
-    let net = two_node_in(unsafe { &*net });
-    let value = rc2::two_node_time_constants(&net)?;
-    // SAFETY: out is nonnull and the caller guarantees writable storage.
-    unsafe {
-        out.write(value);
-    }
-    Ok(())
-}
+network_body! { steady_body, rc2::two_node_steady, (t_out, q_air, q_mass); tau_body, rc2::two_node_time_constants, () }
 
 unsafe fn step_body<T: Float>(
     net: *const RmEnergybasicTwoNode<T>,
@@ -412,9 +393,7 @@ unsafe fn step_body<T: Float>(
     let state = unsafe { *state };
     let value = rc2::two_node_step(&net, dt, state, t_out, q_air, q_mass)?;
     // SAFETY: out is nonnull and the caller guarantees writable storage.
-    unsafe {
-        out.write(value);
-    }
+    unsafe { out.write(value) };
     Ok(())
 }
 
@@ -434,9 +413,7 @@ unsafe fn fit_body<T: Float>(
     let q = unsafe { slice_in(q, q_len, "q_len")? };
     let value = fit_out(&fit::power_law_fit(dp, q)?);
     // SAFETY: out is nonnull and the caller guarantees writable storage.
-    unsafe {
-        out.write(value);
-    }
+    unsafe { out.write(value) };
     Ok(())
 }
 
@@ -453,9 +430,7 @@ unsafe fn hourly_body<T: Float>(
     let temps = unsafe { slice_in(temps, n, "n")? };
     let value = f(temps, base)?;
     // SAFETY: out is nonnull and the caller guarantees writable storage.
-    unsafe {
-        out.write(value);
-    }
+    unsafe { out.write(value) };
     Ok(())
 }
 
@@ -484,19 +459,17 @@ unsafe fn sum_body<T: Float>(
     let method = method_of(method)?;
     let value = series::degree_day_sum(days, base, kind, method)?;
     // SAFETY: out is nonnull and the caller guarantees writable storage.
-    unsafe {
-        out.write(value);
-    }
+    unsafe { out.write(value) };
     Ok(())
 }
 
 general! { "Reads one network; writes one pair [air, mass] of steady temperatures.", rm_energybasic_two_node_steady, rm_energybasic_two_node_steady_f32, steady_body, (net: net, t_out: real, q_air: real, q_mass: real, out: pair_out) }
 general! { "Reads one network; writes one pair [long, short] of time constants.", rm_energybasic_two_node_time_constants, rm_energybasic_two_node_time_constants_f32, tau_body, (net: net, out: pair_out) }
 general! { "Reads one network and one state pair [air, mass]; writes one pair [air, mass] after dt.", rm_energybasic_two_node_step, rm_energybasic_two_node_step_f32, step_body, (net: net, dt: real, state: pair_in, t_out: real, q_air: real, q_mass: real, out: pair_out) }
-general! { "Reads dp_len pressures and q_len flows in matching order; writes one fit struct.", rm_energybasic_power_law_fit, rm_energybasic_power_law_fit_f32, fit_body, (dp: slice, dp_len: len, q: slice, q_len: len, out: fit_out) }
+general! { "Reads `dp_len` pressures and `q_len` flows in matching order; writes one fit struct.", rm_energybasic_power_law_fit, rm_energybasic_power_law_fit_f32, fit_body, (dp: slice, dp_len: len, q: slice, q_len: len, out: fit_out) }
 general! { "Reads n hourly temperatures in time order; writes one heating degree-day sum.", rm_energybasic_hdd_hourly, rm_energybasic_hdd_hourly_f32, hdd_body, (temps: slice, n: len, base: real, out: real_out) }
 general! { "Reads n hourly temperatures in time order; writes one cooling degree-day sum.", rm_energybasic_cdd_hourly, rm_energybasic_cdd_hourly_f32, cdd_body, (temps: slice, n: len, base: real, out: real_out) }
-general! { "Reads n daily pairs [t_min, t_max]; writes one degree-day sum selected by kind and method.", rm_energybasic_degree_day_sum, rm_energybasic_degree_day_sum_f32, sum_body, (days: pairs, n: len, base: real, kind: code, method: code, out: real_out) }
+general! { "Reads n daily pairs `[t_min, t_max]`; writes one degree-day sum selected by kind and method.", rm_energybasic_degree_day_sum, rm_energybasic_degree_day_sum_f32, sum_body, (days: pairs, n: len, base: real, kind: code, method: code, out: real_out) }
 
 macro_rules! direct {
     ($doc:literal, $f64:ident, $f32:ident, $path:path, ($($arg:ident: $kind:ident),+) -> $out:ident) => {
@@ -984,29 +957,16 @@ mod tests {
         equal(actual.bits(), expected.bits());
     }
     macro_rules! bits {
-        ($t:ty, $u:ty) => {
-            impl Bits for $t {
-                type Output = $u;
-                fn bits(self) -> $u {
-                    self.to_bits()
-                }
-            }
-            impl Bits for [$t; 2] {
-                type Output = [$u; 2];
-                fn bits(self) -> Self::Output {
-                    self.map(<$t>::to_bits)
-                }
-            }
+        ($($t:ty, $u:ty);+) => {$(
+            impl Bits for $t { type Output = $u; fn bits(self) -> $u { self.to_bits() } }
+            impl Bits for [$t; 2] { type Output = [$u; 2]; fn bits(self) -> Self::Output { self.map(<$t>::to_bits) } }
             impl Bits for RmEnergybasicPowerLawFit<$t> {
                 type Output = [$u; 3];
-                fn bits(self) -> Self::Output {
-                    [self.c, self.n, self.r_squared].map(<$t>::to_bits)
-                }
+                fn bits(self) -> Self::Output { [self.c, self.n, self.r_squared].map(<$t>::to_bits) }
             }
-        };
+        )+};
     }
-    bits!(f64, u64);
-    bits!(f32, u32);
+    bits!(f64, u64; f32, u32);
     macro_rules! general_check {
         ($f:ident, ($($arg:expr),+), $marker:expr, $code:expr, $expected:expr $(, $field:literal, $reason:literal)?) => {{
             let mut out = $marker;
