@@ -24,13 +24,8 @@ def test_documented_output() -> None:
     with pytest.raises(energy.InvalidInputError) as caught:
         energy.hdd_mean(10.0, 5.0, 18.0)
     error = caught.value
-    assert (error.code, error.status, error.status_name, error.position, error.name) == (
-        513,
-        1,
-        "invalid_input",
-        1,
-        "t_max",
-    )
+    assert (error.code, error.position, error.name) == (513, 1, "t_max")
+    assert (error.status, error.status_name) == (1, "invalid_input")
     assert f"field=t_max reason={error.reason}" in document
 
 

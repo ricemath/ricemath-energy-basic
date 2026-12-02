@@ -28,10 +28,6 @@ def test_public_stubs() -> None:
             assert isinstance(node, ast.ClassDef)
             assert [base.id for base in node.bases] == [base.__name__ for base in value.__bases__]
     assert (ROOT / "python/ricemath_energy_basic/py.typed").is_file()
-
-
-def test_version() -> None:
-    """Given Cargo metadata, the loaded library reports the same package version."""
     version = re.search(r'(?m)^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text())
     assert version is not None
     assert energy.__version__ == version[1]
