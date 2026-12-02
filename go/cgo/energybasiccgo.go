@@ -113,279 +113,279 @@ func call[T energybasic.Float](op C.int, args, x, y []T) ([3]T, error) {
 	return result, status(code, &detail)
 }
 
-func scalar[T energybasic.Float](op C.int, args ...T) (T, error) {
+func calc[T energybasic.Float](op C.int, args ...T) (T, error) {
 	out, err := call(op, args, nil, nil)
 	return out[0], err
 }
 
 // HddMean calls the Rust hdd_mean calculation in float64.
-func HddMean(lo, hi, base float64) (float64, error) { return scalar(C.op_hdd_mean, lo, hi, base) }
+func HddMean(lo, hi, base float64) (float64, error) { return calc(C.op_hdd_mean, lo, hi, base) }
 
 // HddMeanF32 calls the Rust hdd_mean calculation in float32.
-func HddMeanF32(lo, hi, base float32) (float32, error) { return scalar(C.op_hdd_mean, lo, hi, base) }
+func HddMeanF32(lo, hi, base float32) (float32, error) { return calc(C.op_hdd_mean, lo, hi, base) }
 
 // CddMean calls the Rust cdd_mean calculation in float64.
-func CddMean(lo, hi, base float64) (float64, error) { return scalar(C.op_cdd_mean, lo, hi, base) }
+func CddMean(lo, hi, base float64) (float64, error) { return calc(C.op_cdd_mean, lo, hi, base) }
 
 // CddMeanF32 calls the Rust cdd_mean calculation in float32.
-func CddMeanF32(lo, hi, base float32) (float32, error) { return scalar(C.op_cdd_mean, lo, hi, base) }
+func CddMeanF32(lo, hi, base float32) (float32, error) { return calc(C.op_cdd_mean, lo, hi, base) }
 
 // HddMetOffice calls the Rust hdd_met_office calculation in float64.
 func HddMetOffice(lo, hi, base float64) (float64, error) {
-	return scalar(C.op_hdd_met_office, lo, hi, base)
+	return calc(C.op_hdd_met_office, lo, hi, base)
 }
 
 // HddMetOfficeF32 calls the Rust hdd_met_office calculation in float32.
 func HddMetOfficeF32(lo, hi, base float32) (float32, error) {
-	return scalar(C.op_hdd_met_office, lo, hi, base)
+	return calc(C.op_hdd_met_office, lo, hi, base)
 }
 
 // CddMetOffice calls the Rust cdd_met_office calculation in float64.
 func CddMetOffice(lo, hi, base float64) (float64, error) {
-	return scalar(C.op_cdd_met_office, lo, hi, base)
+	return calc(C.op_cdd_met_office, lo, hi, base)
 }
 
 // CddMetOfficeF32 calls the Rust cdd_met_office calculation in float32.
 func CddMetOfficeF32(lo, hi, base float32) (float32, error) {
-	return scalar(C.op_cdd_met_office, lo, hi, base)
+	return calc(C.op_cdd_met_office, lo, hi, base)
 }
 
 // HddSingleSine calls the Rust hdd_single_sine calculation in float64.
 func HddSingleSine(lo, hi, base float64) (float64, error) {
-	return scalar(C.op_hdd_single_sine, lo, hi, base)
+	return calc(C.op_hdd_single_sine, lo, hi, base)
 }
 
 // HddSingleSineF32 calls the Rust hdd_single_sine calculation in float32.
 func HddSingleSineF32(lo, hi, base float32) (float32, error) {
-	return scalar(C.op_hdd_single_sine, lo, hi, base)
+	return calc(C.op_hdd_single_sine, lo, hi, base)
 }
 
 // CddSingleSine calls the Rust cdd_single_sine calculation in float64.
 func CddSingleSine(lo, hi, base float64) (float64, error) {
-	return scalar(C.op_cdd_single_sine, lo, hi, base)
+	return calc(C.op_cdd_single_sine, lo, hi, base)
 }
 
 // CddSingleSineF32 calls the Rust cdd_single_sine calculation in float32.
 func CddSingleSineF32(lo, hi, base float32) (float32, error) {
-	return scalar(C.op_cdd_single_sine, lo, hi, base)
+	return calc(C.op_cdd_single_sine, lo, hi, base)
 }
 
 // HddDoubleSine calls the Rust hdd_double_sine calculation in float64.
 func HddDoubleSine(lo, hi, next, base float64) (float64, error) {
-	return scalar(C.op_hdd_double_sine, lo, hi, next, base)
+	return calc(C.op_hdd_double_sine, lo, hi, next, base)
 }
 
 // HddDoubleSineF32 calls the Rust hdd_double_sine calculation in float32.
 func HddDoubleSineF32(lo, hi, next, base float32) (float32, error) {
-	return scalar(C.op_hdd_double_sine, lo, hi, next, base)
+	return calc(C.op_hdd_double_sine, lo, hi, next, base)
 }
 
 // CddDoubleSine calls the Rust cdd_double_sine calculation in float64.
 func CddDoubleSine(lo, hi, next, base float64) (float64, error) {
-	return scalar(C.op_cdd_double_sine, lo, hi, next, base)
+	return calc(C.op_cdd_double_sine, lo, hi, next, base)
 }
 
 // CddDoubleSineF32 calls the Rust cdd_double_sine calculation in float32.
 func CddDoubleSineF32(lo, hi, next, base float32) (float32, error) {
-	return scalar(C.op_cdd_double_sine, lo, hi, next, base)
+	return calc(C.op_cdd_double_sine, lo, hi, next, base)
 }
 
 // CddSingleSineHorizontal calls the Rust cdd_single_sine_horizontal calculation in float64.
 func CddSingleSineHorizontal(lo, hi, base, upper float64) (float64, error) {
-	return scalar(C.op_cdd_single_sine_horizontal, lo, hi, base, upper)
+	return calc(C.op_cdd_single_sine_horizontal, lo, hi, base, upper)
 }
 
 // CddSingleSineHorizontalF32 calls the Rust cdd_single_sine_horizontal calculation in float32.
 func CddSingleSineHorizontalF32(lo, hi, base, upper float32) (float32, error) {
-	return scalar(C.op_cdd_single_sine_horizontal, lo, hi, base, upper)
+	return calc(C.op_cdd_single_sine_horizontal, lo, hi, base, upper)
 }
 
 // CddSingleSineVertical calls the Rust cdd_single_sine_vertical calculation in float64.
 func CddSingleSineVertical(lo, hi, base, upper float64) (float64, error) {
-	return scalar(C.op_cdd_single_sine_vertical, lo, hi, base, upper)
+	return calc(C.op_cdd_single_sine_vertical, lo, hi, base, upper)
 }
 
 // CddSingleSineVerticalF32 calls the Rust cdd_single_sine_vertical calculation in float32.
 func CddSingleSineVerticalF32(lo, hi, base, upper float32) (float32, error) {
-	return scalar(C.op_cdd_single_sine_vertical, lo, hi, base, upper)
+	return calc(C.op_cdd_single_sine_vertical, lo, hi, base, upper)
 }
 
 // CddDoubleSineHorizontal calls the Rust cdd_double_sine_horizontal calculation in float64.
 func CddDoubleSineHorizontal(lo, hi, next, base, upper float64) (float64, error) {
-	return scalar(C.op_cdd_double_sine_horizontal, lo, hi, next, base, upper)
+	return calc(C.op_cdd_double_sine_horizontal, lo, hi, next, base, upper)
 }
 
 // CddDoubleSineHorizontalF32 calls the Rust cdd_double_sine_horizontal calculation in float32.
 func CddDoubleSineHorizontalF32(lo, hi, next, base, upper float32) (float32, error) {
-	return scalar(C.op_cdd_double_sine_horizontal, lo, hi, next, base, upper)
+	return calc(C.op_cdd_double_sine_horizontal, lo, hi, next, base, upper)
 }
 
 // CddDoubleSineVertical calls the Rust cdd_double_sine_vertical calculation in float64.
 func CddDoubleSineVertical(lo, hi, next, base, upper float64) (float64, error) {
-	return scalar(C.op_cdd_double_sine_vertical, lo, hi, next, base, upper)
+	return calc(C.op_cdd_double_sine_vertical, lo, hi, next, base, upper)
 }
 
 // CddDoubleSineVerticalF32 calls the Rust cdd_double_sine_vertical calculation in float32.
 func CddDoubleSineVerticalF32(lo, hi, next, base, upper float32) (float32, error) {
-	return scalar(C.op_cdd_double_sine_vertical, lo, hi, next, base, upper)
+	return calc(C.op_cdd_double_sine_vertical, lo, hi, next, base, upper)
 }
 
 // HddMonthlyErbs calls the Rust hdd_monthly_erbs calculation in float64.
 func HddMonthlyErbs(tMean, sigma, base, days float64) (float64, error) {
-	return scalar(C.op_hdd_monthly_erbs, tMean, sigma, base, days)
+	return calc(C.op_hdd_monthly_erbs, tMean, sigma, base, days)
 }
 
 // HddMonthlyErbsF32 calls the Rust hdd_monthly_erbs calculation in float32.
 func HddMonthlyErbsF32(tMean, sigma, base, days float32) (float32, error) {
-	return scalar(C.op_hdd_monthly_erbs, tMean, sigma, base, days)
+	return calc(C.op_hdd_monthly_erbs, tMean, sigma, base, days)
 }
 
 // CddMonthlyErbs calls the Rust cdd_monthly_erbs calculation in float64.
 func CddMonthlyErbs(tMean, sigma, base, days float64) (float64, error) {
-	return scalar(C.op_cdd_monthly_erbs, tMean, sigma, base, days)
+	return calc(C.op_cdd_monthly_erbs, tMean, sigma, base, days)
 }
 
 // CddMonthlyErbsF32 calls the Rust cdd_monthly_erbs calculation in float32.
 func CddMonthlyErbsF32(tMean, sigma, base, days float32) (float32, error) {
-	return scalar(C.op_cdd_monthly_erbs, tMean, sigma, base, days)
+	return calc(C.op_cdd_monthly_erbs, tMean, sigma, base, days)
 }
 
 // BalancePoint calls the Rust balance_point calculation in float64.
 func BalancePoint(tSet, gains, ua float64) (float64, error) {
-	return scalar(C.op_balance_point, tSet, gains, ua)
+	return calc(C.op_balance_point, tSet, gains, ua)
 }
 
 // BalancePointF32 calls the Rust balance_point calculation in float32.
 func BalancePointF32(tSet, gains, ua float32) (float32, error) {
-	return scalar(C.op_balance_point, tSet, gains, ua)
+	return calc(C.op_balance_point, tSet, gains, ua)
 }
 
 // DegreeDayEnergy calls the Rust degree_day_energy calculation in float64.
 func DegreeDayEnergy(ua, degreeDays, efficiency float64) (float64, error) {
-	return scalar(C.op_degree_day_energy, ua, degreeDays, efficiency)
+	return calc(C.op_degree_day_energy, ua, degreeDays, efficiency)
 }
 
 // DegreeDayEnergyF32 calls the Rust degree_day_energy calculation in float32.
 func DegreeDayEnergyF32(ua, degreeDays, efficiency float32) (float32, error) {
-	return scalar(C.op_degree_day_energy, ua, degreeDays, efficiency)
+	return calc(C.op_degree_day_energy, ua, degreeDays, efficiency)
 }
 
 // UaFromEnergy calls the Rust ua_from_energy calculation in float64.
 func UaFromEnergy(energy, degreeDays, efficiency float64) (float64, error) {
-	return scalar(C.op_ua_from_energy, energy, degreeDays, efficiency)
+	return calc(C.op_ua_from_energy, energy, degreeDays, efficiency)
 }
 
 // UaFromEnergyF32 calls the Rust ua_from_energy calculation in float32.
 func UaFromEnergyF32(energy, degreeDays, efficiency float32) (float32, error) {
-	return scalar(C.op_ua_from_energy, energy, degreeDays, efficiency)
+	return calc(C.op_ua_from_energy, energy, degreeDays, efficiency)
 }
 
 // Rc1TimeConstant calls the Rust rc1_time_constant calculation in float64.
-func Rc1TimeConstant(r, c float64) (float64, error) { return scalar(C.op_rc1_time_constant, r, c) }
+func Rc1TimeConstant(r, c float64) (float64, error) { return calc(C.op_rc1_time_constant, r, c) }
 
 // Rc1TimeConstantF32 calls the Rust rc1_time_constant calculation in float32.
-func Rc1TimeConstantF32(r, c float32) (float32, error) { return scalar(C.op_rc1_time_constant, r, c) }
+func Rc1TimeConstantF32(r, c float32) (float32, error) { return calc(C.op_rc1_time_constant, r, c) }
 
 // Rc1Steady calls the Rust rc1_steady calculation in float64.
-func Rc1Steady(r, tOut, q float64) (float64, error) { return scalar(C.op_rc1_steady, r, tOut, q) }
+func Rc1Steady(r, tOut, q float64) (float64, error) { return calc(C.op_rc1_steady, r, tOut, q) }
 
 // Rc1SteadyF32 calls the Rust rc1_steady calculation in float32.
-func Rc1SteadyF32(r, tOut, q float32) (float32, error) { return scalar(C.op_rc1_steady, r, tOut, q) }
+func Rc1SteadyF32(r, tOut, q float32) (float32, error) { return calc(C.op_rc1_steady, r, tOut, q) }
 
 // Rc1Step calls the Rust rc1_step calculation in float64.
 func Rc1Step(r, c, dt, t0, tOut, q float64) (float64, error) {
-	return scalar(C.op_rc1_step, r, c, dt, t0, tOut, q)
+	return calc(C.op_rc1_step, r, c, dt, t0, tOut, q)
 }
 
 // Rc1StepF32 calls the Rust rc1_step calculation in float32.
 func Rc1StepF32(r, c, dt, t0, tOut, q float32) (float32, error) {
-	return scalar(C.op_rc1_step, r, c, dt, t0, tOut, q)
+	return calc(C.op_rc1_step, r, c, dt, t0, tOut, q)
 }
 
 // Rc1HeatForSetpoint calls the Rust rc1_heat_for_setpoint calculation in float64.
 func Rc1HeatForSetpoint(r, c, dt, t0, tOut, tSet float64) (float64, error) {
-	return scalar(C.op_rc1_heat_for_setpoint, r, c, dt, t0, tOut, tSet)
+	return calc(C.op_rc1_heat_for_setpoint, r, c, dt, t0, tOut, tSet)
 }
 
 // Rc1HeatForSetpointF32 calls the Rust rc1_heat_for_setpoint calculation in float32.
 func Rc1HeatForSetpointF32(r, c, dt, t0, tOut, tSet float32) (float32, error) {
-	return scalar(C.op_rc1_heat_for_setpoint, r, c, dt, t0, tOut, tSet)
+	return calc(C.op_rc1_heat_for_setpoint, r, c, dt, t0, tOut, tSet)
 }
 
 // ShermanGrimsrudFlow calls the Rust sherman_grimsrud_flow calculation in float64.
 func ShermanGrimsrudFlow(ela, dt, wind, cStack, cWind float64) (float64, error) {
-	return scalar(C.op_sherman_grimsrud_flow, ela, dt, wind, cStack, cWind)
+	return calc(C.op_sherman_grimsrud_flow, ela, dt, wind, cStack, cWind)
 }
 
 // ShermanGrimsrudFlowF32 calls the Rust sherman_grimsrud_flow calculation in float32.
 func ShermanGrimsrudFlowF32(ela, dt, wind, cStack, cWind float32) (float32, error) {
-	return scalar(C.op_sherman_grimsrud_flow, ela, dt, wind, cStack, cWind)
+	return calc(C.op_sherman_grimsrud_flow, ela, dt, wind, cStack, cWind)
 }
 
 // EnhancedFlow calls the Rust enhanced_flow calculation in float64.
 func EnhancedFlow(c, n, dt, wind, cStack, cWind, shelter float64) (float64, error) {
-	return scalar(C.op_enhanced_flow, c, n, dt, wind, cStack, cWind, shelter)
+	return calc(C.op_enhanced_flow, c, n, dt, wind, cStack, cWind, shelter)
 }
 
 // EnhancedFlowF32 calls the Rust enhanced_flow calculation in float32.
 func EnhancedFlowF32(c, n, dt, wind, cStack, cWind, shelter float32) (float32, error) {
-	return scalar(C.op_enhanced_flow, c, n, dt, wind, cStack, cWind, shelter)
+	return calc(C.op_enhanced_flow, c, n, dt, wind, cStack, cWind, shelter)
 }
 
 // AirChangesPerHour calls the Rust air_changes_per_hour calculation in float64.
 func AirChangesPerHour(flow, volume float64) (float64, error) {
-	return scalar(C.op_air_changes_per_hour, flow, volume)
+	return calc(C.op_air_changes_per_hour, flow, volume)
 }
 
 // AirChangesPerHourF32 calls the Rust air_changes_per_hour calculation in float32.
 func AirChangesPerHourF32(flow, volume float32) (float32, error) {
-	return scalar(C.op_air_changes_per_hour, flow, volume)
+	return calc(C.op_air_changes_per_hour, flow, volume)
 }
 
 // StackPressure calls the Rust stack_pressure calculation in float64.
 func StackPressure(rhoOut, g, height, tIn, tOut float64) (float64, error) {
-	return scalar(C.op_stack_pressure, rhoOut, g, height, tIn, tOut)
+	return calc(C.op_stack_pressure, rhoOut, g, height, tIn, tOut)
 }
 
 // StackPressureF32 calls the Rust stack_pressure calculation in float32.
 func StackPressureF32(rhoOut, g, height, tIn, tOut float32) (float32, error) {
-	return scalar(C.op_stack_pressure, rhoOut, g, height, tIn, tOut)
+	return calc(C.op_stack_pressure, rhoOut, g, height, tIn, tOut)
 }
 
 // WindPressure calls the Rust wind_pressure calculation in float64.
 func WindPressure(rho, cp, speed float64) (float64, error) {
-	return scalar(C.op_wind_pressure, rho, cp, speed)
+	return calc(C.op_wind_pressure, rho, cp, speed)
 }
 
 // WindPressureF32 calls the Rust wind_pressure calculation in float32.
 func WindPressureF32(rho, cp, speed float32) (float32, error) {
-	return scalar(C.op_wind_pressure, rho, cp, speed)
+	return calc(C.op_wind_pressure, rho, cp, speed)
 }
 
 // PowerLawFlow calls the Rust power_law_flow calculation in float64.
-func PowerLawFlow(c, n, dp float64) (float64, error) { return scalar(C.op_power_law_flow, c, n, dp) }
+func PowerLawFlow(c, n, dp float64) (float64, error) { return calc(C.op_power_law_flow, c, n, dp) }
 
 // PowerLawFlowF32 calls the Rust power_law_flow calculation in float32.
-func PowerLawFlowF32(c, n, dp float32) (float32, error) { return scalar(C.op_power_law_flow, c, n, dp) }
+func PowerLawFlowF32(c, n, dp float32) (float32, error) { return calc(C.op_power_law_flow, c, n, dp) }
 
 // LeakageArea calls the Rust leakage_area calculation in float64.
 func LeakageArea(c, n, dpRef, rho, cd float64) (float64, error) {
-	return scalar(C.op_leakage_area, c, n, dpRef, rho, cd)
+	return calc(C.op_leakage_area, c, n, dpRef, rho, cd)
 }
 
 // LeakageAreaF32 calls the Rust leakage_area calculation in float32.
 func LeakageAreaF32(c, n, dpRef, rho, cd float32) (float32, error) {
-	return scalar(C.op_leakage_area, c, n, dpRef, rho, cd)
+	return calc(C.op_leakage_area, c, n, dpRef, rho, cd)
 }
 
 // SuperposeFlows calls the Rust superpose_flows calculation in float64.
 func SuperposeFlows(qStack, qWind, n, b float64) (float64, error) {
-	return scalar(C.op_superpose_flows, qStack, qWind, n, b)
+	return calc(C.op_superpose_flows, qStack, qWind, n, b)
 }
 
 // SuperposeFlowsF32 calls the Rust superpose_flows calculation in float32.
 func SuperposeFlowsF32(qStack, qWind, n, b float32) (float32, error) {
-	return scalar(C.op_superpose_flows, qStack, qWind, n, b)
+	return calc(C.op_superpose_flows, qStack, qWind, n, b)
 }
 
 // buffer copies input values into C-compatible storage and keeps empty slices nonnull.
