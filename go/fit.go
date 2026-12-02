@@ -1,0 +1,137 @@
+package energybasic
+
+func checkPair[T Float](x, y []T, n int, xName, yName, reason string, r rule) error {
+	if len(x) < n {
+		return &InvalidInputError{Name: xName, Reason: reason}
+	}
+	if len(y) != len(x) {
+		return &InvalidInputError{Name: yName, Reason: "must have the length of " + xName}
+	}
+	for i, v := range [][]T{x, y} {
+		name := [2]string{xName, yName}[i]
+		for _, a := range v {
+			if err := check(name, a, r); err != nil {
+				return err
+			}
+		}
+	}
+	return nil
+}
+
+func centered[T Float](n int, point func(int) (T, T)) [3]T {
+	var mx, my, xx, xy, yy, count, sx, sy T
+	for i := 0; i < n; i++ {
+		x, y := point(i)
+		count, sx, sy = count+1, sx+x, sy+y
+	}
+	mx, my = sx/count, sy/count
+	for i := 0; i < n; i++ {
+		x, y := point(i)
+		dx, dy := x-mx, y-my
+		xx, xy, yy = xx+T(dx*dx), xy+T(dx*dy), yy+T(dy*dy)
+	}
+	if xx == 0 {
+		return [3]T{0, 0, -1}
+	}
+	slope, r2 := xy/xx, T(1)
+	if yy != 0 {
+		r2 = min(T(xy*xy)/T(xx*yy), 1)
+	}
+	return [3]T{my - T(slope*mx), slope, r2}
+}
+
+// NewPowerLawFit fits q=C*dp^N in log space (C: flow/pressure^N; N, R²: dimensionless). InvalidInputError names dp or q for short/mismatched slices or nonpositive/nonfinite values; NoValueError means equal pressures or overflow.
+func NewPowerLawFit[T Float](dp, q []T) (PowerLawFit[T], error) {
+	if err := checkPair(dp, q, 2, "dp", "q", "needs at least 2 points", positiveRule); err != nil {
+		return PowerLawFit[T]{}, err
+	}
+	v := centered(len(dp), func(i int) (T, T) { return ln(dp[i]), ln(q[i]) })
+	if v[2] == -1 {
+		return PowerLawFit[T]{}, &NoValueError{Reason: "all dp are equal"}
+	}
+	f := PowerLawFit[T]{C: exp(v[0]), N: v[1], RSquared: v[2]}
+	_, err := finite(max(abs(f.C), abs(f.N), abs(f.RSquared)), "overflow")
+	return f, err
+}
+
+func regress[T Float](temps, energy []T, base T, kind DegreeDayKind) [3]T {
+	return centered(len(temps), func(i int) (T, T) {
+		gap := base - temps[i]
+		if kind == DegreeDayKindCooling {
+			gap = temps[i] - base
+		}
+		if gap <= 0 || isNaN(gap) {
+			gap = 0
+		}
+		return gap, energy[i]
+	})
+}
+
+// DegreeDayRegression fits energy=a+b*max(base-temperature,0), reversed for cooling; returns [energy, energy/temperature-day, dimensionless R²]. InvalidInputError names t_mean, energy or base; NoValueError means no degree spread or overflow.
+func DegreeDayRegression[T Float](tMean, energy []T, base T, kind DegreeDayKind) ([3]T, error) {
+	if err := checkPair(tMean, energy, 3, "t_mean", "energy", "needs at least 3 points", finiteRule); err != nil {
+		return [3]T{}, err
+	}
+	if err := check("base", base, finiteRule); err != nil {
+		return [3]T{}, err
+	}
+	v := regress(tMean, energy, base, kind)
+	if v[2] == -1 {
+		return [3]T{}, &NoValueError{Reason: "degrees have no spread"}
+	}
+	_, err := finite(max(abs(v[0]), abs(v[1]), abs(v[2])), "overflow")
+	return v, err
+}
+
+// VariableBaseFit maximizes regression R² over steps+1 grid bases and 60 golden-section iterations; returns [temperature base, energy intercept, energy/temperature-day slope, dimensionless R²]. InvalidInputError checks t_mean, energy, finite base_lo, base_hi>base_lo and steps>=2 in order; NoValueError means no spread or overflow.
+func VariableBaseFit[T Float](tMean, energy []T, kind DegreeDayKind, baseLo, baseHi T, steps int) ([4]T, error) {
+	if err := checkPair(tMean, energy, 3, "t_mean", "energy", "needs at least 3 points", finiteRule); err != nil {
+		return [4]T{}, err
+	}
+	for i, v := range []T{baseLo, baseHi} {
+		if err := check([]string{"base_lo", "base_hi"}[i], v, finiteRule); err != nil {
+			return [4]T{}, err
+		}
+	}
+	if baseHi <= baseLo {
+		return [4]T{}, &InvalidInputError{Name: "base_hi", Reason: "must be greater than base_lo"}
+	}
+	if steps < 2 {
+		return [4]T{}, &InvalidInputError{Name: "steps", Reason: "needs at least 2"}
+	}
+	count, index, best, top := T(0), T(0), T(0), T(-1)
+	for j := 0; j < steps; j++ {
+		count++
+	}
+	width := (baseHi - baseLo) / count
+	for j := 0; j <= steps; j++ {
+		base := baseLo + T(index*width)
+		if j == steps {
+			base = baseHi
+		}
+		index++
+		if v := regress(tMean, energy, base, kind); v[2] != -1 && (top == -1 || v[2] > top) {
+			best, top = base, v[2]
+		}
+	}
+	if top == -1 {
+		return [4]T{}, &NoValueError{Reason: "no base has spread"}
+	}
+	a, b := max(best-width, baseLo), min(best+width, baseHi)
+	ratio := T((sqrt(T(5)) - 1) * .5)
+	for j := 0; j < 60; j++ {
+		c, d := b-T((b-a)*ratio), a+T((b-a)*ratio)
+		if regress(tMean, energy, c, kind)[2] > regress(tMean, energy, d, kind)[2] {
+			b = d
+		} else {
+			a = c
+		}
+	}
+	base := (a + b) * .5
+	v := regress(tMean, energy, base, kind)
+	if v[2] == -1 {
+		return [4]T{}, &NoValueError{Reason: "degrees have no spread"}
+	}
+	_, err := finite(max(abs(base), abs(v[0]), abs(v[1]), abs(v[2])), "overflow")
+	return [4]T{base, v[0], v[1], v[2]}, err
+}
