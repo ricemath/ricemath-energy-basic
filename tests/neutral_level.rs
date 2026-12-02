@@ -1,7 +1,6 @@
 //! Independent references and volume-balance properties for neutral levels.
 use ricemath_energy_basic::power_law::{neutral_level, stack_flows};
 use ricemath_energy_basic::{Error, Float};
-
 fn numbers(s: &str) -> Vec<f64> {
     s.split(';').map(|v| v.parse().unwrap()).collect()
 }
@@ -46,13 +45,11 @@ fn replay<T: Float>(text: &str) {
         assert!(out.iter().map(|v| v.to_f64()).sum::<f64>().abs() <= bound);
     }
 }
-
 #[test]
 fn fixture_routes() {
     replay::<f64>(include_str!("data/neutral_level.tsv"));
     replay::<f32>(include_str!("data/neutral_level_f32.tsv"));
 }
-
 fn properties<T: Float>() {
     let leaks = [[0.0, 0.02, 0.65], [4.0, 0.02, 0.65]].map(|v| v.map(T::from_f64));
     let [rho, g, ti, to] = [1.2, 9.81, 300.0, 280.0].map(T::from_f64);
@@ -80,7 +77,6 @@ fn properties<T: Float>() {
         Err(Error::InvalidInput { name: "out", .. })
     ));
 }
-
 #[test]
 fn route_p_properties() {
     properties::<f64>();

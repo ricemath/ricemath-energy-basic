@@ -30,7 +30,6 @@ def cases() -> Iterator[list[float]]:
     yield [1.2, 9.81, 300, 300, *base[4:]]
     yield [*base[:7], 0, 0.03, 1]
 
-
 def invalid(a: list[float]) -> str | None:
     """Classify input errors before the independent root calculations."""
     if len(a) == 4:
@@ -44,7 +43,6 @@ def invalid(a: list[float]) -> str | None:
             return f"InvalidInput:{name}"
     return "NoValue" if a[2] == a[3] or min(a[4::3]) == max(a[4::3]) else None
 
-
 def flows(a: list, h: object) -> list:
     """Evaluate the signed pressure power law without the code under test."""
     rho, g, ti, to = a[:4]
@@ -52,12 +50,10 @@ def flows(a: list, h: object) -> list:
     return [c * abs(p) ** n * (1 if p > 0 else -1)
             for c, n, p in zip(a[5::3], a[6::3], pressures, strict=True)]
 
-
 def values(a: list, h: object) -> list:
     """Return level, total inflow and individual flows."""
     q = flows(a, h)
     return [h, -sum(v for v in q if v < 0), *q]
-
 
 def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
     """Measure per-component mirror bounds and write O and independent X values."""
@@ -104,7 +100,6 @@ def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
     suffix = "_f32" if dtype is np.float32 else ""
     target = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     (target / f"neutral_level{suffix}.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
-
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
