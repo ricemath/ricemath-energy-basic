@@ -4,11 +4,16 @@ package energybasic
 // Capacities use energy/temperature, conductances power/temperature. RC functions
 // reject nonfinite or nonpositive capacities and negative conductances in field order.
 type TwoNode[T Float] struct {
-	CAir     T // Air capacity, finite and positive.
-	CMass    T // Mass capacity, finite and positive.
-	GAirOut  T // Air-to-outside conductance, finite and nonnegative.
-	GAirMass T // Air-to-mass conductance, finite and nonnegative.
-	GMassOut T // Mass-to-outside conductance, finite and nonnegative; zero gives 2R2C.
+	// Air capacity, finite and positive.
+	CAir T
+	// Mass capacity, finite and positive.
+	CMass T
+	// Air-to-outside conductance, finite and nonnegative.
+	GAirOut T
+	// Air-to-mass conductance, finite and nonnegative.
+	GAirMass T
+	// Mass-to-outside conductance, finite and nonnegative; zero gives 2R2C.
+	GMassOut T
 }
 
 // PowerLawFit holds q = C*dp^N; C uses flow/pressure^N, N is dimensionless,
@@ -20,8 +25,10 @@ type PowerLawFit[T Float] struct{ C, N, RSquared T }
 type DegreeDayKind int
 
 const (
-	DegreeDayKindHeating DegreeDayKind = iota // DegreeDayKindHeating counts temperatures below base.
-	DegreeDayKindCooling                      // DegreeDayKindCooling counts temperatures above base.
+	// DegreeDayKindHeating counts temperatures below base.
+	DegreeDayKindHeating DegreeDayKind = iota
+	// DegreeDayKindCooling counts temperatures above base.
+	DegreeDayKindCooling
 )
 
 // String returns the fixture selector, or "unknown" for an unknown kind; no errors.
@@ -39,9 +46,12 @@ func (k DegreeDayKind) String() string {
 type DailyMethod int
 
 const (
-	DailyMethodMean       DailyMethod = iota // DailyMethodMean compares (min+max)/2 with base.
-	DailyMethodMetOffice                     // DailyMethodMetOffice uses the four-case Met Office formula.
-	DailyMethodSingleSine                    // DailyMethodSingleSine integrates a sine through min and max.
+	// DailyMethodMean compares (min+max)/2 with base.
+	DailyMethodMean DailyMethod = iota
+	// DailyMethodMetOffice uses the four-case Met Office formula.
+	DailyMethodMetOffice
+	// DailyMethodSingleSine integrates a sine through min and max.
+	DailyMethodSingleSine
 )
 
 // String returns the fixture selector, or "unknown" for an unknown method; no errors.

@@ -22,9 +22,9 @@ func sqrt[T Float](v T) T          { return T(math.Sqrt(float64(v))) }
 func cbrt[T Float](v T) T          { return T(math.Cbrt(float64(v))) }
 func powf[T Float](v, p T) T       { return T(math.Pow(float64(v), float64(p))) }
 func exp[T Float](v T) T           { return T(math.Exp(float64(v))) }
-func exp_m1[T Float](v T) T        { return T(math.Expm1(float64(v))) }
+func expM1[T Float](v T) T         { return T(math.Expm1(float64(v))) }
 func ln[T Float](v T) T            { return T(math.Log(float64(v))) }
-func ln_1p[T Float](v T) T         { return T(math.Log1p(float64(v))) }
+func ln1p[T Float](v T) T          { return T(math.Log1p(float64(v))) }
 func sin[T Float](v T) T           { return T(math.Sin(float64(v))) }
 func cos[T Float](v T) T           { return T(math.Cos(float64(v))) }
 func asin[T Float](v T) T          { return T(math.Asin(float64(v))) }
