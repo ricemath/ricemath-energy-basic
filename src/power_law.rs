@@ -424,3 +424,115 @@ pub fn superpose_flows<T: Float>(q_stack: T, q_wind: T, n: T, b: T) -> Result<T,
         finite(inner.powf(n), "overflow")
     }
 }
+
+/// Neutral pressure height for a single zone with openings `[z, c, n]`.
+///
+/// # Usage
+///
+/// Heights are finite; coefficients are non-negative; exponents are in `(0, 1]`.
+/// Density, gravity and absolute temperatures must be positive and finite.
+/// This is volume balance with one density, not a two-density mass balance.
+/// Bisect `[min z, max z]` for at most 200 steps, stopping at width
+/// `4 EPSILON (|min z| + |max z|)`, then return the midpoint.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names `"leaks"` if empty, or the first invalid
+/// `"z"`, `"c"`, `"n"`, `"rho_out"`, `"g"`, `"t_in"`, `"t_out"`.
+/// [`Error::NoValue`] means equal temperatures, equal heights, no active leak or overflow.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_energy_basic::power_law::neutral_level;
+/// let h = neutral_level(&[[0.0_f64, 0.02, 0.5], [4.0, 0.02, 0.5]],
+///                       1.2, 9.81, 300.0, 280.0).unwrap();
+/// assert!((h - 2.0).abs() < 1e-13);
+/// ```
+///
+/// # See also
+///
+/// [`stack_flows`], [`stack_pressure`], [`power_law_flow`].
+pub fn neutral_level<T: Float>(
+    leaks: &[[T; 3]], rho_out: T, g: T, t_in: T, t_out: T,
+) -> Result<T, Error> {
+    let (mut lo, mut hi) = neutral_inputs(leaks, rho_out, g, t_in, t_out)?;
+    if t_in == t_out || lo == hi || !leaks.iter().any(|v| v[1] > T::ZERO) {
+        return Err(Error::NoValue { reason: "no unique neutral level" });
+    }
+    let factor = T::from_f64(4.0) * T::EPSILON;
+    let tolerance = factor * lo.abs() + factor * hi.abs();
+    for _ in 0..200 {
+        if hi - lo <= tolerance { break; }
+        let mid = T::HALF * lo + T::HALF * hi;
+        let mut sum = T::ZERO;
+        for &[z, c, n] in leaks {
+            let dp = stack_pressure(rho_out, g, finite(z - mid, "overflow")?, t_in, t_out)?;
+            sum = finite(sum + power_law_flow(c, n, dp)?, "overflow")?;
+        }
+        if (sum > T::ZERO) == (t_in > t_out) { lo = mid; } else { hi = mid; }
+    }
+    finite(T::HALF * lo + T::HALF * hi, "overflow")
+}
+
+fn neutral_inputs<T: Float>(
+    leaks: &[[T; 3]], rho_out: T, g: T, t_in: T, t_out: T,
+) -> Result<(T, T), Error> {
+    let Some(first) = leaks.first() else {
+        return Err(Error::InvalidInput { name: "leaks", reason: "must not be empty" });
+    };
+    let (mut lo, mut hi) = (first[0], first[0]);
+    for &[z, c, n] in leaks {
+        check("z", z, Rule::Finite)?;
+        check("c", c, Rule::NonNegative)?;
+        check_n(n)?;
+        if z < lo { lo = z; }
+        if z > hi { hi = z; }
+    }
+    check("rho_out", rho_out, Rule::Positive)?;
+    check("g", g, Rule::Positive)?;
+    check("t_in", t_in, Rule::Positive)?;
+    check("t_out", t_out, Rule::Positive)?;
+    Ok((lo, hi))
+}
+
+/// Per-opening stack flows, outward positive, and total inflow (positive magnitude).
+///
+/// # Usage
+///
+/// Inputs follow [`neutral_level`]. Writes the first `leaks.len()` entries of `out`.
+/// Uses one-density volume balance. On arithmetic failure, some entries may be written.
+///
+/// # Errors
+///
+/// Errors from [`neutral_level`]; [`Error::InvalidInput`] named `"out"` for a short
+/// buffer. Inputs are validated before solving; [`Error::NoValue`] also covers flow overflow.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_energy_basic::power_law::stack_flows;
+/// let mut out = [0.0_f64; 2];
+/// let inflow = stack_flows(&[[0.0, 0.02, 0.5], [4.0, 0.02, 0.5]],
+///                         1.2, 9.81, 300.0, 280.0, &mut out).unwrap();
+/// assert!(inflow > 0.0 && out[0] < 0.0 && out[1] > 0.0);
+/// ```
+///
+/// # See also
+///
+/// [`neutral_level`], [`power_law_flow`].
+pub fn stack_flows<T: Float>(
+    leaks: &[[T; 3]], rho_out: T, g: T, t_in: T, t_out: T, out: &mut [T],
+) -> Result<T, Error> {
+    neutral_inputs(leaks, rho_out, g, t_in, t_out)?;
+    if out.len() < leaks.len() {
+        return Err(Error::InvalidInput { name: "out", reason: "must hold every opening" });
+    }
+    let h = neutral_level(leaks, rho_out, g, t_in, t_out)?;
+    let mut inflow = T::ZERO;
+    for (&[z, c, n], slot) in leaks.iter().zip(out.iter_mut()) {
+        *slot = power_law_flow(c, n, stack_pressure(rho_out, g, finite(z - h, "overflow")?, t_in, t_out)?)?;
+        if *slot < T::ZERO { inflow = finite(inflow - *slot, "overflow")?; }
+    }
+    Ok(inflow)
+}

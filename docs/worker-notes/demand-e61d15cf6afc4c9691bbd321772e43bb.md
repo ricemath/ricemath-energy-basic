@@ -1,3 +1,5 @@
 Implement the neutral pressure level and per-opening stack flows in the assigned file set.
 Start with failing Rust tests, generate independent reference data, then implement the prescribed bisection.
 Validate focused tests and the project gate without changing shared files or fixtures.
+Confirmed the new tests fail on missing public functions; added validated volume-balance bisection and flow output.
+CodeGraph reports an empty index; direct repository reads are used without creating an index.
