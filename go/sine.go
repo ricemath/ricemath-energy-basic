@@ -10,20 +10,17 @@ func sineAngle[T Float](s T) T {
 
 func sineArea[T Float](lo, hi, base T, heating bool) T {
 	mean, amp := T(.5*lo)+T(.5*hi), T(.5*hi)-T(.5*lo)
-	if heating {
-		if base >= hi {
+	if base >= hi {
+		if heating {
 			return base - mean
 		}
-		if base <= lo {
+		return 0
+	}
+	if base <= lo {
+		if heating {
 			return 0
 		}
-	} else {
-		if base <= lo {
-			return mean - base
-		}
-		if base >= hi {
-			return 0
-		}
+		return mean - base
 	}
 	s := (base - mean) / amp
 	th := sineAngle(s)
@@ -51,36 +48,33 @@ func checkSine[T Float](lo, hi, next, base T, double bool) error {
 	return check("base", base, finiteRule)
 }
 
-func singleSine[T Float](lo, hi, base T, heating bool) (T, error) {
-	if err := checkSine(lo, hi, lo, base, false); err != nil {
+func checkedSine[T Float](lo, hi, next, base T, heating, double bool) (T, error) {
+	if err := checkSine(lo, hi, next, base, double); err != nil {
 		return 0, err
 	}
-	return finite(sineArea(lo, hi, base, heating), "overflow")
-}
-
-func doubleSine[T Float](lo, hi, next, base T, heating bool) (T, error) {
-	if err := checkSine(lo, hi, next, base, true); err != nil {
-		return 0, err
+	area := sineArea(lo, hi, base, heating)
+	if double {
+		area = T(.5*area) + T(.5*sineArea(next, hi, base, heating))
 	}
-	return finite(T(.5*sineArea(lo, hi, base, heating))+T(.5*sineArea(next, hi, base, heating)), "overflow")
+	return finite(area, "overflow")
 }
 
 // HddSingleSine integrates max(base-mean-amp*sin(theta),0) over one period, in temperature-days. InvalidInputError names invalid t_min/t_max/base; NoValueError means overflow.
-func HddSingleSine[T Float](tMin, tMax, base T) (T, error) { return singleSine(tMin, tMax, base, true) }
+func HddSingleSine[T Float](tMin, tMax, base T) (T, error) { return checkedSine(tMin, tMax, tMin, base, true, false) }
 
 // CddSingleSine integrates max(mean+amp*sin(theta)-base,0) over one period, in temperature-days. InvalidInputError names invalid t_min/t_max/base; NoValueError means overflow.
 func CddSingleSine[T Float](tMin, tMax, base T) (T, error) {
-	return singleSine(tMin, tMax, base, false)
+	return checkedSine(tMin, tMax, tMin, base, false, false)
 }
 
 // HddDoubleSine averages heating sine areas for the two minima, in temperature-days. InvalidInputError names invalid t_min/t_max/t_min_next/base; NoValueError means overflow.
 func HddDoubleSine[T Float](tMin, tMax, tMinNext, base T) (T, error) {
-	return doubleSine(tMin, tMax, tMinNext, base, true)
+	return checkedSine(tMin, tMax, tMinNext, base, true, true)
 }
 
 // CddDoubleSine averages cooling sine areas for the two minima, in temperature-days. InvalidInputError names invalid t_min/t_max/t_min_next/base; NoValueError means overflow.
 func CddDoubleSine[T Float](tMin, tMax, tMinNext, base T) (T, error) {
-	return doubleSine(tMin, tMax, tMinNext, base, false)
+	return checkedSine(tMin, tMax, tMinNext, base, false, true)
 }
 
 func sineCutoff[T Float](lo, hi, base, upper T, vertical bool) T {
