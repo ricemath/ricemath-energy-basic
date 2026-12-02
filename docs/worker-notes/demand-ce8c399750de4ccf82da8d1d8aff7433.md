@@ -7,3 +7,4 @@ Added tests first for all seven calls, both precisions, selectors, documented C 
 The new tests failed on the base as expected. Dispatch now passes value/error tests; adjusted the header-order check for the separate scalar and general prototype groups and documented all layouts.
 Replaced production indexing with slice patterns and separated network calls to satisfy the strict lint standard without exceptions; checking clippy before the full gate.
 All 35 wasm tests pass, including both precisions and the C documentation examples. The gate passed formatting and clippy; reviewing the final change size and documentation while its remaining checks run.
+Added direct C empty-hourly detail comparisons in both precisions and compacted example tests; final focused tests and gate are queued after the earlier gate finishes.
