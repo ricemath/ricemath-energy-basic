@@ -4,3 +4,4 @@ Validate focused tests and the project gate without changing shared files or fix
 Confirmed the new tests fail on missing public functions; added validated volume-balance bisection and flow output.
 CodeGraph reports an empty index; direct repository reads are used without creating an index.
 Generated both reference files independently; focused f32/f64 tests and volume-balance properties pass.
+Gate reached strict lint checks; generator needs type annotations, bound loop closures and shorter header lines. Fixing those without lint exceptions.
