@@ -2,6 +2,7 @@
 
 import inspect
 import math
+import struct
 from pathlib import Path
 
 import pytest
@@ -51,3 +52,34 @@ def test_nonfinite(name: str, bad: float) -> None:
         assert caught.value.position == position
         assert caught.value.code == 1 + 256 * (position + 1)
         assert "finite" in caught.value.reason
+
+
+# Expected hex bits were captured from one direct Rust-core run in each precision.
+@pytest.mark.parametrize(
+    "name, double, single",
+    [
+        ("hdd_mean", 0x3FE0000000000000, 0x3F000000),
+        ("cdd_mean", 0x0, 0x0),
+        ("hdd_met_office", 0x4007000000000000, 0x40380000),
+        ("cdd_met_office", 0x4003000000000000, 0x40180000),
+        ("hdd_single_sine", 0x400B7F230BF29DBA, 0x405BF917),
+        ("cdd_single_sine", 0x40077F230BF29DBA, 0x403BF918),
+        ("hdd_double_sine", 0x4006A555597B62FD, 0x40352AAA),
+        ("cdd_double_sine", 0x4008A555597B62FD, 0x40452AAA),
+        ("cdd_single_sine_horizontal", 0x3FFD8DB98551C96E, 0x3FEC6DCD),
+        ("cdd_single_sine_vertical", 0x3FD636E6154725B8, 0x3EB1B734),
+        ("cdd_double_sine_horizontal", 0x3FFF1080113BCB91, 0x3FF88402),
+        ("cdd_double_sine_vertical", 0x3FD7B5DD4B8DCBC6, 0x3EBDAEEE),
+    ],
+)
+@pytest.mark.parametrize("suffix, packing", [("", "<d"), ("_f32", "<f")])
+def test_core_bits(name: str, double: int, single: int, suffix: str, packing: str) -> None:
+    """Given valid inputs, both wrapper precisions return the exact Rust core bits."""
+    function = getattr(energy, name + suffix)
+    values = {"t_min": 5.0, "t_max": 25.0, "t_min_next": 8.0, "base": 15.5, "upper": 20.0}
+    arguments = [values[p] for p in inspect.signature(function).parameters]
+    result = function(*arguments)
+    assert isinstance(result, float)
+    assert int.from_bytes(struct.pack(packing, result), "little") == (single if suffix else double)
+    if suffix:
+        assert struct.unpack("<f", struct.pack("<f", result))[0] == result
