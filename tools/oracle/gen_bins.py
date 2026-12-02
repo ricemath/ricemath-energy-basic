@@ -6,8 +6,10 @@ import math
 import pathlib
 import platform
 from fractions import Fraction as Q
+
 import numpy as np
 from numpy.typing import NDArray
+
 type Case = tuple[str, str, list[float], list[float], list[float], str]
 type DType = type[np.float32 | np.float64]
 
@@ -66,8 +68,7 @@ def write(date: str, dtype: DType, suffix: str, raw_rows: list[Case]) -> None:
     ]
     rows = raw_rows.copy()
     maximum = float(np.finfo(dtype).max)
-    edge = dtype(1)
-    neighbours = [float(np.nextafter(edge, dtype(v))) for v in (0, 2)]
+    neighbours = [float(np.nextafter(dtype(1), dtype(v))) for v in (0, 2)]
     rows += [
         ("temperature_bins", "-", [0.0, 1.0], [*neighbours, 0.0, 1.0, 2.0], [0.0] * 3, "-"),
         ("temperature_bins", "-", [-maximum, maximum], [0.0], [1.0] * 4, "NoValue"),
@@ -77,11 +78,10 @@ def write(date: str, dtype: DType, suffix: str, raw_rows: list[Case]) -> None:
     for fn, variant, args, temps, hours, error in rows:
         a, t, h = [np.asarray(v, dtype=dtype) for v in (args, temps, hours)]
         out, scale, k, x = ("-", "0", 16, "-")
+        result = evaluate(fn, variant, [a, t, h], dtype) if error in ("-", "NoValue") else None
         if error == "NoValue":
-            result = evaluate(fn, variant, [a, t, h], dtype)
             assert result is None or not all(np.isfinite(result[1]))
         if error == "-":
-            result = evaluate(fn, variant, [a, t, h], dtype)
             assert result is not None
             o, mirror, reference = result
             assert all(np.isfinite(mirror))
