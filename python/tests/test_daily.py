@@ -56,7 +56,7 @@ def test_nonfinite(name: str, bad: float) -> None:
 
 # Expected hex bits were captured from one direct Rust-core run in each precision.
 @pytest.mark.parametrize(
-    "name, double, single",
+    ("name", "double", "single"),
     [
         ("hdd_mean", 0x3FE0000000000000, 0x3F000000),
         ("cdd_mean", 0x0, 0x0),
@@ -72,7 +72,7 @@ def test_nonfinite(name: str, bad: float) -> None:
         ("cdd_double_sine_vertical", 0x3FD7B5DD4B8DCBC6, 0x3EBDAEEE),
     ],
 )
-@pytest.mark.parametrize("suffix, packing", [("", "<d"), ("_f32", "<f")])
+@pytest.mark.parametrize(("suffix", "packing"), [("", "<d"), ("_f32", "<f")])
 def test_core_bits(name: str, double: int, single: int, suffix: str, packing: str) -> None:
     """Given valid inputs, both wrapper precisions return the exact Rust core bits."""
     function = getattr(energy, name + suffix)
