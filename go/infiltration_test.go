@@ -2,6 +2,7 @@ package energybasic
 
 import (
 	"errors"
+	"io/fs"
 	"math"
 	"os"
 	"strings"
@@ -34,9 +35,8 @@ func infiltrationReplay[T Float](t *testing.T) {
 	})
 }
 
-// dataReplay checks the separate tracer/Hitchin tables without changing the shared replay helper.
 func dataReplay[T Float](t *testing.T, name string, f func(string, [][]T) (T, error)) {
-	b, err := os.ReadFile("../tests/data/" + name + map[bool]string{true: "_f32"}[is32[T]()] + ".tsv")
+	b, err := fs.ReadFile(os.DirFS("../tests/data"), name+map[bool]string{true: "_f32"}[is32[T]()]+".tsv")
 	require(t, err == nil, "read references: %v", err)
 	reports := make(map[string]replayReport)
 	for _, line := range strings.Split(strings.TrimSpace(string(b)), "\n") {
@@ -66,13 +66,11 @@ func dataReplay[T Float](t *testing.T, name string, f func(string, [][]T) (T, er
 		require(t, len(failures) == 0, "%v", failures)
 		reports[fields[0]] = r
 	}
-	total := 0
 	for fn, r := range reports {
-		total += r.Rows
 		t.Logf("%s %s: %+v", name, fn, r)
 	}
 	if name == "hitchin" {
-		require(t, total == 11, "Hitchin rows: %d", total)
+		require(t, reports["hdd_monthly_hitchin"].Rows == 5 && reports["cdd_monthly_hitchin"].Rows == 5 && reports["degree_days_hitchin_months"].Rows == 1, "Hitchin rows: %v", reports)
 	} else {
 		for fn, minCount := range map[string]int{"ach_from_decay": 21, "ach_from_decay_series": 17, "ach_from_constant_injection": 12} {
 			require(t, reports[fn].Rows == minCount, "missing tracer rows: %s", fn)
@@ -81,7 +79,6 @@ func dataReplay[T Float](t *testing.T, name string, f func(string, [][]T) (T, er
 }
 
 func invalidName(t *testing.T, err error, name string) {
-	t.Helper()
 	var e *InvalidInputError
 	require(t, errors.As(err, &e) && e.Name == name, "want InvalidInput:%s, got %v", name, err)
 }
