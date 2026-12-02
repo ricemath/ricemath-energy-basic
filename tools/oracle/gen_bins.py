@@ -7,15 +7,12 @@ import pathlib
 import platform
 from collections.abc import Iterator
 from fractions import Fraction as Q
-from typing import TYPE_CHECKING
 
-if TYPE_CHECKING:
-    from numpy.typing import NDArray
+import numpy as np
+from numpy.typing import NDArray
 
 type Case = tuple[str, str, list[float], list[float], list[float], str]
 type DType = type[np.float32 | np.float64]
-
-import numpy as np
 
 
 def cases() -> Iterator[Case]:
@@ -88,7 +85,8 @@ def evaluate(
                 acc += term
         mirror = [acc / dtype(24) if fn == "degree_days_from_bins" else acc]
         wide = np.asarray(t, dtype=np.float64)
-        delta = np.maximum(wide - float(base_t) if variant == "cooling" else float(base_t) - wide, 0)
+        delta = np.maximum(
+            wide - float(base_t) if variant == "cooling" else float(base_t) - wide, 0)
         factor = 1 / 24 if fn == "degree_days_from_bins" else float(a[0]) / float(a[2])
         x = [np.dot(np.asarray(h, dtype=np.float64), delta) * factor]
     return o, mirror, x
@@ -96,8 +94,8 @@ def evaluate(
 
 def write(date: str, dtype: DType, suffix: str) -> None:
     """Round inputs per type, measure power-of-two bounds, and write the fixture."""
-    header = [f"# generator: tools/oracle/gen_bins.py v1; date: {date}; "
-              f"Python {platform.python_version()}",
+    header = [(f"# generator: tools/oracle/gen_bins.py v1; date: {date}; "
+              f"Python {platform.python_version()}"),
               "# versions: " + ", ".join(f"{p} {importlib.metadata.version(p)}"
                                        for p in ["numpy", "mpmath", "scipy"]),
               "# O: exact fractions; X: numpy histogram/dot; mirror: left-to-right in T",
