@@ -12,3 +12,5 @@ Progress: All 32 native WASM tests pass (0.01 s). Release wasm32 build succeeded
 Progress: Gate found the regression test needed the repository-preferred empty-result assertion and rustfmt layout; corrected both. The test also now compares the boxed detail directly with the C detail. Gate restarted.
 
 Progress: Node confirmed no imports and 125294-byte release module. Clippy and lint baseline checks pass without a new exception; gate has reached workspace tests. Final patch remains confined to wasm/src/lib.rs and required worker notes.
+
+Final: Completed the boxed Fault::Code change and failing-first regression coverage; all 32 WASM tests pass. tools/gate.sh exited 0 with last line GATE GREEN. Release wasm32 build succeeded; Node import output: []; module size: 125294 bytes. No git write, push, or publish was performed.
