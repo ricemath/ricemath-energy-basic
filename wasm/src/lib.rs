@@ -59,7 +59,7 @@ macro_rules! functions {
                     out.push(value);
                     Ok(())
                 },)+
-                _ => if T::MANTISSA_DIGITS == 24 { extended_f32(function, args, out) } else { extended_f64(function, args, out) },
+                _ => if T::MANTISSA_DIGITS == 24 { extended_f32::call(function, args, out) } else { extended_f64::call(function, args, out) },
             }
         }
     };
@@ -109,147 +109,161 @@ fn whole<I: core::str::FromStr>(value: f64) -> Result<I, Fault> {
 }
 macro_rules! extended {
     ($name:ident, $t:ty, $steady:ident, $tau:ident, $step:ident, $fit:ident, $hdd:ident, $cdd:ident, $sum:ident) => {
-        fn $name(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-            let mut detail = EMPTY_DETAIL;
-            let mut pair = [0.0; 2];
-            let mut scalar = 0.0;
-            let mut fit = capi::RmEnergybasicPowerLawFit {
-                c: 0.0,
-                n: 0.0,
-                r_squared: 0.0,
-            };
-            let code = match function {
-                29..=31 => {
-                    let count = match function {
-                        29 => 8,
-                        30 => 5,
-                        _ => 11,
-                    };
-                    if args.len() != count {
-                        return Err(Fault::BadCall("wrong argument count"));
-                    }
-                    let a: Vec<$t> = args.iter().map(|v| <$t>::from_f64(*v)).collect();
-                    let net = capi::RmEnergybasicTwoNode {
-                        c_air: a[0],
-                        c_mass: a[1],
-                        g_air_out: a[2],
-                        g_air_mass: a[3],
-                        g_mass_out: a[4],
-                    };
-                    match function {
-                        // SAFETY: network and outputs are distinct valid locals.
-                        29 => unsafe {
-                            capi::$steady(
+        mod $name {
+            use super::*;
+            fn network(
+                function: u32,
+                args: &[$t],
+                pair: &mut [$t; 2],
+                detail: &mut RmEnergybasicErrorDetail,
+            ) -> Result<i32, Fault> {
+                let [c_air, c_mass, g_air_out, g_air_mass, g_mass_out, tail @ ..] = args else {
+                    return Err(Fault::BadCall("wrong argument count"));
+                };
+                let net = capi::RmEnergybasicTwoNode {
+                    c_air: *c_air,
+                    c_mass: *c_mass,
+                    g_air_out: *g_air_out,
+                    g_air_mass: *g_air_mass,
+                    g_mass_out: *g_mass_out,
+                };
+                let code = match (function, tail) {
+                    // SAFETY: network and outputs are distinct valid locals or exclusive borrows.
+                    (29, [t_out, q_air, q_mass]) => unsafe {
+                        capi::$steady(&raw const net, *t_out, *q_air, *q_mass, pair, detail)
+                    },
+                    // SAFETY: network and outputs are distinct valid locals or exclusive borrows.
+                    (30, []) => unsafe { capi::$tau(&raw const net, pair, detail) },
+                    (31, [dt, air, mass, t_out, q_air, q_mass]) => {
+                        let state = [*air, *mass];
+                        // SAFETY: network, state, and outputs are distinct valid locals or exclusive borrows.
+                        unsafe {
+                            capi::$step(
                                 &raw const net,
-                                a[5],
-                                a[6],
-                                a[7],
-                                &raw mut pair,
-                                &raw mut detail,
+                                *dt,
+                                &raw const state,
+                                *t_out,
+                                *q_air,
+                                *q_mass,
+                                pair,
+                                detail,
                             )
-                        },
-                        // SAFETY: network and outputs are distinct valid locals.
-                        30 => unsafe { capi::$tau(&raw const net, &raw mut pair, &raw mut detail) },
-                        _ => {
-                            let state = [a[6], a[7]];
-                            // SAFETY: network, state, and outputs are distinct valid locals.
-                            unsafe {
-                                capi::$step(
-                                    &raw const net,
-                                    a[5],
-                                    &raw const state,
-                                    a[8],
-                                    a[9],
-                                    a[10],
-                                    &raw mut pair,
-                                    &raw mut detail,
-                                )
-                            }
                         }
                     }
-                }
-                32 => {
-                    let [dp_len, q_len, values @ ..] = args else {
-                        return Err(Fault::BadCall("wrong argument count"));
-                    };
-                    let dp_len: usize = whole(*dp_len)?;
-                    let q_len: usize = whole(*q_len)?;
-                    if dp_len.checked_add(q_len) != Some(values.len()) {
-                        return Err(Fault::BadCall("lengths do not match values"));
-                    }
-                    let values: Vec<$t> = values.iter().map(|v| <$t>::from_f64(*v)).collect();
-                    let (dp, q) = values.split_at(dp_len);
-                    // SAFETY: slices have validated lengths and aligned nonnull pointers, even if empty; outputs are distinct locals.
-                    unsafe {
-                        capi::$fit(
-                            dp.as_ptr(),
-                            dp.len(),
-                            q.as_ptr(),
-                            q.len(),
-                            &raw mut fit,
-                            &raw mut detail,
-                        )
-                    }
-                }
-                33 | 34 => {
-                    let [base, temps @ ..] = args else {
-                        return Err(Fault::BadCall("wrong argument count"));
-                    };
-                    let temps: Vec<$t> = temps.iter().map(|v| <$t>::from_f64(*v)).collect();
-                    let base = <$t>::from_f64(*base);
-                    let hourly = if function == 33 {
-                        capi::$hdd
-                    } else {
-                        capi::$cdd
-                    };
-                    // SAFETY: temps is valid and nonnull even when empty; outputs are distinct writable locals.
-                    unsafe {
-                        hourly(
-                            temps.as_ptr(),
-                            temps.len(),
-                            base,
-                            &raw mut scalar,
-                            &raw mut detail,
-                        )
-                    }
-                }
-                35 => {
-                    let [base, kind, method, values @ ..] = args else {
-                        return Err(Fault::BadCall("wrong argument count"));
-                    };
-                    let kind: i32 = whole(*kind)?;
-                    let method: i32 = whole(*method)?;
-                    if values.len() % 2 != 0 {
-                        return Err(Fault::BadCall("expected daily pairs"));
-                    }
-                    let days: Vec<[$t; 2]> = values
-                        .chunks_exact(2)
-                        .map(|day| [<$t>::from_f64(day[0]), <$t>::from_f64(day[1])])
-                        .collect();
-                    // SAFETY: days is valid and nonnull even when empty; outputs are distinct writable locals.
-                    unsafe {
-                        capi::$sum(
-                            days.as_ptr(),
-                            days.len(),
-                            <$t>::from_f64(*base),
-                            kind,
-                            method,
-                            &raw mut scalar,
-                            &raw mut detail,
-                        )
-                    }
-                }
-                _ => return Err(Fault::BadCall("unknown function number")),
-            };
-            if code != 0 {
-                return Err(Fault::Code(code, Box::new(detail)));
+                    _ => return Err(Fault::BadCall("wrong argument count")),
+                };
+                Ok(code)
             }
-            match function {
-                29..=31 => out.extend(pair.map(Float::to_f64)),
-                32 => out.extend([fit.c, fit.n, fit.r_squared].map(Float::to_f64)),
-                _ => out.push(scalar.to_f64()),
+            fn sum(
+                args: &[f64],
+                scalar: &mut $t,
+                detail: &mut RmEnergybasicErrorDetail,
+            ) -> Result<i32, Fault> {
+                let [base, kind, method, values @ ..] = args else {
+                    return Err(Fault::BadCall("wrong argument count"));
+                };
+                let kind: i32 = whole(*kind)?;
+                let method: i32 = whole(*method)?;
+                if values.len() % 2 != 0 {
+                    return Err(Fault::BadCall("expected daily pairs"));
+                }
+                let days: Vec<[$t; 2]> = values
+                    .chunks_exact(2)
+                    .filter_map(|day| match day {
+                        [low, high] => Some([<$t>::from_f64(*low), <$t>::from_f64(*high)]),
+                        _ => None,
+                    })
+                    .collect();
+                // SAFETY: days is valid and nonnull even when empty; outputs are distinct exclusive borrows.
+                let code = unsafe {
+                    capi::$sum(
+                        days.as_ptr(),
+                        days.len(),
+                        <$t>::from_f64(*base),
+                        kind,
+                        method,
+                        scalar,
+                        detail,
+                    )
+                };
+                Ok(code)
             }
-            Ok(())
+            pub(super) fn call(
+                function: u32,
+                args: &[f64],
+                out: &mut Vec<f64>,
+            ) -> Result<(), Fault> {
+                let mut detail = EMPTY_DETAIL;
+                let mut pair = [0.0; 2];
+                let mut scalar = 0.0;
+                let mut fit = capi::RmEnergybasicPowerLawFit {
+                    c: 0.0,
+                    n: 0.0,
+                    r_squared: 0.0,
+                };
+                let code = match function {
+                    29..=31 => {
+                        let args: Vec<$t> = args.iter().map(|v| <$t>::from_f64(*v)).collect();
+                        network(function, &args, &mut pair, &mut detail)?
+                    }
+                    32 => {
+                        let [dp_len, q_len, values @ ..] = args else {
+                            return Err(Fault::BadCall("wrong argument count"));
+                        };
+                        let dp_len: usize = whole(*dp_len)?;
+                        let q_len: usize = whole(*q_len)?;
+                        if dp_len.checked_add(q_len) != Some(values.len()) {
+                            return Err(Fault::BadCall("lengths do not match values"));
+                        }
+                        let values: Vec<$t> = values.iter().map(|v| <$t>::from_f64(*v)).collect();
+                        let (dp, q) = values.split_at(dp_len);
+                        // SAFETY: slices have validated lengths and aligned nonnull pointers, even if empty; outputs are distinct locals.
+                        unsafe {
+                            capi::$fit(
+                                dp.as_ptr(),
+                                dp.len(),
+                                q.as_ptr(),
+                                q.len(),
+                                &raw mut fit,
+                                &raw mut detail,
+                            )
+                        }
+                    }
+                    33 | 34 => {
+                        let [base, temps @ ..] = args else {
+                            return Err(Fault::BadCall("wrong argument count"));
+                        };
+                        let temps: Vec<$t> = temps.iter().map(|v| <$t>::from_f64(*v)).collect();
+                        let base = <$t>::from_f64(*base);
+                        let hourly = if function == 33 {
+                            capi::$hdd
+                        } else {
+                            capi::$cdd
+                        };
+                        // SAFETY: temps is valid and nonnull even when empty; outputs are distinct writable locals.
+                        unsafe {
+                            hourly(
+                                temps.as_ptr(),
+                                temps.len(),
+                                base,
+                                &raw mut scalar,
+                                &raw mut detail,
+                            )
+                        }
+                    }
+                    35 => sum(args, &mut scalar, &mut detail)?,
+                    _ => return Err(Fault::BadCall("unknown function number")),
+                };
+                if code != 0 {
+                    return Err(Fault::Code(code, Box::new(detail)));
+                }
+                match function {
+                    29..=31 => out.extend(pair.map(Float::to_f64)),
+                    32 => out.extend([fit.c, fit.n, fit.r_squared].map(Float::to_f64)),
+                    _ => out.push(scalar.to_f64()),
+                }
+                Ok(())
+            }
         }
     };
 }
@@ -570,8 +584,8 @@ mod tests {
             (35, vec![15.5, 0.5, 2.0], 100, ""),
             (35, vec![15.5, 0.0, 0.5], 100, ""),
             (35, vec![15.5, f64::NAN, 2.0], 100, ""),
-            (35, vec![15.5, 2147483648.0, 2.0], 100, ""),
-            (35, vec![15.5, 0.0, -2147483649.0], 100, ""),
+            (35, vec![15.5, 2_147_483_648.0, 2.0], 100, ""),
+            (35, vec![15.5, 0.0, -2_147_483_649.0], 100, ""),
             (35, vec![15.5, 0.0, 2.0, 5.0], 100, ""),
             (35, vec![15.5, 7.0, 2.0], 1025, "kind"),
             (35, vec![15.5, 0.0, 7.0], 1281, "method"),
@@ -588,7 +602,7 @@ mod tests {
             load(&args);
             assert_eq!(run::<T>(number), code);
             STATE.with_borrow(|s| {
-                assert!(s.results.is_empty());
+                assert_eq!(s.results.len(), 0);
                 assert_eq!(text(&s.detail.field), field);
             });
         }
@@ -601,7 +615,7 @@ mod tests {
             load(&args);
             assert_eq!(run::<T>(number), 257);
             STATE.with_borrow(|s| {
-                assert!(s.results.is_empty());
+                assert_eq!(s.results.len(), 0);
                 assert_eq!(s.detail.code, 257);
             });
         }
