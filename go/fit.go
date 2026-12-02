@@ -19,7 +19,8 @@ func checkPair[T Float](x, y []T, n int, xName, yName, reason string, r rule) er
 }
 
 // centered uses two passes and left-to-right sums in T; products are rounded before addition.
-func centered[T Float](n int, point func(int) (T, T)) (mx, my, xx, xy, yy T) {
+func centered[T Float](n int, point func(int) (T, T)) [3]T {
+	var mx, my, xx, xy, yy T
 	var count, sx, sy T
 	for i := 0; i < n; i++ {
 		x, y := point(i)
@@ -31,14 +32,14 @@ func centered[T Float](n int, point func(int) (T, T)) (mx, my, xx, xy, yy T) {
 		dx, dy := x-mx, y-my
 		xx, xy, yy = xx+T(dx*dx), xy+T(dx*dy), yy+T(dy*dy)
 	}
-	return
-}
-
-func rSquared[T Float](xx, xy, yy T) T {
-	if yy == 0 {
-		return 1
+	if xx == 0 {
+		return [3]T{0, 0, -1}
 	}
-	return min(T(xy*xy)/T(xx*yy), 1)
+	slope, r2 := xy/xx, T(1)
+	if yy != 0 {
+		r2 = min(T(xy*xy)/T(xx*yy), 1)
+	}
+	return [3]T{my - T(slope*mx), slope, r2}
 }
 
 func checkFit[T Float](values ...T) error {
@@ -56,28 +57,22 @@ func NewPowerLawFit[T Float](dp, q []T) (PowerLawFit[T], error) {
 	if err := checkPair(dp, q, 2, "dp", "q", "needs at least 2 points", positiveRule); err != nil {
 		return PowerLawFit[T]{}, err
 	}
-	mx, my, xx, xy, yy := centered(len(dp), func(i int) (T, T) { return ln(dp[i]), ln(q[i]) })
-	if xx == 0 {
+	v := centered(len(dp), func(i int) (T, T) { return ln(dp[i]), ln(q[i]) })
+	if v[2] == -1 {
 		return PowerLawFit[T]{}, &NoValueError{Reason: "all dp are equal"}
 	}
-	n := xy / xx
-	v := PowerLawFit[T]{C: exp(my - T(n*mx)), N: n, RSquared: rSquared(xx, xy, yy)}
-	return v, checkFit(v.C, v.N, v.RSquared)
+	f := PowerLawFit[T]{C: exp(v[0]), N: v[1], RSquared: v[2]}
+	return f, checkFit(f.C, f.N, f.RSquared)
 }
 
 func regress[T Float](temps, energy []T, base T, kind DegreeDayKind) [3]T {
-	mx, my, xx, xy, yy := centered(len(temps), func(i int) (T, T) {
+	return centered(len(temps), func(i int) (T, T) {
 		gap := base - temps[i]
 		if kind == DegreeDayKindCooling {
 			gap = temps[i] - base
 		}
 		return positivePart(gap), energy[i]
 	})
-	if xx == 0 {
-		return [3]T{0, 0, -1}
-	}
-	slope := xy / xx
-	return [3]T{my - T(slope*mx), slope, rSquared(xx, xy, yy)}
 }
 
 // DegreeDayRegression fits energy=intercept+slope*max(base-temperature,0), reversed for cooling.
@@ -94,29 +89,6 @@ func DegreeDayRegression[T Float](tMean, energy []T, base T, kind DegreeDayKind)
 		return [3]T{}, &NoValueError{Reason: "degrees have no spread"}
 	}
 	return v, checkFit(v[0], v[1], v[2])
-}
-
-func gridBase[T Float](temps, energy []T, kind DegreeDayKind, lo, hi T, steps int) (left, right T, err error) {
-	var count, index, best, top T
-	found := false
-	for j := 0; j < steps; j++ {
-		count++
-	}
-	width := (hi - lo) / count
-	for j := 0; j <= steps; j++ {
-		base := lo + T(index*width)
-		if j == steps {
-			base = hi
-		}
-		index++
-		if v := regress(temps, energy, base, kind); v[2] != -1 && (!found || v[2] > top) {
-			best, top, found = base, v[2], true
-		}
-	}
-	if !found {
-		return 0, 0, &NoValueError{Reason: "no base has spread"}
-	}
-	return max(best-width, lo), min(best+width, hi), nil
 }
 
 // VariableBaseFit maximizes regression R² over steps+1 grid bases, then 60 golden-section iterations.
@@ -137,10 +109,26 @@ func VariableBaseFit[T Float](tMean, energy []T, kind DegreeDayKind, baseLo, bas
 	if steps < 2 {
 		return [4]T{}, &InvalidInputError{Name: "steps", Reason: "needs at least 2"}
 	}
-	a, b, err := gridBase(tMean, energy, kind, baseLo, baseHi, steps)
-	if err != nil {
-		return [4]T{}, err
+	var count, index, best, top T
+	found := false
+	for j := 0; j < steps; j++ {
+		count++
 	}
+	width := (baseHi - baseLo) / count
+	for j := 0; j <= steps; j++ {
+		base := baseLo + T(index*width)
+		if j == steps {
+			base = baseHi
+		}
+		index++
+		if v := regress(tMean, energy, base, kind); v[2] != -1 && (!found || v[2] > top) {
+			best, top, found = base, v[2], true
+		}
+	}
+	if !found {
+		return [4]T{}, &NoValueError{Reason: "no base has spread"}
+	}
+	a, b := max(best-width, baseLo), min(best+width, baseHi)
 	ratio := T((sqrt(T(5)) - 1) * .5)
 	for j := 0; j < 60; j++ {
 		c, d := b-T((b-a)*ratio), a+T((b-a)*ratio)
