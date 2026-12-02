@@ -33,23 +33,18 @@ func sineArea[T Float](lo, hi, base T, heating bool) T {
 	return (T((mean-base)*(halfPi-th)) + T(amp*cs)) / pi
 }
 
-func checkSine[T Float](lo, hi, next, base T, double bool) error {
-	if err := checkDay(lo, hi); err != nil {
+func checkSine[T Float](lo, hi, next, base T) error {
+	if err := rcFirstError(checkDay(lo, hi), check("t_min_next", next, finiteRule)); err != nil {
 		return err
 	}
-	if double {
-		if err := check("t_min_next", next, finiteRule); err != nil {
-			return err
-		}
-		if next > hi {
-			return &InvalidInputError{Name: "t_min_next", Reason: "must be at most t_max"}
-		}
+	if next > hi {
+		return &InvalidInputError{Name: "t_min_next", Reason: "must be at most t_max"}
 	}
 	return check("base", base, finiteRule)
 }
 
 func checkedSine[T Float](lo, hi, next, base T, heating, double bool) (T, error) {
-	if err := checkSine(lo, hi, next, base, double); err != nil {
+	if err := checkSine(lo, hi, next, base); err != nil {
 		return 0, err
 	}
 	area := sineArea(lo, hi, base, heating)
@@ -94,7 +89,7 @@ func sineCutoff[T Float](lo, hi, base, upper T, vertical bool) T {
 }
 
 func cutoffSine[T Float](lo, hi, next, base, upper T, double, vertical bool) (T, error) {
-	if err := checkSine(lo, hi, next, base, double); err != nil {
+	if err := checkSine(lo, hi, next, base); err != nil {
 		return 0, err
 	}
 	if err := check("upper", upper, finiteRule); err != nil {

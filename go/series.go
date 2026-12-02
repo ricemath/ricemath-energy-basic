@@ -13,10 +13,7 @@ func binSlice[T Float](name string, values []T, r rule) error {
 }
 
 func binInputs[T Float](temps, hours []T) error {
-	if err := binSlice("bin_temps", temps, finiteRule); err != nil {
-		return err
-	}
-	if err := binSlice("hours", hours, nonNegativeRule); err != nil {
+	if err := rcFirstError(binSlice("bin_temps", temps, finiteRule), binSlice("hours", hours, nonNegativeRule)); err != nil {
 		return err
 	}
 	if len(temps) != len(hours) {
@@ -26,10 +23,7 @@ func binInputs[T Float](temps, hours []T) error {
 }
 
 func hourly[T Float](temps []T, base T, heating bool) (T, error) {
-	if err := binSlice("temps", temps, finiteRule); err != nil {
-		return 0, err
-	}
-	if err := check("base", base, finiteRule); err != nil {
+	if err := rcFirstError(binSlice("temps", temps, finiteRule), check("base", base, finiteRule)); err != nil {
 		return 0, err
 	}
 	acc := T(0)
@@ -86,16 +80,7 @@ func DegreeDaySum[T Float](days [][2]T, base T, kind DegreeDayKind, method Daily
 
 // TemperatureBins adds hourly counts for [lowest+j*width,lowest+(j+1)*width), clamping outliers to endpoint bins. InvalidInputError names invalid temps/lowest/width/hours; NoValueError means an interior edge overflows. Errors retain hours.
 func TemperatureBins[T Float](temps []T, lowest, width T, hours []T) error {
-	if err := binSlice("temps", temps, finiteRule); err != nil {
-		return err
-	}
-	if err := check("lowest", lowest, finiteRule); err != nil {
-		return err
-	}
-	if err := check("width", width, positiveRule); err != nil {
-		return err
-	}
-	if err := binSlice("hours", hours, nonNegativeRule); err != nil {
+	if err := rcFirstError(binSlice("temps", temps, finiteRule), check("lowest", lowest, finiteRule), check("width", width, positiveRule), binSlice("hours", hours, nonNegativeRule)); err != nil {
 		return err
 	}
 	j := T(1)
@@ -121,10 +106,7 @@ func TemperatureBins[T Float](temps []T, lowest, width T, hours []T) error {
 
 // DegreeDaysFromBins returns sum(hours*max(base-t,0))/24 in temperature-days; cooling reverses the difference. InvalidInputError names invalid bin_temps/hours/base/kind; NoValueError means overflow.
 func DegreeDaysFromBins[T Float](binTemps, hours []T, base T, kind DegreeDayKind) (T, error) {
-	if err := binInputs(binTemps, hours); err != nil {
-		return 0, err
-	}
-	if err := check("base", base, finiteRule); err != nil {
+	if err := rcFirstError(binInputs(binTemps, hours), check("base", base, finiteRule)); err != nil {
 		return 0, err
 	}
 	if kind != DegreeDayKindHeating && kind != DegreeDayKindCooling {
@@ -145,10 +127,7 @@ func DegreeDaysFromBins[T Float](binTemps, hours []T, base T, kind DegreeDayKind
 
 // BinEnergy returns sum(hours*ua*max(balance-t,0)/efficiency) in energy units consistent with hours and ua. InvalidInputError names invalid bin_temps/hours/ua/balance/efficiency; NoValueError means overflow.
 func BinEnergy[T Float](binTemps, hours []T, ua, balance, efficiency T) (T, error) {
-	if err := binInputs(binTemps, hours); err != nil {
-		return 0, err
-	}
-	if err := checkInputs([3]string{"ua", "balance", "efficiency"}, [3]T{ua, balance, efficiency}, [3]rule{nonNegativeRule, finiteRule, positiveRule}); err != nil {
+	if err := rcFirstError(binInputs(binTemps, hours), checkInputs([3]string{"ua", "balance", "efficiency"}, [3]T{ua, balance, efficiency}, [3]rule{nonNegativeRule, finiteRule, positiveRule})); err != nil {
 		return 0, err
 	}
 	sum := T(0)
