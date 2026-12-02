@@ -14,7 +14,6 @@ One instance is for one thread; it allocates argument and result lists, and a Ru
 | 5 | Document, Node example, README | planned |
 
 ## Module ABI
-
 Addresses and counts are unsigned 32-bit integers; statuses are signed 32-bit integers.
 All addresses are byte offsets in exported linear memory. Text is static, nul-terminated UTF-8.
 
@@ -30,27 +29,14 @@ All addresses are byte offsets in exported linear memory. Text is static, nul-te
 | rm_energybasic_wasm_function_name | function: u32 | u32: name address, zero past the end |
 | rm_energybasic_wasm_status_name | code: i32 | u32: status name address |
 | rm_energybasic_wasm_version | none | u32: library version address |
-
 Call order: request arguments, create an f64 view and fill it in C argument order, call the chosen precision, then read the result or error detail.
 Both modes accept f64 storage; f32 calls round each argument to f32 and widen the result to f64.
 Success returns 0, one result and an all-zero detail. Failure returns an empty result list and a complete detail.
 Argument storage is invalidated by the next args call; results are replaced by the next call. Recreate JavaScript memory views after calls that may grow memory.
 The error detail is replaced by every call; copy it before making another call.
-
 The detail is 208 bytes, in the C layout below. Numeric validity bits in set are currently zero; all unused fields are zero.
 
-| Field | Type | Byte offset |
-|---|---|---|
-| code | i32 | 0 |
-| set | u32 | 4 |
-| expected | u64 | 8 |
-| found | u64 | 16 |
-| index | u64 | 24 |
-| expected_value | f64 | 32 |
-| found_value | f64 | 40 |
-| field | 32 bytes, nul-terminated UTF-8 | 48 |
-| reason | 128 bytes, nul-terminated UTF-8 | 80 |
-
+Detail offsets: code (i32) 0, set (u32) 4, expected (u64) 8, found (u64) 16, index (u64) 24, expected_value (f64) 32, found_value (f64) 40, field (32 bytes) 48, reason (128 bytes) 80. Both text arrays are nul-terminated UTF-8.
 C kinds are 0 ok, 1 invalid_input, 2 no_value, 3 null_pointer, 4 panic and 5 unknown_error.
 A full C status is kind + 256 * (position + 1), with a zero-based C argument position; without a position it is the kind alone.
 Status 100 is bad_call: unknown function number or wrong argument count, with an empty field and the explanation in reason.
