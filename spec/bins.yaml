@@ -1,4 +1,3 @@
-# Bin methods use independently generated fixtures outside the 0.1 fixture set.
 name: bins
 module: series
 status: implemented
