@@ -58,42 +58,31 @@ for _suffix, _real in [("", ct.c_double), ("_f32", ct.c_float)]:
 
 # r: real, p: real pointer, z: size_t, i: int32, n/f: network/fit pointer.
 PROTOTYPES = [
-    ("two_node_steady", "nrrrp"),
-    ("two_node_time_constants", "np"),
-    ("two_node_step", "nrprrrp"),
-    ("power_law_fit", "pzpzf"),
-    ("hdd_hourly", "pzrp"),
-    ("cdd_hourly", "pzrp"),
-    ("degree_day_sum", "pzriip"),
-    ("hdd_mean", "rrrp"),
-    ("cdd_mean", "rrrp"),
-    ("hdd_met_office", "rrrp"),
-    ("cdd_met_office", "rrrp"),
-    ("hdd_single_sine", "rrrp"),
-    ("cdd_single_sine", "rrrp"),
-    ("hdd_double_sine", "rrrrp"),
-    ("cdd_double_sine", "rrrrp"),
-    ("cdd_single_sine_horizontal", "rrrrp"),
-    ("cdd_single_sine_vertical", "rrrrp"),
-    ("cdd_double_sine_horizontal", "rrrrrp"),
-    ("cdd_double_sine_vertical", "rrrrrp"),
-    ("hdd_monthly_erbs", "rrrrp"),
-    ("cdd_monthly_erbs", "rrrrp"),
-    ("balance_point", "rrrp"),
-    ("degree_day_energy", "rrrp"),
-    ("ua_from_energy", "rrrp"),
-    ("rc1_time_constant", "rrp"),
-    ("rc1_steady", "rrrp"),
-    ("rc1_step", "rrrrrrp"),
-    ("rc1_heat_for_setpoint", "rrrrrrp"),
-    ("sherman_grimsrud_flow", "rrrrrp"),
-    ("enhanced_flow", "rrrrrrrp"),
-    ("air_changes_per_hour", "rrp"),
-    ("stack_pressure", "rrrrrp"),
-    ("wind_pressure", "rrrp"),
-    ("power_law_flow", "rrrp"),
-    ("leakage_area", "rrrrrp"),
-    ("superpose_flows", "rrrrp"),
+    (name, parameters)
+    for parameters, names in [
+        ("nrrrp", "two_node_steady"),
+        ("np", "two_node_time_constants"),
+        ("nrprrrp", "two_node_step"),
+        ("pzpzf", "power_law_fit"),
+        ("pzrp", "hdd_hourly cdd_hourly"),
+        ("pzriip", "degree_day_sum"),
+        (
+            "rrrp",
+            "hdd_mean cdd_mean hdd_met_office cdd_met_office hdd_single_sine cdd_single_sine balance_point degree_day_energy ua_from_energy rc1_steady wind_pressure power_law_flow",
+        ),
+        (
+            "rrrrp",
+            "hdd_double_sine cdd_double_sine cdd_single_sine_horizontal cdd_single_sine_vertical hdd_monthly_erbs cdd_monthly_erbs superpose_flows",
+        ),
+        (
+            "rrrrrp",
+            "cdd_double_sine_horizontal cdd_double_sine_vertical sherman_grimsrud_flow stack_pressure leakage_area",
+        ),
+        ("rrp", "rc1_time_constant air_changes_per_hour"),
+        ("rrrrrrp", "rc1_step rc1_heat_for_setpoint"),
+        ("rrrrrrrp", "enhanced_flow"),
+    ]
+    for name in names.split()
 ]
 for _suffix, _real in [("", ct.c_double), ("_f32", ct.c_float)]:
     _types = {
