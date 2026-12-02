@@ -174,9 +174,14 @@ pub fn degree_day_sum<T: Float>(
 /// Checks a nonempty bin slice in element order.
 fn bin_slice<T: Float>(name: &'static str, values: &[T], rule: Rule) -> Result<(), Error> {
     if values.is_empty() {
-        return Err(Error::InvalidInput { name, reason: "must not be empty" });
+        return Err(Error::InvalidInput {
+            name,
+            reason: "must not be empty",
+        });
     }
-    for &value in values { check(name, value, rule)?; }
+    for &value in values {
+        check(name, value, rule)?;
+    }
     Ok(())
 }
 
@@ -185,7 +190,10 @@ fn bin_inputs<T: Float>(bin_temps: &[T], hours: &[T]) -> Result<(), Error> {
     bin_slice("bin_temps", bin_temps, Rule::Finite)?;
     bin_slice("hours", hours, Rule::NonNegative)?;
     if bin_temps.len() != hours.len() {
-        return Err(Error::InvalidInput { name: "hours", reason: "must match bin_temps length" });
+        return Err(Error::InvalidInput {
+            name: "hours",
+            reason: "must match bin_temps length",
+        });
     }
     Ok(())
 }
@@ -208,7 +216,12 @@ fn bin_inputs<T: Float>(bin_temps: &[T], hours: &[T]) -> Result<(), Error> {
 /// ```
 /// # See also
 /// [`degree_days_from_bins`] and [`bin_energy`] use representative bin temperatures.
-pub fn temperature_bins<T: Float>(temps: &[T], lowest: T, width: T, hours: &mut [T]) -> Result<(), Error> {
+pub fn temperature_bins<T: Float>(
+    temps: &[T],
+    lowest: T,
+    width: T,
+    hours: &mut [T],
+) -> Result<(), Error> {
     bin_slice("temps", temps, Rule::Finite)?;
     check("lowest", lowest, Rule::Finite)?;
     check("width", width, Rule::Positive)?;
@@ -248,13 +261,23 @@ pub fn temperature_bins<T: Float>(temps: &[T], lowest: T, width: T, hours: &mut 
 /// ```
 /// # See also
 /// [`temperature_bins`], [`hdd_hourly`] and [`bin_energy`].
-pub fn degree_days_from_bins<T: Float>(bin_temps: &[T], hours: &[T], base: T, kind: DegreeDayKind) -> Result<T, Error> {
+pub fn degree_days_from_bins<T: Float>(
+    bin_temps: &[T],
+    hours: &[T],
+    base: T,
+    kind: DegreeDayKind,
+) -> Result<T, Error> {
     bin_inputs(bin_temps, hours)?;
     check("base", base, Rule::Finite)?;
     let mut sum = T::ZERO;
     for (&t, &h) in bin_temps.iter().zip(hours) {
-        let d = match kind { DegreeDayKind::Heating => base - t, DegreeDayKind::Cooling => t - base };
-        if d > T::ZERO { sum = sum + h * d; }
+        let d = match kind {
+            DegreeDayKind::Heating => base - t,
+            DegreeDayKind::Cooling => t - base,
+        };
+        if d > T::ZERO {
+            sum = sum + h * d;
+        }
     }
     finite(sum / T::from_f64(24.0), "overflow")
 }
@@ -274,7 +297,13 @@ pub fn degree_days_from_bins<T: Float>(bin_temps: &[T], hours: &[T], base: T, ki
 /// ```
 /// # See also
 /// [`degree_days_from_bins`] and [`temperature_bins`].
-pub fn bin_energy<T: Float>(bin_temps: &[T], hours: &[T], ua: T, balance: T, efficiency: T) -> Result<T, Error> {
+pub fn bin_energy<T: Float>(
+    bin_temps: &[T],
+    hours: &[T],
+    ua: T,
+    balance: T,
+    efficiency: T,
+) -> Result<T, Error> {
     bin_inputs(bin_temps, hours)?;
     check("ua", ua, Rule::NonNegative)?;
     check("balance", balance, Rule::Finite)?;
@@ -282,7 +311,9 @@ pub fn bin_energy<T: Float>(bin_temps: &[T], hours: &[T], ua: T, balance: T, eff
     let mut sum = T::ZERO;
     for (&t, &h) in bin_temps.iter().zip(hours) {
         let d = balance - t;
-        if d > T::ZERO { sum = sum + h * ua * d / efficiency; }
+        if d > T::ZERO {
+            sum = sum + h * ua * d / efficiency;
+        }
     }
     finite(sum, "overflow")
 }

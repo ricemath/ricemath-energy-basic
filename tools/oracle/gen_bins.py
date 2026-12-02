@@ -1,0 +1,124 @@
+"""Generate bin fixtures independently using exact fractions, numpy X, and a float mirror."""
+
+import argparse
+import importlib.metadata
+import math
+import pathlib
+import platform
+import random
+from fractions import Fraction as Q
+
+import numpy as np
+
+
+def cases():
+    """Yield seeded valid lists, edges, saturation, and ordered input errors."""
+    rng = random.Random(731)
+    for i in range(30):
+        t = [round(rng.uniform(-20, 30), 3) for _ in range(1 + i % 48)]
+        width = 1 + i % 2
+        t += [-10.0, -10.0 + width, -10.0 + 8 * width]
+        h = [float(i % 3)] * (1 + i % 8)
+        yield "temperature_bins", "-", [-10.0, width], t, h, "-"
+        h = [float(rng.randrange(25)) for _ in t]
+        yield "degree_days_from_bins", "cooling" if i % 2 else "heating", [18.3], t, h, "-"
+        yield "bin_energy", "-", [0.0 if i == 0 else 2.7, 18.3, 0.85], t, h, "-"
+    for fn, a in [("temperature_bins", [0.0, 1.0]),
+                  ("degree_days_from_bins", [18.0]), ("bin_energy", [2.0, 18.0, 0.8])]:
+        name = "temps" if fn == "temperature_bins" else "bin_temps"
+        for t in [[], [math.nan], [math.inf], [-math.inf]]:
+            yield fn, "-", a, t, [0.0], f"InvalidInput:{name}"
+        for h in [[], [-1.0], [math.nan], [math.inf]]:
+            yield fn, "-", a, [0.0], h, "InvalidInput:hours"
+        names = ["lowest", "width"] if fn == "temperature_bins" else (
+            ["base"] if fn == "degree_days_from_bins" else ["ua", "balance", "efficiency"])
+        for j, name in enumerate(names):
+            for bad in [math.nan, math.inf]:
+                b = a.copy()
+                b[j] = bad
+                yield fn, "-", b, [0.0], [0.0], f"InvalidInput:{name}"
+        if fn != "temperature_bins":
+            yield fn, "-", a, [0.0, 1.0], [0.0], "InvalidInput:hours"
+            yield fn, "-", [math.nan] * len(a), [math.nan], [-1.0], "InvalidInput:bin_temps"
+        else:
+            yield fn, "-", [math.nan, 0.0], [math.nan], [-1.0], "InvalidInput:temps"
+            yield fn, "-", [0.0, 0.0], [0.0], [0.0], "InvalidInput:width"
+            yield fn, "-", [0.0, -1.0], [0.0], [0.0], "InvalidInput:width"
+    yield "bin_energy", "-", [-1.0, 18.0, 1.0], [0.0], [1.0], "InvalidInput:ua"
+    for bad in [0.0, -1.0]:
+        yield "bin_energy", "-", [1.0, 18.0, bad], [0.0], [1.0], "InvalidInput:efficiency"
+
+
+def evaluate(fn, variant, a, t, h, dtype):
+    """Compute exact O, public numpy X, and the stated arithmetic mirror independently."""
+    aq, tq, hq = [[Q(float(v)) for v in seq] for seq in (a, t, h)]
+    if fn == "temperature_bins":
+        edges = [a[0] + dtype(j) * a[1] for j in range(1, len(h))]
+        if not all(np.isfinite(edges)):
+            return None
+        o = hq.copy()
+        mirror = h.copy()
+        for value, exact in zip(t, tq, strict=True):
+            index = sum(exact >= aq[0] + j * aq[1] for j in range(1, len(h)))
+            o[index] += 1
+            mirror[sum(value >= edge for edge in edges)] += dtype(1)
+        x = np.histogram(np.asarray(t, dtype=np.float64), [-np.inf, *edges, np.inf])[0] + h
+    else:
+        base = aq[0] if fn == "degree_days_from_bins" else aq[1]
+        d = [max(v - base if variant == "cooling" else base - v, Q(0)) for v in tq]
+        o = [sum((hours * delta for hours, delta in zip(hq, d, strict=True)), Q(0))]
+        o[0] *= Q(1, 24) if fn == "degree_days_from_bins" else aq[0] / aq[2]
+        raw = t - (a[0] if fn == "degree_days_from_bins" else a[1]) if variant == "cooling" else (a[0] if fn == "degree_days_from_bins" else a[1]) - t
+        acc = dtype(0)
+        for hours, delta in zip(h, raw, strict=True):
+            if delta > 0:
+                acc += hours * delta if fn == "degree_days_from_bins" else hours * a[0] * delta / a[2]
+        mirror = [acc / dtype(24) if fn == "degree_days_from_bins" else acc]
+        delta = np.maximum(np.asarray(raw, dtype=np.float64), 0)
+        x = [np.dot(np.asarray(h, dtype=np.float64), delta) * (1 / 24 if fn == "degree_days_from_bins" else float(a[0]) / float(a[2]))]
+    return o, mirror, x
+
+
+def write(date, dtype, suffix):
+    """Round inputs per type, measure power-of-two bounds, and write the fixture."""
+    header = [f"# generator: tools/oracle/gen_bins.py v1; date: {date}; Python {platform.python_version()}",
+              "# versions: " + ", ".join(f"{p} {importlib.metadata.version(p)}" for p in ["numpy", "mpmath", "scipy"]),
+              "# O: exact fractions of rounded inputs; X: numpy histogram/dot; mirror: left-to-right in T",
+              "# bound: |y-o| <= k eps scale; k=2^j >= max(16, 4*mirror_error/(eps*scale))",
+              "# scale=|o|_1 + sum |scalar and slice arguments|; X coarse: bound + 1e-6 scale",
+              "# function\tvariant\targs\ttemps\thours\terror\to\tscale\tk\tx"]
+    rows = list(cases())
+    maximum = float(np.finfo(dtype).max)
+    rows += [("temperature_bins", "-", [-maximum, maximum], [0.0], [1.0] * 4, "NoValue"),
+             ("degree_days_from_bins", "heating", [maximum], [-maximum], [1.0], "NoValue"),
+             ("bin_energy", "-", [maximum, 18.0, 0.5], [0.0], [maximum], "NoValue")]
+    for fn, variant, a, t, h, error in rows:
+        a, t, h = [np.asarray(v, dtype=dtype) for v in (a, t, h)]
+        out, scale, k, x = "", "0", 16, ""
+        if error == "-":
+            o, mirror, reference = evaluate(fn, variant, a, t, h, dtype)
+            assert all(np.isfinite(mirror))
+            scale_q = sum(map(abs, o)) + sum(Q(abs(float(v))) for seq in (a, t, h) for v in seq)
+            unit = Q(float(np.finfo(dtype).eps)) * scale_q
+            measured = max(abs(Q(float(m)) - exact) for m, exact in zip(mirror, o, strict=True))
+            while k * unit < 4 * measured:
+                k *= 2
+            out, scale, x = ",".join(str(float(v)) for v in o), str(float(scale_q)), ",".join(str(float(v)) for v in reference)
+        fields = [fn, variant, *(",".join(str(float(v)) for v in seq) for seq in (a, t, h)), error, out, scale, str(k), x]
+        header.append("\t".join(fields))
+    path = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data" / f"bins{suffix}.tsv"
+    path.write_text("\n".join(header) + "\n", encoding="utf-8")
+
+
+def main():
+    """Generate both types without calling the Rust implementation."""
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--date", required=True)
+    args = parser.parse_args()
+    with np.errstate(over="ignore", invalid="ignore"):
+        write(args.date, np.float64, "")
+        write(args.date, np.float32, "_f32")
+
+
+if __name__ == "__main__":
+    main()
