@@ -5,3 +5,4 @@ Run deliberate failure checks and the project gate; record timing and restore mu
 Native emitter and Node scripts written; initial check fails before module build as expected. Next build both targets and lint the emitter.
 First Rust check caught an incorrect include path introduced during editing; restored the specified ../../tests paths. Release wasm build underway.
 Focused clippy passes; types check passes with 3 exports, 3 declarations and 42 members. Native emitter and full replay now running.
+Negative proofs: removing hddMean from Functions exits 1 and names hddMean; wasm-only dispatch 14 to 15 exits 1 and names balance_point rows. Both source mutations restored.
