@@ -6,3 +6,4 @@ The launcher owns commits; record validation outputs here for its commit record.
 Read ABI and lint configuration; initial import failed with ERR_MODULE_NOT_FOUND as expected. Wrote wrapper, declarations, metadata, and member documentation; next build and strict-check.
 - 2026-12-02T14:16:26Z launcher: no commit for 60 s; 182 s elapsed. Files changed so far: docs/wasm.md, docs/worker-notes/demand-81db5a38dce84f0096bc6f7ccbee1f28.md, wasm/js/energy-basic.d.ts, wasm/js/energy-basic.js, wasm/js/package.json.
 Wasm release build and strict tsc passed. Required outputs: 37 36; examples 4.125 18; invalid input 513 1 t_max. Broad Node check initially used invalid equal base/upper; corrected the test inputs and reran.
+Focused Node checks passed for all 36 named members in f64/f32, all selector combinations, rejected names without dispatch, error copies, memory growth, offset views, ArrayBuffer and compiled Module. Gate is running; no implementation failures found.
