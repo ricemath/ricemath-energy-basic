@@ -184,20 +184,17 @@ func infiltrationErrors[T Float](t *testing.T) {
 	if !is32[T]() {
 		largest = fromF64[T](math.MaxFloat64)
 	}
+	tiny := T(math.SmallestNonzeroFloat32)
+	if !is32[T]() {
+		tiny = fromF64[T](math.SmallestNonzeroFloat64)
+	}
 	for _, f := range []func() (T, error){
 		func() (T, error) { return ShermanGrimsrudFlow(largest, 2, 0, 2, 0) },
 		func() (T, error) { return EnhancedFlow(largest, 1, 2, 0, 1, 0, 1) },
 		func() (T, error) { return AirChangesPerHour(largest, 1) },
-		func() (T, error) { return AchFromDecay(T(2), T(1), T(0), T(math.SmallestNonzeroFloat32)) },
+		func() (T, error) { return AchFromDecay(T(2), T(1), T(0), tiny) },
+		func() (T, error) { return AchFromConstantInjection(T(1), T(1), T(0), tiny) },
 	} {
-		// Decay overflow is precision dependent; its tiny-time case is checked separately below.
-		if !is32[T]() {
-			continue
-		}
-		_, err = f()
-		require(t, errors.Is(err, ErrNoValue), "overflow: %v", err)
-	}
-	for _, f := range []func() (T, error){func() (T, error) { return ShermanGrimsrudFlow(largest, 2, 0, 2, 0) }, func() (T, error) { return EnhancedFlow(largest, 1, 2, 0, 1, 0, 1) }, func() (T, error) { return AirChangesPerHour(largest, 1) }} {
 		_, err = f()
 		require(t, errors.Is(err, ErrNoValue), "overflow: %v", err)
 	}
