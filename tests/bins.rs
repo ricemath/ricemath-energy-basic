@@ -53,15 +53,13 @@ fn replay<T: Float>(data: &str) {
         let got = got.unwrap();
         let o = numbers::<f64>(oracle);
         let x = numbers::<f64>(x);
-        let bound = k.parse::<f64>().unwrap() * T::EPSILON.to_f64() * scale.parse::<f64>().unwrap();
+        let scale = scale.parse::<f64>().unwrap();
+        let bound = k.parse::<f64>().unwrap() * T::EPSILON.to_f64() * scale;
         assert_eq!(got.len(), o.len());
         assert_eq!(got.len(), x.len());
         for ((y, o), x) in got.iter().zip(o).zip(x) {
             assert!((y.to_f64() - o).abs() <= bound, "O: {line}: {got:?}");
-            assert!(
-                (y.to_f64() - x).abs() <= bound + 1e-6 * scale.parse::<f64>().unwrap(),
-                "X: {line}"
-            );
+            assert!((y.to_f64() - x).abs() <= bound + 1e-6 * scale, "X: {line}");
         }
     }
     assert!(counts.into_iter().all(|n| n >= 40));

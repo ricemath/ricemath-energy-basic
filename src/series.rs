@@ -28,15 +28,7 @@ use crate::sine::{cdd_single_sine, hdd_single_sine};
 /// Checks `temps` and `base`, then gives the sum of the positive `difference(t, base)` over
 /// the hours, divided by 24.
 fn hourly<T: Float>(temps: &[T], base: T, difference: impl Fn(T, T) -> T) -> Result<T, Error> {
-    if temps.is_empty() {
-        return Err(Error::InvalidInput {
-            name: "temps",
-            reason: "must not be empty",
-        });
-    }
-    for &t in temps {
-        check("temps", t, Rule::Finite)?;
-    }
+    bin_slice("temps", temps, Rule::Finite)?;
     check("base", base, Rule::Finite)?;
     let mut acc = T::ZERO;
     for &t in temps {
