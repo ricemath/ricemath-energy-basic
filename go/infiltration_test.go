@@ -140,13 +140,9 @@ func infiltrationErrors[T Float](t *testing.T) {
 		_, err = AirChangesPerHour(tc.flow, tc.volume)
 		invalidName(t, err, tc.name)
 	}
-	largest := T(math.MaxFloat32)
-	if !is32[T]() {
-		largest = fromF64[T](math.MaxFloat64)
-	}
-	tiny := T(math.SmallestNonzeroFloat32)
-	if !is32[T]() {
-		tiny = fromF64[T](math.SmallestNonzeroFloat64)
+	largest, tiny := fromF64[T](math.MaxFloat64), fromF64[T](math.SmallestNonzeroFloat64)
+	if is32[T]() {
+		largest, tiny = T(math.MaxFloat32), T(math.SmallestNonzeroFloat32)
 	}
 	for _, f := range []func() (T, error){
 		func() (T, error) { return ShermanGrimsrudFlow(largest, 2, 0, 2, 0) },

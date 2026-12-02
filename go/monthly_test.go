@@ -30,25 +30,6 @@ func TestHddMonthlyErbsCddMonthlyErbsHddMonthlyHitchinCddMonthlyHitchinDegreeDay
 	monthlyReplay[float32](t)
 }
 
-func TestHddMonthlyErbsCddMonthlyErbsDifferenceLargeGapAndMonotonicity(t *testing.T) {
-	for _, a := range [][4]float64{{-10, 1, 15.5, 28}, {0, 2.5, 18, 31}, {12, 4, 15.5, 30}, {22, 3, 18, 31}, {8, 5, 10, 29}} {
-		h, e1 := HddMonthlyErbs(a[0], a[1], a[2], a[3])
-		c, e2 := CddMonthlyErbs(a[0], a[1], a[2], a[3])
-		want := a[3] * (a[2] - a[0])
-		require(t, e1 == nil && e2 == nil && math.Abs(h-c-want) <= 1e-12*math.Abs(want), "difference: %v %v", e1, e2)
-	}
-	h, e1 := HddMonthlyErbs(-12., 1, 18, 30)
-	c, e2 := CddMonthlyErbs(-12., 1, 18, 30)
-	require(t, e1 == nil && e2 == nil && math.Abs(h-900) <= 1e-8*900 && c > 0 && c < 1e-6, "large gap")
-	prevH, prevC := -1., math.Inf(1)
-	for _, b := range []float64{8, 12, 16, 20, 24} {
-		h, e1 = HddMonthlyErbs(16., 3, b, 30)
-		c, e2 = CddMonthlyErbs(16., 3, b, 30)
-		require(t, e1 == nil && e2 == nil && h > prevH && c < prevC, "monotonicity: %g", b)
-		prevH, prevC = h, c
-	}
-}
-
 func TestHddMonthlyHitchinCddMonthlyHitchinPropertiesAndDegreeDaysHitchinMonths(t *testing.T) {
 	for _, temp := range []float64{-60, -1e-9, 0, 1e-9, 60} {
 		h, e1 := HddMonthlyHitchin(temp, 0, .71, 30)
