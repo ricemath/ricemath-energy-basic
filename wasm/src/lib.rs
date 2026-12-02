@@ -230,8 +230,10 @@ mod tests {
         let mut results = vec![123.0];
         let fault = call::<f64>(0, &[10.0, 5.0, 18.0], &mut results).unwrap_err();
         assert!(size_of::<Fault>() < size_of::<RmEnergybasicErrorDetail>());
-        assert!(results.is_empty());
-        assert!(matches!(fault, Fault::Code(status, _) if status == code));
+        assert_eq!(results.len(), 0);
+        assert!(
+            matches!(fault, Fault::Code(status, detail) if status == code && *detail == expected)
+        );
         load(&[10.0, 5.0, 18.0]);
         assert_eq!(run::<f64>(0), code);
         STATE.with_borrow(|s| {

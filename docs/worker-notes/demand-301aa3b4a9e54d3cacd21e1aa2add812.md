@@ -6,3 +6,7 @@ The launcher owns commits; verification results and any environment limits will 
 Progress: Existing crate and docs are present; Fault::Code still needs the owner-required box. Running native tests and clippy before the fix.
 
 Progress: Reproduced clippy::result_large_err and a failing regression assertion for the oversized Fault. Boxed the C detail and copied it back through the box; focused verification and WASM target build are running.
+
+Progress: All 32 native WASM tests pass (0.01 s). Release wasm32 build succeeded; Node import inspection printed []; module size is 125294 bytes. Full project gate is running.
+
+Progress: Gate found the regression test needed the repository-preferred empty-result assertion and rustfmt layout; corrected both. The test also now compares the boxed detail directly with the C detail. Gate restarted.
