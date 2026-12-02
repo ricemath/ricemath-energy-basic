@@ -29,7 +29,11 @@ fn call(k: usize) -> (i32, Vec<u64>, RmEnergybasicErrorDetail) {
         g_mass_out: if k == 7 { 0.0 } else { 20.0 },
     };
     let state = [20.0 + v, if k == 11 { f64::NAN } else { 19.0 }];
-    let state_ptr = if k == 15 { ptr::null() } else { state.as_ptr() };
+    let state_ptr = if k == 15 {
+        ptr::null()
+    } else {
+        &raw const state
+    };
     let output = if k == 4 {
         ptr::null_mut()
     } else {
@@ -87,7 +91,7 @@ fn call(k: usize) -> (i32, Vec<u64>, RmEnergybasicErrorDetail) {
                     5.0,
                     1000.0,
                     200.0,
-                    output,
+                    &raw mut out,
                     d,
                 )
             }
@@ -114,18 +118,16 @@ fn concurrent_calls_match_serial() {
         (11, 769),
         (15, 771),
     ];
-    for (k, expected) in errors {
-        let Some((code, bits, detail)) = reference.get(k) else {
-            return assert_eq!(reference.len(), 0);
-        };
+    assert_eq!(reference.len(), 64);
+    for (k, (code, bits, detail)) in reference.iter().enumerate() {
+        let expected = errors
+            .iter()
+            .find(|&&(index, _)| index == k)
+            .map_or(0, |&(_, code)| code);
         assert_eq!(*code, expected, "call {k}");
         assert_eq!(detail.code, expected, "call {k}");
-        assert!(bits.iter().all(|&bit| bit == 123.0_f64.to_bits()));
-    }
-    for (k, (code, _, detail)) in reference.iter().enumerate() {
-        if !errors.iter().any(|&(index, _)| index == k) {
-            assert_eq!(*code, 0, "call {k}");
-            assert_eq!(detail.code, 0, "call {k}");
+        if expected != 0 {
+            assert!(bits.iter().all(|&bit| bit == 123.0_f64.to_bits()));
         }
     }
     std::thread::scope(|scope| {
