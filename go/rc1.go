@@ -94,6 +94,7 @@ func rc1Slices[T Float](outside, second, out []T, name string) error {
 	}
 	return rcValues(name, second)
 }
+
 func rcValues[T Float](name string, values []T) error {
 	for _, v := range values {
 		if err := check(name, v, finiteRule); err != nil {
@@ -102,6 +103,7 @@ func rcValues[T Float](name string, values []T) error {
 	}
 	return nil
 }
+
 func rc1Series[T Float](r, c, dt, t0 T, outside, second, out []T, setpoint bool) error {
 	duration, name := nonNegativeRule, "q"
 	if setpoint {

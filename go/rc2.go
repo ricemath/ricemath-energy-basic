@@ -15,6 +15,7 @@ func rcCheckNet[T Float](n *TwoNode[T]) error {
 	}
 	return nil
 }
+
 func rcDet[T Float](n *TwoNode[T]) (T, error) {
 	det := T(T(n.GAirOut*n.GAirMass)+T(n.GAirOut*n.GMassOut)) + T(n.GAirMass*n.GMassOut)
 	if det > 0 {
@@ -22,9 +23,11 @@ func rcDet[T Float](n *TwoNode[T]) (T, error) {
 	}
 	return 0, &NoValueError{Reason: "a node has no path to the outside"}
 }
+
 func rcSteady[T Float](n *TwoNode[T], det, tOut, qAir, qMass T) [2]T {
 	return [2]T{tOut + T(T(T(n.GAirMass+n.GMassOut)*qAir)+T(n.GAirMass*qMass))/det, tOut + T(T(n.GAirMass*qAir)+T(T(n.GAirOut+n.GAirMass)*qMass))/det}
 }
+
 func rcPair[T Float](p [2]T) ([2]T, error) {
 	for _, v := range p {
 		if _, err := finite(v, "overflow"); err != nil {
@@ -33,6 +36,7 @@ func rcPair[T Float](p [2]T) ([2]T, error) {
 	}
 	return p, nil
 }
+
 func rcRates[T Float](n *TwoNode[T]) (a, b, c, d, gap, fast T) {
 	a = -(n.GAirOut + n.GAirMass) / n.CAir
 	b = n.GAirMass / n.CAir
@@ -43,6 +47,7 @@ func rcRates[T Float](n *TwoNode[T]) (a, b, c, d, gap, fast T) {
 	fast = T(a+d-gap) * T(.5)
 	return
 }
+
 func rcDiffExp[T Float](slow, fast, delta T) T {
 	if delta < 1 {
 		if delta > 0 {
@@ -91,12 +96,14 @@ func TwoNodeTimeConstants[T Float](net *TwoNode[T]) ([2]T, error) {
 	_, _, _, _, _, fast := rcRates(net)
 	return rcPair([2]T{-fast * T(T(net.CAir*net.CMass)/det), -(T(1) / fast)})
 }
+
 func rcState[T Float](dt T, state [2]T) error {
 	if err := check("dt", dt, nonNegativeRule); err != nil {
 		return err
 	}
 	return rcValues("state", state[:])
 }
+
 func rcAdvance[T Float](net *TwoNode[T], det, dt T) func([2]T, T, T, T) ([2]T, error) {
 	a, b, c, d, gap, fast := rcRates(net)
 	slow := T(det/T(net.CAir*net.CMass)) / fast
@@ -135,6 +142,7 @@ func TwoNodeStep[T Float](net *TwoNode[T], dt T, state [2]T, tOut, qAir, qMass T
 	}
 	return rcAdvance(net, det, dt)(state, tOut, qAir, qMass)
 }
+
 func rc2Slices[T Float](outside, qa, qm []T, out [][2]T) error {
 	if len(outside) == 0 {
 		return &InvalidInputError{Name: "t_out", Reason: "must not be empty"}
