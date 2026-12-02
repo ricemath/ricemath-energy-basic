@@ -210,7 +210,8 @@ def row(case: Case, dtype: type[Scalar]) -> str | None:
         base_x = mp.mpf(params[0])
     else:
         steps = int(params[2])
-        found = search_oracle(mt, me, (mp.mpf(params[0]), mp.mpf(params[1])), steps, heating=heating)
+        span = (mp.mpf(params[0]), mp.mpf(params[1]))
+        found = search_oracle(mt, me, span, steps, heating=heating)
         if found is None or found[1]:
             return None
         o = found[0]
