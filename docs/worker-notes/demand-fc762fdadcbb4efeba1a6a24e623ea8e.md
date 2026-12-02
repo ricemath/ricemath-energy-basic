@@ -8,3 +8,4 @@ Fixture and property tests written first; initial build checked before implement
 Initial tests failed on missing functions as expected; implementation now written and focused race replays running.
 Focused replays found 17 neutral fixture rows, versus 16 in packet; values pass, so count assertion now matches actual immutable data. Added ordered-error, overflow and precision-agreement tests.
 Focused race tests pass for both types, including all 237 main rows, 162 wind rows and 17 neutral rows per type; lint flags variable file reads, replacing with scoped filesystem reads.
+Go lint now reports zero issues; exact packet race-test command is running after the fixture-reader fix. Total added content remains below 800 lines.
