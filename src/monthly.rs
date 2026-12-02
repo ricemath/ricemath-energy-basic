@@ -132,3 +132,86 @@ pub fn hdd_monthly_erbs<T: Float>(t_mean: T, sigma: T, base: T, days: T) -> Resu
 pub fn cdd_monthly_erbs<T: Float>(t_mean: T, sigma: T, base: T, days: T) -> Result<T, Error> {
     erbs(t_mean, sigma, base, days, false)
 }
+
+/// Hitchin's stable form, with input checks in signature order.
+fn hitchin<T: Float>(t_mean: T, base: T, k: T, days: T, heating: bool) -> Result<T, Error> {
+    check("t_mean", t_mean, Rule::Finite)?;
+    check("base", base, Rule::Finite)?;
+    check("k", k, Rule::Positive)?;
+    check("days", days, Rule::Positive)?;
+    let x = if heating {
+        base - t_mean
+    } else {
+        t_mean - base
+    };
+    let dd = if x > T::ZERO {
+        days * x / (-(-k * x).exp_m1())
+    } else if x < T::ZERO {
+        days * x.abs() * (k * x).exp() / (-(k * x).exp_m1())
+    } else {
+        days / k
+    };
+    finite(dd, "overflow")
+}
+/// Monthly heating degree days of Hitchin: `days * x / (1 - exp(-k*x))`,
+/// where `x = base - t_mean`; at zero the limit is `days/k`.
+/// # Usage
+/// # See also
+/// [`hdd_monthly_hitchin`] gives the units and zero limit.
+/// # Errors
+/// Invalid inputs fail in argument order; overflow gives [`Error::NoValue`].
+/// # Examples
+/// ```
+/// use ricemath_energy_basic::monthly::hdd_monthly_hitchin;
+/// assert_eq!(hdd_monthly_hitchin(18.0_f64, 18.0, 0.5, 30.0), Ok(60.0));
+/// ```
+pub fn hdd_monthly_hitchin<T: Float>(t_mean: T, base: T, k: T, days: T) -> Result<T, Error> {
+    hitchin(t_mean, base, k, days, true)
+}
+/// Monthly cooling degree days of Hitchin, using `x = t_mean - base`.
+/// # Usage
+/// # See also
+/// [`hdd_monthly_hitchin`] gives the units and zero limit.
+/// # Errors
+/// Invalid inputs fail in argument order; overflow gives [`Error::NoValue`].
+/// # Examples
+/// ```
+/// use ricemath_energy_basic::monthly::cdd_monthly_hitchin;
+/// assert_eq!(cdd_monthly_hitchin(18.0_f64, 18.0, 0.5, 30.0), Ok(60.0));
+/// ```
+pub fn cdd_monthly_hitchin<T: Float>(t_mean: T, base: T, k: T, days: T) -> Result<T, Error> {
+    hitchin(t_mean, base, k, days, false)
+}
+/// Sum Hitchin degree days left to right over `[t_mean, days]` pairs.
+/// # Usage
+/// # See also
+/// [`hdd_monthly_hitchin`] gives the units and zero limit.
+/// # Errors
+/// Returns [`Error::InvalidInput`] for empty `months` or invalid monthly arguments
+/// in slice order; [`Error::NoValue`] for monthly or sum overflow.
+/// # Examples
+/// ```
+/// use ricemath_energy_basic::{monthly::degree_days_hitchin_months, DegreeDayKind};
+/// assert_eq!(degree_days_hitchin_months(&[[18.0_f64, 30.0]], 18.0, 0.5, DegreeDayKind::Heating), Ok(60.0));
+/// ```
+pub fn degree_days_hitchin_months<T: Float>(
+    months: &[[T; 2]],
+    base: T,
+    k: T,
+    kind: crate::DegreeDayKind,
+) -> Result<T, Error> {
+    if months.is_empty() {
+        return Err(Error::InvalidInput {
+            name: "months",
+            reason: "must not be empty",
+        });
+    }
+    let mut total = T::ZERO;
+    for &[t_mean, days] in months {
+        total = finite(
+            total + hitchin(t_mean, base, k, days, kind == crate::DegreeDayKind::Heating)?,
+            "overflow",
+        )?;
+    }
+    Ok(total)
+}
