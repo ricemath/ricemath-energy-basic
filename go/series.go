@@ -11,6 +11,7 @@ func binSlice[T Float](name string, values []T, r rule) error {
 	}
 	return nil
 }
+
 func binInputs[T Float](temps, hours []T) error {
 	if err := binSlice("bin_temps", temps, finiteRule); err != nil {
 		return err
@@ -23,6 +24,7 @@ func binInputs[T Float](temps, hours []T) error {
 	}
 	return nil
 }
+
 func hourly[T Float](temps []T, base T, heating bool) (T, error) {
 	if err := binSlice("temps", temps, finiteRule); err != nil {
 		return 0, err

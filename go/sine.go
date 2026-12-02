@@ -57,6 +57,7 @@ func singleSine[T Float](lo, hi, base T, heating bool) (T, error) {
 	}
 	return finite(sineArea(lo, hi, base, heating), "overflow")
 }
+
 func doubleSine[T Float](lo, hi, next, base T, heating bool) (T, error) {
 	if err := checkSine(lo, hi, next, base, true); err != nil {
 		return 0, err
@@ -99,6 +100,7 @@ func sineCutoff[T Float](lo, hi, base, upper T, vertical bool) T {
 	}
 	return horizontal - T((upper-base)*fraction)
 }
+
 func cutoffSine[T Float](lo, hi, next, base, upper T, double, vertical bool) (T, error) {
 	if err := checkSine(lo, hi, next, base, double); err != nil {
 		return 0, err
