@@ -8,3 +8,4 @@ Focused tests passed. Clippy found assertion-macro expansion exceeded cognitive 
 Refined the equality helper to require Copy for scalar status and bit values, satisfying needless_pass_by_value; the full gate has started.
 Strict workspace clippy and lint self-tests now pass without new exceptions. The requested thumbv7em-none-eabihf no_std release staticlib build passed with warnings denied; the gate is running workspace tests. Verified 29 paired single-line exports and the one public Rust helper.
 The export-shape check and whitespace check passed. The full gate remains in workspace test compilation; no additional source changes are pending.
+Complete: tools/gate.sh exited 0 with final line GATE GREEN; focused C API tests and the requested no_std thumbv7em-none-eabihf release staticlib build passed. No lint exceptions, fixture changes, missing named functions, or signature deviations. Changes are left on disk for the launcher to commit.
