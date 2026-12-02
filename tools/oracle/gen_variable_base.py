@@ -118,8 +118,8 @@ def search_float(t: list[Scalar], e: list[Scalar], dtype: type[Scalar], lo: Scal
             best = (base, fit[2])
     if best is None:
         return None
-    a = dtype(best[0] - width) if dtype(best[0] - width) > lo else lo
-    b = dtype(best[0] + width) if dtype(best[0] + width) < hi else hi
+    a = max(lo, dtype(best[0] - width))
+    b = min(hi, dtype(best[0] + width))
     ratio = dtype(dtype(np.sqrt(dtype(5))) - one) * dtype(0.5)
 
     def score(base: Scalar) -> Scalar:
@@ -190,7 +190,8 @@ def row(case: Case, dtype: type[Scalar]) -> str | None:
     """One TSV line, or None when the case must be left out."""
     name, kind, params, t, e, status = case
     heating = kind == "heating"
-    head = f"{name}\t{kind}\t{fmt(params)}\t{fmt(t)}\t{fmt(e)}\t"
+    shown = fmt(params) if len(params) == 1 else f"{fmt(params[:2])},{int(params[2])}"
+    head = f"{name}\t{kind}\t{shown}\t{fmt(t)}\t{fmt(e)}\t"
     if status != "ok":
         return head + f"{status}\t-\t-\t-\t-"
     mt, me = [mp.mpf(v) for v in t], [mp.mpf(v) for v in e]
@@ -211,11 +212,8 @@ def row(case: Case, dtype: type[Scalar]) -> str | None:
         y = search_float([dtype(v) for v in t], [dtype(v) for v in e], dtype, dtype(params[0]),
                          dtype(params[1]), steps, heating=heating)
         base_x = o[0]
-        o = list(o)
     if o is None or y is None:
         return None
-    if name == "degree_day_regression":
-        o = list(o)
     scales = [abs(v) + mean_in for v in o]
     units = max(abs(mp.mpf(float(a)) - b) / (eps * s) for a, b, s in zip(y, o, scales, strict=True))
     k = 2 ** max(4, math.ceil(mp.log(max(1, 16 * units), 2)))
@@ -228,7 +226,7 @@ def row(case: Case, dtype: type[Scalar]) -> str | None:
     xs = [float(lin.intercept), float(lin.slope), float(lin.rvalue) ** 2]
     if name == "variable_base_fit":
         xs = [float(base_x), *xs]
-    return (head + f"ok\t{fmt([float(v) for v in o]).replace('e', 'e')}\t{k}\t"
+    return (head + f"ok\t{fmt([float(v) for v in o])}\t{k}\t"
             f"{fmt([float(s) for s in scales])}\t{fmt(xs)}")
 
 
@@ -245,8 +243,8 @@ def main() -> None:
                   f"mpmath {mp.__version__}; numpy {np.__version__}; "
                   f"scipy {scipy.__version__}; {date}; 60 digits")
         lines = [header,
-                 "# |y-o| <= k eps scale per value; scale=|o|+sum|inputs|/n; k=2^n >=16, "
-                 ">=4x float mirror error; X is scipy linregress at the oracle base",
+                 ("# |y-o| <= k eps scale per value; scale=|o|+sum|inputs|/n; k=2^n >=16, "
+                  ">=4x float mirror error; X is scipy linregress at the oracle base"),
                  "# function\tkind\tparams\tt_mean\tenergy\tstatus/name\to\tk\tscale\tx"]
         for case in cases(dtype):
             with np.errstate(over="ignore", invalid="ignore"):
