@@ -370,10 +370,10 @@ macro_rules! other {
                     assert_eq!(a.len(), 1);
                     assert_eq!(lists.len(), 1);
                     let temps = &lists[0];
-                    let (core, c_fn) = if row.function == "hdd_hourly" {
-                        (series::hdd_hourly(temps, a[0]), c_hdd as Hourly)
+                    let (core, c_fn): (_, Hourly) = if row.function == "hdd_hourly" {
+                        (series::hdd_hourly(temps, a[0]), c_hdd)
                     } else {
-                        (series::cdd_hourly(temps, a[0]), c_cdd as Hourly)
+                        (series::cdd_hourly(temps, a[0]), c_cdd)
                     };
                     compare(
                         row,
