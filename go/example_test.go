@@ -4,8 +4,6 @@ import (
 	"errors"
 	"fmt"
 	"math"
-
-	"github.com/ricemath/ricemath-energy-basic-rust/go"
 )
 
 func ExampleBalancePoint() {
@@ -16,6 +14,7 @@ func ExampleBalancePoint() {
 	}
 	fmt.Printf("balance_point %.10g\n", balance)
 	// docs:end
+
 	// Output:
 	// balance_point 20
 }
@@ -60,6 +59,7 @@ func Example_errors() {
 	}
 	fmt.Printf("%v\n", err)
 	// docs:end
+
 	// Output:
 	// invalid input: true
 	// field=t_min reason=must be finite
