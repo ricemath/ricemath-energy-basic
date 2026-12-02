@@ -7,14 +7,14 @@ import (
 )
 
 func TestDegreeDayKindAndDailyMethod(t *testing.T) {
-	require(t, !(DegreeDayKindHeating.String() != "heating" || DegreeDayKindCooling.String() != "cooling" || DegreeDayKind(-1).String() != "unknown"), "degree-day names")
-	require(t, !(DailyMethodMean.String() != "mean" || DailyMethodMetOffice.String() != "met_office" || DailyMethodSingleSine.String() != "single_sine" || DailyMethod(-1).String() != "unknown"), "daily method names")
+	require(t, DegreeDayKindHeating.String() == "heating" && DegreeDayKindCooling.String() == "cooling" && DegreeDayKind(-1).String() == "unknown", "degree-day names")
+	require(t, DailyMethodMean.String() == "mean" && DailyMethodMetOffice.String() == "met_office" && DailyMethodSingleSine.String() == "single_sine" && DailyMethod(-1).String() == "unknown", "daily method names")
 }
 
 func TestTwoNodeAndPowerLawFit(t *testing.T) {
 	n := TwoNode[float32]{CAir: 1, CMass: 2, GAirOut: 3, GAirMass: 4, GMassOut: 0}
 	f := PowerLawFit[float64]{C: 2, N: .65, RSquared: 1}
-	require(t, !(n.CAir != 1 || n.CMass != 2 || n.GAirOut != 3 || n.GAirMass != 4 || n.GMassOut != 0 || f.C != 2 || f.N != .65 || f.RSquared != 1), "shared fields")
+	require(t, n.CAir == 1 && n.CMass == 2 && n.GAirOut == 3 && n.GAirMass == 4 && n.GMassOut == 0 && f.C == 2 && f.N == .65 && f.RSquared == 1, "shared fields")
 }
 
 func require(t *testing.T, ok bool, format string, a ...any) {
