@@ -474,7 +474,10 @@ mod tests {
     }
 
     fn text_matches<const N: usize>(text: &[c_char; N], expected: &str) {
-        let bytes = text.map(|c| c.to_ne_bytes()[0]);
+        let bytes = text.map(|c| {
+            let [byte] = c.to_ne_bytes();
+            byte
+        });
         let end = bytes.iter().position(|b| *b == 0).unwrap();
         assert_eq!(
             core::str::from_utf8(bytes.get(..end).unwrap()).unwrap(),
@@ -518,6 +521,7 @@ mod tests {
                         d = dirty_detail();
                         assert_eq!(call!($f($d($arg),+, $ptr, &raw mut d)), $code);
                         detail_matches(&d, $code, $field, $reason);
+                        equal(out.to_bits(), Real::to_bits(123.0));
                         assert_eq!(call!($f($d($arg),+, $ptr, core::ptr::null_mut())), $code);
                         equal(out.to_bits(), Real::to_bits(123.0));
                     }};
@@ -602,14 +606,20 @@ mod tests {
             text_matches(&d.field, expected);
             text_matches(&d.reason, text);
         }
-        for text in [
-            "a".repeat(127),
-            "a".repeat(128),
-            "a".repeat(140),
-            "a".repeat(126) + "é",
-        ] {
+        const PREFIX: &str = concat!(
+            "1234567890123456789012345678901234567890",
+            "1234567890123456789012345678901234567890",
+            "1234567890123456789012345678901234567890",
+            "123456"
+        );
+        let mut storage = [b'a'; 140];
+        for (suffix, end) in [("a", 127), ("ab", 128), ("abcdefghijklmn", 140), ("é", 128)] {
+            for (slot, byte) in storage.iter_mut().zip(PREFIX.bytes().chain(suffix.bytes())) {
+                *slot = byte;
+            }
+            let text = core::str::from_utf8(storage.get(..end).unwrap()).unwrap();
             let mut buf = [c_char::from_ne_bytes([255]); 128];
-            copy_text(&mut buf, &text);
+            copy_text(&mut buf, text);
             text_matches(
                 &buf,
                 text.get(..127).unwrap_or_else(|| text.get(..126).unwrap()),
