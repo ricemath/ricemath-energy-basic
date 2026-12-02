@@ -3,3 +3,4 @@ Write fixture replays and property tests before implementation, and verify the i
 Change only the two assigned Go files plus this required worker record.
 Run focused race tests and the project gate; do not change git metadata.
 Read Rust methods, Go replay helpers and validation conventions; graph index is empty, so direct source reads are required.
+- 2026-12-02T20:55:15Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/worker-notes/demand-fc762fdadcbb4efeba1a6a24e623ea8e.md, go/power_law_test.go.
