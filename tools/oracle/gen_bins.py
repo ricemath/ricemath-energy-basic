@@ -5,17 +5,11 @@ import importlib.metadata
 import math
 import pathlib
 import platform
-from collections.abc import Iterable
 from fractions import Fraction as Q
 import numpy as np
 from numpy.typing import NDArray
 type Case = tuple[str, str, list[float], list[float], list[float], str]
 type DType = type[np.float32 | np.float64]
-
-
-def csv(values: Iterable[float | Q | np.float32 | np.float64]) -> str:
-    """Serialize a numeric vector as round-trip float text."""
-    return ",".join(str(float(v)) for v in values)
 
 
 def evaluate(
@@ -71,7 +65,7 @@ def write(date: str, dtype: DType, suffix: str, raw_rows: list[Case]) -> None:
         "# function\tvariant\targs\ttemps\thours\terror\to\tscale\tk\tx",
     ]
     rows = raw_rows.copy()
-    maximum = float(np.finfo("float32" if dtype == np.float32 else "float64").max)
+    maximum = float(np.finfo(dtype).max)
     edge = dtype(1)
     neighbours = [float(np.nextafter(edge, dtype(v))) for v in (0, 2)]
     rows += [
@@ -92,14 +86,15 @@ def write(date: str, dtype: DType, suffix: str, raw_rows: list[Case]) -> None:
             o, mirror, reference = result
             assert all(np.isfinite(mirror))
             scale_q = sum(map(abs, o)) + sum(Q(abs(float(v))) for seq in (a, t, h) for v in seq)
-            unit = Q(float(np.finfo("float32" if dtype == np.float32 else "float64").eps)) * scale_q
+            unit = Q(float(np.finfo(dtype).eps)) * scale_q
             measured = max((abs(Q(m) - exact) for m, exact in zip(mirror, o, strict=True)))
             while k * unit < 4 * measured:
                 k *= 2
-            out = csv(o)
+            out = ",".join(str(float(v)) for v in o)
             scale = str(float(scale_q))
-            x = csv(reference)
-        fields = [fn, variant, *[csv(seq) for seq in (a, t, h)], error, out, scale, str(k), x]
+            x = ",".join(str(v) for v in reference)
+        lists = [",".join(str(float(v)) for v in seq) for seq in (a, t, h)]
+        fields = [fn, variant, *lists, error, out, scale, str(k), x]
         header.append("\t".join(fields))
     path = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data" / f"bins{suffix}.tsv"
     path.write_text("\n".join(header) + "\n", encoding="utf-8")
@@ -115,12 +110,10 @@ if __name__ == "__main__":
         h = [float(i % 3)] * (1 + i % 8)
         rows.append(("temperature_bins", "-", [-10.0, width], t, h, "-"))
         h = [float(rng.integers(25)) for _ in t]
-        rows.extend(
-            (
-                ("degree_days_from_bins", "cooling" if i % 2 else "heating", [18.3], t, h, "-"),
-                ("bin_energy", "-", [0.0 if i == 0 else 2.7, 18.3, 0.85], t, h, "-"),
-            )
-        )
+        rows += [
+            ("degree_days_from_bins", "cooling" if i % 2 else "heating", [18.3], t, h, "-"),
+            ("bin_energy", "-", [0.0 if i == 0 else 2.7, 18.3, 0.85], t, h, "-"),
+        ]
     for fn, a, names in (
         ("temperature_bins", [0.0, 1.0], ["lowest", "width"]),
         ("degree_days_from_bins", [18.0], ["base"]),
@@ -146,10 +139,8 @@ if __name__ == "__main__":
         ]
         rows.extend((fn, "-", b, t, h, f"InvalidInput:{name}") for b, t, h, name in invalid)
     rows.append(("bin_energy", "-", [-1.0, 18.0, 1.0], [0.0], [1.0], "InvalidInput:ua"))
-    rows.extend(
-        ("bin_energy", "-", [1.0, 18.0, bad], [0.0], [1.0], "InvalidInput:efficiency")
-        for bad in (0.0, -1.0)
-    )
+    rows += [("bin_energy", "-", [1.0, 18.0, b], [0.0], [1.0], "InvalidInput:efficiency")
+             for b in (0.0, -1.0)]
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()

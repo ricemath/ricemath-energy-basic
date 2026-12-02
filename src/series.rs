@@ -179,10 +179,9 @@ fn bin_slice<T: Float>(name: &'static str, values: &[T], rule: Rule) -> Result<(
             reason: "must not be empty",
         });
     }
-    for &value in values {
-        check(name, value, rule)?;
-    }
-    Ok(())
+    values
+        .iter()
+        .try_for_each(|&value| check(name, value, rule))
 }
 /// Checks paired bin temperatures and durations before any arithmetic.
 fn bin_inputs<T: Float>(bin_temps: &[T], hours: &[T]) -> Result<(), Error> {
@@ -198,8 +197,8 @@ fn bin_inputs<T: Float>(bin_temps: &[T], hours: &[T]) -> Result<(), Error> {
 }
 /// Adds hourly sample counts to temperature bins.
 /// # Usage
-/// Use `[lowest + j * width, lowest + (j + 1) * width)` with clamped outliers and edges in `T`.
-/// Slices must be nonempty; retain existing finite, nonnegative counts.
+/// Nonempty hourly samples increment `[lowest+j*width, lowest+(j+1)*width)` in `T`;
+/// clamp outliers to endpoint bins and retain existing finite, nonnegative counts.
 /// # Errors
 /// [`Error::InvalidInput`]: nonfinite temperatures/lowest, nonpositive width, or invalid hours.
 /// [`Error::NoValue`] means an interior edge overflows. Errors leave `hours` unchanged.
@@ -243,9 +242,8 @@ pub fn temperature_bins<T: Float>(
 }
 /// Degree days from representative bin temperatures and hours.
 /// # Usage
-/// Use matching nonempty slices, finite temperatures/base and nonnegative finite hours.
-/// Sum `hours * max(base - t, 0)` left to right in `T`, uncompensated, then divide by 24;
-/// cooling reverses the difference.
+/// Matching nonempty slices: finite temperatures/base and finite nonnegative hours.
+/// Sum `hours*max(base-t,0)` left to right in `T`, uncompensated, then /24; cooling reverses `d`.
 /// # Errors
 /// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`] means overflow.
 /// # Examples
@@ -277,8 +275,8 @@ pub fn degree_days_from_bins<T: Float>(
 }
 /// Heating energy from temperature bins, `sum(hours * ua * max(balance - t, 0) / efficiency)`.
 /// # Usage
-/// Use matching nonempty slices, finite temperatures/balance, nonnegative finite hours/`ua`,
-/// and positive finite efficiency. Keep consistent units; sum left to right in `T`, uncompensated.
+/// Matching nonempty slices: finite temperatures/balance, nonnegative finite hours/`ua`,
+/// positive finite efficiency. Use consistent units; sum left to right in `T`, uncompensated.
 /// # Errors
 /// [`Error::InvalidInput`] names the first invalid argument: `bin_temps`, `hours`,
 /// `ua`, `balance` or `efficiency`. [`Error::NoValue`] means arithmetic overflows.
