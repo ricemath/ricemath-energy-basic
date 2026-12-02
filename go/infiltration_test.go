@@ -51,6 +51,7 @@ func dataReplay[T Float](t *testing.T, name string, f func(string, [][]T) (T, er
 		a := parseFields(fields[1], ";", comma[T])
 		got, callErr := f(fields[0], a)
 		r := reports[fields[0]]
+		r.Rows++
 		status := fields[2]
 		if status == "ok" {
 			status = "-"
