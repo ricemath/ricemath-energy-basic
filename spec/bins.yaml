@@ -1,0 +1,28 @@
+name: bins
+module: series
+status: implemented
+row: BIN-METHOD-DEGREE-DAYS
+functions: [temperature_bins, degree_days_from_bins, bin_energy]
+signatures: |
+  pub fn temperature_bins<T: Float>(temps: &[T], lowest: T, width: T, hours: &mut [T]) -> Result<(), Error>
+  pub fn degree_days_from_bins<T: Float>(bin_temps: &[T], hours: &[T], base: T, kind: DegreeDayKind) -> Result<T, Error>
+  pub fn bin_energy<T: Float>(bin_temps: &[T], hours: &[T], ua: T, balance: T, efficiency: T) -> Result<T, Error>
+summary: "hourly temperature bins, degree days from bins, and bin-method heating energy"
+fixture: ../data/bins.tsv degree_days_from_bins
+formula: "bins: add one per sample in [lowest+j*width, lowest+(j+1)*width), clamping outliers; degree days: sum(hours*positive_difference)/24; energy: sum(hours*ua*max(balance-t,0)/efficiency); sums left to right in T without compensation"
+range_note: "nonempty finite temperature slices; finite lowest/base/balance; positive finite width/efficiency; nonempty finite nonnegative hours, matching bin_temps length for sums; finite nonnegative ua; interior edges and results must be finite; errors leave hours unchanged"
+citations:
+  - source: "ASHRAE bin method (public method description; not read)"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "exact fractions of rounded inputs, both types; per-row power-of-two k >= 16 and >= four times the float mirror error in eps*scale; scale=|o|_1+sum|arguments|; ordered errors and unchanged output"
+    test: tests/bins.rs
+  - route: X
+    what: "numpy.histogram with clamped outer edges and numpy.dot in float64, coarse 1e-6*scale plus O bound"
+    test: tests/bins.rs
+  - route: P
+    what: "one bin per sample equals hdd_hourly; total counts equal sample count; bin energy equals 24*ua*heating degree days/efficiency at balance=base, both types"
+    test: tests/bins.rs
+types: [f32, f64]
