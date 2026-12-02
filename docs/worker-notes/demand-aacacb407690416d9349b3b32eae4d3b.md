@@ -4,3 +4,4 @@ Validate native outcomes, wasm result bits, declarations, and wrapper calls.
 Run deliberate failure checks and the project gate; record timing and restore mutations.
 Native emitter and Node scripts written; initial check fails before module build as expected. Next build both targets and lint the emitter.
 First Rust check caught an incorrect include path introduced during editing; restored the specified ../../tests paths. Release wasm build underway.
+Focused clippy passes; types check passes with 3 exports, 3 declarations and 42 members. Native emitter and full replay now running.
