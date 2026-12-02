@@ -52,25 +52,16 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 }
 
 func sineSeriesReplay[T Float](t *testing.T) {
-	for name, f := range sineCalls[T]() {
-		if strings.Contains(name, "horizontal") || strings.Contains(name, "vertical") {
-			continue
-		}
-		want := 78
-		if strings.Contains(name, "double") {
-			want = 42
-		}
-		rcReplay(t, name, want, func(_ string, a []T, _ [][]T) (T, error) { return f(a) })
+	for name, count := range map[string]int{"hdd_single_sine": 78, "cdd_single_sine": 78, "hdd_double_sine": 42, "cdd_double_sine": 42} {
+		f := sineCalls[T]()[name]
+		rcReplay(t, name, count, func(_ string, a []T, _ [][]T) (T, error) { return f(a) })
 	}
 	for name, f := range map[string]func([]T, T) (T, error){"hdd_hourly": HddHourly[T], "cdd_hourly": CddHourly[T]} {
 		rcReplay(t, name, 29, func(_ string, a []T, l [][]T) (T, error) { return f(l[0], a[0]) })
 	}
 	rcReplay(t, "degree_day_sum", 61, func(v string, a []T, l [][]T) (T, error) {
 		p := strings.Split(v, "/")
-		kind := DegreeDayKindHeating
-		if p[0] == "cooling" {
-			kind = DegreeDayKindCooling
-		}
+		kind := map[string]DegreeDayKind{"cooling": DegreeDayKindCooling}[p[0]]
 		method := map[string]DailyMethod{"mean": DailyMethodMean, "met_office": DailyMethodMetOffice, "single_sine": DailyMethodSingleSine}[p[1]]
 		days := make([][2]T, len(l[0])/2)
 		for i := range days {
@@ -100,10 +91,7 @@ func sineSeriesData[T Float](t *testing.T, name string) {
 		} else {
 			a, temps, h := comma[T](f[2]), binNumbers[T](f[3]), binNumbers[T](f[4])
 			before := append([]T(nil), h...)
-			kind := DegreeDayKindHeating
-			if f[1] == "cooling" {
-				kind = DegreeDayKindCooling
-			}
+			kind := map[string]DegreeDayKind{"cooling": DegreeDayKindCooling}[f[1]]
 			switch f[0] {
 			case "temperature_bins":
 				callErr = TemperatureBins(temps, a[0], a[1], h)
