@@ -1,7 +1,7 @@
 package energybasic
 
 func erbs[T Float](tMean, sigma, base, days T, heating bool) (T, error) {
-	if err := checkInputs([]string{"t_mean", "sigma", "base", "days"}, []T{tMean, sigma, base, days}, []rule{finiteRule, positiveRule, finiteRule, positiveRule}); err != nil {
+	if err := checkOrderedInputs([]string{"t_mean", "sigma", "base", "days"}, []T{tMean, sigma, base, days}, []rule{finiteRule, positiveRule, finiteRule, positiveRule}); err != nil {
 		return 0, err
 	}
 	rn := sqrt(days)
@@ -19,19 +19,17 @@ func erbs[T Float](tMean, sigma, base, days T, heating bool) (T, error) {
 }
 
 // HddMonthlyErbs returns sigma*days*sqrt(days)*(max(h,0)+log1p(exp(-3.396*abs(h)))/3.396), h=(base-tMean)/(sigma*sqrt(days)), in temperature-days. InvalidInputError checks finite t_mean, positive sigma, finite base, positive days in order; NoValueError means overflow.
-
 func HddMonthlyErbs[T Float](tMean, sigma, base, days T) (T, error) {
 	return erbs(tMean, sigma, base, days, true)
 }
 
 // CddMonthlyErbs returns the Erbs temperature-days with h=(tMean-base)/(sigma*sqrt(days)). Its formula is sigma*days*sqrt(days)*(max(h,0)+log1p(exp(-3.396*abs(h)))/3.396). InvalidInputError checks t_mean, sigma, base, days as in HddMonthlyErbs; NoValueError means overflow.
-
 func CddMonthlyErbs[T Float](tMean, sigma, base, days T) (T, error) {
 	return erbs(tMean, sigma, base, days, false)
 }
 
 func hitchin[T Float](tMean, base, k, days T, heating bool) (T, error) {
-	if err := checkInputs([]string{"t_mean", "base", "k", "days"}, []T{tMean, base, k, days}, []rule{finiteRule, finiteRule, positiveRule, positiveRule}); err != nil {
+	if err := checkOrderedInputs([]string{"t_mean", "base", "k", "days"}, []T{tMean, base, k, days}, []rule{finiteRule, finiteRule, positiveRule, positiveRule}); err != nil {
 		return 0, err
 	}
 	x := tMean - base
@@ -48,13 +46,11 @@ func hitchin[T Float](tMean, base, k, days T, heating bool) (T, error) {
 }
 
 // HddMonthlyHitchin returns days*x/(1-exp(-k*x)), x=base-tMean, with zero limit days/k, in temperature-days; k is inverse temperature. InvalidInputError checks finite t_mean/base then positive k/days in order; NoValueError means overflow.
-
 func HddMonthlyHitchin[T Float](tMean, base, k, days T) (T, error) {
 	return hitchin(tMean, base, k, days, true)
 }
 
 // CddMonthlyHitchin returns days*x/(1-exp(-k*x)), x=tMean-base, with zero limit days/k, in temperature-days; k is inverse temperature. InvalidInputError checks finite t_mean/base then positive k/days in order; NoValueError means overflow.
-
 func CddMonthlyHitchin[T Float](tMean, base, k, days T) (T, error) {
 	return hitchin(tMean, base, k, days, false)
 }
