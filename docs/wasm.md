@@ -9,7 +9,7 @@ One instance is for one thread; it allocates argument and result lists, and a Ru
 |---|---|---|
 | 1 | Crate wasm/: call exports for the 29 scalar functions | done |
 | 2 | Call numbers of the network, slice and selector functions | done |
-| 3 | JavaScript wrapper wasm/js/ with types | planned |
+| 3 | JavaScript wrapper wasm/js/ with types | done |
 | 4 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
 | 5 | Document, Node example, README | planned |
 
@@ -95,3 +95,72 @@ and return its invalid-input status for `kind` or `method`.
 Fractional lengths or selectors, out-of-range integers, mismatched lengths and an odd count
 of day values return status 100. Empty temperature or day lists and zero fit lengths reach
 the C library with valid aligned pointers and return its empty-slice error.
+
+## JavaScript wrapper
+
+`wasm/js/energy-basic.js` is an ES module for Node 22 and browsers, with declarations in
+`energy-basic.d.ts`. It exports `STATUS` (frozen numeric kinds), `EnergyBasicError` and `load`.
+`await load(source)` accepts an `ArrayBuffer`, a typed array view, or a compiled
+`WebAssembly.Module`. It instantiates with `{}` imports and returns exactly `version`,
+`exports` (raw module exports), `functionNames` (the frozen array of 36 ABI names), `f64`, and `f32`.
+The wrapper does no fetching. Each precision has these 37 members:
+
+| Member | Arguments | Result |
+|---|---|---|
+| `call` | ABI name from `functionNames`, number array in the ABI layout above | new `Float64Array` copy |
+| `hddMean` | tMin, tMax, base | number |
+| `cddMean` | tMin, tMax, base | number |
+| `hddMetOffice` | tMin, tMax, base | number |
+| `cddMetOffice` | tMin, tMax, base | number |
+| `hddSingleSine` | tMin, tMax, base | number |
+| `cddSingleSine` | tMin, tMax, base | number |
+| `hddDoubleSine` | tMin, tMax, tMinNext, base | number |
+| `cddDoubleSine` | tMin, tMax, tMinNext, base | number |
+| `cddSingleSineHorizontal` | tMin, tMax, base, upper | number |
+| `cddSingleSineVertical` | tMin, tMax, base, upper | number |
+| `cddDoubleSineHorizontal` | tMin, tMax, tMinNext, base, upper | number |
+| `cddDoubleSineVertical` | tMin, tMax, tMinNext, base, upper | number |
+| `hddMonthlyErbs` | tMean, sigma, base, days | number |
+| `cddMonthlyErbs` | tMean, sigma, base, days | number |
+| `balancePoint` | tSet, gains, ua | number |
+| `degreeDayEnergy` | ua, degreeDays, efficiency | number |
+| `uaFromEnergy` | energy, degreeDays, efficiency | number |
+| `rc1TimeConstant` | r, c | number |
+| `rc1Steady` | r, tOut, q | number |
+| `rc1Step` | r, c, dt, t0, tOut, q | number |
+| `rc1HeatForSetpoint` | r, c, dt, t0, tOut, tSet | number |
+| `shermanGrimsrudFlow` | ela, dt, wind, cStack, cWind | number |
+| `enhancedFlow` | c, n, dt, wind, cStack, cWind, shelter | number |
+| `airChangesPerHour` | flow, volume | number |
+| `stackPressure` | rhoOut, g, height, tIn, tOut | number |
+| `windPressure` | rho, cp, speed | number |
+| `powerLawFlow` | c, n, dp | number |
+| `leakageArea` | c, n, dpRef, rho, cd | number |
+| `superposeFlows` | qStack, qWind, n, b | number |
+| `twoNodeSteady` | net, tOut, qAir, qMass | `[air, mass]` |
+| `twoNodeTimeConstants` | net | `[long, short]` |
+| `twoNodeStep` | net, dt, state, tOut, qAir, qMass | `[air, mass]` |
+| `powerLawFit` | dp array, q array | `{ c, n, rSquared }` |
+| `hddHourly` | temps array, base | number |
+| `cddHourly` | temps array, base | number |
+| `degreeDaySum` | days array, base, kind, method | number |
+
+`net` is `{ cAir, cMass, gAirOut, gAirMass, gMassOut }`; `state` is `[air, mass]`.
+Each day is `[tMin, tMax]`. `kind` is `"heating"` or `"cooling"`; `method` is
+`"mean"`, `"met_office"` or `"single_sine"`. Unknown names or selector texts throw
+`EnergyBasicError` with code 100 before dispatching a computation.
+
+`EnergyBasicError` copies `code`, `status` (`code & 255`), `statusName`, `position`,
+`field` and `reason`. `position` is the zero-based C argument position, or -1 if absent.
+Its name is `"EnergyBasicError"`; its message is `statusName (code N)` followed by
+nonempty field and reason texts separated by `: `. The module supplies status names and error details.
+
+Both precisions accept JavaScript numbers. In `f32`, each floating input is rounded to f32
+and each result is an f32 value widened to a JavaScript number. Lengths and selectors stay integers.
+Results and error details are copies and survive subsequent calls and memory growth.
+
+```js
+import { load } from "./wasm/js/energy-basic.js";
+const m = await load(wasmBytes); // caller-supplied ArrayBuffer or typed array
+console.log(m.f64.hddMetOffice(5, 20, 15.5)); // 4.125
+```
