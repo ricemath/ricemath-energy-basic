@@ -27,30 +27,25 @@ func opt(field string) (float64, bool) {
 	return v, ok
 }
 
-// args rounds scalar arguments to T; '-' means none.
-func args[T Float](field string) []T {
+func parseFields[T any](field, sep string, parse func(string) T) []T {
 	if field == "-" {
 		return nil
 	}
-	fields := strings.Split(field, ";")
-	a := make([]T, len(fields))
+	fields := strings.Split(field, sep)
+	out := make([]T, len(fields))
 	for i, v := range fields {
-		a[i] = fromF64[T](num(v))
+		out[i] = parse(v)
 	}
-	return a
+	return out
 }
 
-// lists uses '|' between slices, '()' for empty, and '-' for none.
+// args rounds scalars to T; '-' is none. lists uses '|', '()' empty, '-' none.
+func args[T Float](field string) []T {
+	return parseFields(field, ";", func(v string) T { return fromF64[T](num(v)) })
+}
+
 func lists[T Float](field string) [][]T {
-	if field == "-" {
-		return nil
-	}
-	fields := strings.Split(field, "|")
-	a := make([][]T, len(fields))
-	for i, v := range fields {
-		a[i] = args[T](strings.ReplaceAll(v, "()", "-"))
-	}
-	return a
+	return parseFields(field, "|", func(v string) []T { return args[T](strings.ReplaceAll(v, "()", "-")) })
 }
 
 type replayReport struct {

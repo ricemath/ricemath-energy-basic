@@ -11,7 +11,7 @@ func balanceFunctions[T Float]() [3]func(T, T, T) (T, error) {
 }
 
 func replayBalance[T Float](t *testing.T) {
-	t.Helper()
+	floatHelpers[T](t)
 	names := [3]string{"balance_point", "degree_day_energy", "ua_from_energy"}
 	counts := [3][3]int{{46, 10, 36}, {37, 10, 27}, {29, 11, 18}}
 	for i, f := range balanceFunctions[T]() {
@@ -23,7 +23,7 @@ func replayBalance[T Float](t *testing.T) {
 func TestReplayF64(t *testing.T) { replayBalance[float64](t) }
 func TestReplayF32(t *testing.T) { replayBalance[float32](t) }
 func balanceProperties[T Float](t *testing.T) {
-	t.Helper()
+	invalidBalance[T](t)
 	for _, a := range [][3]float64{{0, 1, 1}, {125, 1800, .85}, {.125, .75, 1.25}, {10000, .001, .3}} {
 		ua, dd, eff := T(a[0]), T(a[1]), T(a[2])
 		e, err := DegreeDayEnergy(ua, dd, eff)
@@ -39,7 +39,7 @@ func balanceProperties[T Float](t *testing.T) {
 	}
 }
 
-func TestBalancePointInverseAndZeroIdentities(t *testing.T) {
+func TestBalancePointInverseAndZeroIdentitiesAndUaFromEnergyInvalidInputsAndNonfiniteResults(t *testing.T) {
 	balanceProperties[float64](t)
 	balanceProperties[float32](t)
 }
@@ -56,7 +56,6 @@ func TestDegreeDayEnergyF32AgreesWithF64(t *testing.T) {
 }
 
 func invalidBalance[T Float](t *testing.T) {
-	t.Helper()
 	nan := T(math.NaN())
 	bad := [3][][3]T{{{1, 0, 0}, {nan, nan, 0}, {1, nan, 0}}, {{1, 1, 0}, {-1, -1, 0}, {1, -1, 0}}, {{1, 1, 0}, {-1, 0, 0}, {1, 0, 0}}}
 	names := [3][3]string{{"ua", "t_set", "gains"}, {"efficiency", "ua", "degree_days"}, {"efficiency", "energy", "degree_days"}}
@@ -76,9 +75,4 @@ func invalidBalance[T Float](t *testing.T) {
 		_, err := f(a[i][0], a[i][1], a[i][2])
 		require(t, errors.Is(err, ErrNoValue), "expected NoValue: %v", err)
 	}
-}
-
-func TestUaFromEnergyInvalidInputsAndNonfiniteResults(t *testing.T) {
-	invalidBalance[float64](t)
-	invalidBalance[float32](t)
 }
