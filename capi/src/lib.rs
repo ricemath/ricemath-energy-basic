@@ -180,6 +180,10 @@ mod tests {
         }};
     }
 
+    fn equal<T: Copy + core::fmt::Debug + PartialEq>(actual: T, expected: T) {
+        assert_eq!(actual, expected);
+    }
+
     macro_rules! check {
         ($mode:ident, $f64:ident, $f32:ident, $expected:expr, ($($arg:expr),+)) => {
             check!(@one f64, $mode, $f64, $expected, ($($arg),+));
@@ -189,25 +193,25 @@ mod tests {
             type Real = $t;
             let mut out: Real = 123.0;
             let expected: Real = ($core)($($arg),+).unwrap();
-            assert_eq!(call!($f($($arg),+, &raw mut out)), 0);
-            assert_eq!(out.to_bits(), expected.to_bits());
+            equal(call!($f($($arg),+, &raw mut out)), 0);
+            equal(out.to_bits(), expected.to_bits());
         }};
         (@one $t:ty, value, $f:ident, $expected:expr, ($($arg:expr),+)) => {{
             type Real = $t;
             let mut out: Real = 123.0;
             let expected: Real = $expected;
-            assert_eq!(call!($f($($arg),+, &raw mut out)), 0);
-            assert_eq!(out.to_bits(), expected.to_bits());
+            equal(call!($f($($arg),+, &raw mut out)), 0);
+            equal(out.to_bits(), expected.to_bits());
         }};
         (@one $t:ty, code, $f:ident, $expected:expr, ($($arg:expr),+)) => {{
             type Real = $t;
             let mut out: Real = 123.0;
-            assert_eq!(call!($f($($arg),+, &raw mut out)), $expected);
-            assert_eq!(out.to_bits(), Real::to_bits(123.0));
+            equal(call!($f($($arg),+, &raw mut out)), $expected);
+            equal(out.to_bits(), Real::to_bits(123.0));
         }};
         (@one $t:ty, null, $f:ident, $expected:expr, ($($arg:expr),+)) => {{
             type Real = $t;
-            assert_eq!(call!($f($($arg),+, core::ptr::null_mut::<Real>())), $expected);
+            equal(call!($f($($arg),+, core::ptr::null_mut::<Real>())), $expected);
         }};
     }
 
