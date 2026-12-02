@@ -5,49 +5,47 @@ import datetime as dt
 import math
 import pathlib
 import platform
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
+from typing import Any
 
 import mpmath as mp
 import numpy as np
 import scipy
 import scipy.stats
 
-Scalar = np.float32 | np.float64
+Ctor = Callable[[Any], Any]
 Case = tuple[str, str, list[float], list[float], list[float], str]
 GOLDEN_STEPS = 60
 
 
-def degree(t: mp.mpf, base: mp.mpf, *, heating: bool) -> mp.mpf:
-    """Degrees on the counted side of the base, never negative."""
-    return max((base - t) if heating else (t - base), mp.mpf(0))
-
-
-def regress(t: list[mp.mpf], e: list[mp.mpf], base: mp.mpf,
-            *, heating: bool) -> list[mp.mpf] | None:
-    """Centred two-pass regression in mpmath: intercept, slope, r squared; None if no spread."""
-    x = [degree(v, base, heating=heating) for v in t]
-    n = len(x)
-    mx = mp.fsum(x) / n
-    my = mp.fsum(e) / n
-    sxx = mp.fsum((a - mx) ** 2 for a in x)
-    sxy = mp.fsum((a - mx) * (b - my) for a, b in zip(x, e, strict=True))
-    syy = mp.fsum((b - my) ** 2 for b in e)
+def regress(t: list[float], e: list[float], base: float, ctor: Ctor,
+            *, heating: bool) -> list[Any] | None:
+    """Centred two-pass sums in type ctor: intercept, slope, r squared; None if no spread."""
+    zero = ctor(0)
+    b = ctor(base)
+    x = [max((b - ctor(v)) if heating else (ctor(v) - b), zero) for v in t]
+    y = [ctor(v) for v in e]
+    n = ctor(len(x))
+    mx, my = sum(x, zero) / n, sum(y, zero) / n
+    sxx = sum([(a - mx) * (a - mx) for a in x], zero)
+    sxy = sum([(a - mx) * (c - my) for a, c in zip(x, y, strict=True)], zero)
+    syy = sum([(c - my) * (c - my) for c in y], zero)
     if sxx == 0:
         return None
     slope = sxy / sxx
-    r2 = mp.mpf(1) if syy == 0 else min(sxy * sxy / (sxx * syy), mp.mpf(1))
+    r2 = ctor(1) if syy == 0 else min(sxy * sxy / (sxx * syy), ctor(1))
     return [my - slope * mx, slope, r2]
 
 
-def search_oracle(t: list[mp.mpf], e: list[mp.mpf], span: tuple[mp.mpf, mp.mpf],
-                  steps: int, *, heating: bool) -> tuple[list[mp.mpf], bool] | None:
-    """Grid then golden-section search in mpmath. The flag is True when the best grid values tie."""
-    lo, hi = span
-    width = (hi - lo) / steps
+def search(t: list[float], e: list[float], span: tuple[float, float], steps: int, ctor: Ctor,
+           *, heating: bool) -> tuple[list[Any], bool] | None:
+    """Grid then golden-section search in type ctor; the flag is True when best grid values tie."""
+    lo, hi = ctor(span[0]), ctor(span[1])
+    width = (hi - lo) / ctor(steps)
     grid = []
     for j in range(steps + 1):
-        base = hi if j == steps else lo + j * width
-        fit = regress(t, e, base, heating=heating)
+        base = hi if j == steps else lo + ctor(j) * width
+        fit = regress(t, e, base, ctor, heating=heating)
         if fit is not None:
             grid.append((base, fit[2]))
     if not grid:
@@ -57,94 +55,21 @@ def search_oracle(t: list[mp.mpf], e: list[mp.mpf], span: tuple[mp.mpf, mp.mpf],
         if item[1] > best[1]:
             best = item
     others = sorted((r for b, r in grid if b != best[0]), reverse=True)
-    tie = bool(others) and abs(best[1] - others[0]) <= mp.mpf("1e-6") * abs(best[1])
+    tie = bool(others) and abs(best[1] - others[0]) <= ctor(1e-6) * abs(best[1])
     a, b = max(best[0] - width, lo), min(best[0] + width, hi)
-    ratio = (mp.sqrt(5) - 1) / 2
-
-    def score(base: mp.mpf) -> mp.mpf:
-        fit = regress(t, e, base, heating=heating)
-        return mp.mpf(-1) if fit is None else fit[2]
-
+    ratio = (ctor(5) ** ctor(0.5) - ctor(1)) * ctor(0.5)
     for _ in range(GOLDEN_STEPS):
         c, d = b - (b - a) * ratio, a + (b - a) * ratio
-        if score(c) > score(d):
-            b = d
-        else:
-            a = c
-    base = (a + b) / 2
-    fit = regress(t, e, base, heating=heating)
-    return None if fit is None else [base, *fit], tie
-
-
-def regress_float(t: list[Scalar], e: list[Scalar], base: Scalar,
-                  *, heating: bool) -> list[Scalar] | None:
-    """Run the same method in the float type of the base, step by step."""
-    dtype = type(base)
-    zero = dtype(0)
-    x = [max((base - v) if heating else (v - base), zero) for v in t]
-    n = zero
-    sx = zero
-    sy = zero
-    for a, b in zip(x, e, strict=True):
-        n = dtype(n + dtype(1))
-        sx = dtype(sx + a)
-        sy = dtype(sy + b)
-    mx, my = dtype(sx / n), dtype(sy / n)
-    sxx = sxy = syy = zero
-    for a, b in zip(x, e, strict=True):
-        da, db = dtype(a - mx), dtype(b - my)
-        sxx = dtype(sxx + dtype(da * da))
-        sxy = dtype(sxy + dtype(da * db))
-        syy = dtype(syy + dtype(db * db))
-    if sxx == 0:
-        return None
-    slope = dtype(sxy / sxx)
-    r2 = dtype(1) if syy == 0 else min(dtype(dtype(sxy * sxy) / dtype(sxx * syy)), dtype(1))
-    return [dtype(my - dtype(slope * mx)), slope, r2]
-
-
-def search_float(t: list[Scalar], e: list[Scalar], span: tuple[Scalar, Scalar],
-                 steps: int, *, heating: bool) -> list[Scalar] | None:
-    """Run the same search in the float type of the span."""
-    lo, hi = span
-    dtype = type(lo)
-    one = dtype(1)
-    steps_t = dtype(0)
-    for _ in range(steps):
-        steps_t = dtype(steps_t + one)
-    width = dtype(dtype(hi - lo) / steps_t)
-    best: tuple[Scalar, Scalar] | None = None
-    index = dtype(0)
-    for j in range(steps + 1):
-        base = hi if j == steps else dtype(lo + dtype(index * width))
-        index = dtype(index + one)
-        fit = regress_float(t, e, base, heating=heating)
-        if fit is not None and (best is None or fit[2] > best[1]):
-            best = (base, fit[2])
-    if best is None:
-        return None
-    a = max(lo, dtype(best[0] - width))
-    b = min(hi, dtype(best[0] + width))
-    ratio = dtype(dtype(np.sqrt(dtype(5))) - one) * dtype(0.5)
-
-    def score(base: Scalar) -> Scalar:
-        fit = regress_float(t, e, base, heating=heating)
-        return dtype(-1) if fit is None else fit[2]
-
-    for _ in range(GOLDEN_STEPS):
-        c = dtype(b - dtype(dtype(b - a) * ratio))
-        d = dtype(a + dtype(dtype(b - a) * ratio))
-        if score(c) > score(d):
-            b = d
-        else:
-            a = c
-    base = dtype(dtype(a + b) * dtype(0.5))
-    fit = regress_float(t, e, base, heating=heating)
-    return None if fit is None else [base, *fit]
+        fits = [regress(t, e, v, ctor, heating=heating) for v in (c, d)]
+        sc, sd = [ctor(-1) if f is None else f[2] for f in fits]
+        a, b = (a, d) if sc > sd else (c, b)
+    base = (a + b) * ctor(0.5)
+    fit = regress(t, e, base, ctor, heating=heating)
+    return None if fit is None else ([base, *fit], tie)
 
 
 def series(rng: np.random.Generator, n: int, base: float, *, heating: bool,
-           dtype: type[Scalar]) -> tuple[list[float], list[float]]:
+           dtype: Ctor) -> tuple[list[float], list[float]]:
     """Seasonal mean temperatures and energy from a known base plus seeded noise."""
     phase = rng.uniform(0, 2 * math.pi)
     idx = np.arange(n)
@@ -154,7 +79,7 @@ def series(rng: np.random.Generator, n: int, base: float, *, heating: bool,
     return [float(dtype(v)) for v in t], [float(dtype(v)) for v in e]
 
 
-def cases(dtype: type[Scalar]) -> Iterator[Case]:
+def cases(dtype: Ctor) -> Iterator[Case]:
     """Deterministic ok rows (status ok) and error rows for one type."""
     rng = np.random.default_rng(20261201)
     sizes = [12, 12, 24, 36, 52, 60, 90, 120, 12, 24, 52, 365]
@@ -188,10 +113,10 @@ def cases(dtype: type[Scalar]) -> Iterator[Case]:
 
 def fmt(values: list[float]) -> str:
     """Comma separated shortest repr of floats."""
-    return ",".join(str(float(v)) for v in values)
+    return ",".join(str(v) for v in values)
 
 
-def row(case: Case, dtype: type[Scalar]) -> str | None:
+def row(case: Case, dtype: Ctor) -> str | None:
     """One TSV line, or None when the case must be left out."""
     name, kind, params, t, e, status = case
     heating = kind == "heating"
@@ -199,41 +124,32 @@ def row(case: Case, dtype: type[Scalar]) -> str | None:
     head = f"{name}\t{kind}\t{shown}\t{fmt(t)}\t{fmt(e)}\t"
     if status != "ok":
         return head + f"{status}\t-\t-\t-\t-"
-    mt, me = [mp.mpf(v) for v in t], [mp.mpf(v) for v in e]
-    inputs = [abs(v) for v in t + e]
-    mean_in = mp.fsum(mp.mpf(v) for v in inputs) / len(inputs)
-    eps = mp.mpf(float(np.finfo(dtype).eps))
+    mpf = mp.mpf
     if name == "degree_day_regression":
-        o = regress(mt, me, mp.mpf(params[0]), heating=heating)
-        y = regress_float([dtype(v) for v in t], [dtype(v) for v in e], dtype(params[0]),
-                          heating=heating)
-        base_x = mp.mpf(params[0])
+        o, y = (regress(t, e, params[0], c, heating=heating) for c in (mpf, dtype))
+        base_x = mpf(params[0])
     else:
-        steps = int(params[2])
-        span = (mp.mpf(params[0]), mp.mpf(params[1]))
-        found = search_oracle(mt, me, span, steps, heating=heating)
-        if found is None or found[1]:
+        found = [search(t, e, (params[0], params[1]), int(params[2]), c, heating=heating)
+                 for c in (mpf, dtype)]
+        if None in found or found[0][1] or found[1][1]:
             return None
-        o = found[0]
-        y = search_float([dtype(v) for v in t], [dtype(v) for v in e],
-                         (dtype(params[0]), dtype(params[1])), steps, heating=heating)
+        o, y = found[0][0], found[1][0]
         base_x = o[0]
     if o is None or y is None:
         return None
+    mean_in = mp.fsum(abs(mpf(v)) for v in t + e) / (len(t) + len(e))
+    eps = mpf(float(np.finfo(dtype).eps))
     scales = [abs(v) + mean_in for v in o]
-    units = max(abs(mp.mpf(float(a)) - b) / (eps * s) for a, b, s in zip(y, o, scales, strict=True))
+    units = max(abs(mpf(float(a)) - b) / (eps * s) for a, b, s in zip(y, o, scales, strict=True))
     k = 2 ** max(4, math.ceil(mp.log(max(1, 16 * units), 2)))
     if k > 2 ** (np.finfo(dtype).nmant - 8):
         return None
-    x_values = np.array([float(v) for v in t])
     lin = scipy.stats.linregress(
-        [float(degree(mp.mpf(v), base_x, heating=heating)) for v in x_values],
-        [float(v) for v in e])
+        [float(max((base_x - v) if heating else (v - base_x), 0)) for v in t], e)
     xs = [float(lin.intercept), float(lin.slope), float(lin.rvalue) ** 2]
     if name == "variable_base_fit":
         xs = [float(base_x), *xs]
-    return (head + f"ok\t{fmt([float(v) for v in o])}\t{k}\t"
-            f"{fmt([float(s) for s in scales])}\t{fmt(xs)}")
+    return (head + f"ok\t{fmt(o)}\t{k}\t{fmt(scales)}\t{fmt(xs)}")
 
 
 def main() -> None:
@@ -241,10 +157,10 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", type=dt.date.fromisoformat, required=True)
     date = parser.parse_args().date
-    mp.mp.dps = 60
+    mp.mp.dps = 60  # noqa: RUF100
     target = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     target.mkdir(parents=True, exist_ok=True)
-    for dtype, suffix in [(np.float64, ""), (np.float32, "_f32")]:
+    for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
         header = (f"# gen_variable_base.py v1; Python {platform.python_version()}; "
                   f"mpmath {mp.__version__}; numpy {np.__version__}; "
                   f"scipy {scipy.__version__}; {date}; 60 digits")
