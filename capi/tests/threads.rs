@@ -21,17 +21,21 @@ fn dirty_detail() -> RmEnergybasicErrorDetail {
     }
 }
 
-fn call(k: usize) -> (i32, Vec<u64>, RmEnergybasicErrorDetail) {
-    let v = f64::from(u32::try_from(k).unwrap_or_default());
-    let mut out = [123.0_f64; 2];
-    let mut detail = dirty_detail();
-    let net = RmEnergybasicTwoNode {
+fn network(k: usize, v: f64) -> RmEnergybasicTwoNode<f64> {
+    RmEnergybasicTwoNode {
         c_air: if k == 3 { 0.0 } else { 1e6 + v },
         c_mass: 2e7 + v,
         g_air_out: if k == 7 { 0.0 } else { 100.0 },
         g_air_mass: if k == 7 { 0.0 } else { 500.0 },
         g_mass_out: if k == 7 { 0.0 } else { 20.0 },
-    };
+    }
+}
+
+fn call(k: usize) -> (i32, Vec<u64>, RmEnergybasicErrorDetail) {
+    let v = f64::from(u32::try_from(k).unwrap_or_default());
+    let mut out = [123.0_f64; 2];
+    let mut detail = dirty_detail();
+    let net = network(k, v);
     let state = [20.0 + v, if k == 11 { f64::NAN } else { 19.0 }];
     let state_ptr = if k == 15 {
         ptr::null()
