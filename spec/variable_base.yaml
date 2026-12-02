@@ -1,0 +1,34 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: variable_base
+module: fit
+status: implemented
+row: ENERGY-VARIABLE-BASE-REGRESSION
+functions: [degree_day_regression, variable_base_fit]
+signatures: |
+  pub fn degree_day_regression<T: Float>(t_mean: &[T], energy: &[T], base: T, kind: DegreeDayKind) -> Result<[T; 3], Error>
+  pub fn variable_base_fit<T: Float>(t_mean: &[T], energy: &[T], kind: DegreeDayKind, base_lo: T, base_hi: T, steps: usize) -> Result<[T; 4], Error>
+summary: "the regression of energy on degree days at a base, and the variable-base (PRISM style) search of the base with the best r squared"
+fixture: ../data/variable_base.tsv variable_base_fit
+formula: "x = max(base - t, 0) (heating) or max(t - base, 0) (cooling); slope = Sxy/Sxx, intercept = mean y - slope mean x, r^2 = min(Sxy^2/(Sxx Syy), 1); grid search of r^2 then golden-section refine"
+range_note: "t_mean at least 3 points, energy of the same length, all finite; base_hi > base_lo; steps at least 2; NoValue when the degrees have no spread"
+citations:
+  - source: "Fels (1986), PRISM, the variable-base degree-day regression (public method description)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (Python package, BSD-3-Clause), version 1.4.1"
+    locator: "routes O only; the documentation was used, the source was not read"
+    read: none
+  - source: "scipy (Python package, BSD-3-Clause), version 1.18.1"
+    locator: "route X only (stats.linregress); the source was not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 60 digits of the same sums and search, variable_base.tsv and its _f32 twin; the bound k eps scale of the header; the error rows (NoValue, InvalidInput with its name)"
+    test: tests/variable_base.rs
+  - route: X
+    what: "scipy.stats.linregress at the found base (coarse)"
+    test: tests/variable_base.rs
+  - route: P
+    what: "noise-free data give the base within the search width and r^2 = 1"
+    test: tests/variable_base.rs
+types: [f32, f64]
