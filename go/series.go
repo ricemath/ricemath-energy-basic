@@ -52,31 +52,23 @@ func HddHourly[T Float](temps []T, base T) (T, error) { return hourly(temps, bas
 // CddHourly returns sum(max(t-base,0))/24 in temperature-days for hourly samples. InvalidInputError names empty/nonfinite temps or nonfinite base; NoValueError means overflow.
 func CddHourly[T Float](temps []T, base T) (T, error) { return hourly(temps, base, false) }
 
-func seriesDaily[T Float](kind DegreeDayKind, method DailyMethod) (func(T, T, T) (T, error), error) {
-	if kind != DegreeDayKindHeating && kind != DegreeDayKindCooling {
-		return nil, &InvalidInputError{Name: "kind", Reason: "must be heating or cooling"}
-	}
-	methods := [][2]func(T, T, T) (T, error){
-		{HddMean[T], CddMean[T]}, {HddMetOffice[T], CddMetOffice[T]}, {HddSingleSine[T], CddSingleSine[T]},
-	}
-	if method < DailyMethodMean || method > DailyMethodSingleSine {
-		return nil, &InvalidInputError{Name: "method", Reason: "must be mean, met_office or single_sine"}
-	}
-	return methods[method][kind], nil
-}
-
 // DegreeDaySum sums daily extrema estimates in temperature-days, left to right. InvalidInputError names empty days, invalid selectors or the first invalid daily input; NoValueError means overflow.
 func DegreeDaySum[T Float](days [][2]T, base T, kind DegreeDayKind, method DailyMethod) (T, error) {
 	if len(days) == 0 {
 		return 0, &InvalidInputError{Name: "days", Reason: "must not be empty"}
 	}
-	f, err := seriesDaily[T](kind, method)
-	if err != nil {
-		return 0, err
+	if kind != DegreeDayKindHeating && kind != DegreeDayKindCooling {
+		return 0, &InvalidInputError{Name: "kind", Reason: "must be heating or cooling"}
+	}
+	methods := [][2]func(T, T, T) (T, error){
+		{HddMean[T], CddMean[T]}, {HddMetOffice[T], CddMetOffice[T]}, {HddSingleSine[T], CddSingleSine[T]},
+	}
+	if method < DailyMethodMean || method > DailyMethodSingleSine {
+		return 0, &InvalidInputError{Name: "method", Reason: "must be mean, met_office or single_sine"}
 	}
 	acc := T(0)
 	for _, d := range days {
-		v, err := f(d[0], d[1], base)
+		v, err := methods[method][kind](d[0], d[1], base)
 		if err != nil {
 			return 0, err
 		}

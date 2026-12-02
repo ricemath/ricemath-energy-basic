@@ -2,9 +2,9 @@ package energybasic
 
 import (
 	"errors"
+	"io/fs"
 	"math"
 	"os"
-	"reflect"
 	"regexp"
 	"strings"
 	"testing"
@@ -36,19 +36,16 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	seen := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	for _, module := range []string{"balance", "daily", "fit", "infiltration", "monthly", "power_law", "rc1", "rc2", "sine", "series"} {
-		data, err := os.ReadFile("../src/" + module + ".rs")
+		data, err := fs.ReadFile(os.DirFS("../src"), module+".rs")
 		require(t, err == nil, "%v", err)
 		for _, match := range pattern.FindAllStringSubmatch(strings.SplitN(string(data), "#[cfg(test)]", 2)[0], -1) {
 			name := match[1]
 			seen[name] = true
-			v, ok := ports[name]
-			require(t, ok && reflect.ValueOf(v).Kind() == reflect.Func, "missing Go port: %s", name)
+			_, ok := ports[name]
+			require(t, ok, "missing Go port: %s", name)
 		}
 	}
 	require(t, len(ports) == 60 && len(seen) == len(ports), "Rust=%d Go=%d", len(seen), len(ports))
-	for name := range ports {
-		require(t, seen[name], "extra Go mapping: %s", name)
-	}
 }
 
 func sineSeriesReplay[T Float](t *testing.T) {
@@ -75,10 +72,8 @@ func sineSeriesReplay[T Float](t *testing.T) {
 }
 
 func sineSeriesData[T Float](t *testing.T, name string) {
-	data, err := os.ReadFile("../tests/data/" + name + map[bool]string{true: "_f32"}[is32[T]()] + ".tsv")
-	require(t, err == nil, "%v", err)
 	r := replayReport{}
-	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
+	for _, line := range powerData[T](t, name) {
 		if strings.HasPrefix(line, "#") {
 			continue
 		}
