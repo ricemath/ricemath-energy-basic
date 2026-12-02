@@ -76,7 +76,7 @@ def search(
 
 
 def series(
-    rng: Any, n: int, base: float, *, heating: bool, dtype: Any
+    rng: np.random.Generator, n: int, base: float, *, heating: bool, dtype: type
 ) -> tuple[list[float], list[float]]:
     """Seasonal mean temperatures and energy from a known base plus seeded noise."""
     phase = rng.uniform(0, 2 * math.pi)
@@ -87,7 +87,7 @@ def series(
     return [float(dtype(v)) for v in t], [float(dtype(v)) for v in e]
 
 
-def cases(dtype: Any) -> Iterator[Case]:
+def cases(dtype: type) -> Iterator[Case]:
     """Deterministic ok rows (status ok) and error rows for one type."""
     rng = np.random.default_rng(20261201)
     sizes = [12, 12, 24, 36, 52, 60, 90, 120, 12, 24, 52, 365]
@@ -128,7 +128,7 @@ def fmt(values: Sequence[Any]) -> str:
     return ",".join(str(float(v)) for v in values)
 
 
-def row(case: Case, dtype: Any) -> str | None:
+def row(case: Case, dtype: type) -> str | None:
     """One TSV line, or None when the case must be left out."""
     name, kind, params, t, e, status = case
     heating = kind == "heating"
@@ -190,9 +190,8 @@ def main() -> None:
             "# function\tkind\tparams\tt_mean\tenergy\tstatus/name\to\tk\tscale\tx",
         ]
         for case in cases(dtype):
-            with np.errstate(over="ignore", invalid="ignore"):
-                with mp.workdps(60):
-                    line = row(case, dtype)
+            with np.errstate(over="ignore", invalid="ignore"), mp.workdps(60):
+                line = row(case, dtype)
             if line is not None:
                 lines.append(line)
         (target / f"variable_base{suffix}.tsv").write_text(
