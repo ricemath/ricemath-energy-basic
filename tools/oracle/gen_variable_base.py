@@ -173,7 +173,6 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", type=dt.date.fromisoformat, required=True)
     date = parser.parse_args().date
-    mp.mp.dps = 60
     target = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     target.mkdir(parents=True, exist_ok=True)
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
@@ -192,7 +191,8 @@ def main() -> None:
         ]
         for case in cases(dtype):
             with np.errstate(over="ignore", invalid="ignore"):
-                line = row(case, dtype)
+                with mp.workdps(60):
+                    line = row(case, dtype)
             if line is not None:
                 lines.append(line)
         (target / f"variable_base{suffix}.tsv").write_text(
