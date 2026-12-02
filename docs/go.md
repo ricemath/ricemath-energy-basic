@@ -26,11 +26,7 @@ require github.com/ricemath/ricemath-energy-basic-rust/go v0.0.0
 replace github.com/ricemath/ricemath-energy-basic-rust/go => ../ricemath-energy-basic-rust/go
 ```
 
-Import the package with:
-
-```go
-import energybasic "github.com/ricemath/ricemath-energy-basic-rust/go"
-```
+Import `github.com/ricemath/ricemath-energy-basic-rust/go` as `energybasic`.
 
 ## API
 
@@ -123,9 +119,7 @@ The caller keeps one consistent set of units; the package checks no unit and mak
 
 ## Errors
 
-Inputs are checked in argument order; the first failing input is reported. `ErrInvalidInput` identifies invalid, nonfinite or out-of-domain inputs; `ErrNoValue` identifies valid inputs for which no finite result exists. Use `errors.Is(err, energybasic.ErrInvalidInput)` or `errors.Is(err, energybasic.ErrNoValue)` to classify an error, including wrapped errors. Use `errors.As` with a `*InvalidInputError` or `*NoValueError` target to inspect the fields. The Example section shows both classification and field access.
-
-The concrete error texts match Rust `Display`:
+Inputs are checked in argument order; the first failing input is reported. `ErrInvalidInput` identifies invalid, nonfinite or out-of-domain inputs; `ErrNoValue` identifies valid inputs for which no finite result exists. Use `errors.Is(err, energybasic.ErrInvalidInput)` or `errors.Is(err, energybasic.ErrNoValue)` to classify an error, including wrapped errors. Use `errors.As` with a `*InvalidInputError` or `*NoValueError` target to inspect the fields. The Example section shows both classification and field access. The concrete error texts match Rust `Display`:
 
 ```text
 invalid input {name}: {reason}
@@ -136,20 +130,13 @@ no value: {reason}
 
 ## Results and bits
 
-Go functions take the arithmetic steps of the Rust code, but Go's `math` transcendental functions do not use the Rust `libm` algorithms. Go computes the `float32` transcendental operations in `float64` and converts the result back. A Go result can therefore differ from the Rust result in the last bits: Go and Rust results are not bit-identical. Go tests hold every result within the tolerance of its fixture row, using the same bounds as the Rust tests. These bounds measure numerical error, not agreement with measured building performance.
-
-Products that feed a sum are written `T(x*y) + z`; the explicit conversion forces rounding so an architecture cannot fuse the product and sum into an FMA. This preserves the required operation order in both precisions.
+Go functions take the arithmetic steps of the Rust code, but Go's `math` transcendental functions do not use the Rust `libm` algorithms. Go computes the `float32` transcendental operations in `float64` and converts the result back. A Go result can therefore differ from the Rust result in the last bits: Go and Rust results are not bit-identical. Go tests hold every result within the tolerance of its fixture row, using the same bounds as the Rust tests. These bounds measure numerical error, not agreement with measured building performance. Products that feed a sum are written `T(x*y) + z`; the explicit conversion forces rounding so an architecture cannot fuse the product and sum into an FMA. This preserves the required operation order in both precisions.
 
 ## Tests
 
 Tests replay `tests/fixtures/values.tsv` and `values_f32.tsv`, including errors and row-specific tolerances. Additional generated tables in `tests/data/` cover `triangle`, `variable_base`, `hitchin`, `tracer_gas`, `wind_profile`, `neutral_level`, `rc1_series`, `rc2_series`, `sine_cutoff` and `bins`, each as `.tsv` and `_f32.tsv`. Property tests cover identities and edge cases. The document tests check the two marked example code blocks and their combined output below, and check every function name against `TestEveryRustFunctionHasAGoFunction`.
 
-Run the focused checks from the repository root:
-
-```sh
-cd go
-go test -race -run 'Example|Docs' -v ./...
-```
+From `go/`, run `go test -race -run 'Example|Docs' -v ./...` for the focused checks.
 
 Run `nice -n 10 tools/gate.sh` from the repository root for the full gate. Its Go steps use the local toolchain and disable module downloads (`GOTOOLCHAIN=local`, `GOPROXY=off`, `GOWORK=off`). From `go/`, the checks are:
 
@@ -177,9 +164,7 @@ The `linux/s390x` target checks a big-endian build. Cross builds do not execute 
 
 ## Example
 
-[go/example_test.go](../go/example_test.go) contains five executable examples. Numbers print with `fmt.Printf` and ten significant digits (`%.10g`). Each example's `// Output:` block is checked by `go test`. Arguments come from the first successful row for each function in `values.tsv`, except the triangle example, whose table is `tests/data/triangle.tsv`. The error example uses the first `hdd_mean` error row in `values.tsv` (`InvalidInput:t_min`).
-
-The following two bodies run inside functions in package `energybasic_test`. They use the package import shown above, plus standard-library imports `fmt`, `errors` and `math`.
+[go/example_test.go](../go/example_test.go) contains five executable examples. Numbers print with `fmt.Printf` and ten significant digits (`%.10g`). Each example's `// Output:` block is checked by `go test`. Arguments come from the first successful row for each function in `values.tsv`, except the triangle example, whose table is `tests/data/triangle.tsv`. The error example uses the first `hdd_mean` error row in `values.tsv` (`InvalidInput:t_min`). The following two bodies run inside functions in package `energybasic_test`. They use the package import shown above, plus standard-library imports `fmt`, `errors` and `math`.
 
 ```go
 balance, err := energybasic.BalancePoint(18.0, -100.0, 50.0)
@@ -198,8 +183,6 @@ if errors.As(err, &invalid) {
 }
 fmt.Printf("%v\n", err)
 ```
-
-Their combined output is checked against the marked examples:
 
 <!-- expected output of go/example_test.go -->
 ```text
