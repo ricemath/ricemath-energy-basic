@@ -1,12 +1,14 @@
 """Generate independent Hitchin O/S values and target-type mirror bounds."""
 import argparse
 import datetime as dt
+import importlib
 import pathlib
 import platform
+from importlib.metadata import version
 
-import mpmath as mp
 import numpy as np
-import scipy
+
+mp = importlib.import_module("mpmath")
 
 
 def generate(dtype: type[np.float32] | type[np.float64], date: dt.date) -> None:
@@ -16,7 +18,7 @@ def generate(dtype: type[np.float32] | type[np.float64], date: dt.date) -> None:
     rows += [[np.nan, 0, 1, 30], [0, np.inf, 1, 30], [0, 0, 0, 30], [0, 0, 1, 0]]
     rows += [[-1e38, 0, 1, 30]]
     lines = [(f"# gen_hitchin.py v1; {date}; Python {platform.python_version()}; "
-             f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}"),
+             f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {version('scipy')}"),
              ("# O 70 digits; S 100 digits (mpmath limit at zero); X plain float64; "
              "bound k*eps*scale; scale=|o|+days*(|t|+|base|); k power of 2 >=4*mirror error")]
     for i, raw in enumerate(rows):
@@ -49,7 +51,7 @@ def generate(dtype: type[np.float32] | type[np.float64], date: dt.date) -> None:
             continue
         scale = abs(o) + d * (abs(t) + abs(b))
         bound = 4
-        while bound < 4 * abs(float(mirror) - o) / (float(np.finfo(dtype).eps) * scale):
+        while bound < 4 * abs(float(mirror) - o) / (float(np.finfo("f4" if dtype is np.float32 else "f8").eps) * scale):
             bound *= 2
         lines.append(
             prefix + f"ok\t{mp.nstr(o, 70)}\t{bound}\t{mp.nstr(scale, 70)}\t{float(cross)!r}"
@@ -63,5 +65,5 @@ def generate(dtype: type[np.float32] | type[np.float64], date: dt.date) -> None:
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True, type=dt.date.fromisoformat)
-    for target in [np.float64, np.float32]:
+    for target in (np.float64, np.float32):
         generate(target, parser.parse_args().date)
