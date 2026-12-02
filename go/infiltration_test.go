@@ -36,11 +36,18 @@ func infiltrationReplay[T Float](t *testing.T) {
 
 // dataReplay checks the separate tracer/Hitchin tables without changing the shared replay helper.
 func dataReplay[T Float](t *testing.T, name string, f func(string, [][]T) (T, error)) {
-	suffix := ""
-	if is32[T]() {
-		suffix = "_f32"
+	var b []byte
+	var err error
+	switch {
+	case name == "hitchin" && is32[T]():
+		b, err = os.ReadFile("../tests/data/hitchin_f32.tsv")
+	case name == "hitchin":
+		b, err = os.ReadFile("../tests/data/hitchin.tsv")
+	case is32[T]():
+		b, err = os.ReadFile("../tests/data/tracer_gas_f32.tsv")
+	default:
+		b, err = os.ReadFile("../tests/data/tracer_gas.tsv")
 	}
-	b, err := os.ReadFile("../tests/data/" + name + suffix + ".tsv")
 	require(t, err == nil, "read references: %v", err)
 	reports := make(map[string]replayReport)
 	for _, line := range strings.Split(strings.TrimSpace(string(b)), "\n") {
