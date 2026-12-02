@@ -1,7 +1,7 @@
 """Generate wind speed profile references without calling the Rust implementation."""
 
 import argparse
-import datetime
+import datetime as dt
 import math
 import pathlib
 import platform
@@ -112,7 +112,10 @@ def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
     suffix = "_f32" if dtype is np.float32 else ""
     lines = [
         f"# generator: tools/oracle/gen_wind_profile.py version 1; date: {date}",
-        f"# Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
+        (
+            f"# Python {platform.python_version()}; mpmath {mp.__version__}; "
+            f"numpy {np.__version__}; scipy {scipy.__version__}"
+        ),
         "# Route O: mpmath 60 digits; route X: NumPy float64 direct power/log forms",
         "# bound: |y-o| <= k eps scale; scale = |o| (1 + sum |ln(ratio)| * exponent)",
         "# k: power of two >= 16 and >= 4 * float mirror error / (eps scale)",
@@ -159,7 +162,7 @@ def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
 def main() -> None:
     """Generate both supported types for an explicit date."""
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--date", required=True, type=datetime.date.fromisoformat)
+    parser.add_argument("--date", required=True, type=dt.date.fromisoformat)
     options = parser.parse_args()
     mp.mp.dps = 60
     for dtype in [np.float64, np.float32]:
