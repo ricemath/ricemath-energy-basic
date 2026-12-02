@@ -257,10 +257,102 @@ mod tests {
             .unwrap()
             .into()
     }
+    fn network_cases<T: Float>() {
+        use ricemath_energy_basic::{DailyMethod, DegreeDayKind, TwoNode, fit, rc2, series};
+        let args = [1e6, 2e7, 100.1, 500.2, 20.3, 3600.1, 20.2, 19.3, 5.4, 1000.5, 200.6];
+        let a = args.map(T::from_f64);
+        let net = TwoNode { c_air: a[0], c_mass: a[1], g_air_out: a[2], g_air_mass: a[3], g_mass_out: a[4] };
+        let mut out = Vec::new();
+        for (number, input, expected) in [
+            (29, [&args[..5], &args[8..]].concat(), rc2::two_node_steady(&net, a[8], a[9], a[10]).unwrap()),
+            (30, args[..5].to_vec(), rc2::two_node_time_constants(&net).unwrap()),
+            (31, args.to_vec(), rc2::two_node_step(&net, a[5], [a[6], a[7]], a[8], a[9], a[10]).unwrap()),
+        ] {
+            call::<T>(number, &input, &mut out).unwrap();
+            assert_eq!(out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), expected.map(|v| v.to_f64().to_bits()));
+        }
+        let pressures = [10.0, 20.0, 30.0, 50.0];
+        let flows = [0.4, 0.62, 0.8, 1.1];
+        let fit = fit::power_law_fit(&pressures.map(T::from_f64), &flows.map(T::from_f64)).unwrap();
+        call::<T>(32, &[&[4.0, 4.0], &pressures[..], &flows[..]].concat(), &mut out).unwrap();
+        assert_eq!(out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(), [fit.c, fit.n, fit.r_squared].map(|v| v.to_f64().to_bits()));
+        let base = T::from_f64(15.5);
+        let temperatures = [5.1, 16.2, 20.3];
+        let temps = temperatures.map(T::from_f64);
+        for (number, expected) in [(33, series::hdd_hourly(&temps, base)), (34, series::cdd_hourly(&temps, base))] {
+            call::<T>(number, &[&[15.5], &temperatures[..]].concat(), &mut out).unwrap();
+            assert_eq!(out, vec![expected.unwrap().to_f64()]);
+        }
+        let days = [[5.1, 15.2], [8.3, 22.4], [12.5, 30.6]];
+        let typed_days = days.map(|day| day.map(T::from_f64));
+        for (kind_code, kind) in [(0.0, DegreeDayKind::Heating), (1.0, DegreeDayKind::Cooling)] {
+            for (method_code, method) in [(0.0, DailyMethod::Mean), (1.0, DailyMethod::MetOffice), (2.0, DailyMethod::SingleSine)] {
+                let input = [&[15.5, kind_code, method_code], days.as_flattened()].concat();
+                call::<T>(35, &input, &mut out).unwrap();
+                let expected = series::degree_day_sum(&typed_days, base, kind, method).unwrap();
+                assert_eq!(out[0].to_bits(), expected.to_f64().to_bits());
+                assert_eq!(out.len(), 1);
+            }
+        }
+    }
+    #[test]
+    fn network_slice_selector_bits_match_core() {
+        network_cases::<f64>();
+        network_cases::<f32>();
+    }
+    #[test]
+    fn c_example_results_match_document() {
+        let document = include_str!("../../docs/c-api.md");
+        for (number, args, name) in [
+            (31, vec![1e6, 2e7, 100.0, 500.0, 20.0, 3600.0, 20.0, 19.0, 5.0, 1000.0, 200.0], "two_node_step"),
+            (32, vec![4.0, 4.0, 10.0, 20.0, 30.0, 50.0, 0.4, 0.62, 0.8, 1.1], "power_law_fit"),
+            (35, vec![15.5, 0.0, 2.0, 5.0, 15.0, 8.0, 22.0, 12.0, 30.0], "degree_day_sum"),
+        ] {
+            let line = document.lines().find(|line| line.starts_with(&format!("{name} "))).unwrap();
+            let expected: Vec<f64> = line.split_whitespace().skip(1).map(|v| v.parse().unwrap()).collect();
+            let mut out = Vec::new();
+            call::<f64>(number, &args, &mut out).unwrap();
+            assert_eq!(out, expected);
+        }
+    }
+    fn extended_errors<T: Float>() {
+        for (number, args, code, field) in [
+            (29, vec![0.0, 2e7, 100.0, 500.0, 20.0, 5.0, 1000.0, 200.0], 257, "c_air"),
+            (32, vec![4.0, 0.0, 10.0, 20.0, 30.0], 100, ""),
+            (32, vec![0.5, 0.0], 100, ""), (32, vec![0.0, -1.0], 100, ""),
+            (32, vec![f64::INFINITY, 0.0], 100, ""), (32, vec![f64::MAX, 0.0], 100, ""),
+            (35, vec![15.5, 0.5, 2.0], 100, ""), (35, vec![15.5, 0.0, 0.5], 100, ""),
+            (35, vec![15.5, f64::NAN, 2.0], 100, ""),
+            (35, vec![15.5, 2147483648.0, 2.0], 100, ""),
+            (35, vec![15.5, 0.0, -2147483649.0], 100, ""),
+            (35, vec![15.5, 0.0, 2.0, 5.0], 100, ""),
+            (35, vec![15.5, 7.0, 2.0], 1025, "kind"),
+            (35, vec![15.5, 0.0, 7.0], 1281, "method"),
+            (29, vec![], 100, ""), (30, vec![1.0; 6], 100, ""),
+            (31, vec![1.0; 10], 100, ""), (32, vec![0.0], 100, ""),
+            (33, vec![], 100, ""), (34, vec![], 100, ""), (35, vec![15.5], 100, ""),
+        ] {
+            load(&[5.0, 15.0, 18.0]);
+            assert_eq!(run::<T>(0), 0);
+            load(&args);
+            assert_eq!(run::<T>(number), code);
+            STATE.with_borrow(|s| { assert!(s.results.is_empty()); assert_eq!(text(&s.detail.field), field); });
+        }
+        for (number, args) in [(32, vec![0.0, 0.0]), (33, vec![15.5]), (34, vec![15.5]), (35, vec![15.5, 0.0, 2.0])] {
+            load(&args);
+            assert_eq!(run::<T>(number), 257);
+            STATE.with_borrow(|s| { assert!(s.results.is_empty()); assert_eq!(s.detail.code, 257); });
+        }
+    }
+    #[test]
+    fn extended_call_errors_and_empty_slices() {
+        extended_errors::<f64>();
+        extended_errors::<f32>();
+    }
     #[test]
     fn bad_calls_clear_results_and_explain_fault() {
         for (number, args, reason) in [
-            (29, vec![5.0, 15.0, 18.0], "unknown function number"),
+            (36, vec![5.0, 15.0, 18.0], "unknown function number"),
             (0, vec![5.0, 15.0], "wrong argument count"),
             (0, vec![], "wrong argument count"),
         ] {
@@ -282,10 +374,10 @@ mod tests {
     }
     #[test]
     fn names_layout_status_and_version() {
-        let names = "hdd_mean,cdd_mean,hdd_met_office,cdd_met_office,hdd_single_sine,cdd_single_sine,hdd_double_sine,cdd_double_sine,cdd_single_sine_horizontal,cdd_single_sine_vertical,cdd_double_sine_horizontal,cdd_double_sine_vertical,hdd_monthly_erbs,cdd_monthly_erbs,balance_point,degree_day_energy,ua_from_energy,rc1_time_constant,rc1_steady,rc1_step,rc1_heat_for_setpoint,sherman_grimsrud_flow,enhanced_flow,air_changes_per_hour,stack_pressure,wind_pressure,power_law_flow,leakage_area,superpose_flows";
+        let names = "hdd_mean,cdd_mean,hdd_met_office,cdd_met_office,hdd_single_sine,cdd_single_sine,hdd_double_sine,cdd_double_sine,cdd_single_sine_horizontal,cdd_single_sine_vertical,cdd_double_sine_horizontal,cdd_double_sine_vertical,hdd_monthly_erbs,cdd_monthly_erbs,balance_point,degree_day_energy,ua_from_energy,rc1_time_constant,rc1_steady,rc1_step,rc1_heat_for_setpoint,sherman_grimsrud_flow,enhanced_flow,air_changes_per_hour,stack_pressure,wind_pressure,power_law_flow,leakage_area,superpose_flows,two_node_steady,two_node_time_constants,two_node_step,power_law_fit,hdd_hourly,cdd_hourly,degree_day_sum";
         let header = include_str!("../../capi/include/ricemath_energybasic.h");
         let mut remainder = header;
-        assert_eq!(FUNCTION_NAMES.len(), 29);
+        assert_eq!(FUNCTION_NAMES.len(), 36);
         for (name, expected) in FUNCTION_NAMES.iter().zip(names.split(',')) {
             assert_eq!(name.to_str().unwrap(), expected);
             let prototype = format!("rm_energybasic_{expected}(");
@@ -300,7 +392,7 @@ mod tests {
         // SAFETY: the C version function returns a static nul-terminated string.
         let version = unsafe { CStr::from_ptr(capi::rm_energybasic_version()) };
         assert_eq!(version.to_str().unwrap(), ricemath_energy_basic::VERSION);
-        assert_eq!(rm_energybasic_wasm_function_count(), 29);
-        assert_eq!(rm_energybasic_wasm_function_name(29), 0);
+        assert_eq!(rm_energybasic_wasm_function_count(), 36);
+        assert_eq!(rm_energybasic_wasm_function_name(36), 0);
     }
 }
