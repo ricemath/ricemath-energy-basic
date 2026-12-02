@@ -66,11 +66,6 @@ fn replay<T: Float>(data: &str) {
     }
     assert!(counts.into_iter().all(|n| n >= 40));
 }
-#[test]
-fn replay_types() {
-    replay::<f64>(include_str!("data/bins.tsv"));
-    replay::<f32>(include_str!("data/bins_f32.tsv"));
-}
 fn properties<T: Float>() {
     let temps: Vec<T> = (-24..24).map(|i| T::from_f64(f64::from(i) * 0.5)).collect();
     let hours = vec![T::ONE; temps.len()];
@@ -84,7 +79,9 @@ fn properties<T: Float>() {
     assert_eq!(bins.iter().fold(T::ZERO, |a, &b| a + b), T::from_f64(48.0));
 }
 #[test]
-fn route_p() {
+fn routes_o_x_p() {
+    replay::<f64>(include_str!("data/bins.tsv"));
+    replay::<f32>(include_str!("data/bins_f32.tsv"));
     properties::<f64>();
     properties::<f32>();
 }
