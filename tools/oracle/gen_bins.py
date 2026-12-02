@@ -71,7 +71,8 @@ def evaluate(
             index = sum(exact >= aq[0] + j * aq[1] for j in range(1, len(h)))
             o[index] += 1
             mirror[sum(value >= edge for edge in edges)] += dtype(1)
-        x = np.histogram(np.asarray(t, dtype=np.float64), [-np.inf, *edges, np.inf])[0] + h
+        wide_edges = float(a[0]) + np.arange(1, len(h), dtype=np.float64) * float(a[1])
+        x = np.histogram(np.asarray(t, dtype=np.float64), [-np.inf, *wide_edges, np.inf])[0] + h
     else:
         base = aq[0] if fn == "degree_days_from_bins" else aq[1]
         d = [max(v - base if variant == "cooling" else base - v, Q(0)) for v in tq]
@@ -114,7 +115,7 @@ def write(date: str, dtype: DType, suffix: str) -> None:
              ("bin_energy", "-", [maximum, 18.0, 0.5], [0.0], [maximum], "NoValue")]
     for fn, variant, args, temps, hours, error in rows:
         a, t, h = [np.asarray(v, dtype=dtype) for v in (args, temps, hours)]
-        out, scale, k, x = "", "0", 16, ""
+        out, scale, k, x = "-", "0", 16, "-"
         if error == "NoValue":
             result = evaluate(fn, variant, [a, t, h], dtype)
             assert result is None or not all(np.isfinite(result[1]))
