@@ -14,28 +14,18 @@ fn numbers<T: Float>(s: &str) -> Vec<T> {
 fn replay<T: Float>(data: &str) {
     let mut counts = [0; 3];
     for line in data.lines().filter(|l| !l.starts_with('#')) {
-        let [
-            function,
-            variant,
-            args,
-            temps,
-            hours,
-            error,
-            oracle,
-            scale,
-            k,
-            x,
-        ]: [&str; 10] = line.split('\t').collect::<Vec<_>>().try_into().unwrap();
+        let [f, v, args, temps, hours, error, oracle, scale, k, x]: [&str; 10] =
+            line.split('\t').collect::<Vec<_>>().try_into().unwrap();
         let a = numbers::<T>(args);
         let t = numbers::<T>(temps);
         let mut h = numbers::<T>(hours);
         let before = h.clone();
-        let kind = if variant == "cooling" {
+        let kind = if v == "cooling" {
             DegreeDayKind::Cooling
         } else {
             DegreeDayKind::Heating
         };
-        let (index, got) = match function {
+        let (index, got) = match f {
             "temperature_bins" => (
                 0,
                 temperature_bins(&t, a[0], a[1], &mut h).map(|()| h.clone()),
