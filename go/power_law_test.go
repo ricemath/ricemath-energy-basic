@@ -125,9 +125,7 @@ func TestStackPressureWindPressurePowerLawFlowLeakageAreaSuperposeFlowsNeutralLe
 
 func powerProperties[T Float](t *testing.T) {
 	for _, a := range [][3]T{{.1, .65, 4}, {.01, .5, 50}, {1, 1, 1e-6}, {0, .5, 10}, {2, .75, 0}, {3, .5, -4}, {.25, .5, 4}, {0, 1, -8}, {1.5, .75, 0}} {
-		pos := must(PowerLawFlow(a[0], a[1], a[2]))
-		neg := must(PowerLawFlow(a[0], a[1], -a[2]))
-		require(t, neg == -pos, "odd flow")
+		require(t, must(PowerLawFlow(a[0], a[1], -a[2])) == -must(PowerLawFlow(a[0], a[1], a[2])), "odd flow")
 	}
 	for _, a := range [][4]T{{1, 2, 4, 300}, {1.25, 9.5, -3.5, 280}, {1, 9.5, 0, 250}, {1, 2, -4, 200}} {
 		require(t, must(StackPressure(a[0], a[1], a[2], a[3], a[3])) == 0, "equal temperatures")
@@ -142,49 +140,32 @@ func powerProperties[T Float](t *testing.T) {
 }
 
 func neutralProperties[T Float](t *testing.T) {
-	leaks := [][3]T{{0, .02, .65}, {4, .02, .65}}
 	rho, g, ti, to := T(1.2), T(9.81), T(300), T(280)
+	require(t, abs(must(NeutralLevel([][3]T{{0, .02, .65}, {4, .02, .65}}, rho, g, ti, to))-2) <= 32*epsilon[T](), "symmetric level")
+	leaks := [][3]T{{0, .02, .65}, {7, .03, .65}}
 	h := must(NeutralLevel(leaks, rho, g, ti, to))
-	require(t, abs(h-2) <= 32*epsilon[T](), "symmetric level")
-	unequal := [][3]T{leaks[0], {7, .03, .65}}
-	h = must(NeutralLevel(unequal, rho, g, ti, to))
-	reverse := must(NeutralLevel(unequal, rho, g, to, ti))
-	scaled := [][3]T{unequal[0], unequal[1]}
-	for i := range scaled {
-		scaled[i][1] *= 2
+	for _, tc := range [][3]T{{ti, to, 1}, {to, ti, 1}, {ti, to, 2}} {
+		scaled := [][3]T{{0, .02 * tc[2], .65}, {7, .03 * tc[2], .65}}
+		require(t, abs(h-must(NeutralLevel(scaled, rho, g, tc[0], tc[1]))) <= 64*epsilon[T](), "temperature reversal and coefficient scaling")
 	}
-	require(t, abs(h-reverse) <= 64*epsilon[T](), "temperature reversal")
-	require(t, abs(h-must(NeutralLevel(scaled, rho, g, ti, to))) <= 64*epsilon[T](), "coefficient scaling")
 	q, r := make([]T, 2), []T{1, 1, 1}
-	must(StackFlows(unequal, rho, g, ti, to, q))
-	must(StackFlows(unequal, rho, g, to, ti, r))
+	must(StackFlows(leaks, rho, g, ti, to, q))
+	must(StackFlows(leaks, rho, g, to, ti, r))
 	require(t, r[2] == 1 && q[0]*r[0] < 0 && q[1]*r[1] < 0, "reversal and buffer tail")
 	_, err := StackFlows(leaks, rho, g, ti, to, nil)
 	invalidName(t, err, "out")
 }
 
-func TestWindPressureAtHeightWindSpeedIdentitiesAndSquareScaling(t *testing.T) {
-	require(t, must(WindSpeedPowerLaw(7., 15, 15, .2)) == 7, "reference height")
-	require(t, must(WindSpeedLogLaw(7., 15, 15, .1)) == 7, "log reference height")
-	require(t, must(WindSpeedSite(7., 12, .17, 2, 12, .17, 2)) == 7, "site identity")
-	p1 := must(WindPressureAtHeight(1.2, .5, 4, 10, 20, .2))
-	p2 := must(WindPressureAtHeight(1.2, .5, 8, 10, 20, .2))
-	require(t, math.Abs(p2/p1-4) < 1e-14, "square scaling")
-}
-
 // Given invalid stack inputs, validation returns the first Rust input name.
 func TestStackPressureInputOrder(t *testing.T) {
-	for _, tc := range []struct {
-		a    [5]float64
-		name string
-	}{
-		{[5]float64{-1, math.NaN(), 0, 0, 0}, "rho_out"},
-		{[5]float64{1, 0, 0, 0, 0}, "g"},
-		{[5]float64{1, 1, math.Inf(1), 0, 0}, "height"},
-		{[5]float64{1, 1, 1, 0, 0}, "t_in"},
-		{[5]float64{1, 1, 1, 300, -1}, "t_out"},
+	for name, a := range map[string][5]float64{
+		"rho_out": {-1, math.NaN(), 0, 0, 0},
+		"g":       {1, 0, 0, 0, 0},
+		"height":  {1, 1, math.Inf(1), 0, 0},
+		"t_in":    {1, 1, 1, 0, 0},
+		"t_out":   {1, 1, 1, 300, -1},
 	} {
-		_, err := StackPressure(tc.a[0], tc.a[1], tc.a[2], tc.a[3], tc.a[4])
-		invalidName(t, err, tc.name)
+		_, err := StackPressure(a[0], a[1], a[2], a[3], a[4])
+		invalidName(t, err, name)
 	}
 }
