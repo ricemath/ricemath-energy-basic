@@ -14,3 +14,4 @@ Gate passed Rust no_std tests, rustdoc and microcontroller builds; C and binding
 Gate passed Rust, C, wasm and 244 binding tests, then staticcheck could not write its home cache. Rerunning unchanged gate with writable temporary cache environment.
 Implementation review confirms Rust validation order, bounded neutral-level bisection and partial-output semantics; no fixture, dependency or shared Go file changed. Waiting for gate with writable caches.
 Gate rerun again passes Rust/C/wasm and binding tests; Go format checks pass and static analysis now uses writable temporary cache paths.
+- 2026-12-02T21:00:17Z launcher: no commit for 60 s; 482 s elapsed. Files changed so far: docs/worker-notes/demand-fc762fdadcbb4efeba1a6a24e623ea8e.md, go/power_law.go, go/power_law_test.go.
