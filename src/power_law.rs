@@ -23,6 +23,8 @@
 //! superpose:  inv = 1 / n;  inner = pow(q_stack, inv) + pow(q_wind, inv)
 //!                 + b * pow(q_stack * q_wind, inv * 0.5)
 //!             inner < 0: NoValue;  pow(inner, n)
+//!
+//! Wind profiles are also provided for transferring measured speed to another height.
 //! ```
 
 use crate::error::{Error, Rule, check, finite};
@@ -129,6 +131,128 @@ pub fn wind_pressure<T: Float>(rho: T, cp: T, speed: T) -> Result<T, Error> {
     check("rho", rho, Rule::Positive)?;
     check("cp", cp, Rule::Finite)?;
     check("speed", speed, Rule::NonNegative)?;
+    finite(T::HALF * rho * cp * (speed * speed), "overflow")
+}
+
+/// Wind speed at height `z` using the power law `speed_ref (z / z_ref)^alpha`.
+///
+/// # Usage
+///
+/// Use caller-supplied reference speed, reference height, target height and exponent.
+/// Speeds are non-negative, heights positive, and `alpha` non-negative.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`] means overflow.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_energy_basic::power_law::wind_speed_power_law;
+/// assert_eq!(wind_speed_power_law(4.0_f64, 10.0, 10.0, 0.2).unwrap(), 4.0);
+/// ```
+///
+/// # See also
+///
+/// [`wind_speed_log_law`], [`wind_speed_site`].
+pub fn wind_speed_power_law<T: Float>(speed_ref: T, z_ref: T, z: T, alpha: T) -> Result<T, Error> {
+    check("speed_ref", speed_ref, Rule::NonNegative)?;
+    check("z_ref", z_ref, Rule::Positive)?;
+    check("z", z, Rule::Positive)?;
+    check("alpha", alpha, Rule::NonNegative)?;
+    finite(speed_ref * (z / z_ref).powf(alpha), "overflow")
+}
+
+/// Wind speed at height `z` using the logarithmic profile.
+///
+/// # Usage
+///
+/// `z` and `z_ref` must both exceed the caller-supplied roughness length `z0`.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`] means overflow.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_energy_basic::power_law::wind_speed_log_law;
+/// assert_eq!(wind_speed_log_law(3.0_f64, 10.0, 10.0, 0.1).unwrap(), 3.0);
+/// ```
+///
+/// # See also
+///
+/// [`wind_speed_power_law`], [`wind_speed_site`].
+pub fn wind_speed_log_law<T: Float>(speed_ref: T, z_ref: T, z: T, z0: T) -> Result<T, Error> {
+    check("speed_ref", speed_ref, Rule::NonNegative)?;
+    check("z_ref", z_ref, Rule::Positive)?;
+    check("z", z, Rule::Positive)?;
+    check("z0", z0, Rule::Positive)?;
+    if z0 >= z || z0 >= z_ref {
+        return Err(Error::InvalidInput { name: "z0", reason: "must be below z and z_ref" });
+    }
+    finite(speed_ref * (z / z0).ln() / (z_ref / z0).ln(), "overflow")
+}
+
+/// Transfer a met-station wind speed to a site using two power-law profiles.
+///
+/// # Usage
+///
+/// Heights and displacement heights are positive; exponents and speed are non-negative.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`] means overflow.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_energy_basic::power_law::wind_speed_site;
+/// assert_eq!(wind_speed_site(5.0_f64, 10.0, 0.2, 2.0, 10.0, 0.2, 2.0).unwrap(), 5.0);
+/// ```
+///
+/// # See also
+///
+/// [`wind_speed_power_law`], [`wind_speed_log_law`].
+pub fn wind_speed_site<T: Float>(speed_met: T, z_met: T, alpha_met: T, delta_met: T, z: T, alpha: T, delta: T) -> Result<T, Error> {
+    check("speed_met", speed_met, Rule::NonNegative)?;
+    check("z_met", z_met, Rule::Positive)?;
+    check("alpha_met", alpha_met, Rule::NonNegative)?;
+    check("delta_met", delta_met, Rule::Positive)?;
+    check("z", z, Rule::Positive)?;
+    check("alpha", alpha, Rule::NonNegative)?;
+    check("delta", delta, Rule::Positive)?;
+    finite(speed_met * (delta_met / z_met).powf(alpha_met) * (z / delta).powf(alpha), "overflow")
+}
+
+/// Wind pressure at height `z` using the power-law speed profile.
+///
+/// # Usage
+///
+/// Uses [`wind_speed_power_law`] and [`wind_pressure`] with caller-supplied air density and coefficient.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`] means overflow.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_energy_basic::power_law::wind_pressure_at_height;
+/// assert_eq!(wind_pressure_at_height(1.0_f64, 0.5, 4.0, 10.0, 10.0, 0.2).unwrap(), 4.0);
+/// ```
+///
+/// # See also
+///
+/// [`wind_pressure`], [`wind_speed_power_law`].
+pub fn wind_pressure_at_height<T: Float>(rho: T, cp: T, speed_ref: T, z_ref: T, z: T, alpha: T) -> Result<T, Error> {
+    check("rho", rho, Rule::Positive)?;
+    check("cp", cp, Rule::Finite)?;
+    check("speed_ref", speed_ref, Rule::NonNegative)?;
+    check("z_ref", z_ref, Rule::Positive)?;
+    check("z", z, Rule::Positive)?;
+    check("alpha", alpha, Rule::NonNegative)?;
+    let speed = wind_speed_power_law(speed_ref, z_ref, z, alpha)?;
     finite(T::HALF * rho * cp * (speed * speed), "overflow")
 }
 
