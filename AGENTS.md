@@ -110,3 +110,12 @@ This crate follows lint standard v1 (`tools/lint/`). New code passes it, and no 
 | `tools/lint/` | Lint standard v1: configuration, baseline and `check_lints.py` |
 | `spec/` | One spec per function module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+
+The last argument of each fallible C function is a caller-owned detail pointer; null is allowed.
+`rm_energybasic_error_kind`, `rm_energybasic_error_kind_name` and `rm_energybasic_version` omit it.
+Use small `Fault` errors; only `finish` writes the entire detail struct, including on panic.
+The order is null checks, core call, output on success, detail write, then return.
+The code gives the C argument position; `field` gives the original core input name.
+Each call uses caller-owned storage; the library keeps no stored error state.
