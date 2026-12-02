@@ -17,8 +17,7 @@ func sineArea[T Float](lo, hi, base T, heating bool) T {
 		return max(mean-base, 0)
 	}
 	s := (base - mean) / amp
-	th := sineAngle(s)
-	cs := sqrt(T(1-s) * T(1+s))
+	th, cs := sineAngle(s), sqrt(T(1-s)*T(1+s))
 	pi := T(math.Pi)
 	halfPi := pi * .5
 	if heating {
