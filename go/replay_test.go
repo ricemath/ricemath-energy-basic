@@ -102,7 +102,9 @@ func replay[T Float](t replayTester, function string, f func(string, []T, [][]T)
 	if r.ErrorRows > r.Rows || r.XRows > r.Rows || !isFinite(r.Worst) {
 		failures = append(failures, "inconsistent report")
 	}
-	require(t, !(len(failures) > 0), "failed rows: %d\n%s", len(failures), strings.Join(failures, "\n"))
+	if len(failures) > 0 {
+		t.Errorf("failed rows: %d\n%s", len(failures), strings.Join(failures, "\n"))
+	}
 	return r
 }
 
