@@ -36,11 +36,7 @@ func infiltrationReplay[T Float](t *testing.T) {
 
 // dataReplay checks the separate tracer/Hitchin tables without changing the shared replay helper.
 func dataReplay[T Float](t *testing.T, name string, f func(string, [][]T) (T, error)) {
-	suffix := ".tsv"
-	if is32[T]() {
-		suffix = "_f32.tsv"
-	}
-	b, err := os.ReadFile("../tests/data/" + name + suffix)
+	b, err := os.ReadFile("../tests/data/" + name + map[bool]string{true: "_f32"}[is32[T]()] + ".tsv")
 	require(t, err == nil, "read references: %v", err)
 	reports := make(map[string]replayReport)
 	for _, line := range strings.Split(strings.TrimSpace(string(b)), "\n") {
@@ -62,6 +58,7 @@ func dataReplay[T Float](t *testing.T, name string, f func(string, [][]T) (T, er
 		x := fields[6]
 		if name == "hitchin" && status == "-" {
 			require(t, math.Abs(num(x)-num(fields[3])) <= 1e-5*num(fields[5]), "Hitchin route X: %s", line)
+			r.XRows++
 			x = "-"
 		}
 		cols := map[string]string{"error": status, "o": fields[3], "k": fields[4], "scale": fields[5], "x": x}
@@ -77,8 +74,8 @@ func dataReplay[T Float](t *testing.T, name string, f func(string, [][]T) (T, er
 	if name == "hitchin" {
 		require(t, total == 11, "Hitchin rows: %d", total)
 	} else {
-		for fn, minCount := range map[string]int{"ach_from_decay": 20, "ach_from_decay_series": 15, "ach_from_constant_injection": 10} {
-			require(t, reports[fn].Rows >= minCount, "missing tracer rows: %s", fn)
+		for fn, minCount := range map[string]int{"ach_from_decay": 21, "ach_from_decay_series": 17, "ach_from_constant_injection": 12} {
+			require(t, reports[fn].Rows == minCount, "missing tracer rows: %s", fn)
 		}
 	}
 }
@@ -133,13 +130,10 @@ func infiltrationErrors[T Float](t *testing.T) {
 	invalidName(t, err, "c")
 	_, err = ShermanGrimsrudFlow(T(1), nan, T(-1), T(0), T(0))
 	invalidName(t, err, "dt")
-	for _, tc := range []struct {
-		flow, volume T
-		name         string
-	}{{1, 0, "volume"}, {-1, 0, "flow"}} {
-		_, err = AirChangesPerHour(tc.flow, tc.volume)
-		invalidName(t, err, tc.name)
-	}
+	_, err = AirChangesPerHour(T(1), T(0))
+	invalidName(t, err, "volume")
+	_, err = AirChangesPerHour(T(-1), T(0))
+	invalidName(t, err, "flow")
 	largest, tiny := fromF64[T](math.MaxFloat64), fromF64[T](math.SmallestNonzeroFloat64)
 	if is32[T]() {
 		largest, tiny = T(math.MaxFloat32), T(math.SmallestNonzeroFloat32)

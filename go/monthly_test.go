@@ -49,9 +49,7 @@ func TestHddMonthlyHitchinCddMonthlyHitchinPropertiesAndDegreeDaysHitchinMonths(
 		}
 		want := 0.
 		for _, a := range months {
-			v, e := f(a[0], 18, .71, a[1])
-			require(t, e == nil, "%v", e)
-			want += v
+			want += must(f(a[0], 18, .71, a[1]))
 		}
 		got, e := DegreeDaysHitchinMonths(months, 18, .71, kind)
 		require(t, e == nil && got == want, "months: %g %g %v", got, want, e)
