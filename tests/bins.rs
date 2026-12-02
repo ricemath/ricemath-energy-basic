@@ -3,14 +3,12 @@ use ricemath_energy_basic::series::{
     bin_energy, degree_days_from_bins, hdd_hourly, temperature_bins,
 };
 use ricemath_energy_basic::{DegreeDayKind, Error, Float};
-
 fn numbers<T: Float>(s: &str) -> Vec<T> {
     s.split(',')
         .filter(|s| !s.is_empty())
         .map(|s| T::from_f64(s.parse().unwrap()))
         .collect()
 }
-
 fn replay<T: Float>(data: &str) {
     let mut counts = [0; 3];
     for line in data.lines().filter(|l| !l.starts_with('#')) {
@@ -68,16 +66,11 @@ fn replay<T: Float>(data: &str) {
     }
     assert!(counts.into_iter().all(|n| n >= 40));
 }
-
 #[test]
-fn replay_f64() {
+fn replay_types() {
     replay::<f64>(include_str!("data/bins.tsv"));
-}
-#[test]
-fn replay_f32() {
     replay::<f32>(include_str!("data/bins_f32.tsv"));
 }
-
 fn properties<T: Float>() {
     let temps: Vec<T> = (-24..24).map(|i| T::from_f64(f64::from(i) * 0.5)).collect();
     let hours = vec![T::ONE; temps.len()];
