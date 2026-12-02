@@ -1,64 +1,189 @@
 package energybasic
 
 import (
- "errors"
- "math"
- "os"
- "strings"
- "testing"
+	"errors"
+	"math"
+	"os"
+	"strings"
+	"testing"
 )
 
-func dailyFunctions[T Float]() []func(T,T,T)(T,error) { return []func(T,T,T)(T,error){HddMean[T],CddMean[T],HddMetOffice[T],CddMetOffice[T],HddSingleTriangle[T],CddSingleTriangle[T]} }
+func dailyFunctions[T Float]() []func(T, T, T) (T, error) {
+	return []func(T, T, T) (T, error){HddMean[T], CddMean[T], HddMetOffice[T], CddMetOffice[T], HddSingleTriangle[T], CddSingleTriangle[T]}
+}
+
 func dailyReplay[T Float](t *testing.T) {
- for i,name := range []string{"hdd_mean","cdd_mean","hdd_met_office","cdd_met_office"} {
-  r:=replay3(t,name,dailyFunctions[T]()[i]); t.Logf("%s: %+v",name,r)
-  errors,x:=10,0; if i<2 { x=68 }; if is32[T]() && i%2==0 { errors++; if i==0 { x-- } }
-  require(t,r.Rows==78 && r.ErrorRows==errors && r.XRows==x,"report: %+v",r)
- }
- replayData[T](t,"triangle",232)
+	for i, name := range []string{"hdd_mean", "cdd_mean", "hdd_met_office", "cdd_met_office"} {
+		r := replay3(t, name, dailyFunctions[T]()[i])
+		t.Logf("%s: %+v", name, r)
+		errors, x := 10, 0
+		if i < 2 {
+			x = 68
+		}
+		if is32[T]() && i%2 == 0 {
+			errors++
+			if i == 0 {
+				x--
+			}
+		}
+		require(t, r.Rows == 78 && r.ErrorRows == errors && r.XRows == x, "report: %+v", r)
+	}
+	replayData[T](t, "triangle", 232)
 }
-func TestHddMeanCddMeanHddMetOfficeCddMetOfficeReplay(t *testing.T) { dailyReplay[float64](t); dailyReplay[float32](t) }
-func dataRows[T Float](t *testing.T,name string) [][]string {
- t.Helper(); if is32[T]() { name+="_f32" }; data,err:=os.ReadFile("../tests/data/"+name+".tsv"); require(t,err==nil,"%v",err)
- var rows [][]string; for _,line:=range strings.Split(strings.TrimSpace(string(data)),"\n") { if !strings.HasPrefix(line,"#") { rows=append(rows,strings.Split(line,"\t")) } }; return rows
+
+func TestHddMeanCddMeanHddMetOfficeCddMetOfficeReplay(t *testing.T) {
+	dailyReplay[float64](t)
+	dailyReplay[float32](t)
 }
-func comma[T Float](s string) []T { return parseFields(s,",",func(v string) T { return T(num(v)) }) }
-func replayData[T Float](t *testing.T,name string,want int) {
- rows:=dataRows[T](t,name); r:=replayReport{}
- for _,f:=range rows {
-  var y []T; var err error; offset:=0
-  if name=="triangle" {
-   a:=comma[T](f[1]); var v T
-   switch f[0] { case "hdd_single_triangle": v,err=HddSingleTriangle(a[0],a[1],a[2]); case "cdd_single_triangle": v,err=CddSingleTriangle(a[0],a[1],a[2]); case "hdd_double_triangle": v,err=HddDoubleTriangle(a[0],a[1],a[2],a[3]); case "cdd_double_triangle": v,err=CddDoubleTriangle(a[0],a[1],a[2],a[3]); default: t.Fatalf("unknown %s",f[0]) }; y=[]T{v}
-  } else {
-   offset=3; p,temps,e:=comma[T](f[2]),comma[T](f[3]),comma[T](f[4]); kind:=DegreeDayKindHeating; if f[1]=="cooling" { kind=DegreeDayKindCooling }
-   if f[0]=="degree_day_regression" { var v [3]T; v,err=DegreeDayRegression(temps,e,p[0],kind); y=v[:] } else { var v [4]T; v,err=VariableBaseFit(temps,e,kind,p[0],p[1],int(p[2])); y=v[:] }
-  }
-  r.Rows++; status:=f[2+offset]
-  if status!="ok" { r.ErrorRows++; var invalid *InvalidInputError; require(t,status=="NoValue" && errors.Is(err,ErrNoValue) || errors.As(err,&invalid) && invalid.Name==status,"%s: %v",f,err); continue }
-  require(t,err==nil,"%s: %v",f,err); o,k,s,x:=comma[float64](f[3+offset]),num(f[4+offset]),comma[float64](f[5+offset]),comma[float64](f[6+offset]); r.XRows++
-  require(t,len(y)==len(o) && len(o)==len(s) && len(s)==len(x) && k>=16 && math.Mod(math.Log2(k),1)==0,"shape/bound %s",f)
-  for i,v:=range y { bound:=k*float64(epsilon[T]())*s[i]; coarse:=1e-6; if name=="triangle" { coarse=1e-7 }; require(t,isFinite(v) && s[i]>0 && math.Abs(float64(v)-o[i])<=bound && math.Abs(float64(v)-x[i])<=bound+coarse*s[i],"%s: got %v want %v bound %v",f,v,o[i],bound) }
- }
- t.Logf("%s: %+v",name,r); require(t,r.Rows==want && r.ErrorRows>0 && r.XRows>0,"report %+v",r)
+
+func dataRows[T Float](t *testing.T, name string) [][]string {
+	t.Helper()
+	if is32[T]() {
+		name += "_f32"
+	}
+	data, err := os.ReadFile("../tests/data/" + name + ".tsv")
+	require(t, err == nil, "%v", err)
+	var rows [][]string
+	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
+		if !strings.HasPrefix(line, "#") {
+			rows = append(rows, strings.Split(line, "\t"))
+		}
+	}
+	return rows
 }
+
+func comma[T Float](s string) []T { return parseFields(s, ",", func(v string) T { return T(num(v)) }) }
+
+func replayData[T Float](t *testing.T, name string, want int) {
+	rows := dataRows[T](t, name)
+	r := replayReport{}
+	for _, f := range rows {
+		var y []T
+		var err error
+		offset := 0
+		if name == "triangle" {
+			a := comma[T](f[1])
+			var v T
+			switch f[0] {
+			case "hdd_single_triangle":
+				v, err = HddSingleTriangle(a[0], a[1], a[2])
+			case "cdd_single_triangle":
+				v, err = CddSingleTriangle(a[0], a[1], a[2])
+			case "hdd_double_triangle":
+				v, err = HddDoubleTriangle(a[0], a[1], a[2], a[3])
+			case "cdd_double_triangle":
+				v, err = CddDoubleTriangle(a[0], a[1], a[2], a[3])
+			default:
+				t.Fatalf("unknown %s", f[0])
+			}
+			y = []T{v}
+		} else {
+			offset = 3
+			p, temps, e := comma[T](f[2]), comma[T](f[3]), comma[T](f[4])
+			kind := DegreeDayKindHeating
+			if f[1] == "cooling" {
+				kind = DegreeDayKindCooling
+			}
+			if f[0] == "degree_day_regression" {
+				var v [3]T
+				v, err = DegreeDayRegression(temps, e, p[0], kind)
+				y = v[:]
+			} else {
+				var v [4]T
+				v, err = VariableBaseFit(temps, e, kind, p[0], p[1], int(p[2]))
+				y = v[:]
+			}
+		}
+		r.Rows++
+		status := f[2+offset]
+		if status != "ok" {
+			r.ErrorRows++
+			var invalid *InvalidInputError
+			require(t, status == "NoValue" && errors.Is(err, ErrNoValue) || errors.As(err, &invalid) && invalid.Name == status, "%s: %v", f, err)
+			continue
+		}
+		require(t, err == nil, "%s: %v", f, err)
+		o, k, s, x := comma[float64](f[3+offset]), num(f[4+offset]), comma[float64](f[5+offset]), comma[float64](f[6+offset])
+		r.XRows++
+		require(t, len(y) == len(o) && len(o) == len(s) && len(s) == len(x) && k >= 16 && math.Mod(math.Log2(k), 1) == 0, "shape/bound %s", f)
+		for i, v := range y {
+			bound := k * float64(epsilon[T]()) * s[i]
+			coarse := 1e-6
+			if name == "triangle" {
+				coarse = 1e-7
+			}
+			require(t, isFinite(v) && s[i] > 0 && math.Abs(float64(v)-o[i]) <= bound && math.Abs(float64(v)-x[i]) <= bound+coarse*s[i], "%s: got %v want %v bound %v", f, v, o[i], bound)
+		}
+	}
+	t.Logf("%s: %+v", name, r)
+	require(t, r.Rows == want && r.ErrorRows > 0 && r.XRows > 0, "report %+v", r)
+}
+
 func dailyProperties[T Float](t *testing.T) {
- for _,a:=range [][3]T{{-12,-1,-5},{2,21,9},{12,19,14},{15,29,17},{17,40,20},{-5,3,0},{10,22,10},{14,30,14},{19,25,19},{10,10,10},{1,1.001,.999}} {
-  lo,hi,next:=a[0],a[1],a[2]
-  for _,b:=range []T{-20,0,1,10,15.5,18,23,40} {
-   tol:=16*epsilon[T]()*(1+abs(lo)+abs(hi)+abs(next)+abs(b)); mean:=T(.5*lo)+T(.5*hi)
-   for i:=0;i<6;i+=2 { h,eh:=dailyFunctions[T]()[i](lo,hi,b); c,ec:=dailyFunctions[T]()[i+1](lo,hi,b); require(t,eh==nil && ec==nil && h>=0 && c>=0 && abs(h-c-(b-mean))<=tol,"identity %v %v %v",a,b,i) }
-   h,eh:=HddDoubleTriangle(lo,hi,next,b); c,ec:=CddDoubleTriangle(lo,hi,next,b); require(t,eh==nil && ec==nil && abs(h-c-(b-(T(.5*mean)+T(.5*(T(.5*next)+T(.5*hi))))))<=tol,"double identity")
-  }
-  for _,edge:=range []T{lo,hi,next,T(.5*lo)+T(.5*hi)} { step:=4*epsilon[T]()*(1+abs(edge)); for _,f:=range dailyFunctions[T]() { l,el:=f(lo,hi,edge-step); r,er:=f(lo,hi,edge+step); require(t,el==nil && er==nil && abs(l-r)<=2*step+16*epsilon[T]()*(1+abs(lo)+abs(hi)+abs(next)),"join") } }
- }
- nan:=T(math.NaN()); for _,f:=range dailyFunctions[T]() { for i,a:=range [][3]T{{nan,nan,nan},{1,nan,nan},{3,2,nan},{1,2,nan}} { _,err:=f(a[0],a[1],a[2]); var e *InvalidInputError; require(t,errors.As(err,&e) && e.Name==[]string{"t_min","t_max","t_max","base"}[i],"validation: %v",err) } }
- for _,f:=range []func(T,T,T,T)(T,error){HddDoubleTriangle[T],CddDoubleTriangle[T]} { for _,next:=range []T{nan,3} { _,err:=f(0,2,next,nan); var e *InvalidInputError; require(t,errors.As(err,&e) && e.Name=="t_min_next","next: %v",err) } }
+	for _, a := range [][3]T{{-12, -1, -5}, {2, 21, 9}, {12, 19, 14}, {15, 29, 17}, {17, 40, 20}, {-5, 3, 0}, {10, 22, 10}, {14, 30, 14}, {19, 25, 19}, {10, 10, 10}, {1, 1.001, .999}} {
+		lo, hi, next := a[0], a[1], a[2]
+		for _, b := range []T{-20, 0, 1, 10, 15.5, 18, 23, 40} {
+			tol := 16 * epsilon[T]() * (1 + abs(lo) + abs(hi) + abs(next) + abs(b))
+			mean := T(.5*lo) + T(.5*hi)
+			for i := 0; i < 6; i += 2 {
+				h, eh := dailyFunctions[T]()[i](lo, hi, b)
+				c, ec := dailyFunctions[T]()[i+1](lo, hi, b)
+				require(t, eh == nil && ec == nil && h >= 0 && c >= 0 && abs(h-c-(b-mean)) <= tol, "identity %v %v %v", a, b, i)
+			}
+			h, eh := HddDoubleTriangle(lo, hi, next, b)
+			c, ec := CddDoubleTriangle(lo, hi, next, b)
+			require(t, eh == nil && ec == nil && abs(h-c-(b-(T(.5*mean)+T(.5*(T(.5*next)+T(.5*hi)))))) <= tol, "double identity")
+		}
+		for _, edge := range []T{lo, hi, next, T(.5*lo) + T(.5*hi)} {
+			step := 4 * epsilon[T]() * (1 + abs(edge))
+			for _, f := range dailyFunctions[T]() {
+				l, el := f(lo, hi, edge-step)
+				r, er := f(lo, hi, edge+step)
+				require(t, el == nil && er == nil && abs(l-r) <= 2*step+16*epsilon[T]()*(1+abs(lo)+abs(hi)+abs(next)), "join")
+			}
+		}
+	}
+	nan := T(math.NaN())
+	for _, f := range dailyFunctions[T]() {
+		for i, a := range [][3]T{{nan, nan, nan}, {1, nan, nan}, {3, 2, nan}, {1, 2, nan}} {
+			_, err := f(a[0], a[1], a[2])
+			var e *InvalidInputError
+			require(t, errors.As(err, &e) && e.Name == []string{"t_min", "t_max", "t_max", "base"}[i], "validation: %v", err)
+		}
+	}
+	for _, f := range []func(T, T, T, T) (T, error){HddDoubleTriangle[T], CddDoubleTriangle[T]} {
+		for _, next := range []T{nan, 3} {
+			_, err := f(0, 2, next, nan)
+			var e *InvalidInputError
+			require(t, errors.As(err, &e) && e.Name == "t_min_next", "next: %v", err)
+		}
+	}
 }
-func TestHddSingleTriangleCddSingleTriangleHddDoubleTriangleCddDoubleTriangleProperties(t *testing.T) { dailyProperties[float64](t); dailyProperties[float32](t) }
+
+func TestHddSingleTriangleCddSingleTriangleHddDoubleTriangleCddDoubleTriangleProperties(t *testing.T) {
+	dailyProperties[float64](t)
+	dailyProperties[float32](t)
+}
+
 func TestHddMetOfficeCasesAndMeanAndPrecision(t *testing.T) {
- for _,a:=range [][4]float64{{0,10,15.5,10.5},{10,18,15.5,2.125},{14,30,15.5,.375},{16,20,15.5,0}} { got,err:=HddMetOffice(a[0],a[1],a[2]); require(t,err==nil && got==a[3],"case %v",a) }
- for _,b:=range []float64{0,5,8,15,22,25,30} { h,_:=HddMetOffice(5,25,b); m,_:=HddMean(5,25,b); c,_:=CddMetOffice(5,25,b); cm,_:=CddMean(5,25,b); require(t,h>=m && (b>5 && b<25 || h==m && c==cm),"mean comparison") }
- for _,a:=range [][3]float32{{-3.5,9.25,15.5},{10,18,15.5},{14,30,18}} { for i,f:=range dailyFunctions[float32]() { v,e:=f(a[0],a[1],a[2]); w,err:=dailyFunctions[float64]()[i](float64(a[0]),float64(a[1]),float64(a[2])); require(t,e==nil && err==nil && math.Abs(float64(v)-w)<=8*float64(epsilon[float32]())*(math.Abs(float64(a[0]))+math.Abs(float64(a[1]))+math.Abs(float64(a[2]))),"precision") } }
- _,err:=HddMetOffice[float32](-3e38,-3e38,3e38); require(t,errors.Is(err,ErrNoValue),"overflow %v",err)
+	for _, a := range [][4]float64{{0, 10, 15.5, 10.5}, {10, 18, 15.5, 2.125}, {14, 30, 15.5, .375}, {16, 20, 15.5, 0}} {
+		got, err := HddMetOffice(a[0], a[1], a[2])
+		require(t, err == nil && got == a[3], "case %v", a)
+	}
+	for _, b := range []float64{0, 5, 8, 15, 22, 25, 30} {
+		h, _ := HddMetOffice(5, 25, b)
+		m, _ := HddMean(5, 25, b)
+		c, _ := CddMetOffice(5, 25, b)
+		cm, _ := CddMean(5, 25, b)
+		require(t, h >= m && (b > 5 && b < 25 || h == m && c == cm), "mean comparison")
+	}
+	for _, a := range [][3]float32{{-3.5, 9.25, 15.5}, {10, 18, 15.5}, {14, 30, 18}} {
+		for i, f := range dailyFunctions[float32]() {
+			v, e := f(a[0], a[1], a[2])
+			w, err := dailyFunctions[float64]()[i](float64(a[0]), float64(a[1]), float64(a[2]))
+			require(t, e == nil && err == nil && math.Abs(float64(v)-w) <= 8*float64(epsilon[float32]())*(math.Abs(float64(a[0]))+math.Abs(float64(a[1]))+math.Abs(float64(a[2]))), "precision")
+		}
+	}
+	_, err := HddMetOffice[float32](-3e38, -3e38, 3e38)
+	require(t, errors.Is(err, ErrNoValue), "overflow %v", err)
 }
