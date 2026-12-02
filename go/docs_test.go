@@ -5,6 +5,7 @@ import (
 	"go/doc"
 	"go/parser"
 	"go/token"
+	"io/fs"
 	"os"
 	"strconv"
 	"strings"
@@ -13,7 +14,7 @@ import (
 
 func readGoDocFile(t *testing.T, path string) string {
 	t.Helper()
-	data, err := os.ReadFile(path)
+	data, err := fs.ReadFile(os.DirFS(".."), path)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -30,8 +31,8 @@ func parseGoDocFile(t *testing.T, path, source string) *ast.File {
 }
 
 func TestDocsGoHoldsTheExample(t *testing.T) {
-	document := readGoDocFile(t, "../docs/go.md")
-	source := readGoDocFile(t, "example_test.go")
+	document := readGoDocFile(t, "docs/go.md")
+	source := readGoDocFile(t, "go/example_test.go")
 	parts := strings.Split(source, "// docs:start\n")
 	if len(parts) != 3 {
 		t.Fatal("expected two marked examples")
@@ -76,8 +77,8 @@ func TestDocsGoHoldsTheExample(t *testing.T) {
 }
 
 func TestDocsGoNamesEveryFunction(t *testing.T) {
-	document := readGoDocFile(t, "../docs/go.md")
-	source := readGoDocFile(t, "series_test.go")
+	document := readGoDocFile(t, "docs/go.md")
+	source := readGoDocFile(t, "go/series_test.go")
 	file := parseGoDocFile(t, "series_test.go", source)
 	count := 0
 	ast.Inspect(file, func(node ast.Node) bool {
