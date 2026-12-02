@@ -10,3 +10,5 @@ Progress: Reproduced clippy::result_large_err and a failing regression assertion
 Progress: All 32 native WASM tests pass (0.01 s). Release wasm32 build succeeded; Node import inspection printed []; module size is 125294 bytes. Full project gate is running.
 
 Progress: Gate found the regression test needed the repository-preferred empty-result assertion and rustfmt layout; corrected both. The test also now compares the boxed detail directly with the C detail. Gate restarted.
+
+Progress: Node confirmed no imports and 125294-byte release module. Clippy and lint baseline checks pass without a new exception; gate has reached workspace tests. Final patch remains confined to wasm/src/lib.rs and required worker notes.
