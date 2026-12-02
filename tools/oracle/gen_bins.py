@@ -120,57 +120,36 @@ if __name__ == "__main__":
                 ("bin_energy", "-", [0.0 if i == 0 else 2.7, 18.3, 0.85], t, h, "-"),
             )
         )
-    for fn, a in (
-        ("temperature_bins", [0.0, 1.0]),
-        ("degree_days_from_bins", [18.0]),
-        ("bin_energy", [2.0, 18.0, 0.8]),
+    for fn, a, names in (
+        ("temperature_bins", [0.0, 1.0], ["lowest", "width"]),
+        ("degree_days_from_bins", [18.0], ["base"]),
+        ("bin_energy", [2.0, 18.0, 0.8], ["ua", "balance", "efficiency"]),
     ):
-        name = "temps" if fn == "temperature_bins" else "bin_temps"
-        rows.extend(
-            (fn, "-", a, t, [0.0], f"InvalidInput:{name}")
+        temperature = "temps" if fn == "temperature_bins" else "bin_temps"
+        # All error cases share the same row shape and first-invalid-input assertion.
+        invalid = [
+            (a, t, [0.0], temperature)
             for t in ([], [math.nan], [math.inf], [-math.inf], [0.0, math.nan])
-        )
-        rows.extend(
-            (fn, "-", a, [0.0], h, "InvalidInput:hours")
-            for h in ([], [-1.0], [math.nan], [math.inf], [0.0, -1.0])
-        )
-        names = (
-            ["lowest", "width"]
-            if fn == "temperature_bins"
-            else ["base"]
-            if fn == "degree_days_from_bins"
-            else ["ua", "balance", "efficiency"]
-        )
+        ] + [(a, [0.0], h, "hours") for h in ([], [-1.0], [math.nan], [math.inf], [0.0, -1.0])]
         for j, name in enumerate(names):
             for bad in (math.nan, math.inf):
                 b = a.copy()
                 b[j] = bad
-                rows.append((fn, "-", b, [0.0], [0.0], f"InvalidInput:{name}"))
-        rows.append(
-            (
-                fn,
-                "-",
-                [math.nan] * len(a),
-                [0.0],
-                [-1.0],
-                "InvalidInput:lowest" if fn == "temperature_bins" else "InvalidInput:hours",
-            )
-        )
-        if fn != "temperature_bins":
-            rows.extend(
-                (
-                    (fn, "-", a, [0.0, 1.0], [0.0], "InvalidInput:hours"),
-                    (fn, "-", [math.nan] * len(a), [math.nan], [-1.0], "InvalidInput:bin_temps"),
-                )
-            )
+                invalid.append((b, [0.0], [0.0], name))
+        first = "lowest" if fn == "temperature_bins" else "hours"
+        invalid.append(([math.nan] * len(a), [0.0], [-1.0], first))
+        if fn == "temperature_bins":
+            invalid += [
+                ([math.nan, 0.0], [math.nan], [-1.0], "temps"),
+                ([0.0, 0.0], [0.0], [0.0], "width"),
+                ([0.0, -1.0], [0.0], [0.0], "width"),
+            ]
         else:
-            rows.extend(
-                (
-                    (fn, "-", [math.nan, 0.0], [math.nan], [-1.0], "InvalidInput:temps"),
-                    (fn, "-", [0.0, 0.0], [0.0], [0.0], "InvalidInput:width"),
-                    (fn, "-", [0.0, -1.0], [0.0], [0.0], "InvalidInput:width"),
-                )
-            )
+            invalid += [
+                (a, [0.0, 1.0], [0.0], "hours"),
+                ([math.nan] * len(a), [math.nan], [-1.0], "bin_temps"),
+            ]
+        rows.extend((fn, "-", b, t, h, f"InvalidInput:{name}") for b, t, h, name in invalid)
     rows.append(("bin_energy", "-", [-1.0, 18.0, 1.0], [0.0], [1.0], "InvalidInput:ua"))
     rows.extend(
         ("bin_energy", "-", [1.0, 18.0, bad], [0.0], [1.0], "InvalidInput:efficiency")
