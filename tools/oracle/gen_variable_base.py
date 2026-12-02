@@ -22,7 +22,8 @@ def degree(t: mp.mpf, base: mp.mpf, *, heating: bool) -> mp.mpf:
     return max((base - t) if heating else (t - base), mp.mpf(0))
 
 
-def regress(t: list[mp.mpf], e: list[mp.mpf], base: mp.mpf, *, heating: bool) -> list[mp.mpf] | None:
+def regress(t: list[mp.mpf], e: list[mp.mpf], base: mp.mpf,
+            *, heating: bool) -> list[mp.mpf] | None:
     """Centred two-pass regression in mpmath: intercept, slope, r squared; None if no spread."""
     x = [degree(v, base, heating=heating) for v in t]
     n = len(x)
@@ -38,9 +39,10 @@ def regress(t: list[mp.mpf], e: list[mp.mpf], base: mp.mpf, *, heating: bool) ->
     return [my - slope * mx, slope, r2]
 
 
-def search_oracle(t: list[mp.mpf], e: list[mp.mpf], heating: bool,
-                  lo: mp.mpf, hi: mp.mpf, steps: int) -> tuple[list[mp.mpf], bool] | None:
+def search_oracle(t: list[mp.mpf], e: list[mp.mpf], span: tuple[mp.mpf, mp.mpf],
+                  steps: int, *, heating: bool) -> tuple[list[mp.mpf], bool] | None:
     """Grid then golden-section search in mpmath. The flag is True when the best grid values tie."""
+    lo, hi = span
     width = (hi - lo) / steps
     grid = []
     for j in range(steps + 1):
@@ -74,9 +76,10 @@ def search_oracle(t: list[mp.mpf], e: list[mp.mpf], heating: bool,
     return None if fit is None else [base, *fit], tie
 
 
-def regress_float(t: list[Scalar], e: list[Scalar], base: Scalar, dtype: type[Scalar],
+def regress_float(t: list[Scalar], e: list[Scalar], base: Scalar,
                   *, heating: bool) -> list[Scalar] | None:
-    """The same method in the float type, step by step."""
+    """Run the same method in the float type of the base, step by step."""
+    dtype = type(base)
     zero = dtype(0)
     x = [max((base - v) if heating else (v - base), zero) for v in t]
     n = zero
@@ -100,9 +103,11 @@ def regress_float(t: list[Scalar], e: list[Scalar], base: Scalar, dtype: type[Sc
     return [dtype(my - dtype(slope * mx)), slope, r2]
 
 
-def search_float(t: list[Scalar], e: list[Scalar], dtype: type[Scalar], lo: Scalar, hi: Scalar,
+def search_float(t: list[Scalar], e: list[Scalar], span: tuple[Scalar, Scalar],
                  steps: int, *, heating: bool) -> list[Scalar] | None:
-    """The same search in the float type."""
+    """Run the same search in the float type of the span."""
+    lo, hi = span
+    dtype = type(lo)
     one = dtype(1)
     steps_t = dtype(0)
     for _ in range(steps):
@@ -113,7 +118,7 @@ def search_float(t: list[Scalar], e: list[Scalar], dtype: type[Scalar], lo: Scal
     for j in range(steps + 1):
         base = hi if j == steps else dtype(lo + dtype(index * width))
         index = dtype(index + one)
-        fit = regress_float(t, e, base, dtype, heating=heating)
+        fit = regress_float(t, e, base, heating=heating)
         if fit is not None and (best is None or fit[2] > best[1]):
             best = (base, fit[2])
     if best is None:
@@ -123,7 +128,7 @@ def search_float(t: list[Scalar], e: list[Scalar], dtype: type[Scalar], lo: Scal
     ratio = dtype(dtype(np.sqrt(dtype(5))) - one) * dtype(0.5)
 
     def score(base: Scalar) -> Scalar:
-        fit = regress_float(t, e, base, dtype, heating=heating)
+        fit = regress_float(t, e, base, heating=heating)
         return dtype(-1) if fit is None else fit[2]
 
     for _ in range(GOLDEN_STEPS):
@@ -134,7 +139,7 @@ def search_float(t: list[Scalar], e: list[Scalar], dtype: type[Scalar], lo: Scal
         else:
             a = c
     base = dtype(dtype(a + b) * dtype(0.5))
-    fit = regress_float(t, e, base, dtype, heating=heating)
+    fit = regress_float(t, e, base, heating=heating)
     return None if fit is None else [base, *fit]
 
 
@@ -201,16 +206,16 @@ def row(case: Case, dtype: type[Scalar]) -> str | None:
     if name == "degree_day_regression":
         o = regress(mt, me, mp.mpf(params[0]), heating=heating)
         y = regress_float([dtype(v) for v in t], [dtype(v) for v in e], dtype(params[0]),
-                          dtype, heating=heating)
+                          heating=heating)
         base_x = mp.mpf(params[0])
     else:
         steps = int(params[2])
-        found = search_oracle(mt, me, heating, mp.mpf(params[0]), mp.mpf(params[1]), steps)
+        found = search_oracle(mt, me, (mp.mpf(params[0]), mp.mpf(params[1])), steps, heating=heating)
         if found is None or found[1]:
             return None
         o = found[0]
-        y = search_float([dtype(v) for v in t], [dtype(v) for v in e], dtype, dtype(params[0]),
-                         dtype(params[1]), steps, heating=heating)
+        y = search_float([dtype(v) for v in t], [dtype(v) for v in e],
+                         (dtype(params[0]), dtype(params[1])), steps, heating=heating)
         base_x = o[0]
     if o is None or y is None:
         return None
