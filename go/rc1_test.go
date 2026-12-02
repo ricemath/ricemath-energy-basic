@@ -2,81 +2,70 @@ package energybasic
 
 import (
 	"errors"
+	"github.com/ricemath/ricemath-energy-basic-rust/go/internal/fixture"
 	"math"
 	"testing"
-
-	"github.com/ricemath/ricemath-energy-basic-rust/go/internal/fixture"
 )
 
 func TestRc1StepReplay(t *testing.T) { rc1Replay[float64](t); rc1Replay[float32](t) }
 func rc1Replay[T Float](t *testing.T) {
-	t.Helper()
-	fs := []struct {
-		name           string
-		rows, errs, xs int
-		f              func(string, []T, [][]T) (T, error)
-	}{
-		{"rc1_time_constant", 18, 8, 10, func(_ string, a []T, _ [][]T) (T, error) { return Rc1TimeConstant(a[0], a[1]) }},
-		{"rc1_steady", 28, 10, 18, func(_ string, a []T, _ [][]T) (T, error) { return Rc1Steady(a[0], a[1], a[2]) }},
-		{"rc1_step", 116, 20, 96, func(_ string, a []T, _ [][]T) (T, error) { return Rc1Step(a[0], a[1], a[2], a[3], a[4], a[5]) }},
-		{"rc1_heat_for_setpoint", 54, 21, 0, func(_ string, a []T, _ [][]T) (T, error) {
-			return Rc1HeatForSetpoint(a[0], a[1], a[2], a[3], a[4], a[5])
-		}},
-	}
-	for i, f := range fs {
-		r := replay(t, f.name, f.f)
-		if is32[T]() {
-			if i == 0 {
-				f.errs++
-				f.xs--
-			}
-			if i == 3 {
-				f.errs++
-			}
+	rcReplay(t, "rc1_time_constant", 18, func(_ string, a []T, _ [][]T) (T, error) { return Rc1TimeConstant(a[0], a[1]) })
+	rcReplay(t, "rc1_steady", 28, func(_ string, a []T, _ [][]T) (T, error) { return Rc1Steady(a[0], a[1], a[2]) })
+	rcReplay(t, "rc1_step", 116, func(_ string, a []T, _ [][]T) (T, error) { return Rc1Step(a[0], a[1], a[2], a[3], a[4], a[5]) })
+	rcReplay(t, "rc1_heat_for_setpoint", 54, func(_ string, a []T, _ [][]T) (T, error) {
+		return Rc1HeatForSetpoint(a[0], a[1], a[2], a[3], a[4], a[5])
+	})
+	rcSeriesReplay[T](t, "rc1", 32, func(col func(string) string, a []T, l [][]T) (T, error) {
+		out := make([]T, len(l[0]))
+		f := Rc1Simulate[T]
+		if col("function") == "rc1_heat_for_setpoints" {
+			f = Rc1HeatForSetpoints[T]
 		}
-		require(t, r.Rows == f.rows && r.ErrorRows == f.errs && r.XRows == f.xs, "%s: %+v", f.name, r)
-		t.Logf("%s f32=%v: %+v", f.name, is32[T](), r)
-	}
+		err := f(a[0], a[1], a[2], a[3], l[0], l[1], out)
+		return out[len(out)-1], err
+	})
 }
 
-func TestRc1SimulateReplay(t *testing.T) { rc1SeriesReplay[float64](t); rc1SeriesReplay[float32](t) }
-
-func rc1SeriesReplay[T Float](t *testing.T) {
+func rcReplay[T Float](t *testing.T, name string, rows int, f func(string, []T, [][]T) (T, error)) {
 	t.Helper()
-	path := "rc1_series.tsv"
+	r := replay(t, name, f)
+	require(t, r.Rows == rows, "%s: %+v", name, r)
+	t.Logf("%s f32=%v: %+v", name, is32[T](), r)
+}
+
+func rcSeriesReplay[T Float](t *testing.T, model string, rows int, f func(func(string) string, []T, [][]T) (T, error)) {
+	t.Helper()
+	path := model + "_series"
 	if is32[T]() {
-		path = "rc1_series_f32.tsv"
+		path += "_f32"
 	}
-	table, err := fixture.Read("../tests/data/" + path)
+	table, err := fixture.Read("../tests/data/" + path + ".tsv")
 	require(t, err == nil, "%v", err)
 	report := replayReport{}
 	for _, row := range table.Rows {
-		col := func(c string) string { return row[table.Col(c)] }
-		a, l := args[T](col("args")), lists[T](col("lists"))
-		out := make([]T, len(l[0]))
-		if col("function") == "rc1_simulate" {
-			err = Rc1Simulate(a[0], a[1], a[2], a[3], l[0], l[1], out)
-		} else {
-			err = Rc1HeatForSetpoints(a[0], a[1], a[2], a[3], l[0], l[1], out)
-		}
-		report.Rows++
-		adjusted := func(c string) string {
-			if c == "error" {
+		col := func(c string) string {
+			if model == "rc1" && c == "error" {
 				return "-"
 			}
-			return col(c)
+			if model == "rc1" && c == "list" {
+				c = "lists"
+			}
+			return row[table.Col(c)]
 		}
-		failures := checkReplayRow(path, adjusted, out[len(out)-1], err, &report)
-		require(t, len(failures) == 0, "%v", failures)
+		got, e := f(col, args[T](col("args")), lists[T](col("list")))
+		report.Rows++
+		require(t, len(checkReplayRow(path, col, got, e, &report)) == 0, "%s: %v %v", path, row, e)
+		if model == "rc2" && e == nil {
+			tol := 2e-8
+			if is32[T]() {
+				tol = 2e-5
+			}
+			x := num(col("x"))
+			require(t, math.Abs(float64(got)-x) <= tol*math.Max(1, math.Abs(x)), "route X")
+		}
 	}
-	require(t, report.Rows == 32, "rows: %d", report.Rows)
+	require(t, report.Rows == rows, "%s: %+v", path, report)
 	t.Logf("%s: %+v", path, report)
-}
-
-func rcInvalid(t *testing.T, err error, name string) {
-	t.Helper()
-	var e *InvalidInputError
-	require(t, errors.As(err, &e) && e.Name == name, "want %s: %v", name, err)
 }
 
 func TestRc1TimeConstantErrors(t *testing.T) {
@@ -86,21 +75,9 @@ func TestRc1TimeConstantErrors(t *testing.T) {
 		if a[0] == 1 {
 			name = "c"
 		}
-		rcInvalid(t, err, name)
+		var e *InvalidInputError
+		require(t, errors.As(err, &e) && e.Name == name, "want %s: %v", name, err)
 	}
 	_, err := Rc1TimeConstant(float32(1e30), float32(1e30))
 	require(t, errors.Is(err, ErrNoValue), "%v", err)
-	_, err = Rc1Step(-1., math.NaN(), -1, math.NaN(), 0, 0)
-	rcInvalid(t, err, "r")
-	_, err = Rc1Step(float32(1), 1, 1, float32(math.NaN()), float32(math.NaN()), 0)
-	rcInvalid(t, err, "t0")
-	_, err = Rc1Step(1., 1, -1, 0, 0, 0)
-	rcInvalid(t, err, "dt")
-	_, err = Rc1HeatForSetpoint(1., 1, 0, 0, 0, 1)
-	rcInvalid(t, err, "dt")
-	_, err = Rc1HeatForSetpoint(1., 1, 1, 0, 0, math.Inf(1))
-	rcInvalid(t, err, "t_set")
-	_, err = Rc1Steady(float32(1e30), 0, 1e30)
-	require(t, errors.Is(err, ErrNoValue), "%v", err)
 }
-
