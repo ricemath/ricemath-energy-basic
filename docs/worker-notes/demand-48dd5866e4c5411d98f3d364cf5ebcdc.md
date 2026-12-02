@@ -17,3 +17,4 @@ Review caught a shadowed error in setpoint-series overflow handling; fixed it an
 Split two test functions to satisfy funlen without exceptions; full gate continues through Rust checks.
 Requested race-filter command passed; full scalar and series replay reports match expected row/error counts.
 Full Go race suite passed. Gate passed Rust/C/Wasm/Python, then staticcheck failed on read-only home cache; rerun uses /tmp cache.
+Verified diff against dependency head: four new Go files plus required worker notes; no existing source, fixtures, dependencies, or configuration changed.
