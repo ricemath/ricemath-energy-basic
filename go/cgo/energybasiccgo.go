@@ -9,7 +9,7 @@ package energybasiccgo
 
 // Each scalar shape is dispatched inside C to keep one cgo transition per call.
 enum {
-op_hdd_mean, op_cdd_mean, op_hdd_met_office, op_cdd_met_office, op_hdd_single_sine, op_cdd_single_sine, op_hdd_double_sine, op_cdd_double_sine, op_cdd_single_sine_horizontal, op_cdd_single_sine_vertical, op_cdd_double_sine_horizontal, op_cdd_double_sine_vertical, op_hdd_monthly_erbs, op_cdd_monthly_erbs, op_balance_point, op_degree_day_energy, op_ua_from_energy, op_rc1_time_constant, op_rc1_steady, op_rc1_step, op_rc1_heat_for_setpoint, op_sherman_grimsrud_flow, op_enhanced_flow, op_air_changes_per_hour, op_stack_pressure, op_wind_pressure, op_power_law_flow, op_leakage_area, op_superpose_flows
+op_hdd_mean, op_cdd_mean, op_hdd_met_office, op_cdd_met_office, op_hdd_single_sine, op_cdd_single_sine, op_hdd_double_sine, op_cdd_double_sine, op_cdd_single_sine_horizontal, op_cdd_single_sine_vertical, op_cdd_double_sine_horizontal, op_cdd_double_sine_vertical, op_hdd_monthly_erbs, op_cdd_monthly_erbs, op_balance_point, op_degree_day_energy, op_ua_from_energy, op_rc1_time_constant, op_rc1_steady, op_rc1_step, op_rc1_heat_for_setpoint, op_sherman_grimsrud_flow, op_enhanced_flow, op_air_changes_per_hour, op_stack_pressure, op_wind_pressure, op_power_law_flow, op_leakage_area, op_superpose_flows, op_hdd_hourly, op_cdd_hourly, op_degree_day_sum, op_power_law_fit, op_two_node_steady, op_two_node_time_constants, op_two_node_step
 };
 #define SCALAR_CASES(S) \
  case op_hdd_mean: return rm_energybasic_hdd_mean##S(a[0], a[1], a[2], out, detail); \
@@ -40,9 +40,19 @@ op_hdd_mean, op_cdd_mean, op_hdd_met_office, op_cdd_met_office, op_hdd_single_si
  case op_wind_pressure: return rm_energybasic_wind_pressure##S(a[0], a[1], a[2], out, detail); \
  case op_power_law_flow: return rm_energybasic_power_law_flow##S(a[0], a[1], a[2], out, detail); \
  case op_leakage_area: return rm_energybasic_leakage_area##S(a[0], a[1], a[2], a[3], a[4], out, detail); \
- case op_superpose_flows: return rm_energybasic_superpose_flows##S(a[0], a[1], a[2], a[3], out, detail);
+ case op_superpose_flows: return rm_energybasic_superpose_flows##S(a[0], a[1], a[2], a[3], out, detail); \
+ case op_hdd_hourly: return rm_energybasic_hdd_hourly##S(x, nx, a[0], out, detail); \
+ case op_cdd_hourly: return rm_energybasic_cdd_hourly##S(x, nx, a[0], out, detail); \
+ case op_degree_day_sum: return rm_energybasic_degree_day_sum##S(x, nx/2, a[0], (int32_t)a[1], (int32_t)a[2], out, detail); \
+ case op_power_law_fit: { rm_energybasic_fit_result##S fit = {0}; \
+  int32_t code = rm_energybasic_power_law_fit##S(x, nx, y, ny, &fit, detail); \
+  if (!code) { out[0] = fit.c; out[1] = fit.n; out[2] = fit.r_squared; } return code; } \
+ case op_two_node_steady: return rm_energybasic_two_node_steady##S(&net, a[5], a[6], a[7], out, detail); \
+ case op_two_node_time_constants: return rm_energybasic_two_node_time_constants##S(&net, out, detail); \
+ case op_two_node_step: return rm_energybasic_two_node_step##S(&net, a[5], a+6, a[8], a[9], a[10], out, detail);
 #define SCALAR(NAME, REAL, SUFFIX) \
-static int32_t NAME(int op, const REAL *a, REAL *out, rm_energybasic_error_detail *detail) { \
+static int32_t NAME(int op, const REAL *a, const REAL *x, size_t nx, const REAL *y, size_t ny, REAL *out, rm_energybasic_error_detail *detail) { \
+ rm_energybasic_two_node##SUFFIX net = {a[0], a[1], a[2], a[3], a[4]}; \
  switch (op) { SCALAR_CASES(SUFFIX) default: return RM_ENERGYBASIC_UNKNOWN_ERROR; } \
 }
 SCALAR(scalar64, double, )
@@ -72,145 +82,160 @@ func status(code C.int32_t, d *C.rm_energybasic_error_detail) error {
 	}
 }
 
-func scalar[T energybasic.Float](op C.int, args ...T) (T, error) {
+// call copies all inputs into pointer-free C-compatible buffers for one transition.
+func call[T energybasic.Float](op C.int, args, x, y []T) ([3]T, error) {
 	var detail C.rm_energybasic_error_detail
+	var result [3]T
 	var zero T
 	if _, f32 := any(zero).(float32); f32 {
-		var a [7]C.float
+		var a [11]C.float
 		for i, v := range args {
 			a[i] = C.float(v)
 		}
-		var out C.float
-		code := C.scalar32(op, &a[0], &out, &detail)
-		return T(out), status(code, &detail)
+		bx, by := buffer[T, C.float](x), buffer[T, C.float](y)
+		var out [3]C.float
+		code := C.scalar32(op, &a[0], &bx[0], C.size_t(len(x)), &by[0], C.size_t(len(y)), &out[0], &detail)
+		for i, v := range out {
+			result[i] = T(v)
+		}
+		return result, status(code, &detail)
 	}
-	var a [7]C.double
+	var a [11]C.double
 	for i, v := range args {
 		a[i] = C.double(v)
 	}
-	var out C.double
-	code := C.scalar64(op, &a[0], &out, &detail)
-	return T(out), status(code, &detail)
+	bx, by := buffer[T, C.double](x), buffer[T, C.double](y)
+	var out [3]C.double
+	code := C.scalar64(op, &a[0], &bx[0], C.size_t(len(x)), &by[0], C.size_t(len(y)), &out[0], &detail)
+	for i, v := range out {
+		result[i] = T(v)
+	}
+	return result, status(code, &detail)
+}
+
+func scalar[T energybasic.Float](op C.int, args ...T) (T, error) {
+	out, err := call(op, args, nil, nil)
+	return out[0], err
 }
 
 // HddMean calls the Rust hdd_mean calculation in float64.
-func HddMean(tMin, tMax, base float64) (float64, error) {
-	return scalar(C.op_hdd_mean, tMin, tMax, base)
+func HddMean(lo, hi, base float64) (float64, error) {
+	return scalar(C.op_hdd_mean, lo, hi, base)
 }
 
 // HddMeanF32 calls the Rust hdd_mean calculation in float32.
-func HddMeanF32(tMin, tMax, base float32) (float32, error) {
-	return scalar(C.op_hdd_mean, tMin, tMax, base)
+func HddMeanF32(lo, hi, base float32) (float32, error) {
+	return scalar(C.op_hdd_mean, lo, hi, base)
 }
 
 // CddMean calls the Rust cdd_mean calculation in float64.
-func CddMean(tMin, tMax, base float64) (float64, error) {
-	return scalar(C.op_cdd_mean, tMin, tMax, base)
+func CddMean(lo, hi, base float64) (float64, error) {
+	return scalar(C.op_cdd_mean, lo, hi, base)
 }
 
 // CddMeanF32 calls the Rust cdd_mean calculation in float32.
-func CddMeanF32(tMin, tMax, base float32) (float32, error) {
-	return scalar(C.op_cdd_mean, tMin, tMax, base)
+func CddMeanF32(lo, hi, base float32) (float32, error) {
+	return scalar(C.op_cdd_mean, lo, hi, base)
 }
 
 // HddMetOffice calls the Rust hdd_met_office calculation in float64.
-func HddMetOffice(tMin, tMax, base float64) (float64, error) {
-	return scalar(C.op_hdd_met_office, tMin, tMax, base)
+func HddMetOffice(lo, hi, base float64) (float64, error) {
+	return scalar(C.op_hdd_met_office, lo, hi, base)
 }
 
 // HddMetOfficeF32 calls the Rust hdd_met_office calculation in float32.
-func HddMetOfficeF32(tMin, tMax, base float32) (float32, error) {
-	return scalar(C.op_hdd_met_office, tMin, tMax, base)
+func HddMetOfficeF32(lo, hi, base float32) (float32, error) {
+	return scalar(C.op_hdd_met_office, lo, hi, base)
 }
 
 // CddMetOffice calls the Rust cdd_met_office calculation in float64.
-func CddMetOffice(tMin, tMax, base float64) (float64, error) {
-	return scalar(C.op_cdd_met_office, tMin, tMax, base)
+func CddMetOffice(lo, hi, base float64) (float64, error) {
+	return scalar(C.op_cdd_met_office, lo, hi, base)
 }
 
 // CddMetOfficeF32 calls the Rust cdd_met_office calculation in float32.
-func CddMetOfficeF32(tMin, tMax, base float32) (float32, error) {
-	return scalar(C.op_cdd_met_office, tMin, tMax, base)
+func CddMetOfficeF32(lo, hi, base float32) (float32, error) {
+	return scalar(C.op_cdd_met_office, lo, hi, base)
 }
 
 // HddSingleSine calls the Rust hdd_single_sine calculation in float64.
-func HddSingleSine(tMin, tMax, base float64) (float64, error) {
-	return scalar(C.op_hdd_single_sine, tMin, tMax, base)
+func HddSingleSine(lo, hi, base float64) (float64, error) {
+	return scalar(C.op_hdd_single_sine, lo, hi, base)
 }
 
 // HddSingleSineF32 calls the Rust hdd_single_sine calculation in float32.
-func HddSingleSineF32(tMin, tMax, base float32) (float32, error) {
-	return scalar(C.op_hdd_single_sine, tMin, tMax, base)
+func HddSingleSineF32(lo, hi, base float32) (float32, error) {
+	return scalar(C.op_hdd_single_sine, lo, hi, base)
 }
 
 // CddSingleSine calls the Rust cdd_single_sine calculation in float64.
-func CddSingleSine(tMin, tMax, base float64) (float64, error) {
-	return scalar(C.op_cdd_single_sine, tMin, tMax, base)
+func CddSingleSine(lo, hi, base float64) (float64, error) {
+	return scalar(C.op_cdd_single_sine, lo, hi, base)
 }
 
 // CddSingleSineF32 calls the Rust cdd_single_sine calculation in float32.
-func CddSingleSineF32(tMin, tMax, base float32) (float32, error) {
-	return scalar(C.op_cdd_single_sine, tMin, tMax, base)
+func CddSingleSineF32(lo, hi, base float32) (float32, error) {
+	return scalar(C.op_cdd_single_sine, lo, hi, base)
 }
 
 // HddDoubleSine calls the Rust hdd_double_sine calculation in float64.
-func HddDoubleSine(tMin, tMax, tMinNext, base float64) (float64, error) {
-	return scalar(C.op_hdd_double_sine, tMin, tMax, tMinNext, base)
+func HddDoubleSine(lo, hi, next, base float64) (float64, error) {
+	return scalar(C.op_hdd_double_sine, lo, hi, next, base)
 }
 
 // HddDoubleSineF32 calls the Rust hdd_double_sine calculation in float32.
-func HddDoubleSineF32(tMin, tMax, tMinNext, base float32) (float32, error) {
-	return scalar(C.op_hdd_double_sine, tMin, tMax, tMinNext, base)
+func HddDoubleSineF32(lo, hi, next, base float32) (float32, error) {
+	return scalar(C.op_hdd_double_sine, lo, hi, next, base)
 }
 
 // CddDoubleSine calls the Rust cdd_double_sine calculation in float64.
-func CddDoubleSine(tMin, tMax, tMinNext, base float64) (float64, error) {
-	return scalar(C.op_cdd_double_sine, tMin, tMax, tMinNext, base)
+func CddDoubleSine(lo, hi, next, base float64) (float64, error) {
+	return scalar(C.op_cdd_double_sine, lo, hi, next, base)
 }
 
 // CddDoubleSineF32 calls the Rust cdd_double_sine calculation in float32.
-func CddDoubleSineF32(tMin, tMax, tMinNext, base float32) (float32, error) {
-	return scalar(C.op_cdd_double_sine, tMin, tMax, tMinNext, base)
+func CddDoubleSineF32(lo, hi, next, base float32) (float32, error) {
+	return scalar(C.op_cdd_double_sine, lo, hi, next, base)
 }
 
 // CddSingleSineHorizontal calls the Rust cdd_single_sine_horizontal calculation in float64.
-func CddSingleSineHorizontal(tMin, tMax, base, upper float64) (float64, error) {
-	return scalar(C.op_cdd_single_sine_horizontal, tMin, tMax, base, upper)
+func CddSingleSineHorizontal(lo, hi, base, upper float64) (float64, error) {
+	return scalar(C.op_cdd_single_sine_horizontal, lo, hi, base, upper)
 }
 
 // CddSingleSineHorizontalF32 calls the Rust cdd_single_sine_horizontal calculation in float32.
-func CddSingleSineHorizontalF32(tMin, tMax, base, upper float32) (float32, error) {
-	return scalar(C.op_cdd_single_sine_horizontal, tMin, tMax, base, upper)
+func CddSingleSineHorizontalF32(lo, hi, base, upper float32) (float32, error) {
+	return scalar(C.op_cdd_single_sine_horizontal, lo, hi, base, upper)
 }
 
 // CddSingleSineVertical calls the Rust cdd_single_sine_vertical calculation in float64.
-func CddSingleSineVertical(tMin, tMax, base, upper float64) (float64, error) {
-	return scalar(C.op_cdd_single_sine_vertical, tMin, tMax, base, upper)
+func CddSingleSineVertical(lo, hi, base, upper float64) (float64, error) {
+	return scalar(C.op_cdd_single_sine_vertical, lo, hi, base, upper)
 }
 
 // CddSingleSineVerticalF32 calls the Rust cdd_single_sine_vertical calculation in float32.
-func CddSingleSineVerticalF32(tMin, tMax, base, upper float32) (float32, error) {
-	return scalar(C.op_cdd_single_sine_vertical, tMin, tMax, base, upper)
+func CddSingleSineVerticalF32(lo, hi, base, upper float32) (float32, error) {
+	return scalar(C.op_cdd_single_sine_vertical, lo, hi, base, upper)
 }
 
 // CddDoubleSineHorizontal calls the Rust cdd_double_sine_horizontal calculation in float64.
-func CddDoubleSineHorizontal(tMin, tMax, tMinNext, base, upper float64) (float64, error) {
-	return scalar(C.op_cdd_double_sine_horizontal, tMin, tMax, tMinNext, base, upper)
+func CddDoubleSineHorizontal(lo, hi, next, base, upper float64) (float64, error) {
+	return scalar(C.op_cdd_double_sine_horizontal, lo, hi, next, base, upper)
 }
 
 // CddDoubleSineHorizontalF32 calls the Rust cdd_double_sine_horizontal calculation in float32.
-func CddDoubleSineHorizontalF32(tMin, tMax, tMinNext, base, upper float32) (float32, error) {
-	return scalar(C.op_cdd_double_sine_horizontal, tMin, tMax, tMinNext, base, upper)
+func CddDoubleSineHorizontalF32(lo, hi, next, base, upper float32) (float32, error) {
+	return scalar(C.op_cdd_double_sine_horizontal, lo, hi, next, base, upper)
 }
 
 // CddDoubleSineVertical calls the Rust cdd_double_sine_vertical calculation in float64.
-func CddDoubleSineVertical(tMin, tMax, tMinNext, base, upper float64) (float64, error) {
-	return scalar(C.op_cdd_double_sine_vertical, tMin, tMax, tMinNext, base, upper)
+func CddDoubleSineVertical(lo, hi, next, base, upper float64) (float64, error) {
+	return scalar(C.op_cdd_double_sine_vertical, lo, hi, next, base, upper)
 }
 
 // CddDoubleSineVerticalF32 calls the Rust cdd_double_sine_vertical calculation in float32.
-func CddDoubleSineVerticalF32(tMin, tMax, tMinNext, base, upper float32) (float32, error) {
-	return scalar(C.op_cdd_double_sine_vertical, tMin, tMax, tMinNext, base, upper)
+func CddDoubleSineVerticalF32(lo, hi, next, base, upper float32) (float32, error) {
+	return scalar(C.op_cdd_double_sine_vertical, lo, hi, next, base, upper)
 }
 
 // HddMonthlyErbs calls the Rust hdd_monthly_erbs calculation in float64.
@@ -380,182 +405,103 @@ func buffer[T energybasic.Float, R interface{ ~float32 | ~float64 }](in []T) []R
 	return out
 }
 
+func hourly[T energybasic.Float](op C.int, temps []T, base T) (T, error) {
+	out, err := call(op, []T{base}, temps, nil)
+	return out[0], err
+}
+
+func sum[T energybasic.Float](days [][2]T, base T, kind energybasic.DegreeDayKind, method energybasic.DailyMethod) (T, error) {
+	// Validate selectors before narrowing to the C int32 representation.
+	if kind < 0 || kind > energybasic.DegreeDayKindCooling {
+		return 0, &energybasic.InvalidInputError{Name: "kind", Reason: "unknown degree-day kind"}
+	}
+	if method < 0 || method > energybasic.DailyMethodSingleSine {
+		return 0, &energybasic.InvalidInputError{Name: "method", Reason: "unknown daily method"}
+	}
+	flat := make([]T, 2*len(days))
+	for i, day := range days {
+		flat[2*i], flat[2*i+1] = day[0], day[1]
+	}
+	out, err := call(C.op_degree_day_sum, []T{base, T(kind), T(method)}, flat, nil)
+	return out[0], err
+}
+
+func fit[T energybasic.Float](dp, q []T) (energybasic.PowerLawFit[T], error) {
+	out, err := call[T](C.op_power_law_fit, nil, dp, q)
+	return energybasic.PowerLawFit[T]{C: out[0], N: out[1], RSquared: out[2]}, err
+}
+
+func node[T energybasic.Float](op C.int, net *energybasic.TwoNode[T], args ...T) ([2]T, error) {
+	if net == nil {
+		return [2]T{}, &energybasic.InvalidInputError{Name: "net", Reason: "must not be nil"}
+	}
+	a := []T{net.CAir, net.CMass, net.GAirOut, net.GAirMass, net.GMassOut}
+	out, err := call(op, append(a, args...), nil, nil)
+	return [2]T{out[0], out[1]}, err
+}
+
 // HddHourly sums hourly degree days through Rust.
 func HddHourly(temps []float64, base float64) (float64, error) {
-	a := buffer[float64, C.double](temps)
-	var out C.double
-	var detail C.rm_energybasic_error_detail
-	code := C.rm_energybasic_hdd_hourly(&a[0], C.size_t(len(temps)), C.double(base), &out, &detail)
-	return float64(out), status(code, &detail)
+	return hourly(C.op_hdd_hourly, temps, base)
 }
 
 // CddHourly sums hourly degree days through Rust.
 func CddHourly(temps []float64, base float64) (float64, error) {
-	a := buffer[float64, C.double](temps)
-	var out C.double
-	var detail C.rm_energybasic_error_detail
-	code := C.rm_energybasic_cdd_hourly(&a[0], C.size_t(len(temps)), C.double(base), &out, &detail)
-	return float64(out), status(code, &detail)
+	return hourly(C.op_cdd_hourly, temps, base)
 }
 
 // DegreeDaySum sums daily pairs using the selected Rust method.
 func DegreeDaySum(days [][2]float64, base float64, kind energybasic.DegreeDayKind, method energybasic.DailyMethod) (float64, error) {
-	// Check selectors before narrowing Go's int to the C int32 representation.
-	if kind < 0 || kind > energybasic.DegreeDayKindCooling {
-		return 0, &energybasic.InvalidInputError{Name: "kind", Reason: "unknown degree-day kind"}
-	}
-	if method < 0 || method > energybasic.DailyMethodSingleSine {
-		return 0, &energybasic.InvalidInputError{Name: "method", Reason: "unknown daily method"}
-	}
-	a := make([]C.double, max(1, 2*len(days)))
-	for i, day := range days {
-		a[2*i], a[2*i+1] = C.double(day[0]), C.double(day[1])
-	}
-	var out C.double
-	var detail C.rm_energybasic_error_detail
-	code := C.rm_energybasic_degree_day_sum(&a[0], C.size_t(len(days)), C.double(base), C.int32_t(kind), C.int32_t(method), &out, &detail)
-	return float64(out), status(code, &detail)
+	return sum(days, base, kind, method)
 }
 
-// NewPowerLawFit fits the pressure and flow samples through Rust.
-func NewPowerLawFit(dp, q []float64) (energybasic.PowerLawFit[float64], error) {
-	a, b := buffer[float64, C.double](dp), buffer[float64, C.double](q)
-	var out C.rm_energybasic_fit_result
-	var detail C.rm_energybasic_error_detail
-	code := C.rm_energybasic_power_law_fit(&a[0], C.size_t(len(dp)), &b[0], C.size_t(len(q)), &out, &detail)
-	return energybasic.PowerLawFit[float64]{C: float64(out.c), N: float64(out.n), RSquared: float64(out.r_squared)}, status(code, &detail)
-}
+// NewPowerLawFit fits pressure and flow samples through Rust.
+func NewPowerLawFit(dp, q []float64) (energybasic.PowerLawFit[float64], error) { return fit(dp, q) }
 
-func network(net *energybasic.TwoNode[float64]) (C.rm_energybasic_two_node, error) {
-	if net == nil {
-		return C.rm_energybasic_two_node{}, &energybasic.InvalidInputError{Name: "net", Reason: "must not be nil"}
-	}
-	return C.rm_energybasic_two_node{c_air: C.double(net.CAir), c_mass: C.double(net.CMass), g_air_out: C.double(net.GAirOut), g_air_mass: C.double(net.GAirMass), g_mass_out: C.double(net.GMassOut)}, nil
-}
-
-// TwoNodeSteady returns the Rust two-node result in the documented pair order.
+// TwoNodeSteady returns Rust steady temperatures in air, mass order.
 func TwoNodeSteady(net *energybasic.TwoNode[float64], tOut, qAir, qMass float64) ([2]float64, error) {
-	n, err := network(net)
-	if err != nil {
-		return [2]float64{}, err
-	}
-	var out [2]C.double
-	var detail C.rm_energybasic_error_detail
-	code := C.rm_energybasic_two_node_steady(&n, C.double(tOut), C.double(qAir), C.double(qMass), &out[0], &detail)
-	return [2]float64{float64(out[0]), float64(out[1])}, status(code, &detail)
+	return node(C.op_two_node_steady, net, tOut, qAir, qMass)
 }
 
-// TwoNodeTimeConstants returns the Rust two-node result in the documented pair order.
+// TwoNodeTimeConstants returns Rust time constants in long, short order.
 func TwoNodeTimeConstants(net *energybasic.TwoNode[float64]) ([2]float64, error) {
-	n, err := network(net)
-	if err != nil {
-		return [2]float64{}, err
-	}
-	var out [2]C.double
-	var detail C.rm_energybasic_error_detail
-	code := C.rm_energybasic_two_node_time_constants(&n, &out[0], &detail)
-	return [2]float64{float64(out[0]), float64(out[1])}, status(code, &detail)
+	return node(C.op_two_node_time_constants, net)
 }
 
-// TwoNodeStep returns the Rust two-node result in the documented pair order.
+// TwoNodeStep returns Rust temperatures after one step in air, mass order.
 func TwoNodeStep(net *energybasic.TwoNode[float64], dt float64, state [2]float64, tOut, qAir, qMass float64) ([2]float64, error) {
-	n, err := network(net)
-	if err != nil {
-		return [2]float64{}, err
-	}
-	var out [2]C.double
-	var detail C.rm_energybasic_error_detail
-	stateC := [2]C.double{C.double(state[0]), C.double(state[1])}
-	code := C.rm_energybasic_two_node_step(&n, C.double(dt), &stateC[0], C.double(tOut), C.double(qAir), C.double(qMass), &out[0], &detail)
-	return [2]float64{float64(out[0]), float64(out[1])}, status(code, &detail)
+	return node(C.op_two_node_step, net, dt, state[0], state[1], tOut, qAir, qMass)
 }
 
 // HddHourlyF32 sums hourly degree days through Rust.
 func HddHourlyF32(temps []float32, base float32) (float32, error) {
-	a := buffer[float32, C.float](temps)
-	var out C.float
-	var detail C.rm_energybasic_error_detail
-	code := C.rm_energybasic_hdd_hourly_f32(&a[0], C.size_t(len(temps)), C.float(base), &out, &detail)
-	return float32(out), status(code, &detail)
+	return hourly(C.op_hdd_hourly, temps, base)
 }
 
 // CddHourlyF32 sums hourly degree days through Rust.
 func CddHourlyF32(temps []float32, base float32) (float32, error) {
-	a := buffer[float32, C.float](temps)
-	var out C.float
-	var detail C.rm_energybasic_error_detail
-	code := C.rm_energybasic_cdd_hourly_f32(&a[0], C.size_t(len(temps)), C.float(base), &out, &detail)
-	return float32(out), status(code, &detail)
+	return hourly(C.op_cdd_hourly, temps, base)
 }
 
 // DegreeDaySumF32 sums daily pairs using the selected Rust method.
 func DegreeDaySumF32(days [][2]float32, base float32, kind energybasic.DegreeDayKind, method energybasic.DailyMethod) (float32, error) {
-	// Check selectors before narrowing Go's int to the C int32 representation.
-	if kind < 0 || kind > energybasic.DegreeDayKindCooling {
-		return 0, &energybasic.InvalidInputError{Name: "kind", Reason: "unknown degree-day kind"}
-	}
-	if method < 0 || method > energybasic.DailyMethodSingleSine {
-		return 0, &energybasic.InvalidInputError{Name: "method", Reason: "unknown daily method"}
-	}
-	a := make([]C.float, max(1, 2*len(days)))
-	for i, day := range days {
-		a[2*i], a[2*i+1] = C.float(day[0]), C.float(day[1])
-	}
-	var out C.float
-	var detail C.rm_energybasic_error_detail
-	code := C.rm_energybasic_degree_day_sum_f32(&a[0], C.size_t(len(days)), C.float(base), C.int32_t(kind), C.int32_t(method), &out, &detail)
-	return float32(out), status(code, &detail)
+	return sum(days, base, kind, method)
 }
 
-// NewPowerLawFitF32 fits the pressure and flow samples through Rust.
-func NewPowerLawFitF32(dp, q []float32) (energybasic.PowerLawFit[float32], error) {
-	a, b := buffer[float32, C.float](dp), buffer[float32, C.float](q)
-	var out C.rm_energybasic_fit_result_f32
-	var detail C.rm_energybasic_error_detail
-	code := C.rm_energybasic_power_law_fit_f32(&a[0], C.size_t(len(dp)), &b[0], C.size_t(len(q)), &out, &detail)
-	return energybasic.PowerLawFit[float32]{C: float32(out.c), N: float32(out.n), RSquared: float32(out.r_squared)}, status(code, &detail)
-}
+// NewPowerLawFitF32 fits pressure and flow samples through Rust.
+func NewPowerLawFitF32(dp, q []float32) (energybasic.PowerLawFit[float32], error) { return fit(dp, q) }
 
-func networkF32(net *energybasic.TwoNode[float32]) (C.rm_energybasic_two_node_f32, error) {
-	if net == nil {
-		return C.rm_energybasic_two_node_f32{}, &energybasic.InvalidInputError{Name: "net", Reason: "must not be nil"}
-	}
-	return C.rm_energybasic_two_node_f32{c_air: C.float(net.CAir), c_mass: C.float(net.CMass), g_air_out: C.float(net.GAirOut), g_air_mass: C.float(net.GAirMass), g_mass_out: C.float(net.GMassOut)}, nil
-}
-
-// TwoNodeSteadyF32 returns the Rust two-node result in the documented pair order.
+// TwoNodeSteadyF32 returns Rust steady temperatures in air, mass order.
 func TwoNodeSteadyF32(net *energybasic.TwoNode[float32], tOut, qAir, qMass float32) ([2]float32, error) {
-	n, err := networkF32(net)
-	if err != nil {
-		return [2]float32{}, err
-	}
-	var out [2]C.float
-	var detail C.rm_energybasic_error_detail
-	code := C.rm_energybasic_two_node_steady_f32(&n, C.float(tOut), C.float(qAir), C.float(qMass), &out[0], &detail)
-	return [2]float32{float32(out[0]), float32(out[1])}, status(code, &detail)
+	return node(C.op_two_node_steady, net, tOut, qAir, qMass)
 }
 
-// TwoNodeTimeConstantsF32 returns the Rust two-node result in the documented pair order.
+// TwoNodeTimeConstantsF32 returns Rust time constants in long, short order.
 func TwoNodeTimeConstantsF32(net *energybasic.TwoNode[float32]) ([2]float32, error) {
-	n, err := networkF32(net)
-	if err != nil {
-		return [2]float32{}, err
-	}
-	var out [2]C.float
-	var detail C.rm_energybasic_error_detail
-	code := C.rm_energybasic_two_node_time_constants_f32(&n, &out[0], &detail)
-	return [2]float32{float32(out[0]), float32(out[1])}, status(code, &detail)
+	return node(C.op_two_node_time_constants, net)
 }
 
-// TwoNodeStepF32 returns the Rust two-node result in the documented pair order.
+// TwoNodeStepF32 returns Rust temperatures after one step in air, mass order.
 func TwoNodeStepF32(net *energybasic.TwoNode[float32], dt float32, state [2]float32, tOut, qAir, qMass float32) ([2]float32, error) {
-	n, err := networkF32(net)
-	if err != nil {
-		return [2]float32{}, err
-	}
-	var out [2]C.float
-	var detail C.rm_energybasic_error_detail
-	stateC := [2]C.float{C.float(state[0]), C.float(state[1])}
-	code := C.rm_energybasic_two_node_step_f32(&n, C.float(dt), &stateC[0], C.float(tOut), C.float(qAir), C.float(qMass), &out[0], &detail)
-	return [2]float32{float32(out[0]), float32(out[1])}, status(code, &detail)
+	return node(C.op_two_node_step, net, dt, state[0], state[1], tOut, qAir, qMass)
 }
