@@ -39,13 +39,12 @@ fn replay<T: Float>(data: &str) {
         };
         counts[index] += 1;
         if error != "-" {
-            match got {
-                Err(Error::InvalidInput { name, .. }) => {
-                    assert_eq!(error, format!("InvalidInput:{name}"));
-                }
-                Err(Error::NoValue { .. }) => assert_eq!(error, "NoValue"),
+            let error_name = match got.unwrap_err() {
+                Error::InvalidInput { name, .. } => format!("InvalidInput:{name}"),
+                Error::NoValue { .. } => "NoValue".to_string(),
                 other => panic!("{line}: {other:?}"),
-            }
+            };
+            assert_eq!(error, error_name);
             assert!(
                 h.iter()
                     .zip(&before)
