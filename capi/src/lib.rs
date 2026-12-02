@@ -29,6 +29,99 @@ pub const RM_ENERGYBASIC_PANIC: i32 = 4;
 /// Core error variant unknown to this version.
 pub const RM_ENERGYBASIC_UNKNOWN_ERROR: i32 = 5;
 
+/// Marks `expected` as valid.
+pub const RM_ENERGYBASIC_DETAIL_EXPECTED: u32 = 1;
+/// Marks `found` as valid.
+pub const RM_ENERGYBASIC_DETAIL_FOUND: u32 = 2;
+/// Marks `index` as valid.
+pub const RM_ENERGYBASIC_DETAIL_INDEX: u32 = 4;
+/// Marks `expected_value` as valid.
+pub const RM_ENERGYBASIC_DETAIL_EXPECTED_VALUE: u32 = 8;
+/// Marks `found_value` as valid.
+pub const RM_ENERGYBASIC_DETAIL_FOUND_VALUE: u32 = 16;
+
+/// Caller-owned error information, shared by f64 and f32 functions.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmEnergybasicErrorDetail {
+    /// Full status code, including the C argument position.
+    pub code: i32,
+    /// Validity bits for numeric details; currently always zero.
+    pub set: u32,
+    /// Expected integer, valid only with `RM_ENERGYBASIC_DETAIL_EXPECTED`.
+    pub expected: u64,
+    /// Found integer, valid only with `RM_ENERGYBASIC_DETAIL_FOUND`.
+    pub found: u64,
+    /// Element index, valid only with `RM_ENERGYBASIC_DETAIL_INDEX`.
+    pub index: u64,
+    /// Expected real, valid only with `RM_ENERGYBASIC_DETAIL_EXPECTED_VALUE`.
+    pub expected_value: f64,
+    /// Found real, valid only with `RM_ENERGYBASIC_DETAIL_FOUND_VALUE`.
+    pub found_value: f64,
+    /// Core input name as nul-terminated UTF-8, with zero-filled remainder.
+    pub field: [c_char; 32],
+    /// Reason as nul-terminated UTF-8, with zero-filled remainder.
+    pub reason: [c_char; 128],
+}
+
+const EMPTY_DETAIL: RmEnergybasicErrorDetail = RmEnergybasicErrorDetail {
+    code: 0,
+    set: 0,
+    expected: 0,
+    found: 0,
+    index: 0,
+    expected_value: 0.0,
+    found_value: 0.0,
+    field: [0; 32],
+    reason: [0; 128],
+};
+
+/// Small error retained until the C boundary writes the caller's detail struct.
+#[derive(Clone, Copy, Debug)]
+pub struct Fault {
+    code: i32,
+    field: &'static str,
+    reason: &'static str,
+}
+
+fn copy_text<const N: usize>(out: &mut [c_char; N], text: &str) {
+    out.fill(0);
+    let mut end = text.len().min(N.saturating_sub(1));
+    while !text.is_char_boundary(end) {
+        end -= 1;
+    }
+    for (slot, byte) in out.iter_mut().zip(text.bytes().take(end)) {
+        *slot = c_char::from_ne_bytes([byte]);
+    }
+}
+
+impl Fault {
+    /// Returns a zero-filled detail with bounded, nul-terminated UTF-8 texts.
+    #[must_use]
+    pub fn detail(&self) -> RmEnergybasicErrorDetail {
+        let mut detail = EMPTY_DETAIL;
+        detail.code = self.code;
+        copy_text(&mut detail.field, self.field);
+        copy_text(&mut detail.reason, self.reason);
+        detail
+    }
+}
+
+/// Maps a core error to its C status and original core field and reason.
+#[must_use]
+pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
+    let (field, reason) = match e {
+        Error::InvalidInput { name, reason } => (*name, *reason),
+        Error::NoValue { reason } => ("", *reason),
+        _ => ("", ""),
+    };
+    Fault {
+        code: error_code(e, inputs),
+        field,
+        reason,
+    }
+}
+
 enum Fail {
     Null(&'static str),
     Core(Error),
@@ -61,17 +154,36 @@ pub fn error_code(e: &Error, params: &[&str]) -> i32 {
     }
 }
 
-fn guard(params: &[&str], f: impl FnOnce() -> Result<(), Fail>) -> i32 {
+fn guard(params: &[&str], f: impl FnOnce() -> Result<(), Fail>) -> Result<(), Fault> {
     #[cfg(feature = "std")]
     let result = std::panic::catch_unwind(core::panic::AssertUnwindSafe(f));
     #[cfg(not(feature = "std"))]
     let result = Ok::<_, core::convert::Infallible>(f());
     match result {
-        Ok(Ok(())) => RM_ENERGYBASIC_OK,
-        Ok(Err(Fail::Null(name))) => at(RM_ENERGYBASIC_NULL_POINTER, name, params),
-        Ok(Err(Fail::Core(e))) => error_code(&e, params),
-        Err(_) => RM_ENERGYBASIC_PANIC,
+        Ok(Ok(())) => Ok(()),
+        Ok(Err(Fail::Null(name))) => Err(Fault {
+            code: at(RM_ENERGYBASIC_NULL_POINTER, name, params),
+            field: name,
+            reason: "the pointer is null",
+        }),
+        Ok(Err(Fail::Core(e))) => Err(fault_of(&e, params)),
+        Err(_) => Err(Fault {
+            code: RM_ENERGYBASIC_PANIC,
+            field: "",
+            reason: "the library had an internal error",
+        }),
     }
+}
+
+fn finish(result: Result<(), Fault>, detail: *mut RmEnergybasicErrorDetail) -> i32 {
+    let value = result.map_or_else(|fault| fault.detail(), |()| EMPTY_DETAIL);
+    if !detail.is_null() {
+        // SAFETY: the C caller guarantees alignment, writable storage and no overlap.
+        unsafe {
+            detail.write(value);
+        }
+    }
+    value.code
 }
 
 fn not_null<T>(p: *const T, name: &'static str) -> Result<(), Fail> {
@@ -99,15 +211,18 @@ macro_rules! direct {
         ///
         /// # Safety
         /// A nonnull `out` must be aligned, writable and valid for one output value.
+        /// `detail` is null, or aligned and valid for a write of one struct, and it
+        /// does not overlap another argument. The library does not check overlap.
+        /// A thread or task uses its own struct for each call in progress.
         #[unsafe(no_mangle)]
-        pub unsafe extern "C" fn $name($($arg: kind!($kind, $t)),+, out: *mut kind!($out, $t)) -> i32 {
-            guard(&[$(stringify!($arg)),+, "out"], || {
+        pub unsafe extern "C" fn $name($($arg: kind!($kind, $t)),+, out: *mut kind!($out, $t), detail: *mut RmEnergybasicErrorDetail) -> i32 {
+            finish(guard(&[$(stringify!($arg)),+, "out"], || {
                 not_null(out, "out")?;
                 let value = $path($($arg),+)?;
                 // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
                 unsafe { *out = value; }
                 Ok(())
-            })
+            }), detail)
         }
     };
 }
@@ -193,25 +308,25 @@ mod tests {
             type Real = $t;
             let mut out: Real = 123.0;
             let expected: Real = ($core)($($arg),+).unwrap();
-            equal(call!($f($($arg),+, &raw mut out)), 0);
+            equal(call!($f($($arg),+, &raw mut out, core::ptr::null_mut())), 0);
             equal(out.to_bits(), expected.to_bits());
         }};
         (@one $t:ty, value, $f:ident, $expected:expr, ($($arg:expr),+)) => {{
             type Real = $t;
             let mut out: Real = 123.0;
             let expected: Real = $expected;
-            equal(call!($f($($arg),+, &raw mut out)), 0);
+            equal(call!($f($($arg),+, &raw mut out, core::ptr::null_mut())), 0);
             equal(out.to_bits(), expected.to_bits());
         }};
         (@one $t:ty, code, $f:ident, $expected:expr, ($($arg:expr),+)) => {{
             type Real = $t;
             let mut out: Real = 123.0;
-            equal(call!($f($($arg),+, &raw mut out)), $expected);
+            equal(call!($f($($arg),+, &raw mut out, core::ptr::null_mut())), $expected);
             equal(out.to_bits(), Real::to_bits(123.0));
         }};
         (@one $t:ty, null, $f:ident, $expected:expr, ($($arg:expr),+)) => {{
             type Real = $t;
-            equal(call!($f($($arg),+, core::ptr::null_mut::<Real>())), $expected);
+            equal(call!($f($($arg),+, core::ptr::null_mut::<Real>(), core::ptr::null_mut())), $expected);
         }};
     }
 
@@ -333,5 +448,233 @@ mod tests {
             expected.strip_suffix('\0'),
             Some(ricemath_energy_basic::VERSION)
         );
+    }
+
+    #[test]
+    fn detail_layout() {
+        use core::mem::{offset_of, size_of};
+        assert_eq!(size_of::<RmEnergybasicErrorDetail>(), 208);
+        macro_rules! offset {
+            ($($field:ident: $offset:literal),+) => {
+                $(assert_eq!(offset_of!(RmEnergybasicErrorDetail, $field), $offset);)+
+            };
+        }
+        offset!(code: 0, set: 4, expected: 8, found: 16, index: 24,
+            expected_value: 32, found_value: 40, field: 48, reason: 80);
+        assert_eq!(
+            [
+                RM_ENERGYBASIC_DETAIL_EXPECTED,
+                RM_ENERGYBASIC_DETAIL_FOUND,
+                RM_ENERGYBASIC_DETAIL_INDEX,
+                RM_ENERGYBASIC_DETAIL_EXPECTED_VALUE,
+                RM_ENERGYBASIC_DETAIL_FOUND_VALUE
+            ],
+            [1, 2, 4, 8, 16]
+        );
+    }
+
+    fn text_matches<const N: usize>(text: &[c_char; N], expected: &str) {
+        let bytes = text.map(|c| {
+            let [byte] = c.to_ne_bytes();
+            byte
+        });
+        let end = bytes.iter().position(|b| *b == 0).unwrap();
+        assert_eq!(
+            core::str::from_utf8(bytes.get(..end).unwrap()).unwrap(),
+            expected
+        );
+        assert!(bytes.iter().skip(end).all(|b| *b == 0));
+    }
+
+    fn detail_matches(d: &RmEnergybasicErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(d.code, code);
+        assert_eq!((d.set, d.expected, d.found, d.index), (0, 0, 0, 0));
+        equal(d.expected_value.to_bits(), 0.0_f64.to_bits());
+        equal(d.found_value.to_bits(), 0.0_f64.to_bits());
+        text_matches(&d.field, field);
+        text_matches(&d.reason, reason);
+    }
+
+    fn dirty_detail() -> RmEnergybasicErrorDetail {
+        RmEnergybasicErrorDetail {
+            code: -1,
+            set: u32::MAX,
+            expected: 11,
+            found: 12,
+            index: 13,
+            expected_value: 14.0,
+            found_value: 15.0,
+            field: [c_char::from_ne_bytes([255]); 32],
+            reason: [c_char::from_ne_bytes([255]); 128],
+        }
+    }
+
+    macro_rules! detail_calls {
+        ($d:tt, $test:ident, $t:ty, $hdd:ident, $rc:ident, $balance:ident, $flow:ident) => {
+            #[test]
+            fn $test() {
+                type Real = $t;
+                let mut out: Real = 123.0;
+                let mut d;
+                macro_rules! failure {
+                    ($f:ident, ($d($arg:expr),+), $ptr:expr, $code:literal, $field:literal, $reason:literal) => {{
+                        d = dirty_detail();
+                        assert_eq!(call!($f($d($arg),+, $ptr, &raw mut d)), $code);
+                        detail_matches(&d, $code, $field, $reason);
+                        equal(out.to_bits(), Real::to_bits(123.0));
+                        assert_eq!(call!($f($d($arg),+, $ptr, core::ptr::null_mut())), $code);
+                        equal(out.to_bits(), Real::to_bits(123.0));
+                    }};
+                }
+                failure!($hdd, (10.0, 5.0, 18.0), &raw mut out, 513, "t_max", "must be at least t_min");
+                failure!($rc, (0.01, 2e6, -1.0, 20.0, 5.0, 1500.0), &raw mut out,
+                    769, "dt", "must be finite and at least 0");
+                failure!($balance, (0.0, Real::MAX, 0.5), &raw mut out,
+                    2, "", "balance-point temperature is not finite");
+                failure!($flow, (0.1, 0.65, -20.0, 4.0, 0.05, 0.1, 0.6), core::ptr::null_mut(),
+                    2051, "out", "the pointer is null");
+                assert_eq!(call!($hdd(5.0, 15.0, 18.0, &raw mut out, &raw mut d)), 0);
+                equal(out.to_bits(), Real::to_bits(8.0));
+                detail_matches(&d, 0, "", "");
+            }
+        };
+    }
+    detail_calls!($, details_f64, f64, rm_energybasic_hdd_mean, rm_energybasic_rc1_step,
+        rm_energybasic_balance_point, rm_energybasic_enhanced_flow);
+    detail_calls!($, details_f32, f32, rm_energybasic_hdd_mean_f32, rm_energybasic_rc1_step_f32,
+        rm_energybasic_balance_point_f32, rm_energybasic_enhanced_flow_f32);
+
+    #[test]
+    fn core_fault_details() {
+        let e = Error::InvalidInput {
+            name: "t_max",
+            reason: "must be at least t_min",
+        };
+        detail_matches(
+            &fault_of(&e, &["t_min", "t_max", "base", "out"]).detail(),
+            513,
+            "t_max",
+            "must be at least t_min",
+        );
+        detail_matches(
+            &fault_of(
+                &Error::InvalidInput {
+                    name: "zz",
+                    reason: "test",
+                },
+                &["x"],
+            )
+            .detail(),
+            1,
+            "zz",
+            "test",
+        );
+        detail_matches(
+            &fault_of(&Error::NoValue { reason: "overflow" }, &[]).detail(),
+            2,
+            "",
+            "overflow",
+        );
+    }
+
+    #[test]
+    fn text_truncation() {
+        for (text, expected) in [
+            (
+                "1234567890123456789012345678901",
+                "1234567890123456789012345678901",
+            ),
+            (
+                "12345678901234567890123456789012",
+                "1234567890123456789012345678901",
+            ),
+            (
+                "1234567890123456789012345678901234567890",
+                "1234567890123456789012345678901",
+            ),
+            (
+                "123456789012345678901234567890é",
+                "123456789012345678901234567890",
+            ),
+        ] {
+            let d = Fault {
+                code: 1,
+                field: text,
+                reason: text,
+            }
+            .detail();
+            text_matches(&d.field, expected);
+            text_matches(&d.reason, text);
+        }
+        let prefix = concat!(
+            "1234567890123456789012345678901234567890",
+            "1234567890123456789012345678901234567890",
+            "1234567890123456789012345678901234567890",
+            "123456"
+        );
+        let mut storage = [b'a'; 140];
+        for (suffix, end) in [("a", 127), ("ab", 128), ("abcdefghijklmn", 140), ("é", 128)] {
+            for (slot, byte) in storage.iter_mut().zip(prefix.bytes().chain(suffix.bytes())) {
+                *slot = byte;
+            }
+            let text = core::str::from_utf8(storage.get(..end).unwrap()).unwrap();
+            let mut buf = [c_char::from_ne_bytes([255]); 128];
+            copy_text(&mut buf, text);
+            text_matches(
+                &buf,
+                text.get(..127).unwrap_or_else(|| text.get(..126).unwrap()),
+            );
+        }
+    }
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_details() {
+        let result = guard(&[], || {
+            assert_eq!(rm_energybasic_error_kind(0), 1);
+            Ok(())
+        });
+        let mut d = dirty_detail();
+        assert_eq!(finish(result, &raw mut d), 4);
+        detail_matches(&d, 4, "", "the library had an internal error");
+    }
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn concurrent_details() {
+        std::thread::scope(|scope| {
+            for (which, code, field) in [
+                (0, 257, "t_min"),
+                (1, 513, "t_max"),
+                (2, 769, "base"),
+                (3, 1027, "out"),
+            ] {
+                scope.spawn(move || {
+                    macro_rules! run {
+                        ($t:ty, $f:ident) => {{
+                            let mut d = dirty_detail();
+                            let mut out: $t = 123.0;
+                            let (lo, hi, base) = match which {
+                                0 => (<$t>::NAN, 15.0, 18.0),
+                                1 => (10.0, 5.0, 18.0),
+                                2 => (5.0, 15.0, <$t>::NAN),
+                                _ => (5.0, 15.0, 18.0),
+                            };
+                            let ptr = if which == 3 {
+                                core::ptr::null_mut()
+                            } else {
+                                &raw mut out
+                            };
+                            assert_eq!(call!($f(lo, hi, base, ptr, &raw mut d)), code);
+                            assert_eq!(d.code, code);
+                            text_matches(&d.field, field);
+                            equal(out.to_bits(), <$t>::to_bits(123.0));
+                        }};
+                    }
+                    run!(f64, rm_energybasic_hdd_mean);
+                    run!(f32, rm_energybasic_hdd_mean_f32);
+                });
+            }
+        });
     }
 }
