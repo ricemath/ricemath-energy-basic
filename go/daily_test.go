@@ -104,27 +104,37 @@ func replayData[T Float](t *testing.T, name string, want int) {
 	require(t, r.Rows == want && r.ErrorRows > 0 && r.XRows > 0, "report %+v", r)
 }
 
+func must[T any](v T, err error) T {
+	if err != nil {
+		panic(err)
+	}
+	return v
+}
+func dailyValues[T Float](lo, hi, next, b T) [8]T {
+	return [8]T{must(HddMean(lo, hi, b)), must(CddMean(lo, hi, b)), must(HddMetOffice(lo, hi, b)), must(CddMetOffice(lo, hi, b)), must(HddSingleTriangle(lo, hi, b)), must(CddSingleTriangle(lo, hi, b)), must(HddDoubleTriangle(lo, hi, next, b)), must(CddDoubleTriangle(lo, hi, next, b))}
+}
+
 func dailyProperties[T Float](t *testing.T) {
 	for _, a := range [][3]T{{-12, -1, -5}, {2, 21, 9}, {12, 19, 14}, {15, 29, 17}, {17, 40, 20}, {-5, 3, 0}, {10, 22, 10}, {14, 30, 14}, {19, 25, 19}, {10, 10, 10}, {1, 1.001, .999}} {
 		lo, hi, next := a[0], a[1], a[2]
 		for _, b := range []T{-20, 0, 1, 10, 15.5, 18, 23, 40} {
-			tol := 16 * epsilon[T]() * (1 + abs(lo) + abs(hi) + abs(next) + abs(b))
-			mean := T(.5*lo) + T(.5*hi)
-			for i := 0; i < 6; i += 2 {
-				h, eh := dailyFunctions[T]()[i](lo, hi, b)
-				c, ec := dailyFunctions[T]()[i+1](lo, hi, b)
-				require(t, eh == nil && ec == nil && h >= 0 && c >= 0 && abs(h-c-(b-mean)) <= tol, "identity %v %v %v", a, b, i)
+			tol, m := 16*epsilon[T]()*(1+abs(lo)+abs(hi)+abs(next)+abs(b)), T(.5*lo)+T(.5*hi)
+			v := dailyValues(lo, hi, next, b)
+			for i := 0; i < 8; i += 2 {
+				mean := m
+				if i == 6 {
+					mean = T(.5*m) + T(.5*(T(.5*next)+T(.5*hi)))
+				}
+				require(t, v[i] >= 0 && v[i+1] >= 0 && abs(v[i]-v[i+1]-(b-mean)) <= tol, "identity %v %v %v", a, b, i)
 			}
-			h, eh := HddDoubleTriangle(lo, hi, next, b)
-			c, ec := CddDoubleTriangle(lo, hi, next, b)
-			require(t, eh == nil && ec == nil && abs(h-c-(b-(T(.5*mean)+T(.5*(T(.5*next)+T(.5*hi)))))) <= tol, "double identity")
+			require(t, v[2] >= v[0] && v[3] >= v[1] && (b > lo && b < hi || v[2] == v[0] && v[3] == v[1]), "Met Office against mean")
+			require(t, lo != hi || v[4] == v[0] && v[5] == v[1], "flat triangle")
 		}
 		for _, edge := range []T{lo, hi, next, T(.5*lo) + T(.5*hi)} {
 			step := 4 * epsilon[T]() * (1 + abs(edge))
-			for _, f := range dailyFunctions[T]() {
-				l, el := f(lo, hi, edge-step)
-				r, er := f(lo, hi, edge+step)
-				require(t, el == nil && er == nil && abs(l-r) <= 2*step+16*epsilon[T]()*(1+abs(lo)+abs(hi)+abs(next)), "join")
+			l, r := dailyValues(lo, hi, next, edge-step), dailyValues(lo, hi, next, edge+step)
+			for i := range l {
+				require(t, abs(l[i]-r[i]) <= 2*step+16*epsilon[T]()*(1+abs(lo)+abs(hi)+abs(next)), "join")
 			}
 		}
 	}
@@ -133,14 +143,14 @@ func dailyProperties[T Float](t *testing.T) {
 		for i, a := range [][3]T{{nan, nan, nan}, {1, nan, nan}, {3, 2, nan}, {1, 2, nan}} {
 			_, err := f(a[0], a[1], a[2])
 			var e *InvalidInputError
-			require(t, errors.As(err, &e) && e.Name == []string{"t_min", "t_max", "t_max", "base"}[i], "validation: %v", err)
+			require(t, errors.As(err, &e) && e.Name == []string{"t_min", "t_max", "t_max", "base"}[i], "validation %v", err)
 		}
 	}
 	for _, f := range []func(T, T, T, T) (T, error){HddDoubleTriangle[T], CddDoubleTriangle[T]} {
 		for _, next := range []T{nan, 3} {
 			_, err := f(0, 2, next, nan)
 			var e *InvalidInputError
-			require(t, errors.As(err, &e) && e.Name == "t_min_next", "next: %v", err)
+			require(t, errors.As(err, &e) && e.Name == "t_min_next", "next %v", err)
 		}
 	}
 }
@@ -154,13 +164,6 @@ func TestHddMetOfficeCasesAndMeanAndPrecision(t *testing.T) {
 	for _, a := range [][4]float64{{0, 10, 15.5, 10.5}, {10, 18, 15.5, 2.125}, {14, 30, 15.5, .375}, {16, 20, 15.5, 0}} {
 		got, err := HddMetOffice(a[0], a[1], a[2])
 		require(t, err == nil && got == a[3], "case %v", a)
-	}
-	for _, b := range []float64{0, 5, 8, 15, 22, 25, 30} {
-		h, _ := HddMetOffice(5, 25, b)
-		m, _ := HddMean(5, 25, b)
-		c, _ := CddMetOffice(5, 25, b)
-		cm, _ := CddMean(5, 25, b)
-		require(t, h >= m && (b > 5 && b < 25 || h == m && c == cm), "mean comparison")
 	}
 	for _, a := range [][3]float32{{-3.5, 9.25, 15.5}, {10, 18, 15.5}, {14, 30, 18}} {
 		for i, f := range dailyFunctions[float32]() {
