@@ -59,7 +59,8 @@ def evaluate(
 def write(date: str, dtype: DType, suffix: str, raw_rows: list[Case]) -> None:
     """Round inputs per type, measure power-of-two bounds, and write the fixture."""
     header = [
-        f"# generator: tools/oracle/gen_bins.py v1; date: {date}; Python {platform.python_version()}",
+        f"# generator: tools/oracle/gen_bins.py v1; date: {date}; "
+        f"Python {platform.python_version()}",
         "# versions: "
         + ", ".join(f"{p} {importlib.metadata.version(p)}" for p in ("numpy", "mpmath", "scipy")),
         "# O: exact fractions; X: numpy histogram/dot; mirror: left-to-right in T",
@@ -125,10 +126,14 @@ if __name__ == "__main__":
         ("bin_energy", [2.0, 18.0, 0.8]),
     ):
         name = "temps" if fn == "temperature_bins" else "bin_temps"
-        for t in ([], [math.nan], [math.inf], [-math.inf], [0.0, math.nan]):
-            rows.append((fn, "-", a, t, [0.0], f"InvalidInput:{name}"))
-        for h in ([], [-1.0], [math.nan], [math.inf], [0.0, -1.0]):
-            rows.append((fn, "-", a, [0.0], h, "InvalidInput:hours"))
+        rows.extend(
+            (fn, "-", a, t, [0.0], f"InvalidInput:{name}")
+            for t in ([], [math.nan], [math.inf], [-math.inf], [0.0, math.nan])
+        )
+        rows.extend(
+            (fn, "-", a, [0.0], h, "InvalidInput:hours")
+            for h in ([], [-1.0], [math.nan], [math.inf], [0.0, -1.0])
+        )
         names = (
             ["lowest", "width"]
             if fn == "temperature_bins"
@@ -159,12 +164,18 @@ if __name__ == "__main__":
                 )
             )
         else:
-            rows.append((fn, "-", [math.nan, 0.0], [math.nan], [-1.0], "InvalidInput:temps"))
-            rows.append((fn, "-", [0.0, 0.0], [0.0], [0.0], "InvalidInput:width"))
-            rows.append((fn, "-", [0.0, -1.0], [0.0], [0.0], "InvalidInput:width"))
+            rows.extend(
+                (
+                    (fn, "-", [math.nan, 0.0], [math.nan], [-1.0], "InvalidInput:temps"),
+                    (fn, "-", [0.0, 0.0], [0.0], [0.0], "InvalidInput:width"),
+                    (fn, "-", [0.0, -1.0], [0.0], [0.0], "InvalidInput:width"),
+                )
+            )
     rows.append(("bin_energy", "-", [-1.0, 18.0, 1.0], [0.0], [1.0], "InvalidInput:ua"))
-    for bad in (0.0, -1.0):
-        rows.append(("bin_energy", "-", [1.0, 18.0, bad], [0.0], [1.0], "InvalidInput:efficiency"))
+    rows.extend(
+        ("bin_energy", "-", [1.0, 18.0, bad], [0.0], [1.0], "InvalidInput:efficiency")
+        for bad in (0.0, -1.0)
+    )
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", required=True)
     args = parser.parse_args()
