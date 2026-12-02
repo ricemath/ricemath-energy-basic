@@ -2,6 +2,7 @@ package energybasic
 
 import (
 	"errors"
+	"io/fs"
 	"math"
 	"os"
 	"reflect"
@@ -55,18 +56,7 @@ func replayBins[T Float](t *testing.T) {
 		if f[1] == "cooling" {
 			kind = DegreeDayKindCooling
 		}
-		var y []T
-		switch f[0] {
-		case "temperature_bins":
-			err = TemperatureBins(temps, a[0], a[1], h)
-			y = h
-		case "degree_days_from_bins":
-			y, err = scalarResult(DegreeDaysFromBins(temps, h, a[0], kind))
-		case "bin_energy":
-			y, err = scalarResult(BinEnergy(temps, h, a[0], a[1], a[2]))
-		default:
-			t.Fatalf("unknown function %s", f[0])
-		}
+		y, err := binCall(f[0], temps, h, a, kind)
 		r.Rows++
 		counts[f[0]]++
 		if f[5] != "-" {
@@ -164,7 +154,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	seen := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	for _, module := range []string{"balance", "daily", "fit", "infiltration", "monthly", "power_law", "rc1", "rc2", "sine", "series"} {
-		data, err := os.ReadFile("../src/" + module + ".rs")
+		data, err := fs.ReadFile(os.DirFS("../src"), module+".rs")
 		require(t, err == nil, "%v", err)
 		for _, match := range pattern.FindAllStringSubmatch(strings.SplitN(string(data), "#[cfg(test)]", 2)[0], -1) {
 			name := match[1]
@@ -278,4 +268,21 @@ func TestCddHourlyPrecisionFor31Days(t *testing.T) {
 		a, b := must(f(n, 5.5)), must(wide(w, 5.5))
 		require(t, b > 0 && math.Abs(float64(a)-b) <= 1e-4*math.Abs(b), "hourly precision")
 	}
+}
+
+func binCall[T Float](name string, temps, h, a []T, kind DegreeDayKind) ([]T, error) {
+	var y []T
+	var err error
+	switch name {
+	case "temperature_bins":
+		err = TemperatureBins(temps, a[0], a[1], h)
+		y = h
+	case "degree_days_from_bins":
+		y, err = scalarResult(DegreeDaysFromBins(temps, h, a[0], kind))
+	case "bin_energy":
+		y, err = scalarResult(BinEnergy(temps, h, a[0], a[1], a[2]))
+	default:
+		panic("unknown fixture function: " + name)
+	}
+	return y, err
 }

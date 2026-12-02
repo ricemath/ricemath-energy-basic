@@ -45,12 +45,10 @@ func hourly[T Float](temps []T, base T, heating bool) (T, error) {
 	return finite(acc/24, "overflow")
 }
 
-// HddHourly returns sum(max(base-t,0))/24 in temperature-days for hourly samples.
-// InvalidInputError names empty/nonfinite temps or nonfinite base; NoValueError means overflow.
+// HddHourly returns sum(max(base-t,0))/24 in temperature-days for hourly samples. InvalidInputError names empty/nonfinite temps or nonfinite base; NoValueError means overflow.
 func HddHourly[T Float](temps []T, base T) (T, error) { return hourly(temps, base, true) }
 
-// CddHourly returns sum(max(t-base,0))/24 in temperature-days for hourly samples.
-// InvalidInputError names empty/nonfinite temps or nonfinite base; NoValueError means overflow.
+// CddHourly returns sum(max(t-base,0))/24 in temperature-days for hourly samples. InvalidInputError names empty/nonfinite temps or nonfinite base; NoValueError means overflow.
 func CddHourly[T Float](temps []T, base T) (T, error) { return hourly(temps, base, false) }
 
 func seriesDaily[T Float](kind DegreeDayKind, method DailyMethod) (func(T, T, T) (T, error), error) {
@@ -79,8 +77,7 @@ func seriesDaily[T Float](kind DegreeDayKind, method DailyMethod) (func(T, T, T)
 	}
 }
 
-// DegreeDaySum sums daily extrema estimates in temperature-days, left to right.
-// InvalidInputError names empty days, invalid selectors or the first invalid daily input; NoValueError means overflow.
+// DegreeDaySum sums daily extrema estimates in temperature-days, left to right. InvalidInputError names empty days, invalid selectors or the first invalid daily input; NoValueError means overflow.
 func DegreeDaySum[T Float](days [][2]T, base T, kind DegreeDayKind, method DailyMethod) (T, error) {
 	if len(days) == 0 {
 		return 0, &InvalidInputError{Name: "days", Reason: "must not be empty"}
@@ -100,8 +97,7 @@ func DegreeDaySum[T Float](days [][2]T, base T, kind DegreeDayKind, method Daily
 	return finite(acc, "overflow")
 }
 
-// TemperatureBins adds hourly counts for [lowest+j*width,lowest+(j+1)*width), clamping outliers to endpoint bins.
-// InvalidInputError names invalid temps/lowest/width/hours; NoValueError means an interior edge overflows. Errors retain hours.
+// TemperatureBins adds hourly counts for [lowest+j*width,lowest+(j+1)*width), clamping outliers to endpoint bins. InvalidInputError names invalid temps/lowest/width/hours; NoValueError means an interior edge overflows. Errors retain hours.
 func TemperatureBins[T Float](temps []T, lowest, width T, hours []T) error {
 	if err := binSlice("temps", temps, finiteRule); err != nil {
 		return err
@@ -136,8 +132,7 @@ func TemperatureBins[T Float](temps []T, lowest, width T, hours []T) error {
 	return nil
 }
 
-// DegreeDaysFromBins returns sum(hours*max(base-t,0))/24 in temperature-days; cooling reverses the difference.
-// InvalidInputError names invalid bin_temps/hours/base/kind; NoValueError means overflow.
+// DegreeDaysFromBins returns sum(hours*max(base-t,0))/24 in temperature-days; cooling reverses the difference. InvalidInputError names invalid bin_temps/hours/base/kind; NoValueError means overflow.
 func DegreeDaysFromBins[T Float](binTemps, hours []T, base T, kind DegreeDayKind) (T, error) {
 	if err := binInputs(binTemps, hours); err != nil {
 		return 0, err
@@ -161,8 +156,7 @@ func DegreeDaysFromBins[T Float](binTemps, hours []T, base T, kind DegreeDayKind
 	return finite(sum/24, "overflow")
 }
 
-// BinEnergy returns sum(hours*ua*max(balance-t,0)/efficiency) in energy units consistent with hours and ua.
-// InvalidInputError names invalid bin_temps/hours/ua/balance/efficiency; NoValueError means overflow.
+// BinEnergy returns sum(hours*ua*max(balance-t,0)/efficiency) in energy units consistent with hours and ua. InvalidInputError names invalid bin_temps/hours/ua/balance/efficiency; NoValueError means overflow.
 func BinEnergy[T Float](binTemps, hours []T, ua, balance, efficiency T) (T, error) {
 	if err := binInputs(binTemps, hours); err != nil {
 		return 0, err
