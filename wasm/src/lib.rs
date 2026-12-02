@@ -489,7 +489,10 @@ mod tests {
             (34, series::cdd_hourly(&temps, base)),
         ] {
             call::<T>(number, &[&[15.5], &temperatures[..]].concat(), &mut out).unwrap();
-            assert_eq!(out, vec![expected.unwrap().to_f64()]);
+            assert_eq!(
+                out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+                vec![expected.unwrap().to_f64().to_bits()]
+            );
         }
         let days = [[5.1, 15.2], [8.3, 22.4], [12.5, 30.6]];
         let typed_days = days.map(|day| day.map(T::from_f64));
@@ -512,41 +515,26 @@ mod tests {
         network_cases::<f64>();
         network_cases::<f32>();
     }
-    #[test]
-    fn c_example_results_match_document() {
-        let document = include_str!("../../docs/c-api.md");
-        for (number, args, name) in [
-            (
-                31,
-                vec![
-                    1e6, 2e7, 100.0, 500.0, 20.0, 3600.0, 20.0, 19.0, 5.0, 1000.0, 200.0,
-                ],
-                "two_node_step",
-            ),
-            (
-                32,
-                vec![4.0, 4.0, 10.0, 20.0, 30.0, 50.0, 0.4, 0.62, 0.8, 1.1],
-                "power_law_fit",
-            ),
-            (
-                35,
-                vec![15.5, 0.0, 2.0, 5.0, 15.0, 8.0, 22.0, 12.0, 30.0],
-                "degree_day_sum",
-            ),
-        ] {
-            let line = document
-                .lines()
-                .find(|line| line.starts_with(&format!("{name} ")))
-                .unwrap();
-            let expected: Vec<f64> = line
-                .split_whitespace()
-                .skip(1)
-                .map(|v| v.parse().unwrap())
-                .collect();
-            let mut out = Vec::new();
-            call::<f64>(number, &args, &mut out).unwrap();
-            assert_eq!(out, expected);
-        }
+    macro_rules! examples {
+        ($($number:literal, $name:literal, $args:expr;)+) => {
+            #[test]
+            fn c_example_results_match_document() {
+                let document = include_str!("../../docs/c-api.md");
+                $(
+                    let prefix = concat!($name, " ");
+                    let line = document.lines().find(|line| line.starts_with(prefix)).unwrap();
+                    let expected: Vec<f64> = line.split_whitespace().skip(1).map(|v| v.parse().unwrap()).collect();
+                    let mut out = Vec::new();
+                    call::<f64>($number, &$args, &mut out).unwrap();
+                    assert_eq!(out, expected);
+                )+
+            }
+        };
+    }
+    examples! {
+        31, "two_node_step", [1e6, 2e7, 100.0, 500.0, 20.0, 3600.0, 20.0, 19.0, 5.0, 1000.0, 200.0];
+        32, "power_law_fit", [4.0, 4.0, 10.0, 20.0, 30.0, 50.0, 0.4, 0.62, 0.8, 1.1];
+        35, "degree_day_sum", [15.5, 0.0, 2.0, 5.0, 15.0, 8.0, 22.0, 12.0, 30.0];
     }
     fn extended_errors<T: Float>() {
         for (number, args, code, field) in [
@@ -602,6 +590,20 @@ mod tests {
     }
     #[test]
     fn extended_call_errors_and_empty_slices() {
+        macro_rules! empty_hourly {
+            ($t:ty, $($number:literal => $function:ident),+) => {$(
+                let mut expected = EMPTY_DETAIL;
+                let mut value: $t = 0.0;
+                let temps: [$t; 0] = [];
+                // SAFETY: empty array supplies an aligned nonnull pointer; outputs are distinct writable locals.
+                let code = unsafe { capi::$function(temps.as_ptr(), 0, 15.5, &raw mut value, &raw mut expected) };
+                load(&[15.5]);
+                assert_eq!(run::<$t>($number), code);
+                STATE.with_borrow(|s| assert_eq!(s.detail, expected));
+            )+};
+        }
+        empty_hourly!(f64, 33 => rm_energybasic_hdd_hourly, 34 => rm_energybasic_cdd_hourly);
+        empty_hourly!(f32, 33 => rm_energybasic_hdd_hourly_f32, 34 => rm_energybasic_cdd_hourly_f32);
         extended_errors::<f64>();
         extended_errors::<f32>();
     }
