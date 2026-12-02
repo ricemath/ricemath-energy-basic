@@ -2,10 +2,9 @@ package energybasic
 
 import "math"
 
-// Abs and the finite/NaN checks are exact; sqrt is correctly rounded, including
-// float32 inputs. The other math wrappers use algorithms other than Rust libm,
-// evaluating float32 inputs in float64 before rounding back to T. Agreement is
-// judged by the fixture tolerances, not assumed bit identity for transcendental math.
+// Abs/classification are exact; sqrt is correctly rounded, including float32.
+// Other wrappers use Go math algorithms rather than Rust libm, computing float32
+// in float64 then rounding to T; agreement is within fixture tolerances.
 func is32[T Float]() bool { return T(1)+T(0x1p-24) == T(1) }
 
 func epsilon[T Float]() T {
