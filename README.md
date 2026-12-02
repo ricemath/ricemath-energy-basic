@@ -126,6 +126,11 @@ The C library `capi/` gives the functions listed in [docs/c-api.md](docs/c-api.m
 It uses `unsafe` only at the C boundary, and the Rust crate has no unsafe code.
 The C library is not published.
 
+## JavaScript and WebAssembly
+
+The WebAssembly module `wasm/` exposes the C library through the JavaScript wrapper `wasm/js/`, with TypeScript declarations.
+The wrapper `@ricemath/energy-basic` is private and not published; see [docs/wasm.md](docs/wasm.md) for build instructions and a Node example.
+
 ## Citations and licence
 
 The [specifications](spec/) record these method citations with `read: none` and `locator: missing`.

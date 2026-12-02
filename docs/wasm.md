@@ -11,7 +11,26 @@ One instance is for one thread; it allocates argument and result lists, and a Ru
 | 2 | Call numbers of the network, slice and selector functions | done |
 | 3 | JavaScript wrapper wasm/js/ with types | done |
 | 4 | Gate step: build, types check, fixture replay under Node with equal bits | done |
-| 5 | Document, Node example, README | planned |
+| 5 | Document, Node example, README | done |
+
+## Build
+
+From the repository root, build with Rust and the `wasm32-unknown-unknown` target.
+Installing the target is an owner step:
+
+```sh
+rustup target add wasm32-unknown-unknown
+```
+
+Once the target is installed:
+
+```sh
+cargo build --release --target wasm32-unknown-unknown -p ricemath-energy-basic-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_energy_basic_wasm.wasm`.
+No wasm-bindgen, wasm-pack or npm is needed. The gate copies the built module to
+`target/wasm/ricemath_energy_basic_wasm.wasm` for its Node checks and example.
 
 ## Module ABI
 Addresses and counts are unsigned 32-bit integers; statuses are signed 32-bit integers.
@@ -159,11 +178,36 @@ Both precisions accept JavaScript numbers. In `f32`, each floating input is roun
 and each result is an f32 value widened to a JavaScript number. Lengths and selectors stay integers.
 Results and error details are copies and survive subsequent calls and memory growth.
 
+## Use from Node
+
+With Node 22, run this as an ES module from the repository root after building:
+
 ```js
+import { readFileSync } from "node:fs";
 import { load } from "./wasm/js/energy-basic.js";
-const m = await load(wasmBytes); // caller-supplied ArrayBuffer or typed array
-console.log(m.f64.hddMetOffice(5, 20, 15.5)); // 4.125
+const m = await load(readFileSync(
+  "target/wasm32-unknown-unknown/release/ricemath_energy_basic_wasm.wasm"));
+console.log(m.f64.hddMetOffice(5, 20, 15.5));
 ```
+
+Use `m.f64` for double precision and `m.f32` for single precision. Catch
+`EnergyBasicError` to read the module's error code, argument position, field and reason.
+
+## Rules
+
+- Use one module instance for one thread. Its argument, result and error storage is
+  replaced by calls; the wrapper returns copies of results and error details.
+- The module has no imports. `load` takes bytes or a compiled module; it does not fetch files.
+- Both precisions accept JavaScript numbers. `f32` rounds each real input to f32,
+  computes in f32, then widens each result to a JavaScript number. Lengths and selectors
+  remain integers.
+- Units are the caller's, as in [the C API](c-api.md#calls-and-data). Keep one consistent
+  set of units: one temperature scale for degree days, consistent energy, temperature
+  and time for RC models, and matching infiltration coefficients. Stack temperatures
+  must be absolute. No unit is checked or converted.
+- A Rust panic is a `WebAssembly.RuntimeError` trap.
+- `@ricemath/energy-basic` is private and not published. Use the wrapper from this checkout.
+- There is no browser page yet.
 
 ## Tests and proof of equal bits
 
