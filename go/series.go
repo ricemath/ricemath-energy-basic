@@ -60,9 +60,7 @@ func DegreeDaySum[T Float](days [][2]T, base T, kind DegreeDayKind, method Daily
 	if kind != DegreeDayKindHeating && kind != DegreeDayKindCooling {
 		return 0, &InvalidInputError{Name: "kind", Reason: "must be heating or cooling"}
 	}
-	methods := [][2]func(T, T, T) (T, error){
-		{HddMean[T], CddMean[T]}, {HddMetOffice[T], CddMetOffice[T]}, {HddSingleSine[T], CddSingleSine[T]},
-	}
+	methods := [][2]func(T, T, T) (T, error){{HddMean[T], CddMean[T]}, {HddMetOffice[T], CddMetOffice[T]}, {HddSingleSine[T], CddSingleSine[T]}}
 	if method < DailyMethodMean || method > DailyMethodSingleSine {
 		return 0, &InvalidInputError{Name: "method", Reason: "must be mean, met_office or single_sine"}
 	}
