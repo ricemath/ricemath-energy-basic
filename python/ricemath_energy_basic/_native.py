@@ -59,30 +59,23 @@ for _suffix, _real in [("", ct.c_double), ("_f32", ct.c_float)]:
 # r: real, p: real pointer, z: size_t, i: int32, n/f: network/fit pointer.
 PROTOTYPES = [
     (name, parameters)
-    for parameters, names in [
-        ("nrrrp", "two_node_steady"),
-        ("np", "two_node_time_constants"),
-        ("nrprrrp", "two_node_step"),
-        ("pzpzf", "power_law_fit"),
-        ("pzrp", "hdd_hourly cdd_hourly"),
-        ("pzriip", "degree_day_sum"),
-        (
-            "rrrp",
-            "hdd_mean cdd_mean hdd_met_office cdd_met_office hdd_single_sine cdd_single_sine balance_point degree_day_energy ua_from_energy rc1_steady wind_pressure power_law_flow",
-        ),
-        (
-            "rrrrp",
-            "hdd_double_sine cdd_double_sine cdd_single_sine_horizontal cdd_single_sine_vertical hdd_monthly_erbs cdd_monthly_erbs superpose_flows",
-        ),
-        (
-            "rrrrrp",
-            "cdd_double_sine_horizontal cdd_double_sine_vertical sherman_grimsrud_flow stack_pressure leakage_area",
-        ),
-        ("rrp", "rc1_time_constant air_changes_per_hour"),
-        ("rrrrrrp", "rc1_step rc1_heat_for_setpoint"),
-        ("rrrrrrrp", "enhanced_flow"),
-    ]
-    for name in names.split()
+    for line in """nrrrp two_node_steady
+np two_node_time_constants
+nrprrrp two_node_step
+pzpzf power_law_fit
+pzrp hdd_hourly cdd_hourly
+pzriip degree_day_sum
+rrrp hdd_mean cdd_mean hdd_met_office cdd_met_office hdd_single_sine cdd_single_sine
+rrrp balance_point degree_day_energy ua_from_energy rc1_steady wind_pressure power_law_flow
+rrrrp hdd_double_sine cdd_double_sine cdd_single_sine_horizontal cdd_single_sine_vertical
+rrrrp hdd_monthly_erbs cdd_monthly_erbs superpose_flows
+rrrrrp cdd_double_sine_horizontal cdd_double_sine_vertical
+rrrrrp sherman_grimsrud_flow stack_pressure leakage_area
+rrp rc1_time_constant air_changes_per_hour
+rrrrrrp rc1_step rc1_heat_for_setpoint
+rrrrrrrp enhanced_flow""".splitlines()
+    for parameters, *names in [line.split()]
+    for name in names
 ]
 for _suffix, _real in [("", ct.c_double), ("_f32", ct.c_float)]:
     _types = {
