@@ -46,7 +46,7 @@ def generate(dtype, date):
             bound = 4
             while bound < 4 * abs(float(mirror) - o) / (float(np.finfo(dtype).eps) * scale):
                 bound *= 2
-            lines.append(prefix + f"ok\t{mp.nstr(o, 72)}\t{bound}\t{mp.nstr(scale, 72)}\t{cross!r}")
+            lines.append(prefix + f"ok\t{mp.nstr(o, 72)}\t{bound}\t{mp.nstr(scale, 72)}\t{float(cross)!r}")
     lines.append(next(r for r in lines if r.startswith("hdd_monthly_hitchin")).replace("hdd_monthly_hitchin", "degree_days_hitchin_months", 1))
     suffix = "_f32" if dtype is np.float32 else ""
     (pathlib.Path(__file__).resolve().parents[2] / "tests" / "data" / f"hitchin{suffix}.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
@@ -58,4 +58,3 @@ if __name__ == "__main__":
     for target in [np.float64, np.float32]:
         generate(target, parser.parse_args().date)
 
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 102 bytes)
