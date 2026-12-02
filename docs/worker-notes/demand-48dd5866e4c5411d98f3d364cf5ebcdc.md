@@ -4,3 +4,4 @@ Write failing tests first, replay generated fixtures, then run the project gate.
 Read source and shared Go replay helpers; CodeGraph index is empty, so source reads are required.
 - 2026-12-02T21:30:52Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-48dd5866e4c5411d98f3d364cf5ebcdc.md.
 - 2026-12-02T21:32:23Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: docs/worker-notes/demand-48dd5866e4c5411d98f3d364cf5ebcdc.md, go/rc1_test.go, go/rc2_test.go.
+- 2026-12-02T21:33:23Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: docs/worker-notes/demand-48dd5866e4c5411d98f3d364cf5ebcdc.md, go/rc1_test.go, go/rc2_test.go.
