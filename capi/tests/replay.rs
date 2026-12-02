@@ -58,7 +58,7 @@ fn empty_detail() -> Detail {
     }
 }
 
-type Positions = Vec<(&'static str, Option<i32>)>;
+type Positions = Vec<(String, Option<i32>)>;
 
 #[derive(Debug)]
 struct Spec {
@@ -78,7 +78,7 @@ fn code(error: &str, positions: &Positions) -> Option<i32> {
             let field = error.strip_prefix("InvalidInput:")?;
             positions
                 .iter()
-                .find(|(name, _)| *name == field)
+                .find(|(name, _)| name == field)
                 .map(|(_, position)| position.map_or(1, |p| 1 + 256 * (p + 1)))
         }
     }
@@ -248,182 +248,75 @@ fn replay<T: Float>(
     );
 }
 
+// Each invocation creates fresh output storage, including the null-detail retry.
+macro_rules! invoke {
+    ($row:expr, $positions:expr, $params:expr, $result:expr;
+     $out:ident = $init:expr => $function:ident($($arg:expr),*); $values:expr) => {
+        compare($row, $positions, $params, $result, |detail| {
+            let mut $out = $init;
+            // SAFETY: inputs are readable for their stated lengths; fresh output and optional detail are disjoint.
+            let status = unsafe { $function($($arg,)* &raw mut $out, detail) };
+            (status, $values)
+        })
+    };
+}
+
 macro_rules! other {
     () => {
+        fn network(row: &Row<'_>, positions: &Positions, a: &[Real]) -> bool {
+            let net = Net { c_air: a[0], c_mass: a[1], g_air_out: a[2], g_air_mass: a[3], g_mass_out: a[4] };
+            let core = TwoNode { c_air: a[0], c_mass: a[1], g_air_out: a[2], g_air_mass: a[3], g_mass_out: a[4] };
+            match row.function {
+                "two_node_steady" => {
+                    assert_eq!(a.len(), 8);
+                    let result = rc2::two_node_steady(&core, a[5], a[6], a[7]).map(Vec::from);
+                    invoke!(row, positions, &["net", "t_out", "q_air", "q_mass", "out"], result;
+                        out = [123.0; 2] => c_steady(&raw const net, a[5], a[6], a[7]); out.to_vec())
+                }
+                "two_node_time_constants" => {
+                    assert_eq!(a.len(), 5);
+                    let result = rc2::two_node_time_constants(&core).map(Vec::from);
+                    invoke!(row, positions, &["net", "out"], result;
+                        out = [123.0; 2] => c_tau(&raw const net); out.to_vec())
+                }
+                _ => {
+                    assert_eq!(a.len(), 11);
+                    let state = [a[6], a[7]];
+                    let result = rc2::two_node_step(&core, a[5], state, a[8], a[9], a[10]).map(Vec::from);
+                    invoke!(row, positions, &["net", "dt", "state", "t_out", "q_air", "q_mass", "out"], result;
+                        out = [123.0; 2] => c_step(&raw const net, a[5], &raw const state, a[8], a[9], a[10]); out.to_vec())
+                }
+            }
+        }
         fn other(row: &Row<'_>, positions: &Positions) -> bool {
             let a = numbers::<Real>(row.args);
-            let lists: Vec<Vec<Real>> = if row.list == "-" {
-                Vec::new()
-            } else {
-                row.list.split('|').map(numbers).collect()
-            };
-            let marker = Real::from_f64(123.0);
+            let lists: Vec<Vec<Real>> = if row.list == "-" { Vec::new() } else { row.list.split('|').map(numbers).collect() };
             match row.function {
                 "two_node_steady" | "two_node_time_constants" | "two_node_step" => {
-                    assert_eq!(lists.len(), 0);
-                    let net = Net {
-                        c_air: a[0],
-                        c_mass: a[1],
-                        g_air_out: a[2],
-                        g_air_mass: a[3],
-                        g_mass_out: a[4],
-                    };
-                    let core_net = TwoNode {
-                        c_air: a[0],
-                        c_mass: a[1],
-                        g_air_out: a[2],
-                        g_air_mass: a[3],
-                        g_mass_out: a[4],
-                    };
-                    let (result, params) = match row.function {
-                        "two_node_steady" => {
-                            assert_eq!(a.len(), 8);
-                            (
-                                rc2::two_node_steady(&core_net, a[5], a[6], a[7]),
-                                vec!["net", "t_out", "q_air", "q_mass", "out"],
-                            )
-                        }
-                        "two_node_time_constants" => {
-                            assert_eq!(a.len(), 5);
-                            (rc2::two_node_time_constants(&core_net), vec!["net", "out"])
-                        }
-                        _ => {
-                            assert_eq!(a.len(), 11);
-                            (
-                                rc2::two_node_step(
-                                    &core_net,
-                                    a[5],
-                                    [a[6], a[7]],
-                                    a[8],
-                                    a[9],
-                                    a[10],
-                                ),
-                                vec!["net", "dt", "state", "t_out", "q_air", "q_mass", "out"],
-                            )
-                        }
-                    };
-                    compare(row, positions, &params, result.map(Vec::from), |detail| {
-                        let mut out = [marker; 2];
-                        let state = if a.len() == 11 {
-                            [a[6], a[7]]
-                        } else {
-                            [marker; 2]
-                        };
-                        let status = match row.function {
-                            // SAFETY: network is readable and the pair and detail are disjoint writable storage.
-                            "two_node_steady" => unsafe {
-                                c_steady(&raw const net, a[5], a[6], a[7], &raw mut out, detail)
-                            },
-                            // SAFETY: network is readable and the pair and detail are disjoint writable storage.
-                            "two_node_time_constants" => unsafe {
-                                c_tau(&raw const net, &raw mut out, detail)
-                            },
-                            // SAFETY: network and state are readable; out and optional detail are disjoint and writable.
-                            _ => unsafe {
-                                c_step(
-                                    &raw const net,
-                                    a[5],
-                                    &raw const state,
-                                    a[8],
-                                    a[9],
-                                    a[10],
-                                    &raw mut out,
-                                    detail,
-                                )
-                            },
-                        };
-                        (status, out.to_vec())
-                    })
+                    assert!(lists.is_empty());
+                    network(row, positions, &a)
                 }
                 "power_law_fit" => {
-                    assert!(a.is_empty());
-                    assert_eq!(lists.len(), 2);
+                    assert!(a.is_empty()); assert_eq!(lists.len(), 2);
                     let (dp, q) = (&lists[0], &lists[1]);
                     let result = fit::power_law_fit(dp, q).map(|f| vec![f.c, f.n, f.r_squared]);
-                    compare(
-                        row,
-                        positions,
-                        &["dp", "dp_len", "q", "q_len", "out"],
-                        result,
-                        |detail| {
-                            let mut out = Fit {
-                                c: marker,
-                                n: marker,
-                                r_squared: marker,
-                            };
-                            // SAFETY: slice pointers are nonnull even when empty; outputs are disjoint writable storage.
-                            let status = unsafe {
-                                c_fit(
-                                    dp.as_ptr(),
-                                    dp.len(),
-                                    q.as_ptr(),
-                                    q.len(),
-                                    &raw mut out,
-                                    detail,
-                                )
-                            };
-                            (status, vec![out.c, out.n, out.r_squared])
-                        },
-                    )
+                    invoke!(row, positions, &["dp", "dp_len", "q", "q_len", "out"], result;
+                        out = Fit { c: 123.0, n: 123.0, r_squared: 123.0 } => c_fit(dp.as_ptr(), dp.len(), q.as_ptr(), q.len()); vec![out.c, out.n, out.r_squared])
                 }
                 "hdd_hourly" | "cdd_hourly" => {
-                    assert_eq!(a.len(), 1);
-                    assert_eq!(lists.len(), 1);
+                    assert_eq!(a.len(), 1); assert_eq!(lists.len(), 1);
                     let temps = &lists[0];
-                    let (core, c_fn): (_, Hourly) = if row.function == "hdd_hourly" {
-                        (series::hdd_hourly(temps, a[0]), c_hdd)
-                    } else {
-                        (series::cdd_hourly(temps, a[0]), c_cdd)
-                    };
-                    compare(
-                        row,
-                        positions,
-                        &["temps", "n", "base", "out"],
-                        core.map(|v| vec![v]),
-                        |detail| {
-                            let mut out = marker;
-                            // SAFETY: temps is a valid nonnull slice pointer; out and optional detail are disjoint.
-                            let status = unsafe {
-                                c_fn(temps.as_ptr(), temps.len(), a[0], &raw mut out, detail)
-                            };
-                            (status, vec![out])
-                        },
-                    )
+                    let (core, c_fn): (_, Hourly) = if row.function == "hdd_hourly" { (series::hdd_hourly(temps, a[0]), c_hdd) } else { (series::cdd_hourly(temps, a[0]), c_cdd) };
+                    invoke!(row, positions, &["temps", "n", "base", "out"], core.map(|v| vec![v]);
+                        out = 123.0 => c_fn(temps.as_ptr(), temps.len(), a[0]); vec![out])
                 }
                 "degree_day_sum" => {
-                    assert_eq!(a.len(), 1);
-                    assert_eq!(lists.len(), 1);
-                    assert_eq!(lists[0].len() % 2, 0);
+                    assert_eq!(a.len(), 1); assert_eq!(lists.len(), 1); assert_eq!(lists[0].len() % 2, 0);
                     let days: Vec<_> = lists[0].chunks_exact(2).map(|p| [p[0], p[1]]).collect();
                     let (kind, method) = selectors(row.variant).unwrap();
-                    let result = series::degree_day_sum(
-                        &days,
-                        a[0],
-                        c::kind_of(kind).unwrap(),
-                        c::method_of(method).unwrap(),
-                    );
-                    compare(
-                        row,
-                        positions,
-                        &["days", "n", "base", "kind", "method", "out"],
-                        result.map(|v| vec![v]),
-                        |detail| {
-                            let mut out = marker;
-                            // SAFETY: days has a valid nonnull pointer even when empty; outputs are disjoint.
-                            let status = unsafe {
-                                c_sum(
-                                    days.as_ptr(),
-                                    days.len(),
-                                    a[0],
-                                    kind,
-                                    method,
-                                    &raw mut out,
-                                    detail,
-                                )
-                            };
-                            (status, vec![out])
-                        },
-                    )
+                    let result = series::degree_day_sum(&days, a[0], c::kind_of(kind).unwrap(), c::method_of(method).unwrap());
+                    invoke!(row, positions, &["days", "n", "base", "kind", "method", "out"], result.map(|v| vec![v]);
+                        out = 123.0 => c_sum(days.as_ptr(), days.len(), a[0], kind, method); vec![out])
                 }
                 _ => unreachable!("unscoped function {}", row.function),
             }
@@ -435,7 +328,7 @@ macro_rules! scalars {
     ($($path:path, $c64:ident, $c32:ident, ($($arg:ident),+), $rows:literal, $errors:literal, $extra:literal, $cut:literal;)+) => {
         fn specifications() -> Vec<Spec> {
             let mut specs = vec![$(Spec { name: stringify!($c64).strip_prefix("rm_energybasic_").unwrap(), rows: $rows, errors: $errors, extra32: $extra, cutoff: $cut,
-                positions: [$(stringify!($arg)),+].into_iter().enumerate().map(|(i, n)| (n, Some(i32::try_from(i).unwrap()))).collect() }),+];
+                positions: [$(stringify!($arg)),+].into_iter().enumerate().map(|(i, n)| (n.to_owned(), Some(i32::try_from(i).unwrap()))).collect() }),+];
             other_specs(&mut specs);
             specs
         }
@@ -545,30 +438,7 @@ fn other_specs(specs: &mut Vec<Spec>) {
             .split_whitespace()
             .map(|s| {
                 let (field, pos) = s.split_once(':').unwrap();
-                // Keep only the explicitly listed static names, without leaking allocated text.
-                let field = [
-                    "c_air",
-                    "c_mass",
-                    "g_air_out",
-                    "g_air_mass",
-                    "g_mass_out",
-                    "t_out",
-                    "q_air",
-                    "q_mass",
-                    "dt",
-                    "state",
-                    "dp",
-                    "q",
-                    "temps",
-                    "base",
-                    "days",
-                    "t_min",
-                    "t_max",
-                ]
-                .into_iter()
-                .find(|n| *n == field)
-                .unwrap();
-                (field, Some(pos.parse().unwrap()))
+                (field.to_owned(), Some(pos.parse().unwrap()))
             })
             .collect();
         specs.push(Spec {
