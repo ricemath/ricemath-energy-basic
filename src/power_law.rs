@@ -454,40 +454,63 @@ pub fn superpose_flows<T: Float>(q_stack: T, q_wind: T, n: T, b: T) -> Result<T,
 ///
 /// [`stack_flows`], [`stack_pressure`], [`power_law_flow`].
 pub fn neutral_level<T: Float>(
-    leaks: &[[T; 3]], rho_out: T, g: T, t_in: T, t_out: T,
+    leaks: &[[T; 3]],
+    rho_out: T,
+    g: T,
+    t_in: T,
+    t_out: T,
 ) -> Result<T, Error> {
     let (mut lo, mut hi) = neutral_inputs(leaks, rho_out, g, t_in, t_out)?;
     if t_in == t_out || lo == hi || !leaks.iter().any(|v| v[1] > T::ZERO) {
-        return Err(Error::NoValue { reason: "no unique neutral level" });
+        return Err(Error::NoValue {
+            reason: "no unique neutral level",
+        });
     }
     let factor = T::from_f64(4.0) * T::EPSILON;
     let tolerance = factor * lo.abs() + factor * hi.abs();
     for _ in 0..200 {
-        if hi - lo <= tolerance { break; }
+        if hi - lo <= tolerance {
+            break;
+        }
         let mid = T::HALF * lo + T::HALF * hi;
         let mut sum = T::ZERO;
         for &[z, c, n] in leaks {
             let dp = stack_pressure(rho_out, g, finite(z - mid, "overflow")?, t_in, t_out)?;
             sum = finite(sum + power_law_flow(c, n, dp)?, "overflow")?;
         }
-        if (sum > T::ZERO) == (t_in > t_out) { lo = mid; } else { hi = mid; }
+        if (sum > T::ZERO) == (t_in > t_out) {
+            lo = mid;
+        } else {
+            hi = mid;
+        }
     }
     finite(T::HALF * lo + T::HALF * hi, "overflow")
 }
 
 fn neutral_inputs<T: Float>(
-    leaks: &[[T; 3]], rho_out: T, g: T, t_in: T, t_out: T,
+    leaks: &[[T; 3]],
+    rho_out: T,
+    g: T,
+    t_in: T,
+    t_out: T,
 ) -> Result<(T, T), Error> {
     let Some(first) = leaks.first() else {
-        return Err(Error::InvalidInput { name: "leaks", reason: "must not be empty" });
+        return Err(Error::InvalidInput {
+            name: "leaks",
+            reason: "must not be empty",
+        });
     };
     let (mut lo, mut hi) = (first[0], first[0]);
     for &[z, c, n] in leaks {
         check("z", z, Rule::Finite)?;
         check("c", c, Rule::NonNegative)?;
         check_n(n)?;
-        if z < lo { lo = z; }
-        if z > hi { hi = z; }
+        if z < lo {
+            lo = z;
+        }
+        if z > hi {
+            hi = z;
+        }
     }
     check("rho_out", rho_out, Rule::Positive)?;
     check("g", g, Rule::Positive)?;
@@ -522,17 +545,31 @@ fn neutral_inputs<T: Float>(
 ///
 /// [`neutral_level`], [`power_law_flow`].
 pub fn stack_flows<T: Float>(
-    leaks: &[[T; 3]], rho_out: T, g: T, t_in: T, t_out: T, out: &mut [T],
+    leaks: &[[T; 3]],
+    rho_out: T,
+    g: T,
+    t_in: T,
+    t_out: T,
+    out: &mut [T],
 ) -> Result<T, Error> {
     neutral_inputs(leaks, rho_out, g, t_in, t_out)?;
     if out.len() < leaks.len() {
-        return Err(Error::InvalidInput { name: "out", reason: "must hold every opening" });
+        return Err(Error::InvalidInput {
+            name: "out",
+            reason: "must hold every opening",
+        });
     }
     let h = neutral_level(leaks, rho_out, g, t_in, t_out)?;
     let mut inflow = T::ZERO;
     for (&[z, c, n], slot) in leaks.iter().zip(out.iter_mut()) {
-        *slot = power_law_flow(c, n, stack_pressure(rho_out, g, finite(z - h, "overflow")?, t_in, t_out)?)?;
-        if *slot < T::ZERO { inflow = finite(inflow - *slot, "overflow")?; }
+        *slot = power_law_flow(
+            c,
+            n,
+            stack_pressure(rho_out, g, finite(z - h, "overflow")?, t_in, t_out)?,
+        )?;
+        if *slot < T::ZERO {
+            inflow = finite(inflow - *slot, "overflow")?;
+        }
     }
     Ok(inflow)
 }
