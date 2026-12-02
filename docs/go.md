@@ -210,9 +210,9 @@ The four benchmarks use the first successful fixture row of each function. One r
 
 | Benchmark | ns/op |
 |---|---:|
-| HddSingleSineGo | PENDING_SINE_GO |
-| HddSingleSineCgo | PENDING_SINE_CGO |
-| BalancePointGo | PENDING_BALANCE_GO |
-| BalancePointCgo | PENDING_BALANCE_CGO |
+| HddSingleSineGo | 55.96 |
+| HddSingleSineCgo | 373.3 |
+| BalancePointGo | 46.42 |
+| BalancePointCgo | 791.1 |
 
 These timings describe those inputs and include the cgo transition and buffer copies. Choose pure Go for portability and a standard-library-only build. Choose the cgo package when the result bits must match Rust; cgo adds a C compiler, Rust archive and native link requirements.
