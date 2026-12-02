@@ -12,16 +12,16 @@ import scipy
 
 def generate(dtype, date):
     """Write at most sixty rows with rounded target inputs and measured bounds."""
-    rows = [[x, 0, k, 28 + i % 4] for i, x in enumerate([-60, -20, -1e-9, 0, 1e-9, 20, 60]) for k in [0.2, 0.71, 3]]
+    rows = [[x, 0, k, 28 + i % 4] for i, x in enumerate([-60, -1e-9, 0, 1e-9, 20, 60]) for k in [0.2, 0.71, 3]]
     rows += [[0, 0, 0, 30], [0, 0, -1, 30], [0, 0, 1, 0], [0, 0, 1, -1]]
     rows += [[math.nan, 0, 1, 30], [0, math.inf, 1, 30], [0, 0, math.inf, 30], [0, 0, 1, math.nan]]
     rows += [[-1e38, 0, 1, 30]]
-    lines = [f"# gen_hitchin.py version 1; date {date}; Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}", "# O: 70 digits; S: 100 digits, mpmath limit at zero; X: plain float64  <<cut 127 chars by kit>>
+    lines = [f"# gen_hitchin.py version 1; {date}; Python {platform.python_version()}; mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}", "# O: 70 digits; S: 100 digits with mpmath limit at zero; X: plain float64", "# bound: k eps scale; scale=|o|+days*(|t|+|base|); k power of two >=4 and >=4*mirror error/(eps*scale)"]
     for raw in rows:
         a = [dtype(v) for v in raw]
         enc = ";".join(repr(float(v)) for v in a)
         issue = next((n for i, (n, v) in enumerate(zip(["t_mean", "base", "k", "days"], a, strict=True)) if not np.isfinite(v) or (i >= 2 and v <= 0)), None)
-        for sign, name in [(1, "hdd"), (-1, "cdd")]:
+        for sign, name in [(1, "hdd_monthly_hitchin"), (-1, "cdd_monthly_hitchin")]:
             prefix = f"{name}\t{enc}\t"
             if issue:
                 lines.append(prefix + f"{issue}\t0\t0\t0\tnan")
@@ -47,6 +47,7 @@ def generate(dtype, date):
             while bound < 4 * abs(float(mirror) - o) / (float(np.finfo(dtype).eps) * scale):
                 bound *= 2
             lines.append(prefix + f"ok\t{mp.nstr(o, 72)}\t{bound}\t{mp.nstr(scale, 72)}\t{cross!r}")
+    lines.append(next(r for r in lines if r.startswith("hdd_monthly_hitchin")).replace("hdd_monthly_hitchin", "degree_days_hitchin_months", 1))
     suffix = "_f32" if dtype is np.float32 else ""
     (pathlib.Path(__file__).resolve().parents[2] / "tests" / "data" / f"hitchin{suffix}.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
 
