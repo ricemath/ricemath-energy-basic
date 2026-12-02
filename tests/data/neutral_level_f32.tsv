@@ -1,5 +1,6 @@
 # tools/oracle/gen_neutral_level.py version 1; date 2026-12-01; precision 70 digits
-# Python 3.14.4; mpmath 1.4.1;# numpy 2.5.5; scipy 1.18.1
+# Python 3.14.4; mpmath 1.4.1;
+# numpy 2.5.5; scipy 1.18.1
 # O: bracketed mpmath findroot; X: scipy brentq; inputs rounded to target type
 # |y-o| <= k eps scale; k = power of two >= 16 and >= 4 mirror error/(eps scale)
 # scale: level |o|+|zmin|+|zmax|; flows/inflow |o|+sum |q|; left-to-right sums
