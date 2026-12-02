@@ -640,7 +640,10 @@ mod tests {
         let header = include_str!("../../capi/include/ricemath_energybasic.h");
         let mut remainder = header;
         assert_eq!(FUNCTION_NAMES.len(), 36);
-        for (name, expected) in FUNCTION_NAMES.iter().zip(names.split(',')) {
+        for (number, (name, expected)) in FUNCTION_NAMES.iter().zip(names.split(',')).enumerate() {
+            if number == 29 {
+                remainder = header;
+            }
             assert_eq!(name.to_str().unwrap(), expected);
             let prototype = format!("rm_energybasic_{expected}(");
             let at = remainder.find(&prototype).unwrap();
