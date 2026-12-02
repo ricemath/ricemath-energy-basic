@@ -30,9 +30,9 @@ def cases() -> Iterator[Case]:
     for fn, a in [("temperature_bins", [0.0, 1.0]),
                   ("degree_days_from_bins", [18.0]), ("bin_energy", [2.0, 18.0, 0.8])]:
         name = "temps" if fn == "temperature_bins" else "bin_temps"
-        for t in [[], [math.nan], [math.inf], [-math.inf]]:
+        for t in [[], [math.nan], [math.inf], [-math.inf], [0.0, math.nan]]:
             yield fn, "-", a, t, [0.0], f"InvalidInput:{name}"
-        for h in [[], [-1.0], [math.nan], [math.inf]]:
+        for h in [[], [-1.0], [math.nan], [math.inf], [0.0, -1.0]]:
             yield fn, "-", a, [0.0], h, "InvalidInput:hours"
         names = ["lowest", "width"] if fn == "temperature_bins" else (
             ["base"] if fn == "degree_days_from_bins" else ["ua", "balance", "efficiency"])
@@ -41,6 +41,8 @@ def cases() -> Iterator[Case]:
                 b = a.copy()
                 b[j] = bad
                 yield fn, "-", b, [0.0], [0.0], f"InvalidInput:{name}"
+        yield fn, "-", [math.nan] * len(a), [0.0], [-1.0], (
+            "InvalidInput:lowest" if fn == "temperature_bins" else "InvalidInput:hours")
         if fn != "temperature_bins":
             yield fn, "-", a, [0.0, 1.0], [0.0], "InvalidInput:hours"
             yield fn, "-", [math.nan] * len(a), [math.nan], [-1.0], "InvalidInput:bin_temps"
@@ -104,12 +106,18 @@ def write(date: str, dtype: DType, suffix: str) -> None:
               "# function\tvariant\targs\ttemps\thours\terror\to\tscale\tk\tx"]
     rows = list(cases())
     maximum = float(np.finfo(dtype).max)
-    rows += [("temperature_bins", "-", [-maximum, maximum], [0.0], [1.0] * 4, "NoValue"),
+    edge = dtype(1)
+    neighbours = [float(np.nextafter(edge, dtype(v))) for v in [0, 2]]
+    rows += [("temperature_bins", "-", [0.0, 1.0], [*neighbours, 0.0, 1.0, 2.0], [0.0] * 3, "-"),
+             ("temperature_bins", "-", [-maximum, maximum], [0.0], [1.0] * 4, "NoValue"),
              ("degree_days_from_bins", "heating", [maximum], [-maximum], [1.0], "NoValue"),
              ("bin_energy", "-", [maximum, 18.0, 0.5], [0.0], [maximum], "NoValue")]
     for fn, variant, args, temps, hours, error in rows:
         a, t, h = [np.asarray(v, dtype=dtype) for v in (args, temps, hours)]
         out, scale, k, x = "", "0", 16, ""
+        if error == "NoValue":
+            result = evaluate(fn, variant, [a, t, h], dtype)
+            assert result is None or not all(np.isfinite(result[1]))
         if error == "-":
             o, mirror, reference = evaluate(fn, variant, [a, t, h], dtype)
             assert all(np.isfinite(mirror))

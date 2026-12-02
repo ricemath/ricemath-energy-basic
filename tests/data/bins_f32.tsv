@@ -98,14 +98,17 @@ temperature_bins	-	0.0,1.0		0.0	InvalidInput:temps		0	16
 temperature_bins	-	0.0,1.0	nan	0.0	InvalidInput:temps		0	16	
 temperature_bins	-	0.0,1.0	inf	0.0	InvalidInput:temps		0	16	
 temperature_bins	-	0.0,1.0	-inf	0.0	InvalidInput:temps		0	16	
+temperature_bins	-	0.0,1.0	0.0,nan	0.0	InvalidInput:temps		0	16	
 temperature_bins	-	0.0,1.0	0.0		InvalidInput:hours		0	16	
 temperature_bins	-	0.0,1.0	0.0	-1.0	InvalidInput:hours		0	16	
 temperature_bins	-	0.0,1.0	0.0	nan	InvalidInput:hours		0	16	
 temperature_bins	-	0.0,1.0	0.0	inf	InvalidInput:hours		0	16	
+temperature_bins	-	0.0,1.0	0.0	0.0,-1.0	InvalidInput:hours		0	16	
 temperature_bins	-	nan,1.0	0.0	0.0	InvalidInput:lowest		0	16	
 temperature_bins	-	inf,1.0	0.0	0.0	InvalidInput:lowest		0	16	
 temperature_bins	-	0.0,nan	0.0	0.0	InvalidInput:width		0	16	
 temperature_bins	-	0.0,inf	0.0	0.0	InvalidInput:width		0	16	
+temperature_bins	-	nan,nan	0.0	-1.0	InvalidInput:lowest		0	16	
 temperature_bins	-	nan,0.0	nan	-1.0	InvalidInput:temps		0	16	
 temperature_bins	-	0.0,0.0	0.0	0.0	InvalidInput:width		0	16	
 temperature_bins	-	0.0,-1.0	0.0	0.0	InvalidInput:width		0	16	
@@ -113,33 +116,40 @@ degree_days_from_bins	-	18.0		0.0	InvalidInput:bin_temps		0	16
 degree_days_from_bins	-	18.0	nan	0.0	InvalidInput:bin_temps		0	16	
 degree_days_from_bins	-	18.0	inf	0.0	InvalidInput:bin_temps		0	16	
 degree_days_from_bins	-	18.0	-inf	0.0	InvalidInput:bin_temps		0	16	
+degree_days_from_bins	-	18.0	0.0,nan	0.0	InvalidInput:bin_temps		0	16	
 degree_days_from_bins	-	18.0	0.0		InvalidInput:hours		0	16	
 degree_days_from_bins	-	18.0	0.0	-1.0	InvalidInput:hours		0	16	
 degree_days_from_bins	-	18.0	0.0	nan	InvalidInput:hours		0	16	
 degree_days_from_bins	-	18.0	0.0	inf	InvalidInput:hours		0	16	
+degree_days_from_bins	-	18.0	0.0	0.0,-1.0	InvalidInput:hours		0	16	
 degree_days_from_bins	-	nan	0.0	0.0	InvalidInput:base		0	16	
 degree_days_from_bins	-	inf	0.0	0.0	InvalidInput:base		0	16	
+degree_days_from_bins	-	nan	0.0	-1.0	InvalidInput:hours		0	16	
 degree_days_from_bins	-	18.0	0.0,1.0	0.0	InvalidInput:hours		0	16	
 degree_days_from_bins	-	nan	nan	-1.0	InvalidInput:bin_temps		0	16	
 bin_energy	-	2.0,18.0,0.800000011920929		0.0	InvalidInput:bin_temps		0	16	
 bin_energy	-	2.0,18.0,0.800000011920929	nan	0.0	InvalidInput:bin_temps		0	16	
 bin_energy	-	2.0,18.0,0.800000011920929	inf	0.0	InvalidInput:bin_temps		0	16	
 bin_energy	-	2.0,18.0,0.800000011920929	-inf	0.0	InvalidInput:bin_temps		0	16	
+bin_energy	-	2.0,18.0,0.800000011920929	0.0,nan	0.0	InvalidInput:bin_temps		0	16	
 bin_energy	-	2.0,18.0,0.800000011920929	0.0		InvalidInput:hours		0	16	
 bin_energy	-	2.0,18.0,0.800000011920929	0.0	-1.0	InvalidInput:hours		0	16	
 bin_energy	-	2.0,18.0,0.800000011920929	0.0	nan	InvalidInput:hours		0	16	
 bin_energy	-	2.0,18.0,0.800000011920929	0.0	inf	InvalidInput:hours		0	16	
+bin_energy	-	2.0,18.0,0.800000011920929	0.0	0.0,-1.0	InvalidInput:hours		0	16	
 bin_energy	-	nan,18.0,0.800000011920929	0.0	0.0	InvalidInput:ua		0	16	
 bin_energy	-	inf,18.0,0.800000011920929	0.0	0.0	InvalidInput:ua		0	16	
 bin_energy	-	2.0,nan,0.800000011920929	0.0	0.0	InvalidInput:balance		0	16	
 bin_energy	-	2.0,inf,0.800000011920929	0.0	0.0	InvalidInput:balance		0	16	
 bin_energy	-	2.0,18.0,nan	0.0	0.0	InvalidInput:efficiency		0	16	
 bin_energy	-	2.0,18.0,inf	0.0	0.0	InvalidInput:efficiency		0	16	
+bin_energy	-	nan,nan,nan	0.0	-1.0	InvalidInput:hours		0	16	
 bin_energy	-	2.0,18.0,0.800000011920929	0.0,1.0	0.0	InvalidInput:hours		0	16	
 bin_energy	-	nan,nan,nan	nan	-1.0	InvalidInput:bin_temps		0	16	
 bin_energy	-	-1.0,18.0,1.0	0.0	1.0	InvalidInput:ua		0	16	
 bin_energy	-	1.0,18.0,0.0	0.0	1.0	InvalidInput:efficiency		0	16	
 bin_energy	-	1.0,18.0,-1.0	0.0	1.0	InvalidInput:efficiency		0	16	
+temperature_bins	-	0.0,1.0	0.9999999403953552,1.0000001192092896,0.0,1.0,2.0	0.0,0.0,0.0	-	2.0,2.0,1.0	11.000000059604645	16	2.0,2.0,1.0
 temperature_bins	-	-3.4028234663852886e+38,3.4028234663852886e+38	0.0	1.0,1.0,1.0,1.0	NoValue		0	16	
 degree_days_from_bins	heating	3.4028234663852886e+38	-3.4028234663852886e+38	1.0	NoValue		0	16	
 bin_energy	-	3.4028234663852886e+38,18.0,0.5	0.0	3.4028234663852886e+38	NoValue		0	16	
