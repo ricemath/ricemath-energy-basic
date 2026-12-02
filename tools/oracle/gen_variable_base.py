@@ -8,10 +8,10 @@ import platform
 from collections.abc import Callable, Iterator, Sequence
 from typing import Any
 
-import mpmath as mp
-import numpy as np
-import scipy
-import scipy.stats
+import mpmath as mp  # pyright: ignore[reportMissingImports]
+import numpy as np  # pyright: ignore[reportMissingImports]
+import scipy  # pyright: ignore[reportMissingImports]
+import scipy.stats  # pyright: ignore[reportMissingImports]
 
 Ctor = Callable[[Any], Any]
 Case = tuple[str, str, list[float], list[float], list[float], str]
@@ -76,7 +76,7 @@ def search(
 
 
 def series(
-    rng: np.random.Generator, n: int, base: float, *, heating: bool, dtype: Ctor
+    rng: Any, n: int, base: float, *, heating: bool, dtype: Any
 ) -> tuple[list[float], list[float]]:
     """Seasonal mean temperatures and energy from a known base plus seeded noise."""
     phase = rng.uniform(0, 2 * math.pi)
@@ -87,7 +87,7 @@ def series(
     return [float(dtype(v)) for v in t], [float(dtype(v)) for v in e]
 
 
-def cases(dtype: Ctor) -> Iterator[Case]:
+def cases(dtype: Any) -> Iterator[Case]:
     """Deterministic ok rows (status ok) and error rows for one type."""
     rng = np.random.default_rng(20261201)
     sizes = [12, 12, 24, 36, 52, 60, 90, 120, 12, 24, 52, 365]
@@ -128,7 +128,7 @@ def fmt(values: Sequence[Any]) -> str:
     return ",".join(str(float(v)) for v in values)
 
 
-def row(case: Case, dtype: Ctor) -> str | None:
+def row(case: Case, dtype: Any) -> str | None:
     """One TSV line, or None when the case must be left out."""
     name, kind, params, t, e, status = case
     heating = kind == "heating"
@@ -141,13 +141,12 @@ def row(case: Case, dtype: Ctor) -> str | None:
         o, y = (regress(t, e, params[0], c, heating=heating) for c in (mpf, dtype))
         base_x = mpf(params[0])
     else:
-        found = [
-            search(t, e, (params[0], params[1], int(params[2])), c, heating=heating)
-            for c in (mpf, dtype)
-        ]
-        if None in found or found[0][1] or found[1][1]:
+        spans = (params[0], params[1], int(params[2]))
+        a = search(t, e, spans, mpf, heating=heating)
+        b = search(t, e, spans, dtype, heating=heating)
+        if a is None or b is None or a[1] or b[1]:
             return None
-        o, y = found[0][0], found[1][0]
+        o, y = a[0], b[0]
         base_x = o[0]
     if o is None or y is None:
         return None
@@ -174,7 +173,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", type=dt.date.fromisoformat, required=True)
     date = parser.parse_args().date
-    mp.mp.prec = mp.libmp.dps_to_prec(60)
+    mp.mp.dps = 60
     target = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     target.mkdir(parents=True, exist_ok=True)
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
