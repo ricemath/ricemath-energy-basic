@@ -55,26 +55,13 @@ func seriesDaily[T Float](kind DegreeDayKind, method DailyMethod) (func(T, T, T)
 	if kind != DegreeDayKindHeating && kind != DegreeDayKindCooling {
 		return nil, &InvalidInputError{Name: "kind", Reason: "must be heating or cooling"}
 	}
-	heating := kind == DegreeDayKindHeating
-	switch method {
-	case DailyMethodMean:
-		if heating {
-			return HddMean[T], nil
-		}
-		return CddMean[T], nil
-	case DailyMethodMetOffice:
-		if heating {
-			return HddMetOffice[T], nil
-		}
-		return CddMetOffice[T], nil
-	case DailyMethodSingleSine:
-		if heating {
-			return HddSingleSine[T], nil
-		}
-		return CddSingleSine[T], nil
-	default:
+	methods := [][2]func(T, T, T) (T, error){
+		{HddMean[T], CddMean[T]}, {HddMetOffice[T], CddMetOffice[T]}, {HddSingleSine[T], CddSingleSine[T]},
+	}
+	if method < DailyMethodMean || method > DailyMethodSingleSine {
 		return nil, &InvalidInputError{Name: "method", Reason: "must be mean, met_office or single_sine"}
 	}
+	return methods[method][kind], nil
 }
 
 // DegreeDaySum sums daily extrema estimates in temperature-days, left to right. InvalidInputError names empty days, invalid selectors or the first invalid daily input; NoValueError means overflow.
@@ -161,13 +148,7 @@ func BinEnergy[T Float](binTemps, hours []T, ua, balance, efficiency T) (T, erro
 	if err := binInputs(binTemps, hours); err != nil {
 		return 0, err
 	}
-	if err := check("ua", ua, nonNegativeRule); err != nil {
-		return 0, err
-	}
-	if err := check("balance", balance, finiteRule); err != nil {
-		return 0, err
-	}
-	if err := check("efficiency", efficiency, positiveRule); err != nil {
+	if err := checkInputs([3]string{"ua", "balance", "efficiency"}, [3]T{ua, balance, efficiency}, [3]rule{nonNegativeRule, finiteRule, positiveRule}); err != nil {
 		return 0, err
 	}
 	sum := T(0)
