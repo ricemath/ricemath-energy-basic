@@ -189,7 +189,10 @@ pub fn wind_speed_log_law<T: Float>(speed_ref: T, z_ref: T, z: T, z0: T) -> Resu
     check("z", z, Rule::Positive)?;
     check("z0", z0, Rule::Positive)?;
     if z0 >= z || z0 >= z_ref {
-        return Err(Error::InvalidInput { name: "z0", reason: "must be below z and z_ref" });
+        return Err(Error::InvalidInput {
+            name: "z0",
+            reason: "must be below z and z_ref",
+        });
     }
     finite(speed_ref * (z / z0).ln() / (z_ref / z0).ln(), "overflow")
 }
@@ -214,7 +217,15 @@ pub fn wind_speed_log_law<T: Float>(speed_ref: T, z_ref: T, z: T, z0: T) -> Resu
 /// # See also
 ///
 /// [`wind_speed_power_law`], [`wind_speed_log_law`].
-pub fn wind_speed_site<T: Float>(speed_met: T, z_met: T, alpha_met: T, delta_met: T, z: T, alpha: T, delta: T) -> Result<T, Error> {
+pub fn wind_speed_site<T: Float>(
+    speed_met: T,
+    z_met: T,
+    alpha_met: T,
+    delta_met: T,
+    z: T,
+    alpha: T,
+    delta: T,
+) -> Result<T, Error> {
     check("speed_met", speed_met, Rule::NonNegative)?;
     check("z_met", z_met, Rule::Positive)?;
     check("alpha_met", alpha_met, Rule::NonNegative)?;
@@ -222,7 +233,10 @@ pub fn wind_speed_site<T: Float>(speed_met: T, z_met: T, alpha_met: T, delta_met
     check("z", z, Rule::Positive)?;
     check("alpha", alpha, Rule::NonNegative)?;
     check("delta", delta, Rule::Positive)?;
-    finite(speed_met * (delta_met / z_met).powf(alpha_met) * (z / delta).powf(alpha), "overflow")
+    finite(
+        speed_met * (delta_met / z_met).powf(alpha_met) * (z / delta).powf(alpha),
+        "overflow",
+    )
 }
 
 /// Wind pressure at height `z` using the power-law speed profile.
@@ -245,7 +259,14 @@ pub fn wind_speed_site<T: Float>(speed_met: T, z_met: T, alpha_met: T, delta_met
 /// # See also
 ///
 /// [`wind_pressure`], [`wind_speed_power_law`].
-pub fn wind_pressure_at_height<T: Float>(rho: T, cp: T, speed_ref: T, z_ref: T, z: T, alpha: T) -> Result<T, Error> {
+pub fn wind_pressure_at_height<T: Float>(
+    rho: T,
+    cp: T,
+    speed_ref: T,
+    z_ref: T,
+    z: T,
+    alpha: T,
+) -> Result<T, Error> {
     check("rho", rho, Rule::Positive)?;
     check("cp", cp, Rule::Finite)?;
     check("speed_ref", speed_ref, Rule::NonNegative)?;
