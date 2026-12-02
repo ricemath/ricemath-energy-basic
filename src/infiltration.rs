@@ -207,3 +207,181 @@ pub fn air_changes_per_hour<T: Float>(flow: T, volume: T) -> Result<T, Error> {
         "air changes per hour is not finite",
     )
 }
+
+fn invalid(name: &'static str, reason: &'static str) -> Error {
+    Error::InvalidInput { name, reason }
+}
+
+/// Returns the air change rate from two readings of a decaying tracer gas, per unit of `dt`.
+///
+/// # Usage
+///
+/// Use it with two concentrations `c0` then `c1` of a well-mixed tracer taken `dt` apart.
+/// The balance `V dC/dt = -Q (C - c_out)` gives `ln((c0 - c_out)/(c1 - c_out))/dt`, formed as
+/// `ln_1p((c0 - c1)/(c1 - c_out))/dt` so that close readings keep their digits. The rate is per
+/// unit of the time of `dt` (per hour when `dt` is in hours). `c_out` is the outdoor level.
+/// Common mistakes: a `c_out` above a reading, or a `dt` in minutes read as hours.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] named `"c0"`, `"c1"`, `"c_out"` when not finite, `"dt"` when not
+/// finite and greater than 0 (in that order); then `"c0"` or `"c1"` when not greater than
+/// `c_out`. [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_energy_basic::infiltration::ach_from_decay;
+/// fn main() -> Result<(), ricemath_energy_basic::Error> {
+///     // 1000 falls to 500 above an outdoor level of 0 in 2 hours: ln(2)/2 per hour.
+///     let ach = ach_from_decay(1000.0_f64, 500.0, 0.0, 2.0)?;
+///     assert!((ach - core::f64::consts::LN_2 / 2.0).abs() < 1e-12);
+///     Ok(())
+/// }
+/// ```
+///
+/// # See also
+///
+/// - [`ach_from_decay_series`]: a fit over many readings.
+/// - [`ach_from_constant_injection`]: the rate from a steady injection.
+pub fn ach_from_decay<T: Float>(c0: T, c1: T, c_out: T, dt: T) -> Result<T, Error> {
+    check("c0", c0, Rule::Finite)?;
+    check("c1", c1, Rule::Finite)?;
+    check("c_out", c_out, Rule::Finite)?;
+    check("dt", dt, Rule::Positive)?;
+    if c0 <= c_out {
+        return Err(invalid("c0", "must be greater than c_out"));
+    }
+    if c1 <= c_out {
+        return Err(invalid("c1", "must be greater than c_out"));
+    }
+    finite(
+        ((c0 - c1) / (c1 - c_out)).ln_1p() / dt,
+        "air change rate is not finite",
+    )
+}
+
+/// Returns the air change rate from a decay series, per unit of the time of `times`.
+///
+/// # Usage
+///
+/// Use it with readings `conc` taken at `times` and the outdoor level `c_out`. It fits a
+/// least-squares line to `ln(conc - c_out)` against time and returns minus the slope. The sums
+/// are centred on the means. A rising series gives a negative rate. The rate is per hour when
+/// the times are hours.
+/// Common mistakes: forgetting `c_out`, or times in seconds read as hours.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] `"times"` when it has fewer than 2 points, `"conc"` when its length
+/// differs, `"times"` or `"conc"` when a value is not finite, `"c_out"` when not finite,
+/// `"conc"` when a value is not greater than `c_out`, `"times"` when all are equal.
+/// [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_energy_basic::infiltration::ach_from_decay_series;
+/// fn main() -> Result<(), ricemath_energy_basic::Error> {
+///     let ach = ach_from_decay_series(&[0.0_f64, 1.0, 2.0], &[8.0, 4.0, 2.0], 0.0)?;
+///     assert!((ach - core::f64::consts::LN_2).abs() < 1e-12);
+///     Ok(())
+/// }
+/// ```
+///
+/// # See also
+///
+/// - [`ach_from_decay`]: the two-point form.
+pub fn ach_from_decay_series<T: Float>(times: &[T], conc: &[T], c_out: T) -> Result<T, Error> {
+    if times.len() < 2 {
+        return Err(invalid("times", "needs at least 2 points"));
+    }
+    if conc.len() != times.len() {
+        return Err(invalid("conc", "must have the length of times"));
+    }
+    for &t in times {
+        check("times", t, Rule::Finite)?;
+    }
+    for &c in conc {
+        check("conc", c, Rule::Finite)?;
+    }
+    check("c_out", c_out, Rule::Finite)?;
+    for &c in conc {
+        if c <= c_out {
+            return Err(invalid("conc", "must be greater than c_out"));
+        }
+    }
+    // Pass 1: means. The count is a sum of ones, so there is no cast.
+    let mut count = T::ZERO;
+    let mut sum_time = T::ZERO;
+    let mut sum_ln = T::ZERO;
+    for (&t, &c) in core::iter::zip(times, conc) {
+        count = count + T::ONE;
+        sum_time = sum_time + t;
+        sum_ln = sum_ln + (c - c_out).ln();
+    }
+    let mean_time = sum_time / count;
+    let mean_ln = sum_ln / count;
+    // Pass 2: centred sums.
+    let mut sum_sq_t = T::ZERO;
+    let mut sum_prod = T::ZERO;
+    for (&t, &c) in core::iter::zip(times, conc) {
+        let dev_t = t - mean_time;
+        sum_sq_t = sum_sq_t + dev_t * dev_t;
+        sum_prod = sum_prod + dev_t * ((c - c_out).ln() - mean_ln);
+    }
+    if sum_sq_t <= T::ZERO {
+        return Err(invalid("times", "must not all be equal"));
+    }
+    finite(-(sum_prod / sum_sq_t), "air change rate is not finite")
+}
+
+/// Returns the air change rate from a constant tracer injection at steady state, per unit of
+/// the time in `rate` (per hour when `rate` is a volume per hour).
+///
+/// # Usage
+///
+/// Use it when a tracer is injected at `rate` (volume of tracer per time) and the mixed
+/// concentration `conc` is steady above the outdoor level `c_out`. The balance gives
+/// `rate / ((conc - c_out) volume)`. `volume` is the zone volume.
+/// Common mistakes: a `rate` and a `conc` in different volume units.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] named `"rate"` when not finite and greater than 0, `"conc"`,
+/// `"c_out"` when not finite, `"volume"` when not finite and greater than 0 (in that order);
+/// then `"conc"` when not greater than `c_out`. [`Error::NoValue`] when the result is not
+/// finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_energy_basic::infiltration::ach_from_constant_injection;
+/// fn main() -> Result<(), ricemath_energy_basic::Error> {
+///     let ach = ach_from_constant_injection(2.0_f64, 5.0, 1.0, 100.0)?;
+///     assert!((ach - 0.005).abs() < 1e-15);
+///     Ok(())
+/// }
+/// ```
+///
+/// # See also
+///
+/// - [`ach_from_decay`]: the decay form.
+pub fn ach_from_constant_injection<T: Float>(
+    rate: T,
+    conc: T,
+    c_out: T,
+    volume: T,
+) -> Result<T, Error> {
+    check("rate", rate, Rule::Positive)?;
+    check("conc", conc, Rule::Finite)?;
+    check("c_out", c_out, Rule::Finite)?;
+    check("volume", volume, Rule::Positive)?;
+    if conc <= c_out {
+        return Err(invalid("conc", "must be greater than c_out"));
+    }
+    finite(
+        rate / ((conc - c_out) * volume),
+        "air change rate is not finite",
+    )
+}
