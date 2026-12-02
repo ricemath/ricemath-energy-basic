@@ -10,7 +10,7 @@ One instance is for one thread; it allocates argument and result lists, and a Ru
 | 1 | Crate wasm/: call exports for the 29 scalar functions | done |
 | 2 | Call numbers of the network, slice and selector functions | done |
 | 3 | JavaScript wrapper wasm/js/ with types | done |
-| 4 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
+| 4 | Gate step: build, types check, fixture replay under Node with equal bits | done |
 | 5 | Document, Node example, README | planned |
 
 ## Module ABI
@@ -164,3 +164,25 @@ import { load } from "./wasm/js/energy-basic.js";
 const m = await load(wasmBytes); // caller-supplied ArrayBuffer or typed array
 console.log(m.f64.hddMetOffice(5, 20, 15.5)); // 4.125
 ```
+
+## Tests and proof of equal bits
+
+The WebAssembly step in `tools/gate.sh` follows the C library example checks. With Node
+and `wasm32-unknown-unknown` installed, it builds the release module, checks the types,
+and replays native results through the module. Missing Node or the target prints a
+`SKIPPED:` line. No dependency or network access is needed.
+
+- `wasm/examples/fixture_results.rs` validates fixture outcomes through the native dispatcher
+  and emits results from `values.tsv`, `sine_cutoff.tsv` and their f32 counterparts.
+- `wasm/tests/check-types.mjs` compares JavaScript exports, declaration exports, interface
+  members and package metadata with the loaded wrapper.
+- `wasm/tests/replay.mjs` checks empty module imports, replays every row through raw exports,
+  compares status codes, result counts and bits or error fields, and checks six convenience
+  wrappers against `call` and raw exports in each precision, error throws and the version.
+
+Each native line has eight tab-separated columns: `R`, precision, function, file and line,
+arguments, code, results, detail field. Arguments and successful results are comma-separated
+16-digit hexadecimal f64 bits; error results and empty fields use `-`.
+The last line is `END 5052`: 2526 rows per precision (2286 values and 240 cutoff rows).
+The replay requires all 36 function names and reports at most 20 differences before failing.
+Successful checks print `types check:` and `wasm replay:` summaries.
