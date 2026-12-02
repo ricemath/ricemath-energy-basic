@@ -51,7 +51,7 @@ fn replay<T: Float>(data: &str) {
         if error != "-" {
             match got {
                 Err(Error::InvalidInput { name, .. }) => {
-                    assert_eq!(error, format!("InvalidInput:{name}"))
+                    assert_eq!(error, format!("InvalidInput:{name}"));
                 }
                 Err(Error::NoValue { .. }) => assert_eq!(error, "NoValue"),
                 other => panic!("{line}: {other:?}"),
@@ -59,7 +59,7 @@ fn replay<T: Float>(data: &str) {
             assert!(
                 h.iter()
                     .zip(&before)
-                    .all(|(a, b)| a == b || (a.is_nan() && b.is_nan()))
+                    .all(|(a, b)| a.to_f64().to_bits() == b.to_f64().to_bits())
             );
             continue;
         }
