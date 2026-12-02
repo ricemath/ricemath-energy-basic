@@ -7,6 +7,7 @@ from pathlib import Path
 
 import pytest
 import ricemath_energy_basic as energy
+from ricemath_energy_basic._scalar import DAILY
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -29,9 +30,7 @@ def test_documented_output() -> None:
     assert f"field=t_max reason={error.reason}" in document
 
 
-@pytest.mark.parametrize(
-    "name", [name for name in energy.__all__ if name.startswith(("hdd_", "cdd_"))]
-)
+@pytest.mark.parametrize("name", [name + suffix for name, _ in DAILY for suffix in ("", "_f32")])
 @pytest.mark.parametrize("bad", [math.nan, math.inf, -math.inf])
 def test_nonfinite(name: str, bad: float) -> None:
     """Given nonfinite inputs, report the first bad parameter with its C position."""

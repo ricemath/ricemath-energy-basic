@@ -87,6 +87,8 @@ allow-print-in-tests = true
     "tools/lint/ruff.toml": (
         'line-length = 100\n[lint]\nselect = ["ALL"]\nignore = ["D203", "D213", "COM812", '
         '"ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", "INP001", "S101", "T201"]\n'
+        '[lint.per-file-ignores]\n'
+        '"python/ricemath_energy_basic/__init__.pyi" = ["PLR0913", "PLR0917"]\n'
     ),
     "tools/lint/clang-tidy.yaml": (
         "Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,"
