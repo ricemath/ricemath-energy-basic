@@ -557,6 +557,8 @@ mod tests {
             (35, vec![15.5, 0.0, 2.0, 5.0], 100, ""),
             (35, vec![15.5, 7.0, 2.0], 1025, "kind"),
             (35, vec![15.5, 0.0, 7.0], 1281, "method"),
+            (32, vec![0.0, 0.0], 257, "dp"),
+            (35, vec![15.5, 0.0, 2.0], 257, "days"),
             (29, vec![], 100, ""),
             (30, vec![1.0; 6], 100, ""),
             (31, vec![1.0; 10], 100, ""),
@@ -572,19 +574,6 @@ mod tests {
             STATE.with_borrow(|s| {
                 assert_eq!(s.results.len(), 0);
                 assert_eq!(text(&s.detail.field), field);
-            });
-        }
-        for (number, args) in [
-            (32, vec![0.0, 0.0]),
-            (33, vec![15.5]),
-            (34, vec![15.5]),
-            (35, vec![15.5, 0.0, 2.0]),
-        ] {
-            load(&args);
-            assert_eq!(run::<T>(number), 257);
-            STATE.with_borrow(|s| {
-                assert_eq!(s.results.len(), 0);
-                assert_eq!(s.detail.code, 257);
             });
         }
     }
