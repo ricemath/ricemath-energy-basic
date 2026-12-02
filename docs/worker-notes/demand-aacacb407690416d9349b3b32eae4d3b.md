@@ -8,3 +8,4 @@ Focused clippy passes; types check passes with 3 exports, 3 declarations and 42 
 Negative proofs: removing hddMean from Functions exits 1 and names hddMean; wasm-only dispatch 14 to 15 exits 1 and names balance_point rows. Both source mutations restored.
 Both skip branches verified with shell command stubs and end GATE GREEN; restored full WebAssembly step passes in 1.343 seconds with warm builds.
 Full gate has passed fixture/spec checks, formatting, workspace clippy and C lint; JavaScript lint and tests next. Diff is the five task files plus this required worker note; no ABI or declaration mutation remains.
+Replay also rejects missing END and missing-row streams. Workspace tests and doctests pass; no_std checks and final gate stages remain.
