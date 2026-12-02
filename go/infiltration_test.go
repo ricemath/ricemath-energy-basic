@@ -96,6 +96,7 @@ func invalidName(t *testing.T, err error, name string) {
 	var e *InvalidInputError
 	require(t, errors.As(err, &e) && e.Name == name, "want InvalidInput:%s, got %v", name, err)
 }
+
 func TestShermanGrimsrudFlowEnhancedFlowAirChangesPerHourAchFromDecayReplay(t *testing.T) {
 	infiltrationReplay[float64](t)
 	infiltrationReplay[float32](t)
@@ -126,6 +127,7 @@ func flowProperties[T Float](t *testing.T) {
 		require(t, err == nil && q == 0, "zero flow: %v", err)
 	}
 }
+
 func TestEnhancedFlowAirChangesPerHourSignStackScalingIdentities(t *testing.T) {
 	flowProperties[float64](t)
 	flowProperties[float32](t)
@@ -158,5 +160,91 @@ func TestAchFromDecayAndAchFromDecaySeriesProperties(t *testing.T) {
 	}{{[]float64{0}, []float64{900}, "times"}, {[]float64{0, 1}, []float64{900}, "conc"}, {[]float64{1, 1}, []float64{900, 800}, "times"}} {
 		_, err = AchFromDecaySeries(tc.times, tc.conc, 400)
 		invalidName(t, err, tc.name)
+	}
+}
+
+func infiltrationErrors[T Float](t *testing.T) {
+	nan := T(math.NaN())
+	_, err := EnhancedFlow(T(1), T(1.5), nan, T(0), T(1), T(1), T(1))
+	invalidName(t, err, "n")
+	var e *InvalidInputError
+	require(t, errors.As(err, &e) && e.Reason == "must be greater than 0 and at most 1", "exponent reason: %v", err)
+	_, err = EnhancedFlow(T(-1), T(0), nan, T(0), T(1), T(1), T(1))
+	invalidName(t, err, "c")
+	_, err = ShermanGrimsrudFlow(T(1), nan, T(-1), T(0), T(0))
+	invalidName(t, err, "dt")
+	for _, tc := range []struct {
+		flow, volume T
+		name         string
+	}{{1, 0, "volume"}, {-1, 0, "flow"}} {
+		_, err = AirChangesPerHour(tc.flow, tc.volume)
+		invalidName(t, err, tc.name)
+	}
+	largest := T(math.MaxFloat32)
+	if !is32[T]() {
+		largest = fromF64[T](math.MaxFloat64)
+	}
+	for _, f := range []func() (T, error){
+		func() (T, error) { return ShermanGrimsrudFlow(largest, 2, 0, 2, 0) },
+		func() (T, error) { return EnhancedFlow(largest, 1, 2, 0, 1, 0, 1) },
+		func() (T, error) { return AirChangesPerHour(largest, 1) },
+		func() (T, error) { return AchFromDecay(T(2), T(1), T(0), T(math.SmallestNonzeroFloat32)) },
+	} {
+		// Decay overflow is precision dependent; its tiny-time case is checked separately below.
+		if !is32[T]() {
+			continue
+		}
+		_, err = f()
+		require(t, errors.Is(err, ErrNoValue), "overflow: %v", err)
+	}
+	for _, f := range []func() (T, error){func() (T, error) { return ShermanGrimsrudFlow(largest, 2, 0, 2, 0) }, func() (T, error) { return EnhancedFlow(largest, 1, 2, 0, 1, 0, 1) }, func() (T, error) { return AirChangesPerHour(largest, 1) }} {
+		_, err = f()
+		require(t, errors.Is(err, ErrNoValue), "overflow: %v", err)
+	}
+	for _, tc := range []struct {
+		a    [4]T
+		name string
+	}{{[4]T{nan, nan, nan, 0}, "c0"}, {[4]T{0, nan, nan, 0}, "c1"}, {[4]T{0, 0, nan, 0}, "c_out"}, {[4]T{0, 0, 0, 0}, "dt"}, {[4]T{0, 0, 0, 1}, "c0"}, {[4]T{1, 0, 0, 1}, "c1"}} {
+		_, err = AchFromDecay(tc.a[0], tc.a[1], tc.a[2], tc.a[3])
+		invalidName(t, err, tc.name)
+	}
+	for _, tc := range []struct {
+		a    [4]T
+		name string
+	}{{[4]T{0, nan, nan, 0}, "rate"}, {[4]T{1, nan, nan, 0}, "conc"}, {[4]T{1, 0, nan, 0}, "c_out"}, {[4]T{1, 0, 0, 0}, "volume"}, {[4]T{1, 0, 0, 1}, "conc"}} {
+		_, err = AchFromConstantInjection(tc.a[0], tc.a[1], tc.a[2], tc.a[3])
+		invalidName(t, err, tc.name)
+	}
+	for _, tc := range []struct {
+		times, conc []T
+		out         T
+		name        string
+	}{{[]T{nan, 0}, []T{nan, 0}, nan, "times"}, {[]T{0, 1}, []T{nan, 0}, nan, "conc"}, {[]T{0, 1}, []T{0, 0}, nan, "c_out"}, {[]T{0, 1}, []T{0, 0}, 0, "conc"}} {
+		_, err = AchFromDecaySeries(tc.times, tc.conc, tc.out)
+		invalidName(t, err, tc.name)
+	}
+}
+
+func TestShermanGrimsrudFlowEnhancedFlowAchFromDecayAchFromConstantInjectionInputOrderAndOverflow(t *testing.T) {
+	infiltrationErrors[float64](t)
+	infiltrationErrors[float32](t)
+}
+
+func TestEnhancedFlowAirChangesPerHourF32AgreesWithF64(t *testing.T) {
+	for _, dt := range []float32{-31.25, 0, .125, 17.5} {
+		for _, wind := range []float32{0, .25, 7.5} {
+			for _, n := range []float32{.25, .5, 1} {
+				sg, e1 := ShermanGrimsrudFlow(float32(1.25), dt, wind, .375, .625)
+				sw, e2 := ShermanGrimsrudFlow(1.25, float64(dt), float64(wind), .375, .625)
+				eg, e3 := EnhancedFlow(float32(1.25), n, dt, wind, .375, .625, .5)
+				ew, e4 := EnhancedFlow(1.25, float64(n), float64(dt), float64(wind), .375, .625, .5)
+				ag, e5 := AirChangesPerHour(wind, 375)
+				aw, e6 := AirChangesPerHour(float64(wind), 375)
+				require(t, e1 == nil && e2 == nil && e3 == nil && e4 == nil && e5 == nil && e6 == nil, "precision inputs")
+				for _, pair := range [][2]float64{{float64(sg), sw}, {float64(eg), ew}, {float64(ag), aw}} {
+					require(t, math.Abs(pair[0]-pair[1]) <= 16*float64(epsilon[float32]())*math.Abs(pair[1]), "precision: %v", pair)
+				}
+			}
+		}
 	}
 }
