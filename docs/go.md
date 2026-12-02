@@ -14,7 +14,7 @@ The package `energybasic` in `go/` ports every public Rust calculation function 
 | 6 | One-node and two-node RC models and simulation | done |
 | 7 | Sine degree days, cutoffs and series | done |
 | 8 | Document, checked examples and README | done |
-| 9 | cgo package | planned |
+| 9 | cgo package | done |
 
 ## Use
 
@@ -191,3 +191,28 @@ invalid input: true
 field=t_min reason=must be finite
 invalid input t_min: must be finite
 ```
+
+## cgo package
+
+Import `github.com/ricemath/ricemath-energy-basic-rust/go/cgo` as `energybasiccgo` to obtain the Rust results through the C library. Build the static archive from the repository root before building the Go package:
+
+```sh
+cargo build --release -p ricemath-energy-basic-capi
+```
+
+A C compiler and `CGO_ENABLED=1` are required. The package links `target/release/libricemath_energy_basic_capi.a` with `dl`, `pthread` and `m`; build and link for the host platform. Its 36 calculation functions use the pure Go names and argument order: the unsuffixed functions take `float64`, and functions with suffix `F32` take `float32`. Shared selectors, network and fit types, and typed errors come from `energybasic`. Each call owns its C error detail, and slice inputs are copied into C-compatible buffers. No error state is shared between calls. The package comment lists the 24 calculations available only in pure Go.
+
+With `CGO_ENABLED=0`, only the package comment builds; calculation entry points are unavailable. The pure Go package supports the gate's five cross targets without a Rust archive.
+
+Agreement tests replay every covered row of `values.tsv`, `values_f32.tsv`, and the sine cutoff tables. Both implementations must satisfy each oracle bound, and their difference must be at most twice that bound. The measured successful rows with equal bits were 1,961/2,019 for float64 and 1,980/2,010 for float32; each precision replayed 2,526 rows including errors. Eight concurrent callers test separate successful values and invalid input fields.
+
+The four benchmarks use the first successful fixture row of each function. One run of `cd go && go test -run '^$' -bench . -benchtime 100ms ./cgo/` on CPU model **Intel(R) Xeon(R) CPU @ 2.80GHz** gave:
+
+| Benchmark | ns/op |
+|---|---:|
+| HddSingleSineGo | 55.96 |
+| HddSingleSineCgo | 373.3 |
+| BalancePointGo | 46.42 |
+| BalancePointCgo | 791.1 |
+
+These timings describe those inputs and include the cgo transition and buffer copies. Choose pure Go for portability and a standard-library-only build. Choose the cgo package when the result bits must match Rust; cgo adds a C compiler, Rust archive and native link requirements.
