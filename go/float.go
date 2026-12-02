@@ -38,8 +38,8 @@ const (
 )
 
 func check[T Float](name string, v T, r rule) error {
- reason := [...]string{"must be finite", "must be finite and greater than 0", "must be finite and at least 0"}[r]
- ok := isFinite(v) && (r == finiteRule || r == positiveRule && v > 0 || r == nonNegativeRule && v >= 0)
+	reason := [...]string{"must be finite", "must be finite and greater than 0", "must be finite and at least 0"}[r]
+	ok := isFinite(v) && (r == finiteRule || r == positiveRule && v > 0 || r == nonNegativeRule && v >= 0)
 	if !ok {
 		return &InvalidInputError{Name: name, Reason: reason}
 	}
