@@ -3,7 +3,7 @@ use ricemath_energy_basic::Float;
 use ricemath_energy_basic_wasm::{FUNCTION_NAMES, Fault, call};
 use std::io::{self, Write};
 
-type Result<T> = std::result::Result<T, Box<dyn core::error::Error>>;
+type Result<T> = core::result::Result<T, Box<dyn core::error::Error>>;
 fn numbers(text: &str) -> Result<Vec<f64>> {
     if matches!(text, "-" | "()") {
         return Ok(Vec::new());
@@ -49,6 +49,21 @@ fn bits(values: &[f64]) -> String {
         .map(|v| format!("{:016x}", v.to_bits()))
         .collect::<Vec<_>>()
         .join(",")
+}
+fn outcome<T: Float>(number: u32, args: &[f64], values: &mut Vec<f64>) -> Result<(i32, String)> {
+    match call::<T>(number, args, values) {
+        Ok(()) => Ok((0, String::new())),
+        Err(Fault::Code(code, detail)) => {
+            let bytes = detail
+                .field
+                .iter()
+                .take_while(|b| **b != 0)
+                .map(|b| b.to_ne_bytes()[0])
+                .collect();
+            Ok((code, String::from_utf8(bytes)?))
+        }
+        Err(Fault::BadCall(_)) => Ok((100, String::new())),
+    }
 }
 fn emit<T: Float>(
     file: &str,
@@ -96,27 +111,7 @@ fn emit<T: Float>(
             .position(|n| n.to_bytes() == function.as_bytes())
             .ok_or("unknown function")?;
         let mut values = Vec::new();
-        let (code, field) = match call::<T>(u32::try_from(number)?, &args, &mut values) {
-            Ok(()) => (0, String::new()),
-            Err(Fault::Code(code, detail)) => {
-                let bytes = detail
-                    .field
-                    .iter()
-                    .take_while(|b| **b != 0)
-                    .map(|b| b.to_ne_bytes()[0])
-                    .collect();
-                (code, String::from_utf8(bytes)?)
-            }
-            Err(error) => {
-                writeln!(
-                    io::stderr().lock(),
-                    "{file}:{}: {line}: {error:?}",
-                    line_number + 1
-                )?;
-                valid = false;
-                (100, String::new())
-            }
-        };
+        let (code, field) = outcome::<T>(u32::try_from(number)?, &args, &mut values)?;
         let matches = match expected {
             "-" | "ok" => code == 0,
             "NoValue" => code & 255 == 2,
