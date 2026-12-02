@@ -15,3 +15,5 @@ Confirmed tests fail on missing functions. Implemented all ten functions; format
 All focused tests passed, including all 648 scalar and 3545 series rows per type. Starting full gate.
 Review caught a shadowed error in setpoint-series overflow handling; fixed it and added a regression test.
 Split two test functions to satisfy funlen without exceptions; full gate continues through Rust checks.
+Requested race-filter command passed; full scalar and series replay reports match expected row/error counts.
+Full Go race suite passed. Gate passed Rust/C/Wasm/Python, then staticcheck failed on read-only home cache; rerun uses /tmp cache.
