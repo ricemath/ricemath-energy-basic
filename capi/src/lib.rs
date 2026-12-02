@@ -606,7 +606,7 @@ mod tests {
             text_matches(&d.field, expected);
             text_matches(&d.reason, text);
         }
-        const PREFIX: &str = concat!(
+        let prefix = concat!(
             "1234567890123456789012345678901234567890",
             "1234567890123456789012345678901234567890",
             "1234567890123456789012345678901234567890",
@@ -614,7 +614,7 @@ mod tests {
         );
         let mut storage = [b'a'; 140];
         for (suffix, end) in [("a", 127), ("ab", 128), ("abcdefghijklmn", 140), ("é", 128)] {
-            for (slot, byte) in storage.iter_mut().zip(PREFIX.bytes().chain(suffix.bytes())) {
+            for (slot, byte) in storage.iter_mut().zip(prefix.bytes().chain(suffix.bytes())) {
                 *slot = byte;
             }
             let text = core::str::from_utf8(storage.get(..end).unwrap()).unwrap();
