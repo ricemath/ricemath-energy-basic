@@ -49,7 +49,7 @@ func replayBins[T Float](t *testing.T) {
 		}
 		f := strings.Split(line, "\t")
 		require(t, len(f) == 10, "columns: %s", line)
-		a, temps, h := comma[T](f[2]), comma[T](f[3]), comma[T](f[4])
+		a, temps, h := binNumbers[T](f[2]), binNumbers[T](f[3]), binNumbers[T](f[4])
 		before := append([]T(nil), h...)
 		kind := DegreeDayKindHeating
 		if f[1] == "cooling" {
@@ -177,4 +177,11 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	for name := range ports {
 		require(t, seen[name], "extra Go mapping: %s", name)
 	}
+}
+
+func binNumbers[T Float](s string) []T {
+	if s == "" {
+		return nil
+	}
+	return comma[T](s)
 }
