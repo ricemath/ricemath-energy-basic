@@ -15,29 +15,17 @@ func Rc1TimeConstant[T Float](r, c T) (T, error) {
 // Rc1Steady returns tOut+r*q in temperature units, with r in K/W and q in W.
 // InvalidInputError names nonfinite inputs or nonpositive r; NoValueError means overflow.
 func Rc1Steady[T Float](r, tOut, q T) (T, error) {
-	if err := check("r", r, positiveRule); err != nil {
-		return 0, err
-	}
-	if err := check("t_out", tOut, finiteRule); err != nil {
-		return 0, err
-	}
-	if err := check("q", q, finiteRule); err != nil {
+	if err := checkInputs([3]string{"r", "t_out", "q"}, [3]T{r, tOut, q}, [3]rule{positiveRule}); err != nil {
 		return 0, err
 	}
 	return finite(tOut+T(r*q), "overflow")
 }
 
 func rc1Check[T Float](r, c, dt, t0 T, duration rule) error {
-	for _, v := range []struct {
-		name  string
-		value T
-		rule  rule
-	}{{"r", r, positiveRule}, {"c", c, positiveRule}, {"dt", dt, duration}, {"t0", t0, finiteRule}} {
-		if err := check(v.name, v.value, v.rule); err != nil {
-			return err
-		}
+	if err := checkInputs([3]string{"r", "c", "dt"}, [3]T{r, c, dt}, [3]rule{positiveRule, positiveRule, duration}); err != nil {
+		return err
 	}
-	return nil
+	return check("t0", t0, finiteRule)
 }
 
 // Rc1Step returns t0+(tOut+r*q-t0)*(-expm1(-dt/(r*c))) in temperature units.
