@@ -171,9 +171,7 @@ fn bin_slice<T: Float>(name: &'static str, values: &[T], rule: Rule) -> Result<(
             reason: "must not be empty",
         });
     }
-    values
-        .iter()
-        .try_for_each(|&value| check(name, value, rule))
+    values.iter().try_for_each(|&v| check(name, v, rule))
 }
 /// Checks paired bin temperatures and durations before any arithmetic.
 fn bin_inputs<T: Float>(bin_temps: &[T], hours: &[T]) -> Result<(), Error> {
@@ -270,8 +268,7 @@ pub fn degree_days_from_bins<T: Float>(
 /// Matching nonempty slices: finite temperatures/balance, nonnegative finite hours/`ua`,
 /// positive finite efficiency. Use consistent units; sum left to right in `T`, uncompensated.
 /// # Errors
-/// [`Error::InvalidInput`] names the first invalid argument: `bin_temps`, `hours`,
-/// `ua`, `balance` or `efficiency`. [`Error::NoValue`] means arithmetic overflows.
+/// [`Error::InvalidInput`] names the first invalid argument; [`Error::NoValue`] means overflow.
 /// # Examples
 /// ```
 /// use ricemath_energy_basic::series::bin_energy;
@@ -290,12 +287,12 @@ pub fn bin_energy<T: Float>(
     check("ua", ua, Rule::NonNegative)?;
     check("balance", balance, Rule::Finite)?;
     check("efficiency", efficiency, Rule::Positive)?;
-    let mut sum = T::ZERO;
-    for (&t, &h) in bin_temps.iter().zip(hours) {
-        let d = balance - t;
-        if d > T::ZERO {
-            sum = sum + h * ua * d / efficiency;
-        }
-    }
+    let sum = bin_temps
+        .iter()
+        .zip(hours)
+        .filter(|(t, _)| balance > **t)
+        .fold(T::ZERO, |sum, (&t, &h)| {
+            sum + h * ua * (balance - t) / efficiency
+        });
     finite(sum, "overflow")
 }

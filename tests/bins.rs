@@ -43,11 +43,9 @@ fn replay<T: Float>(data: &str) {
                 other => panic!("{line}: {other:?}"),
             };
             assert_eq!(error, error_name);
-            assert!(
-                h.iter()
-                    .zip(&before)
-                    .all(|(a, b)| a.to_f64().to_bits() == b.to_f64().to_bits())
-            );
+            for (a, b) in h.iter().zip(before) {
+                assert_eq!(a.to_f64().to_bits(), b.to_f64().to_bits());
+            }
             continue;
         }
         let got = got.unwrap();
