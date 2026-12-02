@@ -170,3 +170,119 @@ pub fn degree_day_sum<T: Float>(
     }
     finite(acc, "overflow")
 }
+
+/// Checks a nonempty bin slice in element order.
+fn bin_slice<T: Float>(name: &'static str, values: &[T], rule: Rule) -> Result<(), Error> {
+    if values.is_empty() {
+        return Err(Error::InvalidInput { name, reason: "must not be empty" });
+    }
+    for &value in values { check(name, value, rule)?; }
+    Ok(())
+}
+
+/// Checks paired bin temperatures and durations before any arithmetic.
+fn bin_inputs<T: Float>(bin_temps: &[T], hours: &[T]) -> Result<(), Error> {
+    bin_slice("bin_temps", bin_temps, Rule::Finite)?;
+    bin_slice("hours", hours, Rule::NonNegative)?;
+    if bin_temps.len() != hours.len() {
+        return Err(Error::InvalidInput { name: "hours", reason: "must match bin_temps length" });
+    }
+    Ok(())
+}
+
+/// Adds hourly sample counts to temperature bins.
+/// # Usage
+/// Bins are `[lowest + j * width, lowest + (j + 1) * width)`; clamp outliers
+/// to the first or last bin. `temps` and `hours` are nonempty; counts are finite
+/// and nonnegative. Existing counts are retained. Edges are computed in `T`.
+/// # Errors
+/// [`Error::InvalidInput`] names the first invalid argument: nonfinite `temps`
+/// or `lowest`, nonpositive/nonfinite `width`, or empty/invalid `hours`.
+/// [`Error::NoValue`] means an interior edge overflows. Errors leave `hours` unchanged.
+/// # Examples
+/// ```
+/// use ricemath_energy_basic::series::temperature_bins;
+/// let mut hours = [0.0_f64; 2];
+/// temperature_bins(&[-1.0, 1.0, 9.0], 0.0, 1.0, &mut hours).unwrap();
+/// assert_eq!(hours, [1.0, 2.0]);
+/// ```
+/// # See also
+/// [`degree_days_from_bins`] and [`bin_energy`] use representative bin temperatures.
+pub fn temperature_bins<T: Float>(temps: &[T], lowest: T, width: T, hours: &mut [T]) -> Result<(), Error> {
+    bin_slice("temps", temps, Rule::Finite)?;
+    check("lowest", lowest, Rule::Finite)?;
+    check("width", width, Rule::Positive)?;
+    bin_slice("hours", hours, Rule::NonNegative)?;
+    let mut j = T::ONE;
+    for _ in hours.iter().skip(1) {
+        finite(lowest + j * width, "overflow")?;
+        j = j + T::ONE;
+    }
+    let last = hours.len() - 1;
+    let mut j = T::ZERO;
+    for (index, count) in hours.iter_mut().enumerate() {
+        let lower = lowest + j * width;
+        j = j + T::ONE;
+        let upper = lowest + j * width;
+        for &t in temps {
+            if (index == 0 || t >= lower) && (index == last || t < upper) {
+                *count = *count + T::ONE;
+            }
+        }
+    }
+    Ok(())
+}
+
+/// Degree days from representative bin temperatures and hours.
+/// # Usage
+/// Supply equally long nonempty slices, finite temperatures, nonnegative finite
+/// hours and a finite base. Left-to-right sums in `T`, without compensation:
+/// `sum(hours * max(base - temperature, 0)) / 24`; cooling reverses the difference.
+/// # Errors
+/// [`Error::InvalidInput`] names `bin_temps`, `hours` or `base`, in argument order.
+/// [`Error::NoValue`] means the sum overflows.
+/// # Examples
+/// ```
+/// use ricemath_energy_basic::{series::degree_days_from_bins, DegreeDayKind};
+/// assert_eq!(degree_days_from_bins(&[10.0_f64], &[24.0], 18.0, DegreeDayKind::Heating), Ok(8.0));
+/// ```
+/// # See also
+/// [`temperature_bins`], [`hdd_hourly`] and [`bin_energy`].
+pub fn degree_days_from_bins<T: Float>(bin_temps: &[T], hours: &[T], base: T, kind: DegreeDayKind) -> Result<T, Error> {
+    bin_inputs(bin_temps, hours)?;
+    check("base", base, Rule::Finite)?;
+    let mut sum = T::ZERO;
+    for (&t, &h) in bin_temps.iter().zip(hours) {
+        let d = match kind { DegreeDayKind::Heating => base - t, DegreeDayKind::Cooling => t - base };
+        if d > T::ZERO { sum = sum + h * d; }
+    }
+    finite(sum / T::from_f64(24.0), "overflow")
+}
+
+/// Heating energy from temperature bins, `sum(hours * ua * max(balance - t, 0) / efficiency)`.
+/// # Usage
+/// Supply equally long nonempty slices, finite temperatures, nonnegative finite
+/// hours and `ua`, a finite balance temperature, and positive finite efficiency.
+/// Units must be consistent; sums run left to right in `T`, without compensation.
+/// # Errors
+/// [`Error::InvalidInput`] names the first invalid argument: `bin_temps`, `hours`,
+/// `ua`, `balance` or `efficiency`. [`Error::NoValue`] means arithmetic overflows.
+/// # Examples
+/// ```
+/// use ricemath_energy_basic::series::bin_energy;
+/// assert_eq!(bin_energy(&[10.0_f64], &[24.0], 2.0, 18.0, 0.5), Ok(768.0));
+/// ```
+/// # See also
+/// [`degree_days_from_bins`] and [`temperature_bins`].
+pub fn bin_energy<T: Float>(bin_temps: &[T], hours: &[T], ua: T, balance: T, efficiency: T) -> Result<T, Error> {
+    bin_inputs(bin_temps, hours)?;
+    check("ua", ua, Rule::NonNegative)?;
+    check("balance", balance, Rule::Finite)?;
+    check("efficiency", efficiency, Rule::Positive)?;
+    let mut sum = T::ZERO;
+    for (&t, &h) in bin_temps.iter().zip(hours) {
+        let d = balance - t;
+        if d > T::ZERO { sum = sum + h * ua * d / efficiency; }
+    }
+    finite(sum, "overflow")
+}
