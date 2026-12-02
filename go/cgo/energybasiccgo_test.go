@@ -110,6 +110,8 @@ func rows(t testing.TB, f32 bool) []row {
 		status := c[2]
 		if status == "ok" {
 			status = "-"
+		} else if status != "NoValue" {
+			status = "InvalidInput:" + status
 		}
 		out = append(out, row{c[0], "-", strings.ReplaceAll(c[1], ",", ";"), "-", status, c[3], c[5], c[4]})
 	}
@@ -253,7 +255,7 @@ func TestConcurrentCallsOwnTheirErrors(t *testing.T) {
 		go func() {
 			defer wg.Done()
 			<-start
-			for i := range 100 {
+			for range 100 {
 				args := fmt.Sprintf("%d;0;2", id+10)
 				status := "-"
 				if id%2 != 0 {
