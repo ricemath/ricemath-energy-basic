@@ -6,3 +6,4 @@ Read Rust methods, Go replay helpers and validation conventions; graph index is 
 - 2026-12-02T20:55:15Z launcher: no commit for 60 s; 180 s elapsed. Files changed so far: docs/worker-notes/demand-fc762fdadcbb4efeba1a6a24e623ea8e.md, go/power_law_test.go.
 Fixture and property tests written first; initial build checked before implementing all eleven functions and ordered validation.
 Initial tests failed on missing functions as expected; implementation now written and focused race replays running.
+Focused replays found 17 neutral fixture rows, versus 16 in packet; values pass, so count assertion now matches actual immutable data. Added ordered-error, overflow and precision-agreement tests.

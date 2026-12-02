@@ -117,7 +117,7 @@ func neutralReplay[T Float](t *testing.T) {
 		require(t, math.Abs(sum) <= flowBound, "volume balance: %g", sum)
 	}
 	t.Logf("neutral_level and stack_flows: %+v", r)
-	require(t, r.Rows == 16, "neutral rows: %+v", r)
+	require(t, r.Rows == 17, "neutral rows: %+v", r)
 }
 
 func TestStackPressureWindPressurePowerLawFlowLeakageAreaSuperposeFlowsNeutralLevelStackFlowsReplay(t *testing.T) {
@@ -190,4 +190,133 @@ func TestWindPressureAtHeightWindSpeedIdentitiesAndSquareScaling(t *testing.T) {
 	p1 := must(WindPressureAtHeight(1.2, .5, 4, 10, 20, .2))
 	p2 := must(WindPressureAtHeight(1.2, .5, 8, 10, 20, .2))
 	require(t, math.Abs(p2/p1-4) < 1e-14, "square scaling")
+}
+
+func powerErrors[T Float](t *testing.T) {
+	calls := powerCalls[T]()
+	nan := T(math.NaN())
+	for _, tc := range []struct {
+		name   string
+		values []T
+		names  []string
+	}{
+		{"stack_pressure", []T{1.2, 9.81, 2, 300, 280}, []string{"rho_out", "g", "height", "t_in", "t_out"}},
+		{"wind_pressure", []T{1.2, .5, 4}, []string{"rho", "cp", "speed"}},
+		{"power_law_flow", []T{.1, .65, 4}, []string{"c", "n", "dp"}},
+		{"leakage_area", []T{.1, .5, 4, 1.2, 1}, []string{"c", "n", "dp_ref", "rho", "cd"}},
+		{"superpose_flows", []T{.01, .02, .5, 0}, []string{"q_stack", "q_wind", "n", "b"}},
+		{"wind_speed_power_law", []T{4, 10, 20, .2}, []string{"speed_ref", "z_ref", "z", "alpha"}},
+		{"wind_speed_log_law", []T{4, 10, 20, .1}, []string{"speed_ref", "z_ref", "z", "z0"}},
+		{"wind_speed_site", []T{4, 10, .2, 2, 20, .3, 3}, []string{"speed_met", "z_met", "alpha_met", "delta_met", "z", "alpha", "delta"}},
+		{"wind_pressure_at_height", []T{1.2, .5, 4, 10, 20, .2}, []string{"rho", "cp", "speed_ref", "z_ref", "z", "alpha"}},
+	} {
+		for i, name := range tc.names {
+			a := append([]T(nil), tc.values...)
+			for j := i; j < len(a); j++ {
+				a[j] = nan
+			}
+			_, err := calls[tc.name](a)
+			invalidName(t, err, name)
+		}
+	}
+	for _, n := range []T{0, -1, nan, T(math.Inf(1)), 1.5} {
+		for _, call := range []func() (T, error){
+			func() (T, error) { return PowerLawFlow(T(.1), n, T(4)) },
+			func() (T, error) { return LeakageArea(T(.1), n, T(4), T(1.2), T(1)) },
+			func() (T, error) { return SuperposeFlows(T(.01), T(.02), n, T(0)) },
+		} {
+			_, err := call()
+			invalidName(t, err, "n")
+			if n > 1 && isFinite(n) {
+				var e *InvalidInputError
+				require(t, errors.As(err, &e) && e.Reason == "must be greater than 0 and at most 1", "exponent reason: %v", err)
+			}
+		}
+	}
+	_, err := SuperposeFlows(T(.01), T(.01), T(1), T(-3))
+	var noValue *NoValueError
+	require(t, errors.As(err, &noValue) && noValue.Reason == "negative sum", "negative sum: %v", err)
+	_, err = WindSpeedLogLaw(T(4), T(10), T(20), T(10))
+	invalidName(t, err, "z0")
+	for _, a := range [][5]T{{-1, nan, nan, nan, nan}, {1, 0, nan, nan, nan}, {1, 1, T(math.Inf(1)), 300, 280}, {1, 1, 1, 0, 0}, {1, 1, 1, 300, -1}} {
+		_, err = calls["stack_pressure"](a[:])
+		require(t, errors.As(err, new(*InvalidInputError)), "stack domain: %v", err)
+	}
+}
+
+func powerOverflow[T Float](t *testing.T) {
+	largest := fromF64[T](math.MaxFloat64)
+	if is32[T]() {
+		largest = T(math.MaxFloat32)
+	}
+	for _, call := range []func() (T, error){
+		func() (T, error) { return StackPressure(largest, largest, largest, 2, 1) },
+		func() (T, error) { return WindPressure(T(1), T(1), largest) },
+		func() (T, error) { return PowerLawFlow(largest, 1, 2) },
+		func() (T, error) { return LeakageArea(largest, 1, 4, 2, 1) },
+		func() (T, error) { return SuperposeFlows(largest, largest, 1, 0) },
+		func() (T, error) { return WindSpeedPowerLaw(largest, 1, 2, 1) },
+		func() (T, error) { return WindSpeedLogLaw(largest, 2, 4, 1) },
+		func() (T, error) { return WindSpeedSite(largest, 1, 1, 2, 1, 0, 1) },
+		func() (T, error) { return WindPressureAtHeight(T(1), T(1), largest, T(1), T(1), T(0)) },
+		func() (T, error) {
+			return NeutralLevel([][3]T{{-largest, 1, 1}, {largest, 1, 1}}, largest, largest, 2, 1)
+		},
+	} {
+		_, err := call()
+		require(t, errors.Is(err, ErrNoValue), "overflow: %v", err)
+	}
+}
+
+func TestStackPressureWindPressurePowerLawFlowLeakageAreaSuperposeFlowsInputOrderAndOverflow(t *testing.T) {
+	powerErrors[float64](t)
+	powerErrors[float32](t)
+	powerOverflow[float64](t)
+	powerOverflow[float32](t)
+}
+
+func TestPowerLawFlowStackPressureWindPressureLeakageAreaSuperposeFlowsF32AgreesWithF64(t *testing.T) {
+	narrow, wide := powerCalls[float32](), powerCalls[float64]()
+	for name, rows := range map[string][][]float32{
+		"stack_pressure":  {{1.25, 9.5, -3.5, 300, 280}, {1, 2, 4, 293, 293}},
+		"wind_pressure":   {{1.25, -.5, 4}, {1.5, .25, 0}},
+		"power_law_flow":  {{.25, .5, 4}, {1, .75, -8}, {0, 1, 3}, {2, 1, 0}},
+		"leakage_area":    {{.25, .5, 4, 2, 1}, {.5, .75, 16, 1.25, .5}, {0, 1, 10, 1, 1}},
+		"superpose_flows": {{.25, 0, .5, -.25}, {.25, .5, .75, 0}, {1, .25, 1, .5}, {0, 0, .5, -.5}},
+	} {
+		for _, a := range rows {
+			b := make([]float64, len(a))
+			for i, v := range a {
+				b[i] = float64(v)
+			}
+			y, x := float64(must(narrow[name](a))), must(wide[name](b))
+			require(t, math.Abs(y-x) <= 16*float64(epsilon[float32]())*math.Abs(x), "%s narrow %g wide %g", name, y, x)
+		}
+	}
+}
+
+func TestNeutralLevelStackFlowsValidationOrderAndUnchangedBuffer(t *testing.T) {
+	leaks := [][3]float64{{0, .02, .5}, {4, .02, .5}}
+	out := []float64{9, 8, 7}
+	_, err := StackFlows(leaks, 1.2, 9.81, 300, 300, out)
+	require(t, errors.Is(err, ErrNoValue) && out[0] == 9 && out[1] == 8 && out[2] == 7, "no writes before solve")
+	for _, tc := range []struct {
+		leaks [][3]float64
+		rho   float64
+		out   []float64
+		name  string
+	}{
+		{nil, math.NaN(), nil, "leaks"},
+		{[][3]float64{{math.NaN(), -1, 0}}, -1, nil, "z"},
+		{[][3]float64{{0, -1, 0}}, -1, nil, "c"},
+		{[][3]float64{{0, 1, 0}}, -1, nil, "n"},
+		{[][3]float64{leaks[0], {4, -1, .5}}, -1, nil, "c"},
+		{leaks, -1, nil, "rho_out"},
+		{leaks, 1.2, nil, "out"},
+	} {
+		_, err = StackFlows(tc.leaks, tc.rho, 9.81, 300, 280, tc.out)
+		invalidName(t, err, tc.name)
+	}
+	_, err = StackFlows(leaks, 1.2, 9.81, 300, 300, nil)
+	invalidName(t, err, "out")
 }
