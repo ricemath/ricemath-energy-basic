@@ -29,16 +29,13 @@ func Rc1Steady[T Float](r, tOut, q T) (T, error) {
 }
 
 func rc1Check[T Float](r, c, dt, t0 T, duration rule) error {
-	if err := checkInputs([3]string{"r", "c", "dt"}, [3]T{r, c, dt}, [3]rule{positiveRule, positiveRule, duration}); err != nil {
-		return err
-	}
-	return check("t0", t0, finiteRule)
+	return rcFirstError(checkInputs([3]string{"r", "c", "dt"}, [3]T{r, c, dt}, [3]rule{positiveRule, positiveRule, duration}), check("t0", t0, finiteRule))
 }
 
 // Rc1Step returns t0+(tOut+r*q-t0)*(-expm1(-dt/(r*c))); units: K/W, J/K, s, K, W.
 // InvalidInputError: nonfinite inputs, r/c<=0 or dt<0. NoValueError: overflow.
 func Rc1Step[T Float](r, c, dt, t0, tOut, q T) (T, error) {
-	if err := rcFirstError(rcFirstError(rc1Check(r, c, dt, t0, nonNegativeRule), check("t_out", tOut, finiteRule)), check("q", q, finiteRule)); err != nil {
+	if err := rcFirstError(rc1Check(r, c, dt, t0, nonNegativeRule), check("t_out", tOut, finiteRule), check("q", q, finiteRule)); err != nil {
 		return 0, err
 	}
 	tau := r * c
@@ -50,7 +47,7 @@ func Rc1Step[T Float](r, c, dt, t0, tOut, q T) (T, error) {
 // Rc1HeatForSetpoint returns ((t0+(tSet-t0)/e)-tOut)/r W, e=-expm1(-dt/(r*c)).
 // Units match Rc1Step. InvalidInputError: nonfinite inputs or r/c/dt<=0; NoValueError: overflow.
 func Rc1HeatForSetpoint[T Float](r, c, dt, t0, tOut, tSet T) (T, error) {
-	if err := rcFirstError(rcFirstError(rc1Check(r, c, dt, t0, positiveRule), check("t_out", tOut, finiteRule)), check("t_set", tSet, finiteRule)); err != nil {
+	if err := rcFirstError(rc1Check(r, c, dt, t0, positiveRule), check("t_out", tOut, finiteRule), check("t_set", tSet, finiteRule)); err != nil {
 		return 0, err
 	}
 	e := -expM1(-(dt / T(r*c)))
@@ -68,10 +65,7 @@ func rc1Slices[T Float](outside, second, out []T, name string) error {
 	if len(out) < len(outside) {
 		return &InvalidInputError{Name: "out", Reason: "must be at least as long as inputs"}
 	}
-	if err := rcValues("t_out", outside); err != nil {
-		return err
-	}
-	return rcValues(name, second)
+	return rcFirstError(rcValues("t_out", outside), rcValues(name, second))
 }
 
 func rcValues[T Float](name string, values []T) error {
