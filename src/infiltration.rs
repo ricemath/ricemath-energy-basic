@@ -313,27 +313,27 @@ pub fn ach_from_decay_series<T: Float>(times: &[T], conc: &[T], c_out: T) -> Res
     }
     // Pass 1: means. The count is a sum of ones, so there is no cast.
     let mut count = T::ZERO;
-    let mut sum_t = T::ZERO;
-    let mut sum_y = T::ZERO;
+    let mut sum_time = T::ZERO;
+    let mut sum_ln = T::ZERO;
     for (&t, &c) in core::iter::zip(times, conc) {
         count = count + T::ONE;
-        sum_t = sum_t + t;
-        sum_y = sum_y + (c - c_out).ln();
+        sum_time = sum_time + t;
+        sum_ln = sum_ln + (c - c_out).ln();
     }
-    let mean_t = sum_t / count;
-    let mean_y = sum_y / count;
+    let mean_time = sum_time / count;
+    let mean_ln = sum_ln / count;
     // Pass 2: centred sums.
-    let mut sum_tt = T::ZERO;
-    let mut sum_ty = T::ZERO;
+    let mut sum_sq_t = T::ZERO;
+    let mut sum_prod = T::ZERO;
     for (&t, &c) in core::iter::zip(times, conc) {
-        let dev_t = t - mean_t;
-        sum_tt = sum_tt + dev_t * dev_t;
-        sum_ty = sum_ty + dev_t * ((c - c_out).ln() - mean_y);
+        let dev_t = t - mean_time;
+        sum_sq_t = sum_sq_t + dev_t * dev_t;
+        sum_prod = sum_prod + dev_t * ((c - c_out).ln() - mean_ln);
     }
-    if sum_tt <= T::ZERO {
+    if sum_sq_t <= T::ZERO {
         return Err(invalid("times", "must not all be equal"));
     }
-    finite(-(sum_ty / sum_tt), "air change rate is not finite")
+    finite(-(sum_prod / sum_sq_t), "air change rate is not finite")
 }
 
 /// Returns the air change rate from a constant tracer injection at steady state, per unit of

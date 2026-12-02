@@ -5,6 +5,7 @@ import datetime as dt
 import math
 import pathlib
 import platform
+from collections.abc import Callable
 
 import mpmath as mp
 import numpy as np
@@ -41,10 +42,8 @@ def decay_rows() -> list[list[list[float]]]:
     for rate in [0.05, 0.3, 1.0, 5.0, 20.0]:
         c1 = 400.0 + 1200.0 * math.exp(-rate * 0.5)
         rows.append([[1600.0], [c1], [400.0], [0.5]])
-    for rel in [1e-6, -1e-6]:
-        rows.append([[1000.0], [1000.0 * (1 - rel)], [400.0], [1.0]])
-    for gap in [1e-3, 1e-6]:
-        rows.append([[400.0 + 2 * gap], [400.0 + gap], [400.0], [0.25]])
+    rows += [[[1000.0], [1000.0 * (1 - r)], [400.0], [1.0]] for r in (1e-6, -1e-6)]
+    rows += [[[400.0 + 2 * g], [400.0 + g], [400.0], [0.25]] for g in (1e-3, 1e-6)]
     rows.append([[900.0], [500.0], [0.0], [1.0]])
     rows.append([[900.0], [800.0], [420.0], [1e-3]])
     rows.append([[900.0], [1000.0], [420.0], [1.0]])  # rising: negative rate
@@ -113,27 +112,28 @@ NAMES = {
 }
 
 
+def series_invalid(a: list[list[float]]) -> str | None:
+    """Return the first violated name of a series row."""
+    t, c, co = a[0], a[1], a[2][0]
+    faults = [
+        ("times", len(t) < 2),
+        ("conc", len(c) != len(t)),
+        ("times", not all(math.isfinite(x) for x in t)),
+        ("conc", not all(math.isfinite(x) for x in c)),
+        ("c_out", not math.isfinite(co)),
+        ("conc", any(x <= co for x in c)),
+        ("times", len(set(t)) == 1),
+    ]
+    return next((name for name, bad in faults if bad), None)
+
+
 def invalid(function: str, a: list[list[float]]) -> str | None:
     """Return the first violated name, in the order of the public checks."""
-    names = NAMES[function]
     if function == "ach_from_decay_series":
-        t, c, co = a[0], a[1], a[2][0]
-        if len(t) < 2:
-            return "times"
-        if len(c) != len(t):
-            return "conc"
-        if not all(math.isfinite(x) for x in t):
-            return "times"
-        if not all(math.isfinite(x) for x in c):
-            return "conc"
-        if not math.isfinite(co):
-            return "c_out"
-        if any(x <= co for x in c):
-            return "conc"
-        return "times" if len(set(t)) == 1 else None
+        return series_invalid(a)
     v = [x[0] for x in a]
     positive = {"dt", "rate", "volume"}
-    for name, value in zip(names, v, strict=True):
+    for name, value in zip(NAMES[function], v, strict=True):
         if not math.isfinite(value) or (name in positive and value <= 0):
             return name
     if function == "ach_from_decay":
@@ -141,7 +141,7 @@ def invalid(function: str, a: list[list[float]]) -> str | None:
     return "conc" if v[1] <= v[2] else None
 
 
-def evaluate(function: str, a: list[list], cast) -> float:
+def evaluate(function: str, a: list[list], cast: Callable[[float], object]) -> float:
     """Evaluate in mpmath (cast is mp.mpf) or in a NumPy type with the Rust operation order."""
     v = [[cast(x) for x in part] for part in a]
     if function == "ach_from_decay":
