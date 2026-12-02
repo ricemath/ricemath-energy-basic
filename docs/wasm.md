@@ -11,7 +11,26 @@ One instance is for one thread; it allocates argument and result lists, and a Ru
 | 2 | Call numbers of the network, slice and selector functions | done |
 | 3 | JavaScript wrapper wasm/js/ with types | done |
 | 4 | Gate step: build, types check, fixture replay under Node with equal bits | done |
-| 5 | Document, Node example, README | planned |
+| 5 | Document, Node example, README | done |
+
+## Build
+
+From the repository root, build with Rust and the `wasm32-unknown-unknown` target.
+Installing the target is an owner step:
+
+```sh
+rustup target add wasm32-unknown-unknown
+```
+
+Once the target is installed:
+
+```sh
+cargo build --release --target wasm32-unknown-unknown -p ricemath-energy-basic-wasm
+```
+
+The output is `target/wasm32-unknown-unknown/release/ricemath_energy_basic_wasm.wasm`.
+No wasm-bindgen, wasm-pack or npm is needed. The gate copies the built module to
+`target/wasm/ricemath_energy_basic_wasm.wasm` for its Node checks and example.
 
 ## Module ABI
 Addresses and counts are unsigned 32-bit integers; statuses are signed 32-bit integers.
@@ -159,11 +178,36 @@ Both precisions accept JavaScript numbers. In `f32`, each floating input is roun
 and each result is an f32 value widened to a JavaScript number. Lengths and selectors stay integers.
 Results and error details are copies and survive subsequent calls and memory growth.
 
+## Use from Node
+
+With Node 22, run this as an ES module from the repository root after building:
+
 ```js
+import { readFileSync } from "node:fs";
 import { load } from "./wasm/js/energy-basic.js";
-const m = await load(wasmBytes); // caller-supplied ArrayBuffer or typed array
-console.log(m.f64.hddMetOffice(5, 20, 15.5)); // 4.125
+const m = await load(readFileSync(
+  "target/wasm32-unknown-unknown/release/ricemath_energy_basic_wasm.wasm"));
+console.log(m.f64.hddMetOffice(5, 20, 15.5));
 ```
+
+Use `m.f64` for double precision and `m.f32` for single precision. Catch
+`EnergyBasicError` to read the module's error code, argument position, field and reason.
+
+## Rules
+
+- Use one module instance for one thread. Its argument, result and error storage is
+  replaced by calls; the wrapper returns copies of results and error details.
+- The module has no imports. `load` takes bytes or a compiled module; it does not fetch files.
+- Both precisions accept JavaScript numbers. `f32` rounds each real input to f32,
+  computes in f32, then widens each result to a JavaScript number. Lengths and selectors
+  remain integers.
+- Units are the caller's, as in [the C API](c-api.md#calls-and-data). Keep one consistent
+  set of units: one temperature scale for degree days, consistent energy, temperature
+  and time for RC models, and matching infiltration coefficients. Stack temperatures
+  must be absolute. No unit is checked or converted.
+- A Rust panic is a `WebAssembly.RuntimeError` trap.
+- `@ricemath/energy-basic` is private and not published. Use the wrapper from this checkout.
+- There is no browser page yet.
 
 ## Tests and proof of equal bits
 
@@ -186,3 +230,36 @@ arguments, code, results, detail field. Arguments and successful results are com
 The last line is `END 5052`: 2526 rows per precision (2286 values and 240 cutoff rows).
 The replay requires all 36 function names and reports at most 20 differences before failing.
 Successful checks print `types check:` and `wasm replay:` summaries.
+
+
+## Example
+
+The ES module [wasm/js/example.mjs](../wasm/js/example.mjs) uses only the Node standard
+library and the local wrapper. It calls the same functions in the same order as the
+[C example](c-api.md#example), then prints two `EnergyBasicError` details.
+Every printed number comes from the module. Double-precision values use JavaScript
+`String(value)`; the f32 result uses `toPrecision(9)`.
+
+Run the gate to build and copy the module, then run from the repository root:
+
+```sh
+node wasm/js/example.mjs target/wasm/ricemath_energy_basic_wasm.wasm
+```
+
+The example exits with code 0. The gate compares its output with this block and fails
+if they differ:
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+hdd_met_office 4.125
+hdd_single_sine 4.0809883631383626
+degree_day_sum 8.652488940926988
+balance_point 18
+enhanced_flow 0.04692766996388961
+power_law_fit 0.09415418501195208 0.6287200298761643 0.9999877159924596
+rc1_step 20
+two_node_step 18.52556503634016 18.986967529512924
+hdd_single_sine_f32 4.08098793
+error code=513 position=1 field=t_max reason=must be at least t_min
+error code=257 position=0 field=c_air reason=must be finite and greater than 0
+```

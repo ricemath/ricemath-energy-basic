@@ -3,6 +3,7 @@
 ## Unreleased
 
 - C library `capi/` (stateless, error details, static and shared library, `no_std` static library, generated header `capi/include/ricemath_energybasic.h`, the functions listed in `docs/c-api.md` in f64 and f32, not published).
+- WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` (`@ricemath/energy-basic`, private, not published) over the C library; every fixture row replays under Node with the bits of the native build.
 
 ## 0.1.0 (not published)
 
