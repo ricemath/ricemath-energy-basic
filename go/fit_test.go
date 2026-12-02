@@ -22,14 +22,14 @@ func fitTests[T Float](t *testing.T) {
 	for i, p := range dp {
 		q[i] = T(.3 * math.Pow(float64(p), .6))
 	}
-	// Both precisions recover the same exact model; scaling and reversal preserve it.
+	tol := max(T(1e-12), 32*epsilon[T]())
 	for _, factor := range []T{1, 2} {
 		f := must(NewPowerLawFit(dp, q))
-		require(t, abs(f.C-.3*factor) < 1e-5 && abs(f.N-.6) < 1e-5 && abs(f.RSquared-1) < 1e-5, "fit %+v", f)
+		require(t, abs(f.C-.3*factor) < tol && abs(f.N-.6) < tol && abs(f.RSquared-1) < tol, "fit %+v", f)
 		slices.Reverse(dp)
 		slices.Reverse(q)
 		rev := must(NewPowerLawFit(dp, q))
-		require(t, abs(rev.C-f.C) < 1e-5 && abs(rev.N-f.N) < 1e-5 && abs(rev.RSquared-f.RSquared) < 1e-5, "reverse")
+		require(t, abs(rev.C-f.C) < tol && abs(rev.N-f.N) < tol && abs(rev.RSquared-f.RSquared) < tol, "reverse")
 		for i := range q {
 			q[i] *= 2
 		}
