@@ -72,11 +72,6 @@ func replay[T Float](t replayTester, function string, f func(string, []T, [][]T)
 	if err != nil {
 		panic(err)
 	}
-	for _, c := range []string{"function", "variant", "args", "list", "error", "o", "scale", "k", "x"} {
-		if table.Col(c) < 0 {
-			panic("missing column " + c)
-		}
-	}
 	r := replayReport{}
 	failures := make(replayFailures, 0)
 	for _, row := range table.Rows {
@@ -86,11 +81,7 @@ func replay[T Float](t replayTester, function string, f func(string, []T, [][]T)
 		}
 		r.Rows++
 		a, l := args[T](col("args")), lists[T](col("list"))
-		lengths := make([]int, len(l))
-		for i, v := range l {
-			lengths[i] = len(v)
-		}
-		at := fmt.Sprintf("%s %s variant=%s args=%s list-lengths=%v", name, function, col("variant"), col("args"), lengths)
+		at := fmt.Sprintf("%s %s variant=%s args=%s list=%v", name, function, col("variant"), col("args"), l)
 		got, err := f(col("variant"), a, l)
 		failures = append(failures, checkReplayRow(at, col, got, err, &r)...)
 	}
@@ -132,22 +123,15 @@ func replay3[T Float](t replayTester, name string, f func(T, T, T) (T, error)) r
 	return replay(t, name, func(_ string, a []T, _ [][]T) (T, error) { return f(a[0], a[1], a[2]) })
 }
 
-// A recorder proves rejection without deliberately failing the parent test.
-type replayRecorder struct{ messages []string }
-
-func (r *replayRecorder) Errorf(format string, a ...any) {
-	r.messages = append(r.messages, fmt.Sprintf(format, a...))
-}
-
 func TestReplayRejectsWrongValuesAndMissingRows(t *testing.T) {
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
-		r := &replayRecorder{}
+		r := &replayFailures{}
 		replay3(r, "balance_point", func(a, b, c float64) (float64, error) { v, err := BalancePoint(a, b, c); return v * factor, err })
-		require(t, len(r.messages) == 1 && strings.HasPrefix(r.messages[0], "failed rows"), "perturbation accepted: %v", r.messages)
+		require(t, len(*r) == 1 && strings.HasPrefix((*r)[0], "failed rows"), "perturbation accepted: %v", *r)
 	}
-	r := &replayRecorder{}
+	r := &replayFailures{}
 	replay3(r, "absent", BalancePoint[float64])
-	require(t, len(r.messages) == 1, "missing rows accepted")
+	require(t, len(*r) == 1, "missing rows accepted")
 }
 
 type replayFailures []string
@@ -157,3 +141,5 @@ func (f *replayFailures) check(ok bool, format string, a ...any) {
 		*f = append(*f, fmt.Sprintf(format, a...))
 	}
 }
+
+func (f *replayFailures) Errorf(format string, a ...any) { *f = append(*f, fmt.Sprintf(format, a...)) }

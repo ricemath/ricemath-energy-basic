@@ -10,10 +10,9 @@ func BalancePoint[T Float](tSet T, gains T, ua T) (T, error) {
 	return finite(tSet-gains/ua, "balance-point temperature is not finite")
 }
 
-// DegreeDayEnergy returns 24*ua*degreeDays/efficiency, in power-hours (Wh for
-// ua in W/K and kelvin days). InvalidInputError names the first of ua,
-// degree_days (finite, nonnegative), efficiency (finite, positive).
-// NoValueError means a nonfinite result; efficiency may exceed 1.
+// DegreeDayEnergy returns 24*ua*degreeDays/efficiency in power-hours (Wh for W/K).
+// InvalidInputError names the first invalid ua, degree_days (finite, nonnegative),
+// efficiency (finite, positive); NoValueError means overflow. Efficiency may exceed 1.
 func DegreeDayEnergy[T Float](ua T, degreeDays T, efficiency T) (T, error) {
 	if err := checkInputs([3]string{"ua", "degree_days", "efficiency"}, [3]T{ua, degreeDays, efficiency}, [3]rule{nonNegativeRule, nonNegativeRule, positiveRule}); err != nil {
 		return 0, err
@@ -21,10 +20,9 @@ func DegreeDayEnergy[T Float](ua T, degreeDays T, efficiency T) (T, error) {
 	return finite(fromF64[T](24)*ua*degreeDays/efficiency, "degree-day energy is not finite")
 }
 
-// UaFromEnergy returns energy*efficiency/(24*degreeDays), in power/temperature
-// for energy in power-hours. InvalidInputError names the first of energy (finite,
-// nonnegative), degree_days, efficiency (finite, positive). NoValueError means a
-// nonfinite result; efficiency is dimensionless and may exceed 1.
+// UaFromEnergy returns energy*efficiency/(24*degreeDays) in power/temperature.
+// InvalidInputError names the first invalid energy (finite, nonnegative, power-hours),
+// degree_days, efficiency (finite, positive); NoValueError means overflow.
 func UaFromEnergy[T Float](energy T, degreeDays T, efficiency T) (T, error) {
 	if err := checkInputs([3]string{"energy", "degree_days", "efficiency"}, [3]T{energy, degreeDays, efficiency}, [3]rule{nonNegativeRule, positiveRule, positiveRule}); err != nil {
 		return 0, err
