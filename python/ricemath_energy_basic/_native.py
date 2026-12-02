@@ -13,22 +13,32 @@ class LibraryNotFoundError(OSError):
 class ErrorDetail(ct.Structure):
     """Caller-owned error detail, matching the nine C fields."""
 
-    _fields_ = [("code", ct.c_int32), ("set", ct.c_uint32),
-                ("expected", ct.c_uint64), ("found", ct.c_uint64), ("index", ct.c_uint64),
-                ("expected_value", ct.c_double), ("found_value", ct.c_double),
-                ("field", ct.c_char * 32), ("reason", ct.c_char * 128)]
+    _fields_ = [
+        ("code", ct.c_int32),
+        ("set", ct.c_uint32),
+        ("expected", ct.c_uint64),
+        ("found", ct.c_uint64),
+        ("index", ct.c_uint64),
+        ("expected_value", ct.c_double),
+        ("found_value", ct.c_double),
+        ("field", ct.c_char * 32),
+        ("reason", ct.c_char * 128),
+    ]
 
 
 def load() -> ct.CDLL:
     """Load an explicit environment path or the checkout release library."""
-    filename = {"darwin": "libricemath_energy_basic_capi.dylib",
-                "win32": "ricemath_energy_basic_capi.dll"}.get(
-                    sys.platform, "libricemath_energy_basic_capi.so")
+    filename = {
+        "darwin": "libricemath_energy_basic_capi.dylib",
+        "win32": "ricemath_energy_basic_capi.dll",
+    }.get(sys.platform, "libricemath_energy_basic_capi.so")
     default = Path(__file__).resolve().parents[2] / "target/release" / filename
     configured = os.environ.get("RICEMATH_ENERGY_BASIC_LIB")
     selected = Path(configured) if configured is not None else default
     if not selected.is_file():
-        message = f"Native library missing: RICEMATH_ENERGY_BASIC_LIB={configured!r}; default={default}"
+        message = (
+            f"Native library missing: RICEMATH_ENERGY_BASIC_LIB={configured!r}; default={default}"
+        )
         raise LibraryNotFoundError(message)
     return ct.CDLL(str(selected.resolve()))
 
@@ -36,11 +46,15 @@ def load() -> ct.CDLL:
 LIB = load()
 STRUCTS = {}
 for _suffix, _real in [("", ct.c_double), ("_f32", ct.c_float)]:
-    for _name, _fields in [("two_node", "c_air c_mass g_air_out g_air_mass g_mass_out"),
-                           ("fit_result", "c n r_squared")]:
+    for _name, _fields in [
+        ("two_node", "c_air c_mass g_air_out g_air_mass g_mass_out"),
+        ("fit_result", "c n r_squared"),
+    ]:
         STRUCTS[_name + _suffix] = type(
-            _name + _suffix, (ct.Structure,),
-            {"_fields_": [(field, _real) for field in _fields.split()]})
+            _name + _suffix,
+            (ct.Structure,),
+            {"_fields_": [(field, _real) for field in _fields.split()]},
+        )
 
 # r: real, p: real pointer, z: size_t, i: int32, n/f: network/fit pointer.
 PROTOTYPES = [
@@ -82,16 +96,23 @@ PROTOTYPES = [
     ("superpose_flows", "rrrrp"),
 ]
 for _suffix, _real in [("", ct.c_double), ("_f32", ct.c_float)]:
-    _types = {"r": _real, "p": ct.POINTER(_real), "z": ct.c_size_t, "i": ct.c_int32,
-              "n": ct.POINTER(STRUCTS["two_node" + _suffix]),
-              "f": ct.POINTER(STRUCTS["fit_result" + _suffix])}
+    _types = {
+        "r": _real,
+        "p": ct.POINTER(_real),
+        "z": ct.c_size_t,
+        "i": ct.c_int32,
+        "n": ct.POINTER(STRUCTS["two_node" + _suffix]),
+        "f": ct.POINTER(STRUCTS["fit_result" + _suffix]),
+    }
     for _name, _parameters in PROTOTYPES:
         _function = getattr(LIB, "rm_energybasic_" + _name + _suffix)
         _function.argtypes = [_types[key] for key in _parameters] + [ct.POINTER(ErrorDetail)]
         _function.restype = ct.c_int32
-for _name, _arguments, _result in [("error_kind", [ct.c_int32], ct.c_int32),
-                                    ("error_kind_name", [ct.c_int32], ct.c_char_p),
-                                    ("version", [], ct.c_char_p)]:
+for _name, _arguments, _result in [
+    ("error_kind", [ct.c_int32], ct.c_int32),
+    ("error_kind_name", [ct.c_int32], ct.c_char_p),
+    ("version", [], ct.c_char_p),
+]:
     _function = getattr(LIB, "rm_energybasic_" + _name)
     _function.argtypes, _function.restype = _arguments, _result
 

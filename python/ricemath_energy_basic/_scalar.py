@@ -19,13 +19,18 @@ DAILY = [
     ("cdd_single_sine_vertical", "t_min t_max base upper"),
     ("cdd_double_sine_horizontal", "t_min t_max t_min_next base upper"),
     ("cdd_double_sine_vertical", "t_min t_max t_min_next base upper"),
- ]
+]
 
 
 def make(name: str, parameters: str, *, single: bool) -> Callable[..., float]:
     """Build a named scalar function with positional and keyword argument checking."""
-    signature = Signature([Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=float)
-                           for p in parameters.split()], return_annotation=float)
+    signature = Signature(
+        [
+            Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=float)
+            for p in parameters.split()
+        ],
+        return_annotation=float,
+    )
     real = ct.c_float if single else ct.c_double
     native = getattr(LIB, "rm_energybasic_" + name)
 
