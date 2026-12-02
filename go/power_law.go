@@ -80,14 +80,14 @@ func PowerLawFlow[T Float](c, n, dp T) (T, error) {
 	if err := check("dp", dp, finiteRule); err != nil {
 		return 0, err
 	}
-	if mag := abs(dp); mag > 0 {
-		v := c * powf(mag, n)
-		if dp < 0 {
-			v = -v
-		}
-		return finite(v, "overflow")
+	if dp == 0 {
+		return 0, nil
 	}
-	return 0, nil
+	v := c * powf(abs(dp), n)
+	if dp < 0 {
+		v = -v
+	}
+	return finite(v, "overflow")
 }
 
 // LeakageArea returns c*dpRef^n*sqrt(rho/(2*dpRef))/cd, in m² for SI inputs.
@@ -165,10 +165,7 @@ func NeutralLevel[T Float](leaks [][3]T, rhoOut, g, tIn, tOut T) (T, error) {
 	}
 	active := false
 	for _, v := range leaks {
-		if v[1] > 0 {
-			active = true
-			break
-		}
+		active = active || v[1] > 0
 	}
 	if tIn == tOut || lo == hi || !active {
 		return 0, &NoValueError{Reason: "no unique neutral level"}
