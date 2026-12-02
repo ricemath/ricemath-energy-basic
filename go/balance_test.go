@@ -6,19 +6,18 @@ import (
 	"testing"
 )
 
+func balanceFunctions[T Float]() [3]func(T, T, T) (T, error) {
+	return [3]func(T, T, T) (T, error){BalancePoint[T], DegreeDayEnergy[T], UaFromEnergy[T]}
+}
+
 func replayBalance[T Float](t *testing.T) {
 	t.Helper()
-	cases := []struct {
-		name          string
-		f             func(T, T, T) (T, error)
-		rows, errs, x int
-	}{
-		{"balance_point", BalancePoint[T], 46, 10, 36}, {"degree_day_energy", DegreeDayEnergy[T], 37, 10, 27}, {"ua_from_energy", UaFromEnergy[T], 29, 11, 18},
-	}
-	for _, c := range cases {
-		r := replay3(t, c.name, c.f)
-		t.Logf("%s: %+v", c.name, r)
-		require(t, r.Rows == c.rows && r.ErrorRows == c.errs && r.XRows == c.x, "unexpected report: %+v", r)
+	names := [3]string{"balance_point", "degree_day_energy", "ua_from_energy"}
+	counts := [3][3]int{{46, 10, 36}, {37, 10, 27}, {29, 11, 18}}
+	for i, f := range balanceFunctions[T]() {
+		r := replay3(t, names[i], f)
+		t.Logf("%s: %+v", names[i], r)
+		require(t, [3]int{r.Rows, r.ErrorRows, r.XRows} == counts[i], "unexpected report: %+v", r)
 	}
 }
 func TestReplayF64(t *testing.T) { replayBalance[float64](t) }
@@ -47,11 +46,11 @@ func TestBalancePointInverseAndZeroIdentities(t *testing.T) {
 
 func TestDegreeDayEnergyF32AgreesWithF64(t *testing.T) {
 	for _, a := range [][3]float32{{21.5, 3.25, .85}, {.125, .75, 1.25}, {10000, .001, .3}, {0, 1, 1}} {
-		for i, f := range []func(float32, float32, float32) (float32, error){BalancePoint[float32], DegreeDayEnergy[float32], UaFromEnergy[float32]} {
+		for i, f := range balanceFunctions[float32]() {
 			got, err := f(a[0], a[1], a[2])
 			require(t, err == nil, "%v", err)
-			want, err := []func(float64, float64, float64) (float64, error){BalancePoint[float64], DegreeDayEnergy[float64], UaFromEnergy[float64]}[i](float64(a[0]), float64(a[1]), float64(a[2]))
-			require(t, !(err != nil || math.Abs(float64(got)-want) > 8*float64(epsilon[float32]())*math.Abs(want)), "precision: %v %v %v", got, want, err)
+			want, err := balanceFunctions[float64]()[i](float64(a[0]), float64(a[1]), float64(a[2]))
+			require(t, err == nil && math.Abs(float64(got)-want) <= 8*float64(epsilon[float32]())*math.Abs(want), "precision: %v %v %v", got, want, err)
 		}
 	}
 }
@@ -59,35 +58,22 @@ func TestDegreeDayEnergyF32AgreesWithF64(t *testing.T) {
 func invalidBalance[T Float](t *testing.T) {
 	t.Helper()
 	nan := T(math.NaN())
-	cases := []struct {
-		f       func(T, T, T) (T, error)
-		a, b, c T
-		name    string
-	}{
-		{BalancePoint[T], 1, 0, 0, "ua"},
-		{BalancePoint[T], nan, nan, 0, "t_set"},
-		{BalancePoint[T], 1, nan, 0, "gains"},
-		{DegreeDayEnergy[T], 1, 1, 0, "efficiency"},
-		{DegreeDayEnergy[T], -1, -1, 0, "ua"},
-		{DegreeDayEnergy[T], 1, -1, 0, "degree_days"},
-		{UaFromEnergy[T], 1, 1, 0, "efficiency"},
-		{UaFromEnergy[T], -1, 0, 0, "energy"},
-		{UaFromEnergy[T], 1, 0, 0, "degree_days"},
-	}
-	for _, c := range cases {
-		_, err := c.f(c.a, c.b, c.c)
-		var e *InvalidInputError
-		require(t, errors.As(err, &e) && e.Name == c.name, "want %s, got %v", c.name, err)
+	bad := [3][][3]T{{{1, 0, 0}, {nan, nan, 0}, {1, nan, 0}}, {{1, 1, 0}, {-1, -1, 0}, {1, -1, 0}}, {{1, 1, 0}, {-1, 0, 0}, {1, 0, 0}}}
+	names := [3][3]string{{"ua", "t_set", "gains"}, {"efficiency", "ua", "degree_days"}, {"efficiency", "energy", "degree_days"}}
+	for i, f := range balanceFunctions[T]() {
+		for j, a := range bad[i] {
+			_, err := f(a[0], a[1], a[2])
+			var e *InvalidInputError
+			require(t, errors.As(err, &e) && e.Name == names[i][j], "want %s, got %v", names[i][j], err)
+		}
 	}
 	largest := T(math.MaxFloat32)
 	if !is32[T]() {
 		largest = fromF64[T](math.MaxFloat64)
 	}
-	for _, c := range []struct {
-		f       func(T, T, T) (T, error)
-		a, b, c T
-	}{{BalancePoint[T], largest, -largest, .5}, {DegreeDayEnergy[T], largest, 1, 1}, {UaFromEnergy[T], largest, 1, 2}} {
-		_, err := c.f(c.a, c.b, c.c)
+	a := [3][3]T{{largest, -largest, .5}, {largest, 1, 1}, {largest, 1, 2}}
+	for i, f := range balanceFunctions[T]() {
+		_, err := f(a[i][0], a[i][1], a[i][2])
 		require(t, errors.Is(err, ErrNoValue), "expected NoValue: %v", err)
 	}
 }

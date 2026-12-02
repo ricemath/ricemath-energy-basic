@@ -160,9 +160,9 @@ func TestReplayRejectsWrongValuesAndMissingRows(t *testing.T) {
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
 		r := &replayRecorder{}
 		replay3(r, "balance_point", func(a, b, c float64) (float64, error) { v, err := BalancePoint(a, b, c); return v * factor, err })
-		require(t, !(len(r.messages) != 1 || !strings.HasPrefix(r.messages[0], "failed rows")), "perturbation accepted: %v", r.messages)
+		require(t, len(r.messages) == 1 && strings.HasPrefix(r.messages[0], "failed rows"), "perturbation accepted: %v", r.messages)
 	}
 	r := &replayRecorder{}
 	replay3(r, "absent", BalancePoint[float64])
-	require(t, !(len(r.messages) != 1), "missing rows accepted")
+	require(t, len(r.messages) == 1, "missing rows accepted")
 }
