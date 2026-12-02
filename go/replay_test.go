@@ -18,6 +18,7 @@ func num(field string) float64 {
 	}
 	return v
 }
+
 func opt(field string) (float64, bool) {
 	if field == "-" {
 		return 0, false
@@ -105,11 +106,10 @@ func replay[T Float](t replayTester, function string, f func(string, []T, [][]T)
 	if r.ErrorRows > r.Rows || r.XRows > r.Rows || !isFinite(r.Worst) {
 		failures = append(failures, "inconsistent report")
 	}
-	if len(failures) > 0 {
-		t.Errorf("failed rows: %d\n%s", len(failures), strings.Join(failures, "\n"))
-	}
+	require(t, !(len(failures) > 0), "failed rows: %d\n%s", len(failures), strings.Join(failures, "\n"))
 	return r
 }
+
 func checkReplayRow[T Float](at string, col func(string) string, got T, err error, r *replayReport) []string {
 	failures := make([]string, 0, 2)
 	if want := col("error"); want != "-" {
@@ -146,6 +146,7 @@ func checkReplayRow[T Float](at string, col func(string) string, got T, err erro
 	}
 	return failures
 }
+
 func replay3[T Float](t replayTester, name string, f func(T, T, T) (T, error)) replayReport {
 	return replay(t, name, func(_ string, a []T, _ [][]T) (T, error) { return f(a[0], a[1], a[2]) })
 }
@@ -158,17 +159,14 @@ func (*replayRecorder) Fatalf(format string, a ...any) { panic(fmt.Sprintf(forma
 func (r *replayRecorder) Errorf(format string, a ...any) {
 	r.messages = append(r.messages, fmt.Sprintf(format, a...))
 }
+
 func TestReplayRejectsWrongValuesAndMissingRows(t *testing.T) {
 	for _, factor := range []float64{1 + 1e-6, 1 + 0x1p-40} {
 		r := &replayRecorder{}
 		replay3(r, "balance_point", func(a, b, c float64) (float64, error) { v, err := BalancePoint(a, b, c); return v * factor, err })
-		if len(r.messages) != 1 || !strings.HasPrefix(r.messages[0], "failed rows") {
-			t.Fatalf("perturbation accepted: %v", r.messages)
-		}
+		require(t, !(len(r.messages) != 1 || !strings.HasPrefix(r.messages[0], "failed rows")), "perturbation accepted: %v", r.messages)
 	}
 	r := &replayRecorder{}
 	replay3(r, "absent", BalancePoint[float64])
-	if len(r.messages) != 1 {
-		t.Fatal("missing rows accepted")
-	}
+	require(t, !(len(r.messages) != 1), "missing rows accepted")
 }
