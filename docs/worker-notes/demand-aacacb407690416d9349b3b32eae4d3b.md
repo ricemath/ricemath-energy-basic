@@ -2,3 +2,5 @@ Implement the WebAssembly gate proof using a native fixture emitter and two Node
 Read the plan and existing ABI before editing; preserve fixture and dependency boundaries.
 Validate native outcomes, wasm result bits, declarations, and wrapper calls.
 Run deliberate failure checks and the project gate; record timing and restore mutations.
+Native emitter and Node scripts written; initial check fails before module build as expected. Next build both targets and lint the emitter.
+First Rust check caught an incorrect include path introduced during editing; restored the specified ../../tests paths. Release wasm build underway.
