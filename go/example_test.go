@@ -4,6 +4,8 @@ import (
 	"errors"
 	"fmt"
 	"math"
+
+	energybasic "github.com/ricemath/ricemath-energy-basic-rust/go"
 )
 
 func ExampleBalancePoint() {
