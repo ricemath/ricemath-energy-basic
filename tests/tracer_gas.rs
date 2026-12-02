@@ -136,7 +136,10 @@ fn rising_series_gives_a_negative_rate() {
 #[test]
 fn series_input_errors_by_name() {
     let bad = |t: &[f64], c: &[f64]| ach_from_decay_series(t, c, 400.0);
-    assert!(matches!(bad(&[0.0], &[900.0]), Err(Error::InvalidInput { name: "times", .. })));
+    assert!(matches!(
+        bad(&[0.0], &[900.0]),
+        Err(Error::InvalidInput { name: "times", .. })
+    ));
     assert!(matches!(
         bad(&[0.0, 1.0], &[900.0]),
         Err(Error::InvalidInput { name: "conc", .. })

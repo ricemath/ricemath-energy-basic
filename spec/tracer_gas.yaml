@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: tracer_gas
+module: infiltration
+status: implemented
+row: ENERGY-TRACER-GAS-AIR-CHANGE-RATES
+functions: [ach_from_decay, ach_from_decay_series, ach_from_constant_injection]
+signatures: |
+  pub fn ach_from_decay<T: Float>(c0: T, c1: T, c_out: T, dt: T) -> Result<T, Error>
+  pub fn ach_from_decay_series<T: Float>(times: &[T], conc: &[T], c_out: T) -> Result<T, Error>
+  pub fn ach_from_constant_injection<T: Float>(rate: T, conc: T, c_out: T, volume: T) -> Result<T, Error>
+summary: "air change rate from a tracer gas test: two-point decay, decay series fit and constant injection"
+fixture: ../data/tracer_gas.tsv ach_from_decay
+formula: "well-mixed balance V dC/dt = F - Q (C - c_out); decay: A = ln((c0-c_out)/(c1-c_out))/dt; series: A = -slope of ln(conc-c_out) against time; injection: A = F/((conc-c_out) V)"
+range_note: "concentrations above c_out; dt, rate and volume positive; at least 2 series points with times not all equal; the rate is per unit of the caller's time; a rising series gives a negative rate"
+citations:
+  - source: "well-mixed tracer gas balance (derived from the mathematics; no source read)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (Python package), NumPy documentation"
+    locator: "routes O and X only; the documentation was used, the source was not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath 70-digit values with k eps scale bounds per type; error rows with their names"
+    test: tests/tracer_gas.rs
+  - route: X
+    what: "numpy.polyfit (series) and plain float64 forms (two-point, injection)"
+    test: tests/tracer_gas.rs
+  - route: P
+    what: "exact decay data gives the rate back; a two-point series equals the two-point decay; decay rates add over equal steps"
+    test: tests/tracer_gas.rs
+types: [f32, f64]
