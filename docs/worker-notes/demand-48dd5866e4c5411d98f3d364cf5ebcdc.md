@@ -13,3 +13,4 @@ Read source and shared Go replay helpers; CodeGraph index is empty, so source re
 Wrote scalar replay, series replay, property, validation-order, and atomic-output tests before implementation.
 Confirmed tests fail on missing functions. Implemented all ten functions; formatted total is 735 lines across four Go files.
 All focused tests passed, including all 648 scalar and 3545 series rows per type. Starting full gate.
+Review caught a shadowed error in setpoint-series overflow handling; fixed it and added a regression test.

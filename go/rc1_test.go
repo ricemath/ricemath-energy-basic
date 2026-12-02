@@ -186,3 +186,11 @@ func TestRc1HeatForSetpointsAndSimulate(t *testing.T) {
 		}
 	}
 }
+
+func TestRc1HeatForSetpointsOverflow(t *testing.T) {
+	out := []float64{7, 8}
+	err := Rc1HeatForSetpoints(0.1, 10, 1e9, 0, []float64{0, 0}, []float64{1, math.MaxFloat64}, out)
+	require(t, errors.Is(err, ErrNoValue) && out[0] == 10 && out[1] == 8, "partial overflow: %v %v", out, err)
+	err = Rc1Simulate(1e308, 10, 1, 0, []float64{0}, []float64{0}, out)
+	require(t, errors.Is(err, ErrNoValue), "tau overflow: %v", err)
+}
