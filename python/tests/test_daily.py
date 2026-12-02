@@ -1,5 +1,6 @@
 """Check daily wrappers against native bits, documented output, and error details."""
 
+import inspect
 import math
 from pathlib import Path
 
@@ -38,8 +39,6 @@ def test_documented_output() -> None:
 @pytest.mark.parametrize("bad", [math.nan, math.inf, -math.inf])
 def test_nonfinite(name: str, bad: float) -> None:
     """Given nonfinite inputs, report the first bad parameter with its C position."""
-    import inspect
-
     function = getattr(energy, name)
     parameters = list(inspect.signature(function).parameters)
     values = dict.fromkeys(parameters, 15.0)
