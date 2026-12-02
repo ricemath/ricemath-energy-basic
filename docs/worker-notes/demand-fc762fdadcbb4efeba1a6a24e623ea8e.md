@@ -12,3 +12,5 @@ Go lint now reports zero issues; exact packet race-test command is running after
 Exact packet race command passes; all Rust property-test ports fit, with no omissions. Gate has passed Rust workspace tests and is checking no_std.
 Gate passed Rust no_std tests, rustdoc and microcontroller builds; C and binding checks continue. AGENTS.md differs from dependency head but was already present at session start and was not edited.
 Gate passed Rust, C, wasm and 244 binding tests, then staticcheck could not write its home cache. Rerunning unchanged gate with writable temporary cache environment.
+Implementation review confirms Rust validation order, bounded neutral-level bisection and partial-output semantics; no fixture, dependency or shared Go file changed. Waiting for gate with writable caches.
+Gate rerun again passes Rust/C/wasm and binding tests; Go format checks pass and static analysis now uses writable temporary cache paths.
