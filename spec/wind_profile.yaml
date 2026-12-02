@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: wind_profile
+module: power_law
+status: implemented
+row: ENERGY-WIND-SPEED-PROFILES
+functions: [wind_speed_power_law, wind_speed_log_law, wind_speed_site, wind_pressure_at_height]
+signatures: |
+  pub fn wind_speed_power_law<T: Float>(speed_ref: T, z_ref: T, z: T, alpha: T) -> Result<T, Error>
+  pub fn wind_speed_log_law<T: Float>(speed_ref: T, z_ref: T, z: T, z0: T) -> Result<T, Error>
+  pub fn wind_speed_site<T: Float>(speed_met: T, z_met: T, alpha_met: T, delta_met: T, z: T, alpha: T, delta: T) -> Result<T, Error>
+  pub fn wind_pressure_at_height<T: Float>(rho: T, cp: T, speed_ref: T, z_ref: T, z: T, alpha: T) -> Result<T, Error>
+summary: "power-law and logarithmic wind profiles, station-to-site transfer and pressure at height"
+fixture: ../data/wind_profile.tsv all
+formula: "U=Uref(z/zref)^alpha; log: U=Uref ln(z/z0)/ln(zref/z0); site: Umet(delta_met/z_met)^alpha_met(z/delta)^alpha; pressure: rho cp U^2/2"
+range_note: "speeds and exponents non-negative; heights positive; z0 positive and below z and z_ref; rho positive; cp finite; NoValue on non-finite result"
+citations:
+  - source: "wind speed profile equations (mathematics; public method descriptions)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (Python package), NumPy and SciPy documentation"
+    locator: "missing"
+    read: none
+validation:
+  - route: O
+    what: "mpmath 60-digit values and generated per-type k epsilon scale bounds; error rows"
+    test: tests/wind_profile.rs
+  - route: X
+    what: "NumPy float64 power and logarithm forms"
+    test: tests/wind_profile.rs
+  - route: P
+    what: "reference-height identity, met-station identity, pressure square scaling"
+    test: tests/wind_profile.rs
+types: [f32, f64]
