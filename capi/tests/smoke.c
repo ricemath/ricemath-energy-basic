@@ -18,7 +18,8 @@ static void check(int condition, const char *name, const char *group)
 }
 #define CHECK(expr) check((expr), #expr, __func__)
 #define API(name) rm_energybasic_##name
-#define FN(name, suffix) API(name##suffix)
+#define FN_JOIN(name, suffix) API(name##suffix)
+#define FN(name, suffix) FN_JOIN(name, suffix)
 #define EXACT(name, expected, ...) do { \
     x = 123; \
     CHECK(FN(name, S)(__VA_ARGS__, &x, NULL) == 0 && x == (expected)); \
