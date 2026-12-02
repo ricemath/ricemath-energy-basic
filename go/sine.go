@@ -2,6 +2,12 @@ package energybasic
 
 import "math"
 
+// sineAngle evaluates asin through atan2 with a factored cosine to retain endpoint accuracy.
+func sineAngle[T Float](s T) T {
+	x := float64(s)
+	return T(math.Atan2(x, math.Sqrt((1-x)*(1+x))))
+}
+
 func sineArea[T Float](lo, hi, base T, heating bool) T {
 	mean, amp := T(.5*lo)+T(.5*hi), T(.5*hi)-T(.5*lo)
 	if heating {
@@ -20,7 +26,7 @@ func sineArea[T Float](lo, hi, base T, heating bool) T {
 		}
 	}
 	s := (base - mean) / amp
-	th := asin(s)
+	th := sineAngle(s)
 	cs := sqrt(T(1-s) * T(1+s))
 	pi := T(math.Pi)
 	halfPi := pi * .5
@@ -89,7 +95,7 @@ func sineCutoff[T Float](lo, hi, base, upper T, vertical bool) T {
 	if upper >= lo {
 		mean, amp := T(.5*lo)+T(.5*hi), T(.5*hi)-T(.5*lo)
 		pi := T(math.Pi)
-		fraction = (T(pi*.5) - asin((upper-mean)/amp)) / pi
+		fraction = (T(pi*.5) - sineAngle((upper-mean)/amp)) / pi
 	}
 	return horizontal - T((upper-base)*fraction)
 }
