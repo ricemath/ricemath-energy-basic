@@ -33,7 +33,7 @@ replace github.com/ricemath/ricemath-energy-basic-rust/go => ../ricemath-energy-
 Import the package with:
 
 ```go
-import "github.com/ricemath/ricemath-energy-basic-rust/go"
+import energybasic "github.com/ricemath/ricemath-energy-basic-rust/go"
 ```
 
 ## API
