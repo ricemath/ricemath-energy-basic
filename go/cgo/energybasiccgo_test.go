@@ -261,10 +261,10 @@ func TestConcurrentCallsOwnTheirErrors(t *testing.T) {
 			defer wg.Done()
 			<-start
 			for range 100 {
-				args := fmt.Sprintf("%d;0;2", id+10)
-				status := "-"
-				if id%2 != 0 {
-					args, status = fmt.Sprintf("%d;0;0", id+10), "InvalidInput:ua"
+				args, status := fmt.Sprintf("%d;0;2", id+10), "-"
+				if id%4 != 0 {
+					args = []string{"", "nan;0;2", "18;nan;2", "18;0;0"}[id%4]
+					status = "InvalidInput:" + []string{"", "t_set", "gains", "ua"}[id%4]
 				}
 				r := row{name: "balance_point", args: args, status: status, oracle: fmt.Sprint(id + 10), scale: "1", k: "16"}
 				checkRow(t, r, BalancePoint, energybasic.BalancePoint[float64], 0x1p-52)
