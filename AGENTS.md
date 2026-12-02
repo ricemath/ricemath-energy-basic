@@ -48,7 +48,7 @@
    this.
 4. A row adds at most 400 lines outside `tests/fixtures/` and at most 3 new files. No `unsafe`, no
    `todo!()`, no `unimplemented!()`, no allocation in `src/`. No new dependency and no
-   dev-dependency.
+   dev-dependency. Exception: the crate `capi/` (the C library) uses `unsafe` only at the C boundary, each time with a `// SAFETY:` comment, and its only dependency is the core crate by path; `src/lib.rs` keeps `#![forbid(unsafe_code)]`.
 5. A row puts each new file in a folder (`src/`, `tests/`, `spec/`, `docs/`). A new file in the
    repository root is not saved by the factory. Every root file of release 0.1 is in the seed.
 6. A file that a test compares (for example `docs/validation-report.json`) is committed by the row
