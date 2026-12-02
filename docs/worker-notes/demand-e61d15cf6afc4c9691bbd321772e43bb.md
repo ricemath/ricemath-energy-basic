@@ -5,3 +5,5 @@ Confirmed the new tests fail on missing public functions; added validated volume
 CodeGraph reports an empty index; direct repository reads are used without creating an index.
 Generated both reference files independently; focused f32/f64 tests and volume-balance properties pass.
 Gate reached strict lint checks; generator needs type annotations, bound loop closures and shorter header lines. Fixing those without lint exceptions.
+Strict lint checks pass; the full gate is running. Compacting helpers to keep all additions within the row line budget.
+The gate completed with GATE GREEN, including no_std tests and the microcontroller build. Final checks cover the compact helper revision and allowed paths.

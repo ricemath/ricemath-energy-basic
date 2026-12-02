@@ -454,7 +454,7 @@ pub fn neutral_level<T: Float>(
     t_in: T,
     t_out: T,
 ) -> Result<T, Error> {
-    let (mut lo, mut hi) = neutral_inputs(leaks, rho_out, g, t_in, t_out)?;
+    let (mut lo, mut hi) = neutral_inputs(leaks, [rho_out, g, t_in, t_out])?;
     if t_in == t_out || lo == hi || !leaks.iter().any(|v| v[1] > T::ZERO) {
         return Err(Error::NoValue {
             reason: "no unique neutral level",
@@ -481,35 +481,22 @@ pub fn neutral_level<T: Float>(
     finite(T::HALF * lo + T::HALF * hi, "overflow")
 }
 
-fn neutral_inputs<T: Float>(
-    leaks: &[[T; 3]],
-    rho_out: T,
-    g: T,
-    t_in: T,
-    t_out: T,
-) -> Result<(T, T), Error> {
-    let Some(first) = leaks.first() else {
-        return Err(Error::InvalidInput {
-            name: "leaks",
-            reason: "must not be empty",
-        });
-    };
+fn neutral_inputs<T: Float>(leaks: &[[T; 3]], p: [T; 4]) -> Result<(T, T), Error> {
+    let first = leaks.first().ok_or(Error::InvalidInput {
+        name: "leaks",
+        reason: "must not be empty",
+    })?;
     let (mut lo, mut hi) = (first[0], first[0]);
     for &[z, c, n] in leaks {
         check("z", z, Rule::Finite)?;
         check("c", c, Rule::NonNegative)?;
         check_n(n)?;
-        if z < lo {
-            lo = z;
-        }
-        if z > hi {
-            hi = z;
-        }
+        lo = if z < lo { z } else { lo };
+        hi = if z > hi { z } else { hi };
     }
-    check("rho_out", rho_out, Rule::Positive)?;
-    check("g", g, Rule::Positive)?;
-    check("t_in", t_in, Rule::Positive)?;
-    check("t_out", t_out, Rule::Positive)?;
+    for (name, value) in ["rho_out", "g", "t_in", "t_out"].into_iter().zip(p) {
+        check(name, value, Rule::Positive)?;
+    }
     Ok((lo, hi))
 }
 
@@ -542,7 +529,7 @@ pub fn stack_flows<T: Float>(
     t_out: T,
     out: &mut [T],
 ) -> Result<T, Error> {
-    neutral_inputs(leaks, rho_out, g, t_in, t_out)?;
+    neutral_inputs(leaks, [rho_out, g, t_in, t_out])?;
     if out.len() < leaks.len() {
         return Err(Error::InvalidInput {
             name: "out",
