@@ -1,6 +1,6 @@
 # WebAssembly module and JavaScript wrapper
 
-The module exposes numbered scalar calls through a plain C ABI over the C library, with no imports, wasm-bindgen, wasm-pack or npm dependency.
+The module exposes numbered calls through a plain C ABI over the C library, with no imports, wasm-bindgen, wasm-pack or npm dependency.
 One instance is for one thread; it allocates argument and result lists, and a Rust panic traps.
 
 ## Status
@@ -8,7 +8,7 @@ One instance is for one thread; it allocates argument and result lists, and a Ru
 | Part | Content | Status |
 |---|---|---|
 | 1 | Crate wasm/: call exports for the 29 scalar functions | done |
-| 2 | Call numbers of the network, slice and selector functions | planned |
+| 2 | Call numbers of the network, slice and selector functions | done |
 | 3 | JavaScript wrapper wasm/js/ with types | planned |
 | 4 | Gate step: build, types check, fixture replay under Node with equal bits | planned |
 | 5 | Document, Node example, README | planned |
@@ -25,13 +25,14 @@ All addresses are byte offsets in exported linear memory. Text is static, nul-te
 | rm_energybasic_wasm_result_ptr | none | u32: result address |
 | rm_energybasic_wasm_result_len | none | u32: result count |
 | rm_energybasic_wasm_error_ptr | none | u32: last error detail address |
-| rm_energybasic_wasm_function_count | none | u32: 29 |
+| rm_energybasic_wasm_function_count | none | u32: 36 |
 | rm_energybasic_wasm_function_name | function: u32 | u32: name address, zero past the end |
 | rm_energybasic_wasm_status_name | code: i32 | u32: status name address |
 | rm_energybasic_wasm_version | none | u32: library version address |
 Call order: request arguments, create an f64 view and fill it in C argument order, call the chosen precision, then read the result or error detail.
-Both modes accept f64 storage; f32 calls round each argument to f32 and widen the result to f64.
-Success returns 0, one result and an all-zero detail. Failure returns an empty result list and a complete detail.
+Both modes accept f64 storage; f32 calls round each real argument to f32 and widen the results to f64.
+Lengths and selector codes are read directly from the f64 storage in both modes.
+Success returns 0, one to three results and an all-zero detail. Failure returns an empty result list and a complete detail.
 Argument storage is invalidated by the next args call; results are replaced by the next call. Recreate JavaScript memory views after calls that may grow memory.
 The error detail is replaced by every call; copy it before making another call.
 The detail is 208 bytes, in the C layout below. Numeric validity bits in set are currently zero; all unused fields are zero.
@@ -39,7 +40,7 @@ The detail is 208 bytes, in the C layout below. Numeric validity bits in set are
 Detail offsets: code (i32) 0, set (u32) 4, expected (u64) 8, found (u64) 16, index (u64) 24, expected_value (f64) 32, found_value (f64) 40, field (32 bytes) 48, reason (128 bytes) 80. Both text arrays are nul-terminated UTF-8.
 C kinds are 0 ok, 1 invalid_input, 2 no_value, 3 null_pointer, 4 panic and 5 unknown_error.
 A full C status is kind + 256 * (position + 1), with a zero-based C argument position; without a position it is the kind alone.
-Status 100 is bad_call: unknown function number or wrong argument count, with an empty field and the explanation in reason.
+Status 100 is bad_call: unknown function number, wrong argument count, or malformed integer or pair layout, with an empty field and the explanation in reason.
 Other status names come from the C library; see [C API](c-api.md).
 
 | Number | Function | Scalar arguments in C order |
@@ -73,3 +74,24 @@ Other status names come from the C library; see [C API](c-api.md).
 | 26 | power_law_flow | c, n, dp |
 | 27 | leakage_area | c, n, dp_ref, rho, cd |
 | 28 | superpose_flows | q_stack, q_wind, n, b |
+
+Calls 0–28 return one value. The remaining calls use these layouts:
+
+| Number | Function | Arguments in f64 storage | Result count |
+|---|---|---|---|
+| 29 | two_node_steady | c_air, c_mass, g_air_out, g_air_mass, g_mass_out, t_out, q_air, q_mass | 2 |
+| 30 | two_node_time_constants | c_air, c_mass, g_air_out, g_air_mass, g_mass_out | 2 |
+| 31 | two_node_step | c_air, c_mass, g_air_out, g_air_mass, g_mass_out, dt, state_air, state_mass, t_out, q_air, q_mass | 2 |
+| 32 | power_law_fit | dp_len, q_len, dp_len pressures, q_len flows | 3 |
+| 33 | hdd_hourly | base, hourly temperatures (any count) | 1 |
+| 34 | cdd_hourly | base, hourly temperatures (any count) | 1 |
+| 35 | degree_day_sum | base, kind, method, t_min/t_max pairs (any count) | 1 |
+
+Calls 29 and 31 return `[air, mass]`; 30 returns `[long, short]`; 32 returns `[c, n, r_squared]`.
+Lengths must be whole, nonnegative numbers whose sum matches the values supplied.
+Selectors must be whole numbers in the i32 range. Kind codes are 0 heating and 1 cooling;
+method codes are 0 mean, 1 Met Office and 2 single sine. Other whole codes reach the C library
+and return its invalid-input status for `kind` or `method`.
+Fractional lengths or selectors, out-of-range integers, mismatched lengths and an odd count
+of day values return status 100. Empty temperature or day lists and zero fit lengths reach
+the C library with valid aligned pointers and return its empty-slice error.

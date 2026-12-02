@@ -1,4 +1,4 @@
-//! Scalar WebAssembly interface over the C library, with no imports.
+//! WebAssembly interface over the C library, with no imports.
 //! One instance is for one thread; a Rust panic is a trap. The module allocates its lists.
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
@@ -27,10 +27,10 @@ const EMPTY_DETAIL: RmEnergybasicErrorDetail = RmEnergybasicErrorDetail {
 };
 macro_rules! functions {
     ($($n:literal, $name:literal, $f64:ident, $f32:ident, $count:literal, [$($arg:ident),+];)+) => {
-        /// Scalar function names in call-number order.
-        pub const FUNCTION_NAMES: [&CStr; 29] = [$($name),+];
-        /// Calls a scalar C function in the precision selected by T.
-        /// Clears out first and writes exactly one widened result on success.
+        /// Function names in call-number order.
+        pub const FUNCTION_NAMES: [&CStr; 36] = [$($name),+, c"two_node_steady", c"two_node_time_constants", c"two_node_step", c"power_law_fit", c"hdd_hourly", c"cdd_hourly", c"degree_day_sum"];
+        /// Calls a C function in the precision selected by T.
+        /// Clears out first and writes the widened results on success.
         /// # Errors
         /// Returns a bad call for an unknown number or argument count, or the C error.
         pub fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
@@ -59,7 +59,7 @@ macro_rules! functions {
                     out.push(value);
                     Ok(())
                 },)+
-                _ => Err(Fault::BadCall("unknown function number")),
+                _ => if T::MANTISSA_DIGITS == 24 { extended_f32::call(function, args, out) } else { extended_f64::call(function, args, out) },
             }
         }
     };
@@ -95,6 +95,180 @@ functions! {
     27, c"leakage_area", rm_energybasic_leakage_area, rm_energybasic_leakage_area_f32, 5, [a, b, c, d, e];
     28, c"superpose_flows", rm_energybasic_superpose_flows, rm_energybasic_superpose_flows_f32, 4, [a, b, c, d];
 }
+fn whole<I: core::str::FromStr>(value: f64) -> Result<I, Fault> {
+    if !value.is_finite() || value.fract() != 0.0 {
+        return Err(Fault::BadCall("expected a whole number"));
+    }
+    let text = if value == 0.0 {
+        String::from("0")
+    } else {
+        value.to_string()
+    };
+    text.parse()
+        .map_err(|_| Fault::BadCall("integer out of range"))
+}
+macro_rules! extended {
+    ($name:ident, $t:ty; $steady:ident, $tau:ident, $step:ident, $fit:ident, $hdd:ident, $cdd:ident, $sum:ident) => {
+        mod $name {
+            use super::*;
+            fn network(
+                function: u32,
+                args: &[$t],
+                pair: &mut [$t; 2],
+                detail: &mut RmEnergybasicErrorDetail,
+            ) -> Result<i32, Fault> {
+                let [c_air, c_mass, g_air_out, g_air_mass, g_mass_out, tail @ ..] = args else {
+                    return Err(Fault::BadCall("wrong argument count"));
+                };
+                let net = capi::RmEnergybasicTwoNode {
+                    c_air: *c_air,
+                    c_mass: *c_mass,
+                    g_air_out: *g_air_out,
+                    g_air_mass: *g_air_mass,
+                    g_mass_out: *g_mass_out,
+                };
+                let code = match (function, tail) {
+                    // SAFETY: network and outputs are distinct valid locals or exclusive borrows.
+                    (29, [t_out, q_air, q_mass]) => unsafe {
+                        capi::$steady(&raw const net, *t_out, *q_air, *q_mass, pair, detail)
+                    },
+                    // SAFETY: network and outputs are distinct valid locals or exclusive borrows.
+                    (30, []) => unsafe { capi::$tau(&raw const net, pair, detail) },
+                    (31, [dt, air, mass, t_out, q_air, q_mass]) => {
+                        let state = [*air, *mass];
+                        // SAFETY: network, state, and outputs are distinct valid locals or exclusive borrows.
+                        unsafe {
+                            capi::$step(
+                                &raw const net,
+                                *dt,
+                                &raw const state,
+                                *t_out,
+                                *q_air,
+                                *q_mass,
+                                pair,
+                                detail,
+                            )
+                        }
+                    }
+                    _ => return Err(Fault::BadCall("wrong argument count")),
+                };
+                Ok(code)
+            }
+            fn sum(
+                args: &[f64],
+                scalar: &mut $t,
+                detail: &mut RmEnergybasicErrorDetail,
+            ) -> Result<i32, Fault> {
+                let [base, kind, method, values @ ..] = args else {
+                    return Err(Fault::BadCall("wrong argument count"));
+                };
+                let kind: i32 = whole(*kind)?;
+                let method: i32 = whole(*method)?;
+                if values.len() % 2 != 0 {
+                    return Err(Fault::BadCall("expected daily pairs"));
+                }
+                let days: Vec<[$t; 2]> = values
+                    .chunks_exact(2)
+                    .filter_map(|day| match day {
+                        [low, high] => Some([<$t>::from_f64(*low), <$t>::from_f64(*high)]),
+                        _ => None,
+                    })
+                    .collect();
+                // SAFETY: days is valid and nonnull even when empty; outputs are distinct exclusive borrows.
+                let code = unsafe {
+                    capi::$sum(
+                        days.as_ptr(),
+                        days.len(),
+                        <$t>::from_f64(*base),
+                        kind,
+                        method,
+                        scalar,
+                        detail,
+                    )
+                };
+                Ok(code)
+            }
+            pub(super) fn call(
+                function: u32,
+                args: &[f64],
+                out: &mut Vec<f64>,
+            ) -> Result<(), Fault> {
+                let mut detail = EMPTY_DETAIL;
+                let mut pair = [0.0; 2];
+                let mut scalar = 0.0;
+                let mut fit = capi::RmEnergybasicPowerLawFit {
+                    c: 0.0,
+                    n: 0.0,
+                    r_squared: 0.0,
+                };
+                let code = match function {
+                    29..=31 => {
+                        let args: Vec<$t> = args.iter().map(|v| <$t>::from_f64(*v)).collect();
+                        network(function, &args, &mut pair, &mut detail)?
+                    }
+                    32 => {
+                        let [dp_len, q_len, values @ ..] = args else {
+                            return Err(Fault::BadCall("wrong argument count"));
+                        };
+                        let dp_len: usize = whole(*dp_len)?;
+                        let q_len: usize = whole(*q_len)?;
+                        if dp_len.checked_add(q_len) != Some(values.len()) {
+                            return Err(Fault::BadCall("lengths do not match values"));
+                        }
+                        let values: Vec<$t> = values.iter().map(|v| <$t>::from_f64(*v)).collect();
+                        let (dp, q) = values.split_at(dp_len);
+                        // SAFETY: slices have validated lengths and aligned nonnull pointers, even if empty; outputs are distinct locals.
+                        unsafe {
+                            capi::$fit(
+                                dp.as_ptr(),
+                                dp.len(),
+                                q.as_ptr(),
+                                q.len(),
+                                &raw mut fit,
+                                &raw mut detail,
+                            )
+                        }
+                    }
+                    33 | 34 => {
+                        let [base, temps @ ..] = args else {
+                            return Err(Fault::BadCall("wrong argument count"));
+                        };
+                        let temps: Vec<$t> = temps.iter().map(|v| <$t>::from_f64(*v)).collect();
+                        let base = <$t>::from_f64(*base);
+                        let hourly = if function == 33 {
+                            capi::$hdd
+                        } else {
+                            capi::$cdd
+                        };
+                        // SAFETY: temps is valid and nonnull even when empty; outputs are distinct writable locals.
+                        unsafe {
+                            hourly(
+                                temps.as_ptr(),
+                                temps.len(),
+                                base,
+                                &raw mut scalar,
+                                &raw mut detail,
+                            )
+                        }
+                    }
+                    35 => sum(args, &mut scalar, &mut detail)?,
+                    _ => return Err(Fault::BadCall("unknown function number")),
+                };
+                if code != 0 {
+                    return Err(Fault::Code(code, Box::new(detail)));
+                }
+                match function {
+                    29..=31 => out.extend(pair.map(Float::to_f64)),
+                    32 => out.extend([fit.c, fit.n, fit.r_squared].map(Float::to_f64)),
+                    _ => out.push(scalar.to_f64()),
+                }
+                Ok(())
+            }
+        }
+    };
+}
+extended! { extended_f64, f64; rm_energybasic_two_node_steady, rm_energybasic_two_node_time_constants, rm_energybasic_two_node_step, rm_energybasic_power_law_fit, rm_energybasic_hdd_hourly, rm_energybasic_cdd_hourly, rm_energybasic_degree_day_sum }
+extended! { extended_f32, f32; rm_energybasic_two_node_steady_f32, rm_energybasic_two_node_time_constants_f32, rm_energybasic_two_node_step_f32, rm_energybasic_power_law_fit_f32, rm_energybasic_hdd_hourly_f32, rm_energybasic_cdd_hourly_f32, rm_energybasic_degree_day_sum_f32 }
 struct State {
     args: Vec<f64>,
     results: Vec<f64>,
@@ -152,9 +326,9 @@ exports! {
     "Runs the numbered function in f64 precision.", rm_energybasic_wasm_call(function: u32) -> i32 { run::<f64>(function) };
     "Runs the numbered function in f32 precision, widening its result.", rm_energybasic_wasm_call_f32(function: u32) -> i32 { run::<f32>(function) };
     "Returns the byte address of the result list.", rm_energybasic_wasm_result_ptr() -> u32 { STATE.with_borrow(|s| address(s.results.as_ptr())) };
-    "Returns the result count: one on success, zero on failure.", rm_energybasic_wasm_result_len() -> u32 { STATE.with_borrow(|s| u32::try_from(s.results.len()).unwrap_or(0)) };
+    "Returns the result count: one to three on success, zero on failure.", rm_energybasic_wasm_result_len() -> u32 { STATE.with_borrow(|s| u32::try_from(s.results.len()).unwrap_or(0)) };
     "Returns the byte address of the detail of the last call.", rm_energybasic_wasm_error_ptr() -> u32 { STATE.with_borrow(|s| address(&raw const s.detail)) };
-    "Returns the number of scalar functions.", rm_energybasic_wasm_function_count() -> u32 { 29 };
+    "Returns the number of functions.", rm_energybasic_wasm_function_count() -> u32 { 36 };
     "Returns a static nul-terminated name, or zero past the end.", rm_energybasic_wasm_function_name(function: u32) -> u32 {
         usize::try_from(function).ok().and_then(|n| FUNCTION_NAMES.get(n)).map_or(0, |name| address(name.as_ptr()))
     };
@@ -257,10 +431,175 @@ mod tests {
             .unwrap()
             .into()
     }
+    fn network_cases<T: Float>() {
+        use ricemath_energy_basic::{DailyMethod, DegreeDayKind, TwoNode, fit, rc2, series};
+        let args = [
+            1e6, 2e7, 100.1, 500.2, 20.3, 3600.1, 20.2, 19.3, 5.4, 1000.5, 200.6,
+        ];
+        let a = args.map(T::from_f64);
+        let net = TwoNode {
+            c_air: a[0],
+            c_mass: a[1],
+            g_air_out: a[2],
+            g_air_mass: a[3],
+            g_mass_out: a[4],
+        };
+        let mut out = Vec::new();
+        for (number, input, expected) in [
+            (
+                29,
+                [&args[..5], &args[8..]].concat(),
+                rc2::two_node_steady(&net, a[8], a[9], a[10]).unwrap(),
+            ),
+            (
+                30,
+                args[..5].to_vec(),
+                rc2::two_node_time_constants(&net).unwrap(),
+            ),
+            (
+                31,
+                args.to_vec(),
+                rc2::two_node_step(&net, a[5], [a[6], a[7]], a[8], a[9], a[10]).unwrap(),
+            ),
+        ] {
+            call::<T>(number, &input, &mut out).unwrap();
+            assert_eq!(
+                out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+                expected.map(|v| v.to_f64().to_bits())
+            );
+        }
+        let pressures = [10.0, 20.0, 30.0, 50.0];
+        let flows = [0.4, 0.62, 0.8, 1.1];
+        let fit = fit::power_law_fit(&pressures.map(T::from_f64), &flows.map(T::from_f64)).unwrap();
+        call::<T>(
+            32,
+            &[&[4.0, 4.0], &pressures[..], &flows[..]].concat(),
+            &mut out,
+        )
+        .unwrap();
+        assert_eq!(
+            out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+            [fit.c, fit.n, fit.r_squared].map(|v| v.to_f64().to_bits())
+        );
+        let base = T::from_f64(15.5);
+        let temperatures = [5.1, 16.2, 20.3];
+        let temps = temperatures.map(T::from_f64);
+        for (number, expected) in [
+            (33, series::hdd_hourly(&temps, base)),
+            (34, series::cdd_hourly(&temps, base)),
+        ] {
+            call::<T>(number, &[&[15.5], &temperatures[..]].concat(), &mut out).unwrap();
+            assert_eq!(
+                out.iter().map(|v| v.to_bits()).collect::<Vec<_>>(),
+                vec![expected.unwrap().to_f64().to_bits()]
+            );
+        }
+        let days = [[5.1, 15.2], [8.3, 22.4], [12.5, 30.6]];
+        let typed_days = days.map(|day| day.map(T::from_f64));
+        for (kind_code, kind) in [(0.0, DegreeDayKind::Heating), (1.0, DegreeDayKind::Cooling)] {
+            for (method_code, method) in [
+                (0.0, DailyMethod::Mean),
+                (1.0, DailyMethod::MetOffice),
+                (2.0, DailyMethod::SingleSine),
+            ] {
+                let input = [&[15.5, kind_code, method_code], days.as_flattened()].concat();
+                call::<T>(35, &input, &mut out).unwrap();
+                let expected = series::degree_day_sum(&typed_days, base, kind, method).unwrap();
+                assert_eq!(out[0].to_bits(), expected.to_f64().to_bits());
+                assert_eq!(out.len(), 1);
+            }
+        }
+    }
+    #[test]
+    fn network_slice_selector_bits_match_core() {
+        network_cases::<f64>();
+        network_cases::<f32>();
+    }
+    macro_rules! examples {
+        ($($number:literal, $name:literal, $args:expr;)+) => {
+            #[test]
+            fn c_example_results_match_document() {
+                let document = include_str!("../../docs/c-api.md");
+                $(
+                    let prefix = concat!($name, " ");
+                    let line = document.lines().find(|line| line.starts_with(prefix)).unwrap();
+                    let expected: Vec<f64> = line.split_whitespace().skip(1).map(|v| v.parse().unwrap()).collect();
+                    let mut out = Vec::new();
+                    call::<f64>($number, &$args, &mut out).unwrap();
+                    assert_eq!(out, expected);
+                )+
+            }
+        };
+    }
+    examples! {
+        31, "two_node_step", [1e6, 2e7, 100.0, 500.0, 20.0, 3600.0, 20.0, 19.0, 5.0, 1000.0, 200.0];
+        32, "power_law_fit", [4.0, 4.0, 10.0, 20.0, 30.0, 50.0, 0.4, 0.62, 0.8, 1.1];
+        35, "degree_day_sum", [15.5, 0.0, 2.0, 5.0, 15.0, 8.0, 22.0, 12.0, 30.0];
+    }
+    fn extended_errors<T: Float>() {
+        for (number, args, code, field) in [
+            (
+                29,
+                vec![0.0, 2e7, 100.0, 500.0, 20.0, 5.0, 1000.0, 200.0],
+                257,
+                "c_air",
+            ),
+            (32, vec![4.0, 0.0, 10.0, 20.0, 30.0], 100, ""),
+            (32, vec![0.5, 0.0], 100, ""),
+            (32, vec![0.0, -1.0], 100, ""),
+            (32, vec![f64::INFINITY, 0.0], 100, ""),
+            (32, vec![f64::MAX, 0.0], 100, ""),
+            (35, vec![15.5, 0.5, 2.0], 100, ""),
+            (35, vec![15.5, 0.0, 0.5], 100, ""),
+            (35, vec![15.5, f64::NAN, 2.0], 100, ""),
+            (35, vec![15.5, 2_147_483_648.0, 2.0], 100, ""),
+            (35, vec![15.5, 0.0, -2_147_483_649.0], 100, ""),
+            (35, vec![15.5, 0.0, 2.0, 5.0], 100, ""),
+            (35, vec![15.5, 7.0, 2.0], 1025, "kind"),
+            (35, vec![15.5, 0.0, 7.0], 1281, "method"),
+            (32, vec![0.0, 0.0], 257, "dp"),
+            (35, vec![15.5, 0.0, 2.0], 257, "days"),
+            (29, vec![], 100, ""),
+            (30, vec![1.0; 6], 100, ""),
+            (31, vec![1.0; 10], 100, ""),
+            (32, vec![0.0], 100, ""),
+            (33, vec![], 100, ""),
+            (34, vec![], 100, ""),
+            (35, vec![15.5], 100, ""),
+        ] {
+            load(&[5.0, 15.0, 18.0]);
+            assert_eq!(run::<T>(0), 0);
+            load(&args);
+            assert_eq!(run::<T>(number), code);
+            STATE.with_borrow(|s| {
+                assert_eq!(s.results.len(), 0);
+                assert_eq!(text(&s.detail.field), field);
+            });
+        }
+    }
+    #[test]
+    fn extended_call_errors_and_empty_slices() {
+        macro_rules! empty_hourly {
+            ($t:ty, $($number:literal => $function:ident),+) => {$(
+                let mut expected = EMPTY_DETAIL;
+                let mut value: $t = 0.0;
+                let temps: [$t; 0] = [];
+                // SAFETY: empty array supplies an aligned nonnull pointer; outputs are distinct writable locals.
+                let code = unsafe { capi::$function(temps.as_ptr(), 0, 15.5, &raw mut value, &raw mut expected) };
+                load(&[15.5]);
+                assert_eq!(run::<$t>($number), code);
+                STATE.with_borrow(|s| assert_eq!(s.detail, expected));
+            )+};
+        }
+        empty_hourly!(f64, 33 => rm_energybasic_hdd_hourly, 34 => rm_energybasic_cdd_hourly);
+        empty_hourly!(f32, 33 => rm_energybasic_hdd_hourly_f32, 34 => rm_energybasic_cdd_hourly_f32);
+        extended_errors::<f64>();
+        extended_errors::<f32>();
+    }
     #[test]
     fn bad_calls_clear_results_and_explain_fault() {
         for (number, args, reason) in [
-            (29, vec![5.0, 15.0, 18.0], "unknown function number"),
+            (36, vec![5.0, 15.0, 18.0], "unknown function number"),
             (0, vec![5.0, 15.0], "wrong argument count"),
             (0, vec![], "wrong argument count"),
         ] {
@@ -282,11 +621,14 @@ mod tests {
     }
     #[test]
     fn names_layout_status_and_version() {
-        let names = "hdd_mean,cdd_mean,hdd_met_office,cdd_met_office,hdd_single_sine,cdd_single_sine,hdd_double_sine,cdd_double_sine,cdd_single_sine_horizontal,cdd_single_sine_vertical,cdd_double_sine_horizontal,cdd_double_sine_vertical,hdd_monthly_erbs,cdd_monthly_erbs,balance_point,degree_day_energy,ua_from_energy,rc1_time_constant,rc1_steady,rc1_step,rc1_heat_for_setpoint,sherman_grimsrud_flow,enhanced_flow,air_changes_per_hour,stack_pressure,wind_pressure,power_law_flow,leakage_area,superpose_flows";
+        let names = "hdd_mean,cdd_mean,hdd_met_office,cdd_met_office,hdd_single_sine,cdd_single_sine,hdd_double_sine,cdd_double_sine,cdd_single_sine_horizontal,cdd_single_sine_vertical,cdd_double_sine_horizontal,cdd_double_sine_vertical,hdd_monthly_erbs,cdd_monthly_erbs,balance_point,degree_day_energy,ua_from_energy,rc1_time_constant,rc1_steady,rc1_step,rc1_heat_for_setpoint,sherman_grimsrud_flow,enhanced_flow,air_changes_per_hour,stack_pressure,wind_pressure,power_law_flow,leakage_area,superpose_flows,two_node_steady,two_node_time_constants,two_node_step,power_law_fit,hdd_hourly,cdd_hourly,degree_day_sum";
         let header = include_str!("../../capi/include/ricemath_energybasic.h");
         let mut remainder = header;
-        assert_eq!(FUNCTION_NAMES.len(), 29);
-        for (name, expected) in FUNCTION_NAMES.iter().zip(names.split(',')) {
+        assert_eq!(FUNCTION_NAMES.len(), 36);
+        for (number, (name, expected)) in FUNCTION_NAMES.iter().zip(names.split(',')).enumerate() {
+            if number == 29 {
+                remainder = header;
+            }
             assert_eq!(name.to_str().unwrap(), expected);
             let prototype = format!("rm_energybasic_{expected}(");
             let at = remainder.find(&prototype).unwrap();
@@ -300,7 +642,7 @@ mod tests {
         // SAFETY: the C version function returns a static nul-terminated string.
         let version = unsafe { CStr::from_ptr(capi::rm_energybasic_version()) };
         assert_eq!(version.to_str().unwrap(), ricemath_energy_basic::VERSION);
-        assert_eq!(rm_energybasic_wasm_function_count(), 29);
-        assert_eq!(rm_energybasic_wasm_function_name(29), 0);
+        assert_eq!(rm_energybasic_wasm_function_count(), 36);
+        assert_eq!(rm_energybasic_wasm_function_name(36), 0);
     }
 }
