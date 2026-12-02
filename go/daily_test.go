@@ -1,6 +1,7 @@
 package energybasic
 
 import (
+	"errors"
 	"math"
 	"os"
 	"strings"
@@ -16,11 +17,7 @@ func scalarResult[T Float](v T, err error) ([]T, error)  { return []T{v}, err }
 func lineResult[T Float](v [3]T, err error) ([]T, error) { return v[:], err }
 func baseResult[T Float](v [4]T, err error) ([]T, error) { return v[:], err }
 func replayData[T Float](t *testing.T, name string, want int) {
-	suffix := ""
-	if is32[T]() {
-		suffix = "_f32"
-	}
-	data, err := os.ReadFile("../tests/data/" + name + suffix + ".tsv")
+	data, err := os.ReadFile("../tests/data/" + name + map[bool]string{true: "_f32"}[is32[T]()] + ".tsv")
 	require(t, err == nil, "%v", err)
 	r := replayReport{}
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
@@ -46,17 +43,14 @@ func replayData[T Float](t *testing.T, name string, want int) {
 			"variable_base_fit":     func() ([]T, error) { return baseResult(VariableBaseFit(temps, energy, kind, p[0], p[1], int(p[2]))) },
 		}
 		y, err := calls[f[0]]()
-		status := f[2+offset]
-		if status == "ok" {
-			status = "-"
-		} else if status != "NoValue" {
-			status = "InvalidInput:" + status
-		}
-		if err != nil || status != "-" {
+		if status := f[2+offset]; status != "ok" {
 			r.Rows++
-			require(t, len(checkReplayRow(line, func(string) string { return status }, T(0), err, &r)) == 0, "error %s: %v", line, err)
+			r.ErrorRows++
+			var e *InvalidInputError
+			require(t, status == "NoValue" && errors.Is(err, ErrNoValue) || errors.As(err, &e) && e.Name == status, "error %s: %v", line, err)
 			continue
 		}
+		require(t, err == nil, "%s: %v", line, err)
 		o, k, x := comma[float64](f[3+offset]), num(f[4+offset]), comma[float64](f[6+offset])
 		require(t, len(y) == len(o) && len(o) == len(x) && k >= 16 && math.Mod(math.Log2(k), 1) == 0, "shape/bound %s", line)
 		for i, v := range y {
@@ -98,12 +92,9 @@ func dailyProperties[T Float](t *testing.T) {
 		for _, b := range []T{-20, 0, 1, 10, 15.5, 18, 23, 40} {
 			tol, m := 16*epsilon[T]()*(1+abs(lo)+abs(hi)+abs(next)+abs(b)), T(.5*lo)+T(.5*hi)
 			v := dailyValues(lo, hi, next, b)
-			for _, i := range [4]int{0, 2, 4, 6} {
-				mean := m
-				if i == 6 {
-					mean = T(.5*m) + T(.5*(T(.5*next)+T(.5*hi)))
-				}
-				require(t, v[i] >= 0 && v[i+1] >= 0 && abs(v[i]-v[i+1]-(b-mean)) <= tol, "identity %v %v %v", a, b, i)
+			means := [4]T{m, m, m, T(.5*m) + T(.5*(T(.5*next)+T(.5*hi)))}
+			for j, mean := range means {
+				require(t, v[2*j] >= 0 && v[2*j+1] >= 0 && abs(v[2*j]-v[2*j+1]-(b-mean)) <= tol, "identity %v %v %v", a, b, j)
 			}
 			require(t, v[2] >= v[0] && v[3] >= v[1] && (b > lo && b < hi || v[2] == v[0] && v[3] == v[1]), "Met Office against mean")
 			require(t, lo != hi || v[4] == v[0] && v[5] == v[1], "flat triangle")
