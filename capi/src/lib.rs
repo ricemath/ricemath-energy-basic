@@ -3,7 +3,9 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use core::ffi::c_char;
-use ricemath_energy_basic::power_law;
+use ricemath_energy_basic::{
+    DailyMethod, DegreeDayKind, Float, PowerLawFit, TwoNode, fit, power_law, rc2, series,
+};
 use ricemath_energy_basic::{Error, balance, daily, infiltration, monthly, rc1, sine};
 
 // Core functions return errors and do not panic. A static library is the last Rust
@@ -133,10 +135,26 @@ impl From<Error> for Fail {
     }
 }
 
+const ALIASES: &[(&str, &str)] = &[
+    ("c_air", "net"),
+    ("c_mass", "net"),
+    ("g_air_out", "net"),
+    ("g_air_mass", "net"),
+    ("g_mass_out", "net"),
+    ("t_min", "days"),
+    ("t_max", "days"),
+];
+
 fn at(kind: i32, name: &str, params: &[&str]) -> i32 {
     params
         .iter()
         .position(|p| *p == name)
+        .or_else(|| {
+            ALIASES
+                .iter()
+                .find(|(core, _)| *core == name)
+                .and_then(|(_, alias)| params.iter().position(|p| p == alias))
+        })
         .and_then(|p| i32::try_from(p).ok())
         .and_then(|p| p.checked_add(1))
         .and_then(|p| p.checked_mul(256))
@@ -194,11 +212,291 @@ fn not_null<T>(p: *const T, name: &'static str) -> Result<(), Fail> {
     }
 }
 
+/// C layout of the two-node network, in core field order.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmEnergybasicTwoNode<T> {
+    /// Air heat capacity.
+    pub c_air: T,
+    /// Mass heat capacity.
+    pub c_mass: T,
+    /// Air to outside conductance.
+    pub g_air_out: T,
+    /// Air to mass conductance.
+    pub g_air_mass: T,
+    /// Mass to outside conductance.
+    pub g_mass_out: T,
+}
+
+/// C layout of the power-law fit result.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmEnergybasicPowerLawFit<T> {
+    /// Flow coefficient.
+    pub c: T,
+    /// Pressure exponent.
+    pub n: T,
+    /// Coefficient of determination.
+    pub r_squared: T,
+}
+
+/// Copies a C network into the core type; the core validates its fields.
+#[must_use]
+pub fn two_node_in<T: Float>(s: &RmEnergybasicTwoNode<T>) -> TwoNode<T> {
+    TwoNode {
+        c_air: s.c_air,
+        c_mass: s.c_mass,
+        g_air_out: s.g_air_out,
+        g_air_mass: s.g_air_mass,
+        g_mass_out: s.g_mass_out,
+    }
+}
+
+/// Copies the core fit result into its C layout.
+#[must_use]
+pub fn fit_out<T: Float>(f: &PowerLawFit<T>) -> RmEnergybasicPowerLawFit<T> {
+    RmEnergybasicPowerLawFit {
+        c: f.c,
+        n: f.n,
+        r_squared: f.r_squared,
+    }
+}
+
+/// Heating degree days.
+pub const RM_ENERGYBASIC_KIND_HEATING: i32 = 0;
+/// Cooling degree days.
+pub const RM_ENERGYBASIC_KIND_COOLING: i32 = 1;
+/// Daily mean method.
+pub const RM_ENERGYBASIC_METHOD_MEAN: i32 = 0;
+/// UK Met Office method.
+pub const RM_ENERGYBASIC_METHOD_MET_OFFICE: i32 = 1;
+/// Single sine method.
+pub const RM_ENERGYBASIC_METHOD_SINGLE_SINE: i32 = 2;
+
+/// Converts a C kind code.
+/// # Errors
+/// Returns invalid input named `kind` for an unknown code.
+pub fn kind_of(code: i32) -> Result<DegreeDayKind, Error> {
+    match code {
+        RM_ENERGYBASIC_KIND_HEATING => Ok(DegreeDayKind::Heating),
+        RM_ENERGYBASIC_KIND_COOLING => Ok(DegreeDayKind::Cooling),
+        _ => Err(Error::InvalidInput {
+            name: "kind",
+            reason: "the code is not 0 or 1",
+        }),
+    }
+}
+
+/// Converts a C daily method code.
+/// # Errors
+/// Returns invalid input named `method` for an unknown code.
+pub fn method_of(code: i32) -> Result<DailyMethod, Error> {
+    match code {
+        RM_ENERGYBASIC_METHOD_MEAN => Ok(DailyMethod::Mean),
+        RM_ENERGYBASIC_METHOD_MET_OFFICE => Ok(DailyMethod::MetOffice),
+        RM_ENERGYBASIC_METHOD_SINGLE_SINE => Ok(DailyMethod::SingleSine),
+        _ => Err(Error::InvalidInput {
+            name: "method",
+            reason: "the code is not 0, 1 or 2",
+        }),
+    }
+}
+
 macro_rules! kind {
     (real, $t:ty) => {
         $t
     };
 }
+
+macro_rules! general_kind {
+    (real, $t:ty) => { $t };
+    (code, $t:ty) => { i32 };
+    (len, $t:ty) => { usize };
+    (slice, $t:ty) => { *const $t };
+    (pairs, $t:ty) => { *const [$t; 2] };
+    (pair_in, $t:ty) => { *const [$t; 2] };
+    (net, $t:ty) => { *const RmEnergybasicTwoNode<$t> };
+    (real_out, $t:ty) => { *mut $t };
+    (pair_out, $t:ty) => { *mut [$t; 2] };
+    (fit_out, $t:ty) => { *mut RmEnergybasicPowerLawFit<$t> };
+}
+
+macro_rules! general {
+    ($doc:literal, $f64:ident, $f32:ident, $body:ident, ($($arg:ident: $kind:ident),+)) => {
+        general!(@one $doc, $f64, f64, $body, ($($arg: $kind),+));
+        general!(@one $doc, $f32, f32, $body, ($($arg: $kind),+));
+    };
+    (@one $doc:literal, $name:ident, $t:ty, $body:ident, ($($arg:ident: $kind:ident),+)) => {
+        #[doc = $doc]
+        /// Writes `out` only on success; leaves it unchanged on error.
+        /// # Safety
+        /// Nonnull pointers must be aligned and valid for the documented buffer lengths,
+        /// including zero lengths. Inputs must be readable and outputs writable.
+        /// `detail` may be null or point to one writable struct. Writable buffers must
+        /// not overlap another argument. Each concurrent call uses its own storage.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($arg: general_kind!($kind, $t)),+, detail: *mut RmEnergybasicErrorDetail) -> i32 {
+            finish(guard(&[$(stringify!($arg)),+], || {
+                // SAFETY: the caller guarantees valid buffers; the body checks nulls and lengths first.
+                unsafe { $body($($arg),+) }
+            }), detail)
+        }
+    };
+}
+
+unsafe fn slice_in<'a, V>(p: *const V, len: usize, name: &'static str) -> Result<&'a [V], Fail> {
+    if len
+        .checked_mul(core::mem::size_of::<V>())
+        .is_none_or(|bytes| bytes > isize::MAX.unsigned_abs())
+    {
+        return Err(Error::InvalidInput {
+            name,
+            reason: "the length is too large",
+        }
+        .into());
+    }
+    // SAFETY: the caller provides a nonnull, aligned, readable buffer; its byte length was checked above.
+    Ok(unsafe { core::slice::from_raw_parts(p, len) })
+}
+
+unsafe fn steady_body<T: Float>(
+    net: *const RmEnergybasicTwoNode<T>,
+    t_out: T,
+    q_air: T,
+    q_mass: T,
+    out: *mut [T; 2],
+) -> Result<(), Fail> {
+    not_null(net, "net")?;
+    not_null(out, "out")?;
+    // SAFETY: net is nonnull and the caller guarantees a readable network.
+    let net = two_node_in(unsafe { &*net });
+    let value = rc2::two_node_steady(&net, t_out, q_air, q_mass)?;
+    // SAFETY: out is nonnull and the caller guarantees writable storage.
+    unsafe {
+        out.write(value);
+    }
+    Ok(())
+}
+
+unsafe fn tau_body<T: Float>(
+    net: *const RmEnergybasicTwoNode<T>,
+    out: *mut [T; 2],
+) -> Result<(), Fail> {
+    not_null(net, "net")?;
+    not_null(out, "out")?;
+    // SAFETY: net is nonnull and the caller guarantees a readable network.
+    let net = two_node_in(unsafe { &*net });
+    let value = rc2::two_node_time_constants(&net)?;
+    // SAFETY: out is nonnull and the caller guarantees writable storage.
+    unsafe {
+        out.write(value);
+    }
+    Ok(())
+}
+
+unsafe fn step_body<T: Float>(
+    net: *const RmEnergybasicTwoNode<T>,
+    dt: T,
+    state: *const [T; 2],
+    t_out: T,
+    q_air: T,
+    q_mass: T,
+    out: *mut [T; 2],
+) -> Result<(), Fail> {
+    not_null(net, "net")?;
+    not_null(state, "state")?;
+    not_null(out, "out")?;
+    // SAFETY: net is nonnull and the caller guarantees a readable network.
+    let net = two_node_in(unsafe { &*net });
+    // SAFETY: state is nonnull and the caller guarantees a readable pair.
+    let state = unsafe { *state };
+    let value = rc2::two_node_step(&net, dt, state, t_out, q_air, q_mass)?;
+    // SAFETY: out is nonnull and the caller guarantees writable storage.
+    unsafe {
+        out.write(value);
+    }
+    Ok(())
+}
+
+unsafe fn fit_body<T: Float>(
+    dp: *const T,
+    dp_len: usize,
+    q: *const T,
+    q_len: usize,
+    out: *mut RmEnergybasicPowerLawFit<T>,
+) -> Result<(), Fail> {
+    not_null(dp, "dp")?;
+    not_null(q, "q")?;
+    not_null(out, "out")?;
+    // SAFETY: dp is nonnull and the caller guarantees its readable length.
+    let dp = unsafe { slice_in(dp, dp_len, "dp_len")? };
+    // SAFETY: q is nonnull and the caller guarantees its readable length.
+    let q = unsafe { slice_in(q, q_len, "q_len")? };
+    let value = fit_out(&fit::power_law_fit(dp, q)?);
+    // SAFETY: out is nonnull and the caller guarantees writable storage.
+    unsafe {
+        out.write(value);
+    }
+    Ok(())
+}
+
+unsafe fn hourly_body<T: Float>(
+    temps: *const T,
+    n: usize,
+    base: T,
+    out: *mut T,
+    f: fn(&[T], T) -> Result<T, Error>,
+) -> Result<(), Fail> {
+    not_null(temps, "temps")?;
+    not_null(out, "out")?;
+    // SAFETY: temps is nonnull and the caller guarantees its readable length.
+    let temps = unsafe { slice_in(temps, n, "n")? };
+    let value = f(temps, base)?;
+    // SAFETY: out is nonnull and the caller guarantees writable storage.
+    unsafe {
+        out.write(value);
+    }
+    Ok(())
+}
+
+unsafe fn hdd_body<T: Float>(temps: *const T, n: usize, base: T, out: *mut T) -> Result<(), Fail> {
+    // SAFETY: forwarded caller guarantees are checked by hourly_body.
+    unsafe { hourly_body(temps, n, base, out, series::hdd_hourly) }
+}
+unsafe fn cdd_body<T: Float>(temps: *const T, n: usize, base: T, out: *mut T) -> Result<(), Fail> {
+    // SAFETY: forwarded caller guarantees are checked by hourly_body.
+    unsafe { hourly_body(temps, n, base, out, series::cdd_hourly) }
+}
+
+unsafe fn sum_body<T: Float>(
+    days: *const [T; 2],
+    n: usize,
+    base: T,
+    kind: i32,
+    method: i32,
+    out: *mut T,
+) -> Result<(), Fail> {
+    not_null(days, "days")?;
+    not_null(out, "out")?;
+    // SAFETY: days is nonnull and the caller guarantees its readable length in pairs.
+    let days = unsafe { slice_in(days, n, "n")? };
+    let kind = kind_of(kind)?;
+    let method = method_of(method)?;
+    let value = series::degree_day_sum(days, base, kind, method)?;
+    // SAFETY: out is nonnull and the caller guarantees writable storage.
+    unsafe {
+        out.write(value);
+    }
+    Ok(())
+}
+
+general! { "Reads one network; writes one pair [air, mass] of steady temperatures.", rm_energybasic_two_node_steady, rm_energybasic_two_node_steady_f32, steady_body, (net: net, t_out: real, q_air: real, q_mass: real, out: pair_out) }
+general! { "Reads one network; writes one pair [long, short] of time constants.", rm_energybasic_two_node_time_constants, rm_energybasic_two_node_time_constants_f32, tau_body, (net: net, out: pair_out) }
+general! { "Reads one network and one state pair [air, mass]; writes one pair [air, mass] after dt.", rm_energybasic_two_node_step, rm_energybasic_two_node_step_f32, step_body, (net: net, dt: real, state: pair_in, t_out: real, q_air: real, q_mass: real, out: pair_out) }
+general! { "Reads dp_len pressures and q_len flows in matching order; writes one fit struct.", rm_energybasic_power_law_fit, rm_energybasic_power_law_fit_f32, fit_body, (dp: slice, dp_len: len, q: slice, q_len: len, out: fit_out) }
+general! { "Reads n hourly temperatures in time order; writes one heating degree-day sum.", rm_energybasic_hdd_hourly, rm_energybasic_hdd_hourly_f32, hdd_body, (temps: slice, n: len, base: real, out: real_out) }
+general! { "Reads n hourly temperatures in time order; writes one cooling degree-day sum.", rm_energybasic_cdd_hourly, rm_energybasic_cdd_hourly_f32, cdd_body, (temps: slice, n: len, base: real, out: real_out) }
+general! { "Reads n daily pairs [t_min, t_max]; writes one degree-day sum selected by kind and method.", rm_energybasic_degree_day_sum, rm_energybasic_degree_day_sum_f32, sum_body, (days: pairs, n: len, base: real, kind: code, method: code, out: real_out) }
 
 macro_rules! direct {
     ($doc:literal, $f64:ident, $f32:ident, $path:path, ($($arg:ident: $kind:ident),+) -> $out:ident) => {
@@ -678,14 +976,29 @@ mod tests {
         });
     }
 
-    trait Bits { type Output: Copy + core::fmt::Debug + PartialEq; fn bits(self) -> Self::Output; }
+    trait Bits {
+        type Output: Copy + core::fmt::Debug + PartialEq;
+        fn bits(self) -> Self::Output;
+    }
     macro_rules! bits {
         ($t:ty, $u:ty) => {
-            impl Bits for $t { type Output = $u; fn bits(self) -> $u { self.to_bits() } }
-            impl Bits for [$t; 2] { type Output = [$u; 2]; fn bits(self) -> Self::Output { self.map(<$t>::to_bits) } }
+            impl Bits for $t {
+                type Output = $u;
+                fn bits(self) -> $u {
+                    self.to_bits()
+                }
+            }
+            impl Bits for [$t; 2] {
+                type Output = [$u; 2];
+                fn bits(self) -> Self::Output {
+                    self.map(<$t>::to_bits)
+                }
+            }
             impl Bits for RmEnergybasicPowerLawFit<$t> {
                 type Output = [$u; 3];
-                fn bits(self) -> Self::Output { [self.c, self.n, self.r_squared].map(<$t>::to_bits) }
+                fn bits(self) -> Self::Output {
+                    [self.c, self.n, self.r_squared].map(<$t>::to_bits)
+                }
             }
         };
     }
@@ -786,5 +1099,4 @@ mod tests {
     }
     general_tests! { general_f64, f64, rm_energybasic_two_node_steady, rm_energybasic_two_node_time_constants, rm_energybasic_two_node_step, rm_energybasic_power_law_fit, rm_energybasic_hdd_hourly, rm_energybasic_cdd_hourly, rm_energybasic_degree_day_sum }
     general_tests! { general_f32, f32, rm_energybasic_two_node_steady_f32, rm_energybasic_two_node_time_constants_f32, rm_energybasic_two_node_step_f32, rm_energybasic_power_law_fit_f32, rm_energybasic_hdd_hourly_f32, rm_energybasic_cdd_hourly_f32, rm_energybasic_degree_day_sum_f32 }
-
 }
