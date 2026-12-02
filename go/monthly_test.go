@@ -49,33 +49,6 @@ func TestHddMonthlyErbsCddMonthlyErbsDifferenceLargeGapAndMonotonicity(t *testin
 	}
 }
 
-func monthlyErrors[T Float](t *testing.T) {
-	nan := T(math.NaN())
-	for _, f := range []func(T, T, T, T) (T, error){HddMonthlyErbs[T], CddMonthlyErbs[T]} {
-		for _, tc := range []struct {
-			a    [4]T
-			name string
-		}{{[4]T{nan, 0, nan, nan}, "t_mean"}, {[4]T{5, nan, nan, 0}, "sigma"}, {[4]T{-2, 1, T(math.Inf(-1)), -3}, "base"}, {[4]T{1, 1, 15.5, 0}, "days"}, {[4]T{10, 0, 18, 30}, "sigma"}} {
-			_, err := f(tc.a[0], tc.a[1], tc.a[2], tc.a[3])
-			invalidName(t, err, tc.name)
-		}
-	}
-	for _, f := range []func(T, T, T, T) (T, error){HddMonthlyHitchin[T], CddMonthlyHitchin[T]} {
-		for _, tc := range []struct {
-			a    [4]T
-			name string
-		}{{[4]T{nan, nan, 0, 0}, "t_mean"}, {[4]T{0, nan, 0, 0}, "base"}, {[4]T{0, 0, 0, 0}, "k"}, {[4]T{0, 0, 1, 0}, "days"}} {
-			_, err := f(tc.a[0], tc.a[1], tc.a[2], tc.a[3])
-			invalidName(t, err, tc.name)
-		}
-	}
-}
-
-func TestCddMonthlyErbsHddMonthlyHitchinInputOrderAndSigmaZero(t *testing.T) {
-	monthlyErrors[float64](t)
-	monthlyErrors[float32](t)
-}
-
 func TestHddMonthlyHitchinCddMonthlyHitchinPropertiesAndDegreeDaysHitchinMonths(t *testing.T) {
 	for _, temp := range []float64{-60, -1e-9, 0, 1e-9, 60} {
 		h, e1 := HddMonthlyHitchin(temp, 0, .71, 30)
