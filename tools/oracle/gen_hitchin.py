@@ -13,6 +13,7 @@ mp = importlib.import_module("mpmath")
 
 def generate(dtype: type[np.float32] | type[np.float64], date: dt.date) -> None:
     """Round inputs first, compare O/S, then measure the stable float mirror."""
+    eps = float(np.finfo("f4" if dtype is np.float32 else "f8").eps)
     rows = [[x, 0, [0.2, 0.71, 3][i % 3], 28 + i % 4]
             for i, x in enumerate([-60, -1e-9, 0, 1e-9, 60])]
     rows += [[np.nan, 0, 1, 30], [0, np.inf, 1, 30], [0, 0, 0, 30], [0, 0, 1, 0]]
@@ -51,7 +52,7 @@ def generate(dtype: type[np.float32] | type[np.float64], date: dt.date) -> None:
             continue
         scale = abs(o) + d * (abs(t) + abs(b))
         bound = 4
-        while bound < 4 * abs(float(mirror) - o) / (float(np.finfo("f4" if dtype is np.float32 else "f8").eps) * scale):
+        while bound < 4 * abs(float(mirror) - o) / (eps * scale):
             bound *= 2
         lines.append(
             prefix + f"ok\t{mp.nstr(o, 70)}\t{bound}\t{mp.nstr(scale, 70)}\t{float(cross)!r}"
