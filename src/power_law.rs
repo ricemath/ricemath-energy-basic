@@ -428,30 +428,24 @@ pub fn superpose_flows<T: Float>(q_stack: T, q_wind: T, n: T, b: T) -> Result<T,
 /// Neutral pressure height for a single zone with openings `[z, c, n]`.
 ///
 /// # Usage
-///
-/// Heights are finite; coefficients are non-negative; exponents are in `(0, 1]`.
-/// Density, gravity and absolute temperatures must be positive and finite.
-/// This is volume balance with one density, not a two-density mass balance.
-/// Bisect `[min z, max z]` for at most 200 steps, stopping at width
-/// `4 EPSILON (|min z| + |max z|)`, then return the midpoint.
+/// Finite heights, non-negative coefficients, `0<n<=1`; density, gravity and absolute
+/// temperatures positive and finite. Volume balance uses one density. Bisect
+/// `[min z, max z]` until width <= `4 EPSILON (|min z|+|max z|)` or 200 steps; midpoint.
 ///
 /// # Errors
-///
-/// [`Error::InvalidInput`] names `"leaks"` if empty, or the first invalid
-/// `"z"`, `"c"`, `"n"`, `"rho_out"`, `"g"`, `"t_in"`, `"t_out"`.
+/// [`Error::InvalidInput`] names empty `"leaks"` or invalid `"z"`, `"c"`, `"n"`,
+/// `"rho_out"`, `"g"`, `"t_in"`, `"t_out"` in argument order.
 /// [`Error::NoValue`] means equal temperatures, equal heights, no active leak or overflow.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_energy_basic::power_law::neutral_level;
-/// let h = neutral_level(&[[0.0_f64, 0.02, 0.5], [4.0, 0.02, 0.5]],
-///                       1.2, 9.81, 300.0, 280.0).unwrap();
+/// let leaks = [[0.0_f64, 0.02, 0.5], [4.0, 0.02, 0.5]];
+/// let h = neutral_level(&leaks, 1.2, 9.81, 300.0, 280.0).unwrap();
 /// assert!((h - 2.0).abs() < 1e-13);
 /// ```
 ///
 /// # See also
-///
 /// [`stack_flows`], [`stack_pressure`], [`power_law_flow`].
 pub fn neutral_level<T: Float>(
     leaks: &[[T; 3]],
@@ -522,17 +516,14 @@ fn neutral_inputs<T: Float>(
 /// Per-opening stack flows, outward positive, and total inflow (positive magnitude).
 ///
 /// # Usage
-///
 /// Inputs follow [`neutral_level`]. Writes the first `leaks.len()` entries of `out`.
 /// Uses one-density volume balance. On arithmetic failure, some entries may be written.
 ///
 /// # Errors
-///
 /// Errors from [`neutral_level`]; [`Error::InvalidInput`] named `"out"` for a short
 /// buffer. Inputs are validated before solving; [`Error::NoValue`] also covers flow overflow.
 ///
 /// # Examples
-///
 /// ```
 /// use ricemath_energy_basic::power_law::stack_flows;
 /// let mut out = [0.0_f64; 2];
@@ -542,7 +533,6 @@ fn neutral_inputs<T: Float>(
 /// ```
 ///
 /// # See also
-///
 /// [`neutral_level`], [`power_law_flow`].
 pub fn stack_flows<T: Float>(
     leaks: &[[T; 3]],

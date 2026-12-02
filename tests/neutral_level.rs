@@ -2,13 +2,13 @@
 use ricemath_energy_basic::power_law::{neutral_level, stack_flows};
 use ricemath_energy_basic::{Error, Float};
 
+fn numbers(s: &str) -> Vec<f64> {
+    s.split(';').map(|v| v.parse().unwrap()).collect()
+}
 fn replay<T: Float>(text: &str) {
     for row in text.lines().filter(|s| !s.starts_with('#')) {
         let f: Vec<_> = row.split('\t').collect();
-        let a: Vec<T> = f[1]
-            .split(';')
-            .map(|s| T::from_f64(s.parse().unwrap()))
-            .collect();
+        let a: Vec<T> = numbers(f[1]).into_iter().map(T::from_f64).collect();
         let leaks: Vec<[T; 3]> = a[4..].chunks_exact(3).map(|v| [v[0], v[1], v[2]]).collect();
         let level = neutral_level(&leaks, a[0], a[1], a[2], a[3]);
         let mut out = vec![T::ZERO; leaks.len()];
@@ -28,10 +28,7 @@ fn replay<T: Float>(text: &str) {
         }
         let mut got = vec![level.unwrap().to_f64(), total.unwrap().to_f64()];
         got.extend(out.iter().map(|v| v.to_f64()));
-        let columns: Vec<Vec<f64>> = f[3..]
-            .iter()
-            .map(|s| s.split(';').map(|v| v.parse().unwrap()).collect())
-            .collect();
+        let columns: Vec<_> = f[3..].iter().map(|s| numbers(s)).collect();
         for (i, y) in got.iter().enumerate() {
             let [o, k, scale, x] = [columns[0][i], columns[1][i], columns[2][i], columns[3][i]];
             let bound = k * T::EPSILON.to_f64() * scale;
@@ -71,9 +68,10 @@ fn properties<T: Float>() {
             <= T::from_f64(64.0) * T::EPSILON
     );
     let mut q = [T::ZERO; 2];
-    let mut r = q;
+    let mut r = [T::ONE; 3];
     stack_flows(&unequal, rho, g, ti, to, &mut q).unwrap();
     stack_flows(&unequal, rho, g, to, ti, &mut r).unwrap();
+    assert_eq!(r[2], T::ONE);
     for (a, b) in q.iter().zip(r) {
         assert!(*a * b < T::ZERO);
     }

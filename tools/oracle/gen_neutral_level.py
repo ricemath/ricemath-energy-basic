@@ -62,7 +62,7 @@ def values(a: list, h: object) -> list:
 def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
     """Measure per-component mirror bounds and write O and independent X values."""
     lines = [f"# tools/oracle/gen_neutral_level.py version 1; date {date}; precision 70 digits",
-             f"# Python {platform.python_version()}; mpmath {mp.__version__};"
+             f"# Python {platform.python_version()}; mpmath {mp.__version__};",
              f"# numpy {np.__version__}; scipy {scipy.__version__}",
              "# O: bracketed mpmath findroot; X: scipy brentq; inputs rounded to target type",
              "# |y-o| <= k eps scale; k = power of two >= 16 and >= 4 mirror error/(eps scale)",
