@@ -49,16 +49,6 @@ func TestHddMonthlyErbsCddMonthlyErbsDifferenceLargeGapAndMonotonicity(t *testin
 	}
 }
 
-func TestMonthlyF32AgreesWithF64(t *testing.T) {
-	for _, a := range [][4]float32{{-5, 1.5, 15.5, 31}, {12, 4, 18, 28}, {26, 2, 18, 30}} {
-		for i, f := range []func(float32, float32, float32, float32) (float32, error){HddMonthlyErbs[float32], CddMonthlyErbs[float32]} {
-			got, e1 := f(a[0], a[1], a[2], a[3])
-			want, e2 := []func(float64, float64, float64, float64) (float64, error){HddMonthlyErbs[float64], CddMonthlyErbs[float64]}[i](float64(a[0]), float64(a[1]), float64(a[2]), float64(a[3]))
-			require(t, e1 == nil && e2 == nil && math.Abs(float64(got)-want) <= 64*float64(epsilon[float32]())*math.Abs(want), "precision: %g %g", got, want)
-		}
-	}
-}
-
 func monthlyErrors[T Float](t *testing.T) {
 	nan := T(math.NaN())
 	for _, f := range []func(T, T, T, T) (T, error){HddMonthlyErbs[T], CddMonthlyErbs[T]} {

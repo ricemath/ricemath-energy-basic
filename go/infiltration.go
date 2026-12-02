@@ -96,23 +96,11 @@ func AchFromDecaySeries[T Float](times, conc []T, cOut T) (T, error) {
 			return 0, &InvalidInputError{Name: "conc", Reason: "must be greater than c_out"}
 		}
 	}
-	var count, sumTime, sumLn T
-	for i, t := range times {
-		count++
-		sumTime += t
-		sumLn += ln(conc[i] - cOut)
-	}
-	meanTime, meanLn := sumTime/count, sumLn/count
-	var sumSq, sumProd T
-	for i, t := range times {
-		dev := t - meanTime
-		sumSq += T(dev * dev)
-		sumProd += T(dev * (ln(conc[i]-cOut) - meanLn))
-	}
-	if sumSq <= 0 {
+	v := centered(len(times), func(i int) (T, T) { return times[i], ln(conc[i] - cOut) })
+	if v[2] == -1 {
 		return 0, &InvalidInputError{Name: "times", Reason: "must not all be equal"}
 	}
-	return finite(-(sumProd / sumSq), "air change rate is not finite")
+	return finite(-v[1], "air change rate is not finite")
 }
 
 // AchFromConstantInjection returns rate/((conc-cOut)*volume), per time unit
