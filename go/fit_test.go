@@ -8,20 +8,13 @@ import (
 func fitReplay[T Float](t *testing.T) {
 	r := replay(t, "power_law_fit", func(v string, _ []T, l [][]T) (T, error) {
 		f, err := NewPowerLawFit(l[0], l[1])
-		switch v {
-		case "c":
-			return f.C, err
-		case "n":
-			return f.N, err
-		default:
-			return f.RSquared, err
-		}
+		return map[string]T{"c": f.C, "n": f.N, "r2": f.RSquared}[v], err
 	})
 	t.Logf("power_law_fit: %+v", r)
 	require(t, r.Rows == 27 && r.ErrorRows == 12 && r.XRows == 15, "report %+v", r)
-	n := 73
+	n := 74
 	if is32[T]() {
-		n = 65
+		n = 66
 	}
 	replayData[T](t, "variable_base", n)
 }

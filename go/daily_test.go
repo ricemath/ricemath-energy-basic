@@ -16,17 +16,11 @@ func dailyReplay[T Float](t *testing.T) {
 	for i, name := range []string{"hdd_mean", "cdd_mean", "hdd_met_office", "cdd_met_office"} {
 		r := replay3(t, name, dailyFunctions[T]()[i])
 		t.Logf("%s: %+v", name, r)
-		errors, x := 10, 0
-		if i < 2 {
-			x = 68
+		counts := [4][3]int{{78, 10, 68}, {78, 10, 68}, {78, 10, 0}, {78, 10, 0}}
+		if is32[T]() {
+			counts[0], counts[2] = [3]int{78, 11, 67}, [3]int{78, 11, 0}
 		}
-		if is32[T]() && i%2 == 0 {
-			errors++
-			if i == 0 {
-				x--
-			}
-		}
-		require(t, r.Rows == 78 && r.ErrorRows == errors && r.XRows == x, "report: %+v", r)
+		require(t, [3]int{r.Rows, r.ErrorRows, r.XRows} == counts[i], "report: %+v", r)
 	}
 	replayData[T](t, "triangle", 232)
 }

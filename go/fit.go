@@ -8,10 +8,7 @@ func checkPair[T Float](x, y []T, n int, xName, yName, reason string, r rule) er
 		return &InvalidInputError{Name: yName, Reason: "must have the length of " + xName}
 	}
 	for i, v := range [][]T{x, y} {
-		name := xName
-		if i == 1 {
-			name = yName
-		}
+		name := [2]string{xName, yName}[i]
 		for _, a := range v {
 			if err := check(name, a, r); err != nil {
 				return err
@@ -36,12 +33,14 @@ func centred[T Float](n int, point func(int) (T, T)) (mx, my, xx, xy, yy T) {
 	}
 	return
 }
+
 func rSquared[T Float](xx, xy, yy T) T {
 	if yy == 0 {
 		return 1
 	}
 	return min(T(xy*xy)/T(xx*yy), 1)
 }
+
 func finiteFit[T Float](v [3]T) ([3]T, error) {
 	for _, x := range v {
 		if _, err := finite(x, "overflow"); err != nil {
@@ -72,7 +71,7 @@ func regress[T Float](temps, energy []T, base T, kind DegreeDayKind) ([3]T, bool
 		if kind == DegreeDayKindCooling {
 			gap = temps[i] - base
 		}
-		return max(gap, 0), energy[i]
+		return positivePart(gap), energy[i]
 	})
 	if xx == 0 {
 		return [3]T{}, false
@@ -163,6 +162,10 @@ func VariableBaseFit[T Float](tMean []T, energy []T, kind DegreeDayKind, baseLo 
 	if _, err := finite(base, "overflow"); err != nil {
 		return [4]T{}, err
 	}
-	v, err := DegreeDayRegression(tMean, energy, base, kind)
+	v, ok := regress(tMean, energy, base, kind)
+	if !ok {
+		return [4]T{}, &NoValueError{Reason: "degrees have no spread"}
+	}
+	v, err = finiteFit(v)
 	return [4]T{base, v[0], v[1], v[2]}, err
 }
