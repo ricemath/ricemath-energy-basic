@@ -29,7 +29,6 @@ def cases() -> Iterator[list[float]]:
         yield bad
     yield [1.2, 9.81, 300, 300, *base[4:]]
     yield [*base[:7], 0, 0.03, 1]
-
 def invalid(a: list[float]) -> str | None:
     """Classify input errors before the independent root calculations."""
     if len(a) == 4:
@@ -49,7 +48,6 @@ def flows(a: list, h: object) -> list:
     pressures = [rho * g * (z - h) * ((ti - to) / ti) for z in a[4::3]]
     return [c * abs(p) ** n * (1 if p > 0 else -1)
             for c, n, p in zip(a[5::3], a[6::3], pressures, strict=True)]
-
 def values(a: list, h: object) -> list:
     """Return level, total inflow and individual flows."""
     q = flows(a, h)
@@ -62,8 +60,8 @@ def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
              f"# numpy {np.__version__}; scipy {scipy.__version__}",
              "# O: bracketed mpmath findroot; X: scipy brentq; inputs rounded to target type",
              "# |y-o| <= k eps scale; k = power of two >= 16 and >= 4 mirror error/(eps scale)",
-             "# scale: level |o|+|zmin|+|zmax|; flows/inflow |o|+sum |q|; left-to-right sums",
-             "# function\targs\terror\to(level;inflow;q...)\tk\tscale\tx"]
+             "# vector order: level;inflow;q...; scales: |h|+|zmin|+|zmax| and |o|+sum |q|",
+             ]
     eps = float(np.finfo(dtype).eps)
     for index, raw in enumerate(cases()):
         a = [dtype(v) for v in raw]
