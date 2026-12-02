@@ -41,10 +41,12 @@ func rc2Replay[T Float](t *testing.T) {
 		t.Logf("%s f32=%v: %+v", f.name, is32[T](), r)
 	}
 }
+
 func TestTwoNodeSimulateReplay(t *testing.T) {
 	rc2SeriesReplay[float64](t)
 	rc2SeriesReplay[float32](t)
 }
+
 func rc2SeriesReplay[T Float](t *testing.T) {
 	t.Helper()
 	path := "rc2_series.tsv"
@@ -74,10 +76,12 @@ func rc2SeriesReplay[T Float](t *testing.T) {
 	require(t, report.Rows == 3513, "rows %d", report.Rows)
 	t.Logf("%s: %+v", path, report)
 }
+
 func rcWithin(t *testing.T, a, b [2]float64, bound float64) {
 	t.Helper()
 	require(t, math.Abs(a[0]-b[0]) <= bound && math.Abs(a[1]-b[1]) <= bound, "%v %v bound %v", a, b, bound)
 }
+
 func TestTwoNodeStepProperties(t *testing.T) {
 	for _, n := range []TwoNode[float64]{{1e6, 1e7, 100, 500, 0}, {1e3, 1e9, 50, 1000, 5}, {1e6, 1e6, 100, 0, 100}, {1e6, 1e6, 100, 1e-6, 100}} {
 		state := [2]float64{20, 15}
@@ -130,6 +134,7 @@ func TestTwoNodeStepProperties(t *testing.T) {
 		rcWithin(t, q, [2]float64{float64(p[0]), float64(p[1])}, 1e-4)
 	}
 }
+
 func TestTwoNodeSimulatePropertiesAndErrors(t *testing.T) {
 	n := TwoNode[float64]{4, 9, 1, .5, .25}
 	outside, qa, qm := make([]float64, 128), make([]float64, 128), make([]float64, 128)

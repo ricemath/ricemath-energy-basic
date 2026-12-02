@@ -40,6 +40,7 @@ func rc1Replay[T Float](t *testing.T) {
 }
 
 func TestRc1SimulateReplay(t *testing.T) { rc1SeriesReplay[float64](t); rc1SeriesReplay[float32](t) }
+
 func rc1SeriesReplay[T Float](t *testing.T) {
 	t.Helper()
 	path := "rc1_series.tsv"
@@ -77,6 +78,7 @@ func rcInvalid(t *testing.T, err error, name string) {
 	var e *InvalidInputError
 	require(t, errors.As(err, &e) && e.Name == name, "want %s: %v", name, err)
 }
+
 func TestRc1TimeConstantErrors(t *testing.T) {
 	for _, a := range [][2]float64{{0, 1}, {-1, math.NaN()}, {math.NaN(), 0}, {math.Inf(1), 1}, {1, 0}, {1, math.NaN()}} {
 		_, err := Rc1TimeConstant(a[0], a[1])
@@ -101,6 +103,7 @@ func TestRc1TimeConstantErrors(t *testing.T) {
 	_, err = Rc1Steady(float32(1e30), 0, 1e30)
 	require(t, errors.Is(err, ErrNoValue), "%v", err)
 }
+
 func TestRc1StepProperties(t *testing.T) {
 	for _, p := range [][3]float64{{.01, 1e6, 600}, {.005, 1e7, 3600}, {1, 1, .001}} {
 		r, c, dt := p[0], p[1], p[2]
@@ -143,6 +146,7 @@ func TestRc1StepProperties(t *testing.T) {
 		require(t, e == nil && math.Abs(float64(a)-b) <= 2*float64(epsilon[float32]())*b, "tau precision")
 	}
 }
+
 func TestRc1HeatForSetpointsAndSimulate(t *testing.T) {
 	outside, heat, set := []float64{0, 2, -1}, []float64{100, 80, 20}, []float64{20, 18, 19}
 	out := []float64{0, 0, 0, 99}
