@@ -7,10 +7,8 @@ use ricemath_energy_basic_capi::{
     rm_energybasic_rc1_step, rm_energybasic_superpose_flows, rm_energybasic_two_node_step,
 };
 
-fn call(k: usize) -> (i32, Vec<u64>, RmEnergybasicErrorDetail) {
-    let v = f64::from(u32::try_from(k).unwrap_or_default());
-    let mut out = [123.0_f64; 2];
-    let mut detail = RmEnergybasicErrorDetail {
+fn dirty_detail() -> RmEnergybasicErrorDetail {
+    RmEnergybasicErrorDetail {
         code: -1,
         set: u32::MAX,
         expected: 11,
@@ -20,7 +18,13 @@ fn call(k: usize) -> (i32, Vec<u64>, RmEnergybasicErrorDetail) {
         found_value: 55.0,
         field: [90; 32],
         reason: [90; 128],
-    };
+    }
+}
+
+fn call(k: usize) -> (i32, Vec<u64>, RmEnergybasicErrorDetail) {
+    let v = f64::from(u32::try_from(k).unwrap_or_default());
+    let mut out = [123.0_f64; 2];
+    let mut detail = dirty_detail();
     let net = RmEnergybasicTwoNode {
         c_air: if k == 3 { 0.0 } else { 1e6 + v },
         c_mass: 2e7 + v,
