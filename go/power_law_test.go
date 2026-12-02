@@ -2,6 +2,7 @@ package energybasic
 
 import (
 	"errors"
+	"io/fs"
 	"math"
 	"os"
 	"strings"
@@ -41,7 +42,7 @@ func powerData[T Float](t *testing.T, name string) []string {
 	if is32[T]() {
 		suffix = "_f32"
 	}
-	b, err := os.ReadFile("../tests/data/" + name + suffix + ".tsv")
+	b, err := fs.ReadFile(os.DirFS("../tests/data"), name+suffix+".tsv")
 	require(t, err == nil, "read data: %v", err)
 	return strings.Split(strings.TrimSpace(string(b)), "\n")
 }
