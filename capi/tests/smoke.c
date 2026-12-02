@@ -22,7 +22,7 @@ static void check(int condition, const char *name, const char *group)
 #define FN(name, suffix) FN_JOIN(name, suffix)
 #define EXACT(name, expected, ...) do { \
     x = 123; \
-    CHECK(FN(name, S)(__VA_ARGS__, &x, NULL) == 0 && x == (expected)); \
+    CHECK(FN(name, S)(__VA_ARGS__, &x, NULL) == 0 && (double)x == (double)(expected)); \
 } while (0)
 #define FINITE(name, ...) do { \
     x = 123; \
