@@ -1,7 +1,6 @@
 package energybasic
 
-// TwoNode models C*dT/dt = heat flow: capacities in energy/temperature,
-// conductances in power/temperature. RC functions validate fields in order.
+// TwoNode models C*dT/dt = heat flow; capacities: energy/temperature, conductances: power/temperature. RC functions validate fields in order.
 type TwoNode[T Float] struct {
 	CAir     T // Air capacity, finite and positive.
 	CMass    T // Mass capacity, finite and positive.
@@ -10,8 +9,7 @@ type TwoNode[T Float] struct {
 	GMassOut T // Mass-to-outside conductance, finite and nonnegative; zero gives 2R2C.
 }
 
-// PowerLawFit holds q=C*dp^N: C in flow/pressure^N; N and RSquared dimensionless.
-// Fit functions report invalid inputs or NoValue for degeneracy; RSquared is in [0,1].
+// PowerLawFit holds q=C*dp^N: C in flow/pressure^N; N and RSquared dimensionless, RSquared in [0,1]. Fit functions report invalid inputs or NoValue for degeneracy.
 type PowerLawFit[T Float] struct{ C, N, RSquared T }
 
 // DegreeDayKind selects the side of base counted in temperature-days. It performs no checks.

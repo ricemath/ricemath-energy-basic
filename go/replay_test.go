@@ -56,8 +56,7 @@ type replayTester interface {
 	Errorf(string, ...any)
 }
 
-// replay preserves the Rust bounds: O <= k*eps*scale; X <= k*eps*scale+abs(x-o).
-// Error rows match kind and argument name. All failures are reported together.
+// replay: O <= k*eps*scale; X <= k*eps*scale+abs(x-o); errors match kind/name; failures are collected.
 func replay[T Float](t replayTester, function string, f func(string, []T, [][]T) (T, error)) replayReport {
 	name := "values.tsv"
 	if is32[T]() {
