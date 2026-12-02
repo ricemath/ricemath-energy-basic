@@ -10,3 +10,5 @@ Focused replays found 17 neutral fixture rows, versus 16 in packet; values pass,
 Focused race tests pass for both types, including all 237 main rows, 162 wind rows and 17 neutral rows per type; lint flags variable file reads, replacing with scoped filesystem reads.
 Go lint now reports zero issues; exact packet race-test command is running after the fixture-reader fix. Total added content remains below 800 lines.
 Exact packet race command passes; all Rust property-test ports fit, with no omissions. Gate has passed Rust workspace tests and is checking no_std.
+Gate passed Rust no_std tests, rustdoc and microcontroller builds; C and binding checks continue. AGENTS.md differs from dependency head but was already present at session start and was not edited.
+Gate passed Rust, C, wasm and 244 binding tests, then staticcheck could not write its home cache. Rerunning unchanged gate with writable temporary cache environment.
