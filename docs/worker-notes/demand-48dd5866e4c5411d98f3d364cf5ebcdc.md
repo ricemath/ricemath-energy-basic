@@ -10,3 +10,5 @@ Read source and shared Go replay helpers; CodeGraph index is empty, so source re
 - 2026-12-02T21:36:23Z launcher: no commit for 60 s; 451 s elapsed. Files changed so far: docs/worker-notes/demand-48dd5866e4c5411d98f3d364cf5ebcdc.md, go/rc1_test.go, go/rc2_test.go.
 - 2026-12-02T21:37:23Z launcher: no commit for 60 s; 511 s elapsed. Files changed so far: docs/worker-notes/demand-48dd5866e4c5411d98f3d364cf5ebcdc.md, go/rc1_test.go, go/rc2_test.go.
 - 2026-12-02T21:38:24Z launcher: no commit for 60 s; 571 s elapsed. Files changed so far: docs/worker-notes/demand-48dd5866e4c5411d98f3d364cf5ebcdc.md, go/rc1_test.go, go/rc2_test.go.
+Wrote scalar replay, series replay, property, validation-order, and atomic-output tests before implementation.
+Confirmed tests fail on missing functions. Implemented all ten functions; formatted total is 735 lines across four Go files.
