@@ -10,6 +10,12 @@ func meanOf[T Float](lo, hi, base T) (T, error) {
 	return T(.5*lo) + T(.5*hi), nil
 }
 
+func positivePart[T Float](v T) T {
+	if v > 0 {
+		return v
+	}
+	return 0
+}
 func triangle[T Float](lo, hi, b T) T {
 	if b <= lo {
 		return T(.5*lo) + T(.5*hi) - b
