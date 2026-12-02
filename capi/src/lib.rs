@@ -142,6 +142,7 @@ const ALIASES: &[(&str, &str)] = &[
     ("g_air_mass", "net"),
     ("g_mass_out", "net"),
     ("t_min", "days"),
+    ("t_max", "days"),
 ];
 
 fn at(kind: i32, name: &str, params: &[&str]) -> i32 {
