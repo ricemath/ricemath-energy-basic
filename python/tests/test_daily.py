@@ -30,9 +30,7 @@ def test_documented_output() -> None:
     assert f"field=t_max reason={error.reason}" in document
 
 
-@pytest.mark.parametrize(
-    "name", [name + suffix for name, _ in DAILY for suffix in ["", "_f32"]]
-)
+@pytest.mark.parametrize("name", [name + suffix for name, _ in DAILY for suffix in ["", "_f32"]])
 @pytest.mark.parametrize("bad", [math.nan, math.inf, -math.inf])
 def test_nonfinite(name: str, bad: float) -> None:
     """Given nonfinite inputs, report the first bad parameter with its C position."""
