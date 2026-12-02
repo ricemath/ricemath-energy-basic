@@ -18,8 +18,9 @@ Case = tuple[str, str, list[float], list[float], list[float], str]
 GOLDEN_STEPS = 60
 
 
-def regress(t: list[float], e: list[float], base: float, ctor: Ctor,
-            *, heating: bool) -> list[Any] | None:
+def regress(
+    t: list[float], e: list[float], base: float, ctor: Ctor, *, heating: bool
+) -> list[Any] | None:
     """Centred two-pass sums in type ctor: intercept, slope, r squared; None if no spread."""
     zero = ctor(0)
     b = ctor(base)
@@ -37,10 +38,16 @@ def regress(t: list[float], e: list[float], base: float, ctor: Ctor,
     return [my - slope * mx, slope, r2]
 
 
-def search(t: list[float], e: list[float], span: tuple[float, float], steps: int, ctor: Ctor,
-           *, heating: bool) -> tuple[list[Any], bool] | None:
+def search(
+    t: list[float],
+    e: list[float],
+    span: tuple[float, float, int],
+    ctor: Ctor,
+    *,
+    heating: bool,
+) -> tuple[list[Any], bool] | None:
     """Grid then golden-section search in type ctor; the flag is True when best grid values tie."""
-    lo, hi = ctor(span[0]), ctor(span[1])
+    lo, hi, steps = ctor(span[0]), ctor(span[1]), span[2]
     width = (hi - lo) / ctor(steps)
     grid = []
     for j in range(steps + 1):
@@ -68,8 +75,9 @@ def search(t: list[float], e: list[float], span: tuple[float, float], steps: int
     return None if fit is None else ([base, *fit], tie)
 
 
-def series(rng: np.random.Generator, n: int, base: float, *, heating: bool,
-           dtype: Ctor) -> tuple[list[float], list[float]]:
+def series(
+    rng: np.random.Generator, n: int, base: float, *, heating: bool, dtype: Ctor
+) -> tuple[list[float], list[float]]:
     """Seasonal mean temperatures and energy from a known base plus seeded noise."""
     phase = rng.uniform(0, 2 * math.pi)
     idx = np.arange(n)
@@ -88,7 +96,11 @@ def cases(dtype: Ctor) -> Iterator[Case]:
             base = float(rng.uniform(9, 20))
             t, e = series(rng, n, base, heating=kind == "heating", dtype=dtype)
             yield "degree_day_regression", kind, [float(dtype(base))], t, e, "ok"
-            lo, hi, steps = float(dtype(base - 6)), float(dtype(base + 6)), 12 + 2 * (i % 5)
+            lo, hi, steps = (
+                float(dtype(base - 6)),
+                float(dtype(base + 6)),
+                12 + 2 * (i % 5),
+            )
             yield "variable_base_fit", kind, [lo, hi, float(steps)], t, e, "ok"
         for n in (12, 24):
             base = float(rng.uniform(9, 20))
@@ -129,8 +141,10 @@ def row(case: Case, dtype: Ctor) -> str | None:
         o, y = (regress(t, e, params[0], c, heating=heating) for c in (mpf, dtype))
         base_x = mpf(params[0])
     else:
-        found = [search(t, e, (params[0], params[1]), int(params[2]), c, heating=heating)
-                 for c in (mpf, dtype)]
+        found = [
+            search(t, e, (params[0], params[1], int(params[2])), c, heating=heating)
+            for c in (mpf, dtype)
+        ]
         if None in found or found[0][1] or found[1][1]:
             return None
         o, y = found[0][0], found[1][0]
@@ -140,16 +154,19 @@ def row(case: Case, dtype: Ctor) -> str | None:
     mean_in = mp.fsum(abs(mpf(v)) for v in t + e) / (len(t) + len(e))
     eps = mpf(float(np.finfo(dtype).eps))
     scales = [abs(v) + mean_in for v in o]
-    units = max(abs(mpf(float(a)) - b) / (eps * s) for a, b, s in zip(y, o, scales, strict=True))
+    units = max(
+        abs(mpf(float(a)) - b) / (eps * s) for a, b, s in zip(y, o, scales, strict=True)
+    )
     k = 2 ** max(4, math.ceil(mp.log(max(1, 16 * units), 2)))
     if k > 2 ** (np.finfo(dtype).nmant - 8):
         return None
     lin = scipy.stats.linregress(
-        [float(max((base_x - v) if heating else (v - base_x), 0)) for v in t], e)
+        [float(max((base_x - v) if heating else (v - base_x), 0)) for v in t], e
+    )
     xs = [float(lin.intercept), float(lin.slope), float(lin.rvalue) ** 2]
     if name == "variable_base_fit":
         xs = [float(base_x), *xs]
-    return (head + f"ok\t{fmt(o)}\t{k}\t{fmt(scales)}\t{fmt(xs)}")
+    return head + f"ok\t{fmt(o)}\t{k}\t{fmt(scales)}\t{fmt(xs)}"
 
 
 def main() -> None:
@@ -161,20 +178,27 @@ def main() -> None:
     target = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     target.mkdir(parents=True, exist_ok=True)
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
-        header = (f"# gen_variable_base.py v1; Python {platform.python_version()}; "
-                  f"mpmath {mp.__version__}; numpy {np.__version__}; "
-                  f"scipy {scipy.__version__}; {date}; 60 digits")
-        lines = [header,
-                 ("# |y-o| <= k eps scale per value; scale=|o|+sum|inputs|/n; k=2^n >=16, "
-                  ">=4x float mirror error; X is scipy linregress at the oracle base"),
-                 "# function\tkind\tparams\tt_mean\tenergy\tstatus/name\to\tk\tscale\tx"]
+        header = (
+            f"# gen_variable_base.py v1; Python {platform.python_version()}; "
+            f"mpmath {mp.__version__}; numpy {np.__version__}; "
+            f"scipy {scipy.__version__}; {date}; 60 digits"
+        )
+        lines = [
+            header,
+            (
+                "# |y-o| <= k eps scale per value; scale=|o|+sum|inputs|/n; k=2^n >=16, "
+                ">=4x float mirror error; X is scipy linregress at the oracle base"
+            ),
+            "# function\tkind\tparams\tt_mean\tenergy\tstatus/name\to\tk\tscale\tx",
+        ]
         for case in cases(dtype):
             with np.errstate(over="ignore", invalid="ignore"):
                 line = row(case, dtype)
             if line is not None:
                 lines.append(line)
-        (target / f"variable_base{suffix}.tsv").write_text("\n".join(lines) + "\n",
-                                                           encoding="utf-8")
+        (target / f"variable_base{suffix}.tsv").write_text(
+            "\n".join(lines) + "\n", encoding="utf-8"
+        )
 
 
 if __name__ == "__main__":
