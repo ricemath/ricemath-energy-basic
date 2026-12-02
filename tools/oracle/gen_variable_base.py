@@ -5,7 +5,7 @@ import datetime as dt
 import math
 import pathlib
 import platform
-from collections.abc import Callable, Iterator
+from collections.abc import Callable, Iterator, Sequence
 from typing import Any
 
 import mpmath as mp
@@ -111,9 +111,9 @@ def cases(dtype: Ctor) -> Iterator[Case]:
         yield "variable_base_fit", kind, [10.0, math.inf, 10.0], t, e, "base_hi"
 
 
-def fmt(values: list[float]) -> str:
+def fmt(values: Sequence[Any]) -> str:
     """Comma separated shortest repr of floats."""
-    return ",".join(str(v) for v in values)
+    return ",".join(str(float(v)) for v in values)
 
 
 def row(case: Case, dtype: Ctor) -> str | None:
@@ -157,7 +157,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--date", type=dt.date.fromisoformat, required=True)
     date = parser.parse_args().date
-    mp.mp.dps = 60  # noqa: RUF100
+    mp.mp.prec = mp.libmp.dps_to_prec(60)
     target = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     target.mkdir(parents=True, exist_ok=True)
     for dtype, suffix in ((np.float64, ""), (np.float32, "_f32")):
