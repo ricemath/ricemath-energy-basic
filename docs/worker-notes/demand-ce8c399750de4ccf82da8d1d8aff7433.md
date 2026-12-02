@@ -6,3 +6,4 @@ The scalar dispatcher and C layouts match the packet; extend dispatch with typed
 Added tests first for all seven calls, both precisions, selectors, documented C examples, malformed layouts, and empty slices; running against the scalar-only base.
 The new tests failed on the base as expected. Dispatch now passes value/error tests; adjusted the header-order check for the separate scalar and general prototype groups and documented all layouts.
 Replaced production indexing with slice patterns and separated network calls to satisfy the strict lint standard without exceptions; checking clippy before the full gate.
+All 35 wasm tests pass, including both precisions and the C documentation examples. The gate passed formatting and clippy; reviewing the final change size and documentation while its remaining checks run.
