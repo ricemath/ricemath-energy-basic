@@ -334,4 +334,149 @@ mod tests {
             Some(ricemath_energy_basic::VERSION)
         );
     }
+
+    #[test]
+    fn detail_layout() {
+        use core::mem::{offset_of, size_of};
+        assert_eq!(size_of::<RmEnergybasicErrorDetail>(), 208);
+        macro_rules! offset {
+            ($($field:ident: $offset:literal),+) => {
+                $(assert_eq!(offset_of!(RmEnergybasicErrorDetail, $field), $offset);)+
+            };
+        }
+        offset!(code: 0, set: 4, expected: 8, found: 16, index: 24,
+            expected_value: 32, found_value: 40, field: 48, reason: 80);
+        assert_eq!([RM_ENERGYBASIC_DETAIL_EXPECTED, RM_ENERGYBASIC_DETAIL_FOUND,
+            RM_ENERGYBASIC_DETAIL_INDEX, RM_ENERGYBASIC_DETAIL_EXPECTED_VALUE,
+            RM_ENERGYBASIC_DETAIL_FOUND_VALUE], [1, 2, 4, 8, 16]);
+    }
+
+    fn text_matches<const N: usize>(text: &[c_char; N], expected: &str) {
+        let bytes = text.map(|c| c.to_ne_bytes()[0]);
+        let end = bytes.iter().position(|b| *b == 0).unwrap();
+        assert_eq!(core::str::from_utf8(bytes.get(..end).unwrap()).unwrap(), expected);
+        assert!(bytes.iter().skip(end).all(|b| *b == 0));
+    }
+
+    fn detail_matches(d: &RmEnergybasicErrorDetail, code: i32, field: &str, reason: &str) {
+        assert_eq!(d.code, code);
+        assert_eq!((d.set, d.expected, d.found, d.index), (0, 0, 0, 0));
+        equal(d.expected_value.to_bits(), 0.0_f64.to_bits());
+        equal(d.found_value.to_bits(), 0.0_f64.to_bits());
+        text_matches(&d.field, field);
+        text_matches(&d.reason, reason);
+    }
+
+    fn dirty_detail() -> RmEnergybasicErrorDetail {
+        RmEnergybasicErrorDetail { code: -1, set: u32::MAX, expected: 11, found: 12,
+            index: 13, expected_value: 14.0, found_value: 15.0,
+            field: [c_char::from_ne_bytes([255]); 32],
+            reason: [c_char::from_ne_bytes([255]); 128] }
+    }
+
+    macro_rules! detail_calls {
+        ($d:tt, $test:ident, $t:ty, $hdd:ident, $rc:ident, $balance:ident, $flow:ident) => {
+            #[test]
+            fn $test() {
+                type Real = $t;
+                let mut out: Real = 123.0;
+                let mut d = dirty_detail();
+                macro_rules! failure {
+                    ($f:ident, ($d($arg:expr),+), $ptr:expr, $code:literal, $field:literal, $reason:literal) => {{
+                        d = dirty_detail();
+                        assert_eq!(call!($f($d($arg),+, $ptr, &raw mut d)), $code);
+                        detail_matches(&d, $code, $field, $reason);
+                        assert_eq!(call!($f($d($arg),+, $ptr, core::ptr::null_mut())), $code);
+                        equal(out.to_bits(), Real::to_bits(123.0));
+                    }};
+                }
+                failure!($hdd, (10.0, 5.0, 18.0), &raw mut out, 513, "t_max", "must be at least t_min");
+                failure!($rc, (0.01, 2e6, -1.0, 20.0, 5.0, 1500.0), &raw mut out,
+                    769, "dt", "must be finite and at least 0");
+                failure!($balance, (0.0, Real::MAX, 0.5), &raw mut out,
+                    2, "", "balance-point temperature is not finite");
+                failure!($flow, (0.1, 0.65, -20.0, 4.0, 0.05, 0.1, 0.6), core::ptr::null_mut(),
+                    2051, "out", "the pointer is null");
+                assert_eq!(call!($hdd(5.0, 15.0, 18.0, &raw mut out, &raw mut d)), 0);
+                equal(out.to_bits(), Real::to_bits(8.0));
+                detail_matches(&d, 0, "", "");
+            }
+        };
+    }
+    detail_calls!($, details_f64, f64, rm_energybasic_hdd_mean, rm_energybasic_rc1_step,
+        rm_energybasic_balance_point, rm_energybasic_enhanced_flow);
+    detail_calls!($, details_f32, f32, rm_energybasic_hdd_mean_f32, rm_energybasic_rc1_step_f32,
+        rm_energybasic_balance_point_f32, rm_energybasic_enhanced_flow_f32);
+
+    #[test]
+    fn core_fault_details() {
+        let e = Error::InvalidInput { name: "t_max", reason: "must be at least t_min" };
+        detail_matches(&fault_of(&e, &["t_min", "t_max", "base", "out"]).detail(),
+            513, "t_max", "must be at least t_min");
+        detail_matches(&fault_of(&Error::InvalidInput { name: "zz", reason: "test" }, &["x"]).detail(),
+            1, "zz", "test");
+        detail_matches(&fault_of(&Error::NoValue { reason: "overflow" }, &[]).detail(), 2, "", "overflow");
+    }
+
+    #[test]
+    fn text_truncation() {
+        for (text, expected) in [
+            ("1234567890123456789012345678901", "1234567890123456789012345678901"),
+            ("12345678901234567890123456789012", "1234567890123456789012345678901"),
+            ("1234567890123456789012345678901234567890", "1234567890123456789012345678901"),
+            ("123456789012345678901234567890é", "123456789012345678901234567890"),
+        ] {
+            let d = Fault { code: 1, field: text, reason: text }.detail();
+            text_matches(&d.field, expected);
+            text_matches(&d.reason, text);
+        }
+        for text in ["a".repeat(127), "a".repeat(128), "a".repeat(140), "a".repeat(126) + "é"] {
+            let mut buf = [c_char::from_ne_bytes([255]); 128];
+            copy_text(&mut buf, &text);
+            text_matches(&buf, text.get(..127).unwrap_or_else(|| text.get(..126).unwrap()));
+        }
+    }
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn panic_details() {
+        let result = guard(&[], || {
+            assert_eq!(rm_energybasic_error_kind(0), 1);
+            Ok(())
+        });
+        let mut d = dirty_detail();
+        assert_eq!(finish(result, &raw mut d), 4);
+        detail_matches(&d, 4, "", "the library had an internal error");
+    }
+
+    #[cfg(feature = "std")]
+    #[test]
+    fn concurrent_details() {
+        std::thread::scope(|scope| {
+            for (which, code, field) in [(0, 257, "t_min"), (1, 513, "t_max"), (2, 769, "base"), (3, 1027, "out")] {
+                scope.spawn(move || {
+                    macro_rules! run {
+                        ($t:ty, $f:ident) => {{
+                            let mut d = dirty_detail();
+                            let mut out: $t = 123.0;
+                            let (lo, hi, base) = match which {
+                                0 => (<$t>::NAN, 15.0, 18.0),
+                                1 => (10.0, 5.0, 18.0),
+                                2 => (5.0, 15.0, <$t>::NAN),
+                                _ => (5.0, 15.0, 18.0),
+                            };
+                            let ptr = if which == 3 { core::ptr::null_mut() } else { &raw mut out };
+                            assert_eq!(call!($f(lo, hi, base, ptr, &raw mut d)), code);
+                            assert_eq!(d.code, code);
+                            text_matches(&d.field, field);
+                            equal(out.to_bits(), <$t>::to_bits(123.0));
+                        }};
+                    }
+                    run!(f64, rm_energybasic_hdd_mean);
+                    run!(f32, rm_energybasic_hdd_mean_f32);
+                });
+            }
+        });
+    }
+
 }
