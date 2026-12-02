@@ -15,4 +15,7 @@ func sineCalls[T Float]() map[string]func([]T) (T, error) {
 	}
 }
 
-func TestCddDoubleSineReplay(t *testing.T) { sineSeriesReplay[float64](t); sineSeriesReplay[float32](t) }
+func TestCddDoubleSineReplay(t *testing.T) {
+	sineSeriesReplay[float64](t)
+	sineSeriesReplay[float32](t)
+}

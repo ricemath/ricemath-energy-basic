@@ -60,7 +60,9 @@ func checkedSine[T Float](lo, hi, next, base T, heating, double bool) (T, error)
 }
 
 // HddSingleSine integrates max(base-mean-amp*sin(theta),0) over one period, in temperature-days. InvalidInputError names invalid t_min/t_max/base; NoValueError means overflow.
-func HddSingleSine[T Float](tMin, tMax, base T) (T, error) { return checkedSine(tMin, tMax, tMin, base, true, false) }
+func HddSingleSine[T Float](tMin, tMax, base T) (T, error) {
+	return checkedSine(tMin, tMax, tMin, base, true, false)
+}
 
 // CddSingleSine integrates max(mean+amp*sin(theta)-base,0) over one period, in temperature-days. InvalidInputError names invalid t_min/t_max/base; NoValueError means overflow.
 func CddSingleSine[T Float](tMin, tMax, base T) (T, error) {
