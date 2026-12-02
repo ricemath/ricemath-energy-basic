@@ -5,6 +5,7 @@ import importlib.metadata
 import math
 import pathlib
 import platform
+from collections.abc import Iterable
 from fractions import Fraction as Q
 
 import numpy as np
@@ -12,6 +13,11 @@ from numpy.typing import NDArray
 
 type Case = tuple[str, str, list[float], list[float], list[float], str]
 type DType = type[np.float32 | np.float64]
+
+
+def csv(values: Iterable[float | Q | np.float32 | np.float64]) -> str:
+    """Serialize a numeric vector as round-trip float text."""
+    return ",".join(str(float(v)) for v in values)
 
 
 def evaluate(
@@ -34,11 +40,11 @@ def evaluate(
         x = np.histogram(np.asarray(t, dtype=np.float64), [-np.inf, *wide_edges, np.inf])[0] + h
     else:
         degree_days = fn == "degree_days_from_bins"
-        base = aq[0] if degree_days else aq[1]
+        base_index = 0 if degree_days else 1
+        base, base_t = aq[base_index], a[base_index]
         d = [max(v - base if variant == "cooling" else base - v, Q(0)) for v in tq]
         o = [sum((hours * delta for hours, delta in zip(hq, d, strict=True)), Q(0))]
         o[0] *= Q(1, 24) if degree_days else aq[0] / aq[2]
-        base_t = a[0] if degree_days else a[1]
         raw = t - base_t if variant == "cooling" else base_t - t
         acc = dtype(0)
         for hours, delta in zip(h, raw, strict=True):
@@ -92,11 +98,10 @@ def write(date: str, dtype: DType, suffix: str, raw_rows: list[Case]) -> None:
             measured = max((abs(Q(m) - exact) for m, exact in zip(mirror, o, strict=True)))
             while k * unit < 4 * measured:
                 k *= 2
-            out = ",".join(str(float(v)) for v in o)
+            out = csv(o)
             scale = str(float(scale_q))
-            x = ",".join(str(v) for v in reference)
-        lists = [",".join(str(float(v)) for v in seq) for seq in (a, t, h)]
-        fields = [fn, variant, *lists, error, out, scale, str(k), x]
+            x = csv(reference)
+        fields = [fn, variant, *[csv(seq) for seq in (a, t, h)], error, out, scale, str(k), x]
         header.append("\t".join(fields))
     path = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data" / f"bins{suffix}.tsv"
     path.write_text("\n".join(header) + "\n", encoding="utf-8")
@@ -125,25 +130,22 @@ if __name__ == "__main__":
     ):
         temperature = "temps" if fn == "temperature_bins" else "bin_temps"
         # All error cases share the same row shape and first-invalid-input assertion.
-        invalid = [
-            (a, t, [0.0], temperature)
-            for t in ([], [math.nan], [math.inf], [-math.inf], [0.0, math.nan])
-        ] + [(a, [0.0], h, "hours") for h in ([], [-1.0], [math.nan], [math.inf], [0.0, -1.0])]
+        bad_slices = ([], [math.nan], [math.inf], [-math.inf], [0.0, math.nan])
+        invalid = [(a, t, [0.0], temperature) for t in bad_slices]
+        invalid += [(a, [0.0], h, "hours") for h in ([], [-1.0], *bad_slices[1:3], [0.0, -1.0])]
         for j, name in enumerate(names):
             for bad in (math.nan, math.inf):
-                b = a.copy()
-                b[j] = bad
-                invalid.append((b, [0.0], [0.0], name))
+                invalid.append(([*a[:j], bad, *a[j + 1:]], [0.0], [0.0], name))
         first = "lowest" if fn == "temperature_bins" else "hours"
         invalid.append(([math.nan] * len(a), [0.0], [-1.0], first))
-        invalid += (
-            [([math.nan, 0.0], [math.nan], [-1.0], "temps")]
-            + [([0.0, w], [0.0], [0.0], "width") for w in (0.0, -1.0)]
-            if fn == "temperature_bins" else [
-                (a, [0.0, 1.0], [0.0], "hours"),
-                ([math.nan] * len(a), [math.nan], [-1.0], "bin_temps"),
-            ]
-        )
+        invalid += [
+            ([math.nan, 0.0], [math.nan], [-1.0], "temps"),
+            ([0.0, 0.0], [0.0], [0.0], "width"),
+            ([0.0, -1.0], [0.0], [0.0], "width"),
+        ] if fn == "temperature_bins" else [
+            (a, [0.0, 1.0], [0.0], "hours"),
+            ([math.nan] * len(a), [math.nan], [-1.0], "bin_temps"),
+        ]
         rows.extend((fn, "-", b, t, h, f"InvalidInput:{name}") for b, t, h, name in invalid)
     rows.append(("bin_energy", "-", [-1.0, 18.0, 1.0], [0.0], [1.0], "InvalidInput:ua"))
     rows.extend(
