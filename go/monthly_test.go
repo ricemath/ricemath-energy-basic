@@ -24,6 +24,7 @@ func monthlyReplay[T Float](t *testing.T) {
 		}
 	})
 }
+
 func TestHddMonthlyErbsCddMonthlyErbsHddMonthlyHitchinCddMonthlyHitchinDegreeDaysHitchinMonthsReplay(t *testing.T) {
 	monthlyReplay[float64](t)
 	monthlyReplay[float32](t)
@@ -79,6 +80,7 @@ func monthlyErrors[T Float](t *testing.T) {
 		}
 	}
 }
+
 func TestCddMonthlyErbsHddMonthlyHitchinInputOrderAndSigmaZero(t *testing.T) {
 	monthlyErrors[float64](t)
 	monthlyErrors[float32](t)
