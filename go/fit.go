@@ -41,13 +41,13 @@ func rSquared[T Float](xx, xy, yy T) T {
 	return min(T(xy*xy)/T(xx*yy), 1)
 }
 
-func finiteFit[T Float](v [3]T) ([3]T, error) {
-	for _, x := range v {
-		if _, err := finite(x, "overflow"); err != nil {
-			return [3]T{}, err
+func checkFit[T Float](values ...T) error {
+	for _, v := range values {
+		if _, err := finite(v, "overflow"); err != nil {
+			return err
 		}
 	}
-	return v, nil
+	return nil
 }
 
 // NewPowerLawFit fits q=C*dp^N by centered log-log least squares; C has flow/pressure^N units, N and RSquared are dimensionless.
@@ -61,11 +61,11 @@ func NewPowerLawFit[T Float](dp, q []T) (PowerLawFit[T], error) {
 		return PowerLawFit[T]{}, &NoValueError{Reason: "all dp are equal"}
 	}
 	n := xy / xx
-	v, err := finiteFit([3]T{exp(my - T(n*mx)), n, rSquared(xx, xy, yy)})
-	return PowerLawFit[T]{C: v[0], N: v[1], RSquared: v[2]}, err
+	v := PowerLawFit[T]{C: exp(my - T(n*mx)), N: n, RSquared: rSquared(xx, xy, yy)}
+	return v, checkFit(v.C, v.N, v.RSquared)
 }
 
-func regress[T Float](temps, energy []T, base T, kind DegreeDayKind) ([3]T, bool) {
+func regress[T Float](temps, energy []T, base T, kind DegreeDayKind) [3]T {
 	mx, my, xx, xy, yy := centered(len(temps), func(i int) (T, T) {
 		gap := base - temps[i]
 		if kind == DegreeDayKindCooling {
@@ -74,10 +74,10 @@ func regress[T Float](temps, energy []T, base T, kind DegreeDayKind) ([3]T, bool
 		return positivePart(gap), energy[i]
 	})
 	if xx == 0 {
-		return [3]T{}, false
+		return [3]T{0, 0, -1}
 	}
 	slope := xy / xx
-	return [3]T{my - T(slope*mx), slope, rSquared(xx, xy, yy)}, true
+	return [3]T{my - T(slope*mx), slope, rSquared(xx, xy, yy)}
 }
 
 // DegreeDayRegression fits energy=intercept+slope*max(base-temperature,0), reversed for cooling.
@@ -89,19 +89,11 @@ func DegreeDayRegression[T Float](tMean, energy []T, base T, kind DegreeDayKind)
 	if err := check("base", base, finiteRule); err != nil {
 		return [3]T{}, err
 	}
-	v, ok := regress(tMean, energy, base, kind)
-	if !ok {
+	v := regress(tMean, energy, base, kind)
+	if v[2] == -1 {
 		return [3]T{}, &NoValueError{Reason: "degrees have no spread"}
 	}
-	return finiteFit(v)
-}
-
-func score[T Float](temps, energy []T, base T, kind DegreeDayKind) T {
-	v, ok := regress(temps, energy, base, kind)
-	if !ok {
-		return -1
-	}
-	return v[2]
+	return v, checkFit(v[0], v[1], v[2])
 }
 
 func gridBase[T Float](temps, energy []T, kind DegreeDayKind, lo, hi T, steps int) (left, right T, err error) {
@@ -117,7 +109,7 @@ func gridBase[T Float](temps, energy []T, kind DegreeDayKind, lo, hi T, steps in
 			base = hi
 		}
 		index++
-		if v, ok := regress(temps, energy, base, kind); ok && (!found || v[2] > top) {
+		if v := regress(temps, energy, base, kind); v[2] != -1 && (!found || v[2] > top) {
 			best, top, found = base, v[2], true
 		}
 	}
@@ -152,20 +144,16 @@ func VariableBaseFit[T Float](tMean, energy []T, kind DegreeDayKind, baseLo, bas
 	ratio := T((sqrt(T(5)) - 1) * .5)
 	for j := 0; j < 60; j++ {
 		c, d := b-T((b-a)*ratio), a+T((b-a)*ratio)
-		if score(tMean, energy, c, kind) > score(tMean, energy, d, kind) {
+		if regress(tMean, energy, c, kind)[2] > regress(tMean, energy, d, kind)[2] {
 			b = d
 		} else {
 			a = c
 		}
 	}
 	base := (a + b) * .5
-	v, ok := regress(tMean, energy, base, kind)
-	if !ok {
+	v := regress(tMean, energy, base, kind)
+	if v[2] == -1 {
 		return [4]T{}, &NoValueError{Reason: "degrees have no spread"}
 	}
-	if _, err = finite(base, "overflow"); err != nil {
-		return [4]T{}, err
-	}
-	v, err = finiteFit(v)
-	return [4]T{base, v[0], v[1], v[2]}, err
+	return [4]T{base, v[0], v[1], v[2]}, checkFit(base, v[0], v[1], v[2])
 }
