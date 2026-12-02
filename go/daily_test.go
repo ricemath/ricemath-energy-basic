@@ -112,7 +112,12 @@ func dailyProperties[T Float](t *testing.T) {
 func dailyTests[T Float](t *testing.T) {
 	dailyProperties[T](t)
 	for i, name := range []string{"hdd_mean", "cdd_mean", "hdd_met_office", "cdd_met_office"} {
-		r := replay3(t, name, dailyFunctions[T]()[i])
+		r := replay3(t, name, func(lo, hi, b T) (T, error) {
+			y, e := dailyFunctions[T]()[i](lo, hi, b)
+			w, err := dailyFunctions[float64]()[i](float64(lo), float64(hi), float64(b))
+			require(t, e != nil || err != nil || abs(y-T(w)) <= 8*epsilon[T]()*(abs(lo)+abs(hi)+abs(b)), "precision")
+			return y, e
+		})
 		t.Logf("%s: %+v", name, r)
 		counts := [4][3]int{{78, 10, 68}, {78, 10, 68}, {78, 10, 0}, {78, 10, 0}}
 		if is32[T]() {
@@ -128,11 +133,5 @@ func TestHddMeanCddMeanHddMetOfficeCddMetOfficeHddSingleTriangleCddSingleTriangl
 	dailyTests[float32](t)
 	for _, a := range [][4]float64{{0, 10, 15.5, 10.5}, {10, 18, 15.5, 2.125}, {14, 30, 15.5, .375}, {16, 20, 15.5, 0}} {
 		require(t, must(HddMetOffice(a[0], a[1], a[2])) == a[3], "Met Office case %v", a)
-	}
-	for _, a := range [][3]float32{{-3.5, 9.25, 15.5}, {10, 18, 15.5}, {14, 30, 18}} {
-		v, w := dailyValues(a[0], a[1], a[0], a[2]), dailyValues(float64(a[0]), float64(a[1]), float64(a[0]), float64(a[2]))
-		for i, x := range v {
-			require(t, math.Abs(float64(x)-w[i]) <= 8*float64(epsilon[float32]())*(1+math.Abs(w[i])+math.Abs(float64(a[0]))+math.Abs(float64(a[1]))+math.Abs(float64(a[2]))), "precision")
-		}
 	}
 }

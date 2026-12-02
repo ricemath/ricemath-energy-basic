@@ -1,10 +1,10 @@
 package energybasic
 
 func positivePart[T Float](v T) T {
-	if v > 0 {
-		return v
+	if !(v > 0) {
+		v = 0
 	}
-	return 0
+	return v
 }
 
 func triangle[T Float](lo, hi, b T) T {
@@ -78,14 +78,10 @@ func CddDoubleTriangle[T Float](tMin, tMax, tMinNext, base T) (T, error) {
 }
 
 // HddSingleTriangle returns (base-tMin)^2/(2*(tMax-tMin)) inside the day, otherwise the heating mean, in temperature-days; InvalidInputError names invalid t_min/t_max/base, NoValueError means overflow.
-func HddSingleTriangle[T Float](tMin, tMax, base T) (T, error) {
-	return daily(tMin, tMax, base, 2, true)
-}
+func HddSingleTriangle[T Float](lo, hi, b T) (T, error) { return daily(lo, hi, b, 2, true) }
 
 // CddSingleTriangle returns (tMax-base)^2/(2*(tMax-tMin)) inside the day, otherwise the cooling mean, in temperature-days; InvalidInputError names invalid t_min/t_max/base, NoValueError means overflow.
-func CddSingleTriangle[T Float](tMin, tMax, base T) (T, error) {
-	return daily(tMin, tMax, base, 2, false)
-}
+func CddSingleTriangle[T Float](lo, hi, b T) (T, error) { return daily(lo, hi, b, 2, false) }
 
 // HddMean returns max(base-mean,0) in temperature-days; InvalidInputError names invalid t_min/t_max/base, NoValueError means overflow.
 func HddMean[T Float](tMin, tMax, base T) (T, error) { return daily(tMin, tMax, base, 0, true) }
