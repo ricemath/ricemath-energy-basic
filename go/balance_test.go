@@ -86,7 +86,7 @@ func invalidBalance[T Float](t *testing.T) {
 	}
 	max := T(math.MaxFloat32)
 	if !is32[T]() {
-		max = T(math.MaxFloat64)
+		max = fromF64[T](math.MaxFloat64)
 	}
 	for _, c := range []struct {
 		f       func(T, T, T) (T, error)
