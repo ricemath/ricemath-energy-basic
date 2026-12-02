@@ -58,3 +58,17 @@ func replayBins[T Float](t *testing.T){
 
 func TestCddHourlyBinEnergyReplay64(t *testing.T){seriesReplay[float64](t)}
 func TestCddHourlyBinEnergyReplay32(t *testing.T){seriesReplay[float32](t)}
+
+func TestEveryRustFunctionHasAGoFunction(t *testing.T){
+ ports:=map[string]any{
+ "balance_point": BalancePoint[float64],
+ "degree_day_energy": DegreeDayEnergy[float64],
+ "ua_from_energy": UaFromEnergy[float64],
+ "hdd_single_triangle": HddSingleTriangle[float64],
+ "cdd_single_triangle": CddSingleTriangle[float64],
+ "hdd_double_triangle": HddDoubleTriangle[float64],
+ "cdd_double_triangle": CddDoubleTriangle[float64],
+ "hdd_mean": HddMean[float64],
+ "cdd_mean": CddMean[float64],
+ "hdd_met_office": HddMetOffice[float64],
+ "cdd_met_office": CddMetOffice[float64],
