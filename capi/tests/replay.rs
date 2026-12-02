@@ -20,7 +20,6 @@ struct Row<'a> {
     list: &'a str,
     error: String,
 }
-
 fn numbers<T: Float>(text: &str) -> Vec<T> {
     if matches!(text, "-" | "()") {
         return Vec::new();
@@ -29,8 +28,7 @@ fn numbers<T: Float>(text: &str) -> Vec<T> {
         .map(|s| T::from_f64(s.parse::<f64>().unwrap()))
         .collect()
 }
-
-fn detail(dirty: bool) -> Detail {
+fn fresh_detail(dirty: bool) -> Detail {
     let n = u32::from(dirty);
     Detail {
         code: -i32::try_from(n).unwrap(),
@@ -40,13 +38,11 @@ fn detail(dirty: bool) -> Detail {
         index: u64::from(n),
         expected_value: f64::from(n),
         found_value: f64::from(n),
-        field: [i8::try_from(n).unwrap(); 32],
-        reason: [i8::try_from(n).unwrap(); 128],
+        field: [core::ffi::c_char::from_ne_bytes([u8::try_from(n).unwrap()]); 32],
+        reason: [core::ffi::c_char::from_ne_bytes([u8::try_from(n).unwrap()]); 128],
     }
 }
-
 type Positions = Vec<(String, Option<i32>)>;
-
 #[derive(Debug)]
 struct Spec {
     name: &'static str,
@@ -56,7 +52,6 @@ struct Spec {
     cutoff: bool,
     positions: Positions,
 }
-
 fn code(error: &str, positions: &Positions) -> Option<i32> {
     match error {
         "-" => Some(0),
@@ -70,7 +65,11 @@ fn code(error: &str, positions: &Positions) -> Option<i32> {
         }
     }
 }
-
+fn same_detail(a: &Detail, b: &Detail) -> bool {
+    a == b
+        && a.expected_value.to_bits() == b.expected_value.to_bits()
+        && a.found_value.to_bits() == b.found_value.to_bits()
+}
 fn compare<T: Float>(
     row: &Row<'_>,
     positions: &Positions,
@@ -78,7 +77,7 @@ fn compare<T: Float>(
     core: Result<Vec<T>, Error>,
     mut call: impl FnMut(*mut Detail) -> (i32, Vec<T>),
 ) -> bool {
-    let mut detail = detail(true);
+    let mut detail = fresh_detail(true);
     let (status, output) = call(&raw mut detail);
     // Conversion to f64 is exact for f32, including signed zero; these bits preserve equality.
     let bits = |values: &[T]| {
@@ -99,7 +98,7 @@ fn compare<T: Float>(
                 && expected == Some(status)
                 && status == 0
                 && bits(&values) == bits(&output)
-                && detail == self::detail(false)
+                && same_detail(&detail, &fresh_detail(false))
         }
         Err(error) => {
             let (text, field) = match &error {
@@ -117,14 +116,13 @@ fn compare<T: Float>(
             row.error == text
                 && expected == Some(status)
                 && marker(&output)
-                && detail == c::fault_of(&error, params).detail()
+                && same_detail(&detail, &c::fault_of(&error, params).detail())
                 && field_bytes == field.as_bytes()
                 && null_status == status
                 && marker(&null_output)
         }
     }
 }
-
 fn selectors(variant: &str) -> Option<(i32, i32)> {
     let (kind, method) = variant.split_once('/')?;
     let kind = match kind {
@@ -140,7 +138,6 @@ fn selectors(variant: &str) -> Option<(i32, i32)> {
     };
     Some((kind, method))
 }
-
 fn supported(row: &Row<'_>) -> bool {
     match row.function {
         "two_node_steady" | "two_node_step" => matches!(row.variant, "air" | "mass"),
@@ -150,7 +147,6 @@ fn supported(row: &Row<'_>) -> bool {
         _ => row.variant == "-",
     }
 }
-
 fn replay<T: Float>(
     file: &str,
     text: &str,
@@ -236,7 +232,6 @@ fn replay<T: Float>(
         failures.join("\n")
     );
 }
-
 // Each invocation creates fresh output storage, including the null-detail retry.
 macro_rules! invoke {
     ($row:expr, $positions:expr, $params:expr, $result:expr;
@@ -249,7 +244,6 @@ macro_rules! invoke {
         })
     };
 }
-
 macro_rules! other {
     () => {
         fn network(row: &Row<'_>, positions: &Positions, a: &[Real]) -> bool {
@@ -312,7 +306,6 @@ macro_rules! other {
         }
     };
 }
-
 macro_rules! scalars {
     ($($path:path, $c64:ident, $c32:ident, ($($arg:ident),+), $rows:literal, $errors:literal, $extra:literal, $cut:literal;)+) => {
         fn specifications() -> Vec<Spec> {
@@ -363,7 +356,6 @@ macro_rules! scalars {
         }
     };
 }
-
 scalars! {
     daily::hdd_mean, rm_energybasic_hdd_mean, rm_energybasic_hdd_mean_f32, (t_min, t_max, base), 78, 10, 1, false;
     daily::cdd_mean, rm_energybasic_cdd_mean, rm_energybasic_cdd_mean_f32, (t_min, t_max, base), 78, 10, 0, false;
@@ -395,7 +387,6 @@ scalars! {
     sine::cdd_double_sine_horizontal, rm_energybasic_cdd_double_sine_horizontal, rm_energybasic_cdd_double_sine_horizontal_f32, (t_min, t_max, t_min_next, base, upper), 62, 19, 1, true;
     sine::cdd_double_sine_vertical, rm_energybasic_cdd_double_sine_vertical, rm_energybasic_cdd_double_sine_vertical_f32, (t_min, t_max, t_min_next, base, upper), 62, 19, 1, true;
 }
-
 macro_rules! other_specs {
     ($specs:ident; $($name:literal, $rows:literal, $errors:literal, $positions:literal;)+) => {$(
         $specs.push(Spec { name: $name, rows: $rows, errors: $errors, extra32: 0, cutoff: false,
@@ -405,7 +396,6 @@ macro_rules! other_specs {
             }).collect() });
     )+};
 }
-
 fn other_specs(specs: &mut Vec<Spec>) {
     // Explicit core error names and C positions, independent of the library aliases.
     other_specs! { specs;
