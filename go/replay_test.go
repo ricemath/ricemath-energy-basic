@@ -12,18 +12,19 @@ import (
 
 // num accepts nan, inf, -inf and round-trip decimal text; opt treats '-' as absent.
 func num(field string) float64 {
-	v, ok, err := fixture.Float(field)
-	if err != nil || !ok {
-		panic("bad number: " + field)
+	v, ok := opt(field)
+	if !ok {
+		panic("absent number")
 	}
 	return v
 }
 
 func opt(field string) (float64, bool) {
-	if field == "-" {
-		return 0, false
+	v, ok, err := fixture.Float(field)
+	if err != nil {
+		panic(err)
 	}
-	return num(field), true
+	return v, ok
 }
 
 // args rounds scalar arguments to T; '-' means none.
@@ -59,28 +60,23 @@ type replayReport struct {
 	Worst                  float64
 }
 type replayTester interface {
-	Helper()
-	Fatalf(string, ...any)
 	Errorf(string, ...any)
 }
 
 // replay preserves the Rust bounds: O <= k*eps*scale; X <= k*eps*scale+abs(x-o).
 // Error rows match kind and argument name. All failures are reported together.
 func replay[T Float](t replayTester, function string, f func(string, []T, [][]T) (T, error)) replayReport {
-	t.Helper()
 	name := "values.tsv"
 	if is32[T]() {
 		name = "values_f32.tsv"
 	}
 	table, err := fixture.Read("../tests/fixtures/" + name)
 	if err != nil {
-		t.Fatalf("%v", err)
-		return replayReport{}
+		panic(err)
 	}
 	for _, c := range []string{"function", "variant", "args", "list", "error", "o", "scale", "k", "x"} {
 		if table.Col(c) < 0 {
-			t.Fatalf("missing column %s", c)
-			return replayReport{}
+			panic("missing column " + c)
 		}
 	}
 	r := replayReport{}
@@ -154,8 +150,6 @@ func replay3[T Float](t replayTester, name string, f func(T, T, T) (T, error)) r
 // A recorder proves rejection without deliberately failing the parent test.
 type replayRecorder struct{ messages []string }
 
-func (*replayRecorder) Helper()                        {}
-func (*replayRecorder) Fatalf(format string, a ...any) { panic(fmt.Sprintf(format, a...)) }
 func (r *replayRecorder) Errorf(format string, a ...any) {
 	r.messages = append(r.messages, fmt.Sprintf(format, a...))
 }
