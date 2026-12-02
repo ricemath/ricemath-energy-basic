@@ -29,9 +29,8 @@ func rc1Check[T Float](r, c, dt, t0 T, duration rule) error {
 }
 
 // Rc1Step returns t0+(tOut+r*q-t0)*(-expm1(-dt/(r*c))) in temperature units.
-// Use consistent r (K/W), c (J/K), dt (s), temperatures (K or Celsius), q (W).
-// InvalidInputError names nonfinite inputs, nonpositive r/c, or negative dt;
-// NoValueError means a nonfinite calculation.
+// Units: K/W, J/K, s, K or Celsius, W. InvalidInputError names invalid inputs;
+// r/c must be positive, dt nonnegative. NoValueError means nonfinite output.
 func Rc1Step[T Float](r, c, dt, t0, tOut, q T) (T, error) {
 	if err := rc1Check(r, c, dt, t0, nonNegativeRule); err != nil {
 		return 0, err
@@ -49,9 +48,8 @@ func Rc1Step[T Float](r, c, dt, t0, tOut, q T) (T, error) {
 }
 
 // Rc1HeatForSetpoint returns ((t0+(tSet-t0)/e)-tOut)/r, e=-expm1(-dt/(r*c)).
-// Heat is W for r in K/W, c in J/K, dt in seconds and consistent temperatures.
-// InvalidInputError names nonfinite inputs or nonpositive r/c/dt;
-// NoValueError means a nonfinite calculation.
+// Units: W, K/W, J/K, s, consistent temperatures. InvalidInputError names invalid
+// inputs (r/c/dt positive); NoValueError means nonfinite output.
 func Rc1HeatForSetpoint[T Float](r, c, dt, t0, tOut, tSet T) (T, error) {
 	if err := rc1Check(r, c, dt, t0, positiveRule); err != nil {
 		return 0, err
