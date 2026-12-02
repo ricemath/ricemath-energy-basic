@@ -122,7 +122,7 @@ func TestCddSingleSineProperties(t *testing.T) {
 			}
 			for i, s := range []float64{h, c} {
 				d := []float64{must(HddDoubleSine(lo, hi, lo, b)), must(CddDoubleSine(lo, hi, lo, b))}[i]
-				require(t, s >= 0 && d >= 0 && math.Abs(float64(math.Float64bits(s))-float64(math.Float64bits(d))) <= 2, "repeated minimum")
+				require(t, s >= 0 && d >= 0 && max(math.Float64bits(s), math.Float64bits(d))-min(math.Float64bits(s), math.Float64bits(d)) <= 2, "repeated minimum")
 			}
 			for name, call := range sineCalls[float32]() {
 				if strings.Contains(name, "horizontal") || strings.Contains(name, "vertical") {

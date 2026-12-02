@@ -261,4 +261,21 @@ func binsProperties[T Float](t *testing.T) {
 	}
 	require(t, sum == 48, "count conservation")
 }
+
 func TestBinEnergyProperties(t *testing.T) { binsProperties[float64](t); binsProperties[float32](t) }
+
+func TestCddHourlyPrecisionFor31Days(t *testing.T) {
+	n, w := make([]float32, 62), make([]float64, 62)
+	for i := 0; i < 31; i++ {
+		lo := float32(i%7) - 2.25
+		n[2*i], n[2*i+1] = lo, lo+4+float32(i%5)
+	}
+	for i, v := range n {
+		w[i] = float64(v)
+	}
+	for i, f := range []func([]float32, float32) (float32, error){HddHourly[float32], CddHourly[float32]} {
+		wide := []func([]float64, float64) (float64, error){HddHourly[float64], CddHourly[float64]}[i]
+		a, b := must(f(n, 5.5)), must(wide(w, 5.5))
+		require(t, b > 0 && math.Abs(float64(a)-b) <= 1e-4*math.Abs(b), "hourly precision")
+	}
+}
