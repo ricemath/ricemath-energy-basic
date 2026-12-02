@@ -3,3 +3,4 @@ Read repository rules and ABI before editing; preserve the prescribed ABI and wr
 Validate the initial missing-wrapper failure, build wasm, run focused Node checks, and run tools/gate.sh.
 The launcher owns commits; record validation outputs here for its commit record.
 - 2026-12-02T14:14:56Z launcher: no commit for 62 s; 92 s elapsed. Files changed so far: docs/worker-notes/demand-81db5a38dce84f0096bc6f7ccbee1f28.md.
+Read ABI and lint configuration; initial import failed with ERR_MODULE_NOT_FOUND as expected. Wrote wrapper, declarations, metadata, and member documentation; next build and strict-check.
