@@ -75,13 +75,6 @@ func TwoNodeTimeConstants[T Float](net *TwoNode[T]) ([2]T, error) {
 	return rcPair([2]T{-fast * T(T(net.CAir*net.CMass)/det), -(T(1) / fast)})
 }
 
-func rcState[T Float](dt T, state [2]T) error {
-	if err := check("dt", dt, nonNegativeRule); err != nil {
-		return err
-	}
-	return rcValues("state", state[:])
-}
-
 func rcAdvance[T Float](net *TwoNode[T], det, dt T) func([2]T, T, T, T) ([2]T, error) {
 	a, b, c, d, gap, fast := rcRates(net)
 	slow := T(det/T(net.CAir*net.CMass)) / fast
@@ -98,7 +91,7 @@ func rcAdvance[T Float](net *TwoNode[T], det, dt T) func([2]T, T, T, T) ([2]T, e
 // TwoNodeStep applies exp(A*dt) to departure from steady; units match TwoNodeSteady, dt: s.
 // InvalidInputError: fields, dt<0, nonfinite inputs; NoValueError: no outside path/overflow.
 func TwoNodeStep[T Float](net *TwoNode[T], dt T, state [2]T, tOut, qAir, qMass T) ([2]T, error) {
-	if err := rcFirstError(rcFirstError(rcCheckNet(net), rcState(dt, state)), checkInputs([3]string{"t_out", "q_air", "q_mass"}, [3]T{tOut, qAir, qMass}, [3]rule{})); err != nil {
+	if err := rcFirstError(rcCheckNet(net), checkInputs([3]string{"dt", "state", "state"}, [3]T{dt, state[0], state[1]}, [3]rule{nonNegativeRule}), checkInputs([3]string{"t_out", "q_air", "q_mass"}, [3]T{tOut, qAir, qMass}, [3]rule{})); err != nil {
 		return [2]T{}, err
 	}
 	det, err := rcDet(net)
@@ -120,21 +113,13 @@ func rc2Slices[T Float](outside, qa, qm []T, out [][2]T) error {
 			return &InvalidInputError{Name: v.name, Reason: "must have same length as t_out"}
 		}
 	}
-	for _, v := range []struct {
-		name   string
-		values []T
-	}{{"t_out", outside}, {"q_air", qa}, {"q_mass", qm}} {
-		if err := rcValues(v.name, v.values); err != nil {
-			return err
-		}
-	}
-	return nil
+	return rcFirstError(rcValues("t_out", outside), rcValues("q_air", qa), rcValues("q_mass", qm))
 }
 
 // TwoNodeSimulate repeats TwoNodeStep (same units), checking every output before writing.
 // InvalidInputError: fields/inputs/lengths; NoValueError: no outside path/overflow.
 func TwoNodeSimulate[T Float](net *TwoNode[T], dt T, state [2]T, tOut, qAir, qMass []T, out [][2]T) error {
-	if err := rcFirstError(rcFirstError(rcCheckNet(net), rcState(dt, state)), rc2Slices(tOut, qAir, qMass, out)); err != nil {
+	if err := rcFirstError(rcCheckNet(net), checkInputs([3]string{"dt", "state", "state"}, [3]T{dt, state[0], state[1]}, [3]rule{nonNegativeRule}), rc2Slices(tOut, qAir, qMass, out)); err != nil {
 		return err
 	}
 	det, err := rcDet(net)
