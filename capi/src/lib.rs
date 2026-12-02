@@ -561,7 +561,7 @@ mod tests {
 
     macro_rules! call {
         ($call:expr) => {{
-            // SAFETY: outputs are valid locals or null; text pointers are static nul-terminated strings.
+            // SAFETY: buffers are valid locals or null; oversized lengths are rejected before access; texts are static.
             unsafe { $call }
         }};
     }
@@ -1003,8 +1003,8 @@ mod tests {
                     general_check! { $fit, (dp.as_ptr(), 4, q.as_ptr(), 4), marker(), 0, fit_out(&fit::power_law_fit(&dp, &q).unwrap()) }
                     general_check! { $hdd, (temps.as_ptr(), 4, 15.0), 123.0, 0, series::hdd_hourly(&temps, 15.0).unwrap() }
                     general_check! { $cdd, (temps.as_ptr(), 4, 15.0), 123.0, 0, series::cdd_hourly(&temps, 15.0).unwrap() }
-                    for kind in [0, 1] { for method in [0, 1, 2] {
-                        general_check! { $sum, (days.as_ptr(), 3, 15.5, kind, method), 123.0, 0, series::degree_day_sum(&days, 15.5, kind_of(kind).unwrap(), method_of(method).unwrap()).unwrap() }
+                    for (kind, k) in [(0, DegreeDayKind::Heating), (1, DegreeDayKind::Cooling)] { for (method, m) in [(0, DailyMethod::Mean), (1, DailyMethod::MetOffice), (2, DailyMethod::SingleSine)] {
+                        general_check! { $sum, (days.as_ptr(), 3, 15.5, kind, method), 123.0, 0, series::degree_day_sum(&days, 15.5, k, m).unwrap() }
                     } }
                 }
                 #[test]
@@ -1051,6 +1051,7 @@ mod tests {
                 #[test]
                 fn layouts() {
                     use core::mem::{offset_of, size_of};
+                    equal(include_str!("lib.rs").lines().filter(|line| line.starts_with("direct! {") || line.starts_with("general! {")).count(), 36);
                     let unit = size_of::<Real>();
                     equal(size_of::<RmEnergybasicTwoNode<Real>>(), 5 * unit);
                     equal(size_of::<RmEnergybasicPowerLawFit<Real>>(), 3 * unit);
