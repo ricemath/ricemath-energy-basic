@@ -1,5 +1,9 @@
 # Changelog
 
+## Unreleased
+
+- C library `capi/` (stateless, error details, static and shared library, `no_std` static library, generated header `capi/include/ricemath_energybasic.h`, the functions listed in `docs/c-api.md` in f64 and f32, not published).
+
 ## 0.1.0 (not published)
 
 - Degree days: daily mean and Met Office, single and double sine, hourly, series sum and monthly Erbs.
