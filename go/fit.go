@@ -97,8 +97,7 @@ func VariableBaseFit[T Float](tMean, energy []T, kind DegreeDayKind, baseLo, bas
 	if steps < 2 {
 		return [4]T{}, &InvalidInputError{Name: "steps", Reason: "needs at least 2"}
 	}
-	var count, index, best T
-	top := T(-1)
+	count, index, best, top := T(0), T(0), T(0), T(-1)
 	for j := 0; j < steps; j++ {
 		count++
 	}
