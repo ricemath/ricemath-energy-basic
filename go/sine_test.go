@@ -15,3 +15,27 @@ func TestCddDoubleSineReplay(t *testing.T) {
 	sineSeriesReplay[float64](t)
 	sineSeriesReplay[float32](t)
 }
+
+func TestSineHeatingMinusCoolingIsBaseMinusMean(t *testing.T) {
+	for _, c := range [][3]float64{{-5, 10, 15}, {0, 20, 12}, {2, 8, 5}, {-3, 3, 0}} {
+		h, err1 := HddSingleSine(c[0], c[1], c[2])
+		k, err2 := CddSingleSine(c[0], c[1], c[2])
+		if err1 != nil || err2 != nil {
+			t.Fatalf("%v %v", err1, err2)
+		}
+		if d := h - k - (c[2] - (c[0]+c[1])/2); d > 1e-9 || d < -1e-9 {
+			t.Errorf("case %v: diff %g", c, d)
+		}
+	}
+}
+
+func TestSineOutsideRangeEqualsMeanMethod(t *testing.T) {
+	h, err := HddSingleSine(0.0, 10.0, 20.0)
+	if err != nil || h != 15 {
+		t.Errorf("hdd above range: %g %v", h, err)
+	}
+	k, err := CddSingleSine(0.0, 10.0, -5.0)
+	if err != nil || k != 10 {
+		t.Errorf("cdd below range: %g %v", k, err)
+	}
+}
