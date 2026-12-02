@@ -1,7 +1,6 @@
 # Pure Go package
 
-The package `energybasic` in `go/` ports every public Rust calculation function using
-only the Go standard library. It has no C library or Rust runtime dependency.
+The package `energybasic` in `go/` ports every public Rust calculation function using only the Go standard library. It has no C library or Rust runtime dependency.
 
 ## Status
 
@@ -19,10 +18,7 @@ only the Go standard library. It has no C library or Rust runtime dependency.
 
 ## Use
 
-Go 1.24 or newer is required. The module path is
-`github.com/ricemath/ricemath-energy-basic-rust/go`; its package name is `energybasic`.
-The package is not published. Clone this repository and add a local replacement to
-your application's `go.mod`, adjusting the relative path to the clone:
+Go 1.24 or newer is required. The module path is `github.com/ricemath/ricemath-energy-basic-rust/go`; its package name is `energybasic`. The package is not published. Clone this repository and add a local replacement to your application's `go.mod`, adjusting the relative path to the clone:
 
 ```gomod
 require github.com/ricemath/ricemath-energy-basic-rust/go v0.0.0
@@ -38,15 +34,9 @@ import energybasic "github.com/ricemath/ricemath-energy-basic-rust/go"
 
 ## API
 
-Each calculation uses the generic type set `Float` (`~float32 | ~float64`), which
-also accepts named types with either underlying type. Choose a precision with typed
-arguments or an explicit type argument, for example `energybasic.HddMean[float32]`.
-Calculations return a value and an `error`; simulation and buffer-filling functions
-return only an `error`. Slices and output buffers belong to the caller.
+Each calculation uses the generic type set `Float` (`~float32 | ~float64`), which also accepts named types with either underlying type. Choose a precision with typed arguments or an explicit type argument, for example `energybasic.HddMean[float32]`. Calculations return a value and an `error`; simulation and buffer-filling functions return only an `error`. Slices and output buffers belong to the caller.
 
-The tables map all 60 Rust functions and the shared types and error variants to Go.
-Function arguments follow Rust order; see the Go function comments for input domains
-and buffer lengths. `NewPowerLawFit` avoids a name collision with the result type.
+The tables map all 60 Rust functions and the shared types and error variants to Go. Function arguments follow Rust order; see the Go function comments for input domains and buffer lengths. `NewPowerLawFit` avoids a name collision with the result type.
 
 | Rust function | Go function |
 |---|---|
@@ -127,32 +117,13 @@ and buffer lengths. `NewPowerLawFit` avoids a name collision with the result typ
 | `Error::InvalidInput { name, reason }` | `*InvalidInputError`: `Name`, `Reason`; sentinel `ErrInvalidInput` |
 | `Error::NoValue { reason }` | `*NoValueError`: `Reason`; sentinel `ErrNoValue` |
 
-`Version` matches the Rust crate version. Selector `String` methods return the
-fixture spelling, or `unknown` for an unknown value. Two-node states and outputs
-use `[air, mass]` order; time constants use `[long, short]` order. Regression outputs
-are `[intercept, slope, R²]`; variable-base fits add the selected base as the first
-entry. Daily series use `[][2]T` minimum/maximum pairs. Leakage openings use
-`[][3]T` height/coefficient/exponent triples.
+`Version` matches the Rust crate version. Selector `String` methods return the fixture spelling, or `unknown` for an unknown value. Two-node states and outputs use `[air, mass]` order; time constants use `[long, short]` order. Regression outputs are `[intercept, slope, R²]`; variable-base fits add the selected base as the first entry. Daily series use `[][2]T` minimum/maximum pairs. Leakage openings use `[][3]T` height/coefficient/exponent triples.
 
-The caller keeps one consistent set of units; the package checks no unit and makes
-no implicit unit conversion. Degree days follow the temperature scale (°C·day or
-°F·day). Hourly inputs represent hours; degree-day energy converts days to hours,
-so W/K and temperature-days produce Wh. Efficiency and fitted exponents are
-dimensionless. Infiltration uses the caller's coefficient units; volume/second and
-volume give air changes per hour. Decay and injection rates use the input time unit.
-Stack temperatures must be absolute (K for SI). SI density, gravity and height give
-pressure in Pa. RC capacities in J/K and conductances in W/K give time in seconds
-and heat inputs in W. Temperatures in an RC model share one scale.
+The caller keeps one consistent set of units; the package checks no unit and makes no implicit unit conversion. Degree days follow the temperature scale (°C·day or °F·day). Hourly inputs represent hours; degree-day energy converts days to hours, so W/K and temperature-days produce Wh. Efficiency and fitted exponents are dimensionless. Infiltration uses the caller's coefficient units; volume/second and volume give air changes per hour. Decay and injection rates use the input time unit. Stack temperatures must be absolute (K for SI). SI density, gravity and height give pressure in Pa. RC capacities in J/K and conductances in W/K give time in seconds and heat inputs in W. Temperatures in an RC model share one scale.
 
 ## Errors
 
-Inputs are checked in argument order; the first failing input is reported.
-`ErrInvalidInput` identifies invalid, nonfinite or out-of-domain inputs;
-`ErrNoValue` identifies valid inputs for which no finite result exists.
-Use `errors.Is(err, energybasic.ErrInvalidInput)` or
-`errors.Is(err, energybasic.ErrNoValue)` to classify an error, including wrapped errors.
-Use `errors.As` with a `*InvalidInputError` or `*NoValueError` target to inspect the
-fields. The Example section shows both classification and field access.
+Inputs are checked in argument order; the first failing input is reported. `ErrInvalidInput` identifies invalid, nonfinite or out-of-domain inputs; `ErrNoValue` identifies valid inputs for which no finite result exists. Use `errors.Is(err, energybasic.ErrInvalidInput)` or `errors.Is(err, energybasic.ErrNoValue)` to classify an error, including wrapped errors. Use `errors.As` with a `*InvalidInputError` or `*NoValueError` target to inspect the fields. The Example section shows both classification and field access.
 
 The concrete error texts match Rust `Display`:
 
@@ -161,33 +132,17 @@ invalid input {name}: {reason}
 no value: {reason}
 ```
 
-`InvalidInputError.Name` retains the Rust argument spelling, such as `t_min`,
-not its Go camel-case spelling. The sentinels alone have text `invalid input` and
-`no value`. A successful call returns a nil error.
+`InvalidInputError.Name` retains the Rust argument spelling, such as `t_min`, not its Go camel-case spelling. The sentinels alone have text `invalid input` and `no value`. A successful call returns a nil error.
 
 ## Results and bits
 
-Go functions take the arithmetic steps of the Rust code, but Go's `math`
-transcendental functions do not use the Rust `libm` algorithms. Go computes the
-`float32` transcendental operations in `float64` and converts the result back.
-A Go result can therefore differ from the Rust result in the last bits: Go and Rust
-results are not bit-identical. Go tests hold every result within the tolerance of
-its fixture row, using the same bounds as the Rust tests. These bounds measure
-numerical error, not agreement with measured building performance.
+Go functions take the arithmetic steps of the Rust code, but Go's `math` transcendental functions do not use the Rust `libm` algorithms. Go computes the `float32` transcendental operations in `float64` and converts the result back. A Go result can therefore differ from the Rust result in the last bits: Go and Rust results are not bit-identical. Go tests hold every result within the tolerance of its fixture row, using the same bounds as the Rust tests. These bounds measure numerical error, not agreement with measured building performance.
 
-Products that feed a sum are written `T(x*y) + z`; the explicit conversion forces
-rounding so an architecture cannot fuse the product and sum into an FMA.
-This preserves the required operation order in both precisions.
+Products that feed a sum are written `T(x*y) + z`; the explicit conversion forces rounding so an architecture cannot fuse the product and sum into an FMA. This preserves the required operation order in both precisions.
 
 ## Tests
 
-Tests replay `tests/fixtures/values.tsv` and `values_f32.tsv`, including errors and
-row-specific tolerances. Additional generated tables in `tests/data/` cover
-`triangle`, `variable_base`, `hitchin`, `tracer_gas`,
-`wind_profile`, `neutral_level`, `rc1_series`, `rc2_series`, `sine_cutoff` and
-`bins`, each as `.tsv` and `_f32.tsv`. Property tests cover identities and edge cases.
-The document tests check the two marked example code blocks and their combined
-output below, and check every function name against `TestEveryRustFunctionHasAGoFunction`.
+Tests replay `tests/fixtures/values.tsv` and `values_f32.tsv`, including errors and row-specific tolerances. Additional generated tables in `tests/data/` cover `triangle`, `variable_base`, `hitchin`, `tracer_gas`, `wind_profile`, `neutral_level`, `rc1_series`, `rc2_series`, `sine_cutoff` and `bins`, each as `.tsv` and `_f32.tsv`. Property tests cover identities and edge cases. The document tests check the two marked example code blocks and their combined output below, and check every function name against `TestEveryRustFunctionHasAGoFunction`.
 
 Run the focused checks from the repository root:
 
@@ -196,9 +151,7 @@ cd go
 go test -race -run 'Example|Docs' -v ./...
 ```
 
-Run `nice -n 10 tools/gate.sh` from the repository root for the full gate. Its Go
-steps use the local toolchain and disable module downloads (`GOTOOLCHAIN=local`,
-`GOPROXY=off`, `GOWORK=off`). From `go/`, the checks are:
+Run `nice -n 10 tools/gate.sh` from the repository root for the full gate. Its Go steps use the local toolchain and disable module downloads (`GOTOOLCHAIN=local`, `GOPROXY=off`, `GOWORK=off`). From `go/`, the checks are:
 
 ```sh
 go build ./...
@@ -211,10 +164,7 @@ CGO_ENABLED=1 go test -race -count=1 ./...
 CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...
 ```
 
-`golangci-lint` uses `go/.golangci.yml`. Both formatter lists must be empty.
-Unavailable optional tools produce `SKIPPED:` lines; without a C compiler the gate
-runs tests without the race detector using `CGO_ENABLED=0`. The pure Go package
-itself requires no C compiler. Cross builds check these targets without cgo:
+`golangci-lint` uses `go/.golangci.yml`. Both formatter lists must be empty. Unavailable optional tools produce `SKIPPED:` lines; without a C compiler the gate runs tests without the race detector using `CGO_ENABLED=0`. The pure Go package itself requires no C compiler. Cross builds check these targets without cgo:
 
 ```sh
 for pair in linux/arm64 darwin/arm64 windows/amd64 js/wasm linux/s390x; do
@@ -223,21 +173,13 @@ done
 CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...
 ```
 
-The `linux/s390x` target checks a big-endian build. Cross builds do not execute tests
-on those targets. The complete repository gate ends with `GATE GREEN`.
+The `linux/s390x` target checks a big-endian build. Cross builds do not execute tests on those targets. The complete repository gate ends with `GATE GREEN`.
 
 ## Example
 
-[go/example_test.go](../go/example_test.go) contains five executable examples.
-Numbers print with `fmt.Printf` and ten significant digits (`%.10g`). Each example's
-`// Output:` block is checked by `go test`. Arguments come from the first successful
-row for each function in `values.tsv`, except the triangle example, whose table is
-`tests/data/triangle.tsv`. The error example uses the first `hdd_mean` error row in
-`values.tsv` (`InvalidInput:t_min`).
+[go/example_test.go](../go/example_test.go) contains five executable examples. Numbers print with `fmt.Printf` and ten significant digits (`%.10g`). Each example's `// Output:` block is checked by `go test`. Arguments come from the first successful row for each function in `values.tsv`, except the triangle example, whose table is `tests/data/triangle.tsv`. The error example uses the first `hdd_mean` error row in `values.tsv` (`InvalidInput:t_min`).
 
-The following two bodies run inside functions in package `energybasic_test`.
-They use the package import shown above, plus standard-library imports `fmt`,
-`errors` and `math`.
+The following two bodies run inside functions in package `energybasic_test`. They use the package import shown above, plus standard-library imports `fmt`, `errors` and `math`.
 
 ```go
 balance, err := energybasic.BalancePoint(18.0, -100.0, 50.0)
