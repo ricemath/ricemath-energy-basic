@@ -70,14 +70,15 @@ func rcSeriesReplay[T Float](t *testing.T, model string, rows int, f func(func(s
 }
 
 func TestRc1TimeConstantErrors(t *testing.T) {
-	for _, a := range [][2]float64{{0, 1}, {-1, math.NaN()}, {math.NaN(), 0}, {math.Inf(1), 1}, {1, 0}, {1, math.NaN()}} {
-		_, err := Rc1TimeConstant(a[0], a[1])
-		name := "r"
-		if a[0] == 1 {
-			name = "c"
-		}
+	for _, a := range []struct {
+		r, c float64
+		name string
+	}{
+		{0, 1, "r"}, {-1, math.NaN(), "r"}, {math.NaN(), 0, "r"}, {math.Inf(1), 1, "r"}, {1, 0, "c"}, {1, math.NaN(), "c"},
+	} {
+		_, err := Rc1TimeConstant(a.r, a.c)
 		var e *InvalidInputError
-		require(t, errors.As(err, &e) && e.Name == name, "want %s: %v", name, err)
+		require(t, errors.As(err, &e) && e.Name == a.name, "want %s: %v", a.name, err)
 	}
 	_, err := Rc1TimeConstant(float32(1e30), float32(1e30))
 	require(t, errors.Is(err, ErrNoValue), "%v", err)

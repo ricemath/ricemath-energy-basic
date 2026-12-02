@@ -48,10 +48,8 @@ func rcDiffExp[T Float](slow, fast, delta T) T {
 	return (exp(slow) - exp(fast)) / delta
 }
 
-// TwoNodeSteady solves the conductance system for [air,mass] temperatures.
-// Capacities use J/K, conductances W/K, heat inputs W, temperatures K or Celsius,
-// or any consistent units. InvalidInputError names the first invalid input;
-// NoValueError means no outside path or nonfinite output.
+// TwoNodeSteady solves the conductance system for [air,mass] K; inputs: J/K, W/K, K, W.
+// InvalidInputError: invalid fields/inputs; NoValueError: no outside path or overflow.
 func TwoNodeSteady[T Float](net *TwoNode[T], tOut, qAir, qMass T) ([2]T, error) {
 	if err := rcFirstError(rcCheckNet(net), checkInputs([3]string{"t_out", "q_air", "q_mass"}, [3]T{tOut, qAir, qMass}, [3]rule{})); err != nil {
 		return [2]T{}, err
@@ -63,10 +61,8 @@ func TwoNodeSteady[T Float](net *TwoNode[T], tOut, qAir, qMass T) ([2]T, error) 
 	return rcPair(rcSteady(net, det, tOut, qAir, qMass))
 }
 
-// TwoNodeTimeConstants returns [-lambdaFast*cAir*cMass/det,-1/lambdaFast],
-// ordered [long,short], in seconds for capacities J/K and conductances W/K.
-// InvalidInputError names invalid fields; NoValueError means no outside path
-// or a nonfinite time constant.
+// TwoNodeTimeConstants returns [-lambdaFast*cAir*cMass/det,-1/lambdaFast] s, [long,short].
+// Units match TwoNodeSteady. InvalidInputError: fields; NoValueError: no outside path/overflow.
 func TwoNodeTimeConstants[T Float](net *TwoNode[T]) ([2]T, error) {
 	if err := rcCheckNet(net); err != nil {
 		return [2]T{}, err
@@ -99,10 +95,8 @@ func rcAdvance[T Float](net *TwoNode[T], det, dt T) func([2]T, T, T, T) ([2]T, e
 	}
 }
 
-// TwoNodeStep applies exp(A*dt) to the departure from steady [air,mass].
-// Units match TwoNodeSteady, with dt in seconds for J/K and W/K.
-// InvalidInputError names invalid fields, negative dt or nonfinite inputs;
-// NoValueError means no outside path (even for dt=0) or nonfinite output.
+// TwoNodeStep applies exp(A*dt) to departure from steady; units match TwoNodeSteady, dt: s.
+// InvalidInputError: fields, dt<0, nonfinite inputs; NoValueError: no outside path/overflow.
 func TwoNodeStep[T Float](net *TwoNode[T], dt T, state [2]T, tOut, qAir, qMass T) ([2]T, error) {
 	if err := rcFirstError(rcFirstError(rcCheckNet(net), rcState(dt, state)), checkInputs([3]string{"t_out", "q_air", "q_mass"}, [3]T{tOut, qAir, qMass}, [3]rule{})); err != nil {
 		return [2]T{}, err
@@ -137,10 +131,8 @@ func rc2Slices[T Float](outside, qa, qm []T, out [][2]T) error {
 	return nil
 }
 
-// TwoNodeSimulate repeats the exact TwoNodeStep transition using fixed coefficients.
-// Units match TwoNodeStep; all slices must have equal nonzero lengths.
-// InvalidInputError names the first invalid input; NoValueError means no outside
-// path or overflow. Every output is checked before any output is written.
+// TwoNodeSimulate repeats TwoNodeStep (same units), checking every output before writing.
+// InvalidInputError: fields/inputs/lengths; NoValueError: no outside path/overflow.
 func TwoNodeSimulate[T Float](net *TwoNode[T], dt T, state [2]T, tOut, qAir, qMass []T, out [][2]T) error {
 	if err := rcFirstError(rcFirstError(rcCheckNet(net), rcState(dt, state)), rc2Slices(tOut, qAir, qMass, out)); err != nil {
 		return err

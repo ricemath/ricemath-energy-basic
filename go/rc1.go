@@ -35,9 +35,8 @@ func rc1Check[T Float](r, c, dt, t0 T, duration rule) error {
 	return check("t0", t0, finiteRule)
 }
 
-// Rc1Step returns t0+(tOut+r*q-t0)*(-expm1(-dt/(r*c))) in temperature units.
-// Units: K/W, J/K, s, K or Celsius, W. InvalidInputError names invalid inputs;
-// r/c must be positive, dt nonnegative. NoValueError means nonfinite output.
+// Rc1Step returns t0+(tOut+r*q-t0)*(-expm1(-dt/(r*c))); units: K/W, J/K, s, K, W.
+// InvalidInputError: nonfinite inputs, r/c<=0 or dt<0. NoValueError: overflow.
 func Rc1Step[T Float](r, c, dt, t0, tOut, q T) (T, error) {
 	if err := rcFirstError(rcFirstError(rc1Check(r, c, dt, t0, nonNegativeRule), check("t_out", tOut, finiteRule)), check("q", q, finiteRule)); err != nil {
 		return 0, err
@@ -48,9 +47,8 @@ func Rc1Step[T Float](r, c, dt, t0, tOut, q T) (T, error) {
 	return finite(t0+T(T(steady-t0)*e), "overflow")
 }
 
-// Rc1HeatForSetpoint returns ((t0+(tSet-t0)/e)-tOut)/r, e=-expm1(-dt/(r*c)).
-// Units: W, K/W, J/K, s, consistent temperatures. InvalidInputError names invalid
-// inputs (r/c/dt positive); NoValueError means nonfinite output.
+// Rc1HeatForSetpoint returns ((t0+(tSet-t0)/e)-tOut)/r W, e=-expm1(-dt/(r*c)).
+// Units match Rc1Step. InvalidInputError: nonfinite inputs or r/c/dt<=0; NoValueError: overflow.
 func Rc1HeatForSetpoint[T Float](r, c, dt, t0, tOut, tSet T) (T, error) {
 	if err := rcFirstError(rcFirstError(rc1Check(r, c, dt, t0, positiveRule), check("t_out", tOut, finiteRule)), check("t_set", tSet, finiteRule)); err != nil {
 		return 0, err
@@ -125,18 +123,14 @@ func rc1Series[T Float](r, c, dt, t0 T, outside, second, out []T, setpoint bool)
 	return nil
 }
 
-// Rc1Simulate applies the exact Rc1Step recurrence with constant dt to each input.
-// Units match Rc1Step; out holds end temperatures, leaving any extra tail unchanged.
-// InvalidInputError names invalid scalars, lengths or values before writing;
-// NoValueError means overflow and may leave earlier outputs written.
+// Rc1Simulate repeats Rc1Step (same units), writing temperatures and preserving extra tail.
+// InvalidInputError: scalars/lengths/values; NoValueError: overflow, possibly after writes.
 func Rc1Simulate[T Float](r, c, dt, t0 T, tOut, q, out []T) error {
 	return rc1Series(r, c, dt, t0, tOut, q, out, false)
 }
 
-// Rc1HeatForSetpoints applies the Rc1HeatForSetpoint formula from each prior setpoint.
-// Units match Rc1HeatForSetpoint; out holds heat inputs, leaving extra tail unchanged.
-// InvalidInputError names invalid scalars, lengths or values (dt must be positive);
-// NoValueError means overflow and may leave earlier outputs written.
+// Rc1HeatForSetpoints repeats Rc1HeatForSetpoint (same units) from each prior setpoint.
+// InvalidInputError: scalars/lengths/values; NoValueError: overflow, possibly after writes.
 func Rc1HeatForSetpoints[T Float](r, c, dt, t0 T, tOut, tSet, out []T) error {
 	return rc1Series(r, c, dt, t0, tOut, tSet, out, true)
 }
