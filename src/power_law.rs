@@ -211,7 +211,8 @@ pub fn wind_speed_log_law<T: Float>(speed_ref: T, z_ref: T, z: T, z0: T) -> Resu
 ///
 /// ```
 /// use ricemath_energy_basic::power_law::wind_speed_site;
-/// assert_eq!(wind_speed_site(5.0_f64, 10.0, 0.2, 2.0, 10.0, 0.2, 2.0).unwrap(), 5.0);
+/// let speed = wind_speed_site(5.0_f64, 10.0, 0.2, 2.0, 10.0, 0.2, 2.0).unwrap();
+/// assert!((speed - 5.0).abs() < 1e-12);
 /// ```
 ///
 /// # See also
