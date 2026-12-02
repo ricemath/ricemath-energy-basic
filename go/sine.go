@@ -10,17 +10,11 @@ func sineAngle[T Float](s T) T {
 
 func sineArea[T Float](lo, hi, base T, heating bool) T {
 	mean, amp := T(.5*lo)+T(.5*hi), T(.5*hi)-T(.5*lo)
-	if base >= hi {
+	if base >= hi || base <= lo {
 		if heating {
-			return base - mean
+			return max(base-mean, 0)
 		}
-		return 0
-	}
-	if base <= lo {
-		if heating {
-			return 0
-		}
-		return mean - base
+		return max(mean-base, 0)
 	}
 	s := (base - mean) / amp
 	th := sineAngle(s)
@@ -43,7 +37,7 @@ func checkSine[T Float](lo, hi, next, base T) error {
 	return check("base", base, finiteRule)
 }
 
-func checkedSine[T Float](lo, hi, next, base T, heating, double bool) (T, error) {
+func sine[T Float](lo, hi, next, base T, heating, double bool) (T, error) {
 	if err := checkSine(lo, hi, next, base); err != nil {
 		return 0, err
 	}
@@ -55,24 +49,16 @@ func checkedSine[T Float](lo, hi, next, base T, heating, double bool) (T, error)
 }
 
 // HddSingleSine integrates max(base-mean-amp*sin(theta),0) over one period, in temperature-days. InvalidInputError names invalid t_min/t_max/base; NoValueError means overflow.
-func HddSingleSine[T Float](lo, hi, base T) (T, error) {
-	return checkedSine(lo, hi, lo, base, true, false)
-}
+func HddSingleSine[T Float](lo, hi, b T) (T, error) { return sine(lo, hi, lo, b, true, false) }
 
 // CddSingleSine integrates max(mean+amp*sin(theta)-base,0) over one period, in temperature-days. InvalidInputError names invalid t_min/t_max/base; NoValueError means overflow.
-func CddSingleSine[T Float](lo, hi, base T) (T, error) {
-	return checkedSine(lo, hi, lo, base, false, false)
-}
+func CddSingleSine[T Float](lo, hi, b T) (T, error) { return sine(lo, hi, lo, b, false, false) }
 
 // HddDoubleSine averages heating sine areas for the two minima, in temperature-days. InvalidInputError names invalid t_min/t_max/t_min_next/base; NoValueError means overflow.
-func HddDoubleSine[T Float](lo, hi, next, base T) (T, error) {
-	return checkedSine(lo, hi, next, base, true, true)
-}
+func HddDoubleSine[T Float](lo, hi, next, b T) (T, error) { return sine(lo, hi, next, b, true, true) }
 
 // CddDoubleSine averages cooling sine areas for the two minima, in temperature-days. InvalidInputError names invalid t_min/t_max/t_min_next/base; NoValueError means overflow.
-func CddDoubleSine[T Float](lo, hi, next, base T) (T, error) {
-	return checkedSine(lo, hi, next, base, false, true)
-}
+func CddDoubleSine[T Float](lo, hi, next, b T) (T, error) { return sine(lo, hi, next, b, false, true) }
 
 func sineCutoff[T Float](lo, hi, base, upper T, vertical bool) T {
 	horizontal := sineArea(lo, hi, base, false) - sineArea(lo, hi, upper, false)
@@ -105,21 +91,21 @@ func cutoffSine[T Float](lo, hi, next, base, upper T, double, vertical bool) (T,
 }
 
 // CddSingleSineHorizontal returns cdd(base)-cdd(upper), in temperature-days. InvalidInputError names invalid t_min/t_max/base/upper (upper must exceed base); NoValueError means overflow.
-func CddSingleSineHorizontal[T Float](lo, hi, base, upper T) (T, error) {
-	return cutoffSine(lo, hi, lo, base, upper, false, false)
+func CddSingleSineHorizontal[T Float](lo, hi, b, upper T) (T, error) {
+	return cutoffSine(lo, hi, lo, b, upper, false, false)
 }
 
 // CddSingleSineVertical subtracts (upper-base) times the fraction above upper from horizontal cooling, in temperature-days. InvalidInputError names invalid t_min/t_max/base/upper; NoValueError means overflow.
-func CddSingleSineVertical[T Float](lo, hi, base, upper T) (T, error) {
-	return cutoffSine(lo, hi, lo, base, upper, false, true)
+func CddSingleSineVertical[T Float](lo, hi, b, upper T) (T, error) {
+	return cutoffSine(lo, hi, lo, b, upper, false, true)
 }
 
 // CddDoubleSineHorizontal averages two horizontal cutoff sine areas, in temperature-days. InvalidInputError names invalid t_min/t_max/t_min_next/base/upper; NoValueError means overflow.
-func CddDoubleSineHorizontal[T Float](lo, hi, next, base, upper T) (T, error) {
-	return cutoffSine(lo, hi, next, base, upper, true, false)
+func CddDoubleSineHorizontal[T Float](lo, hi, next, b, upper T) (T, error) {
+	return cutoffSine(lo, hi, next, b, upper, true, false)
 }
 
 // CddDoubleSineVertical averages two vertical cutoff sine areas, in temperature-days. InvalidInputError names invalid t_min/t_max/t_min_next/base/upper; NoValueError means overflow.
-func CddDoubleSineVertical[T Float](lo, hi, next, base, upper T) (T, error) {
-	return cutoffSine(lo, hi, next, base, upper, true, true)
+func CddDoubleSineVertical[T Float](lo, hi, next, b, upper T) (T, error) {
+	return cutoffSine(lo, hi, next, b, upper, true, true)
 }
