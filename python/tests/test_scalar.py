@@ -38,12 +38,13 @@ CASES = (
 
 
 @pytest.mark.parametrize(("name", "arguments", "double", "single"), CASES)
-@pytest.mark.parametrize(("suffix", "packing"), [("", "<d"), ("_f32", "<f")])
+@pytest.mark.parametrize("suffix", ["", "_f32"])
 def test_core_bits(
-    name: str, arguments: tuple[float, ...], double: int, single: int, suffix: str, packing: str
+    name: str, arguments: tuple[float, ...], double: int, single: int, suffix: str
 ) -> None:
     """Given valid inputs, when either precision runs, then its bits match Rust."""
     function = getattr(energy, name + suffix)
+    packing = "<f" if suffix else "<d"
     result = function(*arguments)
     assert isinstance(result, float)
     assert int.from_bytes(struct.pack(packing, result), "little") == (single if suffix else double)

@@ -21,7 +21,8 @@ DAILY = [
     ("cdd_double_sine_vertical", "t_min t_max t_min_next base upper"),
 ]
 
-SCALARS = DAILY + [
+SCALARS = [
+    *DAILY,
     ("hdd_monthly_erbs", "t_mean sigma base days"),
     ("cdd_monthly_erbs", "t_mean sigma base days"),
     ("balance_point", "t_set gains ua"),
