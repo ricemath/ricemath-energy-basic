@@ -120,6 +120,12 @@ Route X uses scipy/numpy float64 values for 1,384 `f64` rows and 1,381 `f32` row
 `worst` measures error in units of epsilon times the fixture scale: maxima are 3.389 (`f64`) and 2.139 (`f32`), within the fixture factor 16. These are fixture results, not a universal relative-error guarantee.
 The routes check algebra and implementation; they do not establish agreement with unread source texts, published tables or measured buildings.
 
+## C library
+
+The C library `capi/` gives the functions listed in [docs/c-api.md](docs/c-api.md) to C with the bits of the Rust result; it is stateless and builds without `std`.
+It uses `unsafe` only at the C boundary, and the Rust crate has no unsafe code.
+The C library is not published.
+
 ## Citations and licence
 
 The [specifications](spec/) record these method citations with `read: none` and `locator: missing`.
