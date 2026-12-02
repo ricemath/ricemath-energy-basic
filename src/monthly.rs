@@ -153,17 +153,13 @@ fn hitchin<T: Float>(t_mean: T, base: T, k: T, days: T, heating: bool) -> Result
     };
     finite(dd, "overflow")
 }
-
 /// Monthly heating degree days of Hitchin: `days * x / (1 - exp(-k*x))`,
 /// where `x = base - t_mean`; at zero the limit is `days/k`.
-/// Temperatures use one unit; the caller supplies positive finite `k` and `days`.
 /// # Usage
-/// Use monthly means with caller-supplied k; output is degree days.
 /// # See also
-/// [`hdd_monthly_erbs`] for a method using daily-mean deviation.
+/// [`hdd_monthly_hitchin`] gives the units and zero limit.
 /// # Errors
-/// Returns [`Error::InvalidInput`] for nonfinite temperatures or nonpositive `k`/`days`,
-/// checked in argument order; [`Error::NoValue`] for overflow.
+/// Invalid inputs fail in argument order; overflow gives [`Error::NoValue`].
 /// # Examples
 /// ```
 /// use ricemath_energy_basic::monthly::hdd_monthly_hitchin;
@@ -172,16 +168,12 @@ fn hitchin<T: Float>(t_mean: T, base: T, k: T, days: T, heating: bool) -> Result
 pub fn hdd_monthly_hitchin<T: Float>(t_mean: T, base: T, k: T, days: T) -> Result<T, Error> {
     hitchin(t_mean, base, k, days, true)
 }
-
 /// Monthly cooling degree days of Hitchin, using `x = t_mean - base`.
-/// Units and the stable zero limit follow [`hdd_monthly_hitchin`].
 /// # Usage
-/// Use monthly means with caller-supplied k; output is degree days.
 /// # See also
-/// [`hdd_monthly_erbs`] for a method using daily-mean deviation.
+/// [`hdd_monthly_hitchin`] gives the units and zero limit.
 /// # Errors
-/// Returns [`Error::InvalidInput`] for nonfinite temperatures or nonpositive `k`/`days`,
-/// checked in argument order; [`Error::NoValue`] for overflow.
+/// Invalid inputs fail in argument order; overflow gives [`Error::NoValue`].
 /// # Examples
 /// ```
 /// use ricemath_energy_basic::monthly::cdd_monthly_hitchin;
@@ -190,12 +182,10 @@ pub fn hdd_monthly_hitchin<T: Float>(t_mean: T, base: T, k: T, days: T) -> Resul
 pub fn cdd_monthly_hitchin<T: Float>(t_mean: T, base: T, k: T, days: T) -> Result<T, Error> {
     hitchin(t_mean, base, k, days, false)
 }
-
 /// Sum Hitchin degree days left to right over `[t_mean, days]` pairs.
 /// # Usage
-/// Use monthly means with caller-supplied k; output is degree days.
 /// # See also
-/// [`hdd_monthly_erbs`] for a method using daily-mean deviation.
+/// [`hdd_monthly_hitchin`] gives the units and zero limit.
 /// # Errors
 /// Returns [`Error::InvalidInput`] for empty `months` or invalid monthly arguments
 /// in slice order; [`Error::NoValue`] for monthly or sum overflow.
