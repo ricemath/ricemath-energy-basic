@@ -18,7 +18,6 @@ func checkPair[T Float](x, y []T, n int, xName, yName, reason string, r rule) er
 	return nil
 }
 
-// centered uses two passes and left-to-right sums in T; products are rounded before addition.
 func centered[T Float](n int, point func(int) (T, T)) [3]T {
 	var mx, my, xx, xy, yy, count, sx, sy T
 	for i := 0; i < n; i++ {
@@ -61,7 +60,10 @@ func regress[T Float](temps, energy []T, base T, kind DegreeDayKind) [3]T {
 		if kind == DegreeDayKindCooling {
 			gap = temps[i] - base
 		}
-		return positivePart(gap), energy[i]
+		if gap <= 0 || isNaN(gap) {
+			gap = 0
+		}
+		return gap, energy[i]
 	})
 }
 
