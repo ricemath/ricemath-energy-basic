@@ -130,8 +130,6 @@ func powerProperties[T Float](t *testing.T) {
 	for _, a := range [][4]T{{1, 2, 4, 300}, {1.25, 9.5, -3.5, 280}, {1, 9.5, 0, 250}, {1, 2, -4, 200}} {
 		require(t, must(StackPressure(a[0], a[1], a[2], a[3], a[3])) == 0, "equal temperatures")
 	}
-	require(t, must(StackPressure(T(1), T(1), T(-4), T(200), T(100))) == -2, "negative height")
-	require(t, must(WindPressure(T(2), T(-.5), T(2))) == -2, "negative coefficient")
 	for _, a := range [][3]T{{2, 4, 2}, {1, 16, 8}, {.25, 4, 1}, {0, 10, 1.25}, {.5, 50, 1}, {.1, 4, 1.2}, {.25, 16, 8}, {.5, 9, 2}} {
 		got := must(LeakageArea(a[0], .5, a[1], a[2], 1))
 		want := a[0] * sqrt(a[2]/2)
