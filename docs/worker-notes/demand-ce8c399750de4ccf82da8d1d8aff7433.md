@@ -5,3 +5,4 @@ Run the focused wasm tests and the declared gate; leave all work on disk for the
 The scalar dispatcher and C layouts match the packet; extend dispatch with typed local buffers and validate structural integers before float conversion.
 Added tests first for all seven calls, both precisions, selectors, documented C examples, malformed layouts, and empty slices; running against the scalar-only base.
 The new tests failed on the base as expected. Dispatch now passes value/error tests; adjusted the header-order check for the separate scalar and general prototype groups and documented all layouts.
+Replaced production indexing with slice patterns and separated network calls to satisfy the strict lint standard without exceptions; checking clippy before the full gate.
