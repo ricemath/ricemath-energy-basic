@@ -81,8 +81,8 @@ For daily functions `t_min_next` is the following day's minimum.
 | monthly | `hdd_monthly_erbs` | `t_mean, sigma, base, days` | Monthly heating degree days, Erbs |
 | monthly | `cdd_monthly_erbs` | `t_mean, sigma, base, days` | Monthly cooling degree days, Erbs |
 | balance | `balance_point` | `t_set, gains, ua` | Balance temperature: setpoint minus gains / ua |
-| balance | `degree_day_energy` | `ua, dd, efficiency` | Input energy: 24 ua dd / efficiency |
-| balance | `ua_from_energy` | `energy, dd, efficiency` | Heat loss coefficient, inverse of energy |
+| balance | `degree_day_energy` | `ua, degree_days, efficiency` | Input energy: 24 ua degree_days / efficiency |
+| balance | `ua_from_energy` | `energy, degree_days, efficiency` | Heat loss coefficient, inverse of energy |
 | infiltration | `sherman_grimsrud_flow` | `ela, dt, wind, c_stack, c_wind` | Basic infiltration flow |
 | infiltration | `enhanced_flow` | `c, n, dt, wind, c_stack, c_wind, shelter` | Enhanced infiltration flow |
 | infiltration | `air_changes_per_hour` | `flow, volume` | 3600 flow / volume |
@@ -210,4 +210,15 @@ libraries and compares each output with this block:
 
 <!-- expected output of capi/examples/example.c -->
 ```text
+hdd_met_office 4.125
+hdd_single_sine 4.0809883631383626
+degree_day_sum 8.6524889409269878
+balance_point 18
+enhanced_flow 0.046927669963889612
+power_law_fit 0.09415418501195208 0.62872002987616427 0.99998771599245961
+rc1_step 20
+two_node_step 18.525565036340161 18.986967529512924
+hdd_single_sine_f32 4.08098793
+error code=513 kind=1 name=invalid_input position=1 field=t_max reason=must be at least t_min
+error code=257 kind=1 name=invalid_input position=0 field=c_air reason=must be finite and greater than 0
 ```
