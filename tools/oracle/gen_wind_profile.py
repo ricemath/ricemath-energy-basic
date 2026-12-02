@@ -10,8 +10,12 @@ import mpmath as mp
 import numpy as np
 import scipy
 
-
-FUNCTIONS = ("wind_speed_power_law", "wind_speed_log_law", "wind_speed_site", "wind_pressure_at_height")
+FUNCTIONS = (
+    "wind_speed_power_law",
+    "wind_speed_log_law",
+    "wind_speed_site",
+    "wind_pressure_at_height",
+)
 
 
 def cases(function: str) -> list[list[float]]:
@@ -46,7 +50,11 @@ def cases(function: str) -> list[list[float]]:
     return rows
 
 
-def evaluate(function: str, a: list[float], dtype: type[np.float32] | type[np.float64] | None = None) -> float:
+def evaluate(
+    function: str,
+    a: list[float],
+    dtype: type[np.float32] | type[np.float64] | None = None,
+) -> float:
     """Evaluate a profile in high precision or the target NumPy type."""
     cast = mp.mpf if dtype is None else dtype
     v = [cast(x) for x in a]
@@ -55,7 +63,11 @@ def evaluate(function: str, a: list[float], dtype: type[np.float32] | type[np.fl
         return float(speed * (z / ref) ** alpha)
     if function == "wind_speed_log_law":
         speed, ref, z, z0 = v
-        return float(speed * np.log(z / z0) / np.log(ref / z0) if dtype else speed * mp.log(z / z0) / mp.log(ref / z0))
+        return float(
+            speed * np.log(z / z0) / np.log(ref / z0)
+            if dtype
+            else speed * mp.log(z / z0) / mp.log(ref / z0)
+        )
     if function == "wind_speed_site":
         speed, zmet, amet, dmet, z, alpha, delta = v
         return float(speed * (dmet / zmet) ** amet * (z / delta) ** alpha)
@@ -69,7 +81,15 @@ def invalid(function: str, a: list[float]) -> str | None:
     names = {
         "wind_speed_power_law": ["speed_ref", "z_ref", "z", "alpha"],
         "wind_speed_log_law": ["speed_ref", "z_ref", "z", "z0"],
-        "wind_speed_site": ["speed_met", "z_met", "alpha_met", "delta_met", "z", "alpha", "delta"],
+        "wind_speed_site": [
+            "speed_met",
+            "z_met",
+            "alpha_met",
+            "delta_met",
+            "z",
+            "alpha",
+            "delta",
+        ],
         "wind_pressure_at_height": ["rho", "cp", "speed_ref", "z_ref", "z", "alpha"],
     }[function]
     for name, value in zip(names, a, strict=True):
@@ -77,7 +97,10 @@ def invalid(function: str, a: list[float]) -> str | None:
             return name
         if name in {"speed_ref", "speed_met", "alpha", "alpha_met"} and value < 0:
             return name
-        if name in {"rho", "z_ref", "z", "z_met", "delta", "delta_met", "z0"} and value <= 0:
+        if (
+            name in {"rho", "z_ref", "z", "z_met", "delta", "delta_met", "z0"}
+            and value <= 0
+        ):
             return name
     if function == "wind_speed_log_law" and (a[3] >= a[1] or a[3] >= a[2]):
         return "z0"
@@ -110,17 +133,27 @@ def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
             if not math.isfinite(oracle) or not math.isfinite(mirror):
                 lines.append(f"{function}\t{enc}\tNoValue\t0\t16\t0\t0")
                 continue
-            scale = abs(oracle) * (1 + sum(abs(math.log(float(args[i]) / float(args[j]))) * abs(float(args[k])) for i, j, k in []))
+            scale = abs(oracle) * (
+                1
+                + sum(
+                    abs(math.log(float(args[i]) / float(args[j]))) * abs(float(args[k]))
+                    for i, j, k in []
+                )
+            )
             scale = max(scale, abs(oracle), 1e-300)
             ratio = 4 * abs(mirror - oracle) / (eps * scale)
             k = 16
             while k < ratio:
                 k *= 2
             x = evaluate(function, [float(q) for q in args], np.float64)
-            lines.append(f"{function}\t{enc}\tok\t{mp.nstr(oracle, 65)}\t{k}\t{mp.nstr(scale, 65)}\t{x!r}")
+            lines.append(
+                f"{function}\t{enc}\tok\t{mp.nstr(oracle, 65)}\t{k}\t{mp.nstr(scale, 65)}\t{x!r}"
+            )
     target = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     target.mkdir(exist_ok=True)
-    (target / f"wind_profile{suffix}.tsv").write_text("\n".join(lines) + "\n", encoding="utf-8")
+    (target / f"wind_profile{suffix}.tsv").write_text(
+        "\n".join(lines) + "\n", encoding="utf-8"
+    )
 
 
 def main() -> None:
