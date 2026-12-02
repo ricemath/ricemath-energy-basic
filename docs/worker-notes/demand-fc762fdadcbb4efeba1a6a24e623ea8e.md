@@ -5,3 +5,4 @@ Confirmed 582 Go lines; CodeGraph index contains no symbols. Consolidating order
 Focused race tests passed after validation reuse. Retaining every fixture row and core flow/neutral properties; trimming overlapping supplemental error, overflow, cross-precision, and wind identity ports to meet 400 lines.
 All fixture replays pass, including the actual 17 neutral rows per type. Final size reduction keeps arithmetic order and core property checks; running the full project gate next.
 Go files now total 400 lines. Full gate reached Go staticcheck, then failed writing its read-only default cache; rerunning with temporary writable caches, without changing project configuration.
+Writable caches resolved the environment failure. Gosec rejected the shortened variable-path reader; restored fs.ReadFile with os.DirFS, keeping the Go total at 400 lines, and rerunning the gate.

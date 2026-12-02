@@ -2,6 +2,7 @@ package energybasic
 
 import (
 	"errors"
+	"io/fs"
 	"math"
 	"os"
 	"strings"
@@ -37,7 +38,7 @@ func powerReplay[T Float](t *testing.T) {
 }
 
 func powerData[T Float](t *testing.T, name string) []string {
-	b, err := os.ReadFile("../tests/data/" + name + map[bool]string{true: "_f32"}[is32[T]()] + ".tsv")
+	b, err := fs.ReadFile(os.DirFS("../tests/data"), name+map[bool]string{true: "_f32"}[is32[T]()]+".tsv")
 	require(t, err == nil, "read data: %v", err)
 	return strings.Split(strings.TrimSpace(string(b)), "\n")
 }
@@ -154,7 +155,6 @@ func neutralProperties[T Float](t *testing.T) {
 	invalidName(t, err, "out")
 }
 
-// Given invalid stack inputs, validation returns the first Rust input name.
 func TestStackPressureInputOrder(t *testing.T) {
 	for name, a := range map[string][5]float64{
 		"rho_out": {-1, math.NaN(), 0, 0, 0},
