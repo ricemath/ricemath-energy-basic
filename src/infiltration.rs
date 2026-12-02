@@ -249,10 +249,10 @@ pub fn ach_from_decay<T: Float>(c0: T, c1: T, c_out: T, dt: T) -> Result<T, Erro
     check("c1", c1, Rule::Finite)?;
     check("c_out", c_out, Rule::Finite)?;
     check("dt", dt, Rule::Positive)?;
-    if !(c0 > c_out) {
+    if c0 <= c_out {
         return Err(invalid("c0", "must be greater than c_out"));
     }
-    if !(c1 > c_out) {
+    if c1 <= c_out {
         return Err(invalid("c1", "must be greater than c_out"));
     }
     finite(
@@ -307,7 +307,7 @@ pub fn ach_from_decay_series<T: Float>(times: &[T], conc: &[T], c_out: T) -> Res
     }
     check("c_out", c_out, Rule::Finite)?;
     for &c in conc {
-        if !(c > c_out) {
+        if c <= c_out {
             return Err(invalid("conc", "must be greater than c_out"));
         }
     }
@@ -330,7 +330,7 @@ pub fn ach_from_decay_series<T: Float>(times: &[T], conc: &[T], c_out: T) -> Res
         sum_tt = sum_tt + dev_t * dev_t;
         sum_ty = sum_ty + dev_t * ((c - c_out).ln() - mean_y);
     }
-    if !(sum_tt > T::ZERO) {
+    if sum_tt <= T::ZERO {
         return Err(invalid("times", "must not all be equal"));
     }
     finite(-(sum_ty / sum_tt), "air change rate is not finite")
@@ -377,7 +377,7 @@ pub fn ach_from_constant_injection<T: Float>(
     check("conc", conc, Rule::Finite)?;
     check("c_out", c_out, Rule::Finite)?;
     check("volume", volume, Rule::Positive)?;
-    if !(conc > c_out) {
+    if conc <= c_out {
         return Err(invalid("conc", "must be greater than c_out"));
     }
     finite(
