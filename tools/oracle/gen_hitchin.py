@@ -3,6 +3,7 @@ import argparse
 import datetime as dt
 import pathlib
 import platform
+
 import mpmath as mp
 import numpy as np
 import scipy
@@ -50,7 +51,7 @@ def generate(dtype: type[np.float32] | type[np.float64], date: dt.date) -> None:
         bound = 4
         while bound < 4 * abs(float(mirror) - o) / (float(np.finfo(dtype).eps) * scale):
             bound *= 2
-        lines.append(prefix + f"ok\t{mp.nstr(o, 72)}\t{bound}\t{mp.nstr(scale, 72)}\t{float(cross)!r}")
+        lines.append(prefix + f"ok\t{mp.nstr(o, 70)}\t{bound}\t{mp.nstr(scale, 70)}\t{float(cross)!r}")
     lines.append(lines[2].replace("hdd_monthly_hitchin", "degree_days_hitchin_months"))
     suffix = "_f32" if dtype is np.float32 else ""
     target = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
