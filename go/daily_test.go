@@ -2,7 +2,7 @@ package energybasic
 
 import (
 	"errors"
-	"io/fs"
+	"fmt"
 	"math"
 	"os"
 	"strings"
@@ -31,35 +31,27 @@ func TestHddMeanCddMeanHddMetOfficeCddMetOfficeReplay(t *testing.T) {
 	dailyReplay[float32](t)
 }
 
-func dataRows[T Float](t *testing.T, name string) [][]string {
-	t.Helper()
-	if is32[T]() {
-		name += "_f32"
-	}
-	data, err := fs.ReadFile(os.DirFS("../tests/data"), name+".tsv")
-	require(t, err == nil, "%v", err)
-	var rows [][]string
-	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
-		if !strings.HasPrefix(line, "#") {
-			rows = append(rows, strings.Split(line, "\t"))
-		}
-	}
-	return rows
-}
-
-func comma[T Float](s string) []T { return parseFields(s, ",", func(v string) T { return T(num(v)) }) }
-
+func comma[T Float](s string) []T                        { return parseFields(s, ",", func(v string) T { return T(num(v)) }) }
 func scalarResult[T Float](v T, err error) ([]T, error)  { return []T{v}, err }
 func lineResult[T Float](v [3]T, err error) ([]T, error) { return v[:], err }
 func baseResult[T Float](v [4]T, err error) ([]T, error) { return v[:], err }
 func replayData[T Float](t *testing.T, name string, want int) {
-	rows, r := dataRows[T](t, name), replayReport{}
-	for _, f := range rows {
+	suffix := ""
+	if is32[T]() {
+		suffix = "_f32"
+	}
+	data, err := os.ReadFile("../tests/data/" + name + suffix + ".tsv")
+	require(t, err == nil, "%v", err)
+	r := replayReport{}
+	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
+		if strings.HasPrefix(line, "#") {
+			continue
+		}
+		f := strings.Split(line, "\t")
 		p, temps, energy, kind, offset := []T(nil), []T(nil), []T(nil), DegreeDayKindHeating, 0
 		if name == "triangle" {
 			p = comma[T](f[1])
-		}
-		if name != "triangle" {
+		} else {
 			p, temps, energy, offset = comma[T](f[2]), comma[T](f[3]), comma[T](f[4]), 3
 			if f[1] == "cooling" {
 				kind = DegreeDayKindCooling
@@ -74,33 +66,33 @@ func replayData[T Float](t *testing.T, name string, want int) {
 			"variable_base_fit":     func() ([]T, error) { return baseResult(VariableBaseFit(temps, energy, kind, p[0], p[1], int(p[2]))) },
 		}
 		y, err := calls[f[0]]()
-		r.Rows++
 		status := f[2+offset]
-		if status != "ok" {
-			r.ErrorRows++
-			var invalid *InvalidInputError
-			require(t, status == "NoValue" && errors.Is(err, ErrNoValue) || errors.As(err, &invalid) && invalid.Name == status, "%s: %v", f, err)
+		if status == "ok" {
+			status = "-"
+		} else if status != "NoValue" {
+			status = "InvalidInput:" + status
+		}
+		if err != nil || status != "-" {
+			r.Rows++
+			require(t, len(checkReplayRow(line, func(string) string { return status }, T(0), err, &r)) == 0, "error %s: %v", line, err)
 			continue
 		}
-		require(t, err == nil, "%s: %v", f, err)
-		o, k, x := comma[float64](f[3+offset]), num(f[4+offset]), comma[float64](f[6+offset])
-		r.XRows++
-		require(t, len(y) == len(o) && len(o) == len(x) && k >= 16 && math.Mod(math.Log2(k), 1) == 0, "shape/bound %s", f)
+		o, k, scales, x := comma[float64](f[3+offset]), num(f[4+offset]), comma[float64](f[5+offset]), comma[float64](f[6+offset])
+		require(t, len(y) == len(o) && len(o) == len(x) && k >= 16 && math.Mod(math.Log2(k), 1) == 0, "shape/bound %s", line)
 		for i, v := range y {
-			bound, xb := 0., 0.
+			scale, coarse := scales[min(i, len(scales)-1)], 1e-6
 			if name == "triangle" {
-				for _, a := range append([]float64{o[i]}, comma[float64](f[1])...) {
-					bound += k * float64(epsilon[T]()) * math.Abs(a)
-					xb += (1e-7 + k*float64(epsilon[T]())) * math.Abs(a)
+				scale, coarse = math.Abs(o[i]), 1e-7
+				for _, a := range comma[float64](f[1]) {
+					scale += math.Abs(a)
 				}
-			} else {
-				s := comma[float64](f[5+offset])[i]
-				bound = k * float64(epsilon[T]()) * s
-				xb = bound + 1e-6*s
 			}
-			r.Worst = math.Max(r.Worst, math.Abs(float64(v)-o[i])/(bound/k))
-			require(t, isFinite(v) && math.Abs(float64(v)-o[i]) <= bound && math.Abs(float64(v)-x[i]) <= xb, "%s: got %v want %v bound %v", f, v, o[i], bound)
+			col := map[string]string{"error": "-", "o": fmt.Sprint(o[i]), "k": fmt.Sprint(k), "scale": fmt.Sprint(scale), "x": "-"}
+			require(t, len(checkReplayRow(line, func(c string) string { return col[c] }, v, nil, &r)) == 0, "oracle %s: %v", line, v)
+			require(t, math.Abs(float64(v)-x[i]) <= (k*float64(epsilon[T]())+coarse)*scale, "X %s: %v", line, v)
 		}
+		r.Rows++
+		r.XRows++
 	}
 	t.Logf("%s: %+v", name, r)
 	require(t, r.Rows == want && r.ErrorRows > 0 && r.XRows > 0, "report %+v", r)
