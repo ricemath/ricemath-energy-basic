@@ -60,6 +60,15 @@ def require(condition: object, context: str) -> None:
         raise SystemExit(message)
 
 
+def parse(pattern: str, context: str) -> re.Match[str]:
+    """Match a supported source shape or reject it with its original context."""
+    match = re.fullmatch(pattern, context)
+    if match is None:
+        message = f"unsupported: {context}"
+        raise SystemExit(message)
+    return match
+
+
 def structs(source: str) -> list[str]:
     """Render each C layout in source order, rejecting unknown fields."""
     result = []
@@ -74,8 +83,7 @@ def structs(source: str) -> list[str]:
         for real, suffix in ([("double", ""), ("float", "_f32")] if generic else [("", "")]):
             declarations = []
             for field in fields:
-                parsed = re.fullmatch(r"\s*pub (\w+): (.+?)\s*", field)
-                require(parsed, field)
+                parsed = parse(r"\s*pub (\w+): (.+?)\s*", field)
                 arg, kind = parsed.groups()
                 require(kind in FIELDS and (kind != "T" or generic), field)
                 declarations.append(FIELDS[kind].format(r=real, a=arg) + ";")
@@ -99,8 +107,7 @@ def exports(source: str) -> list[str]:
         # This existing private helper emits Rust bodies, not C exports.
         if line.startswith("network_body! { "):
             continue
-        match = EXPORT.fullmatch(line)
-        require(match, line)
+        match = parse(EXPORT.pattern, line)
         macro, doc, name, twin, _body, args, output = match.groups()
         require(twin == name + "_f32" and name.startswith("rm_energybasic_"), line)
         require((macro == "direct" and output == "real") or (
@@ -113,7 +120,7 @@ def exports(source: str) -> list[str]:
             require(all(kind == "real" for _, kind in parameters), line)
             parameters.append(["out", "real_out"])
         result.append(f"/* {doc} */")
-        for real, suffix, function in [("double", "", name), ("float", "_f32", twin)]:
+        for real, suffix, function in (("double", "", name), ("float", "_f32", twin)):
             params = [KINDS[kind].format(r=real, s=suffix, a=arg) for arg, kind in parameters]
             params.append("rm_energybasic_error_detail *detail")
             result.append(f"int32_t {function}({', '.join(params)});")
@@ -128,8 +135,7 @@ def generate(source: str) -> str:
     constants = []
     for line in source.splitlines():
         if line.startswith("pub const RM_"):
-            match = re.fullmatch(r"pub const (RM_\w+): (i32|u32) = (\d+);", line)
-            require(match, line)
+            match = parse(r"pub const (RM_\w+): (i32|u32) = (\d+);", line)
             name, kind, value = match.groups()
             constants.append(f"#define {name} {value}{'u' if kind == 'u32' else ''}")
     return "\n".join([
