@@ -18,20 +18,17 @@ func fitTests[T Float](t *testing.T) {
 		n = 66
 	}
 	replayData[T](t, "variable_base", n)
-	dp, q := []T{10, 20, 30, 40, 50}, make([]T, 5)
-	for i, p := range dp {
-		q[i] = T(.3 * math.Pow(float64(p), .6))
-	}
 	tol := max(T(1e-12), 32*epsilon[T]())
-	for _, factor := range []T{1, 2} {
-		f := must(NewPowerLawFit(dp, q))
-		require(t, abs(f.C-.3*factor) < tol && abs(f.N-.6) < tol && abs(f.RSquared-1) < tol, "fit %+v", f)
-		slices.Reverse(dp)
-		slices.Reverse(q)
-		rev := must(NewPowerLawFit(dp, q))
-		require(t, abs(rev.C-f.C) < tol && abs(rev.N-f.N) < tol && abs(rev.RSquared-f.RSquared) < tol, "reverse")
-		for i := range q {
-			q[i] *= 2
+	for _, c := range []T{.3, .6} {
+		dp, q := []T{10, 20, 30, 40, 50}, make([]T, 5)
+		for i, p := range dp {
+			q[i] = T(float64(c) * math.Pow(float64(p), .6))
+		}
+		for range 2 {
+			f := must(NewPowerLawFit(dp, q))
+			require(t, abs(f.C-c) < tol && abs(f.N-.6) < tol && abs(f.RSquared-1) < tol, "exact/scaled/reversed %+v", f)
+			slices.Reverse(dp)
+			slices.Reverse(q)
 		}
 	}
 	for _, kind := range []DegreeDayKind{DegreeDayKindHeating, DegreeDayKindCooling} {
