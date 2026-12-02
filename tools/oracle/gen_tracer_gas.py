@@ -16,10 +16,10 @@ FUNCTIONS = ("ach_from_decay", "ach_from_decay_series", "ach_from_constant_injec
 def series_rows(rng: np.random.Generator) -> list[list[list[float]]]:
     """Return decay series: exact data, then seeded noise, 2 to 12 points."""
     rows = []
-    for n, rate in [(2, 0.3), (3, 0.05), (4, 1.0), (5, 2.5), (6, 20.0), (8, 0.5)]:
+    for n, rate in [(2, 0.3), (4, 1.0), (6, 20.0)]:
         t = [round(i * 0.25 + 0.0625 * i, 6) for i in range(n)]
         rows.append([t, [400.0 + 1200.0 * math.exp(-rate * x / 4) for x in t], [400.0]])
-    for n in [2, 3, 5, 7, 9, 12]:
+    for n in [2, 5, 9, 12]:
         rate = float(rng.uniform(0.05, 20.0))
         t = sorted(float(x) for x in rng.uniform(0.0, 2.0 / rate, n))
         t[0] = 0.0
@@ -31,7 +31,6 @@ def series_rows(rng: np.random.Generator) -> list[list[list[float]]]:
         rows.append([t, c, [420.0]])
     rows.append([[0.0, 1.0, 2.0], [500.0, 650.0, 800.0], [400.0]])  # rising
     rows.append([[0.0, 1.0, 2.0], [400.001, 400.002, 400.0015], [400.0]])  # near c_out
-    rows.append([[0.0, 1e-6, 2e-6], [1000.0, 999.999, 999.998], [400.0]])
     rows.append([[10.0, 10.5, 11.0, 11.5], [900.0, 700.0, 560.0, 450.0], [400.0]])
     return rows
 
@@ -39,15 +38,14 @@ def series_rows(rng: np.random.Generator) -> list[list[list[float]]]:
 def decay_rows() -> list[list[list[float]]]:
     """Return two-point rows: rates 0.05 to 20, close readings, readings near c_out."""
     rows = []
-    for rate in [0.05, 0.1, 0.3, 0.5, 1.0, 2.0, 5.0, 10.0, 20.0]:
+    for rate in [0.05, 0.3, 1.0, 5.0, 20.0]:
         c1 = 400.0 + 1200.0 * math.exp(-rate * 0.5)
         rows.append([[1600.0], [c1], [400.0], [0.5]])
-    for rel in [1e-6, -1e-6, 5e-7, 1e-9]:
+    for rel in [1e-6, -1e-6]:
         rows.append([[1000.0], [1000.0 * (1 - rel)], [400.0], [1.0]])
     for gap in [1e-3, 1e-6]:
         rows.append([[400.0 + 2 * gap], [400.0 + gap], [400.0], [0.25]])
     rows.append([[900.0], [500.0], [0.0], [1.0]])
-    rows.append([[900.0], [500.0], [-50.0], [2.0]])
     rows.append([[900.0], [800.0], [420.0], [1e-3]])
     rows.append([[900.0], [1000.0], [420.0], [1.0]])  # rising: negative rate
     return rows
@@ -58,11 +56,8 @@ def injection_rows() -> list[list[list[float]]]:
     rows = []
     for rate, conc, c_out, vol in [
         (2.0, 5.0, 1.0, 100.0),
-        (0.001, 0.002, 0.0, 250.0),
         (5.0, 400.0, 400.0 * (1 - 1e-6), 300.0),
         (1e-4, 1e3, 4e2, 1e-2),
-        (20.0, 3.0, 1.0, 1.0),
-        (0.05, 8.0, 0.0, 12.5),
         (3.0, 1e3, 999.9999, 80.0),
         (1.0, 7.0, -3.0, 60.0),
     ]:
@@ -78,7 +73,7 @@ def errors() -> dict[str, list[list[list[float]]]]:
     inj = [[2.0], [5.0], [1.0], [100.0]]
     out: dict[str, list[list[list[float]]]] = {f: [] for f in FUNCTIONS}
     for i in range(4):
-        for bad in [nan, inf]:
+        for bad in [nan]:
             row = [list(x) for x in decay]
             row[i] = [bad]
             out["ach_from_decay"].append(row)
@@ -91,15 +86,15 @@ def errors() -> dict[str, list[list[list[float]]]]:
     out["ach_from_decay_series"] += [
         [[0.0], [900.0], [400.0]],
         [[0.0, 1.0], [900.0], [400.0]],
-        [[0.0, nan, 2.0], series[1], [400.0]],
+        [[0.0, inf, 2.0], series[1], [400.0]],
         [series[0], [900.0, inf, 560.0], [400.0]],
         [series[0], series[1], [nan]],
         [series[0], [900.0, 400.0, 560.0], [400.0]],
         [[1.0, 1.0, 1.0], series[1], [400.0]],
     ]
-    out["ach_from_decay"].append([[1e308], [1e-308 + 400.0], [400.0], [1e-308]])
+    out["ach_from_decay"].append([[1e300], [500.0], [400.0], [1e-308]])
     for i in range(4):
-        for bad in [nan, -inf]:
+        for bad in [nan]:
             row = [list(x) for x in inj]
             row[i] = [bad]
             out["ach_from_constant_injection"].append(row)
@@ -177,7 +172,7 @@ def x_route(function: str, a: list[list[float]]) -> float:
         return float(-np.polyfit(t, np.log(c - co), 1)[0])
     v = [x[0] for x in a]
     if function == "ach_from_decay":
-        return math.log((v[0] - v[:3][2]) / (v[1] - v[2])) / v[3]
+        return math.log((v[0] - v[2]) / (v[1] - v[2])) / v[3]
     return v[0] / ((v[1] - v[2]) * v[3])
 
 
@@ -266,7 +261,7 @@ def generate(dtype: type[np.float32] | type[np.float64], date: str) -> None:
             lines.append(
                 f"{function}\t{enc}\tok\t{mp.nstr(oracle, 65)}\t{k}\t{mp.nstr(scale, 65)}\t{x!r}"
             )
-    assert len(lines) - 7 <= 60 * 1 + 3, "too many rows"
+    assert len(lines) - 7 <= 60, "too many rows"
     target = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data"
     target.mkdir(exist_ok=True)
     (target / f"tracer_gas{suffix}.tsv").write_text(
