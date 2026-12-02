@@ -22,11 +22,11 @@ def generate(dtype: type[np.float32] | type[np.float64], date: dt.date) -> None:
     rows += [[math.nan, 0, 1, 30], [0, math.inf, 1, 30], [0, 0, math.inf, 30], [0, 0, 1, math.nan]]
     rows += [[-1e38, 0, 1, 30]]
     lines = [
-        f"# gen_hitchin.py version 1; {date}; Python {platform.python_version()}; "
-        f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}",
+        (f"# gen_hitchin.py version 1; {date}; Python {platform.python_version()}; "
+        f"mpmath {mp.__version__}; numpy {np.__version__}; scipy {scipy.__version__}"),
         "# O: 70 digits; S: 100 digits with mpmath limit at zero; X: plain float64",
-        "# bound: k eps scale; scale=|o|+days*(|t|+|base|); "
-        "k power of two >=4 and >=4*mirror error/(eps*scale)",
+        ("# bound: k eps scale; scale=|o|+days*(|t|+|base|); "
+        "k power of two >=4 and >=4*mirror error/(eps*scale)"),
     ]
     for raw in rows:
         a = [dtype(v) for v in raw]
