@@ -12,7 +12,7 @@ pub enum Fault {
     /// Invalid call shape, with a static explanation.
     BadCall(&'static str),
     /// C status and caller-owned error detail.
-    Code(i32, RmEnergybasicErrorDetail),
+    Code(i32, Box<RmEnergybasicErrorDetail>),
 }
 const EMPTY_DETAIL: RmEnergybasicErrorDetail = RmEnergybasicErrorDetail {
     code: 0,
@@ -55,7 +55,7 @@ macro_rules! functions {
                         let code = unsafe { capi::$f64($(T::from_f64(*$arg).to_f64()),+, &raw mut value, &raw mut detail) };
                         (code, value)
                     };
-                    if code != 0 { return Err(Fault::Code(code, detail)); }
+                    if code != 0 { return Err(Fault::Code(code, Box::new(detail))); }
                     out.push(value);
                     Ok(())
                 },)+
@@ -117,7 +117,7 @@ fn run<T: Float>(function: u32) -> i32 {
     STATE.with_borrow_mut(|s| {
         s.detail = match call::<T>(function, &s.args, &mut s.results) {
             Ok(()) => EMPTY_DETAIL,
-            Err(Fault::Code(_, detail)) => detail,
+            Err(Fault::Code(_, detail)) => *detail,
             Err(Fault::BadCall(reason)) => {
                 let mut detail = EMPTY_DETAIL;
                 detail.code = RM_ENERGYBASIC_WASM_BAD_CALL;
@@ -227,6 +227,11 @@ mod tests {
         };
         assert_eq!(code, 513);
         assert_eq!(text(&expected.field), "t_max");
+        let mut results = vec![123.0];
+        let fault = call::<f64>(0, &[10.0, 5.0, 18.0], &mut results).unwrap_err();
+        assert!(size_of::<Fault>() < size_of::<RmEnergybasicErrorDetail>());
+        assert!(results.is_empty());
+        assert!(matches!(fault, Fault::Code(status, _) if status == code));
         load(&[10.0, 5.0, 18.0]);
         assert_eq!(run::<f64>(0), code);
         STATE.with_borrow(|s| {

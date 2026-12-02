@@ -4,3 +4,5 @@ I will run the focused WASM tests, attempt the target build/import inspection, a
 The launcher owns commits; verification results and any environment limits will be recorded here.
 
 Progress: Existing crate and docs are present; Fault::Code still needs the owner-required box. Running native tests and clippy before the fix.
+
+Progress: Reproduced clippy::result_large_err and a failing regression assertion for the oversized Fault. Boxed the C detail and copied it back through the box; focused verification and WASM target build are running.
