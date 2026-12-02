@@ -110,3 +110,71 @@ func TestHddSingleSineInvalidInputs(t *testing.T) {
 		}
 	}
 }
+
+func TestCddSingleSineProperties(t *testing.T) {
+	for _, day := range [][2]float64{{-12, -2}, {4, 16}, {20, 30}, {8, 8}} {
+		lo, hi := day[0], day[1]
+		for _, b := range []float64{-5, 10, 25, lo - 10, lo, hi, hi + 10, (lo + hi) / 2} {
+			h, c := must(HddSingleSine(lo, hi, b)), must(CddSingleSine(lo, hi, b))
+			require(t, math.Abs(h-c-(b-(lo+hi)/2)) <= 8*epsilon[float64]()*(math.Abs(lo)+math.Abs(hi)+math.Abs(b)), "identity %v %v", day, b)
+			if b <= lo || b >= hi {
+				require(t, h == must(HddMean(lo, hi, b)) && c == must(CddMean(lo, hi, b)), "endpoints")
+			}
+			for i, s := range []float64{h, c} {
+				d := []float64{must(HddDoubleSine(lo, hi, lo, b)), must(CddDoubleSine(lo, hi, lo, b))}[i]
+				require(t, s >= 0 && d >= 0 && math.Abs(float64(math.Float64bits(s))-float64(math.Float64bits(d))) <= 2, "repeated minimum")
+			}
+			for name, call := range sineCalls[float32]() {
+				if strings.Contains(name, "horizontal") || strings.Contains(name, "vertical") {
+					continue
+				}
+				a := []float32{float32(lo), float32(hi), float32(b)}
+				if strings.Contains(name, "double") {
+					a = []float32{float32(lo), float32(hi), float32(lo + 1), float32(b)}
+					if lo == hi {
+						a[2] = float32(lo)
+					}
+				}
+				wide := make([]float64, len(a))
+				for i, v := range a {
+					wide[i] = float64(v)
+				}
+				n, w := must(call(a)), must(sineCalls[float64]()[name](wide))
+				require(t, math.Abs(float64(n)-w) <= 16*float64(epsilon[float32]())*(math.Abs(lo)+math.Abs(hi)+math.Abs(b)), "precision %s", name)
+			}
+		}
+	}
+}
+
+func TestCddDoubleSineHorizontalVerticalProperties(t *testing.T) {
+	for _, a := range [][4]float64{{-10, 20, -5, -15}, {5, 25, 12, 0}} {
+		lo, hi, next, b := a[0], a[1], a[2], a[3]
+		for _, u := range []float64{lo - 1, lo, next, (lo + hi) / 2, hi, hi + 1} {
+			h, v := must(CddDoubleSineHorizontal(lo, hi, next, b, u)), must(CddDoubleSineVertical(lo, hi, next, b, u))
+			require(t, v <= h+1e-12 && v >= -1e-12, "ordering")
+			for _, vertical := range []bool{false, true} {
+				single, double := CddSingleSineHorizontal[float64], CddDoubleSineHorizontal[float64]
+				if vertical {
+					single, double = CddSingleSineVertical[float64], CddDoubleSineVertical[float64]
+				}
+				s, d := must(single(lo, hi, b, u)), must(double(lo, hi, next, b, u))
+				require(t, math.Abs(d-(.5*s+.5*must(single(next, hi, b, u)))) <= 1e-12, "average")
+				if u >= hi {
+					require(t, s == must(CddSingleSine(lo, hi, b)), "outside")
+				}
+				if u < min(lo, next) {
+					want := u - b
+					if vertical {
+						want = 0
+					}
+					require(t, math.Abs(d-want) < 1e-12, "below range")
+				}
+				for _, boundary := range []float64{lo, next, hi} {
+					for _, offset := range []float64{-1e-9, 1e-9} {
+						require(t, math.Abs(must(double(lo, hi, next, b, boundary+offset))-must(double(lo, hi, next, b, boundary))) < 1e-3, "continuity")
+					}
+				}
+			}
+		}
+	}
+}
