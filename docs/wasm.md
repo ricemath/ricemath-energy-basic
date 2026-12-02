@@ -230,3 +230,36 @@ arguments, code, results, detail field. Arguments and successful results are com
 The last line is `END 5052`: 2526 rows per precision (2286 values and 240 cutoff rows).
 The replay requires all 36 function names and reports at most 20 differences before failing.
 Successful checks print `types check:` and `wasm replay:` summaries.
+
+
+## Example
+
+The ES module [wasm/js/example.mjs](../wasm/js/example.mjs) uses only the Node standard
+library and the local wrapper. It calls the same functions in the same order as the
+[C example](c-api.md#example), then prints two `EnergyBasicError` details.
+Every printed number comes from the module. Double-precision values use JavaScript
+`String(value)`; the f32 result uses `toPrecision(9)`.
+
+Run the gate to build and copy the module, then run from the repository root:
+
+```sh
+node wasm/js/example.mjs target/wasm/ricemath_energy_basic_wasm.wasm
+```
+
+The example exits with code 0. The gate compares its output with this block and fails
+if they differ:
+
+<!-- expected output of wasm/js/example.mjs -->
+```text
+hdd_met_office 4.125
+hdd_single_sine 4.0809883631383626
+degree_day_sum 8.652488940926988
+balance_point 18
+enhanced_flow 0.04692766996388961
+power_law_fit 0.09415418501195208 0.6287200298761643 0.9999877159924596
+rc1_step 20
+two_node_step 18.52556503634016 18.986967529512924
+hdd_single_sine_f32 4.08098793
+error code=513 position=1 field=t_max reason=must be at least t_min
+error code=257 position=0 field=c_air reason=must be finite and greater than 0
+```
