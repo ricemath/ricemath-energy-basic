@@ -3,3 +3,4 @@ Start with failing Rust tests, generate independent reference data, then impleme
 Validate focused tests and the project gate without changing shared files or fixtures.
 Confirmed the new tests fail on missing public functions; added validated volume-balance bisection and flow output.
 CodeGraph reports an empty index; direct repository reads are used without creating an index.
+Generated both reference files independently; focused f32/f64 tests and volume-balance properties pass.
