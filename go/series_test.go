@@ -1,7 +1,6 @@
 package energybasic
 
 import (
-	"io/fs"
 	"math"
 	"os"
 	"reflect"
@@ -46,7 +45,7 @@ func TestEveryRustFunctionHasAGoFunction(t *testing.T) {
 	seen := map[string]bool{}
 	pattern := regexp.MustCompile(`(?m)^pub fn ([a-z0-9_]+)`)
 	for _, module := range []string{"balance", "daily", "fit", "infiltration", "monthly", "power_law", "rc1", "rc2", "sine", "series"} {
-		data, err := fs.ReadFile(os.DirFS("../src"), module+".rs")
+		data, err := os.ReadFile("../src/" + module + ".rs")
 		require(t, err == nil, "%v", err)
 		for _, match := range pattern.FindAllStringSubmatch(strings.SplitN(string(data), "#[cfg(test)]", 2)[0], -1) {
 			name := match[1]
@@ -108,7 +107,7 @@ func sineSeriesData[T Float](t *testing.T, name string) {
 		if name == "sine_cutoff" {
 			y, callErr = scalarResult(sineCalls[T]()[f[0]](comma[T](f[1])))
 		} else {
-			a, temps, h := comma[T](f[2]), parseFields(f[3], ",", func(v string) T { return T(num(v)) }), parseFields(f[4], ",", func(v string) T { return T(num(v)) })
+			a, temps, h := comma[T](f[2]), binNumbers[T](f[3]), binNumbers[T](f[4])
 			before := append([]T(nil), h...)
 			kind := DegreeDayKindHeating
 			if f[1] == "cooling" {
@@ -158,4 +157,11 @@ func sineSeriesData[T Float](t *testing.T, name string) {
 	}
 	require(t, r.Rows == map[string]int{"sine_cutoff": 240, "bins": 149}[name], "%+v", r)
 	t.Logf("%s f32=%v: %+v", name, is32[T](), r)
+}
+
+func binNumbers[T Float](s string) []T {
+	if s == "" {
+		return nil
+	}
+	return comma[T](s)
 }

@@ -26,17 +26,24 @@ func hourly[T Float](temps []T, base T, heating bool) (T, error) {
 	if err := rcFirstError(binSlice("temps", temps, finiteRule), check("base", base, finiteRule)); err != nil {
 		return 0, err
 	}
+	return finite(degreeTotals(temps, nil, base, heating)/24, "overflow")
+}
+
+func degreeTotals[T Float](temps, hours []T, base T, heating bool) T {
 	acc := T(0)
-	for _, v := range temps {
+	for i, v := range temps {
 		d := v - base
 		if heating {
 			d = base - v
 		}
 		if d > 0 {
+			if hours != nil {
+				d = T(hours[i] * d)
+			}
 			acc += d
 		}
 	}
-	return finite(acc/24, "overflow")
+	return acc
 }
 
 // HddHourly returns sum(max(base-t,0))/24 in temperature-days for hourly samples. InvalidInputError names empty/nonfinite temps or nonfinite base; NoValueError means overflow.
@@ -112,17 +119,7 @@ func DegreeDaysFromBins[T Float](binTemps, hours []T, base T, kind DegreeDayKind
 	if kind != DegreeDayKindHeating && kind != DegreeDayKindCooling {
 		return 0, &InvalidInputError{Name: "kind", Reason: "must be heating or cooling"}
 	}
-	sum := T(0)
-	for i, v := range binTemps {
-		d := base - v
-		if kind == DegreeDayKindCooling {
-			d = v - base
-		}
-		if d > 0 {
-			sum += T(hours[i] * d)
-		}
-	}
-	return finite(sum/24, "overflow")
+	return finite(degreeTotals(binTemps, hours, base, kind == DegreeDayKindHeating)/24, "overflow")
 }
 
 // BinEnergy returns sum(hours*ua*max(balance-t,0)/efficiency) in energy units consistent with hours and ua. InvalidInputError names invalid bin_temps/hours/ua/balance/efficiency; NoValueError means overflow.
