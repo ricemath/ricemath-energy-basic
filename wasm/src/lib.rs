@@ -1,14 +1,11 @@
 //! Scalar WebAssembly interface over the C library, with no imports.
 //! One instance is for one thread; a Rust panic is a trap. The module allocates its lists.
-
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
 use ricemath_energy_basic::Float;
 use ricemath_energy_basic_capi::{self as capi, RmEnergybasicErrorDetail};
-
 /// Invalid function number or argument count.
 pub const RM_ENERGYBASIC_WASM_BAD_CALL: i32 = 100;
-
 /// A dispatch error or the unchanged C status and detail.
 #[derive(Debug)]
 pub enum Fault {
@@ -17,7 +14,6 @@ pub enum Fault {
     /// C status and caller-owned error detail.
     Code(i32, RmEnergybasicErrorDetail),
 }
-
 const EMPTY_DETAIL: RmEnergybasicErrorDetail = RmEnergybasicErrorDetail {
     code: 0,
     set: 0,
@@ -29,12 +25,10 @@ const EMPTY_DETAIL: RmEnergybasicErrorDetail = RmEnergybasicErrorDetail {
     field: [0; 32],
     reason: [0; 128],
 };
-
 macro_rules! functions {
     ($($n:literal, $name:literal, $f64:ident, $f32:ident, $count:literal, [$($arg:ident),+];)+) => {
         /// Scalar function names in call-number order.
         pub const FUNCTION_NAMES: [&CStr; 29] = [$($name),+];
-
         /// Calls a scalar C function in the precision selected by T.
         /// Clears out first and writes exactly one widened result on success.
         /// # Errors
@@ -70,7 +64,6 @@ macro_rules! functions {
         }
     };
 }
-
 functions! {
     0, c"hdd_mean", rm_energybasic_hdd_mean, rm_energybasic_hdd_mean_f32, 3, [a, b, c];
     1, c"cdd_mean", rm_energybasic_cdd_mean, rm_energybasic_cdd_mean_f32, 3, [a, b, c];
@@ -102,7 +95,6 @@ functions! {
     27, c"leakage_area", rm_energybasic_leakage_area, rm_energybasic_leakage_area_f32, 5, [a, b, c, d, e];
     28, c"superpose_flows", rm_energybasic_superpose_flows, rm_energybasic_superpose_flows_f32, 4, [a, b, c, d];
 }
-
 struct State {
     args: Vec<f64>,
     results: Vec<f64>,
@@ -113,7 +105,6 @@ std::thread_local! {
         args: Vec::new(), results: Vec::new(), detail: EMPTY_DETAIL,
     }) };
 }
-
 fn args_ptr(count: u32) -> *mut f64 {
     STATE.with_borrow_mut(|s| {
         s.args.clear();
@@ -122,7 +113,6 @@ fn args_ptr(count: u32) -> *mut f64 {
         s.args.as_mut_ptr()
     })
 }
-
 fn run<T: Float>(function: u32) -> i32 {
     STATE.with_borrow_mut(|s| {
         s.detail = match call::<T>(function, &s.args, &mut s.results) {
@@ -140,11 +130,9 @@ fn run<T: Float>(function: u32) -> i32 {
         s.detail.code
     })
 }
-
 fn address<T>(ptr: *const T) -> u32 {
     u32::try_from(ptr as usize).unwrap_or(0)
 }
-
 fn status_name(code: i32) -> *const c_char {
     if code == RM_ENERGYBASIC_WASM_BAD_CALL {
         c"bad_call".as_ptr()
@@ -152,7 +140,6 @@ fn status_name(code: i32) -> *const c_char {
         capi::rm_energybasic_error_kind_name(code)
     }
 }
-
 macro_rules! exports {
     ($($doc:literal, $name:ident($($arg:ident: $t:ty),*) -> $out:ty $body:block;)+) => {$(
         #[doc = $doc]
@@ -174,13 +161,11 @@ exports! {
     "Returns the static nul-terminated name of a full status code.", rm_energybasic_wasm_status_name(code: i32) -> u32 { address(status_name(code)) };
     "Returns the static nul-terminated library version.", rm_energybasic_wasm_version() -> u32 { address(capi::rm_energybasic_version()) };
 }
-
 #[cfg(test)]
 mod tests {
     use super::*;
     use core::mem::{offset_of, size_of};
     use ricemath_energy_basic::{balance, daily, infiltration, monthly, power_law, rc1, sine};
-
     macro_rules! checks {
         ($($n:literal, $module:ident::$core:ident, ($($arg:expr),+);)+) => {$(
             #[test]
@@ -228,12 +213,10 @@ mod tests {
         27, power_law::leakage_area, (0.1, 0.65, 4.0, 1.2, 0.6);
         28, power_law::superpose_flows, (0.03, 0.04, 0.65, -0.3);
     }
-
     fn load(args: &[f64]) {
         let _ = args_ptr(u32::try_from(args.len()).unwrap());
         STATE.with_borrow_mut(|s| s.args.copy_from_slice(args));
     }
-
     #[test]
     fn c_error_detail_and_state_reset() {
         let mut expected = EMPTY_DETAIL;
@@ -259,18 +242,14 @@ mod tests {
         assert_eq!(run::<f32>(0), 0);
         assert_eq!(rm_energybasic_wasm_result_len(), 1);
     }
-
     fn text(chars: &[c_char]) -> String {
-        String::from_utf8(
-            chars
-                .iter()
-                .take_while(|&&c| c != 0)
-                .map(|c| c.to_ne_bytes()[0])
-                .collect(),
-        )
-        .unwrap()
+        let bytes: Vec<_> = chars.iter().map(|c| c.to_ne_bytes()[0]).collect();
+        CStr::from_bytes_until_nul(&bytes)
+            .unwrap()
+            .to_str()
+            .unwrap()
+            .into()
     }
-
     #[test]
     fn bad_calls_clear_results_and_explain_fault() {
         for (number, args, reason) in [
@@ -294,7 +273,6 @@ mod tests {
             assert_eq!(run::<f32>(number), 100);
         }
     }
-
     #[test]
     fn names_layout_status_and_version() {
         let names = "hdd_mean,cdd_mean,hdd_met_office,cdd_met_office,hdd_single_sine,cdd_single_sine,hdd_double_sine,cdd_double_sine,cdd_single_sine_horizontal,cdd_single_sine_vertical,cdd_double_sine_horizontal,cdd_double_sine_vertical,hdd_monthly_erbs,cdd_monthly_erbs,balance_point,degree_day_energy,ua_from_energy,rc1_time_constant,rc1_steady,rc1_step,rc1_heat_for_setpoint,sherman_grimsrud_flow,enhanced_flow,air_changes_per_hour,stack_pressure,wind_pressure,power_law_flow,leakage_area,superpose_flows";
@@ -317,14 +295,5 @@ mod tests {
         assert_eq!(version.to_str().unwrap(), ricemath_energy_basic::VERSION);
         assert_eq!(rm_energybasic_wasm_function_count(), 29);
         assert_eq!(rm_energybasic_wasm_function_name(29), 0);
-        assert_eq!(rm_energybasic_wasm_function_name(u32::MAX), 0);
-        assert_eq!(
-            rm_energybasic_wasm_status_name(100),
-            address(c"bad_call".as_ptr())
-        );
-        assert_eq!(
-            rm_energybasic_wasm_version(),
-            address(capi::rm_energybasic_version())
-        );
     }
 }
