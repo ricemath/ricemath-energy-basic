@@ -58,9 +58,9 @@ def evaluate(
 
 def write(date: str, dtype: DType, suffix: str, raw_rows: list[Case]) -> None:
     """Round inputs per type, measure power-of-two bounds, and write the fixture."""
+    python_version = platform.python_version()
     header = [
-        f"# generator: tools/oracle/gen_bins.py v1; date: {date}; "
-        f"Python {platform.python_version()}",
+        f"# generator: tools/oracle/gen_bins.py v1; date: {date}; Python {python_version}",
         "# versions: "
         + ", ".join(f"{p} {importlib.metadata.version(p)}" for p in ("numpy", "mpmath", "scipy")),
         "# O: exact fractions; X: numpy histogram/dot; mirror: left-to-right in T",
