@@ -3,15 +3,17 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use core::ffi::c_char;
-use ricemath_energy_basic::{Error, balance, daily, infiltration, monthly, rc1, sine};
 use ricemath_energy_basic::power_law;
+use ricemath_energy_basic::{Error, balance, daily, infiltration, monthly, rc1, sine};
 
 // Core functions return errors and do not panic. A static library is the last Rust
 // artifact of a firmware image, so it must hold the handler. Firmware links one Rust static library only.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
 #[panic_handler]
 fn panic(_info: &core::panic::PanicInfo<'_>) -> ! {
-    loop { core::hint::spin_loop(); }
+    loop {
+        core::hint::spin_loop();
+    }
 }
 
 /// Success.
@@ -27,14 +29,21 @@ pub const RM_ENERGYBASIC_PANIC: i32 = 4;
 /// Core error variant unknown to this version.
 pub const RM_ENERGYBASIC_UNKNOWN_ERROR: i32 = 5;
 
-enum Fail { Null(&'static str), Core(Error) }
+enum Fail {
+    Null(&'static str),
+    Core(Error),
+}
 
 impl From<Error> for Fail {
-    fn from(e: Error) -> Self { Self::Core(e) }
+    fn from(e: Error) -> Self {
+        Self::Core(e)
+    }
 }
 
 fn at(kind: i32, name: &str, params: &[&str]) -> i32 {
-    params.iter().position(|p| *p == name)
+    params
+        .iter()
+        .position(|p| *p == name)
         .and_then(|p| i32::try_from(p).ok())
         .and_then(|p| p.checked_add(1))
         .and_then(|p| p.checked_mul(256))
@@ -66,11 +75,17 @@ fn guard(params: &[&str], f: impl FnOnce() -> Result<(), Fail>) -> i32 {
 }
 
 fn not_null<T>(p: *const T, name: &'static str) -> Result<(), Fail> {
-    if p.is_null() { Err(Fail::Null(name)) } else { Ok(()) }
+    if p.is_null() {
+        Err(Fail::Null(name))
+    } else {
+        Ok(())
+    }
 }
 
 macro_rules! kind {
-    (real, $t:ty) => { $t };
+    (real, $t:ty) => {
+        $t
+    };
 }
 
 macro_rules! direct {
@@ -129,7 +144,9 @@ direct! { "The superposition `(q_stack^(1/n) + q_wind^(1/n) + b (q_stack q_wind)
 
 /// Returns the low-byte error kind from a full status code.
 #[unsafe(no_mangle)]
-pub extern "C" fn rm_energybasic_error_kind(code: i32) -> i32 { code & 255 }
+pub extern "C" fn rm_energybasic_error_kind(code: i32) -> i32 {
+    code & 255
+}
 
 /// Returns the static, nul-terminated name of a full status code's kind.
 #[unsafe(no_mangle)]
@@ -142,7 +159,8 @@ pub extern "C" fn rm_energybasic_error_kind_name(code: i32) -> *const c_char {
         RM_ENERGYBASIC_PANIC => c"panic",
         RM_ENERGYBASIC_UNKNOWN_ERROR => c"unknown_error",
         _ => c"unknown",
-    }.as_ptr()
+    }
+    .as_ptr()
 }
 
 /// Returns the static, nul-terminated library version.
@@ -157,7 +175,7 @@ mod tests {
 
     macro_rules! call {
         ($call:expr) => {{
-            // SAFETY: test outputs are valid aligned locals or null; no other pointers are passed.
+            // SAFETY: outputs are valid locals or null; text pointers are static nul-terminated strings.
             unsafe { $call }
         }};
     }
@@ -195,35 +213,35 @@ mod tests {
 
     #[test]
     fn scalar_bits_match_core() {
-        check! { bits, rm_energybasic_hdd_mean, rm_energybasic_hdd_mean_f32, ricemath_energy_basic::daily::hdd_mean, (5.0, 15.0, 18.0) }
-        check! { bits, rm_energybasic_cdd_mean, rm_energybasic_cdd_mean_f32, ricemath_energy_basic::daily::cdd_mean, (5.0, 15.0, 18.0) }
-        check! { bits, rm_energybasic_hdd_met_office, rm_energybasic_hdd_met_office_f32, ricemath_energy_basic::daily::hdd_met_office, (5.0, 20.0, 15.5) }
-        check! { bits, rm_energybasic_cdd_met_office, rm_energybasic_cdd_met_office_f32, ricemath_energy_basic::daily::cdd_met_office, (6.0, 26.0, 18.0) }
-        check! { bits, rm_energybasic_hdd_single_sine, rm_energybasic_hdd_single_sine_f32, ricemath_energy_basic::sine::hdd_single_sine, (5.0, 20.0, 15.5) }
-        check! { bits, rm_energybasic_cdd_single_sine, rm_energybasic_cdd_single_sine_f32, ricemath_energy_basic::sine::cdd_single_sine, (5.0, 20.0, 15.5) }
-        check! { bits, rm_energybasic_hdd_double_sine, rm_energybasic_hdd_double_sine_f32, ricemath_energy_basic::sine::hdd_double_sine, (5.0, 20.0, 7.0, 15.5) }
-        check! { bits, rm_energybasic_cdd_double_sine, rm_energybasic_cdd_double_sine_f32, ricemath_energy_basic::sine::cdd_double_sine, (5.0, 20.0, 7.0, 15.5) }
-        check! { bits, rm_energybasic_cdd_single_sine_horizontal, rm_energybasic_cdd_single_sine_horizontal_f32, ricemath_energy_basic::sine::cdd_single_sine_horizontal, (10.0, 20.0, 0.0, 5.0) }
-        check! { bits, rm_energybasic_cdd_single_sine_vertical, rm_energybasic_cdd_single_sine_vertical_f32, ricemath_energy_basic::sine::cdd_single_sine_vertical, (10.0, 20.0, 0.0, 5.0) }
-        check! { bits, rm_energybasic_cdd_double_sine_horizontal, rm_energybasic_cdd_double_sine_horizontal_f32, ricemath_energy_basic::sine::cdd_double_sine_horizontal, (10.0, 20.0, 12.0, 0.0, 5.0) }
-        check! { bits, rm_energybasic_cdd_double_sine_vertical, rm_energybasic_cdd_double_sine_vertical_f32, ricemath_energy_basic::sine::cdd_double_sine_vertical, (10.0, 20.0, 12.0, 0.0, 5.0) }
-        check! { bits, rm_energybasic_hdd_monthly_erbs, rm_energybasic_hdd_monthly_erbs_f32, ricemath_energy_basic::monthly::hdd_monthly_erbs, (-12.0, 1.0, 18.0, 30.0) }
-        check! { bits, rm_energybasic_cdd_monthly_erbs, rm_energybasic_cdd_monthly_erbs_f32, ricemath_energy_basic::monthly::cdd_monthly_erbs, (-12.0, 1.0, 18.0, 30.0) }
-        check! { bits, rm_energybasic_balance_point, rm_energybasic_balance_point_f32, ricemath_energy_basic::balance::balance_point, (20.0, 500.0, 250.0) }
-        check! { bits, rm_energybasic_degree_day_energy, rm_energybasic_degree_day_energy_f32, ricemath_energy_basic::balance::degree_day_energy, (250.0, 3000.0, 0.9) }
-        check! { bits, rm_energybasic_ua_from_energy, rm_energybasic_ua_from_energy_f32, ricemath_energy_basic::balance::ua_from_energy, (2e6, 3000.0, 0.9) }
-        check! { bits, rm_energybasic_rc1_time_constant, rm_energybasic_rc1_time_constant_f32, ricemath_energy_basic::rc1::rc1_time_constant, (0.01, 2e6) }
-        check! { bits, rm_energybasic_rc1_steady, rm_energybasic_rc1_steady_f32, ricemath_energy_basic::rc1::rc1_steady, (0.01, 5.0, 1500.0) }
-        check! { bits, rm_energybasic_rc1_step, rm_energybasic_rc1_step_f32, ricemath_energy_basic::rc1::rc1_step, (0.01, 2e6, 3600.0, 20.0, 5.0, 1500.0) }
-        check! { bits, rm_energybasic_rc1_heat_for_setpoint, rm_energybasic_rc1_heat_for_setpoint_f32, ricemath_energy_basic::rc1::rc1_heat_for_setpoint, (0.01, 2e6, 3600.0, 20.0, 5.0, 21.0) }
-        check! { bits, rm_energybasic_sherman_grimsrud_flow, rm_energybasic_sherman_grimsrud_flow_f32, ricemath_energy_basic::infiltration::sherman_grimsrud_flow, (0.1, -20.0, 4.0, 0.05, 0.1) }
-        check! { bits, rm_energybasic_enhanced_flow, rm_energybasic_enhanced_flow_f32, ricemath_energy_basic::infiltration::enhanced_flow, (0.1, 0.65, -20.0, 4.0, 0.05, 0.1, 0.6) }
-        check! { bits, rm_energybasic_air_changes_per_hour, rm_energybasic_air_changes_per_hour_f32, ricemath_energy_basic::infiltration::air_changes_per_hour, (0.05, 100.0) }
-        check! { bits, rm_energybasic_stack_pressure, rm_energybasic_stack_pressure_f32, ricemath_energy_basic::power_law::stack_pressure, (1.2, 9.81, 3.0, 293.0, 273.0) }
-        check! { bits, rm_energybasic_wind_pressure, rm_energybasic_wind_pressure_f32, ricemath_energy_basic::power_law::wind_pressure, (1.2, 0.6, 5.0) }
-        check! { bits, rm_energybasic_power_law_flow, rm_energybasic_power_law_flow_f32, ricemath_energy_basic::power_law::power_law_flow, (0.1, 0.65, -4.0) }
-        check! { bits, rm_energybasic_leakage_area, rm_energybasic_leakage_area_f32, ricemath_energy_basic::power_law::leakage_area, (0.1, 0.65, 4.0, 1.2, 0.6) }
-        check! { bits, rm_energybasic_superpose_flows, rm_energybasic_superpose_flows_f32, ricemath_energy_basic::power_law::superpose_flows, (0.03, 0.04, 0.65, -0.3) }
+        check! { bits, rm_energybasic_hdd_mean, rm_energybasic_hdd_mean_f32, daily::hdd_mean, (5.0, 15.0, 18.0) }
+        check! { bits, rm_energybasic_cdd_mean, rm_energybasic_cdd_mean_f32, daily::cdd_mean, (5.0, 15.0, 18.0) }
+        check! { bits, rm_energybasic_hdd_met_office, rm_energybasic_hdd_met_office_f32, daily::hdd_met_office, (5.0, 20.0, 15.5) }
+        check! { bits, rm_energybasic_cdd_met_office, rm_energybasic_cdd_met_office_f32, daily::cdd_met_office, (6.0, 26.0, 18.0) }
+        check! { bits, rm_energybasic_hdd_single_sine, rm_energybasic_hdd_single_sine_f32, sine::hdd_single_sine, (5.0, 20.0, 15.5) }
+        check! { bits, rm_energybasic_cdd_single_sine, rm_energybasic_cdd_single_sine_f32, sine::cdd_single_sine, (5.0, 20.0, 15.5) }
+        check! { bits, rm_energybasic_hdd_double_sine, rm_energybasic_hdd_double_sine_f32, sine::hdd_double_sine, (5.0, 20.0, 7.0, 15.5) }
+        check! { bits, rm_energybasic_cdd_double_sine, rm_energybasic_cdd_double_sine_f32, sine::cdd_double_sine, (5.0, 20.0, 7.0, 15.5) }
+        check! { bits, rm_energybasic_cdd_single_sine_horizontal, rm_energybasic_cdd_single_sine_horizontal_f32, sine::cdd_single_sine_horizontal, (10.0, 20.0, 0.0, 5.0) }
+        check! { bits, rm_energybasic_cdd_single_sine_vertical, rm_energybasic_cdd_single_sine_vertical_f32, sine::cdd_single_sine_vertical, (10.0, 20.0, 0.0, 5.0) }
+        check! { bits, rm_energybasic_cdd_double_sine_horizontal, rm_energybasic_cdd_double_sine_horizontal_f32, sine::cdd_double_sine_horizontal, (10.0, 20.0, 12.0, 0.0, 5.0) }
+        check! { bits, rm_energybasic_cdd_double_sine_vertical, rm_energybasic_cdd_double_sine_vertical_f32, sine::cdd_double_sine_vertical, (10.0, 20.0, 12.0, 0.0, 5.0) }
+        check! { bits, rm_energybasic_hdd_monthly_erbs, rm_energybasic_hdd_monthly_erbs_f32, monthly::hdd_monthly_erbs, (-12.0, 1.0, 18.0, 30.0) }
+        check! { bits, rm_energybasic_cdd_monthly_erbs, rm_energybasic_cdd_monthly_erbs_f32, monthly::cdd_monthly_erbs, (-12.0, 1.0, 18.0, 30.0) }
+        check! { bits, rm_energybasic_balance_point, rm_energybasic_balance_point_f32, balance::balance_point, (20.0, 500.0, 250.0) }
+        check! { bits, rm_energybasic_degree_day_energy, rm_energybasic_degree_day_energy_f32, balance::degree_day_energy, (250.0, 3000.0, 0.9) }
+        check! { bits, rm_energybasic_ua_from_energy, rm_energybasic_ua_from_energy_f32, balance::ua_from_energy, (2e6, 3000.0, 0.9) }
+        check! { bits, rm_energybasic_rc1_time_constant, rm_energybasic_rc1_time_constant_f32, rc1::rc1_time_constant, (0.01, 2e6) }
+        check! { bits, rm_energybasic_rc1_steady, rm_energybasic_rc1_steady_f32, rc1::rc1_steady, (0.01, 5.0, 1500.0) }
+        check! { bits, rm_energybasic_rc1_step, rm_energybasic_rc1_step_f32, rc1::rc1_step, (0.01, 2e6, 3600.0, 20.0, 5.0, 1500.0) }
+        check! { bits, rm_energybasic_rc1_heat_for_setpoint, rm_energybasic_rc1_heat_for_setpoint_f32, rc1::rc1_heat_for_setpoint, (0.01, 2e6, 3600.0, 20.0, 5.0, 21.0) }
+        check! { bits, rm_energybasic_sherman_grimsrud_flow, rm_energybasic_sherman_grimsrud_flow_f32, infiltration::sherman_grimsrud_flow, (0.1, -20.0, 4.0, 0.05, 0.1) }
+        check! { bits, rm_energybasic_enhanced_flow, rm_energybasic_enhanced_flow_f32, infiltration::enhanced_flow, (0.1, 0.65, -20.0, 4.0, 0.05, 0.1, 0.6) }
+        check! { bits, rm_energybasic_air_changes_per_hour, rm_energybasic_air_changes_per_hour_f32, infiltration::air_changes_per_hour, (0.05, 100.0) }
+        check! { bits, rm_energybasic_stack_pressure, rm_energybasic_stack_pressure_f32, power_law::stack_pressure, (1.2, 9.81, 3.0, 293.0, 273.0) }
+        check! { bits, rm_energybasic_wind_pressure, rm_energybasic_wind_pressure_f32, power_law::wind_pressure, (1.2, 0.6, 5.0) }
+        check! { bits, rm_energybasic_power_law_flow, rm_energybasic_power_law_flow_f32, power_law::power_law_flow, (0.1, 0.65, -4.0) }
+        check! { bits, rm_energybasic_leakage_area, rm_energybasic_leakage_area_f32, power_law::leakage_area, (0.1, 0.65, 4.0, 1.2, 0.6) }
+        check! { bits, rm_energybasic_superpose_flows, rm_energybasic_superpose_flows_f32, power_law::superpose_flows, (0.03, 0.04, 0.65, -0.3) }
     }
 
     #[test]
@@ -273,16 +291,43 @@ mod tests {
 
     #[test]
     fn error_metadata_and_version() {
-        assert_eq!(error_code(&Error::InvalidInput { name: "zz", reason: "test" }, &["x"]), 1);
+        assert_eq!(
+            error_code(
+                &Error::InvalidInput {
+                    name: "zz",
+                    reason: "test"
+                },
+                &["x"]
+            ),
+            1
+        );
         assert_eq!(error_code(&Error::NoValue { reason: "test" }, &[]), 2);
         assert_eq!(rm_energybasic_error_kind(1027), 3);
-        for (code, expected) in [(0, c"ok"), (1, c"invalid_input"), (2, c"no_value"),
-            (3, c"null_pointer"), (4, c"panic"), (5, c"unknown_error"),
-            (1027, c"null_pointer"), (99, c"unknown")] {
-            assert_eq!(rm_energybasic_error_kind_name(code), expected.as_ptr());
+        for (code, expected) in [
+            (0, c"ok"),
+            (1, c"invalid_input"),
+            (2, c"no_value"),
+            (3, c"null_pointer"),
+            (4, c"panic"),
+            (5, c"unknown_error"),
+            (1027, c"null_pointer"),
+            (99, c"unknown"),
+        ] {
+            assert_eq!(
+                call!(core::ffi::CStr::from_ptr(rm_energybasic_error_kind_name(
+                    code
+                ))),
+                expected
+            );
         }
         let expected = concat!(env!("CARGO_PKG_VERSION"), "\0");
-        assert_eq!(rm_energybasic_version(), expected.as_ptr().cast());
-        assert_eq!(expected.strip_suffix('\0'), Some(ricemath_energy_basic::VERSION));
+        assert_eq!(
+            call!(core::ffi::CStr::from_ptr(rm_energybasic_version())).to_bytes_with_nul(),
+            expected.as_bytes()
+        );
+        assert_eq!(
+            expected.strip_suffix('\0'),
+            Some(ricemath_energy_basic::VERSION)
+        );
     }
 }
