@@ -7,3 +7,4 @@ Wrote failing scalar tests first, then the 29 paired exports, stateless error ha
 Focused tests passed. Clippy found assertion-macro expansion exceeded cognitive complexity; moved equality assertions into a shared test helper without a lint exception. The firmware target is installed, so verify its release staticlib build.
 Refined the equality helper to require Copy for scalar status and bit values, satisfying needless_pass_by_value; the full gate has started.
 Strict workspace clippy and lint self-tests now pass without new exceptions. The requested thumbv7em-none-eabihf no_std release staticlib build passed with warnings denied; the gate is running workspace tests. Verified 29 paired single-line exports and the one public Rust helper.
+The export-shape check and whitespace check passed. The full gate remains in workspace test compilation; no additional source changes are pending.
