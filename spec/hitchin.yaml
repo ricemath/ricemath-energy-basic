@@ -1,0 +1,28 @@
+name: hitchin
+module: monthly
+status: implemented
+row: MONTHLY-HITCHIN-DEGREE-DAYS
+functions: [hdd_monthly_hitchin, cdd_monthly_hitchin, degree_days_hitchin_months]
+signatures: |
+  pub fn hdd_monthly_hitchin<T: Float>(t_mean: T, base: T, k: T, days: T) -> Result<T, Error>
+  pub fn cdd_monthly_hitchin<T: Float>(t_mean: T, base: T, k: T, days: T) -> Result<T, Error>
+  pub fn degree_days_hitchin_months<T: Float>(months: &[[T; 2]], base: T, k: T, kind: DegreeDayKind) -> Result<T, Error>
+summary: "Hitchin monthly heating/cooling degree days and a left-to-right sum"
+fixture: ../data/hitchin.tsv hdd_monthly_hitchin
+formula: "days*x/(1-exp(-k*x)); heating x=base-t_mean, cooling x=t_mean-base; zero limit days/k"
+range_note: "t_mean, base finite; k, days positive finite; months nonempty; overflow NoValue"
+citations:
+  - source: "Hitchin (1983); formula from memory, no source text read"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "70-digit mpmath; checked against 100-digit S with mpmath limit at zero; target float mirror bounds"
+    test: tests/hitchin.rs
+  - route: X
+    what: "plain float64 expression where finite; coarse input-scale bound"
+    test: tests/hitchin.rs
+  - route: P
+    what: "heating-cooling identity, monotonic base, large-x limit, zero limit, sums and errors"
+    test: tests/hitchin.rs
+types: [f32, f64]

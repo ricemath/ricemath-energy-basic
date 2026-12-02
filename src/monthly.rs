@@ -139,7 +139,11 @@ fn hitchin<T: Float>(t_mean: T, base: T, k: T, days: T, heating: bool) -> Result
     check("base", base, Rule::Finite)?;
     check("k", k, Rule::Positive)?;
     check("days", days, Rule::Positive)?;
-    let x = if heating { base - t_mean } else { t_mean - base };
+    let x = if heating {
+        base - t_mean
+    } else {
+        t_mean - base
+    };
     let dd = if x > T::ZERO {
         days * x / (-(-k * x).exp_m1())
     } else if x < T::ZERO {
@@ -153,6 +157,10 @@ fn hitchin<T: Float>(t_mean: T, base: T, k: T, days: T, heating: bool) -> Result
 /// Monthly heating degree days of Hitchin: `days * x / (1 - exp(-k*x))`,
 /// where `x = base - t_mean`; at zero the limit is `days/k`.
 /// Temperatures use one unit; the caller supplies positive finite `k` and `days`.
+/// # Usage
+/// Use monthly means with caller-supplied k; output is degree days.
+/// # See also
+/// [`hdd_monthly_erbs`] for a method using daily-mean deviation.
 /// # Errors
 /// Returns [`Error::InvalidInput`] for nonfinite temperatures or nonpositive `k`/`days`,
 /// checked in argument order; [`Error::NoValue`] for overflow.
@@ -167,6 +175,10 @@ pub fn hdd_monthly_hitchin<T: Float>(t_mean: T, base: T, k: T, days: T) -> Resul
 
 /// Monthly cooling degree days of Hitchin, using `x = t_mean - base`.
 /// Units and the stable zero limit follow [`hdd_monthly_hitchin`].
+/// # Usage
+/// Use monthly means with caller-supplied k; output is degree days.
+/// # See also
+/// [`hdd_monthly_erbs`] for a method using daily-mean deviation.
 /// # Errors
 /// Returns [`Error::InvalidInput`] for nonfinite temperatures or nonpositive `k`/`days`,
 /// checked in argument order; [`Error::NoValue`] for overflow.
@@ -180,6 +192,10 @@ pub fn cdd_monthly_hitchin<T: Float>(t_mean: T, base: T, k: T, days: T) -> Resul
 }
 
 /// Sum Hitchin degree days left to right over `[t_mean, days]` pairs.
+/// # Usage
+/// Use monthly means with caller-supplied k; output is degree days.
+/// # See also
+/// [`hdd_monthly_erbs`] for a method using daily-mean deviation.
 /// # Errors
 /// Returns [`Error::InvalidInput`] for empty `months` or invalid monthly arguments
 /// in slice order; [`Error::NoValue`] for monthly or sum overflow.
@@ -188,13 +204,24 @@ pub fn cdd_monthly_hitchin<T: Float>(t_mean: T, base: T, k: T, days: T) -> Resul
 /// use ricemath_energy_basic::{monthly::degree_days_hitchin_months, DegreeDayKind};
 /// assert_eq!(degree_days_hitchin_months(&[[18.0_f64, 30.0]], 18.0, 0.5, DegreeDayKind::Heating), Ok(60.0));
 /// ```
-pub fn degree_days_hitchin_months<T: Float>(months: &[[T; 2]], base: T, k: T, kind: crate::DegreeDayKind) -> Result<T, Error> {
+pub fn degree_days_hitchin_months<T: Float>(
+    months: &[[T; 2]],
+    base: T,
+    k: T,
+    kind: crate::DegreeDayKind,
+) -> Result<T, Error> {
     if months.is_empty() {
-        return Err(Error::InvalidInput { name: "months", reason: "must not be empty" });
+        return Err(Error::InvalidInput {
+            name: "months",
+            reason: "must not be empty",
+        });
     }
     let mut total = T::ZERO;
     for &[t_mean, days] in months {
-        total = finite(total + hitchin(t_mean, base, k, days, kind == crate::DegreeDayKind::Heating)?, "overflow")?;
+        total = finite(
+            total + hitchin(t_mean, base, k, days, kind == crate::DegreeDayKind::Heating)?,
+            "overflow",
+        )?;
     }
     Ok(total)
 }
