@@ -49,13 +49,13 @@ func doubleTriangle[T Float](lo, hi, next, b T, heating bool) (T, error) {
 
 // HddDoubleTriangle averages two heating triangles in temperature-days in one consistent unit.
 // InvalidInputError names the first invalid minimum, maximum, next minimum or base; NoValueError means overflow.
-func HddDoubleTriangle[T Float](tMin T, tMax T, tMinNext T, base T) (T, error) {
+func HddDoubleTriangle[T Float](tMin, tMax, tMinNext, base T) (T, error) {
 	return doubleTriangle(tMin, tMax, tMinNext, base, true)
 }
 
 // CddDoubleTriangle averages two cooling triangles in temperature-days in one consistent unit.
 // InvalidInputError names the first invalid minimum, maximum, next minimum or base; NoValueError means overflow.
-func CddDoubleTriangle[T Float](tMin T, tMax T, tMinNext T, base T) (T, error) {
+func CddDoubleTriangle[T Float](tMin, tMax, tMinNext, base T) (T, error) {
 	return doubleTriangle(tMin, tMax, tMinNext, base, false)
 }
 
@@ -68,28 +68,28 @@ func dayResult[T Float](lo, hi, base T, calc func(T) T) (T, error) {
 }
 
 // HddSingleTriangle returns (base-tMin)^2/(2*(tMax-tMin)) inside the day, otherwise the heating mean, in temperature-days; InvalidInputError names invalid t_min/t_max/base, NoValueError means overflow.
-func HddSingleTriangle[T Float](tMin T, tMax T, base T) (T, error) {
+func HddSingleTriangle[T Float](tMin, tMax, base T) (T, error) {
 	return dayResult(tMin, tMax, base, func(T) T { return triangle(-tMax, -tMin, -base) })
 }
 
 // CddSingleTriangle returns (tMax-base)^2/(2*(tMax-tMin)) inside the day, otherwise the cooling mean, in temperature-days; InvalidInputError names invalid t_min/t_max/base, NoValueError means overflow.
-func CddSingleTriangle[T Float](tMin T, tMax T, base T) (T, error) {
+func CddSingleTriangle[T Float](tMin, tMax, base T) (T, error) {
 	return dayResult(tMin, tMax, base, func(T) T { return triangle(tMin, tMax, base) })
 }
 
 // HddMean returns max(base-mean,0) in temperature-days; InvalidInputError names invalid t_min/t_max/base, NoValueError means overflow.
-func HddMean[T Float](tMin T, tMax T, base T) (T, error) {
+func HddMean[T Float](tMin, tMax, base T) (T, error) {
 	return dayResult(tMin, tMax, base, func(m T) T { return positivePart(base - m) })
 }
 
 // CddMean returns max(mean-base,0) in temperature-days; InvalidInputError names invalid t_min/t_max/base, NoValueError means overflow.
-func CddMean[T Float](tMin T, tMax T, base T) (T, error) {
+func CddMean[T Float](tMin, tMax, base T) (T, error) {
 	return dayResult(tMin, tMax, base, func(m T) T { return positivePart(m - base) })
 }
 
 // HddMetOffice returns base-mean, (base-tMin)/2-(tMax-base)/4, (base-tMin)/4 or zero, in temperature-days.
 // InvalidInputError names the first nonfinite t_min, t_max, base or inverted t_max; NoValueError means overflow.
-func HddMetOffice[T Float](tMin T, tMax T, base T) (T, error) {
+func HddMetOffice[T Float](tMin, tMax, base T) (T, error) {
 	m, err := meanOf(tMin, tMax, base)
 	if err != nil {
 		return 0, err
@@ -108,7 +108,7 @@ func HddMetOffice[T Float](tMin T, tMax T, base T) (T, error) {
 
 // CddMetOffice returns mean-base, (tMax-base)/2-(base-tMin)/4, (tMax-base)/4 or zero, in temperature-days.
 // InvalidInputError names the first nonfinite t_min, t_max, base or inverted t_max; NoValueError means overflow.
-func CddMetOffice[T Float](tMin T, tMax T, base T) (T, error) {
+func CddMetOffice[T Float](tMin, tMax, base T) (T, error) {
 	m, err := meanOf(tMin, tMax, base)
 	if err != nil {
 		return 0, err

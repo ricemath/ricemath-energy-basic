@@ -18,8 +18,8 @@ func checkPair[T Float](x, y []T, n int, xName, yName, reason string, r rule) er
 	return nil
 }
 
-// centred uses two passes and left-to-right sums in T; products are rounded before addition.
-func centred[T Float](n int, point func(int) (T, T)) (mx, my, xx, xy, yy T) {
+// centered uses two passes and left-to-right sums in T; products are rounded before addition.
+func centered[T Float](n int, point func(int) (T, T)) (mx, my, xx, xy, yy T) {
 	var count, sx, sy T
 	for i := 0; i < n; i++ {
 		x, y := point(i)
@@ -50,13 +50,13 @@ func finiteFit[T Float](v [3]T) ([3]T, error) {
 	return v, nil
 }
 
-// NewPowerLawFit fits q=C*dp^N by centred log-log least squares; C has flow/pressure^N units, N and RSquared are dimensionless.
+// NewPowerLawFit fits q=C*dp^N by centered log-log least squares; C has flow/pressure^N units, N and RSquared are dimensionless.
 // InvalidInputError names dp or q for short/mismatched slices or nonpositive/nonfinite values; NoValueError means equal pressures or overflow.
-func NewPowerLawFit[T Float](dp []T, q []T) (PowerLawFit[T], error) {
+func NewPowerLawFit[T Float](dp, q []T) (PowerLawFit[T], error) {
 	if err := checkPair(dp, q, 2, "dp", "q", "needs at least 2 points", positiveRule); err != nil {
 		return PowerLawFit[T]{}, err
 	}
-	mx, my, xx, xy, yy := centred(len(dp), func(i int) (T, T) { return ln(dp[i]), ln(q[i]) })
+	mx, my, xx, xy, yy := centered(len(dp), func(i int) (T, T) { return ln(dp[i]), ln(q[i]) })
 	if xx == 0 {
 		return PowerLawFit[T]{}, &NoValueError{Reason: "all dp are equal"}
 	}
@@ -66,7 +66,7 @@ func NewPowerLawFit[T Float](dp []T, q []T) (PowerLawFit[T], error) {
 }
 
 func regress[T Float](temps, energy []T, base T, kind DegreeDayKind) ([3]T, bool) {
-	mx, my, xx, xy, yy := centred(len(temps), func(i int) (T, T) {
+	mx, my, xx, xy, yy := centered(len(temps), func(i int) (T, T) {
 		gap := base - temps[i]
 		if kind == DegreeDayKindCooling {
 			gap = temps[i] - base
@@ -82,7 +82,7 @@ func regress[T Float](temps, energy []T, base T, kind DegreeDayKind) ([3]T, bool
 
 // DegreeDayRegression fits energy=intercept+slope*max(base-temperature,0), reversed for cooling.
 // Results are [energy, energy/temperature-day, dimensionless R²]. InvalidInputError names t_mean, energy or base; NoValueError means no degree spread or overflow.
-func DegreeDayRegression[T Float](tMean []T, energy []T, base T, kind DegreeDayKind) ([3]T, error) {
+func DegreeDayRegression[T Float](tMean, energy []T, base T, kind DegreeDayKind) ([3]T, error) {
 	if err := checkPair(tMean, energy, 3, "t_mean", "energy", "needs at least 3 points", finiteRule); err != nil {
 		return [3]T{}, err
 	}
@@ -104,11 +104,11 @@ func score[T Float](temps, energy []T, base T, kind DegreeDayKind) T {
 	return v[2]
 }
 
-func gridBase[T Float](temps, energy []T, kind DegreeDayKind, lo, hi T, steps int) (T, T, error) {
+func gridBase[T Float](temps, energy []T, kind DegreeDayKind, lo, hi T, steps int) (left, right T, err error) {
 	var count, index, best, top T
 	found := false
 	for j := 0; j < steps; j++ {
-		count += 1
+		count++
 	}
 	width := (hi - lo) / count
 	for j := 0; j <= steps; j++ {
@@ -116,7 +116,7 @@ func gridBase[T Float](temps, energy []T, kind DegreeDayKind, lo, hi T, steps in
 		if j == steps {
 			base = hi
 		}
-		index += 1
+		index++
 		if v, ok := regress(temps, energy, base, kind); ok && (!found || v[2] > top) {
 			best, top, found = base, v[2], true
 		}
@@ -130,7 +130,7 @@ func gridBase[T Float](temps, energy []T, kind DegreeDayKind, lo, hi T, steps in
 // VariableBaseFit maximizes regression R² over steps+1 grid bases, then 60 golden-section iterations.
 // Returns [temperature base, energy intercept, energy/temperature-day slope, dimensionless R²].
 // InvalidInputError checks t_mean, energy, finite base_lo, base_hi>base_lo and steps>=2 in order; NoValueError means no spread or overflow.
-func VariableBaseFit[T Float](tMean []T, energy []T, kind DegreeDayKind, baseLo T, baseHi T, steps int) ([4]T, error) {
+func VariableBaseFit[T Float](tMean, energy []T, kind DegreeDayKind, baseLo, baseHi T, steps int) ([4]T, error) {
 	if err := checkPair(tMean, energy, 3, "t_mean", "energy", "needs at least 3 points", finiteRule); err != nil {
 		return [4]T{}, err
 	}
@@ -159,12 +159,12 @@ func VariableBaseFit[T Float](tMean []T, energy []T, kind DegreeDayKind, baseLo 
 		}
 	}
 	base := (a + b) * .5
-	if _, err := finite(base, "overflow"); err != nil {
-		return [4]T{}, err
-	}
 	v, ok := regress(tMean, energy, base, kind)
 	if !ok {
 		return [4]T{}, &NoValueError{Reason: "degrees have no spread"}
+	}
+	if _, err = finite(base, "overflow"); err != nil {
+		return [4]T{}, err
 	}
 	v, err = finiteFit(v)
 	return [4]T{base, v[0], v[1], v[2]}, err

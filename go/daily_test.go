@@ -2,6 +2,7 @@ package energybasic
 
 import (
 	"errors"
+	"io/fs"
 	"math"
 	"os"
 	"strings"
@@ -35,7 +36,7 @@ func dataRows[T Float](t *testing.T, name string) [][]string {
 	if is32[T]() {
 		name += "_f32"
 	}
-	data, err := os.ReadFile("../tests/data/" + name + ".tsv")
+	data, err := fs.ReadFile(os.DirFS("../tests/data"), name+".tsv")
 	require(t, err == nil, "%v", err)
 	var rows [][]string
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
@@ -110,6 +111,7 @@ func must[T any](v T, err error) T {
 	}
 	return v
 }
+
 func dailyValues[T Float](lo, hi, next, b T) [8]T {
 	return [8]T{must(HddMean(lo, hi, b)), must(CddMean(lo, hi, b)), must(HddMetOffice(lo, hi, b)), must(CddMetOffice(lo, hi, b)), must(HddSingleTriangle(lo, hi, b)), must(CddSingleTriangle(lo, hi, b)), must(HddDoubleTriangle(lo, hi, next, b)), must(CddDoubleTriangle(lo, hi, next, b))}
 }
@@ -120,7 +122,7 @@ func dailyProperties[T Float](t *testing.T) {
 		for _, b := range []T{-20, 0, 1, 10, 15.5, 18, 23, 40} {
 			tol, m := 16*epsilon[T]()*(1+abs(lo)+abs(hi)+abs(next)+abs(b)), T(.5*lo)+T(.5*hi)
 			v := dailyValues(lo, hi, next, b)
-			for i := 0; i < 8; i += 2 {
+			for _, i := range [4]int{0, 2, 4, 6} {
 				mean := m
 				if i == 6 {
 					mean = T(.5*m) + T(.5*(T(.5*next)+T(.5*hi)))
@@ -138,6 +140,9 @@ func dailyProperties[T Float](t *testing.T) {
 			}
 		}
 	}
+}
+
+func dailyErrors[T Float](t *testing.T) {
 	nan := T(math.NaN())
 	for _, f := range dailyFunctions[T]() {
 		for i, a := range [][3]T{{nan, nan, nan}, {1, nan, nan}, {3, 2, nan}, {1, 2, nan}} {
@@ -158,6 +163,8 @@ func dailyProperties[T Float](t *testing.T) {
 func TestHddSingleTriangleCddSingleTriangleHddDoubleTriangleCddDoubleTriangleProperties(t *testing.T) {
 	dailyProperties[float64](t)
 	dailyProperties[float32](t)
+	dailyErrors[float64](t)
+	dailyErrors[float32](t)
 }
 
 func TestHddMetOfficeCasesAndMeanAndPrecision(t *testing.T) {

@@ -25,23 +25,30 @@ func TestNewPowerLawFitDegreeDayRegressionVariableBaseFitReplay(t *testing.T) {
 }
 
 func fitProperties[T Float](t *testing.T) {
+	tol := T(1e-12)
+	if is32[T]() {
+		tol = 1e-5
+	}
 	dp, q := []T{10, 20, 30, 40, 50}, make([]T, 5)
 	for i, p := range dp {
 		q[i] = T(.3 * math.Pow(float64(p), .6))
 	}
 	f, err := NewPowerLawFit(dp, q)
-	require(t, err == nil && abs(f.C-.3) < 1e-5 && abs(f.N-.6) < 1e-5 && abs(f.RSquared-1) < 1e-5, "exact %+v %v", f, err)
+	require(t, err == nil && abs(f.C-.3) < tol && abs(f.N-.6) < tol && abs(f.RSquared-1) < tol, "exact %+v %v", f, err)
 	for i := range q {
 		q[i] *= 2
 	}
 	scaled, err := NewPowerLawFit(dp, q)
-	require(t, err == nil && abs(scaled.C-2*f.C) < 1e-5 && abs(scaled.N-f.N) < 1e-5, "scaling")
+	require(t, err == nil && abs(scaled.C-2*f.C) < tol && abs(scaled.N-f.N) < tol, "scaling")
 	for i := 0; i < 2; i++ {
 		dp[i], dp[4-i] = dp[4-i], dp[i]
 		q[i], q[4-i] = q[4-i], q[i]
 	}
 	rev, err := NewPowerLawFit(dp, q)
-	require(t, err == nil && abs(rev.C-scaled.C) < 1e-5 && abs(rev.N-scaled.N) < 1e-5 && abs(rev.RSquared-scaled.RSquared) < 1e-5, "reverse")
+	require(t, err == nil && abs(rev.C-scaled.C) < tol && abs(rev.N-scaled.N) < tol && abs(rev.RSquared-scaled.RSquared) < tol, "reverse")
+}
+
+func regressionProperties[T Float](t *testing.T) {
 	for _, kind := range []DegreeDayKind{DegreeDayKindHeating, DegreeDayKindCooling} {
 		temps, e := make([]T, 41), make([]T, 41)
 		for i := range temps {
@@ -62,6 +69,8 @@ func fitProperties[T Float](t *testing.T) {
 func TestNewPowerLawFitDegreeDayRegressionVariableBaseFitProperties(t *testing.T) {
 	fitProperties[float64](t)
 	fitProperties[float32](t)
+	regressionProperties[float64](t)
+	regressionProperties[float32](t)
 }
 
 func TestNewPowerLawFitF32AgreesWithF64(t *testing.T) {
