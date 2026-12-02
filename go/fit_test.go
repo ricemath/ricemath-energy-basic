@@ -13,8 +13,7 @@ func fitTests[T Float](t *testing.T) {
 	})
 	t.Logf("power_law_fit: %+v", r)
 	require(t, r.Rows == 27 && r.ErrorRows == 12 && r.XRows == 15, "report %+v", r)
-	n := map[bool]int{false: 74, true: 66}[is32[T]()]
-	replayData[T](t, "variable_base", n)
+	replayData[T](t, "variable_base", map[bool]int{false: 74, true: 66}[is32[T]()])
 	tol := max(T(1e-12), 32*epsilon[T]())
 	for _, c := range []T{.3, .6} {
 		dp, q := []T{10, 20, 30, 40, 50}, make([]T, 5)

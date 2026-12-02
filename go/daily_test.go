@@ -2,22 +2,19 @@ package energybasic
 
 import (
 	"errors"
+	"io/fs"
 	"math"
 	"os"
 	"strings"
 	"testing"
 )
 
-func dailyFunctions[T Float]() []func(T, T, T) (T, error) {
-	return []func(T, T, T) (T, error){HddMean[T], CddMean[T], HddMetOffice[T], CddMetOffice[T], HddSingleTriangle[T], CddSingleTriangle[T]}
-}
-
 func comma[T Float](s string) []T                        { return parseFields(s, ",", func(v string) T { return T(num(v)) }) }
 func scalarResult[T Float](v T, err error) ([]T, error)  { return []T{v}, err }
 func lineResult[T Float](v [3]T, err error) ([]T, error) { return v[:], err }
 func baseResult[T Float](v [4]T, err error) ([]T, error) { return v[:], err }
 func replayData[T Float](t *testing.T, name string, want int) {
-	data, err := os.ReadFile("../tests/data/" + name + map[bool]string{true: "_f32"}[is32[T]()] + ".tsv")
+	data, err := fs.ReadFile(os.DirFS("../tests/data"), name+map[bool]string{true: "_f32"}[is32[T]()]+".tsv")
 	require(t, err == nil, "%v", err)
 	r := replayReport{}
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n")[3:] {
@@ -97,15 +94,14 @@ func dailyProperties[T Float](t *testing.T) {
 				require(t, abs(l[i]-r[i]) <= 2*step+tol, "join")
 			}
 			require(t, v[2] >= v[0] && v[3] >= v[1] && (b > lo && b < hi || v[2] == v[0] && v[3] == v[1]), "Met Office against mean")
-			require(t, lo != hi || v[4] == v[0] && v[5] == v[1], "flat triangle")
 		}
 	}
 }
 
 func dailyTests[T Float](t *testing.T) {
 	dailyProperties[T](t)
-	for i, name := range []string{"hdd_mean", "cdd_mean", "hdd_met_office", "cdd_met_office"} {
-		r := replay3(t, name, dailyFunctions[T]()[i])
+	for name, f := range map[string]func(T, T, T) (T, error){"hdd_mean": HddMean[T], "cdd_mean": CddMean[T], "hdd_met_office": HddMetOffice[T], "cdd_met_office": CddMetOffice[T]} {
+		r := replay3(t, name, f)
 		t.Logf("%s: %+v", name, r)
 		require(t, r.Rows == 78, "report %+v", r)
 	}

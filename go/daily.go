@@ -1,12 +1,5 @@
 package energybasic
 
-func positivePart[T Float](v T) T {
-	if !(v > 0) {
-		v = 0
-	}
-	return v
-}
-
 func triangle[T Float](lo, hi, b T) T {
 	if b <= lo {
 		return T(.5*lo) + T(.5*hi) - b
@@ -32,7 +25,7 @@ func daily[T Float](lo, hi, b T, method int, heating bool) (T, error) {
 	m, v := T(.5*lo)+T(.5*hi), T(0)
 	switch method {
 	case 0:
-		v = positivePart(m - b)
+		v = max(m-b, 0)
 	case 1:
 		switch {
 		case lo >= b:
