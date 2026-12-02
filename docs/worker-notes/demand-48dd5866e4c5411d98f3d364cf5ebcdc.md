@@ -14,3 +14,4 @@ Wrote scalar replay, series replay, property, validation-order, and atomic-outpu
 Confirmed tests fail on missing functions. Implemented all ten functions; formatted total is 735 lines across four Go files.
 All focused tests passed, including all 648 scalar and 3545 series rows per type. Starting full gate.
 Review caught a shadowed error in setpoint-series overflow handling; fixed it and added a regression test.
+Split two test functions to satisfy funlen without exceptions; full gate continues through Rust checks.

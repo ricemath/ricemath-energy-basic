@@ -110,6 +110,9 @@ func TestTwoNodeStepProperties(t *testing.T) {
 		rc, e := Rc1Step(1/a[2], a[0], a[4], a[5], a[7], a[8])
 		require(t, e == nil && math.Abs(p[0]-rc) <= 64*epsilon[float64]()*(math.Abs(a[5])+math.Abs(a[7])+math.Abs(a[8]/a[2])+1), "decoupled")
 	}
+}
+
+func TestTwoNodeSteadyPrecision(t *testing.T) {
 	for _, a := range [][]float32{{4, 9, 1, .5, .25}, {1, 1, 2, 0, 2}} {
 		n := rcNode(a)
 		b := make([]float64, 5)
@@ -155,6 +158,11 @@ func TestTwoNodeSimulatePropertiesAndErrors(t *testing.T) {
 	ss, e := TwoNodeSteady(&n, 3, 1, .5)
 	require(t, e == nil, "%v", e)
 	rcWithin(t, out[127], ss, 1e-9)
+}
+
+func TestTwoNodeSimulateErrors(t *testing.T) {
+	n := TwoNode[float64]{4, 9, 1, .5, .25}
+	var err error
 	for _, tc := range []struct {
 		a, b, c []float64
 		size    int
