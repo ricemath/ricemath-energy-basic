@@ -66,13 +66,8 @@ func TwoNodeSteady[T Float](net *TwoNode[T], tOut, qAir, qMass T) ([2]T, error) 
 	if err := rcCheckNet(net); err != nil {
 		return [2]T{}, err
 	}
-	for _, v := range []struct {
-		name  string
-		value T
-	}{{"t_out", tOut}, {"q_air", qAir}, {"q_mass", qMass}} {
-		if err := check(v.name, v.value, finiteRule); err != nil {
-			return [2]T{}, err
-		}
+	if err := checkInputs([3]string{"t_out", "q_air", "q_mass"}, [3]T{tOut, qAir, qMass}, [3]rule{}); err != nil {
+		return [2]T{}, err
 	}
 	det, err := rcDet(net)
 	if err != nil {
@@ -128,13 +123,8 @@ func TwoNodeStep[T Float](net *TwoNode[T], dt T, state [2]T, tOut, qAir, qMass T
 	if err := rcState(dt, state); err != nil {
 		return [2]T{}, err
 	}
-	for _, v := range []struct {
-		name  string
-		value T
-	}{{"t_out", tOut}, {"q_air", qAir}, {"q_mass", qMass}} {
-		if err := check(v.name, v.value, finiteRule); err != nil {
-			return [2]T{}, err
-		}
+	if err := checkInputs([3]string{"t_out", "q_air", "q_mass"}, [3]T{tOut, qAir, qMass}, [3]rule{}); err != nil {
+		return [2]T{}, err
 	}
 	det, err := rcDet(net)
 	if err != nil {
