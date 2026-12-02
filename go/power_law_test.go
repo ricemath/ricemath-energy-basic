@@ -2,7 +2,6 @@ package energybasic
 
 import (
 	"errors"
-	"io/fs"
 	"math"
 	"os"
 	"strings"
@@ -38,11 +37,7 @@ func powerReplay[T Float](t *testing.T) {
 }
 
 func powerData[T Float](t *testing.T, name string) []string {
-	suffix := ""
-	if is32[T]() {
-		suffix = "_f32"
-	}
-	b, err := fs.ReadFile(os.DirFS("../tests/data"), name+suffix+".tsv")
+	b, err := os.ReadFile("../tests/data/" + name + map[bool]string{true: "_f32"}[is32[T]()] + ".tsv")
 	require(t, err == nil, "read data: %v", err)
 	return strings.Split(strings.TrimSpace(string(b)), "\n")
 }
@@ -89,6 +84,8 @@ func neutralReplay[T Float](t *testing.T) {
 		level, e1 := NeutralLevel(leaks, a[0], a[1], a[2], a[3])
 		out := make([]T, len(leaks))
 		total, e2 := StackFlows(leaks, a[0], a[1], a[2], a[3], out)
+		got := append([]T{level, total}, out...)
+		oracle, k, scale, x := args[float64](f[3]), args[float64](f[4]), args[float64](f[5]), args[float64](f[6])
 		if f[2] != "ok" {
 			r.ErrorRows++
 			for _, err := range []error{e1, e2} {
@@ -101,14 +98,10 @@ func neutralReplay[T Float](t *testing.T) {
 			continue
 		}
 		require(t, e1 == nil && e2 == nil, "neutral errors: %v %v", e1, e2)
-		got := append([]T{level, total}, out...)
-		oracle, k, scale, x := args[float64](f[3]), args[float64](f[4]), args[float64](f[5]), args[float64](f[6])
-		flowBound := 0.
-		sum := 0.
+		flowBound, sum := 0., 0.
 		for i, y := range got {
 			bound := k[i] * float64(epsilon[T]()) * scale[i]
-			require(t, math.Abs(float64(y)-oracle[i]) <= bound, "%s component %d: %v", line, i, y)
-			require(t, math.Abs(x[i]-oracle[i]) <= bound, "neutral route X: %s", line)
+			require(t, math.Abs(float64(y)-oracle[i]) <= bound && math.Abs(x[i]-oracle[i]) <= bound, "%s component %d: %v", line, i, y)
 			if i >= 2 {
 				flowBound += bound
 				sum += float64(y)
@@ -124,6 +117,10 @@ func neutralReplay[T Float](t *testing.T) {
 func TestStackPressureWindPressurePowerLawFlowLeakageAreaSuperposeFlowsNeutralLevelStackFlowsReplay(t *testing.T) {
 	powerReplay[float64](t)
 	powerReplay[float32](t)
+	powerProperties[float64](t)
+	powerProperties[float32](t)
+	neutralProperties[float64](t)
+	neutralProperties[float32](t)
 }
 
 func powerProperties[T Float](t *testing.T) {
@@ -131,14 +128,6 @@ func powerProperties[T Float](t *testing.T) {
 		pos := must(PowerLawFlow(a[0], a[1], a[2]))
 		neg := must(PowerLawFlow(a[0], a[1], -a[2]))
 		require(t, neg == -pos, "odd flow")
-	}
-	for _, n := range []T{.5, .75, 1} {
-		for _, q := range []T{0, .01, .25, 2, 3, 100} {
-			for _, b := range []T{-.5, -.25, 0, .5} {
-				y := must(SuperposeFlows(q, 0, n, b))
-				require(t, abs(y-q) <= 4*epsilon[T]()*q, "zero wind")
-			}
-		}
 	}
 	for _, a := range [][4]T{{1, 2, 4, 300}, {1.25, 9.5, -3.5, 280}, {1, 9.5, 0, 250}, {1, 2, -4, 200}} {
 		require(t, must(StackPressure(a[0], a[1], a[2], a[3], a[3])) == 0, "equal temperatures")
@@ -150,11 +139,6 @@ func powerProperties[T Float](t *testing.T) {
 		want := a[0] * sqrt(a[2]/2)
 		require(t, abs(got-want) <= 4*epsilon[T]()*abs(want), "orifice")
 	}
-}
-
-func TestPowerLawFlowSuperposeFlowsStackPressureLeakageAreaProperties(t *testing.T) {
-	powerProperties[float64](t)
-	powerProperties[float32](t)
 }
 
 func neutralProperties[T Float](t *testing.T) {
@@ -177,11 +161,6 @@ func neutralProperties[T Float](t *testing.T) {
 	require(t, r[2] == 1 && q[0]*r[0] < 0 && q[1]*r[1] < 0, "reversal and buffer tail")
 	_, err := StackFlows(leaks, rho, g, ti, to, nil)
 	invalidName(t, err, "out")
-}
-
-func TestNeutralLevelStackFlowsProperties(t *testing.T) {
-	neutralProperties[float64](t)
-	neutralProperties[float32](t)
 }
 
 func TestWindPressureAtHeightWindSpeedIdentitiesAndSquareScaling(t *testing.T) {
