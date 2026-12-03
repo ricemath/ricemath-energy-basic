@@ -80,7 +80,7 @@ fn rc1_accepts_a_longer_output_and_rejects_a_shorter_one() {
 
     let mut long = [-7.0_f64; 3];
     rc1_heat_for_setpoints(1.0, 10.0, 1.0, 20.0, &t_out, &[21.0, 22.0], &mut long).unwrap();
-    assert!(long[0] != -7.0 && long[1] != -7.0);
+    assert!(long[0] > 0.0 && long[1] > 0.0);
     assert_eq!(long[2], -7.0);
     let mut short = [-7.0_f64; 1];
     assert!(
