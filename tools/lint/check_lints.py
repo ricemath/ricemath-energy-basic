@@ -343,6 +343,7 @@ def rule_r5(root: pathlib.Path) -> list[str]:
             "--output-format",
             "json",
             "--exit-zero",
+            "--",
             *py,
         ],
         cwd=root,
