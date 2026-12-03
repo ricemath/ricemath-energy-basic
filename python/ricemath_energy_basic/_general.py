@@ -50,7 +50,8 @@ def _call(name: str, single: bool, build: Callable[[Any, str], list], out: Any) 
     detail = ErrorDetail()
     arguments = build(ct.c_float if single else ct.c_double, suffix)
     native = getattr(LIB, "rm_energybasic_" + name + suffix)
-    check(native(*arguments, ct.byref(out), ct.byref(detail)), detail)
+    target = out if isinstance(out, ct.Array) else ct.byref(out)
+    check(native(*arguments, target, ct.byref(detail)), detail)
     return out
 
 
