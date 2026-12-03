@@ -4,7 +4,6 @@ import ctypes as ct
 import enum
 from collections.abc import Callable, Sequence
 from dataclasses import astuple, dataclass
-from typing import Any
 
 from ._native import LIB, STRUCTS, ErrorDetail, check
 
@@ -44,7 +43,13 @@ class DailyMethod(enum.IntEnum):
     SINGLE_SINE = 2
 
 
-def _call(name: str, build: Callable[[Any, str], list], out: object, *, single: bool) -> object:
+def _call(
+    name: str,
+    build: Callable[[type[ct.c_float] | type[ct.c_double], str], list],
+    out: ct.c_float | ct.c_double | ct.Array | ct.Structure,
+    *,
+    single: bool,
+) -> None:
     """Call one C function: `build` makes the leading arguments, `out` is the output object."""
     suffix = "_f32" if single else ""
     detail = ErrorDetail()
@@ -52,14 +57,13 @@ def _call(name: str, build: Callable[[Any, str], list], out: object, *, single: 
     native = getattr(LIB, "rm_energybasic_" + name + suffix)
     target = out if isinstance(out, ct.Array) else ct.byref(out)
     check(native(*arguments, target, ct.byref(detail)), detail)
-    return out
 
 
 def _net(net: TwoNode, suffix: str) -> object:
     return ct.byref(STRUCTS["two_node" + suffix](*astuple(net)))
 
 
-def _array(real: object, values: Sequence[float]) -> object:
+def _array(real: type[ct.c_float] | type[ct.c_double], values: Sequence[float]) -> ct.Array:
     # At least one element: the C library rejects a null pointer even for length 0.
     return (real * max(len(values), 1))(*values)
 
@@ -70,27 +74,37 @@ def _pair_out(
     """Run a two-node function whose output is one pair."""
     real = ct.c_float if single else ct.c_double
 
-    def build(r: object, suffix: str) -> list:
+    def build(r: type[ct.c_float] | type[ct.c_double], suffix: str) -> list:
         lead = [_net(net, suffix)]
         if state is None:
             return lead + [r(v) for v in rest]
         return [*lead, r(rest[0]), _array(r, state), *(r(v) for v in rest[1:])]
 
-    return tuple(_call(name, build, (real * 2)(), single=single))
+    out = (real * 2)()
+    _call(name, build, out, single=single)
+    return tuple(out)
 
 
 def _fit(dp: Sequence[float], q: Sequence[float], *, single: bool) -> PowerLawFit:
-    out = _call(
+    out = STRUCTS["fit_result" + ("_f32" if single else "")]()
+    _call(
         "power_law_fit",
         lambda r, _suffix: [_array(r, dp), ct.c_size_t(len(dp)), _array(r, q), ct.c_size_t(len(q))],
-        STRUCTS["fit_result" + ("_f32" if single else "")](),
+        out,
         single=single,
     )
     return PowerLawFit(out.c, out.n, out.r_squared)
 
 
-def _scalar_out(name: str, build: Callable[[Any, str], list], *, single: bool) -> float:
-    return _call(name, build, (ct.c_float if single else ct.c_double)(), single=single).value
+def _scalar_out(
+    name: str,
+    build: Callable[[type[ct.c_float] | type[ct.c_double], str], list],
+    *,
+    single: bool,
+) -> float:
+    out = (ct.c_float if single else ct.c_double)()
+    _call(name, build, out, single=single)
+    return out.value
 
 
 def _hourly(name: str, temps: Sequence[float], base: float, *, single: bool) -> float:
