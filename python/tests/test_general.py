@@ -50,9 +50,11 @@ CASES: tuple[tuple[str, Callable[[], Any], tuple[int, ...], tuple[int, ...]], ..
 
 def flatten(value: float | tuple[float, ...] | energy.PowerLawFit) -> list[float]:
     """Return the real values of a float, a pair or a fit."""
-    if isinstance(value, float):
-        return [value]
-    return list(value if isinstance(value, tuple) else (value.c, value.n, value.r_squared))
+    if isinstance(value, energy.PowerLawFit):
+        return [value.c, value.n, value.r_squared]
+    if isinstance(value, tuple):
+        return list(value)
+    return [value]
 
 
 @pytest.mark.parametrize(("name", "arguments", "double", "single"), CASES)
