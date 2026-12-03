@@ -379,3 +379,19 @@ pub fn two_node_simulate<T: Float>(
     }
     Ok(())
 }
+
+#[cfg(test)]
+mod mutant_tests {
+    use super::diff_exp;
+
+    #[test]
+    fn diff_exp_at_delta_one_uses_the_difference_of_exponentials() {
+        // delta = 1 is the first value of the last branch: (exp(slow) - exp(fast)) / 1.
+        for &(slow, fast) in &[(0.0_f64, -1.0), (-0.3, -1.3), (-0.1, -2.1), (0.2, -0.8)] {
+            let expected = libm::exp(slow) - libm::exp(fast);
+            assert_eq!(diff_exp(slow, fast, 1.0).to_bits(), expected.to_bits());
+        }
+        // Below 1 the expm1 branch applies; at 0 it is exp(fast).
+        assert_eq!(diff_exp(0.0_f64, -1.0, 0.0), libm::exp(-1.0));
+    }
+}
