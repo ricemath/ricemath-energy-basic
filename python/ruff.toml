@@ -1,4 +1,6 @@
 extend = "../tools/lint/ruff.toml"
 
 [lint.per-file-ignores]
-"ricemath_energy_basic/__init__.pyi" = ["PLR0913", "PLR0917"]
+"**/ricemath_energy_basic/__init__.pyi" = ["PLR0913", "PLR0917"]
+# These public signatures mirror the six-input Rust and C two-node step.
+"**/ricemath_energy_basic/_general.py" = ["PLR0913", "PLR0917"]
