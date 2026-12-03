@@ -48,7 +48,7 @@ CASES: tuple[tuple[str, Callable[[], Any], tuple[int, ...], tuple[int, ...]], ..
 )
 
 
-def flatten(value: Any) -> list[float]:
+def flatten(value: object) -> list[float]:
     """Return the real values of a float, a pair or a fit."""
     if isinstance(value, float):
         return [value]
@@ -58,7 +58,11 @@ def flatten(value: Any) -> list[float]:
 @pytest.mark.parametrize(("name", "arguments", "double", "single"), CASES)
 @pytest.mark.parametrize("suffix", ["", "_f32"])
 def test_core_bits(
-    name: str, arguments: Callable[[], Any], double: tuple[int, ...], single: tuple[int, ...], suffix: str
+    name: str,
+    arguments: Callable[[], Any],
+    double: tuple[int, ...],
+    single: tuple[int, ...],
+    suffix: str,
 ) -> None:
     """Given valid inputs, when either precision runs, then its bits match Rust."""
     packing = "<f" if suffix else "<d"
@@ -71,7 +75,9 @@ def test_documented_output() -> None:
     """Given the C example inputs, when evaluated, then 17-digit output matches the doc."""
     lines = (ROOT / "docs/c-api.md").read_text().splitlines()
     days = [(5.0, 15.0), (8.0, 22.0), (12.0, 30.0)]
-    total = energy.degree_day_sum(days, 15.5, energy.DegreeDayKind.HEATING, energy.DailyMethod.SINGLE_SINE)
+    total = energy.degree_day_sum(
+        days, 15.5, energy.DegreeDayKind.HEATING, energy.DailyMethod.SINGLE_SINE
+    )
     assert f"degree_day_sum {total:.17g}" in lines
     fit = energy.power_law_fit(DP, Q)
     assert f"power_law_fit {fit.c:.17g} {fit.n:.17g} {fit.r_squared:.17g}" in lines
@@ -79,7 +85,7 @@ def test_documented_output() -> None:
     assert f"two_node_step {air:.17g} {mass:.17g}" in lines
 
 
-def raised(function: Callable[..., Any], *arguments: Any) -> energy.InvalidInputError:
+def raised(function: Callable[..., Any], *arguments: object) -> energy.InvalidInputError:
     """Return the invalid input error that the call raises."""
     with pytest.raises(energy.InvalidInputError) as caught:
         function(*arguments)
