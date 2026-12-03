@@ -26,7 +26,9 @@ def test_public_stubs() -> None:
             assert f"rm_energybasic_{name}" in value.__doc__
         else:
             assert isinstance(node, ast.ClassDef)
-            assert [base.id for base in node.bases] == [base.__name__ for base in value.__bases__]
+            # A class without an explicit base inherits object in Python.
+            bases = [base.id for base in node.bases] or ["object"]
+            assert bases == [base.__name__ for base in value.__bases__]
     assert (ROOT / "python/ricemath_energy_basic/py.typed").is_file()
     version = re.search(r'(?m)^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text())
     assert version is not None
