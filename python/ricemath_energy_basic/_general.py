@@ -3,6 +3,7 @@
 import ctypes as ct
 import enum
 from collections.abc import Callable, Sequence
+from typing import Any
 from dataclasses import astuple, dataclass
 
 from ._native import LIB, STRUCTS, ErrorDetail, check
@@ -43,7 +44,7 @@ class DailyMethod(enum.IntEnum):
     SINGLE_SINE = 2
 
 
-def _call(name: str, single: bool, build: Callable[[type, str], list], out: object) -> object:
+def _call(name: str, single: bool, build: Callable[[Any, str], list], out: Any) -> Any:
     """Call one C function: `build` makes the leading arguments, `out` is the output object."""
     suffix = "_f32" if single else ""
     detail = ErrorDetail()
@@ -53,20 +54,20 @@ def _call(name: str, single: bool, build: Callable[[type, str], list], out: obje
     return out
 
 
-def _net(net: TwoNode, suffix: str) -> object:
+def _net(net: TwoNode, suffix: str) -> Any:
     return ct.byref(STRUCTS["two_node" + suffix](*astuple(net)))
 
 
-def _array(real: type, values: Sequence[float]) -> object:
+def _array(real: Any, values: Sequence[float]) -> Any:
     # At least one element: the C library rejects a null pointer even for length 0.
     return (real * max(len(values), 1))(*values)
 
 
-def _pair_out(name: str, net: TwoNode, single: bool, *rest: float, state: object = None) -> tuple:
+def _pair_out(name: str, net: TwoNode, single: bool, *rest: float, state: Sequence[float] | None = None) -> tuple:
     """Run a two-node function whose output is one pair."""
     real = ct.c_float if single else ct.c_double
 
-    def build(r: type, suffix: str) -> list:
+    def build(r: Any, suffix: str) -> list:
         lead = [_net(net, suffix)]
         if state is None:
             return lead + [r(v) for v in rest]
@@ -79,13 +80,13 @@ def _fit(dp: Sequence[float], q: Sequence[float], single: bool) -> PowerLawFit:
     out = _call(
         "power_law_fit",
         single,
-        lambda r, _s: [_array(r, dp), ct.c_size_t(len(dp)), _array(r, q), ct.c_size_t(len(q))],
+        lambda r, _suffix: [_array(r, dp), ct.c_size_t(len(dp)), _array(r, q), ct.c_size_t(len(q))],
         STRUCTS["fit_result" + ("_f32" if single else "")](),
     )
     return PowerLawFit(out.c, out.n, out.r_squared)
 
 
-def _scalar_out(name: str, single: bool, build: Callable[[type, str], list]) -> float:
+def _scalar_out(name: str, single: bool, build: Callable[[Any, str], list]) -> float:
     return _call(name, single, build, (ct.c_float if single else ct.c_double)()).value
 
 
@@ -93,7 +94,7 @@ def _hourly(name: str, temps: Sequence[float], base: float, single: bool) -> flo
     return _scalar_out(
         name,
         single,
-        lambda r, _s: [_array(r, temps), ct.c_size_t(len(temps)), r(base)],
+        lambda r, _suffix: [_array(r, temps), ct.c_size_t(len(temps)), r(base)],
     )
 
 
@@ -104,7 +105,7 @@ def _sum(
     return _scalar_out(
         "degree_day_sum",
         single,
-        lambda r, _s: [
+        lambda r, _suffix: [
             _array(r, flat),
             ct.c_size_t(len(days)),
             r(base),
