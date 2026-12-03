@@ -28,7 +28,6 @@ import os
 import pathlib
 import re
 import shutil
-import subprocess
 import sys
 import tempfile
 import tomllib
@@ -307,6 +306,34 @@ def read_baseline(root: pathlib.Path) -> dict[str, int]:
     return out
 
 
+def run_ruff(ruff: str, args: list[str]) -> tuple[str, str]:
+    """Run the ruff binary with args; return its stdout and stderr as text."""
+    with tempfile.TemporaryDirectory() as tmp:
+        out_path = pathlib.Path(tmp) / "out"
+        err_path = pathlib.Path(tmp) / "err"
+        flags = os.O_WRONLY | os.O_CREAT
+        out_fd = os.open(out_path, flags, 0o600)
+        err_fd = os.open(err_path, flags, 0o600)
+        try:
+            pid = os.posix_spawn(
+                ruff,
+                [ruff, *args],
+                os.environ,
+                file_actions=[
+                    (os.POSIX_SPAWN_DUP2, out_fd, 1),
+                    (os.POSIX_SPAWN_DUP2, err_fd, 2),
+                ],
+            )
+            os.waitpid(pid, 0)
+        finally:
+            os.close(out_fd)
+            os.close(err_fd)
+        return (
+            out_path.read_text(encoding="utf-8"),
+            err_path.read_text(encoding="utf-8"),
+        )
+
+
 def rule_r5(root: pathlib.Path) -> list[str]:
     """R5: the ruff baseline holds only its two parts and equals the findings of ruff."""
     path = root / "tools" / "lint" / "ruff-baseline.toml"
@@ -334,21 +361,18 @@ def rule_r5(root: pathlib.Path) -> list[str]:
     ]
     if not py:
         return []
-    run = subprocess.run(
+    stdout, stderr = run_ruff(
+        ruff,
         [
-            ruff,
             "check",
             "--config",
-            "tools/lint/ruff.toml",
+            str(root / "tools" / "lint" / "ruff.toml"),
             "--output-format",
             "json",
             "--exit-zero",
-            *py,
+            "--",
+            *(str(root / p) for p in py),
         ],
-        cwd=root,
-        capture_output=True,
-        text=True,
-        check=False,
     )
     try:
         found = {
@@ -356,10 +380,10 @@ def rule_r5(root: pathlib.Path) -> list[str]:
                 pathlib.Path(d["filename"]).resolve().relative_to(root.resolve()).as_posix(),
                 d["code"],
             )
-            for d in json.loads(run.stdout or "[]")
+            for d in json.loads(stdout or "[]")
         }
     except (ValueError, KeyError):
-        return [f"ruff: no JSON output: {run.stderr.strip()[:200]}"]
+        return [f"ruff: no JSON output: {stderr.strip()[:200]}"]
     if found != want:
         extra = sorted(found - want)
         gone = sorted(want - found)
