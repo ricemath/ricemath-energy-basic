@@ -142,7 +142,8 @@ def test_fixture_rows_replay() -> None:
 def test_every_function_covered() -> None:
     """Given native output, when counted, then all 36 decoders and 5052 rows are covered."""
     lines = fixture_lines()
-    assert lines and lines[-1].startswith("END "), "END must be last"
+    assert lines, "native fixture output must not be empty"
+    assert lines[-1].startswith("END "), "END must be last"
     assert sum(line.startswith("END ") for line in lines) == 1
     end = int(lines[-1].removeprefix("END "))
     rows = [line.split("\t") for line in lines[:-1]]
@@ -160,3 +161,22 @@ def test_missing_results_fails(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delenv("RICEMATH_ENERGY_BASIC_RESULTS", raising=False)
     with pytest.raises(AssertionError, match="RICEMATH_ENERGY_BASIC_RESULTS"):
         fixture_lines()
+
+
+@pytest.mark.parametrize("precision", ["f64", "f32"])
+@pytest.mark.parametrize("column", ["bits", "code", "field"])
+def test_replay_detects_differences(precision: str, column: str) -> None:
+    """Given altered expected bits or errors, when replayed, then identify the row."""
+    rows = [line.split("\t") for line in fixture_lines() if line.startswith("R\t")]
+    row = next(row for row in rows if row[1] == precision and (row[5] == "0") == (column == "bits"))
+    if column == "bits":
+        words = row[6].split(",")
+        words[0] = f"{int(words[0], 16) ^ 1:016x}"
+        row[6] = ",".join(words)
+    elif column == "code":
+        row[5] = str(int(row[5]) + 256)
+    else:
+        row[7] += "_changed"
+    difference = replay_row("\t".join(row))
+    assert difference is not None
+    assert difference.startswith(f"{precision} {row[2]} {row[3]}:")
