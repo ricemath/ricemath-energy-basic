@@ -6,6 +6,7 @@ import struct
 from pathlib import Path
 
 import pytest
+
 import ricemath_energy_basic as energy
 
 ROOT = Path(__file__).resolve().parents[2]
