@@ -24,7 +24,7 @@ def call_result(call: tuple) -> tuple:
         result = (result.c, result.n, result.r_squared)
     elif not isinstance(result, tuple):
         result = (result,)
-    return tuple(struct.pack('<d', value) for value in result)
+    return tuple(struct.pack("<d", value) for value in result)
 
 
 def test_threads_equal_serial_bits() -> None:
@@ -33,17 +33,20 @@ def test_threads_equal_serial_bits() -> None:
     calls: list[tuple[Any, tuple]] = []
     covered = set()
     for line in fixture_lines():
-        if not line.startswith('R\t'):
+        if not line.startswith("R\t"):
             continue
-        _, precision, name, _, arguments, *_ = line.split('\t')
+        _, precision, name, _, arguments, *_ = line.split("\t")
         function, decoder = FUNCTIONS[name]
-        if precision == 'f32':
-            function = getattr(energy, name + '_f32')
-        values = [struct.unpack('<d', bytes.fromhex(word)[::-1])[0]
-                  for word in arguments.split(',') if word]
+        if precision == "f32":
+            function = getattr(energy, name + "_f32")
+        values = [
+            struct.unpack("<d", bytes.fromhex(word)[::-1])[0]
+            for word in arguments.split(",")
+            if word
+        ]
         calls.append((function, decoder(values)))
         covered.add((precision, name))
-    assert covered == {(precision, name) for precision in ('f64', 'f32') for name in FUNCTIONS}
+    assert covered == {(precision, name) for precision in ("f64", "f32") for name in FUNCTIONS}
     serial = [call_result(call) for call in calls]
     assert any(result[0] is energy.InvalidInputError for result in serial)
     assert any(result[0] is energy.NoValueError for result in serial)
@@ -73,7 +76,7 @@ def decode_after_failure(first: Future[int], barrier: Barrier) -> tuple[int, int
 
 
 def test_error_code_crosses_threads_without_detail() -> None:
-    """Given a null detail call, when another failing thread decodes it, then kind/position persist."""
+    """Given a null detail call, when decoded in another thread, then kind/position persist."""
     barrier = Barrier(2)
     with ThreadPoolExecutor(max_workers=2) as pool:
         first = pool.submit(fail_without_detail, barrier)
