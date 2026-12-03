@@ -24,6 +24,7 @@ Prints "check_lints: <path>: <fault>" per fault and exits 1; else
 from __future__ import annotations
 
 import json
+import os
 import pathlib
 import re
 import shutil
@@ -87,8 +88,6 @@ allow-print-in-tests = true
     "tools/lint/ruff.toml": (
         'line-length = 100\n[lint]\nselect = ["ALL"]\nignore = ["D203", "D213", "COM812", '
         '"ISC001", "N802", "N803", "N806", "PLR2004", "CPY001", "INP001", "S101", "T201"]\n'
-        '[lint.per-file-ignores]\n'
-        '"python/ricemath_energy_basic/__init__.pyi" = ["PLR0913", "PLR0917"]\n'
     ),
     "tools/lint/clang-tidy.yaml": (
         "Checks: '-*,bugprone-*,cert-*,clang-analyzer-*,performance-*,portability-*,"
@@ -188,11 +187,15 @@ MARKERS = re.compile(r"NOLINTNEXTLINE|NOLINT|cppcheck-suppress|//nolint:")
 
 def files(root: pathlib.Path, suffixes: tuple[str, ...]) -> list[pathlib.Path]:
     """Return the files of the repository with one of the suffixes (target/, .git/ skipped)."""
-    return sorted(
-        p
-        for p in root.rglob("*")
-        if p.is_file() and p.suffix in suffixes and not SKIP & set(p.relative_to(root).parts)
-    )
+    out = []
+    for directory, children, names in os.walk(root):
+        children[:] = [name for name in children if name not in SKIP]
+        out.extend(
+            pathlib.Path(directory) / name
+            for name in names
+            if pathlib.Path(name).suffix in suffixes
+        )
+    return sorted(out)
 
 
 def significant(text: str) -> list[str]:
@@ -379,7 +382,7 @@ def check(root: pathlib.Path) -> tuple[list[str], int]:
 
 
 def self_test(root: pathlib.Path) -> list[str]:
-    """R6: a copy passes, and each of three faults makes it fail."""
+    """R6: a copy passes, and each prohibited mutation makes it fail."""
     faults = []
     mutations = [
         ("src/lib.rs", lambda t: t + "\n#[allow(dead_code)]\nfn self_test_probe() {}\n"),
@@ -392,6 +395,23 @@ def self_test(root: pathlib.Path) -> list[str]:
             lambda t: (
                 t + '\n#[expect(clippy::unwrap_used, reason = "x")]\nfn self_test_probe() {}\n'
             ),
+        ),
+        (
+            "src/lib.rs",
+            lambda t: t + "\n#[cfg_attr(test, allow(dead_code))]\nfn self_test_probe() {}\n",
+        ),
+        (
+            "src/lib.rs",
+            lambda t: t + "\n#[expect(dead_code)]\nfn self_test_probe() {}\n",
+        ),
+        (
+            "tools/lint/ruff.toml",
+            lambda t: t + '\n[lint.per-file-ignores]\n"example.py" = ["ALL"]\n',
+        ),
+        ("tools/lint/baseline.txt", lambda t: t + "src/lib.rs 1\n"),
+        (
+            "tools/lint/ruff-baseline.toml",
+            lambda t: t + '\n[format]\nquote-style = "single"\n',
         ),
     ]
     with tempfile.TemporaryDirectory() as tmp:
@@ -418,7 +438,7 @@ def main() -> None:
             print(f"check_lints: {f}")
         if faults:
             sys.exit(1)
-        print("lint standard v1: self-test ok (a clean copy passes; 3 mutations fail)")
+        print("lint standard v1: self-test ok (a clean copy passes; 8 mutations fail)")
         return
     faults, n = check(root)
     for f in faults:
