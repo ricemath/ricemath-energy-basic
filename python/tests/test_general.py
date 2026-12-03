@@ -7,6 +7,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+
 import ricemath_energy_basic as energy
 
 ROOT = Path(__file__).resolve().parents[2]
