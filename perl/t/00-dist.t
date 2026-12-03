@@ -42,7 +42,7 @@ while ( my $line = <$cfh> ) {
 }
 close $cfh;
 
-use lib "$perl_dir/lib";
+unshift @INC, "$perl_dir/lib";
 require Math::RiceMath::EnergyBasic;
 is( $Math::RiceMath::EnergyBasic::VERSION, $cargo_version, 'VERSION equals Cargo.toml' );
 ok( Math::RiceMath::EnergyBasic->can('import'), 'the module loads' );
