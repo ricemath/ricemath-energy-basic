@@ -1,0 +1,4 @@
+extend = "../tools/lint/ruff.toml"
+
+[lint.per-file-ignores]
+"ricemath_energy_basic/__init__.pyi" = ["PLR0913", "PLR0917"]
