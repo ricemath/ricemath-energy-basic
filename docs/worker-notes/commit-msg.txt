@@ -1,0 +1,3 @@
+ENERGY-MUTANTS-1: tests that kill 13 of 17 mutants, 4 listed as equivalent
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
