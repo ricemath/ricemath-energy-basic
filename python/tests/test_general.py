@@ -48,7 +48,7 @@ CASES: tuple[tuple[str, Callable[[], Any], tuple[int, ...], tuple[int, ...]], ..
 )
 
 
-def flatten(value: object) -> list[float]:
+def flatten(value: float | tuple[float, ...] | energy.PowerLawFit) -> list[float]:
     """Return the real values of a float, a pair or a fit."""
     if isinstance(value, float):
         return [value]
