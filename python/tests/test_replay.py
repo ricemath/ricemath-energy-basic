@@ -1,0 +1,162 @@
+"""Replay native fixture rows through the public Python functions with equal bits."""
+
+import os
+import struct
+from collections import Counter
+from collections.abc import Callable
+from pathlib import Path
+from typing import Any
+
+import pytest
+import ricemath_energy_basic as energy
+
+
+def scalar_args(values: list[float]) -> tuple:
+    """Keep scalar arguments in their native order."""
+    return tuple(values)
+
+
+def network_args(values: list[float]) -> tuple:
+    """Build the network before the remaining scalar arguments."""
+    return (energy.TwoNode(*values[:5]), *values[5:])
+
+
+def step_args(values: list[float]) -> tuple:
+    """Build the network and the ordered air/mass state pair."""
+    return (energy.TwoNode(*values[:5]), values[5], tuple(values[6:8]), *values[8:])
+
+
+def fit_args(values: list[float]) -> tuple:
+    """Separate the two lists using their independent lengths."""
+    dp_len, q_len = map(int, values[:2])
+    assert len(values) == 2 + dp_len + q_len
+    return (values[2 : 2 + dp_len], values[2 + dp_len :])
+
+
+def hourly_args(values: list[float]) -> tuple:
+    """Move the temperature list before the base."""
+    return (values[1:], values[0])
+
+
+def sum_args(values: list[float]) -> tuple:
+    """Build day pairs and preserve the two integer selector codes."""
+    assert len(values[3:]) % 2 == 0
+    days = list(zip(values[3::2], values[4::2], strict=True))
+    return (days, values[0], int(values[1]), int(values[2]))
+
+
+# Each entry identifies the public f64 function and its argument decoder; the f32 twin
+# is selected by the same function's name, rather than calling an internal dispatcher.
+FUNCTIONS: dict[str, tuple[Callable[..., Any], Callable[[list[float]], tuple]]] = {
+    "hdd_mean": (energy.hdd_mean, scalar_args),
+    "cdd_mean": (energy.cdd_mean, scalar_args),
+    "hdd_met_office": (energy.hdd_met_office, scalar_args),
+    "cdd_met_office": (energy.cdd_met_office, scalar_args),
+    "hdd_single_sine": (energy.hdd_single_sine, scalar_args),
+    "cdd_single_sine": (energy.cdd_single_sine, scalar_args),
+    "hdd_double_sine": (energy.hdd_double_sine, scalar_args),
+    "cdd_double_sine": (energy.cdd_double_sine, scalar_args),
+    "cdd_single_sine_horizontal": (energy.cdd_single_sine_horizontal, scalar_args),
+    "cdd_single_sine_vertical": (energy.cdd_single_sine_vertical, scalar_args),
+    "cdd_double_sine_horizontal": (energy.cdd_double_sine_horizontal, scalar_args),
+    "cdd_double_sine_vertical": (energy.cdd_double_sine_vertical, scalar_args),
+    "hdd_monthly_erbs": (energy.hdd_monthly_erbs, scalar_args),
+    "cdd_monthly_erbs": (energy.cdd_monthly_erbs, scalar_args),
+    "balance_point": (energy.balance_point, scalar_args),
+    "degree_day_energy": (energy.degree_day_energy, scalar_args),
+    "ua_from_energy": (energy.ua_from_energy, scalar_args),
+    "rc1_time_constant": (energy.rc1_time_constant, scalar_args),
+    "rc1_steady": (energy.rc1_steady, scalar_args),
+    "rc1_step": (energy.rc1_step, scalar_args),
+    "rc1_heat_for_setpoint": (energy.rc1_heat_for_setpoint, scalar_args),
+    "sherman_grimsrud_flow": (energy.sherman_grimsrud_flow, scalar_args),
+    "enhanced_flow": (energy.enhanced_flow, scalar_args),
+    "air_changes_per_hour": (energy.air_changes_per_hour, scalar_args),
+    "stack_pressure": (energy.stack_pressure, scalar_args),
+    "wind_pressure": (energy.wind_pressure, scalar_args),
+    "power_law_flow": (energy.power_law_flow, scalar_args),
+    "leakage_area": (energy.leakage_area, scalar_args),
+    "superpose_flows": (energy.superpose_flows, scalar_args),
+    "two_node_steady": (energy.two_node_steady, network_args),
+    "two_node_time_constants": (energy.two_node_time_constants, network_args),
+    "two_node_step": (energy.two_node_step, step_args),
+    "power_law_fit": (energy.power_law_fit, fit_args),
+    "hdd_hourly": (energy.hdd_hourly, hourly_args),
+    "cdd_hourly": (energy.cdd_hourly, hourly_args),
+    "degree_day_sum": (energy.degree_day_sum, sum_args),
+}
+
+
+def fixture_lines() -> list[str]:
+    """Require the native fixture output provided by the Python gate step."""
+    path = os.environ.get("RICEMATH_ENERGY_BASIC_RESULTS")
+    assert path, "RICEMATH_ENERGY_BASIC_RESULTS must name the native fixture results"
+    return Path(path).read_text(encoding="utf-8").splitlines()
+
+
+def replay_row(line: str) -> str | None:
+    """Compare one R line; return a diagnostic on mismatch for replay and thread tests."""
+    marker, precision, name, row_id, arguments, status, expected_bits, field = line.split("\t")
+    assert marker == "R"
+    assert precision in {"f64", "f32"}
+    function, decoder = FUNCTIONS[name]
+    if precision == "f32":
+        function = getattr(energy, name + "_f32")
+    values = [
+        struct.unpack("<d", int(word, 16).to_bytes(8, "little"))[0]
+        for word in arguments.split(",")
+        if word
+    ]
+    try:
+        result = function(*decoder(values))
+    except energy.EnergyBasicError as error:
+        actual = (error.code, "-", error.name or "-")
+    else:
+        if isinstance(result, energy.PowerLawFit):
+            results = (result.c, result.n, result.r_squared)
+        elif isinstance(result, tuple):
+            results = result
+        else:
+            results = (result,)
+        bits = ",".join(f"{int.from_bytes(struct.pack('<d', v), 'little'):016x}" for v in results)
+        actual = (0, bits, "-")
+    expected = (int(status), expected_bits, field)
+    if actual != expected:
+        return f"{precision} {name} {row_id}: expected {expected}; got {actual}"
+    return None
+
+
+def test_fixture_rows_replay() -> None:
+    """Given native rows, when Python replays both precisions, then bits and errors match."""
+    differences = [
+        difference
+        for line in fixture_lines()
+        if line.startswith("R\t")
+        if (difference := replay_row(line)) is not None
+    ]
+    assert not differences, f"{len(differences)} replay differences:\n" + "\n".join(
+        differences[:10]
+    )
+
+
+def test_every_function_covered() -> None:
+    """Given native output, when counted, then all 36 decoders and 5052 rows are covered."""
+    lines = fixture_lines()
+    assert lines and lines[-1].startswith("END "), "END must be last"
+    assert sum(line.startswith("END ") for line in lines) == 1
+    end = int(lines[-1].removeprefix("END "))
+    rows = [line.split("\t") for line in lines[:-1]]
+    assert all(len(row) == 8 and row[0] == "R" for row in rows)
+    assert len(rows) == end == 5052
+    assert len(FUNCTIONS) == 36
+    assert {row[2] for row in rows} == set(FUNCTIONS)
+    assert Counter(row[1] for row in rows) == {"f64": 2526, "f32": 2526}
+    for precision in ("f64", "f32"):
+        assert {row[2] for row in rows if row[1] == precision} == set(FUNCTIONS)
+
+
+def test_missing_results_fails(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given no results variable, when rows are requested, then fail and name it."""
+    monkeypatch.delenv("RICEMATH_ENERGY_BASIC_RESULTS", raising=False)
+    with pytest.raises(AssertionError, match="RICEMATH_ENERGY_BASIC_RESULTS"):
+        fixture_lines()
