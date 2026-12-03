@@ -53,5 +53,5 @@ def test_document_sections_and_public_api() -> None:
     for section in ("Status", "Why ctypes", "Setup", "API", "Threads", "Equal bits", "Example"):
         assert f"## {section}\n" in document
     table = "\n".join(line for line in document.splitlines() if line.startswith("|"))
-    for name in energy.__all__:
+    for name in vars(energy)["__all__"]:
         assert f"`{name}`" in table, name
