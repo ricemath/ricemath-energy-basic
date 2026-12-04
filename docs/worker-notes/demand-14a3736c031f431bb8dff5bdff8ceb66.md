@@ -8,3 +8,5 @@ Focused generator and Python lint pass. Correcting MATLAB help indentation with 
 Corrected retained bit tests to consume the actual eight-column Rust results (hex f64 inputs and widened f32 outputs); compiling C against minimal local ABI declarations because Octave is absent.
 Generator mutation check passes: hand edit rejected with unified diff. Preserved signed zero during broadcasting by using repmat rather than adding zeros; added single/mismatch coverage.
 All MATLAB linters are clean; gcc/clang-tidy/cppcheck checks against local minimal MEX declarations pass. Full gate has passed native Rust, no_std, C and WebAssembly checks so far.
+Full gate stopped at existing Go staticcheck cache outside writable checkout. Rerunning with XDG_CACHE_HOME and Go lint cache inside target; corrected explicit MEX size/index conversions for signed and unsigned host ABIs.
+Focused final checks pass: deterministic generation, ruff, MATLAB style/lint/metrics, C analyzers with both size conventions. Timing all four MATLAB gate sections separately.
