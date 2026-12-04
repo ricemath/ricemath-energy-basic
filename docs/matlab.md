@@ -2,14 +2,12 @@
 
 ## Status
 
-The `ricemath.energybasic` functions are not published. This checkout builds a platform-specific Octave package; there is no File Exchange upload. The functions call the stateless
-C library through one MEX gateway. No MATLAB licence is needed for the Octave build or gate. MATLAB compilation and `checkcode` are owner steps (owner decision D54), and are not
-run by the gate.
+The `ricemath.energybasic` functions are not published. This checkout builds a platform-specific Octave package; there is no File Exchange upload. The functions call the stateless C library through one MEX gateway. No MATLAB licence is
+needed for the Octave build or gate. MATLAB compilation and `checkcode` are owner steps (owner decision D54), and are not run by the gate.
 
 ## Build with Octave
 
-Run these commands from the checkout root with Rust, Python 3, Octave 8 or later and the Octave development tools (`mkoctfile`) installed. These are the gate's static-library and
-gateway commands, with builds limited to two jobs:
+Run these commands from the checkout root with Rust, Python 3, Octave 8 or later and the Octave development tools (`mkoctfile`) installed. These are the gate's static-library and gateway commands, with builds limited to two jobs:
 
 ```sh
 nice -n 10 cargo build --offline --locked -j 2 --release -p ricemath-energy-basic-capi
@@ -35,11 +33,10 @@ pkg('install', '-local', archive);
 pkg('load', 'ricemath-energybasic');
 ```
 
-`build_pkg` creates `ricemath-energybasic-0.1.0.tar.gz` and temporary staging under `out_dir`, removes staging on exit, and rejects output directories inside the checkout
-(including paths through symlinks). It copies `matlab/src`, the generated `+ricemath` tree, the supplied MEX, `DESCRIPTION`, both licence files, an MIT `COPYING` file, and an
-`INDEX` made from the generator's `--list`. Python is needed only while building this archive. Installation needs no compiler. The MEX is specific to the host OS, architecture and
-Octave ABI; rebuild it for another host. Use an output directory outside this checkout. `pkg install -local` normally updates your user package list; the package test redirects
-both list and prefixes to temporary storage in a separate Octave process and removes them afterwards.
+`build_pkg` creates `ricemath-energybasic-0.1.0.tar.gz` and temporary staging under `out_dir`, removes staging on exit, and rejects output directories inside the checkout (including paths through symlinks). It copies `matlab/src`, the
+generated `+ricemath` tree, the supplied MEX, `DESCRIPTION`, both licence files, an MIT `COPYING` file, and an `INDEX` made from the generator's `--list`. Python is needed only while building this archive. Installation needs no compiler.
+The MEX is specific to the host OS, architecture and Octave ABI; rebuild it for another host. Use an output directory outside this checkout. `pkg install -local` normally updates your user package list; the package test redirects both list
+and prefixes to temporary storage in a separate Octave process and removes them afterwards.
 
 ## Build with MATLAB
 
@@ -54,18 +51,17 @@ addpath(fullfile(pwd, 'matlab', 'src'), fullfile(pwd, 'matlab', 'generated'), ..
         fullfile(pwd, 'target', 'matlab'));
 ```
 
-Adjust native library names and system link flags for other operating systems. This MATLAB command has not been run by the gate. The Octave archive builder is an Octave utility;
-MATLAB users use the checkout paths directly. The owner runs MATLAB `checkcode` with a licensed installation (D54).
+Adjust native library names and system link flags for other operating systems. This MATLAB command has not been run by the gate. The Octave archive builder is an Octave utility; MATLAB users use the checkout paths directly. The owner runs
+MATLAB `checkcode` with a licensed installation (D54).
 
 ## API
 
-All calls below use full real numeric inputs. If any input is `single`, every numeric input is converted to single and the `_f32` C export is used; otherwise inputs and results use
-`double`. There are no separate MATLAB `_f32` names. Scalar functions broadcast singleton dimensions, including empty dimensions. Slice functions take row or column vectors and
-scalar parameters without broadcasting; fixed-size and buffer results are columns. No unit conversions are performed: use consistent units, and absolute temperatures for stack
-equations. The [C API](c-api.md) and generated function help give core input constraints.
+All calls below use full real numeric inputs. If any input is `single`, every numeric input is converted to single and the `_f32` C export is used; otherwise inputs and results use `double`. There are no separate MATLAB `_f32` names. Scalar
+functions broadcast singleton dimensions, including empty dimensions. Slice functions take row or column vectors and scalar parameters without broadcasting; fixed-size and buffer results are columns. No unit conversions are performed: use
+consistent units, and absolute temperatures for stack equations. The [C API](c-api.md) and generated function help give core input constraints.
 
-In the table each listed calculation export also has an `_f32` twin; C-only output pointers, detail pointers and slice lengths are supplied by the gateway. “Scalar” results have
-the broadcast shape. Names in brackets describe numeric column positions, not MATLAB struct fields.
+In the table each listed calculation export also has an `_f32` twin; C-only output pointers, detail pointers and slice lengths are supplied by the gateway. “Scalar” results have the broadcast shape. Names in brackets describe numeric column
+positions, not MATLAB struct fields.
 
 | C export (double) | MATLAB call (arguments in order) | Result |
 |---|---|---|
@@ -131,23 +127,20 @@ the broadcast shape. Names in brackets describe numeric column positions, not MA
 | `rm_energybasic_two_node_simulate` | `ricemath.energybasic.two_node_simulate(net, dt, state, t_out, q_air, q_mass)` | adjacent [air; mass] per step |
 | `rm_energybasic_version` | `ricemath.energybasic.version()` | Version text |
 
-`kind` is 0 for heating, 1 for cooling. `method` is 0 for mean, 1 for Met Office, 2 for single sine. Selectors and `steps` are integer-valued numeric scalars. `net` is `[c_air
-c_mass g_air_out g_air_mass g_mass_out]`; `state` is `[air mass]`. `days` and `months` are flat adjacent `[minimum maximum]` and `[mean days]` pairs; `leaks` is flat adjacent
-`[height coefficient exponent]` triples. Simulation slices have matching lengths. `temperature_bins` receives initial hours and returns updated hours without mutating the input.
+`kind` is 0 for heating, 1 for cooling. `method` is 0 for mean, 1 for Met Office, 2 for single sine. Selectors and `steps` are integer-valued numeric scalars. `net` is `[c_air c_mass g_air_out g_air_mass g_mass_out]`; `state` is `[air
+mass]`. `days` and `months` are flat adjacent `[minimum maximum]` and `[mean days]` pairs; `leaks` is flat adjacent `[height coefficient exponent]` triples. Simulation slices have matching lengths. `temperature_bins` receives initial hours
+and returns updated hours without mutating the input.
 
-One output, `value = ricemath.energybasic.hdd_mean(0, 10, 18)`, throws on failure with identifier `ricemath:energybasic:<kind>`. Kinds are `invalid_input`, `no_value`,
-`null_pointer`, `panic` and `unknown_error`. Two outputs, `[value, err] = ricemath.energybasic.hdd_mean(10, 5, 18)`, return an empty value and an error struct for native failures.
-On success `err` is empty. The struct has `status` (complete C code), `kind_name`, `field` (original core input name), `reason` and `message`; `position` is present only when the C
-code has a zero-based argument position. Native errors may also have `expected`, `found`, `index`, `expected_value` or `found_value` when set. Invalid numeric types and
-incompatible broadcast shapes are checked by the MATLAB wrapper and throw `ricemath:energybasic:invalid_input` even with two outputs. A failed broadcast returns no partial results.
-The C metadata functions `rm_energybasic_error_kind` and `rm_energybasic_error_kind_name` are used inside the gateway, not separate MATLAB calls. See [C status
-codes](c-api.md#status-codes-and-storage-rules).
+One output, `value = ricemath.energybasic.hdd_mean(0, 10, 18)`, throws on failure with identifier `ricemath:energybasic:<kind>`. Kinds are `invalid_input`, `no_value`, `null_pointer`, `panic` and `unknown_error`. Two outputs, `[value, err]
+= ricemath.energybasic.hdd_mean(10, 5, 18)`, return an empty value and an error struct for native failures. On success `err` is empty. The struct has `status` (complete C code), `kind_name`, `field` (original core input name), `reason` and
+`message`; `position` is present only when the C code has a zero-based argument position. Native errors may also have `expected`, `found`, `index`, `expected_value` or `found_value` when set. Invalid numeric types and incompatible broadcast
+shapes are checked by the MATLAB wrapper and throw `ricemath:energybasic:invalid_input` even with two outputs. A failed broadcast returns no partial results. The C metadata functions `rm_energybasic_error_kind` and
+`rm_energybasic_error_kind_name` are used inside the gateway, not separate MATLAB calls. See [C status codes](c-api.md#status-codes-and-storage-rules).
 
 ## Bits
 
-The gateway uses the core's single and double operations without recomputing the mathematics. The Octave replay compares every native fixture result's bits, status code and core
-error field with the public wrappers, using the native Rust `fixture_results` example. This tests binding agreement; the independent core validation routes test mathematical
-accuracy. It is not a cross-host MATLAB validation claim. Build the reference and run all tests as the gate does:
+The gateway uses the core's single and double operations without recomputing the mathematics. The Octave replay compares every native fixture result's bits, status code and core error field with the public wrappers, using the native Rust
+`fixture_results` example. This tests binding agreement; the independent core validation routes test mathematical accuracy. It is not a cross-host MATLAB validation claim. Build the reference and run all tests as the gate does:
 
 ```sh
 nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-energy-basic-wasm --example fixture_results > target/matlab/fixture_results.tsv
@@ -156,19 +149,16 @@ RICEMATH_ENERGY_BASIC_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --
 
 ## Lint and tests
 
-`tools/gate.sh` checks the generated bindings with `python3 -I tools/matlab/gen_mex.py --check`, runs miss_hit `mh_style`, `mh_lint` and `mh_metric --ci` on `matlab/`, and lints
-the C gateway with the available compiler and C analysis tools. Never edit `matlab/generated/` by hand. Lint exceptions use `%| pragma Justify(mh_metric, "<metric>", "<reason>");`
-or `% mh:ignore_style -- <reason>`. No exception is needed for these files.
+`tools/gate.sh` checks the generated bindings with `python3 -I tools/matlab/gen_mex.py --check`, runs miss_hit `mh_style`, `mh_lint` and `mh_metric --ci` on `matlab/`, and lints the C gateway with the available compiler and C analysis
+tools. Never edit `matlab/generated/` by hand. Lint exceptions use `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`. No exception is needed for these files.
 
-`matlab/tests/run_tests.m` discovers every `test_*.m` and runs its Octave `%!test` blocks. `test_docs.m` compares the example source and captured output with this page, names a
-mismatching output line, and checks every generator-listed call. `test_pkg.m` builds and installs into temporary directories, loads the installed package with checkout bindings
-removed from the path, checks both precisions, uninstalls it, and uses `onCleanup` to remove the temporary directories. The tests finish in under one minute. Run the full project
-gate before handing in a change; its final line must be `GATE GREEN`.
+`matlab/tests/run_tests.m` discovers every `test_*.m` and runs its Octave `%!test` blocks. `test_docs.m` compares the example source and captured output with this page, names a mismatching output line, and checks every generator-listed
+call. `test_pkg.m` builds and installs into temporary directories, loads the installed package with checkout bindings removed from the path, checks both precisions, uninstalls it, and uses `onCleanup` to remove the temporary directories.
+The tests finish in under one minute. Run the full project gate before handing in a change; its final line must be `GATE GREEN`.
 
 ## Example
 
-Run `matlab/examples/example.m` after setting the checkout paths above. Results use `%.12g`; the error call uses the two-output form. The source and output below are checked by
-`test_docs.m`.
+Run `matlab/examples/example.m` after setting the checkout paths above. Results use `%.12g`; the error call uses the two-output form. The source and output below are checked by `test_docs.m`.
 
 ```matlab
 % EXAMPLE Compute degree days, energy, air changes and a thermal step.
