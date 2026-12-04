@@ -1,5 +1,7 @@
+package main;
 use strict;
 use warnings;
+use Carp qw(croak);
 use Test2::V0;
 use File::Find;
 use File::Spec;
@@ -20,7 +22,7 @@ find(
 );
 
 my %listed;
-open my $fh, '<', "$perl_dir/MANIFEST" or die "cannot open MANIFEST: $!";
+open my $fh, '<', "$perl_dir/MANIFEST" or croak "cannot open MANIFEST: $!";
 while ( my $line = <$fh> ) {
     chomp $line;
     next if $line eq q{};
@@ -28,11 +30,11 @@ while ( my $line = <$fh> ) {
 }
 close $fh;
 
-is( [ grep { !$listed{$_} } sort keys %on_disk ], [], 'every file of perl/ is in MANIFEST' );
+is( [ grep { !$listed{$_} } sort keys %on_disk ],      [], 'every file of perl/ is in MANIFEST' );
 is( [ grep { !-e "$perl_dir/$_" } sort keys %listed ], [], 'every MANIFEST line exists' );
 
 my $cargo = -f 'Cargo.toml' ? 'Cargo.toml' : '../Cargo.toml';
-open my $cfh, '<', $cargo or die "cannot open Cargo.toml: $!";
+open my $cfh, '<', $cargo or croak "cannot open Cargo.toml: $!";
 my $cargo_version;
 while ( my $line = <$cfh> ) {
     if ( $line =~ m{\A version \s* = \s* "([^"]+)"}xms ) {
@@ -48,3 +50,4 @@ is( $Math::RiceMath::EnergyBasic::VERSION, $cargo_version, 'VERSION equals Cargo
 ok( Math::RiceMath::EnergyBasic->can('import'), 'the module loads' );
 
 done_testing;
+1;

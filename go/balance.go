@@ -3,7 +3,7 @@ package energybasic
 // BalancePoint returns tSet - gains/ua in the temperature unit of tSet.
 // gains uses power, ua power/temperature. InvalidInputError names the first of
 // t_set, gains (finite), ua (finite and positive); NoValueError means overflow.
-func BalancePoint[T Float](tSet T, gains T, ua T) (T, error) {
+func BalancePoint[T Float](tSet, gains, ua T) (T, error) {
 	if err := checkInputs([3]string{"t_set", "gains", "ua"}, [3]T{tSet, gains, ua}, [3]rule{finiteRule, finiteRule, positiveRule}); err != nil {
 		return 0, err
 	}
@@ -13,7 +13,7 @@ func BalancePoint[T Float](tSet T, gains T, ua T) (T, error) {
 // DegreeDayEnergy returns 24*ua*degreeDays/efficiency in power-hours (Wh for W/K).
 // InvalidInputError names the first invalid ua, degree_days (finite, nonnegative),
 // efficiency (finite, positive); NoValueError means overflow. Efficiency may exceed 1.
-func DegreeDayEnergy[T Float](ua T, degreeDays T, efficiency T) (T, error) {
+func DegreeDayEnergy[T Float](ua, degreeDays, efficiency T) (T, error) {
 	if err := checkInputs([3]string{"ua", "degree_days", "efficiency"}, [3]T{ua, degreeDays, efficiency}, [3]rule{nonNegativeRule, nonNegativeRule, positiveRule}); err != nil {
 		return 0, err
 	}
@@ -23,7 +23,7 @@ func DegreeDayEnergy[T Float](ua T, degreeDays T, efficiency T) (T, error) {
 // UaFromEnergy returns energy*efficiency/(24*degreeDays) in power/temperature.
 // InvalidInputError names the first invalid energy (finite, nonnegative, power-hours),
 // degree_days, efficiency (finite, positive); NoValueError means overflow.
-func UaFromEnergy[T Float](energy T, degreeDays T, efficiency T) (T, error) {
+func UaFromEnergy[T Float](energy, degreeDays, efficiency T) (T, error) {
 	if err := checkInputs([3]string{"energy", "degree_days", "efficiency"}, [3]T{energy, degreeDays, efficiency}, [3]rule{nonNegativeRule, positiveRule, positiveRule}); err != nil {
 		return 0, err
 	}
