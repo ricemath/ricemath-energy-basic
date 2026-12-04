@@ -6,3 +6,4 @@ Wrote metadata drift, missing documentation, registration coverage and invalid-m
 - 2026-12-04T16:04:22Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-8d146ba5182a42efb8ebcc9f176a482b.md, excel/tests/addin.test.ts.
 Implemented deterministic JSDoc metadata, manifest validation, layout-preserving compilation/copying and shared-runtime initialization; running the first focused checks now.
 Focused checks found 48 existing documented functions rather than the packet's required 60; asked for clarification without changing protected function sources. Fixed the namespace mutation test to target the namespace resource, and checking formatting and strict TypeScript next.
+Metadata and manifest mutation checks pass; build preserves wrapper imports and skips the absent wasm binary explicitly. The 60-function criterion remains blocked by 48 source exports. Added a build-layout regression test and started the full gate.
