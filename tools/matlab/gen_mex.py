@@ -11,10 +11,11 @@ OUTPUT = ROOT / "matlab/generated"
 COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
 
 
-# These core functions have no public C export yet; keep their absence visible.
-MISSING = ()
+# Report any missing C exports for these slice and buffer functions.
+MISSING = ("neutral_level", "stack_flows", "rc1_simulate", "rc1_heat_for_setpoints",
+           "two_node_simulate", "temperature_bins", "degree_days_from_bins", "bin_energy")
 
-# Buffer length, scalar output count, and source input index.
+# C buffer length and returned scalar count.
 BUFFERS = {"stack_flows": ("mxGetNumberOfElements(a[0]) / 3", "n + 1"),
            "rc1_simulate": ("mxGetNumberOfElements(a[4])", "n"),
            "rc1_heat_for_setpoints": ("mxGetNumberOfElements(a[4])", "n"),
@@ -172,7 +173,9 @@ def main() -> int:
     options = parser.parse_args()
     files, names, skipped = generate()
     if options.list or options.list_skipped:
-        print("\n".join(skipped if options.list_skipped else names))
+        listed = skipped if options.list_skipped else names
+        if listed:
+            print("\n".join(listed))
         return 0
     existing = {str(p.relative_to(OUTPUT)) for p in OUTPUT.rglob("*") if p.is_file()}
     changed = False
