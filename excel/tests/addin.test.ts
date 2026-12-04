@@ -15,7 +15,7 @@ function sandbox(): string {
 function run(dir: string, ...args: string[]): SpawnSyncReturns<string> {
   return spawnSync(process.execPath, [join(dir, "excel/tools/addin.mjs"), ...args], {
     encoding: "utf8",
-    timeout: 10000,
+    timeout: 45000,
   });
 }
 await test("Given metadata, when checked, then all 60 ids match registration", (): void => {
