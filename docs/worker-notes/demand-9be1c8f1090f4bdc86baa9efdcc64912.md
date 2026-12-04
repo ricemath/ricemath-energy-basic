@@ -20,3 +20,5 @@ Added direct MinGW corecrt.h includes for size_t in the two flagged C files; no 
 Focused XLL clang-tidy now exits 0 after adding direct corecrt.h includes. Wine still selects read-only /run/user/1001 despite XDG_RUNTIME_DIR; resolving its temporary directory environment.
 Focused Wine harness execution is blocked by read-only /run/user/1001/wine, including with TMPDIR set; source lint fix is verified.
 The final gate run has passed XLL source lint in the focused check; full-gate completion is pending the Wine step, which cannot create its server directory in this sandbox.
+Final result: added only direct corecrt.h includes to excel-xll/src/xll.c and excel-xll/tests/harness.c under owner R5(e); retained documentation and README acceptance checks pass.
+Final gate: all executed checks through XLL -Werror cross-build, clang-tidy, and cppcheck pass; the Wine harness cannot start because /run/user/1001/wine is read-only. Gate exits 1, not GATE GREEN. Valid/missing/changed document harness runs need a host with writable Wine runtime storage. Implementation is complete; remaining validation is environment-blocked.
