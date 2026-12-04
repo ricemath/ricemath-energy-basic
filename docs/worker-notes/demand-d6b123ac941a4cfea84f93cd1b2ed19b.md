@@ -4,3 +4,4 @@ I will keep the change within the named Excel, gate, and authorized wasm extensi
 I will run focused checks and the project gate, recording results and timing here.
 Dispatch tests fail on missing engine as expected; implemented the six Excel files and appended the authorized triangle dispatcher entry.
 Excel implementation and all future add-in gate hooks are written; checking Rust dispatch bits and locating the offline TypeScript lint tools.
+Rust wrapper tests passed (36 tests); offline strict ESLint, tsc and prettier pass. Building wasm for the Node dispatch run next.
