@@ -3,30 +3,43 @@ use strict;
 use warnings;
 use overload q{""} => 'message', fallback => 1;
 my @names = qw(Ok InvalidInput NoValue NullPointer Panic UnknownError);
+
 sub throw {
-    my ($class, $detail) = @_;
+    my ( $class, $detail ) = @_;
     my $status = $detail->code;
-    my $kind = $status & 255;
-    my %error = (status => $status, kind => $kind,
+    my $kind   = $status & 255;
+    my %error  = (
+        status    => $status,
+        kind      => $kind,
         kind_name => (qw(ok invalid_input no_value null_pointer panic unknown_error))[$kind],
-        field => $detail->field, reason => $detail->reason,
-        position => ($status >> 8) ? ($status >> 8) - 1 : undef);
+        field     => $detail->field,
+        reason    => $detail->reason,
+        position  => ( $status >> 8 ) ? ( $status >> 8 ) - 1 : undef
+    );
     my @fields = qw(expected found index expected_value found_value);
-    for my $i (0 .. $#fields) {
+    for my $i ( 0 .. $#fields ) {
         my $field = $fields[$i];
-        $error{$field} = $detail->$field if $detail->set & (1 << $i);
+        $error{$field} = $detail->$field if $detail->set & ( 1 << $i );
     }
     my $type = $names[$kind] // 'UnknownError';
     die bless \%error, "${class}::$type";
 }
-sub message { my ($self) = @_; return $self->{message} // "$self->{kind_name}: $self->{field}: $self->{reason}"; }
-for my $field (qw(status kind kind_name field reason position expected found index expected_value found_value)) {
-    no strict 'refs'; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install named read-only accessors.
+
+sub message {
+    my ($self) = @_;
+    return $self->{message} // "$self->{kind_name}: $self->{field}: $self->{reason}";
+}
+for my $field (
+    qw(status kind kind_name field reason position expected found index expected_value found_value))
+{
+    no strict 'refs'
+        ; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install named read-only accessors.
     *{$field} = sub { return $_[0]->{$field}; };
 }
-for my $type (@names[1 .. $#names], 'LibraryNotFound') {
-    no strict 'refs'; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Declare the finite set of error subclasses.
-    @{__PACKAGE__ . "::${type}::ISA"} = (__PACKAGE__);
+for my $type ( @names[ 1 .. $#names ], 'LibraryNotFound' ) {
+    no strict 'refs'
+        ; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Declare the finite set of error subclasses.
+    @{ __PACKAGE__ . "::${type}::ISA" } = (__PACKAGE__);
 }
 1;
 __END__

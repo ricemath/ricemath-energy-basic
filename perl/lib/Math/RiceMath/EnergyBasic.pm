@@ -6,40 +6,45 @@ use Math::RiceMath::EnergyBasic::FFI;
 our $VERSION = '0.1.0';
 our @EXPORT_OK;
 my @table = (
-    ['balance_point', [qw(t_set gains ua)]],
-    ['degree_day_energy', [qw(ua degree_days efficiency)]],
-    ['ua_from_energy', [qw(energy degree_days efficiency)]],
-    ['hdd_single_triangle', [qw(t_min t_max base)]],
-    ['hdd_double_triangle', [qw(t_min t_max t_min_next base)]],
-    ['hdd_mean', [qw(t_min t_max base)]],
-    ['hdd_met_office', [qw(t_min t_max base)]],
-    ['cdd_single_triangle', [qw(t_min t_max base)]],
-    ['cdd_double_triangle', [qw(t_min t_max t_min_next base)]],
-    ['cdd_mean', [qw(t_min t_max base)]],
-    ['cdd_met_office', [qw(t_min t_max base)]],
-    ['power_law_fit', [qw(dp q)]],
-    ['degree_day_regression', [qw(t_mean_list energy base kind)]],
-    ['variable_base_fit', [qw(t_mean_list energy kind base_lo base_hi steps)]],
-    ['sherman_grimsrud_flow', [qw(ela dt wind c_stack c_wind)]],
-    ['enhanced_flow', [qw(c n dt wind c_stack c_wind shelter)]],
-    ['air_changes_per_hour', [qw(flow volume)]],
-    ['ach_from_decay', [qw(c0 c1 c_out dt)]],
-    ['ach_from_decay_series', [qw(times conc_list c_out)]],
-    ['ach_from_constant_injection', [qw(rate conc c_out volume)]],
-    ['hdd_monthly_erbs', [qw(t_mean sigma base days)]],
-    ['hdd_monthly_hitchin', [qw(t_mean base k days)]],
-    ['cdd_monthly_erbs', [qw(t_mean sigma base days)]],
-    ['cdd_monthly_hitchin', [qw(t_mean base k days)]],
-    ['degree_days_hitchin_months', [qw(months base k kind)]],
+    [ 'balance_point',               [qw(t_set gains ua)] ],
+    [ 'degree_day_energy',           [qw(ua degree_days efficiency)] ],
+    [ 'ua_from_energy',              [qw(energy degree_days efficiency)] ],
+    [ 'hdd_single_triangle',         [qw(t_min t_max base)] ],
+    [ 'hdd_double_triangle',         [qw(t_min t_max t_min_next base)] ],
+    [ 'hdd_mean',                    [qw(t_min t_max base)] ],
+    [ 'hdd_met_office',              [qw(t_min t_max base)] ],
+    [ 'cdd_single_triangle',         [qw(t_min t_max base)] ],
+    [ 'cdd_double_triangle',         [qw(t_min t_max t_min_next base)] ],
+    [ 'cdd_mean',                    [qw(t_min t_max base)] ],
+    [ 'cdd_met_office',              [qw(t_min t_max base)] ],
+    [ 'power_law_fit',               [qw(dp q)] ],
+    [ 'degree_day_regression',       [qw(t_mean_list energy base kind)] ],
+    [ 'variable_base_fit',           [qw(t_mean_list energy kind base_lo base_hi steps)] ],
+    [ 'sherman_grimsrud_flow',       [qw(ela dt wind c_stack c_wind)] ],
+    [ 'enhanced_flow',               [qw(c n dt wind c_stack c_wind shelter)] ],
+    [ 'air_changes_per_hour',        [qw(flow volume)] ],
+    [ 'ach_from_decay',              [qw(c0 c1 c_out dt)] ],
+    [ 'ach_from_decay_series',       [qw(times conc_list c_out)] ],
+    [ 'ach_from_constant_injection', [qw(rate conc c_out volume)] ],
+    [ 'hdd_monthly_erbs',            [qw(t_mean sigma base days)] ],
+    [ 'hdd_monthly_hitchin',         [qw(t_mean base k days)] ],
+    [ 'cdd_monthly_erbs',            [qw(t_mean sigma base days)] ],
+    [ 'cdd_monthly_hitchin',         [qw(t_mean base k days)] ],
+    [ 'degree_days_hitchin_months',  [qw(months base k kind)] ],
 );
+
 for my $row (@table) {
-    my ($name, $args) = @{$row};
-    for my $single (0, 1) {
-        my $public = $name . ($single ? '_f32' : q{});
+    my ( $name, $args ) = @{$row};
+    for my $single ( 0, 1 ) {
+        my $public = $name . ( $single ? '_f32' : q{} );
         push @EXPORT_OK, $public;
-        no strict 'refs'; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the public function table.
+        no strict 'refs'
+            ; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the public function table.
         my $bound;
-        *{$public} = sub { $bound //= Math::RiceMath::EnergyBasic::FFI::bind($public, $args, $single); return $bound->(@_); };
+        *{$public} = sub {
+            $bound //= Math::RiceMath::EnergyBasic::FFI::bind( $public, $args, $single );
+            return $bound->(@_);
+        };
     }
 }
 1;
