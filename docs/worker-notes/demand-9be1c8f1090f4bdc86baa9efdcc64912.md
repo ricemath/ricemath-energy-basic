@@ -9,3 +9,4 @@ Static acceptance checks passed for unsigned status, Unblock steps, SmartScreen 
 The full gate is compiling and running Rust checks; no source change is indicated yet.
 The gate passed Rust, C, WebAssembly, and Python checks, then staticcheck failed because its default cache is outside the writable workspace.
 Rerunning the unchanged gate with XDG_CACHE_HOME and TMPDIR under target/; this also isolates the temporary golangci-lint lock.
+The gate rerun is in progress using workspace-local caches; the existing implementation remains unchanged.
