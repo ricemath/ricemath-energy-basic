@@ -1,8 +1,8 @@
+#include <stddef.h>
 #include "xll_abi.h"
 #include "ricemath_energybasic.h"
 #include <stdio.h>
 #include <string.h>
-#include <stddef.h>
 #include <stdint.h>
 #include <minwindef.h>
 #include <winnt.h>
