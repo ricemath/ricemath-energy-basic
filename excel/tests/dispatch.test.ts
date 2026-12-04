@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
+import type { SpawnSyncReturns } from "node:child_process";
 import { test } from "node:test";
 import { EnergyBasicError, load, STATUS } from "../../wasm/js/energy-basic.js";
 import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
@@ -105,14 +106,17 @@ await test("gate rejects lint exceptions missing a rule or reason with file and 
     [`${disable}-next-line rule`, 1],
     [`${disable}-next-line rule -- reason`, 0],
   ] as const) {
-    const input: string = `import pathlib
+    const input = `import pathlib
 class Sample:
     suffix = ".ts"
     def read_text(self): return ${JSON.stringify(comment)}
     def __str__(self): return "excel/src/example.ts"
 pathlib.Path.rglob = lambda self, pattern: [Sample()]
 ${checker}`;
-    const result = spawnSync("python3", ["-I", "-c", input], { encoding: "utf8", timeout: 5000 });
+    const result: SpawnSyncReturns<string> = spawnSync("python3", ["-I", "-c", input], {
+      encoding: "utf8",
+      timeout: 5000,
+    });
     assert.equal(result.status, status, result.stderr);
     if (status === 1) assert.match(result.stdout, /excel\/src\/example.ts:1: lint exception/);
   }
