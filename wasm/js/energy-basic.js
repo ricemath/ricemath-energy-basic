@@ -83,7 +83,6 @@ const members = [
     "cddSingleTriangle",
     "hddDoubleTriangle",
     "cddDoubleTriangle",
-<<<<<<< HEAD
     "hddMonthlyHitchin",
     "cddMonthlyHitchin",
     "windSpeedPowerLaw",
@@ -93,8 +92,6 @@ const members = [
     "achFromDecay",
     "achFromConstantInjection",
 
-=======
->>>>>>> b657b6101a79620aef28fee07445090fe240b503
     "hddMean",
     "cddMean",
     "hddMetOffice",
