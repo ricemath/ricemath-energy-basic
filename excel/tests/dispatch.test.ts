@@ -85,7 +85,7 @@ await test("gate rejects lint exceptions missing a rule or reason with file and 
   assert.ok(checker);
   const disable = "// eslint" + "-disable";
   for (const comment of [disable, `${disable}-next-line -- reason`, `${disable}-next-line rule`]) {
-    const input = `import pathlib
+    const input: string = `import pathlib
 class Sample:
     suffix = ".ts"
     def read_text(self): return ${JSON.stringify(comment)}
