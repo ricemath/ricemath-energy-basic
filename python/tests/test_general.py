@@ -130,6 +130,15 @@ def test_step_signature_and_keywords(suffix: str) -> None:
     """Given either step wrapper, when inspected or called by keyword, then its API is unchanged."""
     function = getattr(energy, "two_node_step" + suffix)
     signature = inspect.signature(function)
+    assert signature == function.__signature__
+    assert (
+        inspect.getdoc(function)
+        == function.__doc__
+        == (
+            "Return the (air, mass) temperatures after one exact step"
+            + (" in f32." if suffix else ".")
+        )
+    )
     assert tuple(signature.parameters) == ("net", "dt", "state", "t_out", "q_air", "q_mass")
     for parameter in signature.parameters.values():
         assert parameter.kind == inspect.Parameter.POSITIONAL_OR_KEYWORD
