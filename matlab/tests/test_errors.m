@@ -47,3 +47,42 @@ end
 %! [value, err] = ricemath.energybasic.hdd_mean([0, 10], [10, 5], 18);
 %! assert(isempty(value));
 %! assert(err.status, 513);
+
+%!test
+%! % Given each merged wrapper, both output forms retain the C error contract.
+%! cases = { ...
+%!     {'bin_energy', {[], [], 1, 18, 1}}, ...
+%!     {'degree_days_from_bins', {[], [], 18, 0}}, ...
+%!     {'neutral_level', {[], 1.2, 9.81, 293, 273}}, ...
+%!     {'rc1_heat_for_setpoints', {1, 1, 1, 20, [], []}}, ...
+%!     {'rc1_simulate', {1, 1, 1, 20, [], []}}, ...
+%!     {'stack_flows', {[], 1.2, 9.81, 293, 273}}, ...
+%!     {'temperature_bins', {[], 0, 1, []}}, ...
+%!     {'two_node_simulate', {[1, 1, 1, 1, 1], 1, [20, 20], [], [], []}}, ...
+%!     {'wind_pressure_at_height', {NaN, 1, 1, 1, 1, 1}}, ...
+%!     {'wind_speed_log_law', {NaN, 1, 1, 1}}, ...
+%!     {'wind_speed_power_law', {NaN, 1, 1, 1}}, ...
+%!     {'wind_speed_site', {NaN, 1, 1, 1, 1, 1, 1}}};
+%! for item = cases
+%!     row = item{1};
+%!     call = str2func(['ricemath.energybasic.', row{1}]);
+%!     for narrow = [false, true]
+%!         args = row{2};
+%!         if narrow
+%!             args = cellfun(@single, args, 'UniformOutput', false);
+%!         end
+%!         [value, err] = call(args{:});
+%!         assert(isempty(value));
+%!         assert(err.kind_name, 'invalid_input');
+%!         assert(mod(err.status, 256), 1);
+%!         assert(~isempty(err.field));
+%!         assert(err.message, ['invalid input ', err.field, ': ', err.reason]);
+%!         try
+%!             call(args{:});
+%!             error('test:missing', 'Expected invalid input');
+%!         catch fault
+%!             assert(fault.identifier, ['ricemath:energybasic:', err.kind_name]);
+%!             assert(fault.message, err.message);
+%!         end
+%!     end
+%! end
