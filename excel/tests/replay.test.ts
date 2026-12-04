@@ -19,14 +19,9 @@ await test("Given native fixture results, When bound functions run, Then bits an
   const seen = new Set<string>();
   const extended = spawnSync(
     "nice",
-    [
-      "-n",
-      "10",
-      "cargo",
-      ..."run --offline --locked -j 2 --quiet -p ricemath-energy-basic-wasm --example fixture_results -- --excel".split(
-        " ",
-      ),
-    ],
+    "-n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-energy-basic-wasm --example fixture_results -- --excel".split(
+      " ",
+    ),
     {
       cwd: new URL("../../", import.meta.url),
       encoding: "utf8",
