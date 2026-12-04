@@ -30,3 +30,5 @@ Both Go lint configurations report zero issues after helper extraction. Final ga
 Final gate passes both lint configurations, Rust/C/Node validation, and 287 Python tests. Go race tests and cross builds are the remaining gate steps.
 
 Go race tests and benchmark smoke runs pass. The gate is completing its cross-platform builds; no code or fixture changes are needed.
+
+Completed: tools/gate.sh ends with GATE GREEN, including Go race tests and all cross builds. Scoped Ruff and strict Go lint report zero findings; 30 focused API tests pass. Public signatures, arithmetic order, and fixture bytes are preserved. Matching baseline entries were already absent at task start, so baselines are unchanged.
