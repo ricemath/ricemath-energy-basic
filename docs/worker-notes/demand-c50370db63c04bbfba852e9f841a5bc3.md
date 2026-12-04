@@ -4,3 +4,4 @@ Extend C smoke and fixture replay coverage, regenerate the header, and update th
 Run focused C library tests and the declared project gate; preserve all task path restrictions.
 New typed boundary tests failed on all 24 missing symbols as expected; implemented paired exports with existing macros and regenerated the header.
 Expanded replay to the triangle, tracer-gas, Hitchin and variable-base fixture formats, comparing C outputs and complete details against the core in both precisions.
+Focused C package tests now pass (44 unit tests, four fixture replays and the concurrency test). Added both-precision C smoke calls and documented all twelve functions; checking lint before the full gate.
