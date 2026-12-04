@@ -2,7 +2,15 @@
 #include "ricemath_energybasic.h"
 #include <stdio.h>
 #include <string.h>
-#include <windows.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h> // IWYU pragma: keep
+#include <minwindef.h>
+#include <winnt.h>
+#include <libloaderapi.h>
+#include <errhandlingapi.h>
+#include <stringapiset.h>
+#include <winnls.h>
 
 typedef XLOPER12 *(*Udf)(double, double, double);
 typedef int32_t (*Core)(double, double, double, double *, rm_energybasic_error_detail *);
@@ -16,6 +24,10 @@ static unsigned seen[sizeof rows / sizeof rows[0]];
 static int failures, freed, reject;
 static void check(int ok, const char *what) {
     if (!ok) { (void)fprintf(stderr, "FAIL: %s\n", what); ++failures; }
+}
+static uint64_t bits(double value) {
+    uint64_t result_bits = 0;
+    memcpy(&result_bits, &value, sizeof result_bits); return result_bits;
 }
 static int equals(const XLOPER12 *value, const char *text) {
     size_t length = strlen(text);
@@ -53,26 +65,27 @@ int main(int argc, char **argv) {
     if (dll == NULL) { (void)fprintf(stderr, "LoadLibraryW failed: %lu\n", GetLastError()); return 1; }
     typedef int (*Lifecycle)(void);
     typedef XLOPER12 *(*Info)(const XLOPER12 *);
-    Lifecycle open_fn = NULL, close_fn = NULL;
+    Lifecycle open_fn = NULL;
+    Lifecycle close_fn = NULL;
     Info info = NULL;
     FARPROC address = GetProcAddress(dll, "xlAutoOpen");
-    memcpy(&open_fn, &address, sizeof open_fn);
-    address = GetProcAddress(dll, "xlAutoClose"); memcpy(&close_fn, &address, sizeof close_fn);
-    address = GetProcAddress(dll, "xlAddInManagerInfo12"); memcpy(&info, &address, sizeof info);
+    memcpy((void *)&open_fn, (const void *)&address, sizeof open_fn);
+    address = GetProcAddress(dll, "xlAutoClose"); memcpy((void *)&close_fn, (const void *)&address, sizeof close_fn);
+    address = GetProcAddress(dll, "xlAddInManagerInfo12"); memcpy((void *)&info, (const void *)&address, sizeof info);
     check(open_fn != NULL && close_fn != NULL && info != NULL, "lifecycle exports");
     if (open_fn == NULL || close_fn == NULL || info == NULL) { (void)FreeLibrary(dll); return 1; }
     check(open_fn() == 1 && freed == 1, "open and Excel-owned name freed");
     for (size_t idx = 0; idx < sizeof rows / sizeof rows[0]; ++idx) {
         check(seen[idx] == 1, "registered exactly once");
         Udf udf = NULL;
-        address = GetProcAddress(dll, rows[idx].symbol); memcpy(&udf, &address, sizeof udf);
+        address = GetProcAddress(dll, rows[idx].symbol); memcpy((void *)&udf, (const void *)&address, sizeof udf);
         check(udf != NULL, "UDF export");
         if (udf == NULL) { continue; }
         double expected = 0;
         check(rows[idx].core(10, 20, 30, &expected, NULL) == 0, "core valid input");
         const XLOPER12 *actual = udf(10, 20, 30);
         check(actual != NULL && actual->xltype == xltypeNum &&
-              memcmp(&actual->val.num, &expected, sizeof expected) == 0, "equal C result bits");
+              bits(actual->val.num) == bits(expected), "equal C result bits");
         actual = udf(20, 10, -1);
         check(actual != NULL && actual->xltype == xltypeErr && actual->val.err == xlerrNum, "invalid input #NUM!");
     }
