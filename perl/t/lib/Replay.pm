@@ -5,23 +5,9 @@ use Carp                        qw(croak);
 use Math::RiceMath::EnergyBasic ();
 
 my %functions;
-for my $name (
-    qw(hdd_single_triangle cdd_single_triangle hdd_double_triangle cdd_double_triangle
-    hdd_monthly_hitchin cdd_monthly_hitchin wind_speed_power_law wind_speed_log_law
-    wind_speed_site wind_pressure_at_height ach_from_decay ach_from_constant_injection
-    degree_days_hitchin_months ach_from_decay_series degree_day_regression variable_base_fit
-    neutral_level stack_flows rc1_simulate rc1_heat_for_setpoints two_node_simulate
-    temperature_bins degree_days_from_bins bin_energy hdd_mean cdd_mean hdd_met_office cdd_met_office
-    hdd_single_sine cdd_single_sine hdd_double_sine cdd_double_sine
-    cdd_single_sine_horizontal cdd_single_sine_vertical
-    cdd_double_sine_horizontal cdd_double_sine_vertical
-    hdd_monthly_erbs cdd_monthly_erbs balance_point degree_day_energy ua_from_energy
-    rc1_time_constant rc1_steady rc1_step rc1_heat_for_setpoint
-    sherman_grimsrud_flow enhanced_flow air_changes_per_hour stack_pressure wind_pressure
-    power_law_flow leakage_area superpose_flows two_node_steady two_node_time_constants
-    two_node_step power_law_fit hdd_hourly cdd_hourly degree_day_sum)
-    )
-{
+
+# The public export list supplies both precisions; retain each f64 entry once.
+for my $name ( grep { !/_f32\z/xms } @Math::RiceMath::EnergyBasic::EXPORT_OK ) {
     $functions{$name} = [ Math::RiceMath::EnergyBasic->can($name), [] ];
 }
 $functions{degree_day_sum}[1]             = [ 1, 2 ];

@@ -93,34 +93,32 @@ FUNCTIONS: dict[str, tuple[Callable[..., Any], Callable[[list[float]], tuple]]] 
 
 # These native catalog functions have not yet been added to the Python public API.
 # Keep the original Python replay exhaustive while validating the expanded stream.
-EXTRA_FUNCTIONS = set(
-    [
-        "ach_from_constant_injection",
-        "ach_from_decay",
-        "ach_from_decay_series",
-        "bin_energy",
-        "cdd_double_triangle",
-        "cdd_monthly_hitchin",
-        "cdd_single_triangle",
-        "degree_day_regression",
-        "degree_days_from_bins",
-        "degree_days_hitchin_months",
-        "hdd_double_triangle",
-        "hdd_monthly_hitchin",
-        "hdd_single_triangle",
-        "neutral_level",
-        "rc1_heat_for_setpoints",
-        "rc1_simulate",
-        "stack_flows",
-        "temperature_bins",
-        "two_node_simulate",
-        "variable_base_fit",
-        "wind_pressure_at_height",
-        "wind_speed_log_law",
-        "wind_speed_power_law",
-        "wind_speed_site",
-    ]
-)
+EXTRA_FUNCTIONS = {
+    "wind_speed_power_law",
+    "ach_from_constant_injection",
+    "two_node_simulate",
+    "stack_flows",
+    "hdd_double_triangle",
+    "hdd_monthly_hitchin",
+    "neutral_level",
+    "wind_speed_site",
+    "rc1_simulate",
+    "degree_day_regression",
+    "ach_from_decay_series",
+    "cdd_monthly_hitchin",
+    "cdd_double_triangle",
+    "wind_speed_log_law",
+    "cdd_single_triangle",
+    "temperature_bins",
+    "wind_pressure_at_height",
+    "variable_base_fit",
+    "bin_energy",
+    "ach_from_decay",
+    "hdd_single_triangle",
+    "degree_days_from_bins",
+    "degree_days_hitchin_months",
+    "rc1_heat_for_setpoints",
+}
 
 
 def fixture_lines() -> list[str]:
