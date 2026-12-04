@@ -168,33 +168,11 @@ macro_rules! extended {
                     .map(|v| <$t>::from_f64(*v))
                     .collect())
             }
-            fn catalog(function: u32, mut args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-                let count = match function {
-                    48 | 59 => 3,
-                    49 => 1,
-                    50 | 57 | 58 => 2,
-                    51..=55 => 4,
-                    56 => 8,
-                    _ => return Err(Fault::BadCall("unknown function number")),
-                };
-                let raw = take(&mut args, count)?;
-                let v: Vec<$t> = raw.iter().map(|v| <$t>::from_f64(*v)).collect();
-                let a = list(&mut args, match function { 48 => 2, 52 | 53 => 3, _ => 1 })?;
-                let b = if matches!(function, 49..=51 | 54..=56 | 58 | 59) {
-                    list(&mut args, 1)?
-                } else { Vec::new() };
-                let c = if function == 56 { list(&mut args, 1)? } else { Vec::new() };
-                let mut output = if matches!(function, 53..=57) {
-                    list(&mut args, if function == 56 { 2 } else { 1 })?
-                } else { Vec::new() };
-                if !args.is_empty() {
-                    return Err(Fault::BadCall("wrong argument count"));
-                }
-                let mut detail = EMPTY_DETAIL;
-                let detail = &mut detail;
-                let mut result = [0.0; 4];
+            fn catalog_48(function: u32, raw: &[f64; 8], buffers: &mut [Vec<$t>; 4], result: &mut [$t; 4], detail: &mut RmEnergybasicErrorDetail) -> Result<i32, Fault> {
+                let v = raw.map(<$t>::from_f64);
+                let [a, b, _c, _output] = buffers;
                 // SAFETY: decoded owned buffers and distinct outputs remain live throughout each C call.
-                let code = unsafe { match function {
+                Ok(unsafe { match function {
                     48 => capi::$degree_days_hitchin_months(
                         a.as_ptr().cast(),
                         a.len() / 2,
@@ -240,6 +218,14 @@ macro_rules! extended {
                         &raw mut result[3],
                         detail,
                     ),
+                    _ => return Err(Fault::BadCall("unknown function number")),
+                }})
+            }
+            fn catalog_52(function: u32, raw: &[f64; 8], buffers: &mut [Vec<$t>; 4], result: &mut [$t; 4], detail: &mut RmEnergybasicErrorDetail) -> Result<i32, Fault> {
+                let v = raw.map(<$t>::from_f64);
+                let [a, b, _c, output] = buffers;
+                // SAFETY: decoded owned buffers and distinct outputs remain live throughout each C call.
+                Ok(unsafe { match function {
                     52 => capi::$neutral_level(
                         a.as_ptr().cast(),
                         a.len() / 3,
@@ -288,6 +274,14 @@ macro_rules! extended {
                         output.len(),
                         detail,
                     ),
+                    _ => return Err(Fault::BadCall("unknown function number")),
+                }})
+            }
+            fn catalog_56(function: u32, raw: &[f64; 8], buffers: &mut [Vec<$t>; 4], result: &mut [$t; 4], detail: &mut RmEnergybasicErrorDetail) -> Result<i32, Fault> {
+                let v = raw.map(<$t>::from_f64);
+                let [a, b, c, output] = buffers;
+                // SAFETY: decoded owned buffers and distinct outputs remain live throughout each C call.
+                Ok(unsafe { match function {
                     56 => {
                 let net = capi::RmEnergybasicTwoNode {
                     c_air: v[0],
@@ -343,9 +337,41 @@ capi::$two_node_simulate(
                         detail,
                     ),
                     _ => return Err(Fault::BadCall("unknown function number")),
-                }};
+                }})
+            }
+            fn catalog(function: u32, mut args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+                let count = match function {
+                    48 | 59 => 3,
+                    49 => 1,
+                    50 | 57 | 58 => 2,
+                    51..=55 => 4,
+                    56 => 8,
+                    _ => return Err(Fault::BadCall("unknown function number")),
+                };
+                let mut raw = [0.0; 8];
+                for (slot, value) in raw.iter_mut().zip(take(&mut args, count)?) { *slot = *value; }
+                let a = list(&mut args, match function { 48 => 2, 52 | 53 => 3, _ => 1 })?;
+                let b = if matches!(function, 49..=51 | 54..=56 | 58 | 59) {
+                    list(&mut args, 1)?
+                } else { Vec::new() };
+                let c = if function == 56 { list(&mut args, 1)? } else { Vec::new() };
+                let output = if matches!(function, 53..=57) {
+                    list(&mut args, if function == 56 { 2 } else { 1 })?
+                } else { Vec::new() };
+                if !args.is_empty() {
+                    return Err(Fault::BadCall("wrong argument count"));
+                }
+                let mut detail = EMPTY_DETAIL;
+                let mut result = [0.0; 4];
+                let mut buffers = [a, b, c, output];
+                let code = match function {
+                    48..=51 => catalog_48(function, &raw, &mut buffers, &mut result, &mut detail)?,
+                    52..=55 => catalog_52(function, &raw, &mut buffers, &mut result, &mut detail)?,
+                    _ => catalog_56(function, &raw, &mut buffers, &mut result, &mut detail)?,
+                };
+                let [_, _, _, output] = buffers;
                 if code != 0 {
-                    return Err(Fault::Code(code, Box::new(*detail)));
+                    return Err(Fault::Code(code, Box::new(detail)));
                 }
                 match function {
                     50 => out.extend(result[..3].iter().map(|v| v.to_f64())),
