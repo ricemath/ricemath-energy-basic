@@ -40,25 +40,25 @@ static const XLOPER12 *invoke_scalar7(FARPROC address, const double *a, size_t l
     memcpy((void *)&function, (const void *)&address, sizeof function); return function(a[0], a[1], a[2], a[3], a[4], a[5], a[6]);
 }
 static const XLOPER12 *invoke_fit(FARPROC address, const double *a, size_t length) {
-    XLOPER12 cells[2048]; XLOPER12 more[2048]; (void)length;
+    static _Thread_local XLOPER12 cells[2048]; static _Thread_local XLOPER12 more[2048]; (void)length;
     size_t first = (size_t)a[0];
-    XLOPER12 left = matrix(a + 2, first, 1, cells);
-    XLOPER12 right = matrix(a + 2 + first, (size_t)a[1], 1, more);
+    static _Thread_local XLOPER12 left; left = matrix(a + 2, first, 1, cells);
+    static _Thread_local XLOPER12 right; right = matrix(a + 2 + first, (size_t)a[1], 1, more);
     typedef XLOPER12 *(*Function)(const XLOPER12 *, const XLOPER12 *);
     Function function = NULL; memcpy((void *)&function, (const void *)&address, sizeof function); return function(&left, &right);
 }
 static const XLOPER12 *invoke_hourly(FARPROC address, const double *a, size_t length) {
-    XLOPER12 cells[2048]; XLOPER12 left = matrix(a + 1, length - 1, 1, cells);
+    static _Thread_local XLOPER12 cells[2048]; static _Thread_local XLOPER12 left; left = matrix(a + 1, length - 1, 1, cells);
     typedef XLOPER12 *(*Function)(const XLOPER12 *, double);
     Function function = NULL; memcpy((void *)&function, (const void *)&address, sizeof function); return function(&left, a[0]);
 }
 static const XLOPER12 *invoke_days(FARPROC address, const double *a, size_t length) {
-    XLOPER12 cells[2048]; XLOPER12 left = matrix(a + 3, length - 3, 2, cells);
+    static _Thread_local XLOPER12 cells[2048]; static _Thread_local XLOPER12 left; left = matrix(a + 3, length - 3, 2, cells);
     typedef XLOPER12 *(*Function)(const XLOPER12 *, double, double, double);
     Function function = NULL; memcpy((void *)&function, (const void *)&address, sizeof function); return function(&left, a[0], a[1], a[2]);
 }
 static const XLOPER12 *invoke_network(FARPROC address, const double *a, size_t length) {
-    XLOPER12 cells[5]; XLOPER12 state_cells[2]; XLOPER12 net = matrix(a, 5, 5, cells);
+    static _Thread_local XLOPER12 cells[5]; static _Thread_local XLOPER12 state_cells[2]; static _Thread_local XLOPER12 net; net = matrix(a, 5, 5, cells);
     if (length == 5) {
         typedef XLOPER12 *(*Function)(const XLOPER12 *);
         Function function = NULL; memcpy((void *)&function, (const void *)&address, sizeof function); return function(&net);
@@ -67,7 +67,7 @@ static const XLOPER12 *invoke_network(FARPROC address, const double *a, size_t l
         typedef XLOPER12 *(*Function)(const XLOPER12 *, double, double, double);
         Function function = NULL; memcpy((void *)&function, (const void *)&address, sizeof function); return function(&net, a[5], a[6], a[7]);
     }
-    XLOPER12 state = matrix(a + 6, 2, 2, state_cells);
+    static _Thread_local XLOPER12 state; state = matrix(a + 6, 2, 2, state_cells);
     typedef XLOPER12 *(*Function)(const XLOPER12 *, double, const XLOPER12 *, double, double, double);
     Function function = NULL; memcpy((void *)&function, (const void *)&address, sizeof function); return function(&net, a[5], &state, a[8], a[9], a[10]);
 }
@@ -85,16 +85,15 @@ static const XLOPER12 *invoke(HMODULE dll, size_t row, Values args) {
     FARPROC address = GetProcAddress(dll, replay_rows[row].symbol);
     return address == NULL ? NULL : replay_rows[row].call(address, args.data, args.length);
 }
-static int decode(char *text, Values *values) {
+static int decode(const char *text, Values *values) {
     values->length = 0;
     if (*text == '\0' || strcmp(text, "-") == 0) { return 1; }
-    char *word = text;
+    const char *word = text;
     while (word != NULL) {
-        char *comma = strchr(word, ','); if (comma != NULL) { *comma = '\0'; }
         char *end = NULL; errno = 0; uint64_t raw = strtoull(word, &end, 16);
-        if (strlen(word) != 16 || end == word || *end != '\0' || errno != 0 || values->length == 2048) { return 0; }
+        if (end - word != 16 || (*end != '\0' && *end != ',') || errno != 0 || values->length == 2048) { return 0; }
         memcpy(&values->data[values->length++], &raw, sizeof raw);
-        word = comma == NULL ? NULL : comma + 1;
+        word = *end == '\0' ? NULL : end + 1;
     }
     return 1;
 }
