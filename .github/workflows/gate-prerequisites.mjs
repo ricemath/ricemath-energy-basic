@@ -132,3 +132,41 @@ test('workflow check accepts a folder without yml files', () => {
   const result = spawnSync('/bin/bash', ['-c', body], { cwd: root, env: { ...env, PATH: process.env.PATH }, encoding: 'utf8', timeout: 2000 });
   assert.equal(result.status, 0, result.stderr);
 });
+
+function releaseCheck(citation, zenodo) {
+  const { root, env } = fixture();
+  writeFileSync(join(root, 'CITATION.cff'), citation);
+  writeFileSync(join(root, '.zenodo.json'), zenodo);
+  const marker = 'step "release files: CITATION.cff and .zenodo.json"\n';
+  assert.ok(gate.includes(marker), 'gate must check release metadata');
+  const body = gate.split(marker)[1].split('\nstep "')[0];
+  return spawnSync('/bin/bash', ['-c', body], {
+    cwd: root, env: { ...env, PATH: process.env.PATH }, encoding: 'utf8', timeout: 2000,
+  });
+}
+
+const citation = readFileSync(new URL('../../CITATION.cff', import.meta.url), 'utf8');
+const zenodo = () => readFileSync(new URL('../../.zenodo.json', import.meta.url), 'utf8');
+
+test('real release files pass with empty owner fields', () => {
+  const result = releaseCheck(citation, zenodo());
+  assert.equal(result.status, 0, result.stderr);
+});
+for (const field of ['doi', 'date-released', 'orcid']) {
+  test(`citation with filled ${field} fails release check`, () => {
+    const result = releaseCheck(`${citation}\n${field}: "filled"\n`, zenodo());
+    assert.equal(result.status, 1, result.stderr);
+  });
+}
+for (const field of ['doi', 'publication_date', 'orcid', 'title', 'license']) {
+  test(`Zenodo with invalid ${field} fails release check`, () => {
+    const data = JSON.parse(zenodo());
+    if (field === 'orcid') data.creators[0].orcid = 'filled';
+    else data[field] = 'filled';
+    const result = releaseCheck(citation, JSON.stringify(data));
+    assert.equal(result.status, 1, result.stderr);
+  });
+}
+test('invalid Zenodo JSON fails release check', () => {
+  assert.equal(releaseCheck(citation, '{').status, 1);
+});
