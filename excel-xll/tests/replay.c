@@ -1,0 +1,130 @@
+/* Included by harness.c so the existing gate checks the replay too. */
+#include <stdlib.h>
+#include <inttypes.h>
+#include <errno.h>
+
+typedef struct { double *data; size_t length; } Values;
+static XLOPER12 matrix(double *data, size_t count, int32_t columns, XLOPER12 *cells) {
+    for (size_t idx = 0; idx < count; ++idx) { cells[idx].xltype = xltypeNum; cells[idx].val.num = data[idx]; }
+    XLOPER12 value = {.val.array = {cells, (int32_t)(count / (size_t)columns), columns}, .xltype = xltypeMulti};
+    return value;
+}
+#define INVOKE(shape, params, args) \
+    static const XLOPER12 *invoke_##shape(FARPROC address, double *a, size_t length) { \
+        typedef XLOPER12 *(*Function) params; Function function = NULL; \
+        memcpy(&function, &address, sizeof function); (void)length; return function args; \
+    }
+INVOKE(scalar2, (double, double), (a[0], a[1]))
+INVOKE(scalar3, (double, double, double), (a[0], a[1], a[2]))
+INVOKE(scalar4, (double, double, double, double), (a[0], a[1], a[2], a[3]))
+INVOKE(scalar5, (double, double, double, double, double), (a[0], a[1], a[2], a[3], a[4]))
+INVOKE(scalar6, (double, double, double, double, double, double), (a[0], a[1], a[2], a[3], a[4], a[5]))
+INVOKE(scalar7, (double, double, double, double, double, double, double), (a[0], a[1], a[2], a[3], a[4], a[5], a[6]))
+static const XLOPER12 *invoke_fit(FARPROC address, double *a, size_t length) {
+    XLOPER12 cells[2048], more[2048]; (void)length;
+    size_t first = (size_t)a[0];
+    XLOPER12 left = matrix(a + 2, first, 1, cells);
+    XLOPER12 right = matrix(a + 2 + first, (size_t)a[1], 1, more);
+    typedef XLOPER12 *(*Function)(const XLOPER12 *, const XLOPER12 *);
+    Function function = NULL; memcpy(&function, &address, sizeof function); return function(&left, &right);
+}
+static const XLOPER12 *invoke_hourly(FARPROC address, double *a, size_t length) {
+    XLOPER12 cells[2048]; XLOPER12 left = matrix(a + 1, length - 1, 1, cells);
+    typedef XLOPER12 *(*Function)(const XLOPER12 *, double);
+    Function function = NULL; memcpy(&function, &address, sizeof function); return function(&left, a[0]);
+}
+static const XLOPER12 *invoke_days(FARPROC address, double *a, size_t length) {
+    XLOPER12 cells[2048]; XLOPER12 left = matrix(a + 3, length - 3, 2, cells);
+    typedef XLOPER12 *(*Function)(const XLOPER12 *, double, double, double);
+    Function function = NULL; memcpy(&function, &address, sizeof function); return function(&left, a[0], a[1], a[2]);
+}
+static const XLOPER12 *invoke_network(FARPROC address, double *a, size_t length) {
+    XLOPER12 cells[5], state_cells[2]; XLOPER12 net = matrix(a, 5, 5, cells);
+    if (length == 5) {
+        typedef XLOPER12 *(*Function)(const XLOPER12 *);
+        Function function = NULL; memcpy(&function, &address, sizeof function); return function(&net);
+    }
+    if (length == 8) {
+        typedef XLOPER12 *(*Function)(const XLOPER12 *, double, double, double);
+        Function function = NULL; memcpy(&function, &address, sizeof function); return function(&net, a[5], a[6], a[7]);
+    }
+    XLOPER12 state = matrix(a + 6, 2, 2, state_cells);
+    typedef XLOPER12 *(*Function)(const XLOPER12 *, double, const XLOPER12 *, double, double, double);
+    Function function = NULL; memcpy(&function, &address, sizeof function); return function(&net, a[5], &state, a[8], a[9], a[10]);
+}
+#define invoke_netsteady invoke_network
+#define invoke_nettimes invoke_network
+#define invoke_netstep invoke_network
+static const XLOPER12 *invoke(HMODULE dll, const char *name, Values args) {
+#define UDF(fn, id, shape, help) if (strcmp(name, #fn) == 0) { return invoke_##shape(GetProcAddress(dll, "xll_" #fn), args.data, args.length); }
+#include "udf_list.h"
+#undef UDF
+    return NULL;
+}
+static int decode(char *text, Values *values) {
+    values->length = 0;
+    if (*text == '\0' || strcmp(text, "-") == 0) { return 1; }
+    char *word = text;
+    while (word != NULL) {
+        char *comma = strchr(word, ','); if (comma != NULL) { *comma = '\0'; }
+        char *end = NULL; errno = 0; uint64_t raw = strtoull(word, &end, 16);
+        if (strlen(word) != 16 || end == word || *end != '\0' || errno != 0 || values->length == 2048) { return 0; }
+        memcpy(&values->data[values->length++], &raw, sizeof raw);
+        word = comma == NULL ? NULL : comma + 1;
+    }
+    return 1;
+}
+static int same_result(const XLOPER12 *actual, int status, Values expected) {
+    if (actual == NULL) { return 0; }
+    if (status != 0) {
+        int kind = status & 255;
+        return actual->xltype == xltypeErr && actual->val.err == (kind == 1 || kind == 2 ? xlerrNum : xlerrValue);
+    }
+    if (expected.length == 1) { return actual->xltype == xltypeNum && bits(actual->val.num) == bits(expected.data[0]); }
+    if (actual->xltype != xltypeMulti || actual->val.array.rows != 1 || actual->val.array.columns != (int32_t)expected.length) { return 0; }
+    for (size_t idx = 0; idx < expected.length; ++idx) {
+        const XLOPER12 *cell = &actual->val.array.lparray[idx];
+        if (cell->xltype != xltypeNum || bits(cell->val.num) != bits(expected.data[idx])) { return 0; }
+    }
+    return 1;
+}
+static void replay(HMODULE dll, const char *path) {
+    static const char *const required[] = {
+        "balance_point", "degree_day_energy", "ua_from_energy", "hdd_mean",
+        "cdd_mean", "hdd_met_office", "cdd_met_office", "power_law_fit",
+        "sherman_grimsrud_flow", "enhanced_flow", "air_changes_per_hour", "hdd_monthly_erbs", "cdd_monthly_erbs",
+        "stack_pressure", "wind_pressure", "power_law_flow", "leakage_area", "superpose_flows",
+        "rc1_time_constant", "rc1_steady", "rc1_step", "rc1_heat_for_setpoint",
+        "two_node_steady", "two_node_time_constants", "two_node_step", "hdd_single_sine", "cdd_single_sine",
+        "hdd_double_sine", "cdd_double_sine", "cdd_single_sine_horizontal", "cdd_single_sine_vertical",
+        "cdd_double_sine_horizontal", "cdd_double_sine_vertical", "hdd_hourly", "cdd_hourly", "degree_day_sum"
+    };
+    unsigned valid[sizeof required / sizeof required[0]] = {0};
+    FILE *file = path == NULL ? NULL : fopen(path, "r");
+    check(file != NULL, "results file required"); if (file == NULL) { return; }
+    char line[131072]; unsigned total = 0, replayed = 0, skipped = 0, differences = 0, end_count = 0;
+    while (fgets(line, sizeof line, file) != NULL) {
+        if (strncmp(line, "END ", 4) == 0) { end_count = (unsigned)strtoul(line + 4, NULL, 10); continue; }
+        char *fields[8]; fields[0] = line; size_t count = 1;
+        for (char *at = line; *at != '\0'; ++at) { if (*at == '\t' && count < 8) { *at = '\0'; fields[count++] = at + 1; } }
+        check(count == 8 && strcmp(fields[0], "R") == 0, "result record"); if (count != 8) { break; }
+        ++total; if (strcmp(fields[1], "f64") != 0) { continue; }
+        size_t row = 0; while (row < sizeof rows / sizeof rows[0] && strcmp(fields[2], rows[row].symbol + 4) != 0) { ++row; }
+        if (row == sizeof rows / sizeof rows[0]) { ++skipped; continue; }
+        double inputs[2048], outputs[2048]; Values args = {inputs, 0}, expected = {outputs, 0};
+        if (!decode(fields[4], &args) || !decode(fields[6], &expected)) { check(0, "hex results"); break; }
+        int status = atoi(fields[5]); const XLOPER12 *actual = invoke(dll, fields[2], args);
+        if (!same_result(actual, status, expected)) {
+            ++differences; if (differences <= 10) { (void)fprintf(stderr, "DIFF %s %s status %d\n", fields[2], fields[3], status); }
+        } else if (status == 0) {
+            for (size_t idx = 0; idx < sizeof required / sizeof required[0]; ++idx) { if (strcmp(required[idx], fields[2]) == 0) { ++valid[idx]; } }
+        }
+        ++replayed;
+    }
+    check(!ferror(file), "read results"); check(fclose(file) == 0, "close results"); check(total == end_count && total > 0, "END count");
+    for (size_t idx = 0; idx < sizeof required / sizeof required[0]; ++idx) {
+        if (valid[idx] == 0) { (void)fprintf(stderr, "FAIL: missing UDF or valid replay rm_energybasic_%s\n", required[idx]); ++failures; }
+    }
+    check(differences == 0, "fixture result bits/errors");
+    (void)printf("XLL replay: %u f64 lines, %u unregistered, %u differences\n", replayed, skipped, differences);
+}

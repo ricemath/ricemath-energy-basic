@@ -57,6 +57,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     }
     check(0, "unexpected registration"); return 1;
 }
+#include "replay.c"
 int main(int argc, char **argv) {
     WCHAR path[1024];
     if (argc < 2 || MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
@@ -88,6 +89,7 @@ int main(int argc, char **argv) {
         actual = udf(20, 10, -1);
         check(actual != NULL && actual->xltype == xltypeErr && actual->val.err == xlerrNum, "invalid input #NUM!");
     }
+    replay(dll, argc > 2 ? argv[2] : NULL);
     XLOPER12 action = {.val.num = 1, .xltype = xltypeNum};
     check(equals(info(&action), "ricemath energybasic"), "manager name");
     action.val.num = 2;
