@@ -532,45 +532,89 @@ direct! { "The power-law flow `sign(dp) c |dp|^n`. Use consistent units; stack t
 direct! { "The leakage area `c dp_ref^n sqrt(rho / (2 dp_ref)) / cd` at a reference pressure. Use consistent units; stack temperatures are absolute.", rm_energybasic_leakage_area, rm_energybasic_leakage_area_f32, power_law::leakage_area, (c: real, n: real, dp_ref: real, rho: real, cd: real) -> real }
 direct! { "The superposition `(q_stack^(1/n) + q_wind^(1/n) + b (q_stack q_wind)^(1/(2n)))^n`. Use consistent units; stack temperatures are absolute.", rm_energybasic_superpose_flows, rm_energybasic_superpose_flows_f32, power_law::superpose_flows, (q_stack: real, q_wind: real, n: real, b: real) -> real }
 
-
-unsafe fn regression_body<T: Float>(t_mean: *const T, t_len: usize, energy: *const T, e_len: usize, base: T, kind: i32, out: *mut [T; 3]) -> Result<(), Fail> {
-    not_null(t_mean, "t_mean")?; not_null(energy, "energy")?; not_null(out, "out")?;
+unsafe fn regression_body<T: Float>(
+    t_mean: *const T,
+    t_len: usize,
+    energy: *const T,
+    e_len: usize,
+    base: T,
+    kind: i32,
+    out: *mut [T; 3],
+) -> Result<(), Fail> {
+    not_null(t_mean, "t_mean")?;
+    not_null(energy, "energy")?;
+    not_null(out, "out")?;
     // SAFETY: nonnull buffers have caller-guaranteed readable lengths.
     let t = unsafe { slice_in(t_mean, t_len, "t_len")? };
     // SAFETY: energy is nonnull with a caller-guaranteed readable length.
     let e = unsafe { slice_in(energy, e_len, "e_len")? };
     let value = fit::degree_day_regression(t, e, base, kind_of(kind)?)?;
     // SAFETY: out is nonnull and points to one writable result.
-    unsafe { out.write(value) }; Ok(())
+    unsafe { out.write(value) };
+    Ok(())
 }
-type VariableArgs<T> = (*const T, usize, *const T, usize, i32, T, T, usize, *mut [T; 4]);
-unsafe fn variable_body<T: Float>((t_mean, t_len, energy, e_len, kind, base_lo, base_hi, steps, out): VariableArgs<T>) -> Result<(), Fail> {
-    not_null(t_mean, "t_mean")?; not_null(energy, "energy")?; not_null(out, "out")?;
+type VariableArgs<T> = (
+    *const T,
+    usize,
+    *const T,
+    usize,
+    i32,
+    T,
+    T,
+    usize,
+    *mut [T; 4],
+);
+unsafe fn variable_body<T: Float>(
+    (t_mean, t_len, energy, e_len, kind, base_lo, base_hi, steps, out): VariableArgs<T>,
+) -> Result<(), Fail> {
+    not_null(t_mean, "t_mean")?;
+    not_null(energy, "energy")?;
+    not_null(out, "out")?;
     // SAFETY: t_mean is nonnull with a caller-guaranteed readable length.
     let t = unsafe { slice_in(t_mean, t_len, "t_len")? };
     // SAFETY: energy is nonnull with a caller-guaranteed readable length.
     let e = unsafe { slice_in(energy, e_len, "e_len")? };
     let value = fit::variable_base_fit(t, e, kind_of(kind)?, base_lo, base_hi, steps)?;
     // SAFETY: out is nonnull and points to one writable result.
-    unsafe { out.write(value) }; Ok(())
+    unsafe { out.write(value) };
+    Ok(())
 }
-unsafe fn decay_body<T: Float>(times: *const T, t_len: usize, conc: *const T, c_len: usize, c_out: T, out: *mut T) -> Result<(), Fail> {
-    not_null(times, "times")?; not_null(conc, "conc")?; not_null(out, "out")?;
+unsafe fn decay_body<T: Float>(
+    times: *const T,
+    t_len: usize,
+    conc: *const T,
+    c_len: usize,
+    c_out: T,
+    out: *mut T,
+) -> Result<(), Fail> {
+    not_null(times, "times")?;
+    not_null(conc, "conc")?;
+    not_null(out, "out")?;
     // SAFETY: times is nonnull with a caller-guaranteed readable length.
     let t = unsafe { slice_in(times, t_len, "t_len")? };
     // SAFETY: conc is nonnull with a caller-guaranteed readable length.
     let c = unsafe { slice_in(conc, c_len, "c_len")? };
     let value = infiltration::ach_from_decay_series(t, c, c_out)?;
     // SAFETY: out is nonnull and points to one writable result.
-    unsafe { out.write(value) }; Ok(())
+    unsafe { out.write(value) };
+    Ok(())
 }
-unsafe fn hitchin_body<T: Float>(months: *const [T; 2], n: usize, base: T, k: T, kind: i32, out: *mut T) -> Result<(), Fail> {
-    not_null(months, "months")?; not_null(out, "out")?;
+unsafe fn hitchin_body<T: Float>(
+    months: *const [T; 2],
+    n: usize,
+    base: T,
+    k: T,
+    kind: i32,
+    out: *mut T,
+) -> Result<(), Fail> {
+    not_null(months, "months")?;
+    not_null(out, "out")?;
     // SAFETY: months is nonnull with a caller-guaranteed readable length in pairs.
     let months = unsafe { slice_in(months, n, "n")? };
     let value = monthly::degree_days_hitchin_months(months, base, k, kind_of(kind)?)?;
     // SAFETY: out is nonnull and points to one writable result.
-    unsafe { out.write(value) }; Ok(())
+    unsafe { out.write(value) };
+    Ok(())
 }
 
 direct! { "See the core hdd_single_triangle contract.", rm_energybasic_hdd_single_triangle, rm_energybasic_hdd_single_triangle_f32, daily::hdd_single_triangle, (t_min: real, t_max: real, base: real) -> real }
