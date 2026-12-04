@@ -21,9 +21,6 @@ export interface PowerLawFit { c: number; n: number; rSquared: number; }
 export interface DegreeDayRegression { intercept: number; slope: number; rSquared: number; }
 export interface VariableBaseFit extends DegreeDayRegression { base: number; }
 export interface Functions {
-  cddSingleTriangle(a: number, b: number, c: number): number;
-  hddDoubleTriangle(a: number, b: number, c: number, d: number): number;
-  cddDoubleTriangle(a: number, b: number, c: number, d: number): number;
   hddMonthlyHitchin(a: number, b: number, c: number, d: number): number;
   cddMonthlyHitchin(a: number, b: number, c: number, d: number): number;
   windSpeedPowerLaw(a: number, b: number, c: number, d: number): number;
