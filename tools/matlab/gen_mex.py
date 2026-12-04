@@ -20,7 +20,10 @@ def adapter(name: str, params: list[str], suffix: str, ctype: str) -> tuple:
     """Describe input shapes and emit one checked C invocation without layout casts."""
     args, forms, values, setup, outputs = [], "", [], [], []
     for param in params[:-1]:
-        field = re.search(r"(\w+)(?:\[2\])?$", param)[1]
+        match = re.search(r"(\w+)(?:\[2\])?$", param)
+        if match is None:
+            raise ValueError(f"Cannot parse C parameter: {param}")
+        field = match[1]
         if param.startswith("size_t") and field != "steps":
             divisor = 2 if args[-1] in ("days", "months") else 1
             values.append(f"mxGetNumberOfElements(a[{len(args) - 1}]) / {divisor}")
