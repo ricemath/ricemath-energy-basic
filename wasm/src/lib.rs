@@ -50,14 +50,6 @@ macro_rules! functions {
             names[58] = c"degree_days_from_bins";
             names[59] = c"bin_energy";
             names[35] = c"degree_day_sum";
-            names[40] = c"neutral_level";
-            names[41] = c"stack_flows";
-            names[42] = c"rc1_simulate";
-            names[43] = c"rc1_heat_for_setpoints";
-            names[44] = c"two_node_simulate";
-            names[45] = c"temperature_bins";
-            names[46] = c"degree_days_from_bins";
-            names[47] = c"bin_energy";
             names
         };
         /// Calls a C function in the precision selected by T.
@@ -1075,6 +1067,14 @@ mod tests {
     fn bad_calls_clear_results_and_explain_fault() {
         for (number, args, reason) in [
             (60, vec![5.0, 15.0, 18.0], "unknown function number"),
+            (52, vec![], "wrong argument count"),
+            (53, vec![1.2, 9.81, 300.0, 280.0, 1.0, 0.0], "wrong argument count"),
+            (54, vec![1.0, 1.0, 1.0, 20.0, 2.0, 1.0], "wrong argument count"),
+            (55, vec![1.0, 1.0, 1.0, 20.0, 0.5, 0.0], "expected a whole number"),
+            (56, vec![], "wrong argument count"),
+            (57, vec![0.0, 1.0, 0.0, 0.0, 3.0], "wrong argument count"),
+            (58, vec![10.0, 0.5, 0.0, 0.0], "expected a whole number"),
+            (59, vec![], "wrong argument count"),
             (0, vec![5.0, 15.0], "wrong argument count"),
             (0, vec![], "wrong argument count"),
         ] {
