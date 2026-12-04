@@ -136,3 +136,30 @@ end
 %! actual = ricemath.energybasic.temperature_bins([-5; 0; 10; 30], 0, 10, hours);
 %! assert(hours, [1, 2, 3]);
 %! assert(actual, [3; 3; 4]);
+
+%!test
+%! % Given empty buffers or slices, retain Rust invalid_input in both precisions.
+%! cases = { ...
+%!     {'neutral_level', {[], 1.2, 9.81, 293, 273}}, ...
+%!     {'stack_flows', {[], 1.2, 9.81, 293, 273}}, ...
+%!     {'rc1_simulate', {1, 1, 1, 20, [], []}}, ...
+%!     {'rc1_heat_for_setpoints', {1, 1, 1, 20, [], []}}, ...
+%!     {'two_node_simulate', {[1, 2, 3, 4, 5], 1, [20, 21], [], [], []}}, ...
+%!     {'temperature_bins', {[], 0, 1, [0, 0]}}, ...
+%!     {'degree_days_from_bins', {[], [], 18, 0}}, ...
+%!     {'bin_energy', {[], [], 2, 18, 0.8}}};
+%! for item = cases
+%!     row = item{1};
+%!     for index = 1:2
+%!         args = row{2};
+%!         if index == 2
+%!             args = cellfun(@single, args, 'UniformOutput', false);
+%!         end
+%!         try
+%!             feval(['ricemath.energybasic.', row{1}], args{:});
+%!             error('test:missing', 'Expected invalid input');
+%!         catch fault
+%!             assert(fault.identifier, 'ricemath:energybasic:invalid_input');
+%!         end
+%!     end
+%! end
