@@ -101,69 +101,54 @@ column of temperatures, `RC1_HEAT_FOR_SETPOINTS` a column of heat inputs, and
 | No finite or defined result (`NoValue`, kind 2), including overflow | `#NUM!` | Wasm error message with the reason. |
 | Bad call (100), including a wrong row shape or invalid selector; other `EnergyBasicError` kinds | `#VALUE!` | Wasm error message with the field and reason when supplied. |
 
-Hover over the cell to see the custom error message. It has the form
-`status_name (code N): field: reason`, with empty parts omitted. The example
-below prints the cell code followed by this message. Input checks identify the
-first failing input in argument order. Disconnected thermal networks, a fit with
-no pressure spread, and overflow can fail even when individual inputs are valid.
-The runtime installs `CustomFunctions.Error` as the error factory; under Node,
-the default factory makes an ordinary `Error` carrying the same cell code and text.
-`#N/A` is supported by the factory but no current mapping emits it. Errors that
-are not `EnergyBasicError`, including a wasm panic trap, propagate to the host;
-there is no custom cell mapping promised for them.
+Hover over the cell for `status_name (code N): field: reason`, with empty parts omitted.
+Checks report the first failing input in argument order. Disconnected networks, fits without
+pressure spread and overflow can fail even with individually valid inputs.
+The runtime uses `CustomFunctions.Error`; Node's default factory carries the same code and text
+in an ordinary `Error`. No current mapping emits `#N/A`. Other errors, including wasm panic
+traps, propagate to the host without a promised custom cell mapping.
 
 ## How it works
 
-`excel/src/functions.html` is the shared runtime page. It loads the hosted
-Office.js script and the compiled `register.js` module. After `Office.onReady`,
-registration fetches the adjacent `ricemath_energy_basic_wasm.wasm`, loads it,
-calls `setEngine`, installs the Excel error factory and associates every id with
-its TypeScript function. Calls use `engine().f64`; range adapters change shapes
-without replacing the numerical methods.
+The shared runtime page, `excel/src/functions.html`, loads Office.js and compiled `register.js`.
+After `Office.onReady`, registration fetches the adjacent `ricemath_energy_basic_wasm.wasm`,
+loads it, calls `setEngine`, installs the error factory and associates every function id.
+Calls use `engine().f64`; range adapters change shapes without replacing numerical methods.
 
-`excel/tools/addin.mjs functions-json` generates
-`excel/generated/functions.json` from the JSDoc in `excel/src/`. Its `--check`
-mode verifies the checked-in metadata. The manifest supplies the namespace,
-shared runtime, script and metadata URLs. The build compiles erasable TypeScript
-and copies the runtime page, manifest, metadata, JavaScript wrapper and built
-wasm module into a directory that preserves their relative paths.
+`node excel/tools/addin.mjs functions-json` generates `excel/generated/functions.json` from
+JSDoc in `excel/src/`; `--check` verifies it. The manifest supplies the namespace and runtime,
+script and metadata URLs. The build compiles erasable TypeScript and copies the runtime page,
+manifest, metadata, JavaScript wrapper and wasm module, preserving relative paths.
 
-The Rust bits run through `wasm/`, `capi/` and the core crate. The wrapper copies
-results and error details out of wasm storage. One instance serves one thread;
-its internal argument and result storage is reused. Transcendental calculations
-use the core library's `libm` path, as described in [the wasm document](wasm.md).
+The Rust bits run through `wasm/`, `capi/` and the core crate. The wrapper copies results and
+error details out of reused wasm storage; one instance serves one thread. Transcendental math
+uses the core library's `libm` path; see [the wasm document](wasm.md).
 
 ## Build and sideload
 
-These are **owner steps**, not run by the gate as a sideload procedure. The gate
-checks the local build, but does not serve HTTPS, upload an add-in, validate it
-online or publish it. Use Node 22 with TypeScript stripping support, Rust with
-`wasm32-unknown-unknown` installed, and the host JavaScript tools described below.
+These are **owner steps**, not run by the gate as a sideload procedure. Use Node 22 with
+TypeScript stripping, Rust with `wasm32-unknown-unknown`, and the host tools below.
+The gate checks the local build; HTTPS hosting, upload, online validation and publication are owner actions.
 
-1. Run `nice -n 10 tools/gate.sh` from the repository root. With the wasm target
-   installed, this builds the release module and copies it to
-   `target/wasm/ricemath_energy_basic_wasm.wasm`. Ensure this file exists: the
-   add-in build reports `SKIPPED:` for its copy if the module is missing.
-2. Build the local add-in:
+1. Run `nice -n 10 tools/gate.sh` from the repository root. With the wasm target installed,
+   it builds and copies `target/wasm/ricemath_energy_basic_wasm.wasm`. Ensure this exists:
+   the add-in build reports `SKIPPED:` for its copy if the module is missing.
+2. Build the add-in:
 
    ```sh
    node excel/tools/addin.mjs build target/excel/dist
    ```
 
-3. Serve `target/excel/dist` as the web root over HTTPS on `localhost:3000`, with
-   a certificate trusted by the Excel host. Choose and configure the local HTTPS
-   server yourself. The manifest's `https://localhost:3000` URLs are placeholders;
-   keep the `/excel/src/` and `/excel/generated/` paths or update your local
-   manifest for your hosting layout. The runtime page must be reachable at
-   `https://localhost:3000/excel/src/functions.html`.
-4. In an Excel host with CustomFunctionsRuntime and SharedRuntime support, use
-   **Insert > Add-ins > Upload My Add-in** and select
-   `target/excel/dist/excel/manifest.xml`. Host support and upload availability
-   must be checked by the owner. Enter a formula from the example below.
-5. As a separate online owner check, run
-   `office-addin-manifest validate target/excel/dist/excel/manifest.xml` with that
-   tool installed. This online validation is outside the gate. The gate's local
-   manifest check covers XML, namespace, versions and referenced resources.
+3. Serve `target/excel/dist` over HTTPS on `localhost:3000` with a certificate trusted by Excel.
+   Configure your chosen HTTPS server. The manifest's `https://localhost:3000` URLs are placeholders;
+   preserve `/excel/src/` and `/excel/generated/` or update your local manifest to match.
+   The runtime must be reachable at `https://localhost:3000/excel/src/functions.html`.
+4. In Excel with CustomFunctionsRuntime and SharedRuntime support, select
+   **Insert > Add-ins > Upload My Add-in**, then `target/excel/dist/excel/manifest.xml`.
+   The owner checks host support and upload availability, then enters an example formula.
+5. With the tool installed, run the online owner check
+   `office-addin-manifest validate target/excel/dist/excel/manifest.xml` outside the gate.
+   The gate checks XML, namespace, versions and referenced resources locally.
 
 ## Lint and tests
 
@@ -175,51 +160,41 @@ export PATH="$HOME/.local/share/ricemath-js-tools/node_modules/.bin:$PATH"
 nice -n 10 tools/gate.sh
 ```
 
-`RICEMATH_JS_TOOLS` can select another host prefix. There is no runtime npm
-dependency; the gate never runs `npm install`. Its Excel steps are:
+`RICEMATH_JS_TOOLS` selects an alternative host prefix. There is no runtime npm dependency;
+the gate never runs `npm install`. Its Excel steps check:
 
-- Check `functions.json` against JSDoc.
-- Run `tsc --strict --noEmit` for the source and, with `@types/node`, the tests.
-- Run strict `typescript-eslint` and `prettier --check excel`. The gate also
-  checks lint exception syntax independently of optional lint tools.
-- Check the manifest locally.
-- Run every `excel/tests/*.test.ts` with `node:test` over the built wasm module:
-  dispatch and error checks, fixture replay with equal bits, range and selector
-  cases, build checks, and the documentation checks in `docs.test.ts`.
-- Build the add-in to `target/excel/dist`.
+- `functions.json` against JSDoc.
+- `tsc --strict --noEmit` for source and, with `@types/node`, tests.
+- Strict `typescript-eslint`, `prettier --check excel`, and lint exception syntax.
+- The manifest locally.
+- Every `excel/tests/*.test.ts` under `node:test` over the built wasm: dispatch, errors,
+  fixture replay with equal bits, range/selector cases, build and documentation checks.
+- The add-in build to `target/excel/dist`.
 
-Missing optional host tools or the wasm target produce explicit `SKIPPED:` lines.
-To prove the Excel checks, install them and confirm the relevant steps ran.
-Lint exceptions have only this form, with a named rule and a reason:
-`// eslint-disable-next-line <rule> -- <reason>`.
-
-For a focused documentation check after the wasm build:
+Missing optional tools or the wasm target produce `SKIPPED:` lines; install them and confirm
+these steps ran. Exceptions use only `// eslint-disable-next-line <rule> -- <reason>`.
+For the focused documentation check after building wasm:
 
 ```sh
 RICEMATH_ENERGY_BASIC_WASM="$PWD/target/wasm/ricemath_energy_basic_wasm.wasm" node --experimental-strip-types --test excel/tests/docs.test.ts
 ```
 
-The documentation test compares the following table with actual example output,
-reports the document line on a mismatch, verifies the source block byte for byte,
-and checks that every metadata id has a function table row. It also exercises a
-changed output line to prove that comparison fails, checks the required sections
-and owner steps, and checks the README link.
+`docs.test.ts` compares example output (naming the line on a mismatch), checks source equality
+and every metadata id, exercises changed output lines, and checks sections, owner steps and README.
 
 ## Example
 
-Run from the repository root after the gate has built the wasm module:
+From the repository root after the wasm build:
 
 ```sh
 node --experimental-strip-types excel/examples/example.ts target/wasm/ricemath_energy_basic_wasm.wasm
 ```
 
-The first argument supplies the module path. Five formulas use different core
-modules, then two calls show real error cells. Numbers use 12 significant digits;
-Excel's displayed digits depend on cell formatting. The fit spills horizontally,
-shown as comma-separated values here. Formulas use English Excel separators:
-commas for arguments and array columns, semicolons for array rows; adapt these
-for your locale. The example evaluates the corresponding functions directly in
-Node, so it needs no running Excel host.
+The first argument supplies the module. Five formulas span different modules, followed by two
+error cells. Values use 12 significant digits; Excel's display depends on cell formatting.
+The fit spills horizontally, shown comma-separated here. English Excel separators are commas
+for arguments and array columns, semicolons for rows; adapt to your locale. Node evaluates the
+corresponding functions directly without an Excel host.
 
 <!-- expected output of excel/examples/example.ts -->
 
