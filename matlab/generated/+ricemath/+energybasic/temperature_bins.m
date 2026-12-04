@@ -1,4 +1,4 @@
-function value = temperature_bins(temps, lowest, width, out)
+function [value, err] = temperature_bins(temps, lowest, width, out)
 % TEMPERATURE_BINS Calls core `temperature_bins`; output buffers follow core write semantics; lengths count records..
 % Usage: value = ricemath.energybasic.temperature_bins(temps, lowest, width, out)
 % Calls core `temperature_bins`; output buffers follow core write semantics; lengths count
@@ -11,5 +11,5 @@ function value = temperature_bins(temps, lowest, width, out)
 % width: scalar.
 % out: real vector.
 % Copyright (c) 2026 Kevin J. Rice
-    value = ricemath_energybasic_call('temperature_bins', temps, lowest, width, out);
+    [value, err] = ricemath_energybasic_call('temperature_bins', nargout, temps, lowest, width, out);
 end

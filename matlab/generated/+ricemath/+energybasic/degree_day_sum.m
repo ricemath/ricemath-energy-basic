@@ -1,4 +1,4 @@
-function value = degree_day_sum(days, base, kind, method)
+function [value, err] = degree_day_sum(days, base, kind, method)
 % DEGREE_DAY_SUM Reads n daily pairs `[t_min, t_max]`; writes one degree-day sum selected by kind and method..
 % Usage: value = ricemath.energybasic.degree_day_sum(days, base, kind, method)
 % Reads n daily pairs `[t_min, t_max]`; writes one degree-day sum selected by kind and method.
@@ -10,5 +10,5 @@ function value = degree_day_sum(days, base, kind, method)
 % kind: integer selector.
 % method: integer selector.
 % Copyright (c) 2026 Kevin J. Rice
-    value = ricemath_energybasic_call('degree_day_sum', days, base, kind, method);
+    [value, err] = ricemath_energybasic_call('degree_day_sum', nargout, days, base, kind, method);
 end
