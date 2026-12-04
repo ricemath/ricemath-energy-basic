@@ -1,4 +1,4 @@
-function value = variable_base_fit(t_mean, energy, kind, base_lo, base_hi, steps)
+function [value, err] = variable_base_fit(t_mean, energy, kind, base_lo, base_hi, steps)
 % VARIABLE_BASE_FIT Reads matching temperature and energy slices; writes base, intercept, slope and R squared..
 % Usage: value = ricemath.energybasic.variable_base_fit(t_mean, energy, kind, base_lo, base_hi, steps)
 % Reads matching temperature and energy slices; writes base, intercept, slope and R squared.
@@ -12,5 +12,5 @@ function value = variable_base_fit(t_mean, energy, kind, base_lo, base_hi, steps
 % base_hi: scalar.
 % steps: nonnegative integer.
 % Copyright (c) 2026 Kevin J. Rice
-    value = ricemath_energybasic_call('variable_base_fit', t_mean, energy, kind, base_lo, base_hi, steps);
+    [value, err] = ricemath_energybasic_call('variable_base_fit', nargout, t_mean, energy, kind, base_lo, base_hi, steps);
 end

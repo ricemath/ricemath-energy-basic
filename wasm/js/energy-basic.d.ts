@@ -19,6 +19,14 @@ export interface TwoNode {
 }
 export interface PowerLawFit { c: number; n: number; rSquared: number; }
 export interface Functions {
+  neutralLevel(leaks: [number, number, number][], rhoOut: number, g: number, tIn: number, tOut: number): number;
+  stackFlows(leaks: [number, number, number][], rhoOut: number, g: number, tIn: number, tOut: number): number[];
+  rc1Simulate(r: number, c: number, dt: number, t0: number, tOut: number[], q: number[]): number[];
+  rc1HeatForSetpoints(r: number, c: number, dt: number, t0: number, tOut: number[], tSet: number[]): number[];
+  twoNodeSimulate(net: TwoNode, dt: number, state: [number, number], tOut: number[], qAir: number[], qMass: number[]): [number, number][];
+  temperatureBins(temps: number[], lowest: number, width: number, hours: number[]): number[];
+  degreeDaysFromBins(binTemps: number[], hours: number[], base: number, kind: "heating" | "cooling"): number;
+  binEnergy(binTemps: number[], hours: number[], ua: number, balance: number, efficiency: number): number;
   call(name: string, args: number[]): Float64Array;
   cddSingleTriangle(tMin: number, tMax: number, base: number): number;
   hddDoubleTriangle(tMin: number, tMax: number, tMinNext: number, base: number): number;
