@@ -161,6 +161,6 @@ def test_step_signature_and_keywords(suffix: str) -> None:
     ],
 )
 def test_step_argument_errors(suffix: str, arguments: tuple, keywords: dict) -> None:
-    """Given missing, excess, duplicate or unknown inputs, when called, then binding raises TypeError."""
+    """Given invalid argument binding, when called, then raise TypeError."""
     with pytest.raises(TypeError):
         getattr(energy, "two_node_step" + suffix)(*arguments, **keywords)
