@@ -132,6 +132,20 @@ static void FN(buffer_errors, S)(void) \
     const T dp[] = {10, 20, 30}; const T q[] = {(T)0.4, (T)0.62}; \
     const T days[] = {5, 15}; const T bad_day[] = {15, 5}; \
     CHECK(FN(power_law_fit, S)(dp, 3, q, 2, &fit, NULL) == 769 && fit.c == 123 && fit.n == 123 && fit.r_squared == 123); \
+    FINITE(hdd_single_triangle, 0, 20, 10); \
+    FINITE(cdd_single_triangle, 0, 20, 10); \
+    FINITE(hdd_double_triangle, 0, 20, 0, 10); \
+    FINITE(cdd_double_triangle, 0, 20, 0, 10); \
+    FINITE(ach_from_decay, 8, 4, 0, 1); \
+    FINITE(ach_from_constant_injection, 2, 5, 1, 100); \
+    FINITE(hdd_monthly_hitchin, 18, 18, 0.5, 30); \
+    FINITE(cdd_monthly_hitchin, 18, 18, 0.5, 30); \
+    { T a[3] = {0, 5, 10}, b[3] = {45, 35, 25}, r3[3], r4[4]; \
+      T times[3] = {0, 1, 2}, conc[3] = {8, 4, 2}, months[2] = {18, 30}; \
+      CHECK(FN(degree_day_regression, S)(a, 3, b, 3, 20, 0, r3, NULL) == 0); \
+      CHECK(FN(variable_base_fit, S)(a, 3, b, 3, 0, 10, 20, 10, r4, NULL) == 0); \
+      CHECK(FN(ach_from_decay_series, S)(times, 3, conc, 3, 0, &x, NULL) == 0); \
+      CHECK(FN(degree_days_hitchin_months, S)(months, 1, 18, 0.5, 0, &x, NULL) == 0); } \
     ERROR(1025, FN(degree_day_sum, S)(days, 1, 18, 2, 0, &x, NULL)); \
     ERROR(1281, FN(degree_day_sum, S)(days, 1, 18, 0, 3, &x, NULL)); \
     ERROR(257, FN(degree_day_sum, S)(bad_day, 1, 18, 0, 0, &x, NULL)); \
