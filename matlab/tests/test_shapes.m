@@ -4,13 +4,10 @@ function test_shapes()
 end
 
 %!test
-%! % Given deferred exports, the skipped list names exactly this later work.
+%! % Given all C exports, the skipped list is empty.
 %! [status, output] = system('python3 -I tools/matlab/gen_mex.py --list-skipped');
 %! assert(status, 0);
-%! expected = {'neutral_level', 'stack_flows', 'rc1_simulate', ...
-%!             'rc1_heat_for_setpoints', 'two_node_simulate', 'temperature_bins', ...
-%!             'degree_days_from_bins', 'bin_energy'};
-%! assert(sort(strsplit(strtrim(output), '\n')), sort(expected));
+%! assert(isempty(strtrim(output)));
 
 %!test
 %! % Given a mismatched slice length, preserve the core invalid_input identifier.
