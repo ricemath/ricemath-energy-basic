@@ -28,7 +28,18 @@ const EMPTY_DETAIL: RmEnergybasicErrorDetail = RmEnergybasicErrorDetail {
 macro_rules! functions {
     ($($n:literal, $name:literal, $f64:ident, $f32:ident, $count:literal, [$($arg:ident),+];)+) => {
         /// Function names in call-number order.
-        pub const FUNCTION_NAMES: [&CStr; 37] = [c"hdd_mean", c"cdd_mean", c"hdd_met_office", c"cdd_met_office", c"hdd_single_sine", c"cdd_single_sine", c"hdd_double_sine", c"cdd_double_sine", c"cdd_single_sine_horizontal", c"cdd_single_sine_vertical", c"cdd_double_sine_horizontal", c"cdd_double_sine_vertical", c"hdd_monthly_erbs", c"cdd_monthly_erbs", c"balance_point", c"degree_day_energy", c"ua_from_energy", c"rc1_time_constant", c"rc1_steady", c"rc1_step", c"rc1_heat_for_setpoint", c"sherman_grimsrud_flow", c"enhanced_flow", c"air_changes_per_hour", c"stack_pressure", c"wind_pressure", c"power_law_flow", c"leakage_area", c"superpose_flows", c"two_node_steady", c"two_node_time_constants", c"two_node_step", c"power_law_fit", c"hdd_hourly", c"cdd_hourly", c"degree_day_sum", c"hdd_single_triangle"];
+        pub const FUNCTION_NAMES: [&CStr; 37] = {
+            let mut names = [c""; 37];
+            $(names[$n] = $name;)+
+            names[29] = c"two_node_steady";
+            names[30] = c"two_node_time_constants";
+            names[31] = c"two_node_step";
+            names[32] = c"power_law_fit";
+            names[33] = c"hdd_hourly";
+            names[34] = c"cdd_hourly";
+            names[35] = c"degree_day_sum";
+            names
+        };
         /// Calls a C function in the precision selected by T.
         /// Clears out first and writes the widened results on success.
         /// # Errors
@@ -628,7 +639,7 @@ mod tests {
         let mut remainder = header;
         assert_eq!(FUNCTION_NAMES.len(), 37);
         for (number, (name, expected)) in FUNCTION_NAMES.iter().zip(names.split(',')).enumerate() {
-            if number == 29 {
+            if number == 29 || number == 36 {
                 remainder = header;
             }
             assert_eq!(name.to_str().unwrap(), expected);
