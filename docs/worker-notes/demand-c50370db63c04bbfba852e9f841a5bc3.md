@@ -2,3 +2,4 @@ Implement the twelve requested core functions as paired C exports using the exis
 Write unit coverage first for core-result bits, full errors, and null output handling.
 Extend C smoke and fixture replay coverage, regenerate the header, and update the function documentation.
 Run focused C library tests and the declared project gate; preserve all task path restrictions.
+New typed boundary tests failed on all 24 missing symbols as expected; implemented paired exports with existing macros and regenerated the header.
