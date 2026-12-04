@@ -13,3 +13,5 @@ The gate rerun is in progress using workspace-local caches; the existing impleme
 Workspace-local caches resolved the staticcheck failure; golangci-lint reports 0 issues without source or gate changes.
 The full gate continues through the language binding tests toward the XLL harness.
 Go tests, cross builds, Perl lint, and all 1045 Perl tests passed; the gate is checking MATLAB and later bindings.
+MATLAB replay passed all 5052 rows with zero differences; the gate continues through Excel Node tests before XLL checks.
+The gate reached XLL lint and found include-cleaner errors for size_t in xll.c and harness.c; owner answer R5(e) permits direct include fixes in the other file.
