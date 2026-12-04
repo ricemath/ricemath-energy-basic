@@ -69,7 +69,12 @@ export function cdd_single_triangle(t_min: number, t_max: number, base: number):
  * @param base Base temperature, finite, in the same unit.
  * @returns Degree days in temperature-days.
  */
-export function hdd_double_triangle(t_min: number, t_max: number, t_min_next: number, base: number): number {
+export function hdd_double_triangle(
+  t_min: number,
+  t_max: number,
+  t_min_next: number,
+  base: number,
+): number {
   return call(() => engine().f64.hddDoubleTriangle(t_min, t_max, t_min_next, base));
 }
 
@@ -82,7 +87,12 @@ export function hdd_double_triangle(t_min: number, t_max: number, t_min_next: nu
  * @param base Base temperature, finite, in the same unit.
  * @returns Degree days in temperature-days.
  */
-export function cdd_double_triangle(t_min: number, t_max: number, t_min_next: number, base: number): number {
+export function cdd_double_triangle(
+  t_min: number,
+  t_max: number,
+  t_min_next: number,
+  base: number,
+): number {
   return call(() => engine().f64.cddDoubleTriangle(t_min, t_max, t_min_next, base));
 }
 
@@ -143,7 +153,12 @@ export function cdd_met_office(t_min: number, t_max: number, base: number): numb
  * @param days Month length in days, finite and positive; a real number.
  * @returns Monthly degree days in temperature-days.
  */
-export function hdd_monthly_erbs(t_mean: number, sigma: number, base: number, days: number): number {
+export function hdd_monthly_erbs(
+  t_mean: number,
+  sigma: number,
+  base: number,
+  days: number,
+): number {
   return call(() => engine().f64.hddMonthlyErbs(t_mean, sigma, base, days));
 }
 
@@ -156,7 +171,12 @@ export function hdd_monthly_erbs(t_mean: number, sigma: number, base: number, da
  * @param days Month length in days, finite and positive; a real number.
  * @returns Monthly degree days in temperature-days.
  */
-export function cdd_monthly_erbs(t_mean: number, sigma: number, base: number, days: number): number {
+export function cdd_monthly_erbs(
+  t_mean: number,
+  sigma: number,
+  base: number,
+  days: number,
+): number {
   return call(() => engine().f64.cddMonthlyErbs(t_mean, sigma, base, days));
 }
 
@@ -170,7 +190,13 @@ export function cdd_monthly_erbs(t_mean: number, sigma: number, base: number, da
  * @param c_wind Wind coefficient, finite and nonnegative; caller supplies consistent units.
  * @returns Flow in the volume/time unit of the coefficients.
  */
-export function sherman_grimsrud_flow(ela: number, dt: number, wind: number, c_stack: number, c_wind: number): number {
+export function sherman_grimsrud_flow(
+  ela: number,
+  dt: number,
+  wind: number,
+  c_stack: number,
+  c_wind: number,
+): number {
   return call(() => engine().f64.shermanGrimsrudFlow(ela, dt, wind, c_stack, c_wind));
 }
 
@@ -186,7 +212,15 @@ export function sherman_grimsrud_flow(ela: number, dt: number, wind: number, c_s
  * @param shelter Dimensionless shelter factor, finite and nonnegative.
  * @returns Flow in the volume/time unit of the coefficients.
  */
-export function enhanced_flow(c: number, n: number, dt: number, wind: number, c_stack: number, c_wind: number, shelter: number): number {
+export function enhanced_flow(
+  c: number,
+  n: number,
+  dt: number,
+  wind: number,
+  c_stack: number,
+  c_wind: number,
+  shelter: number,
+): number {
   return call(() => engine().f64.enhancedFlow(c, n, dt, wind, c_stack, c_wind, shelter));
 }
 
@@ -211,7 +245,13 @@ export function air_changes_per_hour(flow: number, volume: number): number {
  * @param t_out Outside absolute temperature, finite and positive, in the same unit.
  * @returns Pressure in consistent units (Pa for SI inputs).
  */
-export function stack_pressure(rho_out: number, g: number, height: number, t_in: number, t_out: number): number {
+export function stack_pressure(
+  rho_out: number,
+  g: number,
+  height: number,
+  t_in: number,
+  t_out: number,
+): number {
   return call(() => engine().f64.stackPressure(rho_out, g, height, t_in, t_out));
 }
 

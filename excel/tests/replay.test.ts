@@ -22,7 +22,29 @@ await test("Given native fixture results, When bound functions run, Then bits an
   let replayed = 0;
   const unbound = new Map<string, number>();
   const seen = new Set<string>();
-  const extended = spawnSync("cargo", ["run", "--offline", "--locked", "-j", "2", "--quiet", "-p", "ricemath-energy-basic-wasm", "--example", "fixture_results", "--", "--excel"], { cwd: new URL("../../", import.meta.url), encoding: "utf8", timeout: 30000, maxBuffer: 8 * 1024 * 1024 });
+  const extended = spawnSync(
+    "cargo",
+    [
+      "run",
+      "--offline",
+      "--locked",
+      "-j",
+      "2",
+      "--quiet",
+      "-p",
+      "ricemath-energy-basic-wasm",
+      "--example",
+      "fixture_results",
+      "--",
+      "--excel",
+    ],
+    {
+      cwd: new URL("../../", import.meta.url),
+      encoding: "utf8",
+      timeout: 30000,
+      maxBuffer: 8 * 1024 * 1024,
+    },
+  );
   assert.equal(extended.status, 0, extended.stderr);
   const rows = resultRows(extended.stdout);
   assert.equal(rows.length, 2758);
@@ -37,9 +59,13 @@ await test("Given native fixture results, When bound functions run, Then bits an
       continue;
     }
     const values = decode(args);
-    const input = name === "power_law_fit"
-      ? [values.slice(2, 2 + (values[0] ?? 0)).map((x): number[] => [x]), [values.slice(2 + (values[0] ?? 0))]]
-      : values;
+    const input =
+      name === "power_law_fit"
+        ? [
+            values.slice(2, 2 + (values[0] ?? 0)).map((x): number[] => [x]),
+            [values.slice(2 + (values[0] ?? 0))],
+          ]
+        : values;
     const invoke = (): unknown => Reflect.apply(fn, undefined, input);
     if (status === "0") {
       const value = invoke();
@@ -48,18 +74,40 @@ await test("Given native fixture results, When bound functions run, Then bits an
       assert.equal(bits(output), expected, `${name} ${id}`);
     } else {
       const kind = Number(status) & 255;
-      assert.throws(invoke, (error: unknown): boolean => error instanceof Error && error.message.includes(kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!") && (field === "-" || error.message.includes(field ?? "")), `${name} ${id}`);
+      assert.throws(
+        invoke,
+        (error: unknown): boolean =>
+          error instanceof Error &&
+          error.message.includes(kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!") &&
+          (field === "-" || error.message.includes(field ?? "")),
+        `${name} ${id}`,
+      );
     }
     replayed++;
     seen.add(name);
   }
   assert.ok(replayed > 0);
   for (const name of Object.keys(functions)) assert.ok(seen.has(name), `no replay for ${name}`);
-  console.log(`Excel replay: ${replayed} bound f64 rows; unbound: ${JSON.stringify(Object.fromEntries(unbound))}`);
+  console.log(
+    `Excel replay: ${replayed} bound f64 rows; unbound: ${JSON.stringify(Object.fromEntries(unbound))}`,
+  );
 });
 
 await test("Given the line budget, When remaining bindings change, Then the later-work list requires review", (): void => {
-  const later = ["degree_day_regression", "variable_base_fit", "ach_from_decay", "ach_from_decay_series", "ach_from_constant_injection", "hdd_monthly_hitchin", "cdd_monthly_hitchin", "degree_days_hitchin_months", "wind_speed_power_law", "wind_speed_log_law", "wind_speed_site", "wind_pressure_at_height"];
+  const later = [
+    "degree_day_regression",
+    "variable_base_fit",
+    "ach_from_decay",
+    "ach_from_decay_series",
+    "ach_from_constant_injection",
+    "hdd_monthly_hitchin",
+    "cdd_monthly_hitchin",
+    "degree_days_hitchin_months",
+    "wind_speed_power_law",
+    "wind_speed_log_law",
+    "wind_speed_site",
+    "wind_pressure_at_height",
+  ];
   assert.equal(Object.keys(functions).length, 20);
   for (const name of later) assert.equal(Reflect.has(functions, name), false, name);
   assert.equal(later.length, 12);
