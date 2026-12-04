@@ -58,7 +58,7 @@ def adapter(name: str, params: list[str], suffix: str, ctype: str) -> tuple:
         if param.startswith("size_t") and field != "steps":
             values.append(length)
             continue
-        if name == "temperature_bins" and field == "hours":
+        if name == "temperature_bins" and field in ("hours", "out"):
             args.append(field)
             forms += "v"
             length = f"mxGetNumberOfElements(a[{len(args) - 1}])"
@@ -71,7 +71,7 @@ def adapter(name: str, params: list[str], suffix: str, ctype: str) -> tuple:
                 setup.append(f"rm_energybasic_fit_result{suffix} fit;")
                 values.append("&fit")
             elif buffer:
-                offset = " + n" if field == "result" else ""
+                offset = " + n" if field in ("result", "inflow") else ""
                 values.append(f"(n == 0 ? &empty : ({ctype} *)o{offset})")
                 length = "n"
             else:
