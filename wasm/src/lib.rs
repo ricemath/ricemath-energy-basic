@@ -834,7 +834,23 @@ mod tests {
     #[test]
     fn bad_calls_clear_results_and_explain_fault() {
         for (number, args, reason) in [
-            (40, vec![5.0, 15.0, 18.0], "unknown function number"),
+            (48, vec![5.0, 15.0, 18.0], "unknown function number"),
+            (40, vec![], "wrong argument count"),
+            (
+                41,
+                vec![1.2, 9.81, 300.0, 280.0, 1.0, 0.0],
+                "expected leak triples",
+            ),
+            (42, vec![1.0, 1.0, 1.0, 20.0, 2.0, 1.0], "length mismatch"),
+            (
+                43,
+                vec![1.0, 1.0, 1.0, 20.0, 0.5, 0.0],
+                "expected a whole number",
+            ),
+            (44, vec![], "wrong argument count"),
+            (45, vec![0.0, 1.0, 0.0, 0.0, 3.0], "length mismatch"),
+            (46, vec![10.0, 0.5, 0.0, 0.0], "expected a whole number"),
+            (47, vec![], "wrong argument count"),
             (0, vec![5.0, 15.0], "wrong argument count"),
             (0, vec![], "wrong argument count"),
         ] {
@@ -856,10 +872,10 @@ mod tests {
     }
     #[test]
     fn names_layout_status_and_version() {
-        let names = "hdd_mean,cdd_mean,hdd_met_office,cdd_met_office,hdd_single_sine,cdd_single_sine,hdd_double_sine,cdd_double_sine,cdd_single_sine_horizontal,cdd_single_sine_vertical,cdd_double_sine_horizontal,cdd_double_sine_vertical,hdd_monthly_erbs,cdd_monthly_erbs,balance_point,degree_day_energy,ua_from_energy,rc1_time_constant,rc1_steady,rc1_step,rc1_heat_for_setpoint,sherman_grimsrud_flow,enhanced_flow,air_changes_per_hour,stack_pressure,wind_pressure,power_law_flow,leakage_area,superpose_flows,two_node_steady,two_node_time_constants,two_node_step,power_law_fit,hdd_hourly,cdd_hourly,degree_day_sum,hdd_single_triangle,cdd_single_triangle,hdd_double_triangle,cdd_double_triangle";
+        let names = "hdd_mean,cdd_mean,hdd_met_office,cdd_met_office,hdd_single_sine,cdd_single_sine,hdd_double_sine,cdd_double_sine,cdd_single_sine_horizontal,cdd_single_sine_vertical,cdd_double_sine_horizontal,cdd_double_sine_vertical,hdd_monthly_erbs,cdd_monthly_erbs,balance_point,degree_day_energy,ua_from_energy,rc1_time_constant,rc1_steady,rc1_step,rc1_heat_for_setpoint,sherman_grimsrud_flow,enhanced_flow,air_changes_per_hour,stack_pressure,wind_pressure,power_law_flow,leakage_area,superpose_flows,two_node_steady,two_node_time_constants,two_node_step,power_law_fit,hdd_hourly,cdd_hourly,degree_day_sum,hdd_single_triangle,cdd_single_triangle,hdd_double_triangle,cdd_double_triangle,neutral_level,stack_flows,rc1_simulate,rc1_heat_for_setpoints,two_node_simulate,temperature_bins,degree_days_from_bins,bin_energy";
         let header = include_str!("../../capi/include/ricemath_energybasic.h");
         let mut remainder = header;
-        assert_eq!(FUNCTION_NAMES.len(), 40);
+        assert_eq!(FUNCTION_NAMES.len(), 48);
         for (number, (name, expected)) in FUNCTION_NAMES.iter().zip(names.split(',')).enumerate() {
             if number == 29 || number >= 36 {
                 remainder = header;
@@ -877,7 +893,7 @@ mod tests {
         // SAFETY: the C version function returns a static nul-terminated string.
         let version = unsafe { CStr::from_ptr(capi::rm_energybasic_version()) };
         assert_eq!(version.to_str().unwrap(), ricemath_energy_basic::VERSION);
-        assert_eq!(rm_energybasic_wasm_function_count(), 40);
-        assert_eq!(rm_energybasic_wasm_function_name(40), 0);
+        assert_eq!(rm_energybasic_wasm_function_count(), 48);
+        assert_eq!(rm_energybasic_wasm_function_name(48), 0);
     }
 }
