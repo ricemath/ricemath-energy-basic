@@ -56,7 +56,7 @@ Coefficients must match the selected units; no handbook coefficient table is sup
 | `ENERGYBASIC.CDD_DOUBLE_SINE_VERTICAL` | t_min, t_max, t_min_next, base, upper (T) | `rm_energybasic_cdd_double_sine_vertical` | DD |
 | `ENERGYBASIC.RC1_STEP` | r (K/W), c (J/K), dt (s), t0, t_out (T), q (W) | `rm_energybasic_rc1_step` | T |
 | `ENERGYBASIC.RC1_HEAT_FOR_SETPOINT` | r (K/W), c (J/K), dt (s), t0, t_out, t_set (T) | `rm_energybasic_rc1_heat_for_setpoint` | W |
-| `ENERGYBASIC.ENHANCED_FLOW` | c (Q/Paⁿ), n (1), dt (ΔT), wind (m/s), c_stack (Pa/K), c_wind (Pa/(m/s)²), shelter (1) | `rm_energybasic_enhanced_flow` | Q |
+| `ENERGYBASIC.ENHANCED_FLOW` | c (Q/Paⁿ), n (1), dt (ΔT), wind (m/s), c_stack (Paⁿ/Kⁿ), c_wind (Paⁿ/(m/s)²ⁿ), shelter (1) | `rm_energybasic_enhanced_flow` | Q |
 | `ENERGYBASIC.POWER_LAW_FIT` | dp (Pa range), q (Q range) | `rm_energybasic_power_law_fit` | Row: c (Q/Paⁿ), n (1), R² (1) |
 | `ENERGYBASIC.TWO_NODE_STEADY` | net (five cells), t_out (T), q_air, q_mass (W) | `rm_energybasic_two_node_steady` | Row: air, mass (T) |
 | `ENERGYBASIC.TWO_NODE_TIME_CONSTANTS` | net (five cells) | `rm_energybasic_two_node_time_constants` | Row: long, short (s) |
