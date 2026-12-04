@@ -1,6 +1,6 @@
 function test_part1()
-% TEST_PART1 Check the scalar gateway, arrays, metadata and error identifiers.
-% Copyright (c) 2026 Kevin J. Rice
+    % TEST_PART1 Check the scalar gateway, arrays, metadata and error identifiers.
+    % Copyright (c) 2026 Kevin J. Rice
 end
 
 %!test

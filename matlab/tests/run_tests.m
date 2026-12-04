@@ -1,6 +1,6 @@
 function failures = run_tests()
-% RUN_TESTS Run the Octave binding tests and return a failure count.
-% Copyright (c) 2026 Kevin J. Rice
+    % RUN_TESTS Run the Octave binding tests and return a failure count.
+    % Copyright (c) 2026 Kevin J. Rice
     files = dir(fullfile(fileparts(mfilename('fullpath')), 'test_*.m'));
     failures = 0;
     for index = 1:numel(files)
