@@ -105,6 +105,18 @@ is( $bad_length->field, 'q', 'independent slice lengths preserved' );
         'missing library names both search locations'
     );
 }
+{
+    local $ENV{RICEMATH_ENERGY_BASIC_LIB};
+    delete $ENV{RICEMATH_ENERGY_BASIC_LIB};
+    local $ENV{PERL5LIB} = join ':', @INC;
+    my $program = 'chdir File::Spec->tmpdir or die $!; '
+        . 'print Math::RiceMath::EnergyBasic::balance_point(20, 200, 100);';
+    open my $child, '-|', $^X, '-MMath::RiceMath::EnergyBasic', '-e', $program
+        or croak 'Cannot start Perl';
+    my $value = do { local $/ = undef; <$child> };
+    close $child;
+    is( $value, '18', 'repository fallback survives a working directory change before first call' );
+}
 my $source = 'perl/lib/Math/RiceMath/EnergyBasic.pm';
 $source = 'lib/Math/RiceMath/EnergyBasic.pm' if !-f $source;
 open my $fh, '<', $source or croak "Cannot read $source: $!";
