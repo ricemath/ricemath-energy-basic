@@ -96,3 +96,10 @@ end
 %!         assert(fault.identifier, 'ricemath:energybasic:invalid_input');
 %!     end
 %! end
+
+%!test
+%! % Given a higher dimensional broadcast, keep every axis and its values.
+%! left = reshape([0, 2], [1, 1, 2]);
+%! actual = ricemath.energybasic.hdd_mean(left, [10; 12], 18);
+%! assert(size(actual), [2, 1, 2]);
+%! assert(actual, reshape([13, 12, 12, 11], [2, 1, 2]));
