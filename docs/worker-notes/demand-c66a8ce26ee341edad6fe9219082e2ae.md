@@ -26,3 +26,5 @@ The gate rerun has passed the repeated Rust checks with writable cache settings.
 The gate reached Go lint and found the checked assertion pushed invoke past the local 40-statement limit. Extracted assertion checking into a small helper; running both Go lint configurations before the final gate.
 
 Both Go lint configurations report zero issues after helper extraction. Final gate rerun is underway with writable caches; no remaining source changes are planned.
+
+Final gate passes both lint configurations, Rust/C/Node validation, and 287 Python tests. Go race tests and cross builds are the remaining gate steps.
