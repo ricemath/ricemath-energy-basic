@@ -14,3 +14,4 @@ MATLAB section timings: generation 0.130 s; miss_hit 1.039 s; C lint skip 0.006 
 Coverage check confirms all 30 listed functions have wrappers and all seven buffer/slice exports are explicitly deferred; git diff --check passes. Full gate now passes Go static analysis and is running race tests.
 Added malformed direct-call, unknown-command, complex-input and sparse-input tests; MATLAB linters remain clean. No C signatures or behavior changed from the authorized base.
 Final C warning checks pass with both ABI declaration variants; total non-generated additions remain below the 400-line limit. Gate is still performing the existing Go cross-build matrix.
+Waiting for the full gate cross-builds; implementation, generated outputs, lint checks and whitespace validation are complete. Octave runtime execution remains unavailable on this host and is explicitly skipped by the gate.
