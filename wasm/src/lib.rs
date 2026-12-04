@@ -168,7 +168,7 @@ macro_rules! extended {
                         let a = list(&mut args, 2)?;
                         if !args.is_empty() { return Err(Fault::BadCall("wrong argument count")); }
                         // SAFETY: validated owned buffers and distinct outputs remain live throughout the C call.
-                        unsafe { capi::$degree_days_hitchin_months(a.as_ptr(), a.len()/2, v[0], v[1], whole(raw[2])?, &raw mut result[0], &raw mut detail) }
+                        unsafe { capi::$degree_days_hitchin_months(a.as_ptr().cast(), a.len()/2, v[0], v[1], whole(raw[2])?, &raw mut result[0], &raw mut detail) }
                     }
                     49 => {
                         let raw = take(&mut args, 1)?;
@@ -203,7 +203,7 @@ macro_rules! extended {
                         let a = list(&mut args, 3)?;
                         if !args.is_empty() { return Err(Fault::BadCall("wrong argument count")); }
                         // SAFETY: validated owned buffers and distinct outputs remain live throughout the C call.
-                        unsafe { capi::$neutral_level(a.as_ptr(), a.len()/3, v[0], v[1], v[2], v[3], &raw mut result[0], &raw mut detail) }
+                        unsafe { capi::$neutral_level(a.as_ptr().cast(), a.len()/3, v[0], v[1], v[2], v[3], &raw mut result[0], &raw mut detail) }
                     }
                     53 => {
                         let raw = take(&mut args, 4)?;
@@ -212,7 +212,7 @@ macro_rules! extended {
                         output = list(&mut args, 1)?;
                         if !args.is_empty() { return Err(Fault::BadCall("wrong argument count")); }
                         // SAFETY: validated owned buffers and distinct outputs remain live throughout the C call.
-                        unsafe { capi::$stack_flows(a.as_ptr(), a.len()/3, v[0], v[1], v[2], v[3], output.as_mut_ptr(), output.len(), &raw mut result[0], &raw mut detail) }
+                        unsafe { capi::$stack_flows(a.as_ptr().cast(), a.len()/3, v[0], v[1], v[2], v[3], output.as_mut_ptr(), output.len(), &raw mut result[0], &raw mut detail) }
                     }
                     54 => {
                         let raw = take(&mut args, 4)?;
@@ -245,7 +245,7 @@ macro_rules! extended {
                         let state = [v[6], v[7]];
                         if !args.is_empty() { return Err(Fault::BadCall("wrong argument count")); }
                         // SAFETY: validated owned buffers and distinct outputs remain live throughout the C call.
-                        unsafe { capi::$two_node_simulate(&raw const net, v[5], &raw const state, a.as_ptr(), a.len(), b.as_ptr(), b.len(), c.as_ptr(), c.len(), output.as_mut_ptr(), output.len()/2, &raw mut detail) }
+                        unsafe { capi::$two_node_simulate(&raw const net, v[5], &raw const state, a.as_ptr(), a.len(), b.as_ptr(), b.len(), c.as_ptr(), c.len(), output.as_mut_ptr().cast(), output.len()/2, &raw mut detail) }
                     }
                     57 => {
                         let raw = take(&mut args, 2)?;
