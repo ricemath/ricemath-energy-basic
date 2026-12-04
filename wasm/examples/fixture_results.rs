@@ -5,7 +5,7 @@ use std::io::{self, Write};
 
 type Result<T> = core::result::Result<T, Box<dyn core::error::Error>>;
 fn numbers(text: &str) -> Result<Vec<f64>> {
-    if matches!(text, "-" | "()") {
+    if matches!(text, "" | "-" | "()") {
         return Ok(Vec::new());
     }
     text.split([';', ','])
