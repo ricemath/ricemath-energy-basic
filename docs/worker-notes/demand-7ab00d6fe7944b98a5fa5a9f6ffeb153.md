@@ -3,3 +3,4 @@ Preserve both the existing C interface and the added Perl function coverage.
 Inspect the project plan and conflict context before changing the named files.
 Run focused Perl checks and the declared project gate; record results here.
 Resolved four conflict files, preserving tuple-dispatched C bodies and separate regression scalar outputs alongside pair arrays; regenerated C header and MATLAB bindings.
+Focused perl/t/03-part3.t passed all 702 assertions in one wall-clock second; all four conflict-marker scans are clear. C release build and generated header checks pass; full gate now running.

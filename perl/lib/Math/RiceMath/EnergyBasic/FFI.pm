@@ -172,10 +172,11 @@ sub make_function {
     my $function     = instance()->function(
         "rm_energybasic_$name",
         [   @types,
-            (   $mutable ? ()
-                : $fit ? "record($layout_class)*"
-                : $count > 2 ? (("$real*") x $count)
-                : $pair ? "$real\[$count\]" : "$real*"
+            (     $mutable   ? ()
+                : $fit       ? "record($layout_class)*"
+                : $count > 2 ? ( ("$real*") x $count )
+                : $pair      ? "$real\[$count\]"
+                :              "$real*"
             ),
             'record(Math::RiceMath::EnergyBasic::FFI::Detail)*'
         ],
@@ -186,9 +187,9 @@ sub make_function {
         my @input  = inputs( $name, $args, [@_], $single );
         my $detail = Math::RiceMath::EnergyBasic::FFI::Detail->new;
         my @out    = (0) x $count;
-        my $out = $fit ? $layout_class->new : $pair ? \@out : \$out[0];
-        my @output = $mutable ? () : $count > 2 ? map { \$_ } @out : ($out);
-        my $code = $function->call( @input, @output, $detail );
+        my $out    = $fit     ? $layout_class->new : $pair      ? \@out            : \$out[0];
+        my @output = $mutable ? ()                 : $count > 2 ? map { \$_ } @out : ($out);
+        my $code   = $function->call( @input, @output, $detail );
         Math::RiceMath::EnergyBasic::Error->throw($detail) if $code;
         copy_outputs( $name, $args, \@input, [@_] );
         return $_[-1]  if $mutable;
