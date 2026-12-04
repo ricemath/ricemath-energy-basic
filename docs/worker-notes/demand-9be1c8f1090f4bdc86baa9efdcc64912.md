@@ -5,3 +5,5 @@ Started the unchanged project gate; the retained review reports a transient gola
 CodeGraph reports an empty index for this checkout; using direct reads after the required query returned no source.
 Confirmed retained documentation, all 36 function rows, checked example, and harness integration; README differs from the dependency by only the required bullet.
 The gate has passed fixture, spec, Rust format, Rust lint, and lint-baseline checks so far.
+Static acceptance checks passed for unsigned status, Unblock steps, SmartScreen warning, declaration explanation, absence of TODO, and the exact one-bullet README diff.
+The full gate is compiling and running Rust checks; no source change is indicated yet.
