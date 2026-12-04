@@ -4,3 +4,4 @@ Write the replay test first, preserve fixture provenance, and use the declared g
 Apply the packet's owner scope widening only where missing wasm support requires it.
 Replay test written first; confirmed it fails without the required results environment. Existing wrapper lacks the remaining triangle and newer API functions.
 Found conflicting scope criteria and an unchanged 400-line cap despite owner wasm widening; removed incomplete replay prototype and recorded the concrete scope/budget question for the owner. Running the unchanged-code gate next.
+Baseline gate is progressing through Rust and C checks; no implementation files remain changed while scope and budget await owner clarification.
