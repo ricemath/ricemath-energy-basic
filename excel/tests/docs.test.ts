@@ -49,9 +49,14 @@ await test("Given a changed output line, when compared, then it fails and names 
     changed[i] = `${changed[i] ?? ""} changed`;
     const modified =
       document.slice(0, start) + document.slice(start).replace(output, changed.join("\n") + "\n");
-    assert.throws((): void => compareOutput(modified, output), {
-      message: new RegExp(`docs/excel\\.md line ${String(firstLine + i)}(?:\\D|$)`),
-    });
+    assert.throws(
+      (): void => {
+        compareOutput(modified, output);
+      },
+      {
+        message: new RegExp(`docs/excel\\.md line ${String(firstLine + i)}(?:\\D|$)`),
+      },
+    );
   }
 });
 
