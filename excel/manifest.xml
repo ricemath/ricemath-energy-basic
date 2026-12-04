@@ -13,26 +13,20 @@
   <Permissions>ReadWriteDocument</Permissions>
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
     <Requirements><bt:Sets xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" DefaultMinVersion="1.1"><bt:Set Name="CustomFunctionsRuntime" /><bt:Set Name="SharedRuntime" /></bt:Sets></Requirements>
-    <Hosts>
-      <Host xsi:type="Workbook">
+    <Hosts><Host xsi:type="Workbook">
         <Runtimes><Runtime resid="Functions.Page" lifetime="long" /></Runtimes>
-        <AllFormFactors>
-          <ExtensionPoint xsi:type="CustomFunctions">
+        <AllFormFactors><ExtensionPoint xsi:type="CustomFunctions">
             <Script><SourceLocation resid="Functions.Script" /></Script>
             <Page><SourceLocation resid="Functions.Page" /></Page>
             <Metadata><SourceLocation resid="Functions.Metadata" /></Metadata>
             <Namespace resid="Functions.Namespace" />
-          </ExtensionPoint>
-        </AllFormFactors>
-      </Host>
-    </Hosts>
-    <Resources>
-      <bt:Urls xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0">
+        </ExtensionPoint></AllFormFactors>
+    </Host></Hosts>
+    <Resources><bt:Urls xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0">
         <bt:Url id="Functions.Page" DefaultValue="https://localhost:3000/excel/src/functions.html" />
         <bt:Url id="Functions.Script" DefaultValue="https://localhost:3000/excel/src/register.js" />
         <bt:Url id="Functions.Metadata" DefaultValue="https://localhost:3000/excel/generated/functions.json" />
       </bt:Urls>
       <bt:ShortStrings xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"><bt:String id="Functions.Namespace" DefaultValue="ENERGYBASIC" /></bt:ShortStrings>
-    </Resources>
-  </VersionOverrides>
+    </Resources></VersionOverrides>
 </OfficeApp>
