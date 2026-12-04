@@ -13,50 +13,133 @@ const wasm = process.env.RICEMATH_ENERGY_BASIC_WASM;
 assert.ok(wasm, "RICEMATH_ENERGY_BASIC_WASM must name the wasm module");
 setEngine(await load(await readFile(wasm)));
 
-await test("Given native fixture results, When bound functions run, Then bits and Excel errors match", async (): Promise<void> => {
-  let replayed = 0;
-  const unbound = new Map<string, number>();
-  const seen = new Set<string>();
+const wrapper = await load(await readFile(wasm));
+const snake = (name: string): string =>
+  name.replace(/[A-Z]/g, (letter): string => `_${letter.toLowerCase()}`);
+function coverage(bindings: object): void {
+  for (const member of Object.keys(wrapper.f64).filter((name): boolean => name !== "call")) {
+    assert.equal(
+      typeof Reflect.get(bindings, snake(member)),
+      "function",
+      `missing custom function ${member}`,
+    );
+  }
+}
+function inputs(name: string, v: number[]): unknown[] {
+  const column = (values: number[]): number[][] => [values];
+  if (name === "power_law_fit")
+    return [column(v.slice(2, 2 + (v[0] ?? NaN))), column(v.slice(2 + (v[0] ?? NaN)))];
+  if (name.endsWith("_hourly")) return [column(v.slice(1)), v[0]];
+  if (name === "degree_day_sum")
+    return [
+      Array.from({ length: (v.length - 3) / 2 }, (_, i): number[] => v.slice(3 + i * 2, 5 + i * 2)),
+      ...v.slice(0, 3),
+    ];
+  if (name === "neutral_level" || name === "stack_flows")
+    return [
+      Array.from({ length: (v[4] ?? NaN) / 3 }, (_, i): number[] => v.slice(5 + i * 3, 8 + i * 3)),
+      ...v.slice(0, 4),
+    ];
+  if (name === "two_node_steady" || name === "two_node_time_constants")
+    return [column(v.slice(0, 5)), ...v.slice(5)];
+  if (name === "two_node_step")
+    return [column(v.slice(0, 5)), v[5], column(v.slice(6, 8)), ...v.slice(8)];
+  const offset =
+    name === "two_node_simulate" ? 8 : name.startsWith("rc1_") ? 4 : name === "bin_energy" ? 3 : 2;
+  const count = name === "two_node_simulate" ? 3 : 2;
+  if (
+    [
+      "rc1_simulate",
+      "rc1_heat_for_setpoints",
+      "two_node_simulate",
+      "temperature_bins",
+      "degree_days_from_bins",
+      "bin_energy",
+    ].includes(name)
+  ) {
+    let index = offset + count;
+    const lists = v.slice(offset, offset + count).map((length): number[][] => {
+      const values = column(v.slice(index, index + length));
+      index += length;
+      return values;
+    });
+    if (name === "two_node_simulate")
+      return [column(v.slice(0, 5)), v[5], column(v.slice(6, 8)), ...lists];
+    if (name.startsWith("rc1_")) return [...v.slice(0, 4), ...lists];
+    if (name === "temperature_bins") return [lists[0], v[0], v[1], lists[1]];
+    return [...lists, ...v.slice(0, offset)];
+  }
+  return v;
+}
+await test("Given every f64 member, When coverage runs, Then missing bindings fail with their member name", async (): Promise<void> => {
+  coverage(functions);
+  const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
+  const ids = [...source.matchAll(/@customfunction (\w+)/g)].map((match): string => match[1] ?? "");
+  assert.equal(new Set(ids).size, ids.length);
+  assert.deepEqual(
+    ids.sort(),
+    Object.keys(functions)
+      .map((name): string => name.toUpperCase())
+      .sort(),
+  );
+  for (const member of Object.keys(wrapper.f64).filter((name): boolean => name !== "call")) {
+    const missing = { ...functions };
+    Reflect.deleteProperty(missing, snake(member));
+    assert.throws(
+      (): void => {
+        coverage(missing);
+      },
+      (error: unknown): boolean => error instanceof Error && error.message.includes(member),
+    );
+  }
+});
+await test("Given native fixture results, When every R line runs, Then bits and Excel errors match", async (): Promise<void> => {
+  coverage(functions);
   const extended = spawnSync(
     "nice",
-    "-n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-energy-basic-wasm --example fixture_results -- --excel".split(
-      " ",
-    ),
+    [
+      "-n",
+      "10",
+      "cargo",
+      "run",
+      "--offline",
+      "--locked",
+      "-j",
+      "2",
+      "--quiet",
+      "-p",
+      "ricemath-energy-basic-wasm",
+      "--example",
+      "fixture_results",
+      "--",
+      "--excel",
+    ],
     {
       cwd: new URL("../../", import.meta.url),
       encoding: "utf8",
       timeout: 30000,
-      maxBuffer: 8 * 1024 * 1024,
+      maxBuffer: 256 * 1024 * 1024,
     },
   );
   assert.equal(extended.status, 0, extended.stderr);
   const rows = resultRows(extended.stdout);
-  assert.equal(rows.length, 2758);
-  const supplied = resultRows(await readFile(results, "utf8"));
-  const extra = rows.filter((row): boolean => row[3]?.startsWith("triangle.tsv:") ?? false);
-  assert.equal(extra.length, (await fixtureRows("triangle.tsv")).length);
-  const ids = new Set(supplied.map((row): string => row[3] ?? ""));
-  for (const fields of [...supplied, ...extra.filter((row): boolean => !ids.has(row[3] ?? ""))]) {
+  assert.equal(rows.length, 6469);
+  assert.equal(resultRows(await readFile(results, "utf8")).length, 2526);
+  const seen = new Set<string>();
+  for (const fields of rows) {
     const [, , name = "", id = "", args = "", status = "", expected = "", field] = fields;
     const fn: unknown = Reflect.get(functions, name);
-    if (typeof fn !== "function") {
-      unbound.set(name, (unbound.get(name) ?? 0) + 1);
-      continue;
-    }
-    const values = decode(args);
-    const input =
-      name === "power_law_fit"
-        ? [
-            values.slice(2, 2 + (values[0] ?? 0)).map((x): number[] => [x]),
-            [values.slice(2 + (values[0] ?? 0))],
-          ]
-        : values;
-    const invoke = (): unknown => Reflect.apply(fn, undefined, input);
+    assert.equal(typeof fn, "function", `missing custom function ${name}`);
+    const invoke = (): unknown =>
+      Reflect.apply(fn as (...args: unknown[]) => unknown, undefined, inputs(name, decode(args)));
     if (status === "0") {
       const value = invoke();
       assert.ok(typeof value === "number" || Array.isArray(value));
-      const output = typeof value === "number" ? [value] : (value as number[][]).flat();
-      assert.equal(bits(output), expected, `${name} ${id}`);
+      assert.equal(
+        bits(typeof value === "number" ? [value] : (value as number[][]).flat()),
+        expected,
+        `${name} ${id}`,
+      );
     } else {
       const kind = Number(status) & 255;
       assert.throws(
@@ -68,38 +151,16 @@ await test("Given native fixture results, When bound functions run, Then bits an
         `${name} ${id}`,
       );
     }
-    replayed++;
     seen.add(name);
   }
-  assert.equal(replayed, 1182);
   for (const name of Object.keys(functions)) assert.ok(seen.has(name), `no replay for ${name}`);
+  for (const file of ["triangle", "neutral_level", "rc1_series", "rc2_series", "bins"])
+    assert.equal(
+      rows.filter((row): boolean => row[3]?.startsWith(`${file}.tsv:`) ?? false).length,
+      (await fixtureRows(`${file}.tsv`)).length,
+    );
   console.log(
-    `Excel replay: ${String(replayed)} bound f64 rows; unbound: ${JSON.stringify(Object.fromEntries(unbound))}`,
-  );
-});
-
-await test("Given the line budget, When remaining bindings change, Then the later-work list requires review", (): void => {
-  const later = [
-    "enhanced_flow",
-    "stack_pressure",
-    "degree_day_regression",
-    "variable_base_fit",
-    "ach_from_decay",
-    "ach_from_decay_series",
-    "ach_from_constant_injection",
-    "hdd_monthly_hitchin",
-    "cdd_monthly_hitchin",
-    "degree_days_hitchin_months",
-    "wind_speed_power_law",
-    "wind_speed_log_law",
-    "wind_speed_site",
-    "wind_pressure_at_height",
-  ];
-  assert.equal(Object.keys(functions).length, 18);
-  for (const name of later) assert.equal(Reflect.has(functions, name), false, name);
-  assert.equal(
-    later.join(","),
-    "enhanced_flow,stack_pressure,degree_day_regression,variable_base_fit,ach_from_decay,ach_from_decay_series,ach_from_constant_injection,hdd_monthly_hitchin,cdd_monthly_hitchin,degree_days_hitchin_months,wind_speed_power_law,wind_speed_log_law,wind_speed_site,wind_pressure_at_height",
+    `Excel replay: ${String(rows.length)} f64 rows, all ${String(seen.size)} custom functions`,
   );
 });
 
