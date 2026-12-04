@@ -1,4 +1,4 @@
-function value = degree_day_regression(t_mean, energy, base, kind)
+function [value, err] = degree_day_regression(t_mean, energy, base, kind)
 % DEGREE_DAY_REGRESSION Reads matching temperature and energy slices; writes intercept, slope and R squared..
 % Usage: value = ricemath.energybasic.degree_day_regression(t_mean, energy, base, kind)
 % Reads matching temperature and energy slices; writes intercept, slope and R squared.
@@ -10,5 +10,5 @@ function value = degree_day_regression(t_mean, energy, base, kind)
 % base: scalar.
 % kind: integer selector.
 % Copyright (c) 2026 Kevin J. Rice
-    value = ricemath_energybasic_call('degree_day_regression', t_mean, energy, base, kind);
+    [value, err] = ricemath_energybasic_call('degree_day_regression', nargout, t_mean, energy, base, kind);
 end
