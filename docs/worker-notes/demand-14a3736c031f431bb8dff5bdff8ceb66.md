@@ -15,3 +15,5 @@ Coverage check confirms all 30 listed functions have wrappers and all seven buff
 Added malformed direct-call, unknown-command, complex-input and sparse-input tests; MATLAB linters remain clean. No C signatures or behavior changed from the authorized base.
 Final C warning checks pass with both ABI declaration variants; total non-generated additions remain below the 400-line limit. Gate is still performing the existing Go cross-build matrix.
 Waiting for the full gate cross-builds; implementation, generated outputs, lint checks and whitespace validation are complete. Octave runtime execution remains unavailable on this host and is explicitly skipped by the gate.
+Full gate reached pre-existing Perl lint failures in perl/t/00-dist.t: RequireExplicitPackage, RequireCarping (two die calls), RequireEndWithOne. No Perl file differs from the base; task scope forbids changing them. Recording this blocker rather than weakening or skipping installed checks.
+Executed gate sections after the pre-existing Perl lint blocker separately, to verify the remaining original steps and new MATLAB checks without changing the gate or claiming a full green result.
