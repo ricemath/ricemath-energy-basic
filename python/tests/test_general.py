@@ -1,5 +1,6 @@
 """Check network, fit, hourly and degree-day-sum bindings against Rust bits and the C example."""
 
+import inspect
 import math
 import struct
 from collections.abc import Callable
@@ -7,6 +8,8 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+
+# isort: split
 
 import ricemath_energy_basic as energy
 
@@ -120,3 +123,54 @@ def test_f32_results_exact() -> None:
     """Given f32 calls, when they return, then each value is an exact f32 value."""
     for value in flatten(energy.two_node_step_f32(NET, 3600, [20, 19], 5, 1000, 200)):
         assert struct.unpack("<f", struct.pack("<f", value))[0] == value
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+def test_step_signature_and_keywords(suffix: str) -> None:
+    """Given either step wrapper, when inspected or called by keyword, then its API is unchanged."""
+    function = getattr(energy, "two_node_step" + suffix)
+    signature = inspect.signature(function)
+    assert signature == function.__signature__
+    assert function.__doc__ == (
+        "Return the (air, mass) temperatures after one exact step"
+        + (" in f32." if suffix else ".")
+        + f" Calls rm_energybasic_two_node_step{suffix}."
+    )
+    assert tuple(signature.parameters) == ("net", "dt", "state", "t_out", "q_air", "q_mass")
+    for parameter in signature.parameters.values():
+        assert parameter.kind == inspect.Parameter.POSITIONAL_OR_KEYWORD
+        assert parameter.default is inspect.Parameter.empty
+    assert signature.parameters["net"].annotation is energy.TwoNode
+    assert signature.parameters["state"].annotation == energy.two_node_step.__annotations__["state"]
+    for name in ("dt", "t_out", "q_air", "q_mass"):
+        assert signature.parameters[name].annotation is float
+    assert signature.return_annotation == tuple[float, float]
+    assert function.__name__ == function.__qualname__ == "two_node_step" + suffix
+    assert function.__module__ == "ricemath_energy_basic._general"
+    assert function.__annotations__ == {
+        **{name: parameter.annotation for name, parameter in signature.parameters.items()},
+        "return": signature.return_annotation,
+    }
+    expected = function(NET, 3600.0, (20.0, 19.0), 5.0, 1000.0, 200.0)
+    assert (
+        function(q_mass=200.0, q_air=1000.0, t_out=5.0, state=(20.0, 19.0), dt=3600.0, net=NET)
+        == expected
+    )
+    assert function(NET, 3600.0, (20.0, 19.0), q_mass=200.0, t_out=5.0, q_air=1000.0) == expected
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"])
+@pytest.mark.parametrize(
+    ("arguments", "keywords"),
+    [
+        ((), {}),
+        ((NET, 3600.0, (20.0, 19.0), 5.0, 1000.0), {}),
+        ((NET, 3600.0, (20.0, 19.0), 5.0, 1000.0, 200.0, 0.0), {}),
+        ((NET, 3600.0, (20.0, 19.0), 5.0, 1000.0, 200.0), {"net": NET}),
+        ((NET, 3600.0, (20.0, 19.0), 5.0, 1000.0, 200.0), {"unknown": 0.0}),
+    ],
+)
+def test_step_argument_errors(suffix: str, arguments: tuple, keywords: dict) -> None:
+    """Given invalid argument binding, when called, then raise TypeError."""
+    with pytest.raises(TypeError):
+        getattr(energy, "two_node_step" + suffix)(*arguments, **keywords)

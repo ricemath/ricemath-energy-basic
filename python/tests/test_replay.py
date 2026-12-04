@@ -9,6 +9,8 @@ from typing import Any
 
 import pytest
 
+# isort: split
+
 import ricemath_energy_basic as energy
 
 
