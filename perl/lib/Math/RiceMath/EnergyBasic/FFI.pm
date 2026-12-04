@@ -106,7 +106,7 @@ sub make_function {
     my $function     = instance()->function(
         "rm_energybasic_$name",
         [   @types,
-            $fit ? "record($layout_class)*" : $count > 1 ? "$real\[$count\]" : "$real*",
+            $fit ? "record($layout_class)*" : ( ("$real*") x $count ),
             'record(Math::RiceMath::EnergyBasic::FFI::Detail)*'
         ],
         'sint32'
@@ -116,8 +116,9 @@ sub make_function {
         my @input  = inputs( $name, $args, [@_] );
         my $detail = Math::RiceMath::EnergyBasic::FFI::Detail->new;
         my @out    = (0) x $count;
-        my $out    = $fit ? $layout_class->new : $count > 1 ? \@out : \$out[0];
-        my $code   = $function->call( @input, $out, $detail );
+        my $out    = $fit ? $layout_class->new : undef;
+        my @output = $fit ? ($out)             : map { \$_ } @out;
+        my $code   = $function->call( @input, @output, $detail );
         Math::RiceMath::EnergyBasic::Error->throw($detail) if $code;
         return $out[0]                                     if !$fit && $count == 1;
         my @fields
