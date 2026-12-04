@@ -1,4 +1,4 @@
-function value = temperature_bins(temps, lowest, width, hours)
+function [value, err] = temperature_bins(temps, lowest, width, hours)
 % TEMPERATURE_BINS See the core `temperature_bins` contract; mutable slices may be partially written on arithmetic error..
 % Usage: value = ricemath.energybasic.temperature_bins(temps, lowest, width, hours)
 % See the core `temperature_bins` contract; mutable slices may be partially written on
@@ -11,5 +11,5 @@ function value = temperature_bins(temps, lowest, width, hours)
 % width: scalar.
 % hours: real vector.
 % Copyright (c) 2026 Kevin J. Rice
-    value = ricemath_energybasic_call('temperature_bins', temps, lowest, width, hours);
+    [value, err] = ricemath_energybasic_call('temperature_bins', nargout, temps, lowest, width, hours);
 end
