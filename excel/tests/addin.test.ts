@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
+import type { SpawnSyncReturns } from "node:child_process";
 import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -11,7 +12,7 @@ function sandbox(): string {
   cpSync(new URL("excel", root), join(dir, "excel"), { recursive: true });
   return dir;
 }
-function run(dir: string, ...args: string[]): ReturnType<typeof spawnSync<string>> {
+function run(dir: string, ...args: string[]): SpawnSyncReturns<string> {
   return spawnSync(process.execPath, [join(dir, "excel/tools/addin.mjs"), ...args], {
     encoding: "utf8",
     timeout: 10000,
