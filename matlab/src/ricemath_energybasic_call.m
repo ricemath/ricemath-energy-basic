@@ -21,8 +21,11 @@ function value = ricemath_energybasic_call(name, varargin)
         shape(change) = dims(change);
     end
     for index = 1:numel(varargin)
-        varargin{index} = bsxfun(@plus, cast(varargin{index}, precision), ...
-                                 zeros(shape, precision));
+        dims = size(varargin{index});
+        dims(end + 1:numel(shape)) = 1;
+        copies = ones(size(shape));
+        copies(dims == 1) = shape(dims == 1);
+        varargin{index} = repmat(cast(varargin{index}, precision), copies);
     end
     value = ricemath_energybasic_mex(name, varargin{:});
 end

@@ -67,3 +67,16 @@ end
 %!     assert(exist(fullfile('matlab/generated/+ricemath/+energybasic', ...
 %!                           [name{1}, '.m']), 'file'), 2);
 %! end
+
+%!test
+%! % Given matching and incompatible shapes, preserve single and reject mismatch.
+%! value = ricemath.energybasic.hdd_mean(single([0; 2]), [10, 12, 14], 18);
+%! assert(isa(value, 'single'));
+%! assert(size(value), [2, 3]);
+%! assert(value, single([13, 12, 11; 12, 11, 10]));
+%! try
+%!     ricemath.energybasic.hdd_mean(zeros(2, 3), zeros(3, 2), 18);
+%!     error('test:missing', 'Expected incompatible shapes');
+%! catch fault
+%!     assert(fault.identifier, 'ricemath:energybasic:invalid_input');
+%! end
