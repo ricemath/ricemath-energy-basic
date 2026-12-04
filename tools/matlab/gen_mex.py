@@ -52,21 +52,21 @@ def adapter(name: str, params: list[str], suffix: str, ctype: str) -> tuple:
     special = forms != "s" * len(args)
     if special and any(c in forms for c in "vtp"):
         setup.insert(0, f"const {ctype} empty = 0;")
-    count = len(outputs)
-    if name == "power_law_fit":
-        count = 3
-    elif params[-2].endswith("out[2]"):
-        count = 2
+    count, tail = result_call(name, params, suffix, ctype, values, len(outputs))
+    code = (f"static int32_t call_{name}{suffix}(const mxArray **a, size_t k, "
+            "void *o, rm_energybasic_error_detail *d) { (void)k; " + " ".join(setup) + " " + tail + " }")
+    return args, forms if special else "", count, code
+
+
+def result_call(name: str, params: list[str], suffix: str, ctype: str,
+                values: list[str], count: int) -> tuple[int, str]:
+    """Write fixed-size outputs using their C types and explicit fit fields."""
     call = f"rm_energybasic_{name}{suffix}({', '.join(values)}, d)"
     if name == "power_law_fit":
-        tail = (f"int32_t status = {call}; if (status == 0) {{ "
-                f"{ctype} *out = o; out[0] = fit.c; out[1] = fit.n; "
-                "out[2] = fit.r_squared; } return status;")
-    else:
-        tail = f"return {call};"
-    code = (f"static int32_t call_{name}{suffix}(const mxArray **a, size_t k, "
-            "void *o, rm_energybasic_error_detail *d) { " + " ".join(setup) + " " + tail + " }")
-    return args, forms if special else "", count, code
+        return 3, (f"int32_t status = {call}; if (status == 0) {{ "
+                   f"{ctype} *out = o; out[0] = fit.c; out[1] = fit.n; "
+                   "out[2] = fit.r_squared; } return status;")
+    return (2 if params[-2].endswith("out[2]") else count), f"return {call};"
 
 
 def generate() -> tuple[dict[str, str], list[str], list[str]]:
@@ -90,7 +90,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             f"function value = {name}({usage})\n% {name.upper()} {help_text.split('. ')[0]}.\n"
             f"% Usage: value = ricemath.energybasic.{name}({usage})\n{help_lines}\n"
             f"% Inputs: {usage}; real arrays, in the consistent units described above.\n"
-            (f"% Output: {count}-element column; " if forms else "% Output: broadcast shape; ")
+            + (f"% Output: {count}-element column; " if forms else "% Output: broadcast shape; ")
             + "single if any input is single, otherwise double.\n"
             + "% Errors: ricemath:energybasic:<C kind>, with the C field and reason.\n"
             + COPYRIGHT

@@ -16,7 +16,7 @@ function value = ricemath_energybasic_call(name, varargin)
             precision = 'single';
         end
         if special
-            continue;
+            continue
         end
         dims = size(arg);
         shape(end + 1:numel(dims)) = 1;
@@ -30,7 +30,7 @@ function value = ricemath_energybasic_call(name, varargin)
     for index = 1:numel(varargin)
         if special
             varargin{index} = cast(varargin{index}, precision);
-            continue;
+            continue
         end
         dims = size(varargin{index});
         dims(end + 1:numel(shape)) = 1;

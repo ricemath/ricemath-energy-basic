@@ -1,0 +1,10 @@
+function value = two_node_time_constants(net)
+% TWO_NODE_TIME_CONSTANTS Reads one network; writes one pair [long, short] of time constants..
+% Usage: value = ricemath.energybasic.two_node_time_constants(net)
+% Reads one network; writes one pair [long, short] of time constants.
+% Inputs: net; real arrays, in the consistent units described above.
+% Output: 2-element column; single if any input is single, otherwise double.
+% Errors: ricemath:energybasic:<C kind>, with the C field and reason.
+% Copyright (c) 2026 Kevin J. Rice
+    value = ricemath_energybasic_call('two_node_time_constants', net);
+end
