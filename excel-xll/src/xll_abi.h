@@ -2,7 +2,7 @@
 #define ENERGYBASIC_XLL_ABI_H
 #include <stddef.h>
 #include <stdint.h>
-#if !defined(_WIN64)
+#ifndef _WIN64
 #error "The XLL supports 64-bit Windows only"
 #endif
 /* Own interface declarations; no Microsoft SDK header is used.

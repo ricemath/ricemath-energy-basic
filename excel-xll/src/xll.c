@@ -1,13 +1,21 @@
 #include "xll_abi.h"
 #include "ricemath_energybasic.h"
 #include <string.h>
-#include <windows.h>
+#include <stddef.h>
+#include <stdint.h>
+#include <windows.h> // IWYU pragma: keep
+#include <minwindef.h>
+#include <winnt.h>
+#include <libloaderapi.h>
 
 typedef int (WINAPI *Callback)(int, int, XLOPER12 **, XLOPER12 *);
 typedef int32_t (*Scalar3)(double, double, double, double *, rm_energybasic_error_detail *);
 static Callback callback;
 static _Thread_local XLOPER12 result;
 static _Thread_local XCHAR manager[256];
+static int Excel12v(int fn, XLOPER12 *value, int count, XLOPER12 **args) {
+    return callback(fn, count, args, value);
+}
 static XLOPER12 *error_result(int32_t error) {
     result.xltype = xltypeErr; result.val.err = error; return &result;
 }
@@ -45,7 +53,9 @@ static int text(XLOPER12 *value, XCHAR *buffer, const char *source) {
 static int register_row(const Registration *row, XLOPER12 *module) {
     const char *strings[] = {row->procedure, "QBBB$", row->name, "a,b,c", "",
                             "ricemath energybasic", "", "", row->help};
-    XLOPER12 values[10] = {0}, *args[10], answer = {0};
+    XLOPER12 values[10] = {0};
+    XLOPER12 *args[10];
+    XLOPER12 answer = {0};
     XCHAR buffers[9][256];
     args[0] = module;
     for (size_t idx = 0; idx < 9; ++idx) {
@@ -53,22 +63,22 @@ static int register_row(const Registration *row, XLOPER12 *module) {
         if (idx == 4) { values[idx + 1].xltype = xltypeNum; values[idx + 1].val.num = 1; }
         args[idx + 1] = &values[idx + 1];
     }
-    return callback(xlfRegister, 10, args, &answer) == xlretSuccess && answer.xltype == xltypeNum;
+    return Excel12v(xlfRegister, &answer, 10, args) == xlretSuccess && answer.xltype == xltypeNum;
 }
 __declspec(dllexport) int xlAutoOpen(void);
 int xlAutoOpen(void) {
     HMODULE host = GetModuleHandleW(NULL);
     FARPROC address = host == NULL ? NULL : GetProcAddress(host, "MdCallBack12");
-    memcpy(&callback, &address, sizeof callback);
+    memcpy((void *)&callback, (const void *)&address, sizeof callback);
     if (callback == NULL) { return 0; }
     XLOPER12 module = {0};
-    if (callback(xlGetName, 0, NULL, &module) != xlretSuccess) { return 0; }
+    if (Excel12v(xlGetName, &module, 0, NULL) != xlretSuccess) { return 0; }
     int ok = (module.xltype & ~(uint32_t)xlbitXLFree) == xltypeStr;
     for (size_t idx = 0; ok && idx < sizeof registrations / sizeof registrations[0]; ++idx) {
         ok = register_row(&registrations[idx], &module);
     }
     XLOPER12 *args[] = {&module};
-    if (callback(xlFree, 1, args, NULL) != xlretSuccess) { ok = 0; }
+    if (Excel12v(xlFree, NULL, 1, args) != xlretSuccess) { ok = 0; }
     return ok;
 }
 __declspec(dllexport) int xlAutoClose(void);
