@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import type { SpawnSyncReturns } from "node:child_process";
-import { cpSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { test } from "node:test";
@@ -91,4 +91,18 @@ await test("Given tsc, when built, then layout and resources are preserved", ():
     assert.ok(readFileSync(join(dir, "dist", file)).length);
   }
   assert.match(result.stdout, /SKIPPED: wasm module/);
+  const wasm = process.env.RICEMATH_ENERGY_BASIC_WASM;
+  if (wasm) {
+    mkdirSync(join(dir, "target/wasm"), { recursive: true });
+    cpSync(wasm, join(dir, "target/wasm/ricemath_energy_basic_wasm.wasm"));
+    const built = run(dir, "build", join(dir, "dist"));
+    assert.equal(built.status, 0, built.stderr);
+    assert.deepEqual(
+      readFileSync(join(dir, "dist/excel/src/ricemath_energy_basic_wasm.wasm")),
+      readFileSync(wasm),
+    );
+  }
+  const manifest = join(dir, "excel/manifest.xml");
+  writeFileSync(manifest, readFileSync(manifest, "utf8").replace("functions.html", "missing.html"));
+  assert.match(run(dir, "build", join(dir, "dist")).stderr, /Missing build resource/);
 });
