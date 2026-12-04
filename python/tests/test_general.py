@@ -131,13 +131,10 @@ def test_step_signature_and_keywords(suffix: str) -> None:
     function = getattr(energy, "two_node_step" + suffix)
     signature = inspect.signature(function)
     assert signature == function.__signature__
-    assert (
-        inspect.getdoc(function)
-        == function.__doc__
-        == (
-            "Return the (air, mass) temperatures after one exact step"
-            + (" in f32." if suffix else ".")
-        )
+    assert function.__doc__ == (
+        "Return the (air, mass) temperatures after one exact step"
+        + (" in f32." if suffix else ".")
+        + f" Calls rm_energybasic_two_node_step{suffix}."
     )
     assert tuple(signature.parameters) == ("net", "dt", "state", "t_out", "q_air", "q_mass")
     for parameter in signature.parameters.values():
