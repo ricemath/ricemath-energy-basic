@@ -48,6 +48,18 @@ typedef struct rm_energybasic_two_node { double c_air; double c_mass; double g_a
 typedef struct rm_energybasic_two_node_f32 { float c_air; float c_mass; float g_air_out; float g_air_mass; float g_mass_out; } rm_energybasic_two_node_f32;
 typedef struct rm_energybasic_fit_result { double c; double n; double r_squared; } rm_energybasic_fit_result;
 typedef struct rm_energybasic_fit_result_f32 { float c; float n; float r_squared; } rm_energybasic_fit_result_f32;
+/* Reads matching temperature and energy slices; writes intercept, slope and R squared. */
+int32_t rm_energybasic_degree_day_regression(const double *t_mean, size_t t_mean_len, const double *energy, size_t energy_len, double base, int32_t kind, double *intercept, double *slope, double *r_squared, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_degree_day_regression_f32(const float *t_mean, size_t t_mean_len, const float *energy, size_t energy_len, float base, int32_t kind, float *intercept, float *slope, float *r_squared, rm_energybasic_error_detail *detail);
+/* Reads matching temperature and energy slices; writes base, intercept, slope and R squared. */
+int32_t rm_energybasic_variable_base_fit(const double *t_mean, size_t t_mean_len, const double *energy, size_t energy_len, int32_t kind, double base_lo, double base_hi, size_t steps, double *base_out, double *intercept, double *slope, double *r_squared, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_variable_base_fit_f32(const float *t_mean, size_t t_mean_len, const float *energy, size_t energy_len, int32_t kind, float base_lo, float base_hi, size_t steps, float *base_out, float *intercept, float *slope, float *r_squared, rm_energybasic_error_detail *detail);
+/* Reads matching time and concentration slices; writes the decay rate per time unit. */
+int32_t rm_energybasic_ach_from_decay_series(const double *times, size_t times_len, const double *conc, size_t conc_len, double c_out, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_ach_from_decay_series_f32(const float *times, size_t times_len, const float *conc, size_t conc_len, float c_out, float *out, rm_energybasic_error_detail *detail);
+/* Reads n pairs [mean temperature, days]; writes their Hitchin degree-day sum. */
+int32_t rm_energybasic_degree_days_hitchin_months(const double *months, size_t n, double base, double k, int32_t kind, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_degree_days_hitchin_months_f32(const float *months, size_t n, float base, float k, int32_t kind, float *out, rm_energybasic_error_detail *detail);
 /* Reads one network; writes one pair [air, mass] of steady temperatures. */
 int32_t rm_energybasic_two_node_steady(const rm_energybasic_two_node *net, double t_out, double q_air, double q_mass, double out[2], rm_energybasic_error_detail *detail);
 int32_t rm_energybasic_two_node_steady_f32(const rm_energybasic_two_node_f32 *net, float t_out, float q_air, float q_mass, float out[2], rm_energybasic_error_detail *detail);
@@ -180,6 +192,7 @@ int32_t rm_energybasic_hdd_monthly_hitchin_f32(float t_mean, float base, float k
 /* See the core `cdd_monthly_hitchin` contract. */
 int32_t rm_energybasic_cdd_monthly_hitchin(double t_mean, double base, double k, double days, double *out, rm_energybasic_error_detail *detail);
 int32_t rm_energybasic_cdd_monthly_hitchin_f32(float t_mean, float base, float k, float days, float *out, rm_energybasic_error_detail *detail);
+<<<<<<< HEAD
 /* See the core `degree_day_regression` contract; arrays use separate lengths. */
 int32_t rm_energybasic_degree_day_regression(const double *t_mean, size_t t_len, const double *energy, size_t e_len, double base, int32_t kind, double out[3], rm_energybasic_error_detail *detail);
 int32_t rm_energybasic_degree_day_regression_f32(const float *t_mean, size_t t_len, const float *energy, size_t e_len, float base, int32_t kind, float out[3], rm_energybasic_error_detail *detail);
@@ -228,6 +241,8 @@ int32_t rm_energybasic_degree_days_from_bins_f32(const float *bin_temps, size_t 
 /* See the core `bin_energy` contract; slices have separate lengths. */
 int32_t rm_energybasic_bin_energy(const double *bin_temps, size_t bin_temps_len, const double *hours, size_t hours_len, double ua, double balance, double efficiency, double *out, rm_energybasic_error_detail *detail);
 int32_t rm_energybasic_bin_energy_f32(const float *bin_temps, size_t bin_temps_len, const float *hours, size_t hours_len, float ua, float balance, float efficiency, float *out, rm_energybasic_error_detail *detail);
+=======
+>>>>>>> 074bb3ab9dcc75d5dcbef5b6f154e9bd6c263885
 int32_t rm_energybasic_error_kind(int32_t code);
 const char *rm_energybasic_error_kind_name(int32_t code);
 const char *rm_energybasic_version(void);

@@ -394,3 +394,130 @@ fn other_specs(specs: &mut Vec<Spec>) {
         "degree_day_sum", 61, 7, "days:0 t_min:0 t_max:0 base:2";
     }
 }
+
+macro_rules! added_call {
+    ($row:ident, $params:literal, $result:expr, $f:ident, ($($arg:expr),*), ($($out:ident),+)) => {{
+        let params: Vec<_> = $params.split_whitespace().collect();
+        let mut positions: Positions = params.iter().enumerate().map(|(i, n)| ((*n).to_owned(), Some(i32::try_from(i).unwrap()))).collect();
+        for name in ["t_mean", "days"] {
+            if !params.contains(&name) { positions.push((name.to_owned(), None)); }
+        }
+        compare(&$row, &positions, &params, $result.map(Vec::from), |detail| {
+            $(let mut $out: Real = 123.0;)+
+            // SAFETY: all inputs are live slices and each output and detail has disjoint writable storage.
+            let status = unsafe { $f($($arg,)* $(&raw mut $out,)+ detail) };
+            (status, vec![$($out),+])
+        })
+    }};
+}
+macro_rules! added_replay {
+    ($module:ident, $t:ty, $suffix:literal, [$($name:ident: $f:ident),+]) => {
+        mod $module {
+            use super::*;
+            $(use c::$f as $name;)+
+            type Real = $t;
+            fn dispatch(row: &Row<'_>, parts: &[&str], kind: i32) -> bool {
+                let a = numbers::<Real>(row.args);
+                match row.function {
+                    "hdd_single_triangle" => {
+                        let &[t_min, t_max, base] = a.as_slice() else { panic!("bad scalar") };
+                        added_call!(row, "t_min t_max base out", daily::hdd_single_triangle(t_min, t_max, base).map(|v| [v]), hdd_single_triangle, (t_min, t_max, base), (out))
+                    }
+                    "cdd_single_triangle" => {
+                        let &[t_min, t_max, base] = a.as_slice() else { panic!("bad scalar") };
+                        added_call!(row, "t_min t_max base out", daily::cdd_single_triangle(t_min, t_max, base).map(|v| [v]), cdd_single_triangle, (t_min, t_max, base), (out))
+                    }
+                    "hdd_double_triangle" => {
+                        let &[t_min, t_max, t_min_next, base] = a.as_slice() else { panic!("bad scalar") };
+                        added_call!(row, "t_min t_max t_min_next base out", daily::hdd_double_triangle(t_min, t_max, t_min_next, base).map(|v| [v]), hdd_double_triangle, (t_min, t_max, t_min_next, base), (out))
+                    }
+                    "cdd_double_triangle" => {
+                        let &[t_min, t_max, t_min_next, base] = a.as_slice() else { panic!("bad scalar") };
+                        added_call!(row, "t_min t_max t_min_next base out", daily::cdd_double_triangle(t_min, t_max, t_min_next, base).map(|v| [v]), cdd_double_triangle, (t_min, t_max, t_min_next, base), (out))
+                    }
+                    "ach_from_decay" => {
+                        let &[c0, c1, c_out, dt] = a.as_slice() else { panic!("bad scalar") };
+                        added_call!(row, "c0 c1 c_out dt out", infiltration::ach_from_decay(c0, c1, c_out, dt).map(|v| [v]), ach_from_decay, (c0, c1, c_out, dt), (out))
+                    }
+                    "ach_from_constant_injection" => {
+                        let &[rate, conc, c_out, volume] = a.as_slice() else { panic!("bad scalar") };
+                        added_call!(row, "rate conc c_out volume out", infiltration::ach_from_constant_injection(rate, conc, c_out, volume).map(|v| [v]), ach_from_constant_injection, (rate, conc, c_out, volume), (out))
+                    }
+                    "hdd_monthly_hitchin" => {
+                        let &[t_mean, base, k, days] = a.as_slice() else { panic!("bad scalar") };
+                        added_call!(row, "t_mean base k days out", monthly::hdd_monthly_hitchin(t_mean, base, k, days).map(|v| [v]), hdd_monthly_hitchin, (t_mean, base, k, days), (out))
+                    }
+                    "cdd_monthly_hitchin" => {
+                        let &[t_mean, base, k, days] = a.as_slice() else { panic!("bad scalar") };
+                        added_call!(row, "t_mean base k days out", monthly::cdd_monthly_hitchin(t_mean, base, k, days).map(|v| [v]), cdd_monthly_hitchin, (t_mean, base, k, days), (out))
+                    }
+                    "ach_from_decay_series" => {
+                        let &[times, conc, background] = parts else { panic!("bad series") };
+                        let (times, conc, a) = (numbers::<Real>(times), numbers::<Real>(conc), numbers::<Real>(background));
+                        let &[background] = a.as_slice() else { panic!("bad background") };
+                        added_call!(row, "times times_len conc conc_len c_out out",
+                            infiltration::ach_from_decay_series(&times, &conc, background).map(|v| [v]),
+                            ach_from_decay_series, (times.as_ptr(), times.len(), conc.as_ptr(), conc.len(), background), (out))
+                    }
+                    "degree_days_hitchin_months" => {
+                        let &[t, base, k, days] = a.as_slice() else { panic!("bad months") };
+                        let months = [[t, days]];
+                        added_call!(row, "months n base k kind out",
+                            monthly::degree_days_hitchin_months(&months, base, k, c::kind_of(kind).unwrap()).map(|v| [v]),
+                            degree_days_hitchin_months, (months.as_ptr(), months.len(), base, k, kind), (out))
+                    }
+                    "degree_day_regression" | "variable_base_fit" => {
+                        let &[temperatures, energy] = parts else { panic!("bad fit") };
+                        let (t, e) = (numbers::<Real>(temperatures), numbers::<Real>(energy));
+                        if row.function == "degree_day_regression" {
+                            let &[base] = a.as_slice() else { panic!("bad base") };
+                            added_call!(row, "t_mean t_mean_len energy energy_len base kind intercept slope r_squared",
+                                fit::degree_day_regression(&t, &e, base, c::kind_of(kind).unwrap()),
+                                degree_day_regression, (t.as_ptr(), t.len(), e.as_ptr(), e.len(), base, kind), (intercept, slope, r_squared))
+                        } else {
+                            let &[lo, hi, _] = a.as_slice() else { panic!("bad range") };
+                            let steps = row.args.rsplit(',').next().unwrap().parse::<usize>().unwrap();
+                            added_call!(row, "t_mean t_mean_len energy energy_len kind base_lo base_hi steps base_out intercept slope r_squared",
+                                fit::variable_base_fit(&t, &e, c::kind_of(kind).unwrap(), lo, hi, steps),
+                                variable_base_fit, (t.as_ptr(), t.len(), e.as_ptr(), e.len(), kind, lo, hi, steps), (base_out, intercept, slope, r_squared))
+                        }
+                    }
+                    _ => return false,
+                }
+            }
+            #[test]
+            fn replay_added_exports() {
+                let start = std::time::Instant::now();
+                let sources = if $suffix == "" {
+                    [include_str!("../../tests/data/triangle.tsv"), include_str!("../../tests/data/tracer_gas.tsv"), include_str!("../../tests/data/hitchin.tsv"), include_str!("../../tests/data/variable_base.tsv")]
+                } else {
+                    [include_str!("../../tests/data/triangle_f32.tsv"), include_str!("../../tests/data/tracer_gas_f32.tsv"), include_str!("../../tests/data/hitchin_f32.tsv"), include_str!("../../tests/data/variable_base_f32.tsv")]
+                };
+                let mut counts = BTreeMap::<&str, usize>::new();
+                for text in sources {
+                    for line in text.lines().filter(|l| !l.starts_with('#')) {
+                        let fields: Vec<_> = line.split('\t').collect();
+                        let (name, variant, args, parts, status) = match fields.as_slice() {
+                            [name, variant, args, t, e, status, _, _, _, _] => (*name, *variant, *args, vec![*t, *e], *status),
+                            [name, args, status, _, _, _, _] => (*name, "-", *args, args.split(';').collect(), *status),
+                            _ => panic!("bad fixture: {line}"),
+                        };
+                        if ![$(stringify!($name)),+].contains(&name) { continue; }
+                        let error = match status {
+                            "ok" => "-".to_owned(), "NoValue" => status.to_owned(),
+                            s if s.starts_with("InvalidInput:") => s.to_owned(),
+                            s => format!("InvalidInput:{s}"),
+                        };
+                        let row = Row { function: name, variant, args, list: "-", error };
+                        assert!(dispatch(&row, &parts, i32::from(variant == "cooling")), "{line}");
+                        *counts.entry(name).or_default() += 1;
+                    }
+                }
+                $(assert!(counts.get(stringify!($name)).copied().unwrap_or_default() > 0);)+
+                assert!(start.elapsed().as_secs() < 60);
+            }
+        }
+    };
+}
+added_replay!(added_wide, f64, "", [hdd_single_triangle: rm_energybasic_hdd_single_triangle, cdd_single_triangle: rm_energybasic_cdd_single_triangle, hdd_double_triangle: rm_energybasic_hdd_double_triangle, cdd_double_triangle: rm_energybasic_cdd_double_triangle, ach_from_decay: rm_energybasic_ach_from_decay, ach_from_constant_injection: rm_energybasic_ach_from_constant_injection, hdd_monthly_hitchin: rm_energybasic_hdd_monthly_hitchin, cdd_monthly_hitchin: rm_energybasic_cdd_monthly_hitchin, ach_from_decay_series: rm_energybasic_ach_from_decay_series, degree_days_hitchin_months: rm_energybasic_degree_days_hitchin_months, degree_day_regression: rm_energybasic_degree_day_regression, variable_base_fit: rm_energybasic_variable_base_fit]);
+added_replay!(added_narrow, f32, "_f32", [hdd_single_triangle: rm_energybasic_hdd_single_triangle_f32, cdd_single_triangle: rm_energybasic_cdd_single_triangle_f32, hdd_double_triangle: rm_energybasic_hdd_double_triangle_f32, cdd_double_triangle: rm_energybasic_cdd_double_triangle_f32, ach_from_decay: rm_energybasic_ach_from_decay_f32, ach_from_constant_injection: rm_energybasic_ach_from_constant_injection_f32, hdd_monthly_hitchin: rm_energybasic_hdd_monthly_hitchin_f32, cdd_monthly_hitchin: rm_energybasic_cdd_monthly_hitchin_f32, ach_from_decay_series: rm_energybasic_ach_from_decay_series_f32, degree_days_hitchin_months: rm_energybasic_degree_days_hitchin_months_f32, degree_day_regression: rm_energybasic_degree_day_regression_f32, variable_base_fit: rm_energybasic_variable_base_fit_f32]);

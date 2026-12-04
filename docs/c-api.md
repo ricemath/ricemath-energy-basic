@@ -44,6 +44,7 @@ the firmware so that the panic handler and Rust runtime support have one definit
 Use `rm_energybasic_<function>` for f64 (`double`) and append `_f32` for f32 (`float`).
 Arguments follow the Rust function order, with slices expanded to a pointer and a `size_t`
 length, followed by `out`, then `detail`. Every calculation returns an `int32_t` status.
+Degree-day regression and variable-base fit use separate output pointers in the order shown below.
 The three metadata functions described below have no `out` or `detail` argument.
 
 `rm_energybasic_two_node` is an input struct passed by pointer, with five `double` fields
@@ -57,12 +58,29 @@ Degree days use one temperature scale throughout. RC models need consistent ener
 temperature and time units. Infiltration coefficients must match the caller's units;
 flow is volume per second and air changes are per hour. Stack temperatures are absolute.
 
+<<<<<<< HEAD
 The table lists the 60 calculation functions, without the prefix or `_f32` suffix.
 Arguments shown exclude the final `out, detail`. An unmarked result is one real value.
+=======
+The table lists the 48 calculation functions, without the prefix or `_f32` suffix.
+Arguments shown exclude the final output pointers and `detail`. An unmarked result is one real value.
+>>>>>>> 074bb3ab9dcc75d5dcbef5b6f154e9bd6c263885
 For daily functions `t_min_next` is the following day's minimum.
 
-| Module | Function | Arguments before `out, detail` | Result |
+| Module | Function | Arguments before outputs and `detail` | Result |
 |---|---|---|---|
+| daily | `hdd_single_triangle` | `t_min, t_max, base` | Single-triangle heating degree days |
+| daily | `cdd_single_triangle` | `t_min, t_max, base` | Single-triangle cooling degree days |
+| daily | `hdd_double_triangle` | `t_min, t_max, t_min_next, base` | Double-triangle heating degree days |
+| daily | `cdd_double_triangle` | `t_min, t_max, t_min_next, base` | Double-triangle cooling degree days |
+| fit | `degree_day_regression` | `t_mean, t_mean_len, energy, energy_len, base, kind` | Outputs: intercept, slope, r_squared |
+| fit | `variable_base_fit` | `t_mean, t_mean_len, energy, energy_len, kind, base_lo, base_hi, steps` | Outputs: base_out, intercept, slope, r_squared |
+| infiltration | `ach_from_decay` | `c0, c1, c_out, dt` | Decay rate per unit of dt |
+| infiltration | `ach_from_decay_series` | `times, times_len, conc, conc_len, c_out` | Decay rate per unit of times |
+| infiltration | `ach_from_constant_injection` | `rate, conc, c_out, volume` | Constant-injection air change rate |
+| monthly | `hdd_monthly_hitchin` | `t_mean, base, k, days` | Hitchin heating degree days |
+| monthly | `cdd_monthly_hitchin` | `t_mean, base, k, days` | Hitchin cooling degree days |
+| monthly | `degree_days_hitchin_months` | `months, n, base, k, kind` | Sum over n adjacent [mean temperature, days] pairs |
 | daily | `hdd_mean` | `t_min, t_max, base` | Heating degree days, mean method |
 | daily | `cdd_mean` | `t_min, t_max, base` | Cooling degree days, mean method |
 | daily | `hdd_met_office` | `t_min, t_max, base` | Heating degree days, four-case method |
