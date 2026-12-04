@@ -53,7 +53,7 @@ static void FN(triangles, S)(void) \
     T x; \
     EXACT(hdd_single_triangle, 8, 5, 15, 18); \
     EXACT(cdd_single_triangle, 0, 5, 15, 18); \
-    EXACT(hdd_double_triangle, (T)7.5, 5, 15, 7, 18); \
+    EXACT(hdd_double_triangle, 7.5, 5, 15, 7, 18); \
     EXACT(cdd_double_triangle, 0, 5, 15, 7, 18); \
     x = 123; \
     CHECK(FN(hdd_single_triangle, S)(10, 5, 18, &x, NULL) == 513 && x == 123); \
@@ -68,9 +68,9 @@ static void FN(tracers, S)(void) \
     const T conc[] = {8, 8, 8}; \
     EXACT(ach_from_decay, 0, 1000, 1000, 0, 2); \
     EXACT(ach_from_constant_injection, 1, 2, 2, 0, 1); \
-        EXACT(ach_from_decay_series, 0, times, 3, conc, 3, 0); \
+    EXACT(ach_from_decay_series, 0, times, 3, conc, 3, 0); \
     x = 123; \
-        CHECK(FN(ach_from_decay_series, S)(times, 0, conc, 3, 0, &x, NULL) == 257 && x == 123); \
+    CHECK(FN(ach_from_decay_series, S)(times, 0, conc, 3, 0, &x, NULL) == 257 && x == 123); \
     CHECK(FN(ach_from_decay, S)(1000, 500, 0, 0, &x, NULL) == 1025 && x == 123); \
     CHECK(FN(ach_from_constant_injection, S)(0, 2, 0, 1, &x, NULL) == 257 && x == 123); \
 } \
@@ -80,9 +80,9 @@ static void FN(hitchin, S)(void) \
     const T months[] = {18, 30}; \
     EXACT(hdd_monthly_hitchin, 60, 18, 18, (T)0.5, 30); \
     EXACT(cdd_monthly_hitchin, 60, 18, 18, (T)0.5, 30); \
-        EXACT(degree_days_hitchin_months, 60, months, 1, 18, (T)0.5, 0); \
+    EXACT(degree_days_hitchin_months, 60, months, 1, 18, (T)0.5, 0); \
     x = 123; \
-        CHECK(FN(degree_days_hitchin_months, S)(months, 0, 18, (T)0.5, 0, &x, NULL) == 257 && x == 123); \
+    CHECK(FN(degree_days_hitchin_months, S)(months, 0, 18, (T)0.5, 0, &x, NULL) == 257 && x == 123); \
     CHECK(FN(hdd_monthly_hitchin, S)(18, 18, 0, 30, &x, NULL) == 769 && x == 123); \
     CHECK(FN(cdd_monthly_hitchin, S)(18, 18, 0, 30, &x, NULL) == 769 && x == 123); \
 } \
@@ -92,11 +92,11 @@ static void FN(regressions, S)(void) \
     const T t[] = {5, 10, 20}; \
     const T e[] = {23, 13, 3}; \
     const T flat[] = {3, 3, 3}; \
-        CHECK(FN(degree_day_regression, S)(t, 3, e, 3, 15, 0, &x, &y, &z, NULL) == 0 && x == 3 && y == 2 && z == 1); \
-        CHECK(FN(variable_base_fit, S)(t, 3, flat, 3, 0, 5, 25, 40, &x, &y, &z, &w, NULL) == 0 && isfinite(x) && y == 3 && z == 0 && w == 1); \
-        x = 123; y = 123; z = 123; w = 123; \
-        CHECK(FN(degree_day_regression, S)(t, 0, e, 3, 15, 0, &x, &y, &z, NULL) == 257 && x == 123 && y == 123 && z == 123); \
-        CHECK(FN(variable_base_fit, S)(t, 0, e, 3, 0, 5, 25, 40, &x, &y, &z, &w, NULL) == 257 && x == 123 && y == 123 && z == 123 && w == 123); \
+    CHECK(FN(degree_day_regression, S)(t, 3, e, 3, 15, 0, &x, &y, &z, NULL) == 0 && x == 3 && y == 2 && z == 1); \
+    CHECK(FN(variable_base_fit, S)(t, 3, flat, 3, 0, 5, 25, 40, &x, &y, &z, &w, NULL) == 0 && isfinite(x) && y == 3 && z == 0 && w == 1); \
+    x = 123; y = 123; z = 123; w = 123; \
+    CHECK(FN(degree_day_regression, S)(t, 0, e, 3, 15, 0, &x, &y, &z, NULL) == 257 && x == 123 && y == 123 && z == 123); \
+    CHECK(FN(variable_base_fit, S)(t, 0, e, 3, 0, 5, 25, 40, &x, &y, &z, &w, NULL) == 257 && x == 123 && y == 123 && z == 123 && w == 123); \
 } \
 static void FN(exact, S)(void) \
 { \

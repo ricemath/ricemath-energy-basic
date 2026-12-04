@@ -44,7 +44,7 @@ the firmware so that the panic handler and Rust runtime support have one definit
 Use `rm_energybasic_<function>` for f64 (`double`) and append `_f32` for f32 (`float`).
 Arguments follow the Rust function order, with slices expanded to a pointer and a `size_t`
 length, followed by `out`, then `detail`. Every calculation returns an `int32_t` status.
-Fit result elements use separate output pointers in the order shown below.
+Degree-day regression and variable-base fit use separate output pointers in the order shown below.
 The three metadata functions described below have no `out` or `detail` argument.
 
 `rm_energybasic_two_node` is an input struct passed by pointer, with five `double` fields
@@ -59,10 +59,10 @@ temperature and time units. Infiltration coefficients must match the caller's un
 flow is volume per second and air changes are per hour. Stack temperatures are absolute.
 
 The table lists the 48 calculation functions, without the prefix or `_f32` suffix.
-Arguments shown exclude the final `out, detail`. An unmarked result is one real value.
+Arguments shown exclude the final output pointers and `detail`. An unmarked result is one real value.
 For daily functions `t_min_next` is the following day's minimum.
 
-| Module | Function | Arguments before `out, detail` | Result |
+| Module | Function | Arguments before outputs and `detail` | Result |
 |---|---|---|---|
 | daily | `hdd_single_triangle` | `t_min, t_max, base` | Single-triangle heating degree days |
 | daily | `cdd_single_triangle` | `t_min, t_max, base` | Single-triangle cooling degree days |
