@@ -74,9 +74,7 @@ function inputs(name: string, v: number[]): unknown[] {
 await test("Given every f64 member, When coverage runs, Then missing bindings fail with their member name", async (): Promise<void> => {
   coverage(functions);
   const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
-  const ids = [...source.matchAll(/@customfunction (\w+)/g)].map(
-    (match): string => (match[1] ?? ""),
-  );
+  const ids = [...source.matchAll(/@customfunction (\w+)/g)].map((match): string => match[1] ?? "");
   assert.equal(new Set(ids).size, ids.length);
   assert.deepEqual(
     ids.sort(),
