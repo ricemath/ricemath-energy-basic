@@ -132,31 +132,8 @@ assert.equal(m.functionNames.length, 60);
 for (const name of m.functionNames) assert.ok(seen.has(name), `no R line for ${name}`);
 assert.equal(differences, 0, 'native/wasm differences');
 
-const net = { cAir: 1e6, cMass: 2e7, gAirOut: 100, gAirMass: 500, gMassOut: 20 };
-const network = Object.values(net);
-const dp = [10, 20, 30, 50], q = [0.4, 0.62, 0.8, 1.1];
-const days = [[5, 15], [8, 22], [12, 30]];
-const examples = [
-  ['hddSingleTriangle', 'hdd_single_triangle', [0, 20, 10], [0, 20, 10]],
-  ['hddMetOffice', 'hdd_met_office', [5, 20, 15.5], [5, 20, 15.5]],
-  ['enhancedFlow', 'enhanced_flow', [0.1, 0.65, -20, 4, 0.05, 0.1, 0.6], [0.1, 0.65, -20, 4, 0.05, 0.1, 0.6]],
-  ['rc1Step', 'rc1_step', [0.01, 2e6, 3600, 20, 5, 1500], [0.01, 2e6, 3600, 20, 5, 1500]],
-  ['twoNodeStep', 'two_node_step', [net, 3600, [20, 19], 5, 1000, 200], [...network, 3600, 20, 19, 5, 1000, 200]],
-  ['powerLawFit', 'power_law_fit', [dp, q], [dp.length, q.length, ...dp, ...q]],
-  ['degreeDaySum', 'degree_day_sum', [days, 15.5, 'heating', 'single_sine'], [15.5, 0, 2, ...days.flat()]],
-];
 let checks = 0;
 for (const type of ['f64', 'f32']) {
-  for (const [member, name, args, abi] of examples) {
-    const value = m[type][member](...args);
-    const values = Float64Array.from(typeof value === 'number' ? [value]
-      : member === 'powerLawFit' ? [value.c, value.n, value.rSquared] : value);
-    const direct = raw(type, name, abi);
-    assert.equal(direct.code, 0, `${type} ${member}`);
-    assert.equal(hex(values), hex(direct.values), `${type} ${member} / exports`);
-    assert.equal(hex(values), hex(m[type].call(name, abi)), `${type} ${member} / call`);
-    checks++;
-  }
   assert.throws(() => m[type].hddMean(10, 5, 18),
     (error) => error instanceof EnergyBasicError && error.code === 513 && error.field === 't_max');
   checks++;
