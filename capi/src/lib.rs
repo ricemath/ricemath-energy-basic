@@ -329,6 +329,7 @@ macro_rules! general_kind {
 }
 
 macro_rules! general {
+<<<<<<< HEAD
     (@call neutral_level_body, $($arg:expr),+) => { neutral_level_body(($($arg),+)) };
     (@call stack_flows_body, $($arg:expr),+) => { stack_flows_body(($($arg),+)) };
     (@call rc1_simulate_body, $($arg:expr),+) => { rc1_simulate_body(($($arg),+)) };
@@ -339,6 +340,14 @@ macro_rules! general {
     (@call bin_energy_body, $($arg:expr),+) => { bin_energy_body(($($arg),+)) };
     (@call variable_body, $($arg:expr),+) => { variable_body(($($arg),+)) };
     (@call $body:ident, $($arg:expr),+) => { $body($($arg),+) };
+=======
+    (@call regression_body, $args:tt) => { regression_body($args) };
+    (@call variable_body, $args:tt) => { variable_body($args) };
+    (@call decay_body, $args:tt) => { decay_body($args) };
+    (@call hitchin_body, $args:tt) => { hitchin_body($args) };
+    (@call $body:ident, ($($arg:expr,)+)) => { $body($($arg),+) };
+
+>>>>>>> 074bb3ab9dcc75d5dcbef5b6f154e9bd6c263885
     ($doc:literal, $f64:ident, $f32:ident, $body:ident, ($($arg:ident: $kind:ident),+)) => {
         general!(@one $doc, $f64, f64, $body, ($($arg: $kind),+));
         general!(@one $doc, $f32, f32, $body, ($($arg: $kind),+));
@@ -355,7 +364,7 @@ macro_rules! general {
         pub unsafe extern "C" fn $name($($arg: general_kind!($kind, $t)),+, detail: *mut RmEnergybasicErrorDetail) -> i32 {
             finish(guard(&[$(stringify!($arg)),+], || {
                 // SAFETY: the caller guarantees valid buffers; the body checks nulls and lengths first.
-                unsafe { general!(@call $body, $($arg),+) }
+                unsafe { general!(@call $body, ($($arg,)+)) }
             }), detail)
         }
     };
@@ -382,6 +391,23 @@ unsafe fn slice_in<'a, V>(p: *const V, len: usize, name: &'static str) -> Result
 }
 
 macro_rules! network_body {
+    ($body:ident, ($($arg:ident: $kind:ident),+), [$($ptr:ident),+], [$($input:ident: $len:ident),+], [$($out:ident: $v:ident),+], $value:expr) => {
+        unsafe fn $body<T: Float>(args: ($(general_kind!($kind, T),)+)) -> Result<(), Fail> {
+            let ($($arg,)+) = args;
+            $(not_null($ptr, stringify!($ptr))?;)+
+            $(
+                // SAFETY: the caller provides readable storage; all pointers were checked nonnull.
+                let $input = unsafe { slice_in($input, $len, stringify!($len))? };
+            )+
+            let [$($v),+] = $value;
+            $(
+                // SAFETY: the caller provides disjoint writable storage, checked nonnull above.
+                unsafe { $out.write($v) };
+            )+
+            Ok(())
+        }
+    };
+
     ($($body:ident, $f:path, ($($arg:ident),*));+) => {$(
         unsafe fn $body<T: Float>(net: *const RmEnergybasicTwoNode<T>, $($arg: T,)* out: *mut [T; 2]) -> Result<(), Fail> {
             not_null(net, "net")?;
@@ -485,6 +511,15 @@ unsafe fn sum_body<T: Float>(
     Ok(())
 }
 
+network_body! { regression_body, (t_mean: slice, t_mean_len: len, energy: slice, energy_len: len, base: real, kind: code, intercept: real_out, slope: real_out, r_squared: real_out), [t_mean, energy, intercept, slope, r_squared], [t_mean: t_mean_len, energy: energy_len], [intercept: a, slope: b, r_squared: r], fit::degree_day_regression(t_mean, energy, base, kind_of(kind)?)? }
+general! { "Reads matching temperature and energy slices; writes intercept, slope and R squared.", rm_energybasic_degree_day_regression, rm_energybasic_degree_day_regression_f32, regression_body, (t_mean: slice, t_mean_len: len, energy: slice, energy_len: len, base: real, kind: code, intercept: real_out, slope: real_out, r_squared: real_out) }
+network_body! { variable_body, (t_mean: slice, t_mean_len: len, energy: slice, energy_len: len, kind: code, base_lo: real, base_hi: real, steps: len, base_out: real_out, intercept: real_out, slope: real_out, r_squared: real_out), [t_mean, energy, base_out, intercept, slope, r_squared], [t_mean: t_mean_len, energy: energy_len], [base_out: base_result, intercept: a, slope: b, r_squared: r], fit::variable_base_fit(t_mean, energy, kind_of(kind)?, base_lo, base_hi, steps)? }
+general! { "Reads matching temperature and energy slices; writes base, intercept, slope and R squared.", rm_energybasic_variable_base_fit, rm_energybasic_variable_base_fit_f32, variable_body, (t_mean: slice, t_mean_len: len, energy: slice, energy_len: len, kind: code, base_lo: real, base_hi: real, steps: len, base_out: real_out, intercept: real_out, slope: real_out, r_squared: real_out) }
+network_body! { decay_body, (times: slice, times_len: len, conc: slice, conc_len: len, c_out: real, out: real_out), [times, conc, out], [times: times_len, conc: conc_len], [out: value], [infiltration::ach_from_decay_series(times, conc, c_out)?] }
+general! { "Reads matching time and concentration slices; writes the decay rate per time unit.", rm_energybasic_ach_from_decay_series, rm_energybasic_ach_from_decay_series_f32, decay_body, (times: slice, times_len: len, conc: slice, conc_len: len, c_out: real, out: real_out) }
+network_body! { hitchin_body, (months: pairs, n: len, base: real, k: real, kind: code, out: real_out), [months, out], [months: n], [out: value], [monthly::degree_days_hitchin_months(months, base, k, kind_of(kind)?)?] }
+general! { "Reads n pairs [mean temperature, days]; writes their Hitchin degree-day sum.", rm_energybasic_degree_days_hitchin_months, rm_energybasic_degree_days_hitchin_months_f32, hitchin_body, (months: pairs, n: len, base: real, k: real, kind: code, out: real_out) }
+
 general! { "Reads one network; writes one pair [air, mass] of steady temperatures.", rm_energybasic_two_node_steady, rm_energybasic_two_node_steady_f32, steady_body, (net: net, t_out: real, q_air: real, q_mass: real, out: pair_out) }
 general! { "Reads one network; writes one pair [long, short] of time constants.", rm_energybasic_two_node_time_constants, rm_energybasic_two_node_time_constants_f32, tau_body, (net: net, out: pair_out) }
 general! { "Reads one network and one state pair [air, mass]; writes one pair [air, mass] after dt.", rm_energybasic_two_node_step, rm_energybasic_two_node_step_f32, step_body, (net: net, dt: real, state: pair_in, t_out: real, q_air: real, q_mass: real, out: pair_out) }
@@ -550,91 +585,6 @@ direct! { "The power-law flow `sign(dp) c |dp|^n`. Use consistent units; stack t
 direct! { "The leakage area `c dp_ref^n sqrt(rho / (2 dp_ref)) / cd` at a reference pressure. Use consistent units; stack temperatures are absolute.", rm_energybasic_leakage_area, rm_energybasic_leakage_area_f32, power_law::leakage_area, (c: real, n: real, dp_ref: real, rho: real, cd: real) -> real }
 direct! { "The superposition `(q_stack^(1/n) + q_wind^(1/n) + b (q_stack q_wind)^(1/(2n)))^n`. Use consistent units; stack temperatures are absolute.", rm_energybasic_superpose_flows, rm_energybasic_superpose_flows_f32, power_law::superpose_flows, (q_stack: real, q_wind: real, n: real, b: real) -> real }
 
-unsafe fn regression_body<T: Float>(
-    t_mean: *const T,
-    t_len: usize,
-    energy: *const T,
-    e_len: usize,
-    base: T,
-    kind: i32,
-    out: *mut [T; 3],
-) -> Result<(), Fail> {
-    not_null(t_mean, "t_mean")?;
-    not_null(energy, "energy")?;
-    not_null(out, "out")?;
-    // SAFETY: nonnull buffers have caller-guaranteed readable lengths.
-    let t = unsafe { slice_in(t_mean, t_len, "t_len")? };
-    // SAFETY: energy is nonnull with a caller-guaranteed readable length.
-    let e = unsafe { slice_in(energy, e_len, "e_len")? };
-    let value = fit::degree_day_regression(t, e, base, kind_of(kind)?)?;
-    // SAFETY: out is nonnull and points to one writable result.
-    unsafe { out.write(value) };
-    Ok(())
-}
-type VariableArgs<T> = (
-    *const T,
-    usize,
-    *const T,
-    usize,
-    i32,
-    T,
-    T,
-    usize,
-    *mut [T; 4],
-);
-unsafe fn variable_body<T: Float>(
-    (t_mean, t_len, energy, e_len, kind, base_lo, base_hi, steps, out): VariableArgs<T>,
-) -> Result<(), Fail> {
-    not_null(t_mean, "t_mean")?;
-    not_null(energy, "energy")?;
-    not_null(out, "out")?;
-    // SAFETY: t_mean is nonnull with a caller-guaranteed readable length.
-    let t = unsafe { slice_in(t_mean, t_len, "t_len")? };
-    // SAFETY: energy is nonnull with a caller-guaranteed readable length.
-    let e = unsafe { slice_in(energy, e_len, "e_len")? };
-    let value = fit::variable_base_fit(t, e, kind_of(kind)?, base_lo, base_hi, steps)?;
-    // SAFETY: out is nonnull and points to one writable result.
-    unsafe { out.write(value) };
-    Ok(())
-}
-unsafe fn decay_body<T: Float>(
-    times: *const T,
-    t_len: usize,
-    conc: *const T,
-    c_len: usize,
-    c_out: T,
-    out: *mut T,
-) -> Result<(), Fail> {
-    not_null(times, "times")?;
-    not_null(conc, "conc")?;
-    not_null(out, "out")?;
-    // SAFETY: times is nonnull with a caller-guaranteed readable length.
-    let t = unsafe { slice_in(times, t_len, "t_len")? };
-    // SAFETY: conc is nonnull with a caller-guaranteed readable length.
-    let c = unsafe { slice_in(conc, c_len, "c_len")? };
-    let value = infiltration::ach_from_decay_series(t, c, c_out)?;
-    // SAFETY: out is nonnull and points to one writable result.
-    unsafe { out.write(value) };
-    Ok(())
-}
-unsafe fn hitchin_body<T: Float>(
-    months: *const [T; 2],
-    n: usize,
-    base: T,
-    k: T,
-    kind: i32,
-    out: *mut T,
-) -> Result<(), Fail> {
-    not_null(months, "months")?;
-    not_null(out, "out")?;
-    // SAFETY: months is nonnull with a caller-guaranteed readable length in pairs.
-    let months = unsafe { slice_in(months, n, "n")? };
-    let value = monthly::degree_days_hitchin_months(months, base, k, kind_of(kind)?)?;
-    // SAFETY: out is nonnull and points to one writable result.
-    unsafe { out.write(value) };
-    Ok(())
-}
-
 direct! { "See the core `hdd_single_triangle` contract.", rm_energybasic_hdd_single_triangle, rm_energybasic_hdd_single_triangle_f32, daily::hdd_single_triangle, (t_min: real, t_max: real, base: real) -> real }
 direct! { "See the core `hdd_double_triangle` contract.", rm_energybasic_hdd_double_triangle, rm_energybasic_hdd_double_triangle_f32, daily::hdd_double_triangle, (t_min: real, t_max: real, t_min_next: real, base: real) -> real }
 direct! { "See the core `cdd_single_triangle` contract.", rm_energybasic_cdd_single_triangle, rm_energybasic_cdd_single_triangle_f32, daily::cdd_single_triangle, (t_min: real, t_max: real, base: real) -> real }
@@ -643,10 +593,6 @@ direct! { "See the core `ach_from_decay` contract.", rm_energybasic_ach_from_dec
 direct! { "See the core `ach_from_constant_injection` contract.", rm_energybasic_ach_from_constant_injection, rm_energybasic_ach_from_constant_injection_f32, infiltration::ach_from_constant_injection, (rate: real, conc: real, c_out: real, volume: real) -> real }
 direct! { "See the core `hdd_monthly_hitchin` contract.", rm_energybasic_hdd_monthly_hitchin, rm_energybasic_hdd_monthly_hitchin_f32, monthly::hdd_monthly_hitchin, (t_mean: real, base: real, k: real, days: real) -> real }
 direct! { "See the core `cdd_monthly_hitchin` contract.", rm_energybasic_cdd_monthly_hitchin, rm_energybasic_cdd_monthly_hitchin_f32, monthly::cdd_monthly_hitchin, (t_mean: real, base: real, k: real, days: real) -> real }
-general! { "See the core `degree_day_regression` contract; arrays use separate lengths.", rm_energybasic_degree_day_regression, rm_energybasic_degree_day_regression_f32, regression_body, (t_mean: slice, t_len: len, energy: slice, e_len: len, base: real, kind: code, out: triple_out) }
-general! { "See the core `variable_base_fit` contract; arrays use separate lengths.", rm_energybasic_variable_base_fit, rm_energybasic_variable_base_fit_f32, variable_body, (t_mean: slice, t_len: len, energy: slice, e_len: len, kind: code, base_lo: real, base_hi: real, steps: len, out: quad_out) }
-general! { "See the core `ach_from_decay_series` contract; arrays use separate lengths.", rm_energybasic_ach_from_decay_series, rm_energybasic_ach_from_decay_series_f32, decay_body, (times: slice, t_len: len, conc: slice, c_len: len, c_out: real, out: real_out) }
-general! { "See the core `degree_days_hitchin_months` contract; arrays use separate lengths.", rm_energybasic_degree_days_hitchin_months, rm_energybasic_degree_days_hitchin_months_f32, hitchin_body, (months: pairs, n: len, base: real, k: real, kind: code, out: real_out) }
 
 /// Returns the low-byte error kind from a full status code.
 #[unsafe(no_mangle)]
@@ -789,6 +735,64 @@ mod tests {
             type Real = $t;
             equal(call!($f($($arg),+, core::ptr::null_mut::<Real>(), core::ptr::null_mut())), $expected);
         }};
+    }
+
+    macro_rules! export_probe {
+        ($test:ident, $f:ident, $expected:expr, ($($arg:expr),+), $bad:ident, $code:expr, $field:literal, $start:expr, ($($out:ident),+)) => {
+            #[test]
+            fn $test() {
+                let expected: [Real; _] = $expected;
+                for mode in 0..expected.len() + 2 {
+                    let $bad = mode == 1;
+                    let mut values = expected.map(|_| 123.0);
+                    let pointers = values.each_mut().map(core::ptr::from_mut);
+                    let [$($out),+] = core::array::from_fn(|i| {
+                        if mode == i + 2 { core::ptr::null_mut() } else { *pointers.get(i).unwrap() }
+                    });
+                    let mut detail = dirty_detail();
+                    // SAFETY: pointers reference disjoint live storage or are null for boundary checks.
+                    let status = unsafe { $f($($arg,)+ $($out,)+ &raw mut detail) };
+                    if mode == 0 {
+                        assert_eq!(status, 0);
+                        assert_eq!(values.map(Real::to_bits), expected.map(Real::to_bits));
+                        assert_eq!(detail, EMPTY_DETAIL);
+                    } else {
+                        let (code, field) = if mode == 1 { ($code, $field) }
+                            else { (3 + 256 * i32::try_from($start + mode - 1).unwrap(), *[$(stringify!($out)),+].get(mode - 2).unwrap()) };
+                        assert_eq!(status, code);
+                        assert_eq!(detail.code, code);
+                        text_matches(&detail.field, field);
+                        assert_eq!(values.map(Real::to_bits), expected.map(|_| Real::to_bits(123.0)));
+                    }
+                }
+            }
+        };
+    }
+    macro_rules! export_cases {
+        ($hdd_single_triangle:ident, $cdd_single_triangle:ident, $hdd_double_triangle:ident, $cdd_double_triangle:ident, $ach_from_decay:ident, $ach_from_constant_injection:ident, $hdd_monthly_hitchin:ident, $cdd_monthly_hitchin:ident, $degree_day_regression:ident, $variable_base_fit:ident, $ach_from_decay_series:ident, $degree_days_hitchin_months:ident) => {
+            export_probe! { hdd_single_triangle, $hdd_single_triangle, [daily::hdd_single_triangle(5.0, 15.0, 18.0).unwrap()], (if bad { Real::NAN } else { 5.0 }, 15.0, 18.0), bad, 257, "t_min", 3, (out) }
+            export_probe! { cdd_single_triangle, $cdd_single_triangle, [daily::cdd_single_triangle(5.0, 15.0, 18.0).unwrap()], (if bad { Real::NAN } else { 5.0 }, 15.0, 18.0), bad, 257, "t_min", 3, (out) }
+            export_probe! { hdd_double_triangle, $hdd_double_triangle, [daily::hdd_double_triangle(5.0, 15.0, 7.0, 18.0).unwrap()], (if bad { Real::NAN } else { 5.0 }, 15.0, 7.0, 18.0), bad, 257, "t_min", 4, (out) }
+            export_probe! { cdd_double_triangle, $cdd_double_triangle, [daily::cdd_double_triangle(5.0, 15.0, 7.0, 18.0).unwrap()], (if bad { Real::NAN } else { 5.0 }, 15.0, 7.0, 18.0), bad, 257, "t_min", 4, (out) }
+            export_probe! { ach_from_decay, $ach_from_decay, [infiltration::ach_from_decay(1000.0, 500.0, 0.0, 2.0).unwrap()], (if bad { Real::NAN } else { 1000.0 }, 500.0, 0.0, 2.0), bad, 257, "c0", 4, (out) }
+            export_probe! { ach_from_constant_injection, $ach_from_constant_injection, [infiltration::ach_from_constant_injection(2.0, 2.0, 0.0, 1.0).unwrap()], (if bad { Real::NAN } else { 2.0 }, 2.0, 0.0, 1.0), bad, 257, "rate", 4, (out) }
+            export_probe! { hdd_monthly_hitchin, $hdd_monthly_hitchin, [monthly::hdd_monthly_hitchin(18.0, 18.0, 0.5, 30.0).unwrap()], (if bad { Real::NAN } else { 18.0 }, 18.0, 0.5, 30.0), bad, 257, "t_mean", 4, (out) }
+            export_probe! { cdd_monthly_hitchin, $cdd_monthly_hitchin, [monthly::cdd_monthly_hitchin(18.0, 18.0, 0.5, 30.0).unwrap()], (if bad { Real::NAN } else { 18.0 }, 18.0, 0.5, 30.0), bad, 257, "t_mean", 4, (out) }
+            export_probe! { degree_day_regression, $degree_day_regression, fit::degree_day_regression( &[5.0, 10.0, 20.0], &[23.0, 13.0, 3.0], 15.0, DegreeDayKind::Heating ) .unwrap(), ( [5.0, 10.0, 20.0].as_ptr(), if bad { 0 } else { 3 }, [23.0, 13.0, 3.0].as_ptr(), 3, 15.0, 0 ), bad, 257, "t_mean", 6, (intercept, slope, r_squared) }
+            export_probe! { variable_base_fit, $variable_base_fit, fit::variable_base_fit( &[5.0, 10.0, 20.0], &[23.0, 13.0, 3.0], DegreeDayKind::Heating, 5.0, 25.0, 40 ) .unwrap(), ( [5.0, 10.0, 20.0].as_ptr(), if bad { 0 } else { 3 }, [23.0, 13.0, 3.0].as_ptr(), 3, 0, 5.0, 25.0, 40 ), bad, 257, "t_mean", 8, (base_out, intercept, slope, r_squared) }
+            export_probe! { ach_from_decay_series, $ach_from_decay_series, [ infiltration::ach_from_decay_series(&[0.0, 1.0, 2.0], &[8.0, 4.0, 2.0], 0.0) .unwrap() ], ( [0.0, 1.0, 2.0].as_ptr(), if bad { 0 } else { 3 }, [8.0, 4.0, 2.0].as_ptr(), 3, 0.0 ), bad, 257, "times", 5, (out) }
+            export_probe! { degree_days_hitchin_months, $degree_days_hitchin_months, [monthly::degree_days_hitchin_months( &[[18.0, 30.0]], 18.0, 0.5, DegreeDayKind::Heating ) .unwrap()], ( [[18.0, 30.0]].as_ptr(), if bad { 0 } else { 1 }, 18.0, 0.5, 0 ), bad, 257, "months", 5, (out) }
+        };
+    }
+    mod export_wide {
+        use super::*;
+        type Real = f64;
+        export_cases! { rm_energybasic_hdd_single_triangle, rm_energybasic_cdd_single_triangle, rm_energybasic_hdd_double_triangle, rm_energybasic_cdd_double_triangle, rm_energybasic_ach_from_decay, rm_energybasic_ach_from_constant_injection, rm_energybasic_hdd_monthly_hitchin, rm_energybasic_cdd_monthly_hitchin, rm_energybasic_degree_day_regression, rm_energybasic_variable_base_fit, rm_energybasic_ach_from_decay_series, rm_energybasic_degree_days_hitchin_months }
+    }
+    mod export_narrow {
+        use super::*;
+        type Real = f32;
+        export_cases! { rm_energybasic_hdd_single_triangle_f32, rm_energybasic_cdd_single_triangle_f32, rm_energybasic_hdd_double_triangle_f32, rm_energybasic_cdd_double_triangle_f32, rm_energybasic_ach_from_decay_f32, rm_energybasic_ach_from_constant_injection_f32, rm_energybasic_hdd_monthly_hitchin_f32, rm_energybasic_cdd_monthly_hitchin_f32, rm_energybasic_degree_day_regression_f32, rm_energybasic_variable_base_fit_f32, rm_energybasic_ach_from_decay_series_f32, rm_energybasic_degree_days_hitchin_months_f32 }
     }
 
     #[test]
