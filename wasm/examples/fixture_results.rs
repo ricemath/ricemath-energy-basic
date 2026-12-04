@@ -43,7 +43,6 @@ fn arguments(function: &str, variant: &str, args: &str, list: &str) -> Result<Ve
     args.extend(lists.into_iter().flatten());
     Ok(args)
 }
-<<<<<<< HEAD
 fn append_list(args: &mut Vec<f64>, values: Vec<f64>, width: usize) -> Result<()> {
     args.push((values.len() / width).to_string().parse()?);
     args.extend(values);
@@ -108,22 +107,6 @@ fn extra_arguments(file: &str, fields: &[&str]) -> Result<(String, Vec<f64>, Str
         }
     }
     Ok((name.into(), args, expected.into()))
-=======
-fn extended_arguments(function: &str, args: &str, list: &str, variant: &str) -> Result<Vec<f64>> {
-    let mut a = numbers(args)?;
-    let lists = list.split('|').map(numbers).collect::<Result<Vec<_>>>()?;
-    if function == "degree_days_from_bins" {
-        a.push(if variant == "cooling" { 1.0 } else { 0.0 });
-    }
-    a.extend(
-        lists
-            .iter()
-            .map(|v| v.len().to_string().parse::<f64>())
-            .collect::<core::result::Result<Vec<_>, _>>()?,
-    );
-    a.extend(lists.into_iter().flatten());
-    Ok(a)
->>>>>>> b657b6101a79620aef28fee07445090fe240b503
 }
 fn bits(values: &[f64]) -> String {
     values
@@ -147,77 +130,7 @@ fn outcome<T: Float>(number: u32, args: &[f64], values: &mut Vec<f64>) -> Result
         Err(Fault::BadCall(_)) => Ok((100, String::new())),
     }
 }
-<<<<<<< HEAD
 fn emit<T: Float>(file: &str, text: &str, out: &mut impl Write) -> Result<(usize, bool)> {
-=======
-fn row_arguments<'a>(
-    file: &str,
-    fields: &[&'a str],
-    columns: &[&str],
-    cutoff: bool,
-) -> Result<(&'a str, Vec<f64>, &'a str)> {
-    let get = |name| -> Result<&str> {
-        column(
-            fields,
-            columns
-                .iter()
-                .position(|c| *c == name)
-                .ok_or("missing header")?,
-        )
-    };
-    let result = if file.starts_with("neutral_level") {
-        let function = column(fields, 0)?;
-        let raw = numbers(column(fields, 1)?)?;
-        let (scalars, leaks) = raw.split_at(4);
-        let mut args = scalars.to_vec();
-        args.push(leaks.len().to_string().parse()?);
-        args.extend(leaks);
-        (function, args, column(fields, 2)?)
-    } else if file.starts_with("bins") {
-        let function = column(fields, 0)?;
-        let lists = format!("{}|{}", column(fields, 3)?, column(fields, 4)?);
-        (
-            function,
-            extended_arguments(function, column(fields, 2)?, &lists, column(fields, 1)?)?,
-            column(fields, 5)?,
-        )
-    } else if file.starts_with("rc1_series") {
-        let function = get("function")?;
-        (
-            function,
-            extended_arguments(function, get("args")?, get("lists")?, "")?,
-            "-",
-        )
-    } else if file.starts_with("rc2_series") {
-        let function = get("function")?;
-        (
-            function,
-            extended_arguments(function, get("args")?, get("list")?, "")?,
-            get("error")?,
-        )
-    } else if cutoff {
-        (
-            column(fields, 0)?,
-            numbers(column(fields, 1)?)?,
-            column(fields, 2)?,
-        )
-    } else {
-        let name = get("function")?;
-        (
-            name,
-            arguments(name, get("variant")?, get("args")?, get("list")?)?,
-            get("error")?,
-        )
-    };
-    Ok(result)
-}
-fn emit<T: Float>(
-    file: &str,
-    text: &str,
-    cutoff: bool,
-    out: &mut impl Write,
-) -> Result<(usize, bool)> {
->>>>>>> b657b6101a79620aef28fee07445090fe240b503
     let mut columns = Vec::new();
     let mut count = 0;
     let mut valid = true;
@@ -230,7 +143,6 @@ fn emit<T: Float>(
             columns = fields;
             continue;
         }
-<<<<<<< HEAD
         let get = |name| -> Result<&str> {
             column(
                 &fields,
@@ -250,9 +162,6 @@ fn emit<T: Float>(
         } else {
             extra_arguments(file, &fields)?
         };
-=======
-        let (function, args, expected) = row_arguments(file, &fields, &columns, cutoff)?;
->>>>>>> b657b6101a79620aef28fee07445090fe240b503
         let number = FUNCTION_NAMES
             .iter()
             .position(|n| n.to_bytes() == function.as_bytes())
@@ -289,7 +198,6 @@ fn emit<T: Float>(
     }
     Ok((count, valid))
 }
-<<<<<<< HEAD
 const FILES: [(&str, &str); 22] = [
     (
         "values.tsv",
@@ -374,49 +282,6 @@ const FILES: [(&str, &str); 22] = [
         include_str!("../../tests/data/wind_profile_f32.tsv"),
     ),
 ];
-=======
-fn emit_extra(out: &mut impl Write, counts: &mut [usize; 2], valid: &mut bool) -> Result<()> {
-    let extra = [
-        (
-            "neutral_level.tsv",
-            include_str!("../../tests/data/neutral_level.tsv"),
-            "neutral_level_f32.tsv",
-            include_str!("../../tests/data/neutral_level_f32.tsv"),
-            true,
-        ),
-        (
-            "rc1_series.tsv",
-            include_str!("../../tests/data/rc1_series.tsv"),
-            "rc1_series_f32.tsv",
-            include_str!("../../tests/data/rc1_series_f32.tsv"),
-            false,
-        ),
-        (
-            "rc2_series.tsv",
-            include_str!("../../tests/data/rc2_series.tsv"),
-            "rc2_series_f32.tsv",
-            include_str!("../../tests/data/rc2_series_f32.tsv"),
-            false,
-        ),
-        (
-            "bins.tsv",
-            include_str!("../../tests/data/bins.tsv"),
-            "bins_f32.tsv",
-            include_str!("../../tests/data/bins_f32.tsv"),
-            true,
-        ),
-    ];
-    for (file, text, twin, twin_text, cutoff) in extra {
-        let (count, ok) = emit::<f64>(file, text, cutoff, out)?;
-        counts[0] += count;
-        *valid &= ok;
-        let (count, ok) = emit::<f32>(twin, twin_text, cutoff, out)?;
-        counts[1] += count;
-        *valid &= ok;
-    }
-    Ok(())
-}
->>>>>>> b657b6101a79620aef28fee07445090fe240b503
 fn main() -> Result<()> {
     let mut out = io::stdout().lock();
     let mut counts = [0; 2];
@@ -431,28 +296,8 @@ fn main() -> Result<()> {
         *counts.get_mut(usize::from(single)).ok_or("missing count")? += count;
         valid &= ok;
     }
-    // Opt-in extension keeps the fixture contract of the other language bindings stable.
-    let excel = std::env::args().any(|arg| arg == "--excel");
-    if excel {
-        let triangle = include_str!("../../tests/data/triangle.tsv");
-        let twin = include_str!("../../tests/data/triangle_f32.tsv");
-        let (count, ok) = emit::<f64>("triangle.tsv", triangle, true, &mut out)?;
-        counts[0] += count;
-        valid &= ok;
-        let (count, ok) = emit::<f32>("triangle_f32.tsv", twin, true, &mut out)?;
-        counts[1] += count;
-        valid &= ok;
-    }
-    if excel {
-        emit_extra(&mut out, &mut counts, &mut valid)?;
-    }
     writeln!(out, "END {}", counts.iter().sum::<usize>())?;
-<<<<<<< HEAD
     if !valid || counts != [6766, 6758] {
-=======
-    let expected = if excel { 6469 } else { 2526 };
-    if !valid || counts != [expected, expected] {
->>>>>>> b657b6101a79620aef28fee07445090fe240b503
         return Err(format!("fixture validation failed: counts {counts:?}").into());
     }
     Ok(())

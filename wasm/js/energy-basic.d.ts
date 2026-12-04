@@ -21,7 +21,6 @@ export interface PowerLawFit { c: number; n: number; rSquared: number; }
 export interface DegreeDayRegression { intercept: number; slope: number; rSquared: number; }
 export interface VariableBaseFit extends DegreeDayRegression { base: number; }
 export interface Functions {
-<<<<<<< HEAD
   cddSingleTriangle(a: number, b: number, c: number): number;
   hddDoubleTriangle(a: number, b: number, c: number, d: number): number;
   cddDoubleTriangle(a: number, b: number, c: number, d: number): number;
@@ -46,16 +45,6 @@ export interface Functions {
   degreeDaysFromBins(temps: number[], hours: number[], base: number, kind: number): number;
   binEnergy(temps: number[], hours: number[], ua: number, balance: number, efficiency: number): number;
 
-=======
-  neutralLevel(leaks: [number, number, number][], rhoOut: number, g: number, tIn: number, tOut: number): number;
-  stackFlows(leaks: [number, number, number][], rhoOut: number, g: number, tIn: number, tOut: number): number[];
-  rc1Simulate(r: number, c: number, dt: number, t0: number, tOut: number[], q: number[]): number[];
-  rc1HeatForSetpoints(r: number, c: number, dt: number, t0: number, tOut: number[], tSet: number[]): number[];
-  twoNodeSimulate(net: TwoNode, dt: number, state: [number, number], tOut: number[], qAir: number[], qMass: number[]): [number, number][];
-  temperatureBins(temps: number[], lowest: number, width: number, hours: number[]): number[];
-  degreeDaysFromBins(binTemps: number[], hours: number[], base: number, kind: "heating" | "cooling"): number;
-  binEnergy(binTemps: number[], hours: number[], ua: number, balance: number, efficiency: number): number;
->>>>>>> b657b6101a79620aef28fee07445090fe240b503
   call(name: string, args: number[]): Float64Array;
   cddSingleTriangle(tMin: number, tMax: number, base: number): number;
   hddDoubleTriangle(tMin: number, tMax: number, tMinNext: number, base: number): number;
