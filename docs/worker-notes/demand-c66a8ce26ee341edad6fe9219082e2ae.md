@@ -7,3 +7,7 @@ Focused tests exposed package initialization appending the native C symbol to ea
 Ruff strict checks and lint baseline validation pass. The full gate is running.
 Corrected the docstring expectation to include the package-provided native-symbol suffix; all 30 general-wrapper tests now pass in 0.18 seconds.
 The first gate loaded the earlier assertion while it was being corrected; rerunning the complete gate against the final test.
+The installed Vulture executable confirms both reported metadata findings are gone; its Python package is not on the system interpreter path, so validation uses the executable directly.
+Only existing metadata assertions and worker notes changed; no production arithmetic, public signatures, fixtures, or lint exceptions changed.
+The final Python suite passed all 287 tests, and Rust/C/WebAssembly checks passed, including 5052 WebAssembly rows with equal bits.
+The gate stopped at staticcheck because its default cache is read-only; rerunning with XDG_CACHE_HOME in target/lint-cache.
