@@ -73,6 +73,14 @@ static int32_t call_hdd_monthly_hitchin(const mxArray **a, size_t k, void *o, rm
 static int32_t call_hdd_monthly_hitchin_f32(const mxArray **a, size_t k, void *o, rm_energybasic_error_detail *d) { return rm_energybasic_hdd_monthly_hitchin_f32(((float *)mxGetData(a[0]))[k], ((float *)mxGetData(a[1]))[k], ((float *)mxGetData(a[2]))[k], ((float *)mxGetData(a[3]))[k], (float *)o, d); }
 static int32_t call_cdd_monthly_hitchin(const mxArray **a, size_t k, void *o, rm_energybasic_error_detail *d) { return rm_energybasic_cdd_monthly_hitchin(((double *)mxGetData(a[0]))[k], ((double *)mxGetData(a[1]))[k], ((double *)mxGetData(a[2]))[k], ((double *)mxGetData(a[3]))[k], (double *)o, d); }
 static int32_t call_cdd_monthly_hitchin_f32(const mxArray **a, size_t k, void *o, rm_energybasic_error_detail *d) { return rm_energybasic_cdd_monthly_hitchin_f32(((float *)mxGetData(a[0]))[k], ((float *)mxGetData(a[1]))[k], ((float *)mxGetData(a[2]))[k], ((float *)mxGetData(a[3]))[k], (float *)o, d); }
+static int32_t call_wind_speed_power_law(const mxArray **a, size_t k, void *o, rm_energybasic_error_detail *d) { return rm_energybasic_wind_speed_power_law(((double *)mxGetData(a[0]))[k], ((double *)mxGetData(a[1]))[k], ((double *)mxGetData(a[2]))[k], ((double *)mxGetData(a[3]))[k], (double *)o, d); }
+static int32_t call_wind_speed_power_law_f32(const mxArray **a, size_t k, void *o, rm_energybasic_error_detail *d) { return rm_energybasic_wind_speed_power_law_f32(((float *)mxGetData(a[0]))[k], ((float *)mxGetData(a[1]))[k], ((float *)mxGetData(a[2]))[k], ((float *)mxGetData(a[3]))[k], (float *)o, d); }
+static int32_t call_wind_speed_log_law(const mxArray **a, size_t k, void *o, rm_energybasic_error_detail *d) { return rm_energybasic_wind_speed_log_law(((double *)mxGetData(a[0]))[k], ((double *)mxGetData(a[1]))[k], ((double *)mxGetData(a[2]))[k], ((double *)mxGetData(a[3]))[k], (double *)o, d); }
+static int32_t call_wind_speed_log_law_f32(const mxArray **a, size_t k, void *o, rm_energybasic_error_detail *d) { return rm_energybasic_wind_speed_log_law_f32(((float *)mxGetData(a[0]))[k], ((float *)mxGetData(a[1]))[k], ((float *)mxGetData(a[2]))[k], ((float *)mxGetData(a[3]))[k], (float *)o, d); }
+static int32_t call_wind_speed_site(const mxArray **a, size_t k, void *o, rm_energybasic_error_detail *d) { return rm_energybasic_wind_speed_site(((double *)mxGetData(a[0]))[k], ((double *)mxGetData(a[1]))[k], ((double *)mxGetData(a[2]))[k], ((double *)mxGetData(a[3]))[k], ((double *)mxGetData(a[4]))[k], ((double *)mxGetData(a[5]))[k], ((double *)mxGetData(a[6]))[k], (double *)o, d); }
+static int32_t call_wind_speed_site_f32(const mxArray **a, size_t k, void *o, rm_energybasic_error_detail *d) { return rm_energybasic_wind_speed_site_f32(((float *)mxGetData(a[0]))[k], ((float *)mxGetData(a[1]))[k], ((float *)mxGetData(a[2]))[k], ((float *)mxGetData(a[3]))[k], ((float *)mxGetData(a[4]))[k], ((float *)mxGetData(a[5]))[k], ((float *)mxGetData(a[6]))[k], (float *)o, d); }
+static int32_t call_wind_pressure_at_height(const mxArray **a, size_t k, void *o, rm_energybasic_error_detail *d) { return rm_energybasic_wind_pressure_at_height(((double *)mxGetData(a[0]))[k], ((double *)mxGetData(a[1]))[k], ((double *)mxGetData(a[2]))[k], ((double *)mxGetData(a[3]))[k], ((double *)mxGetData(a[4]))[k], ((double *)mxGetData(a[5]))[k], (double *)o, d); }
+static int32_t call_wind_pressure_at_height_f32(const mxArray **a, size_t k, void *o, rm_energybasic_error_detail *d) { return rm_energybasic_wind_pressure_at_height_f32(((float *)mxGetData(a[0]))[k], ((float *)mxGetData(a[1]))[k], ((float *)mxGetData(a[2]))[k], ((float *)mxGetData(a[3]))[k], ((float *)mxGetData(a[4]))[k], ((float *)mxGetData(a[5]))[k], (float *)o, d); }
 static const Binding bindings[] = {
     {"hdd_mean", 3, call_hdd_mean, call_hdd_mean_f32},
     {"cdd_mean", 3, call_cdd_mean, call_cdd_mean_f32},
@@ -111,4 +119,8 @@ static const Binding bindings[] = {
     {"ach_from_constant_injection", 4, call_ach_from_constant_injection, call_ach_from_constant_injection_f32},
     {"hdd_monthly_hitchin", 4, call_hdd_monthly_hitchin, call_hdd_monthly_hitchin_f32},
     {"cdd_monthly_hitchin", 4, call_cdd_monthly_hitchin, call_cdd_monthly_hitchin_f32},
+    {"wind_speed_power_law", 4, call_wind_speed_power_law, call_wind_speed_power_law_f32},
+    {"wind_speed_log_law", 4, call_wind_speed_log_law, call_wind_speed_log_law_f32},
+    {"wind_speed_site", 7, call_wind_speed_site, call_wind_speed_site_f32},
+    {"wind_pressure_at_height", 6, call_wind_pressure_at_height, call_wind_pressure_at_height_f32},
 };

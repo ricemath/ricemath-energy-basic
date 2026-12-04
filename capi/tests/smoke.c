@@ -174,9 +174,32 @@ static void FN(errors, S)(void) \
     net.c_air = 1e6; net.g_air_out = 0; net.g_air_mass = 0; net.g_mass_out = 0; \
     ERROR(2, FN(two_node_time_constants, S)(&net, pair, NULL)); \
 } \
+static void FN(part3, S)(void) \
+{ \
+    T x; \
+    T out[2] = {0, 0}; T states[2][2]; \
+    const T leaks[6] = {0, (T)0.02, (T)0.5, 4, (T)0.02, (T)0.5}; \
+    const T ambient[2] = {5, 6}; const T heat[2] = {1000, 900}; \
+    const T state[2] = {20, 19}; \
+    const FN(two_node, S) net = {1e6, 2e7, 100, 500, 20}; \
+    FINITE(wind_speed_power_law, 5, 10, 20, (T)0.2); \
+    FINITE(wind_speed_log_law, 5, 10, 20, (T)0.1); \
+    FINITE(wind_speed_site, 5, 10, (T)0.2, 300, 20, (T)0.3, 400); \
+    FINITE(wind_pressure_at_height, (T)1.2, (T)0.6, 5, 10, 20, (T)0.2); \
+    FINITE(neutral_level, leaks, 2, (T)1.2, (T)9.81, 300, 280); \
+    FINITE(stack_flows, leaks, 2, (T)1.2, (T)9.81, 300, 280, out, 2); \
+    CHECK(FN(rc1_simulate, S)((T)0.01, 2e6, 3600, 20, ambient, 2, heat, 2, out, 2, NULL) == 0); \
+    CHECK(FN(rc1_heat_for_setpoints, S)((T)0.01, 2e6, 3600, 20, ambient, 2, heat, 2, out, 2, NULL) == 0); \
+    CHECK(FN(two_node_simulate, S)(&net, 3600, state, ambient, 2, heat, 2, heat, 2, states[0], 2, NULL) == 0); \
+    out[0] = 0; out[1] = 0; \
+    CHECK(FN(temperature_bins, S)(ambient, 2, 0, 10, out, 2, NULL) == 0 && out[0] == 2 && out[1] == 0); \
+    FINITE(degree_days_from_bins, ambient, 2, heat, 2, 18, 0); \
+    FINITE(bin_energy, ambient, 2, heat, 2, 100, 18, (T)0.8); \
+} \
 static void FN(appended, S)(void) \
 { \
     T x; \
+    FN(part3, S)(); \
     const T a[3] = {0, 5, 10}; \
     const T b[3] = {45, 35, 25}; \
     T r3[3]; \
