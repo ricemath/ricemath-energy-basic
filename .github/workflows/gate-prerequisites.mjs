@@ -14,7 +14,7 @@ after(() => {
   for (const root of temporaryRoots) rmSync(root, { recursive: true, force: true });
 });
 
-function fixture({ missingTool, missingTarget, rustupFails, missingModule, missingComponent, missingJs } = {}) {
+function fixture({ missingTool, missingTarget, rustupFails, missingModule, missingComponent, missingJs, allowComponents } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'gate-prerequisites-'));
   temporaryRoots.push(root);
   const bin = join(root, 'bin');
@@ -26,11 +26,11 @@ function fixture({ missingTool, missingTarget, rustupFails, missingModule, missi
     if (name === missingTool || name === missingJs) continue;
     let body = 'exit 0';
     if (name === 'cargo') {
-      body = `case "$*" in
+      body = missingComponent || allowComponents ? `case "$*" in
         'fmt --version') ${missingComponent === 'rustfmt' ? 'exit 1' : 'exit 0'};;
         'clippy --version') ${missingComponent === 'clippy' ? 'exit 1' : 'exit 0'};;
         *) echo 'unexpected cargo invocation' >&2; exit 73;;
-      esac`;
+      esac` : "echo 'unexpected cargo invocation' >&2; exit 73";
     } else if (name === 'rustup') {
       body = rustupFails ? 'exit 9' : `printf '%s\\n' ${targets.filter((target) => target !== missingTarget).join(' ')}`;
     } else if (name === 'perl' && missingModule?.startsWith('FFI')) {
@@ -101,7 +101,7 @@ for (const line of [`actions/checkout@${'a'.repeat(39)} # v4`, `actions/checkout
 }
 
 test('all prerequisites present allows the first build check', () => {
-  const { root, env } = fixture();
+  const { root, env } = fixture({ allowComponents: true });
   const result = spawnSync('/bin/bash', ['tools/gate.sh'], { cwd: root, env, encoding: 'utf8', timeout: 2000 });
   assert.equal(result.status, 73, result.stdout + result.stderr);
   assert.match(result.stderr, /unexpected cargo invocation/);
