@@ -75,7 +75,7 @@ await test("Given every f64 member, When coverage runs, Then missing bindings fa
   coverage(functions);
   const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
   const ids = [...source.matchAll(/@customfunction (\w+)/g)].map(
-    (match): string => match[1] as string,
+    (match): string => (match[1] ?? ""),
   );
   assert.equal(new Set(ids).size, ids.length);
   assert.deepEqual(
@@ -120,7 +120,7 @@ await test("Given native fixture results, When every R line runs, Then bits and 
       cwd: new URL("../../", import.meta.url),
       encoding: "utf8",
       timeout: 30000,
-      maxBuffer: 32 * 1024 * 1024,
+      maxBuffer: 256 * 1024 * 1024,
     },
   );
   assert.equal(extended.status, 0, extended.stderr);
