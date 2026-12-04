@@ -3,7 +3,6 @@
 #include <stdio.h>
 #include <string.h>
 #include <stddef.h>
-#include <corecrt.h>
 #include <stdint.h>
 #include <minwindef.h>
 #include <winnt.h>
