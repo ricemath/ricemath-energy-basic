@@ -9,7 +9,7 @@
  * Kinds: 1 invalid_input, 2 no_value, 3 null_pointer, 4 panic, 5 unknown_error.
  * A core error name selects the C parameter with the same name first;
  * otherwise c_air, c_mass, g_air_out, g_air_mass, g_mass_out select net,
- * and t_min, t_max select days. Unknown selector codes are invalid_input
+ * and t_min, t_max select days; z, c, n select leaks. Unknown selector codes are invalid_input
  * at kind or method.
  * Every pointer except detail must be nonnull, even for length 0.
  * Null checks precede core checks; the first null in parameter order counts.
