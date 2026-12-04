@@ -139,7 +139,6 @@ The package `ricemath_energy_basic` in `python/` binds the C library with ctypes
 The package is not published; see [docs/python.md](docs/python.md).
 
 - MATLAB/Octave functions call the C library through one MEX gateway; see [docs/matlab.md](docs/matlab.md).
-
 ## Citations and licence
 
 The [specifications](spec/) record these method citations with `read: none` and `locator: missing`.
