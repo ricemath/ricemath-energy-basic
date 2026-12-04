@@ -601,6 +601,65 @@ mod tests {
         }};
     }
 
+
+    macro_rules! export_probe {
+        ($test:ident, $f:ident, $expected:expr, ($($arg:expr),+), $bad:ident, $code:expr, $field:literal, $start:expr, ($($out:ident),+)) => {
+            #[test]
+            fn $test() {
+                let expected: [Real; _] = $expected;
+                for mode in 0..expected.len() + 2 {
+                    let $bad = mode == 1;
+                    let mut values = expected.map(|_| 123.0);
+                    let pointers = values.each_mut().map(core::ptr::from_mut);
+                    let [$($out),+] = core::array::from_fn(|i| {
+                        if mode == i + 2 { core::ptr::null_mut() } else { *pointers.get(i).unwrap() }
+                    });
+                    let mut detail = dirty_detail();
+                    // SAFETY: pointers reference disjoint live storage or are null for boundary checks.
+                    let status = unsafe { $f($($arg,)+ $($out,)+ &raw mut detail) };
+                    if mode == 0 {
+                        assert_eq!(status, 0);
+                        assert_eq!(values.map(Real::to_bits), expected.map(Real::to_bits));
+                        assert_eq!(detail, EMPTY_DETAIL);
+                    } else {
+                        let (code, field) = if mode == 1 { ($code, $field) }
+                            else { (3 + 256 * i32::try_from($start + mode - 1).unwrap(), stringify!($($out),+)) };
+                        assert_eq!(status, code);
+                        assert_eq!(detail.code, code);
+                        if mode == 1 { text_matches(&detail.field, field); }
+                        assert_eq!(values.map(Real::to_bits), expected.map(|_| Real::to_bits(123.0)));
+                    }
+                }
+            }
+        };
+    }
+    macro_rules! export_cases {
+        ($hdd_single_triangle:ident, $cdd_single_triangle:ident, $hdd_double_triangle:ident, $cdd_double_triangle:ident, $ach_from_decay:ident, $ach_from_constant_injection:ident, $hdd_monthly_hitchin:ident, $cdd_monthly_hitchin:ident, $degree_day_regression:ident, $variable_base_fit:ident, $ach_from_decay_series:ident, $degree_days_hitchin_months:ident) => {
+            export_probe!(hdd_single_triangle, $hdd_single_triangle, [daily::hdd_single_triangle(5.0, 15.0, 18.0).unwrap()], (if bad { Real::NAN } else { 5.0 }, 15.0, 18.0), bad, 257, "t_min", 3, (out));
+            export_probe!(cdd_single_triangle, $cdd_single_triangle, [daily::cdd_single_triangle(5.0, 15.0, 18.0).unwrap()], (if bad { Real::NAN } else { 5.0 }, 15.0, 18.0), bad, 257, "t_min", 3, (out));
+            export_probe!(hdd_double_triangle, $hdd_double_triangle, [daily::hdd_double_triangle(5.0, 15.0, 7.0, 18.0).unwrap()], (if bad { Real::NAN } else { 5.0 }, 15.0, 7.0, 18.0), bad, 257, "t_min", 4, (out));
+            export_probe!(cdd_double_triangle, $cdd_double_triangle, [daily::cdd_double_triangle(5.0, 15.0, 7.0, 18.0).unwrap()], (if bad { Real::NAN } else { 5.0 }, 15.0, 7.0, 18.0), bad, 257, "t_min", 4, (out));
+            export_probe!(ach_from_decay, $ach_from_decay, [infiltration::ach_from_decay(1000.0, 500.0, 0.0, 2.0).unwrap()], (if bad { Real::NAN } else { 1000.0 }, 500.0, 0.0, 2.0), bad, 257, "c0", 4, (out));
+            export_probe!(ach_from_constant_injection, $ach_from_constant_injection, [infiltration::ach_from_constant_injection(2.0, 2.0, 0.0, 1.0).unwrap()], (if bad { Real::NAN } else { 2.0 }, 2.0, 0.0, 1.0), bad, 257, "rate", 4, (out));
+            export_probe!(hdd_monthly_hitchin, $hdd_monthly_hitchin, [monthly::hdd_monthly_hitchin(18.0, 18.0, 0.5, 30.0).unwrap()], (if bad { Real::NAN } else { 18.0 }, 18.0, 0.5, 30.0), bad, 257, "t_mean", 4, (out));
+            export_probe!(cdd_monthly_hitchin, $cdd_monthly_hitchin, [monthly::cdd_monthly_hitchin(18.0, 18.0, 0.5, 30.0).unwrap()], (if bad { Real::NAN } else { 18.0 }, 18.0, 0.5, 30.0), bad, 257, "t_mean", 4, (out));
+            export_probe!(degree_day_regression, $degree_day_regression, fit::degree_day_regression(&[5.0, 10.0, 20.0], &[23.0, 13.0, 3.0], 15.0, DegreeDayKind::Heating).unwrap(), ([5.0, 10.0, 20.0].as_ptr(), if bad { 0 } else { 3 }, [23.0, 13.0, 3.0].as_ptr(), 3, 15.0, 0), bad, 257, "t_mean", 6, (intercept, slope, r_squared));
+            export_probe!(variable_base_fit, $variable_base_fit, fit::variable_base_fit(&[5.0, 10.0, 20.0], &[23.0, 13.0, 3.0], DegreeDayKind::Heating, 5.0, 25.0, 40).unwrap(), ([5.0, 10.0, 20.0].as_ptr(), if bad { 0 } else { 3 }, [23.0, 13.0, 3.0].as_ptr(), 3, 0, 5.0, 25.0, 40), bad, 257, "t_mean", 8, (base_out, intercept, slope, r_squared));
+            export_probe!(ach_from_decay_series, $ach_from_decay_series, [infiltration::ach_from_decay_series(&[0.0, 1.0, 2.0], &[8.0, 4.0, 2.0], 0.0).unwrap()], ([0.0, 1.0, 2.0].as_ptr(), if bad { 0 } else { 3 }, [8.0, 4.0, 2.0].as_ptr(), 3, 0.0), bad, 257, "times", 5, (out));
+            export_probe!(degree_days_hitchin_months, $degree_days_hitchin_months, [monthly::degree_days_hitchin_months(&[[18.0, 30.0]], 18.0, 0.5, DegreeDayKind::Heating).unwrap()], ([[18.0, 30.0]].as_ptr(), if bad { 0 } else { 1 }, 18.0, 0.5, 0), bad, 257, "months", 5, (out));
+        };
+    }
+    mod export_wide {
+        use super::*;
+        type Real = f64;
+        export_cases!(rm_energybasic_hdd_single_triangle, rm_energybasic_cdd_single_triangle, rm_energybasic_hdd_double_triangle, rm_energybasic_cdd_double_triangle, rm_energybasic_ach_from_decay, rm_energybasic_ach_from_constant_injection, rm_energybasic_hdd_monthly_hitchin, rm_energybasic_cdd_monthly_hitchin, rm_energybasic_degree_day_regression, rm_energybasic_variable_base_fit, rm_energybasic_ach_from_decay_series, rm_energybasic_degree_days_hitchin_months);
+    }
+    mod export_narrow {
+        use super::*;
+        type Real = f32;
+        export_cases!(rm_energybasic_hdd_single_triangle_f32, rm_energybasic_cdd_single_triangle_f32, rm_energybasic_hdd_double_triangle_f32, rm_energybasic_cdd_double_triangle_f32, rm_energybasic_ach_from_decay_f32, rm_energybasic_ach_from_constant_injection_f32, rm_energybasic_hdd_monthly_hitchin_f32, rm_energybasic_cdd_monthly_hitchin_f32, rm_energybasic_degree_day_regression_f32, rm_energybasic_variable_base_fit_f32, rm_energybasic_ach_from_decay_series_f32, rm_energybasic_degree_days_hitchin_months_f32);
+    }
+
     #[test]
     fn scalar_bits_match_core() {
         check! { bits, rm_energybasic_hdd_mean, rm_energybasic_hdd_mean_f32, daily::hdd_mean, (5.0, 15.0, 18.0) }
