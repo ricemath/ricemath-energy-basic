@@ -6,3 +6,4 @@ New typed boundary tests failed on all 24 missing symbols as expected; implement
 Expanded replay to the triangle, tracer-gas, Hitchin and variable-base fixture formats, comparing C outputs and complete details against the core in both precisions.
 Focused C package tests now pass (44 unit tests, four fixture replays and the concurrency test). Added both-precision C smoke calls and documented all twelve functions; checking lint before the full gate.
 Kept the implementation within the 400-line budget using the repository's existing compact macro invocation style. Strengthened checks to verify the field for each null fit output; running the full gate.
+Full gate caught C cognitive-complexity and declaration-style findings in the expanded smoke function. Split it into triangle, tracer, Hitchin and regression checks without adding exceptions.
