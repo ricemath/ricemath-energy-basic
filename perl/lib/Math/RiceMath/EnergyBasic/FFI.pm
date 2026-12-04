@@ -82,10 +82,10 @@ sub argument_types {
     my ( $name, $arg, $real ) = @_;
     my $network = $real eq 'float' ? 'Net32' : 'Net';
     return "record(Math::RiceMath::EnergyBasic::FFI::$network)*" if $arg eq 'net';
-    return "$real\[2\]"              if $arg eq 'state';
-    return ( "$real\[\]", 'size_t' ) if is_list( $name, $arg );
-    return 'sint32'                  if $arg eq 'kind' || $arg eq 'method';
-    return 'size_t'                  if $arg eq 'steps';
+    return "$real\[2\]"                                          if $arg eq 'state';
+    return ( "$real\[\]", 'size_t' )                             if is_list( $name, $arg );
+    return 'sint32' if $arg eq 'kind' || $arg eq 'method';
+    return 'size_t' if $arg eq 'steps';
     return $real;
 }
 
