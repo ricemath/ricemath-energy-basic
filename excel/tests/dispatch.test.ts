@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
 import { test } from "node:test";
 import { EnergyBasicError, load, STATUS } from "../../wasm/js/energy-basic.js";
 import { call, engine, setEngine, setErrorFactory } from "../src/engine.ts";
@@ -59,4 +60,40 @@ await test("error factory receives mapped kinds; unrelated errors pass through",
       }),
     (error: unknown): boolean => error === original,
   );
+});
+
+const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
+await test("Excel gate skips missing tools and ends green", (): void => {
+  const section = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
+  assert.ok(section.startsWith("JS_TOOLS="));
+  const result = spawnSync("bash", ["-eu"], {
+    input:
+      'step() { echo "$*"; }; have() { echo "SKIPPED: $1"; return 1; }; command() { return 1; };\n' +
+      section,
+    encoding: "utf8",
+    timeout: 5000,
+    cwd: new URL("../../", import.meta.url),
+  });
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /SKIPPED: tsc/);
+  assert.match(result.stdout, /SKIPPED: eslint/);
+  assert.match(result.stdout, /GATE GREEN\n$/);
+});
+
+await test("gate rejects lint exceptions missing a rule or reason with file and line", (): void => {
+  const checker = gate.split("<<'PYEXCEL'\n")[1]?.split("\nPYEXCEL")[0];
+  assert.ok(checker);
+  const disable = "// eslint" + "-disable";
+  for (const comment of [disable, `${disable}-next-line -- reason`, `${disable}-next-line rule`]) {
+    const input = `import pathlib
+class Sample:
+    suffix = ".ts"
+    def read_text(self): return ${JSON.stringify(comment)}
+    def __str__(self): return "excel/src/example.ts"
+pathlib.Path.rglob = lambda self, pattern: [Sample()]
+${checker}`;
+    const result = spawnSync("python3", ["-I", "-c", input], { encoding: "utf8", timeout: 5000 });
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stdout, /excel\/src\/example.ts:1: lint exception/);
+  }
 });
