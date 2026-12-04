@@ -27,7 +27,8 @@ function coverage(bindings: object): void {
 }
 function inputs(name: string, v: number[]): unknown[] {
   const column = (values: number[]): number[][] => [values];
-  if (name === "power_law_fit") return [column(v.slice(2, 2 + v[0]!)), column(v.slice(2 + v[0]!))];
+  if (name === "power_law_fit")
+    return [column(v.slice(2, 2 + (v[0] as number))), column(v.slice(2 + (v[0] as number)))];
   if (name.endsWith("_hourly")) return [column(v.slice(1)), v[0]];
   if (name === "degree_day_sum")
     return [
@@ -36,7 +37,9 @@ function inputs(name: string, v: number[]): unknown[] {
     ];
   if (name === "neutral_level" || name === "stack_flows")
     return [
-      Array.from({ length: v[4]! / 3 }, (_, i): number[] => v.slice(5 + i * 3, 8 + i * 3)),
+      Array.from({ length: (v[4] as number) / 3 }, (_, i): number[] =>
+        v.slice(5 + i * 3, 8 + i * 3),
+      ),
       ...v.slice(0, 4),
     ];
   if (name === "two_node_steady" || name === "two_node_time_constants")
@@ -73,7 +76,9 @@ function inputs(name: string, v: number[]): unknown[] {
 await test("Given every f64 member, When coverage runs, Then missing bindings fail with their member name", async (): Promise<void> => {
   coverage(functions);
   const source = await readFile(new URL("../src/functions.ts", import.meta.url), "utf8");
-  const ids = [...source.matchAll(/@customfunction (\w+)/g)].map((match): string => match[1]!);
+  const ids = [...source.matchAll(/@customfunction (\w+)/g)].map(
+    (match): string => match[1] as string,
+  );
   assert.equal(new Set(ids).size, ids.length);
   assert.deepEqual(
     ids.sort(),
@@ -85,7 +90,9 @@ await test("Given every f64 member, When coverage runs, Then missing bindings fa
     const missing = { ...functions };
     Reflect.deleteProperty(missing, snake(member));
     assert.throws(
-      (): void => coverage(missing),
+      (): void => {
+        coverage(missing);
+      },
       (error: unknown): boolean => error instanceof Error && error.message.includes(member),
     );
   }

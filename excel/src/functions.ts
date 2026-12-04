@@ -241,30 +241,40 @@ export function power_law_fit(dp: number[][], q: number[][]): number[][] {
 function pairs(values: number[][]): [number, number][] {
   if (values.some((row): boolean => row.length !== 2))
     throw new EnergyBasicError(100, "bad_call", "", "expected pairs");
-  return values.map((row): [number, number] => [row[0]!, row[1]!]);
+  return values.map((row): [number, number] => [row[0] as number, row[1] as number]);
 }
 function triples(values: number[][]): [number, number, number][] {
   if (values.some((row): boolean => row.length !== 3))
     throw new EnergyBasicError(100, "bad_call", "", "expected triples");
-  return values.map((row): [number, number, number] => [row[0]!, row[1]!, row[2]!]);
+  return values.map((row): [number, number, number] => [
+    row[0] as number,
+    row[1] as number,
+    row[2] as number,
+  ]);
 }
 function network(values: number[][]): TwoNode {
   const v = values.flat();
   if (v.length !== 5)
     throw new EnergyBasicError(100, "bad_call", "", "expected five network fields");
-  return { cAir: v[0]!, cMass: v[1]!, gAirOut: v[2]!, gAirMass: v[3]!, gMassOut: v[4]! };
+  return {
+    cAir: v[0] as number,
+    cMass: v[1] as number,
+    gAirOut: v[2] as number,
+    gAirMass: v[3] as number,
+    gMassOut: v[4] as number,
+  };
 }
 function selector<T>(value: number, table: readonly T[]): T {
   if (!Number.isInteger(value) || value < 0 || value >= table.length)
     throw new EnergyBasicError(100, "bad_call", "", "invalid selector");
-  return table[value]!;
+  return table[value] as T;
 }
 const kinds = Object.freeze(["heating", "cooling"] as const);
 const methods = Object.freeze(["mean", "met_office", "single_sine"] as const);
 
 /** Returns effective leakage area.
  * @customfunction LEAKAGE_AREA
- * @param c Capacity (J/K) or flow coefficient (volume/time/pressure^n), finite and positive for RC; nonnegative for leakage.
+ * @param c Flow coefficient, finite and nonnegative, in volume/time/pressure^n.
  * @param n Dimensionless exponent, finite, greater than zero and at most one.
  * @param dp_ref Reference pressure, finite and positive, in Pa.
  * @param rho Density, finite and positive, in kg/m^3.
@@ -299,7 +309,7 @@ export function superpose_flows(q_stack: number, q_wind: number, n: number, b: n
  * @param rho_out Outside density, finite and positive, in kg/m^3.
  * @param g Gravity, finite and positive, in m/s^2.
  * @param t_in Inside absolute temperature, finite and positive, in K.
- * @param t_out Outside temperature, finite, in degrees; absolute positive K for stack.
+ * @param t_out Outside absolute temperature, finite and positive, in K.
  * @returns Height in m.
  */
 export function neutral_level(
@@ -318,7 +328,7 @@ export function neutral_level(
  * @param rho_out Outside density, finite and positive, in kg/m^3.
  * @param g Gravity, finite and positive, in m/s^2.
  * @param t_in Inside absolute temperature, finite and positive, in K.
- * @param t_out Outside temperature, finite, in degrees; absolute positive K for stack.
+ * @param t_out Outside absolute temperature, finite and positive, in K.
  * @returns Column: total inflow, then signed opening flows in volume/time.
  */
 export function stack_flows(
@@ -338,7 +348,7 @@ export function stack_flows(
 /** Returns the one-node time constant.
  * @customfunction RC1_TIME_CONSTANT
  * @param r Resistance, finite and positive, in K/W.
- * @param c Capacity (J/K) or flow coefficient (volume/time/pressure^n), finite and positive for RC; nonnegative for leakage.
+ * @param c Capacity, finite and positive, in J/K.
  * @returns Time in s.
  */
 export function rc1_time_constant(r: number, c: number): number {
@@ -348,7 +358,7 @@ export function rc1_time_constant(r: number, c: number): number {
 /** Returns the steady node temperature.
  * @customfunction RC1_STEADY
  * @param r Resistance, finite and positive, in K/W.
- * @param t_out Outside temperature, finite, in degrees; absolute positive K for stack.
+ * @param t_out Outside temperature, finite, in degrees.
  * @param q Heat input, finite, in W.
  * @returns Temperature in degrees.
  */
@@ -359,10 +369,10 @@ export function rc1_steady(r: number, t_out: number, q: number): number {
 /** Advances one thermal step.
  * @customfunction RC1_STEP
  * @param r Resistance, finite and positive, in K/W.
- * @param c Capacity (J/K) or flow coefficient (volume/time/pressure^n), finite and positive for RC; nonnegative for leakage.
+ * @param c Capacity, finite and positive, in J/K.
  * @param dt Time step, finite and nonnegative (positive for setpoints), in s.
  * @param t0 Initial temperature, finite, in degrees.
- * @param t_out Outside temperature, finite, in degrees; absolute positive K for stack.
+ * @param t_out Outside temperature, finite, in degrees.
  * @param q Heat input, finite, in W.
  * @returns Temperature in degrees.
  */
@@ -380,10 +390,10 @@ export function rc1_step(
 /** Returns heat to reach a setpoint.
  * @customfunction RC1_HEAT_FOR_SETPOINT
  * @param r Resistance, finite and positive, in K/W.
- * @param c Capacity (J/K) or flow coefficient (volume/time/pressure^n), finite and positive for RC; nonnegative for leakage.
+ * @param c Capacity, finite and positive, in J/K.
  * @param dt Time step, finite and nonnegative (positive for setpoints), in s.
  * @param t0 Initial temperature, finite, in degrees.
- * @param t_out Outside temperature, finite, in degrees; absolute positive K for stack.
+ * @param t_out Outside temperature, finite, in degrees.
  * @param t_set Set temperature, finite, in degrees.
  * @returns Heat input in W.
  */
@@ -401,10 +411,10 @@ export function rc1_heat_for_setpoint(
 /** Runs the one-node series; input ranges must have equal nonzero lengths.
  * @customfunction RC1_SIMULATE
  * @param r Resistance, finite and positive, in K/W.
- * @param c Capacity (J/K) or flow coefficient (volume/time/pressure^n), finite and positive for RC; nonnegative for leakage.
+ * @param c Capacity, finite and positive, in J/K.
  * @param dt Time step, finite and nonnegative (positive for setpoints), in s.
  * @param t0 Initial temperature, finite, in degrees.
- * @param t_out Outside temperature, finite, in degrees; absolute positive K for stack. Range read row by row.
+ * @param t_out Outside temperature, finite, in degrees. Range read row by row.
  * @param q Heat input, finite, in W. Range read row by row.
  * @returns Column of temperatures in degrees.
  */
@@ -426,10 +436,10 @@ export function rc1_simulate(
 /** Runs the one-node series; input ranges must have equal nonzero lengths.
  * @customfunction RC1_HEAT_FOR_SETPOINTS
  * @param r Resistance, finite and positive, in K/W.
- * @param c Capacity (J/K) or flow coefficient (volume/time/pressure^n), finite and positive for RC; nonnegative for leakage.
+ * @param c Capacity, finite and positive, in J/K.
  * @param dt Time step, finite and nonnegative (positive for setpoints), in s.
  * @param t0 Initial temperature, finite, in degrees.
- * @param t_out Outside temperature, finite, in degrees; absolute positive K for stack. Range read row by row.
+ * @param t_out Outside temperature, finite, in degrees. Range read row by row.
  * @param t_set Set temperature, finite, in degrees. Range read row by row.
  * @returns Column of heat inputs in W.
  */
@@ -451,7 +461,7 @@ export function rc1_heat_for_setpoints(
 /** Evaluates the two-node thermal network.
  * @customfunction TWO_NODE_STEADY
  * @param net Five fields: c_air, c_mass (positive J/K), g_air_out, g_air_mass, g_mass_out (nonnegative W/K), all finite.
- * @param t_out Outside temperature, finite, in degrees; absolute positive K for stack.
+ * @param t_out Outside temperature, finite, in degrees.
  * @param q_air Air heat input, finite, in W.
  * @param q_mass Mass heat input, finite, in W.
  * @returns One row: air, mass temperatures in degrees.
@@ -479,7 +489,7 @@ export function two_node_time_constants(net: number[][]): number[][] {
  * @param net Five fields: c_air, c_mass (positive J/K), g_air_out, g_air_mass, g_mass_out (nonnegative W/K), all finite.
  * @param dt Time step, finite and nonnegative (positive for setpoints), in s.
  * @param state One pair [air, mass], finite temperatures in degrees.
- * @param t_out Outside temperature, finite, in degrees; absolute positive K for stack.
+ * @param t_out Outside temperature, finite, in degrees.
  * @param q_air Air heat input, finite, in W.
  * @param q_mass Mass heat input, finite, in W.
  * @returns One row: air, mass temperatures in degrees.
@@ -493,7 +503,14 @@ export function two_node_step(
   q_mass: number,
 ): number[][] {
   return call(() => [
-    engine().f64.twoNodeStep(network(net), dt, pairs([state.flat()])[0]!, t_out, q_air, q_mass),
+    engine().f64.twoNodeStep(
+      network(net),
+      dt,
+      pairs([state.flat()])[0] as [number, number],
+      t_out,
+      q_air,
+      q_mass,
+    ),
   ]);
 }
 
@@ -502,7 +519,7 @@ export function two_node_step(
  * @param net Five fields: c_air, c_mass (positive J/K), g_air_out, g_air_mass, g_mass_out (nonnegative W/K), all finite.
  * @param dt Time step, finite and nonnegative (positive for setpoints), in s.
  * @param state One pair [air, mass], finite temperatures in degrees.
- * @param t_out Outside temperature, finite, in degrees; absolute positive K for stack. Range read row by row.
+ * @param t_out Outside temperature, finite, in degrees. Range read row by row.
  * @param q_air Air heat input, finite, in W. Range read row by row.
  * @param q_mass Mass heat input, finite, in W. Range read row by row.
  * @returns Rows: air, mass temperatures in degrees for each step; equal nonempty input lengths.
@@ -519,7 +536,7 @@ export function two_node_simulate(
     engine().f64.twoNodeSimulate(
       network(net),
       dt,
-      pairs([state.flat()])[0]!,
+      pairs([state.flat()])[0] as [number, number],
       t_out.flat(),
       q_air.flat(),
       q_mass.flat(),
@@ -757,9 +774,9 @@ export function bin_energy(
 
 /** Returns enhanced infiltration flow.
  * @customfunction ENHANCED_FLOW
- * @param c Capacity (J/K) or flow coefficient (volume/time/pressure^n), finite and positive for RC; nonnegative for leakage.
+ * @param c Flow coefficient, finite and nonnegative, in volume/time/pressure^n.
  * @param n Dimensionless exponent, finite, greater than zero and at most one.
- * @param dt Time step, finite and nonnegative (positive for setpoints), in s.
+ * @param dt Temperature difference, finite, either sign, in coefficient units.
  * @param wind Wind speed, finite and nonnegative, in coefficient units.
  * @param c_stack Stack coefficient, finite and nonnegative, in consistent units.
  * @param c_wind Wind coefficient, finite and nonnegative, in consistent units.
@@ -784,7 +801,7 @@ export function enhanced_flow(
  * @param g Gravity, finite and positive, in m/s^2.
  * @param height Height above neutral level, finite, in m.
  * @param t_in Inside absolute temperature, finite and positive, in K.
- * @param t_out Outside temperature, finite, in degrees; absolute positive K for stack.
+ * @param t_out Outside temperature, finite, in degrees.
  * @returns Pressure in Pa for SI inputs.
  */
 export function stack_pressure(

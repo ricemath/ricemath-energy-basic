@@ -129,3 +129,23 @@ await test("Given invalid inputs in each module, When called, Then Excel NUM err
     );
   }
 });
+
+await test("Given malformed ranges and selectors, When called, Then Excel VALUE errors identify invalid call shapes", (): void => {
+  for (const [name, input] of [
+    ["neutral_level", [[[0, 1]], 1.2, 9.81, 300, 280]],
+    ["two_node_step", [[[1, 1, 1, 1, 1]], 1, [[20]], 0, 0, 0]],
+    ["degree_day_sum", [[[0, 20]], 10, 0.5, 0]],
+    ["degree_day_sum", [[[0, 20]], 10, 0, Infinity]],
+    ["degree_days_from_bins", [[[0]], [[24]], 10, -1]],
+  ] as const) {
+    assert.throws(
+      (): unknown =>
+        Reflect.apply(
+          Reflect.get(functions, name) as (...args: unknown[]) => unknown,
+          undefined,
+          input,
+        ),
+      /#VALUE!/,
+    );
+  }
+});
