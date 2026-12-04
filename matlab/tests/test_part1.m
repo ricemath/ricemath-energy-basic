@@ -9,28 +9,35 @@ end
 %! names = {'hdd_mean', 'rc1_step', 'power_law_flow'};
 %! for name = names
 %!     for precision = {'f64', 'f32'}
+%!         found = false;
 %!         for index = 1:numel(rows)
 %!             fields = strsplit(rows{index}, '\t');
-%!             if numel(fields) < 6 || ~strcmp(fields{1}, precision{1}) || ...
-%!                 ~strcmp(fields{2}, name{1}) || ~strcmp(fields{4}, 'ok')
+%!             if numel(fields) ~= 8 || ~strcmp(fields{2}, precision{1}) || ...
+%!                 ~strcmp(fields{3}, name{1}) || ~strcmp(fields{6}, '0')
 %!                 continue;
 %!             end
-%!             args = num2cell(str2double(strsplit(fields{3}, ',')));
+%!             % The Rust run writes f64 bit patterns, including widened f32 results.
+%!             hex = strsplit(fields{5}, ',');
+%!             bits = bitor(bitshift(uint64(cellfun(@(x) hex2dec(x(1:8)), hex)), 32), ...
+%!                          uint64(cellfun(@(x) hex2dec(x(9:16)), hex)));
+%!             args = num2cell(typecast(bits, 'double'));
+%!             expected = bitor(bitshift(uint64(hex2dec(fields{7}(1:8))), 32), ...
+%!                              uint64(hex2dec(fields{7}(9:16))));
 %!             if strcmp(precision{1}, 'f32')
 %!                 args = cellfun(@single, args, 'UniformOutput', false);
 %!             end
 %!             actual = feval(['ricemath.energybasic.', name{1}], args{:});
 %!             if strcmp(precision{1}, 'f32')
 %!                 assert(isa(actual, 'single'));
-%!                 assert(typecast(actual, 'uint32'), uint32(hex2dec(fields{6})));
+%!                 assert(typecast(actual, 'uint32'), ...
+%!                        typecast(single(typecast(expected, 'double')), 'uint32'));
 %!             else
-%!                 expected = bitor(bitshift(uint64(hex2dec(fields{6}(1:8))), 32), ...
-%!                                  uint64(hex2dec(fields{6}(9:16))));
 %!                 assert(typecast(actual, 'uint64'), expected);
 %!             end
+%!             found = true;
 %!             break;
 %!         end
-%!         assert(index < numel(rows));
+%!         assert(found);
 %!     end
 %! end
 

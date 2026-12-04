@@ -5,3 +5,4 @@ Run focused checks and the full gate; record results and limitations here.
 Confirmed retained tests fail before implementation (generator missing); added scalar generator, gateway, broadcasting helper and lint configuration.
 Added all four MATLAB gate steps and AGENTS rule. Focused checks found unsupported --ci on mh_style/mh_lint; use their --brief mode and mh_metric --ci.
 Focused generator and Python lint pass. Correcting MATLAB help indentation with mh_style, then running the complete gate.
+Corrected retained bit tests to consume the actual eight-column Rust results (hex f64 inputs and widened f32 outputs); compiling C against minimal local ABI declarations because Octave is absent.
