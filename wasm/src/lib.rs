@@ -1068,9 +1068,21 @@ mod tests {
         for (number, args, reason) in [
             (60, vec![5.0, 15.0, 18.0], "unknown function number"),
             (52, vec![], "wrong argument count"),
-            (53, vec![1.2, 9.81, 300.0, 280.0, 1.0, 0.0], "wrong argument count"),
-            (54, vec![1.0, 1.0, 1.0, 20.0, 2.0, 1.0], "wrong argument count"),
-            (55, vec![1.0, 1.0, 1.0, 20.0, 0.5, 0.0], "expected a whole number"),
+            (
+                53,
+                vec![1.2, 9.81, 300.0, 280.0, 1.0, 0.0],
+                "wrong argument count",
+            ),
+            (
+                54,
+                vec![1.0, 1.0, 1.0, 20.0, 2.0, 1.0],
+                "wrong argument count",
+            ),
+            (
+                55,
+                vec![1.0, 1.0, 1.0, 20.0, 0.5, 0.0],
+                "expected a whole number",
+            ),
             (56, vec![], "wrong argument count"),
             (57, vec![0.0, 1.0, 0.0, 0.0, 3.0], "wrong argument count"),
             (58, vec![10.0, 0.5, 0.0, 0.0], "expected a whole number"),
