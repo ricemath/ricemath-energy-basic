@@ -542,7 +542,7 @@ macro_rules! remaining_replay {
             use super::*;
             $(use c::$f as $name;)+
             type Real = $t;
-            fn dispatch(row: &Row<'_>, lists: &[&str]) {
+            fn wind(row: &Row<'_>) {
                 let a = numbers::<Real>(row.args);
                 let mut expected = vec![123.0]; let mut actual = expected.clone();
                 match row.function {
@@ -566,6 +566,13 @@ macro_rules! remaining_replay {
                         remaining_check!(row, "rho cp speed_ref z_ref z alpha out", power_law::wind_pressure_at_height(rho, cp, speed_ref, z_ref, z, alpha).map(|v| *expected.first_mut().unwrap() = v), expected, actual,
                             |d| wind_pressure_at_height(rho, cp, speed_ref, z_ref, z, alpha, actual.as_mut_ptr(), d));
                     }
+                    _ => unreachable!(),
+                }
+            }
+            fn dispatch(row: &Row<'_>, lists: &[&str]) {
+                let a = numbers::<Real>(row.args);
+                let mut expected = vec![123.0]; let mut actual = expected.clone();
+                match row.function {
                     "neutral_level" | "stack_flows" => {
                         let &[rho, g, ti, to, ref rest @ ..] = a.as_slice() else { panic!("bad leaks") };
                         let leaks: Vec<_> = rest.chunks_exact(3).map(|p| { let &[z, c, n] = p else { unreachable!() }; [z, c, n] }).collect();
@@ -627,7 +634,7 @@ macro_rules! remaining_replay {
                             rc2::two_node_simulate(&core, dt, [ta, tm], &t, &qa, &qm, &mut want), want.concat(), got.concat(),
                             |d| two_node_simulate(&net, dt, &[ta, tm], t.as_ptr(), t.len(), qa.as_ptr(), qa.len(), qm.as_ptr(), qm.len(), got.as_mut_ptr(), got.len(), d));
                     }
-                    _ => unreachable!(),
+                    _ => wind(row),
                 }
             }
             #[test]
