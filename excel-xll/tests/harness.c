@@ -3,7 +3,6 @@
 #include <stdio.h>
 #include <string.h>
 #include <stddef.h>
-#include <corecrt.h>
 #include <stdint.h>
 #include <minwindef.h>
 #include <winnt.h>
@@ -64,7 +63,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     }
     check(0, "unexpected registration"); return 1;
 }
-#include "replay.c"
+#include "replay.c" // NOLINT(bugprone-suspicious-include): Compile replay in the harness so the existing gate checks it.
 int main(int argc, char **argv) {
     WCHAR path[1024];
     if (argc < 2 || MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
