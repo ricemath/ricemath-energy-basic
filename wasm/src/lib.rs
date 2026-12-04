@@ -168,23 +168,34 @@ macro_rules! extended {
                     .map(|v| <$t>::from_f64(*v))
                     .collect())
             }
-            fn catalog_48(
-                mut args: &[f64],
-                result: &mut [$t; 4],
-                _output: &mut [$t],
-                detail: &mut RmEnergybasicErrorDetail,
-            ) -> Result<i32, Fault> {
-                let raw: [f64; 3] = take(&mut args, 3)?
-                    .try_into()
-                    .map_err(|_| Fault::BadCall("wrong argument count"))?;
-                let v = raw.map(<$t>::from_f64);
-                let a = list(&mut args, 2)?;
+            fn catalog(function: u32, mut args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+                let count = match function {
+                    48 | 59 => 3,
+                    49 => 1,
+                    50 | 57 | 58 => 2,
+                    51..=55 => 4,
+                    56 => 8,
+                    _ => return Err(Fault::BadCall("unknown function number")),
+                };
+                let raw = take(&mut args, count)?;
+                let v: Vec<$t> = raw.iter().map(|v| <$t>::from_f64(*v)).collect();
+                let a = list(&mut args, match function { 48 => 2, 52 | 53 => 3, _ => 1 })?;
+                let b = if matches!(function, 49..=51 | 54..=56 | 58 | 59) {
+                    list(&mut args, 1)?
+                } else { Vec::new() };
+                let c = if function == 56 { list(&mut args, 1)? } else { Vec::new() };
+                let mut output = if matches!(function, 53..=57) {
+                    list(&mut args, if function == 56 { 2 } else { 1 })?
+                } else { Vec::new() };
                 if !args.is_empty() {
                     return Err(Fault::BadCall("wrong argument count"));
                 }
-                // SAFETY: validated owned buffers and distinct outputs remain live throughout the C call.
-                Ok(unsafe {
-                    capi::$degree_days_hitchin_months(
+                let mut detail = EMPTY_DETAIL;
+                let detail = &mut detail;
+                let mut result = [0.0; 4];
+                // SAFETY: decoded owned buffers and distinct outputs remain live throughout each C call.
+                let code = unsafe { match function {
+                    48 => capi::$degree_days_hitchin_months(
                         a.as_ptr().cast(),
                         a.len() / 2,
                         v[0],
@@ -192,27 +203,8 @@ macro_rules! extended {
                         whole(raw[2])?,
                         &raw mut result[0],
                         detail,
-                    )
-                })
-            }
-            fn catalog_49(
-                mut args: &[f64],
-                result: &mut [$t; 4],
-                _output: &mut [$t],
-                detail: &mut RmEnergybasicErrorDetail,
-            ) -> Result<i32, Fault> {
-                let raw: [f64; 1] = take(&mut args, 1)?
-                    .try_into()
-                    .map_err(|_| Fault::BadCall("wrong argument count"))?;
-                let v = raw.map(<$t>::from_f64);
-                let a = list(&mut args, 1)?;
-                let b = list(&mut args, 1)?;
-                if !args.is_empty() {
-                    return Err(Fault::BadCall("wrong argument count"));
-                }
-                // SAFETY: validated owned buffers and distinct outputs remain live throughout the C call.
-                Ok(unsafe {
-                    capi::$ach_from_decay_series(
+                    ),
+                    49 => capi::$ach_from_decay_series(
                         a.as_ptr(),
                         a.len(),
                         b.as_ptr(),
@@ -220,27 +212,8 @@ macro_rules! extended {
                         v[0],
                         &raw mut result[0],
                         detail,
-                    )
-                })
-            }
-            fn catalog_50(
-                mut args: &[f64],
-                result: &mut [$t; 4],
-                _output: &mut [$t],
-                detail: &mut RmEnergybasicErrorDetail,
-            ) -> Result<i32, Fault> {
-                let raw: [f64; 2] = take(&mut args, 2)?
-                    .try_into()
-                    .map_err(|_| Fault::BadCall("wrong argument count"))?;
-                let v = raw.map(<$t>::from_f64);
-                let a = list(&mut args, 1)?;
-                let b = list(&mut args, 1)?;
-                if !args.is_empty() {
-                    return Err(Fault::BadCall("wrong argument count"));
-                }
-                // SAFETY: validated owned buffers and distinct outputs remain live throughout the C call.
-                Ok(unsafe {
-                    capi::$degree_day_regression(
+                    ),
+                    50 => capi::$degree_day_regression(
                         a.as_ptr(),
                         a.len(),
                         b.as_ptr(),
@@ -251,27 +224,8 @@ macro_rules! extended {
                         &raw mut result[1],
                         &raw mut result[2],
                         detail,
-                    )
-                })
-            }
-            fn catalog_51(
-                mut args: &[f64],
-                result: &mut [$t; 4],
-                _output: &mut [$t],
-                detail: &mut RmEnergybasicErrorDetail,
-            ) -> Result<i32, Fault> {
-                let raw: [f64; 4] = take(&mut args, 4)?
-                    .try_into()
-                    .map_err(|_| Fault::BadCall("wrong argument count"))?;
-                let v = raw.map(<$t>::from_f64);
-                let a = list(&mut args, 1)?;
-                let b = list(&mut args, 1)?;
-                if !args.is_empty() {
-                    return Err(Fault::BadCall("wrong argument count"));
-                }
-                // SAFETY: validated owned buffers and distinct outputs remain live throughout the C call.
-                Ok(unsafe {
-                    capi::$variable_base_fit(
+                    ),
+                    51 => capi::$variable_base_fit(
                         a.as_ptr(),
                         a.len(),
                         b.as_ptr(),
@@ -285,26 +239,8 @@ macro_rules! extended {
                         &raw mut result[2],
                         &raw mut result[3],
                         detail,
-                    )
-                })
-            }
-            fn catalog_52(
-                mut args: &[f64],
-                result: &mut [$t; 4],
-                _output: &mut [$t],
-                detail: &mut RmEnergybasicErrorDetail,
-            ) -> Result<i32, Fault> {
-                let raw: [f64; 4] = take(&mut args, 4)?
-                    .try_into()
-                    .map_err(|_| Fault::BadCall("wrong argument count"))?;
-                let v = raw.map(<$t>::from_f64);
-                let a = list(&mut args, 3)?;
-                if !args.is_empty() {
-                    return Err(Fault::BadCall("wrong argument count"));
-                }
-                // SAFETY: validated owned buffers and distinct outputs remain live throughout the C call.
-                Ok(unsafe {
-                    capi::$neutral_level(
+                    ),
+                    52 => capi::$neutral_level(
                         a.as_ptr().cast(),
                         a.len() / 3,
                         v[0],
@@ -313,27 +249,8 @@ macro_rules! extended {
                         v[3],
                         &raw mut result[0],
                         detail,
-                    )
-                })
-            }
-            fn catalog_53(
-                mut args: &[f64],
-                result: &mut [$t; 4],
-                output: &mut Vec<$t>,
-                detail: &mut RmEnergybasicErrorDetail,
-            ) -> Result<i32, Fault> {
-                let raw: [f64; 4] = take(&mut args, 4)?
-                    .try_into()
-                    .map_err(|_| Fault::BadCall("wrong argument count"))?;
-                let v = raw.map(<$t>::from_f64);
-                let a = list(&mut args, 3)?;
-                *output = list(&mut args, 1)?;
-                if !args.is_empty() {
-                    return Err(Fault::BadCall("wrong argument count"));
-                }
-                // SAFETY: validated owned buffers and distinct outputs remain live throughout the C call.
-                Ok(unsafe {
-                    capi::$stack_flows(
+                    ),
+                    53 => capi::$stack_flows(
                         a.as_ptr().cast(),
                         a.len() / 3,
                         v[0],
@@ -344,28 +261,8 @@ macro_rules! extended {
                         output.len(),
                         &raw mut result[0],
                         detail,
-                    )
-                })
-            }
-            fn catalog_54(
-                mut args: &[f64],
-                _result: &mut [$t; 4],
-                output: &mut Vec<$t>,
-                detail: &mut RmEnergybasicErrorDetail,
-            ) -> Result<i32, Fault> {
-                let raw: [f64; 4] = take(&mut args, 4)?
-                    .try_into()
-                    .map_err(|_| Fault::BadCall("wrong argument count"))?;
-                let v = raw.map(<$t>::from_f64);
-                let a = list(&mut args, 1)?;
-                let b = list(&mut args, 1)?;
-                *output = list(&mut args, 1)?;
-                if !args.is_empty() {
-                    return Err(Fault::BadCall("wrong argument count"));
-                }
-                // SAFETY: validated owned buffers and distinct outputs remain live throughout the C call.
-                Ok(unsafe {
-                    capi::$rc1_simulate(
+                    ),
+                    54 => capi::$rc1_simulate(
                         v[0],
                         v[1],
                         v[2],
@@ -377,28 +274,8 @@ macro_rules! extended {
                         output.as_mut_ptr(),
                         output.len(),
                         detail,
-                    )
-                })
-            }
-            fn catalog_55(
-                mut args: &[f64],
-                _result: &mut [$t; 4],
-                output: &mut Vec<$t>,
-                detail: &mut RmEnergybasicErrorDetail,
-            ) -> Result<i32, Fault> {
-                let raw: [f64; 4] = take(&mut args, 4)?
-                    .try_into()
-                    .map_err(|_| Fault::BadCall("wrong argument count"))?;
-                let v = raw.map(<$t>::from_f64);
-                let a = list(&mut args, 1)?;
-                let b = list(&mut args, 1)?;
-                *output = list(&mut args, 1)?;
-                if !args.is_empty() {
-                    return Err(Fault::BadCall("wrong argument count"));
-                }
-                // SAFETY: validated owned buffers and distinct outputs remain live throughout the C call.
-                Ok(unsafe {
-                    capi::$rc1_heat_for_setpoints(
+                    ),
+                    55 => capi::$rc1_heat_for_setpoints(
                         v[0],
                         v[1],
                         v[2],
@@ -410,23 +287,8 @@ macro_rules! extended {
                         output.as_mut_ptr(),
                         output.len(),
                         detail,
-                    )
-                })
-            }
-            fn catalog_56(
-                mut args: &[f64],
-                _result: &mut [$t; 4],
-                output: &mut Vec<$t>,
-                detail: &mut RmEnergybasicErrorDetail,
-            ) -> Result<i32, Fault> {
-                let raw: [f64; 8] = take(&mut args, 8)?
-                    .try_into()
-                    .map_err(|_| Fault::BadCall("wrong argument count"))?;
-                let v = raw.map(<$t>::from_f64);
-                let a = list(&mut args, 1)?;
-                let b = list(&mut args, 1)?;
-                let c = list(&mut args, 1)?;
-                *output = list(&mut args, 2)?;
+                    ),
+                    56 => {
                 let net = capi::RmEnergybasicTwoNode {
                     c_air: v[0],
                     c_mass: v[1],
@@ -435,12 +297,7 @@ macro_rules! extended {
                     g_mass_out: v[4],
                 };
                 let state = [v[6], v[7]];
-                if !args.is_empty() {
-                    return Err(Fault::BadCall("wrong argument count"));
-                }
-                // SAFETY: validated owned buffers and distinct outputs remain live throughout the C call.
-                Ok(unsafe {
-                    capi::$two_node_simulate(
+capi::$two_node_simulate(
                         &raw const net,
                         v[5],
                         &raw const state,
@@ -454,26 +311,8 @@ macro_rules! extended {
                         output.len() / 2,
                         detail,
                     )
-                })
-            }
-            fn catalog_57(
-                mut args: &[f64],
-                _result: &mut [$t; 4],
-                output: &mut Vec<$t>,
-                detail: &mut RmEnergybasicErrorDetail,
-            ) -> Result<i32, Fault> {
-                let raw: [f64; 2] = take(&mut args, 2)?
-                    .try_into()
-                    .map_err(|_| Fault::BadCall("wrong argument count"))?;
-                let v = raw.map(<$t>::from_f64);
-                let a = list(&mut args, 1)?;
-                *output = list(&mut args, 1)?;
-                if !args.is_empty() {
-                    return Err(Fault::BadCall("wrong argument count"));
-                }
-                // SAFETY: validated owned buffers and distinct outputs remain live throughout the C call.
-                Ok(unsafe {
-                    capi::$temperature_bins(
+},
+                    57 => capi::$temperature_bins(
                         a.as_ptr(),
                         a.len(),
                         v[0],
@@ -481,27 +320,8 @@ macro_rules! extended {
                         output.as_mut_ptr(),
                         output.len(),
                         detail,
-                    )
-                })
-            }
-            fn catalog_58(
-                mut args: &[f64],
-                result: &mut [$t; 4],
-                _output: &mut [$t],
-                detail: &mut RmEnergybasicErrorDetail,
-            ) -> Result<i32, Fault> {
-                let raw: [f64; 2] = take(&mut args, 2)?
-                    .try_into()
-                    .map_err(|_| Fault::BadCall("wrong argument count"))?;
-                let v = raw.map(<$t>::from_f64);
-                let a = list(&mut args, 1)?;
-                let b = list(&mut args, 1)?;
-                if !args.is_empty() {
-                    return Err(Fault::BadCall("wrong argument count"));
-                }
-                // SAFETY: validated owned buffers and distinct outputs remain live throughout the C call.
-                Ok(unsafe {
-                    capi::$degree_days_from_bins(
+                    ),
+                    58 => capi::$degree_days_from_bins(
                         a.as_ptr(),
                         a.len(),
                         b.as_ptr(),
@@ -510,27 +330,8 @@ macro_rules! extended {
                         whole(raw[1])?,
                         &raw mut result[0],
                         detail,
-                    )
-                })
-            }
-            fn catalog_59(
-                mut args: &[f64],
-                result: &mut [$t; 4],
-                _output: &mut [$t],
-                detail: &mut RmEnergybasicErrorDetail,
-            ) -> Result<i32, Fault> {
-                let raw: [f64; 3] = take(&mut args, 3)?
-                    .try_into()
-                    .map_err(|_| Fault::BadCall("wrong argument count"))?;
-                let v = raw.map(<$t>::from_f64);
-                let a = list(&mut args, 1)?;
-                let b = list(&mut args, 1)?;
-                if !args.is_empty() {
-                    return Err(Fault::BadCall("wrong argument count"));
-                }
-                // SAFETY: validated owned buffers and distinct outputs remain live throughout the C call.
-                Ok(unsafe {
-                    capi::$bin_energy(
+                    ),
+                    59 => capi::$bin_energy(
                         a.as_ptr(),
                         a.len(),
                         b.as_ptr(),
@@ -540,30 +341,11 @@ macro_rules! extended {
                         v[2],
                         &raw mut result[0],
                         detail,
-                    )
-                })
-            }
-            fn catalog(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-                let mut detail = EMPTY_DETAIL;
-                let mut result = [0.0; 4];
-                let mut output = Vec::<$t>::new();
-                let code = match function {
-                    48 => catalog_48(args, &mut result, &mut output, &mut detail)?,
-                    49 => catalog_49(args, &mut result, &mut output, &mut detail)?,
-                    50 => catalog_50(args, &mut result, &mut output, &mut detail)?,
-                    51 => catalog_51(args, &mut result, &mut output, &mut detail)?,
-                    52 => catalog_52(args, &mut result, &mut output, &mut detail)?,
-                    53 => catalog_53(args, &mut result, &mut output, &mut detail)?,
-                    54 => catalog_54(args, &mut result, &mut output, &mut detail)?,
-                    55 => catalog_55(args, &mut result, &mut output, &mut detail)?,
-                    56 => catalog_56(args, &mut result, &mut output, &mut detail)?,
-                    57 => catalog_57(args, &mut result, &mut output, &mut detail)?,
-                    58 => catalog_58(args, &mut result, &mut output, &mut detail)?,
-                    59 => catalog_59(args, &mut result, &mut output, &mut detail)?,
+                    ),
                     _ => return Err(Fault::BadCall("unknown function number")),
-                };
+                }};
                 if code != 0 {
-                    return Err(Fault::Code(code, Box::new(detail)));
+                    return Err(Fault::Code(code, Box::new(*detail)));
                 }
                 match function {
                     50 => out.extend(result[..3].iter().map(|v| v.to_f64())),
