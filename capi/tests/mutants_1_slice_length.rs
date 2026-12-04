@@ -88,7 +88,7 @@ macro_rules! slice_cases {
             let mut detail = dirty_detail();
             let code = {
                 // SAFETY: the null input is rejected before access; writable locals are disjoint.
-                unsafe { capi::$export(ptr::null(), 0, 18.0, &raw mut out, &raw mut detail) };
+                unsafe { capi::$export(ptr::null(), 0, 18.0, &raw mut out, &raw mut detail) }
             };
             assert_eq!(code, 259);
             assert_eq!(out.to_bits(), <$real>::to_bits(-123.0));
@@ -103,3 +103,26 @@ slice_cases!(
     f32,
     rm_energybasic_hdd_hourly_f32
 );
+
+#[test]
+fn packed_status_kinds_have_exact_names() {
+    // Given each status kind, when packed with an argument position, then metadata stays exact.
+    for (kind, expected) in [
+        (0, "ok"),
+        (1, "invalid_input"),
+        (2, "no_value"),
+        (3, "null_pointer"),
+        (4, "panic"),
+        (5, "unknown_error"),
+        (255, "unknown"),
+    ] {
+        for position_bits in [0, 256, 65_280] {
+            let code = position_bits + kind;
+            assert_eq!(capi::rm_energybasic_error_kind(code), kind);
+            // SAFETY: the exported function returns a static nul-terminated string.
+            let name =
+                unsafe { core::ffi::CStr::from_ptr(capi::rm_energybasic_error_kind_name(code)) };
+            assert_eq!(name.to_bytes(), expected.as_bytes());
+        }
+    }
+}
