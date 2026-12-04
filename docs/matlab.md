@@ -146,7 +146,6 @@ column positions, not MATLAB struct fields.
 | `rm_energybasic_temperature_bins` | `ricemath.energybasic.temperature_bins(temps, lowest, width, out)` | updated hours per bin (column copy) |
 | `rm_energybasic_stack_flows` | `ricemath.energybasic.stack_flows(leaks, rho_out, g, t_in, t_out)` | [flow per opening; total inflow] |
 | `rm_energybasic_two_node_simulate` | `ricemath.energybasic.two_node_simulate(net, dt, state, t_out, q_air, q_mass)` | adjacent [air; mass] per step |
-| `rm_energybasic_version` | `ricemath.energybasic.version()` | Scalar |
 | `rm_energybasic_version` | `ricemath.energybasic.version()` | Version text |
 
 `kind` is 0 for heating, 1 for cooling. `method` is 0 for mean, 1 for Met Office,
@@ -164,8 +163,9 @@ Two outputs, `[value, err] = ricemath.energybasic.hdd_mean(10, 5, 18)`, return a
 empty value and an error struct for native failures. On success `err` is empty.
 The struct has `status` (complete C code), `kind_name`, `field` (original core
 input name), `reason` and `message`; `position` is present only when the C code
-has a zero-based argument position. Shape failures may also have `expected`
-and `found`, plus `index`, `expected_value` or `found_value` when set. Invalid numeric types and incompatible broadcast shapes are checked
+has a zero-based argument position. Native errors may also have `expected`,
+`found`, `index`, `expected_value` or `found_value` when set. Invalid numeric
+types and incompatible broadcast shapes are checked
 by the MATLAB wrapper and throw `ricemath:energybasic:invalid_input` even with
 two outputs. A failed broadcast returns no partial results.
 The C metadata functions `rm_energybasic_error_kind` and
