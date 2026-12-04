@@ -1153,7 +1153,7 @@ mod tests {
                 #[test]
                 fn layouts() {
                     use core::mem::{offset_of, size_of};
-                    equal(include_str!("lib.rs").lines().filter(|line| line.starts_with("direct! {") || line.starts_with("general! {")).count(), 36);
+                    equal(include_str!("lib.rs").lines().filter(|line| line.starts_with("direct! {") || line.starts_with("general! {")).count(), 48);
                     let unit = size_of::<Real>();
                     equal(size_of::<RmEnergybasicTwoNode<Real>>(), 5 * unit);
                     equal(size_of::<RmEnergybasicPowerLawFit<Real>>(), 3 * unit);
