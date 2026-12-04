@@ -52,6 +52,44 @@ for my $case (
 }
 my $no_value = dies { Math::RiceMath::EnergyBasic::power_law_fit( [ 1, 1 ], [ 2, 3 ] ); };
 isa_ok( $no_value, ['Math::RiceMath::EnergyBasic::Error::NoValue'] );
+my $detail = Math::RiceMath::EnergyBasic::FFI::Detail->new(
+    code           => 2,
+    set            => 31,
+    expected       => 4,
+    found          => 3,
+    index          => 2,
+    expected_value => 1.5,
+    found_value    => 2.5,
+    field          => 'x',
+    reason         => 'detail'
+);
+my $marked = dies { Math::RiceMath::EnergyBasic::Error->throw($detail); };
+is( [   $marked->expected,       $marked->found,       $marked->index,
+        $marked->expected_value, $marked->found_value, $marked->position
+    ],
+    [ 4, 3, 2, 1.5, 2.5, undef ],
+    'valid numeric fields'
+);
+my $bad_shape
+    = dies { Math::RiceMath::EnergyBasic::degree_days_hitchin_months( [ [18] ], 18, 0.5, 0 ); };
+like( $bad_shape, qr/pair/xms, 'malformed pairs rejected before FFI' );
+my $bad_length = dies { Math::RiceMath::EnergyBasic::power_law_fit( [ 1, 2 ], [1] ); };
+is( $bad_length->field, 'q', 'independent slice lengths preserved' );
+{
+    local $ENV{RICEMATH_ENERGY_BASIC_LIB} = '/missing/ricemath-energy-basic-library';
+    local $ENV{PERL5LIB}                  = join ':', @INC;
+    my $program
+        = 'eval { Math::RiceMath::EnergyBasic::balance_point(20, 0, 1) }; print ref($@), q{:}, $@;';
+    open my $child, '-|', $^X, '-MMath::RiceMath::EnergyBasic', '-e', $program
+        or croak 'Cannot start Perl';
+    my $message = do { local $/ = undef; <$child> };
+    close $child;
+    like(
+        $message,
+        qr/Error::LibraryNotFound.*RICEMATH_ENERGY_BASIC_LIB=.*repository\ library=/xms,
+        'missing library names both search locations'
+    );
+}
 my $source = 'perl/lib/Math/RiceMath/EnergyBasic.pm';
 $source = 'lib/Math/RiceMath/EnergyBasic.pm' if !-f $source;
 open my $fh, '<', $source or croak "Cannot read $source: $!";
