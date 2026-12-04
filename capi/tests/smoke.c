@@ -48,6 +48,56 @@ static void FN(layout, S)(void) \
     CHECK(offsetof(FN(fit_result, S), n) == sizeof(T)); \
     CHECK(offsetof(FN(fit_result, S), r_squared) == 2 * sizeof(T)); \
 } \
+static void FN(triangles, S)(void) \
+{ \
+    T x; \
+    EXACT(hdd_single_triangle, 8, 5, 15, 18); \
+    EXACT(cdd_single_triangle, 0, 5, 15, 18); \
+    EXACT(hdd_double_triangle, 7.5, 5, 15, 7, 18); \
+    EXACT(cdd_double_triangle, 0, 5, 15, 7, 18); \
+    x = 123; \
+    CHECK(FN(hdd_single_triangle, S)(10, 5, 18, &x, NULL) == 513 && x == 123); \
+    CHECK(FN(cdd_single_triangle, S)(10, 5, 18, &x, NULL) == 513 && x == 123); \
+    CHECK(FN(hdd_double_triangle, S)(10, 5, 7, 18, &x, NULL) == 513 && x == 123); \
+    CHECK(FN(cdd_double_triangle, S)(10, 5, 7, 18, &x, NULL) == 513 && x == 123); \
+} \
+static void FN(tracers, S)(void) \
+{ \
+    T x; \
+    const T times[] = {0, 1, 2}; \
+    const T conc[] = {8, 8, 8}; \
+    EXACT(ach_from_decay, 0, 1000, 1000, 0, 2); \
+    EXACT(ach_from_constant_injection, 1, 2, 2, 0, 1); \
+    EXACT(ach_from_decay_series, 0, times, 3, conc, 3, 0); \
+    x = 123; \
+    CHECK(FN(ach_from_decay_series, S)(times, 0, conc, 3, 0, &x, NULL) == 257 && x == 123); \
+    CHECK(FN(ach_from_decay, S)(1000, 500, 0, 0, &x, NULL) == 1025 && x == 123); \
+    CHECK(FN(ach_from_constant_injection, S)(0, 2, 0, 1, &x, NULL) == 257 && x == 123); \
+} \
+static void FN(hitchin, S)(void) \
+{ \
+    T x; \
+    const T months[] = {18, 30}; \
+    EXACT(hdd_monthly_hitchin, 60, 18, 18, (T)0.5, 30); \
+    EXACT(cdd_monthly_hitchin, 60, 18, 18, (T)0.5, 30); \
+    EXACT(degree_days_hitchin_months, 60, months, 1, 18, (T)0.5, 0); \
+    x = 123; \
+    CHECK(FN(degree_days_hitchin_months, S)(months, 0, 18, (T)0.5, 0, &x, NULL) == 257 && x == 123); \
+    CHECK(FN(hdd_monthly_hitchin, S)(18, 18, 0, 30, &x, NULL) == 769 && x == 123); \
+    CHECK(FN(cdd_monthly_hitchin, S)(18, 18, 0, 30, &x, NULL) == 769 && x == 123); \
+} \
+static void FN(regressions, S)(void) \
+{ \
+    T x; T y; T z; T w; \
+    const T t[] = {5, 10, 20}; \
+    const T e[] = {23, 13, 3}; \
+    const T flat[] = {3, 3, 3}; \
+    CHECK(FN(degree_day_regression, S)(t, 3, e, 3, 15, 0, &x, &y, &z, NULL) == 0 && x == 3 && y == 2 && z == 1); \
+    CHECK(FN(variable_base_fit, S)(t, 3, flat, 3, 0, 5, 25, 40, &x, &y, &z, &w, NULL) == 0 && isfinite(x) && y == 3 && z == 0 && w == 1); \
+    x = 123; y = 123; z = 123; w = 123; \
+    CHECK(FN(degree_day_regression, S)(t, 0, e, 3, 15, 0, &x, &y, &z, NULL) == 257 && x == 123 && y == 123 && z == 123); \
+    CHECK(FN(variable_base_fit, S)(t, 0, e, 3, 0, 5, 25, 40, &x, &y, &z, &w, NULL) == 257 && x == 123 && y == 123 && z == 123 && w == 123); \
+} \
 static void FN(exact, S)(void) \
 { \
     T x; \
@@ -142,8 +192,8 @@ static void FN(appended, S)(void) \
     FINITE(ach_from_constant_injection, 2, 5, 1, 100); \
     FINITE(hdd_monthly_hitchin, 18, 18, 0.5, 30); \
     FINITE(cdd_monthly_hitchin, 18, 18, 0.5, 30); \
-      CHECK(FN(degree_day_regression, S)(a, 3, b, 3, 20, 0, r3, NULL) == 0); \
-      CHECK(FN(variable_base_fit, S)(a, 3, b, 3, 0, 10, 20, 10, r4, NULL) == 0); \
+      CHECK(FN(degree_day_regression, S)(a, 3, b, 3, 20, 0, &r3[0], &r3[1], &r3[2], NULL) == 0); \
+      CHECK(FN(variable_base_fit, S)(a, 3, b, 3, 0, 10, 20, 10, &r4[0], &r4[1], &r4[2], &r4[3], NULL) == 0); \
       CHECK(FN(ach_from_decay_series, S)(times, 3, conc, 3, 0, &x, NULL) == 0); \
       CHECK(FN(degree_days_hitchin_months, S)(months, 1, 18, 0.5, 0, &x, NULL) == 0); \
 } \
@@ -226,6 +276,10 @@ int main(void)
     rm_energybasic_flows(); rm_energybasic_flows_f32();
     rm_energybasic_general(); rm_energybasic_general_f32();
     rm_energybasic_buffer_errors(); rm_energybasic_buffer_errors_f32();
+    rm_energybasic_triangles(); rm_energybasic_triangles_f32();
+    rm_energybasic_tracers(); rm_energybasic_tracers_f32();
+    rm_energybasic_hitchin(); rm_energybasic_hitchin_f32();
+    rm_energybasic_regressions(); rm_energybasic_regressions_f32();
     rm_energybasic_appended(); rm_energybasic_appended_f32();
     metadata(); details();
     printf("%u checks\n", checks);
