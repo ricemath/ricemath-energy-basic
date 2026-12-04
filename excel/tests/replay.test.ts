@@ -18,20 +18,14 @@ await test("Given native fixture results, When bound functions run, Then bits an
   const unbound = new Map<string, number>();
   const seen = new Set<string>();
   const extended = spawnSync(
-    "cargo",
+    "nice",
     [
-      "run",
-      "--offline",
-      "--locked",
-      "-j",
-      "2",
-      "--quiet",
-      "-p",
-      "ricemath-energy-basic-wasm",
-      "--example",
-      "fixture_results",
-      "--",
-      "--excel",
+      "-n",
+      "10",
+      "cargo",
+      ..."run --offline --locked -j 2 --quiet -p ricemath-energy-basic-wasm --example fixture_results -- --excel".split(
+        " ",
+      ),
     ],
     {
       cwd: new URL("../../", import.meta.url),
@@ -46,7 +40,8 @@ await test("Given native fixture results, When bound functions run, Then bits an
   const supplied = resultRows(await readFile(results, "utf8"));
   const extra = rows.filter((row): boolean => row[3]?.startsWith("triangle.tsv:") ?? false);
   assert.equal(extra.length, (await fixtureRows("triangle.tsv")).length);
-  for (const fields of [...supplied, ...extra]) {
+  const ids = new Set(supplied.map((row): string => row[3] ?? ""));
+  for (const fields of [...supplied, ...extra.filter((row): boolean => !ids.has(row[3] ?? ""))]) {
     const [, , name = "", id = "", args = "", status = "", expected = "", field] = fields;
     const fn: unknown = Reflect.get(functions, name);
     if (typeof fn !== "function") {
@@ -107,7 +102,10 @@ await test("Given the line budget, When remaining bindings change, Then the late
   ];
   assert.equal(Object.keys(functions).length, 18);
   for (const name of later) assert.equal(Reflect.has(functions, name), false, name);
-  assert.equal(later.length, 14);
+  assert.equal(
+    later.join(","),
+    "enhanced_flow,stack_pressure,degree_day_regression,variable_base_fit,ach_from_decay,ach_from_decay_series,ach_from_constant_injection,hdd_monthly_hitchin,cdd_monthly_hitchin,degree_days_hitchin_months,wind_speed_power_law,wind_speed_log_law,wind_speed_site,wind_pressure_at_height",
+  );
 });
 
 await test("Given absent bit fields and malformed streams, When decoded, Then none stays empty and corruption fails", (): void => {

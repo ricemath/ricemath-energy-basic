@@ -59,7 +59,6 @@ export function hdd_single_triangle(t_min: number, t_max: number, base: number):
 export function cdd_single_triangle(t_min: number, t_max: number, base: number): number {
   return call(() => engine().f64.cddSingleTriangle(t_min, t_max, base));
 }
-
 /**
  * Returns heating degree days for two linear half days.
  * @customfunction HDD_DOUBLE_TRIANGLE
@@ -77,7 +76,6 @@ export function hdd_double_triangle(
 ): number {
   return call(() => engine().f64.hddDoubleTriangle(t_min, t_max, t_min_next, base));
 }
-
 /**
  * Returns cooling degree days for two linear half days.
  * @customfunction CDD_DOUBLE_TRIANGLE
@@ -95,7 +93,6 @@ export function cdd_double_triangle(
 ): number {
   return call(() => engine().f64.cddDoubleTriangle(t_min, t_max, t_min_next, base));
 }
-
 /**
  * Returns heating degree days from the daily mean.
  * @customfunction HDD_MEAN
@@ -107,7 +104,6 @@ export function cdd_double_triangle(
 export function hdd_mean(t_min: number, t_max: number, base: number): number {
   return call(() => engine().f64.hddMean(t_min, t_max, base));
 }
-
 /**
  * Returns cooling degree days from the daily mean.
  * @customfunction CDD_MEAN
@@ -119,7 +115,6 @@ export function hdd_mean(t_min: number, t_max: number, base: number): number {
 export function cdd_mean(t_min: number, t_max: number, base: number): number {
   return call(() => engine().f64.cddMean(t_min, t_max, base));
 }
-
 /**
  * Returns heating degree days by the Met Office method.
  * @customfunction HDD_MET_OFFICE
@@ -131,7 +126,6 @@ export function cdd_mean(t_min: number, t_max: number, base: number): number {
 export function hdd_met_office(t_min: number, t_max: number, base: number): number {
   return call(() => engine().f64.hddMetOffice(t_min, t_max, base));
 }
-
 /**
  * Returns cooling degree days by the Met Office method.
  * @customfunction CDD_MET_OFFICE
@@ -143,7 +137,6 @@ export function hdd_met_office(t_min: number, t_max: number, base: number): numb
 export function cdd_met_office(t_min: number, t_max: number, base: number): number {
   return call(() => engine().f64.cddMetOffice(t_min, t_max, base));
 }
-
 /**
  * Returns monthly heating degree days by Erbs.
  * @customfunction HDD_MONTHLY_ERBS
@@ -161,7 +154,6 @@ export function hdd_monthly_erbs(
 ): number {
   return call(() => engine().f64.hddMonthlyErbs(t_mean, sigma, base, days));
 }
-
 /**
  * Returns monthly cooling degree days by Erbs.
  * @customfunction CDD_MONTHLY_ERBS
@@ -179,7 +171,6 @@ export function cdd_monthly_erbs(
 ): number {
   return call(() => engine().f64.cddMonthlyErbs(t_mean, sigma, base, days));
 }
-
 /**
  * Returns infiltration flow from effective leakage area.
  * @customfunction SHERMAN_GRIMSRUD_FLOW
@@ -199,7 +190,6 @@ export function sherman_grimsrud_flow(
 ): number {
   return call(() => engine().f64.shermanGrimsrudFlow(ela, dt, wind, c_stack, c_wind));
 }
-
 /**
  * Converts volume flow per second to air changes per hour.
  * @customfunction AIR_CHANGES_PER_HOUR
@@ -210,7 +200,6 @@ export function sherman_grimsrud_flow(
 export function air_changes_per_hour(flow: number, volume: number): number {
   return call(() => engine().f64.airChangesPerHour(flow, volume));
 }
-
 /**
  * Returns pressure from wind.
  * @customfunction WIND_PRESSURE
@@ -222,7 +211,6 @@ export function air_changes_per_hour(flow: number, volume: number): number {
 export function wind_pressure(rho: number, cp: number, speed: number): number {
   return call(() => engine().f64.windPressure(rho, cp, speed));
 }
-
 /**
  * Returns signed flow at a pressure difference.
  * @customfunction POWER_LAW_FLOW
@@ -234,7 +222,6 @@ export function wind_pressure(rho: number, cp: number, speed: number): number {
 export function power_law_flow(c: number, n: number, dp: number): number {
   return call(() => engine().f64.powerLawFlow(c, n, dp));
 }
-
 /**
  * Fits flow against pressure by least squares in logarithms.
  * @customfunction POWER_LAW_FIT
