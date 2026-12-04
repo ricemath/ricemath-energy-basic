@@ -47,7 +47,6 @@ function write_index(root, package)
     for name = strsplit(strtrim(output), '\n')
         fprintf(file, ' ricemath.energybasic.%s\n', name{1});
     end
-    fprintf(file, ' ricemath.energybasic.version\n');
 end
 
 function destination = outside_checkout(destination, root)
