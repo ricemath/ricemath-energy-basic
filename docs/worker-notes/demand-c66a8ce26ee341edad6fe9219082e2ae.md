@@ -28,3 +28,5 @@ The gate reached Go lint and found the checked assertion pushed invoke past the 
 Both Go lint configurations report zero issues after helper extraction. Final gate rerun is underway with writable caches; no remaining source changes are planned.
 
 Final gate passes both lint configurations, Rust/C/Node validation, and 287 Python tests. Go race tests and cross builds are the remaining gate steps.
+
+Go race tests and benchmark smoke runs pass. The gate is completing its cross-platform builds; no code or fixture changes are needed.
