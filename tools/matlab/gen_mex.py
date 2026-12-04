@@ -138,7 +138,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         input_help = "".join(f"% {arg}: {shapes[form]}.\n"
                              for arg, form in zip(args, forms, strict=False))
         files[f"+ricemath/+energybasic/{name}.m"] = (
-            f"function [value, err] = {name}({usage})\n% {name.upper()} {help_text.split('. ')[0]}.\n"
+            f"function [value, err] = {name}({usage})\n"
+            f"% {name.upper()} {help_text.split('. ')[0]}.\n"
             f"% Usage: value = ricemath.energybasic.{name}({usage})\n{help_lines}\n"
             f"% Inputs: {usage}; real arrays, in the consistent units described above.\n"
             + ("% Output: buffer as a column (stack flows followed by total inflow); "
