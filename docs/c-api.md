@@ -59,11 +59,7 @@ temperature and time units. Infiltration coefficients must match the caller's un
 flow is volume per second and air changes are per hour. Stack temperatures are absolute.
 
 The table lists the 48 calculation functions, without the prefix or `_f32` suffix.
-<<<<<<< HEAD
 Arguments shown exclude the final output pointers and `detail`. An unmarked result is one real value.
-=======
-Arguments shown exclude the final `out, detail`. An unmarked result is one real value.
->>>>>>> 5d0f869bd37ef5f74afda8dc3d2ebb1449a19c81
 For daily functions `t_min_next` is the following day's minimum.
 
 | Module | Function | Arguments before outputs and `detail` | Result |

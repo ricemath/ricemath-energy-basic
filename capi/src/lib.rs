@@ -324,17 +324,12 @@ macro_rules! general_kind {
 }
 
 macro_rules! general {
-<<<<<<< HEAD
     (@call regression_body, $args:tt) => { regression_body($args) };
     (@call variable_body, $args:tt) => { variable_body($args) };
     (@call decay_body, $args:tt) => { decay_body($args) };
     (@call hitchin_body, $args:tt) => { hitchin_body($args) };
     (@call $body:ident, ($($arg:expr,)+)) => { $body($($arg),+) };
 
-=======
-    (@call variable_body, $($arg:expr),+) => { variable_body(($($arg),+)) };
-    (@call $body:ident, $($arg:expr),+) => { $body($($arg),+) };
->>>>>>> 5d0f869bd37ef5f74afda8dc3d2ebb1449a19c81
     ($doc:literal, $f64:ident, $f32:ident, $body:ident, ($($arg:ident: $kind:ident),+)) => {
         general!(@one $doc, $f64, f64, $body, ($($arg: $kind),+));
         general!(@one $doc, $f32, f32, $body, ($($arg: $kind),+));
@@ -351,11 +346,7 @@ macro_rules! general {
         pub unsafe extern "C" fn $name($($arg: general_kind!($kind, $t)),+, detail: *mut RmEnergybasicErrorDetail) -> i32 {
             finish(guard(&[$(stringify!($arg)),+], || {
                 // SAFETY: the caller guarantees valid buffers; the body checks nulls and lengths first.
-<<<<<<< HEAD
                 unsafe { general!(@call $body, ($($arg,)+)) }
-=======
-                unsafe { general!(@call $body, $($arg),+) }
->>>>>>> 5d0f869bd37ef5f74afda8dc3d2ebb1449a19c81
             }), detail)
         }
     };
@@ -579,104 +570,6 @@ direct! { "The wind pressure difference `rho cp speed^2 / 2`. Use consistent uni
 direct! { "The power-law flow `sign(dp) c |dp|^n`. Use consistent units; stack temperatures are absolute.", rm_energybasic_power_law_flow, rm_energybasic_power_law_flow_f32, power_law::power_law_flow, (c: real, n: real, dp: real) -> real }
 direct! { "The leakage area `c dp_ref^n sqrt(rho / (2 dp_ref)) / cd` at a reference pressure. Use consistent units; stack temperatures are absolute.", rm_energybasic_leakage_area, rm_energybasic_leakage_area_f32, power_law::leakage_area, (c: real, n: real, dp_ref: real, rho: real, cd: real) -> real }
 direct! { "The superposition `(q_stack^(1/n) + q_wind^(1/n) + b (q_stack q_wind)^(1/(2n)))^n`. Use consistent units; stack temperatures are absolute.", rm_energybasic_superpose_flows, rm_energybasic_superpose_flows_f32, power_law::superpose_flows, (q_stack: real, q_wind: real, n: real, b: real) -> real }
-
-unsafe fn regression_body<T: Float>(
-    t_mean: *const T,
-    t_len: usize,
-    energy: *const T,
-    e_len: usize,
-    base: T,
-    kind: i32,
-    out: *mut [T; 3],
-) -> Result<(), Fail> {
-    not_null(t_mean, "t_mean")?;
-    not_null(energy, "energy")?;
-    not_null(out, "out")?;
-    // SAFETY: nonnull buffers have caller-guaranteed readable lengths.
-    let t = unsafe { slice_in(t_mean, t_len, "t_len")? };
-    // SAFETY: energy is nonnull with a caller-guaranteed readable length.
-    let e = unsafe { slice_in(energy, e_len, "e_len")? };
-    let value = fit::degree_day_regression(t, e, base, kind_of(kind)?)?;
-    // SAFETY: out is nonnull and points to one writable result.
-    unsafe { out.write(value) };
-    Ok(())
-}
-type VariableArgs<T> = (
-    *const T,
-    usize,
-    *const T,
-    usize,
-    i32,
-    T,
-    T,
-    usize,
-    *mut [T; 4],
-);
-unsafe fn variable_body<T: Float>(
-    (t_mean, t_len, energy, e_len, kind, base_lo, base_hi, steps, out): VariableArgs<T>,
-) -> Result<(), Fail> {
-    not_null(t_mean, "t_mean")?;
-    not_null(energy, "energy")?;
-    not_null(out, "out")?;
-    // SAFETY: t_mean is nonnull with a caller-guaranteed readable length.
-    let t = unsafe { slice_in(t_mean, t_len, "t_len")? };
-    // SAFETY: energy is nonnull with a caller-guaranteed readable length.
-    let e = unsafe { slice_in(energy, e_len, "e_len")? };
-    let value = fit::variable_base_fit(t, e, kind_of(kind)?, base_lo, base_hi, steps)?;
-    // SAFETY: out is nonnull and points to one writable result.
-    unsafe { out.write(value) };
-    Ok(())
-}
-unsafe fn decay_body<T: Float>(
-    times: *const T,
-    t_len: usize,
-    conc: *const T,
-    c_len: usize,
-    c_out: T,
-    out: *mut T,
-) -> Result<(), Fail> {
-    not_null(times, "times")?;
-    not_null(conc, "conc")?;
-    not_null(out, "out")?;
-    // SAFETY: times is nonnull with a caller-guaranteed readable length.
-    let t = unsafe { slice_in(times, t_len, "t_len")? };
-    // SAFETY: conc is nonnull with a caller-guaranteed readable length.
-    let c = unsafe { slice_in(conc, c_len, "c_len")? };
-    let value = infiltration::ach_from_decay_series(t, c, c_out)?;
-    // SAFETY: out is nonnull and points to one writable result.
-    unsafe { out.write(value) };
-    Ok(())
-}
-unsafe fn hitchin_body<T: Float>(
-    months: *const [T; 2],
-    n: usize,
-    base: T,
-    k: T,
-    kind: i32,
-    out: *mut T,
-) -> Result<(), Fail> {
-    not_null(months, "months")?;
-    not_null(out, "out")?;
-    // SAFETY: months is nonnull with a caller-guaranteed readable length in pairs.
-    let months = unsafe { slice_in(months, n, "n")? };
-    let value = monthly::degree_days_hitchin_months(months, base, k, kind_of(kind)?)?;
-    // SAFETY: out is nonnull and points to one writable result.
-    unsafe { out.write(value) };
-    Ok(())
-}
-
-direct! { "See the core `hdd_single_triangle` contract.", rm_energybasic_hdd_single_triangle, rm_energybasic_hdd_single_triangle_f32, daily::hdd_single_triangle, (t_min: real, t_max: real, base: real) -> real }
-direct! { "See the core `hdd_double_triangle` contract.", rm_energybasic_hdd_double_triangle, rm_energybasic_hdd_double_triangle_f32, daily::hdd_double_triangle, (t_min: real, t_max: real, t_min_next: real, base: real) -> real }
-direct! { "See the core `cdd_single_triangle` contract.", rm_energybasic_cdd_single_triangle, rm_energybasic_cdd_single_triangle_f32, daily::cdd_single_triangle, (t_min: real, t_max: real, base: real) -> real }
-direct! { "See the core `cdd_double_triangle` contract.", rm_energybasic_cdd_double_triangle, rm_energybasic_cdd_double_triangle_f32, daily::cdd_double_triangle, (t_min: real, t_max: real, t_min_next: real, base: real) -> real }
-direct! { "See the core `ach_from_decay` contract.", rm_energybasic_ach_from_decay, rm_energybasic_ach_from_decay_f32, infiltration::ach_from_decay, (c0: real, c1: real, c_out: real, dt: real) -> real }
-direct! { "See the core `ach_from_constant_injection` contract.", rm_energybasic_ach_from_constant_injection, rm_energybasic_ach_from_constant_injection_f32, infiltration::ach_from_constant_injection, (rate: real, conc: real, c_out: real, volume: real) -> real }
-direct! { "See the core `hdd_monthly_hitchin` contract.", rm_energybasic_hdd_monthly_hitchin, rm_energybasic_hdd_monthly_hitchin_f32, monthly::hdd_monthly_hitchin, (t_mean: real, base: real, k: real, days: real) -> real }
-direct! { "See the core `cdd_monthly_hitchin` contract.", rm_energybasic_cdd_monthly_hitchin, rm_energybasic_cdd_monthly_hitchin_f32, monthly::cdd_monthly_hitchin, (t_mean: real, base: real, k: real, days: real) -> real }
-general! { "See the core `degree_day_regression` contract; arrays use separate lengths.", rm_energybasic_degree_day_regression, rm_energybasic_degree_day_regression_f32, regression_body, (t_mean: slice, t_len: len, energy: slice, e_len: len, base: real, kind: code, out: triple_out) }
-general! { "See the core `variable_base_fit` contract; arrays use separate lengths.", rm_energybasic_variable_base_fit, rm_energybasic_variable_base_fit_f32, variable_body, (t_mean: slice, t_len: len, energy: slice, e_len: len, kind: code, base_lo: real, base_hi: real, steps: len, out: quad_out) }
-general! { "See the core `ach_from_decay_series` contract; arrays use separate lengths.", rm_energybasic_ach_from_decay_series, rm_energybasic_ach_from_decay_series_f32, decay_body, (times: slice, t_len: len, conc: slice, c_len: len, c_out: real, out: real_out) }
-general! { "See the core `degree_days_hitchin_months` contract; arrays use separate lengths.", rm_energybasic_degree_days_hitchin_months, rm_energybasic_degree_days_hitchin_months_f32, hitchin_body, (months: pairs, n: len, base: real, k: real, kind: code, out: real_out) }
 
 /// Returns the low-byte error kind from a full status code.
 #[unsafe(no_mangle)]

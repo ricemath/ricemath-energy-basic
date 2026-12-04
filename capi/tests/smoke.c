@@ -192,8 +192,8 @@ static void FN(appended, S)(void) \
     FINITE(ach_from_constant_injection, 2, 5, 1, 100); \
     FINITE(hdd_monthly_hitchin, 18, 18, 0.5, 30); \
     FINITE(cdd_monthly_hitchin, 18, 18, 0.5, 30); \
-      CHECK(FN(degree_day_regression, S)(a, 3, b, 3, 20, 0, r3, NULL) == 0); \
-      CHECK(FN(variable_base_fit, S)(a, 3, b, 3, 0, 10, 20, 10, r4, NULL) == 0); \
+      CHECK(FN(degree_day_regression, S)(a, 3, b, 3, 20, 0, &r3[0], &r3[1], &r3[2], NULL) == 0); \
+      CHECK(FN(variable_base_fit, S)(a, 3, b, 3, 0, 10, 20, 10, &r4[0], &r4[1], &r4[2], &r4[3], NULL) == 0); \
       CHECK(FN(ach_from_decay_series, S)(times, 3, conc, 3, 0, &x, NULL) == 0); \
       CHECK(FN(degree_days_hitchin_months, S)(months, 1, 18, 0.5, 0, &x, NULL) == 0); \
 } \
@@ -276,14 +276,11 @@ int main(void)
     rm_energybasic_flows(); rm_energybasic_flows_f32();
     rm_energybasic_general(); rm_energybasic_general_f32();
     rm_energybasic_buffer_errors(); rm_energybasic_buffer_errors_f32();
-<<<<<<< HEAD
     rm_energybasic_triangles(); rm_energybasic_triangles_f32();
     rm_energybasic_tracers(); rm_energybasic_tracers_f32();
     rm_energybasic_hitchin(); rm_energybasic_hitchin_f32();
     rm_energybasic_regressions(); rm_energybasic_regressions_f32();
-=======
     rm_energybasic_appended(); rm_energybasic_appended_f32();
->>>>>>> 5d0f869bd37ef5f74afda8dc3d2ebb1449a19c81
     metadata(); details();
     printf("%u checks\n", checks);
     return failed;
