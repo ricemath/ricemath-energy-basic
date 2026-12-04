@@ -53,8 +53,8 @@ is( scalar @differences, 0, 'all statuses, result bits and detail fields match' 
 
 # Given the stream, when counted, then END and both precision function sets are complete.
 is( $rows,    $end,                         'R count equals END' );
-is( $rows,    13524,                         'complete native fixture stream' );
-is( \%counts, { f64 => 6762, f32 => 6762 }, 'both precisions replayed' );
+is( $rows,    13532,                         'complete native fixture stream' );
+is( \%counts, { f64 => 6766, f32 => 6766 }, 'both precisions replayed' );
 for my $precision (qw(f64 f32)) {
     is( [ sort keys %{ $seen{$precision} } ],
         [ Replay::function_names() ],
