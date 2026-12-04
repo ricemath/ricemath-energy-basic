@@ -64,8 +64,9 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
 assert.equal(rows, end, 'R count equals END');
 assert.equal(rows, 5052, 'complete fixture set');
 assert.deepEqual(counts, { f64: 2526, f32: 2526 });
-assert.equal(m.functionNames.length, 36);
-for (const name of m.functionNames) assert.ok(seen.has(name), `no R line for ${name}`);
+assert.equal(m.functionNames.length, 37);
+// The original fixture set covers the first 36 entries; triangle has native core bit tests.
+for (const name of m.functionNames.slice(0, 36)) assert.ok(seen.has(name), `no R line for ${name}`);
 assert.equal(differences, 0, 'native/wasm differences');
 
 const net = { cAir: 1e6, cMass: 2e7, gAirOut: 100, gAirMass: 500, gMassOut: 20 };
@@ -73,6 +74,7 @@ const network = Object.values(net);
 const dp = [10, 20, 30, 50], q = [0.4, 0.62, 0.8, 1.1];
 const days = [[5, 15], [8, 22], [12, 30]];
 const examples = [
+  ['hddSingleTriangle', 'hdd_single_triangle', [0, 20, 10], [0, 20, 10]],
   ['hddMetOffice', 'hdd_met_office', [5, 20, 15.5], [5, 20, 15.5]],
   ['enhancedFlow', 'enhanced_flow', [0.1, 0.65, -20, 4, 0.05, 0.1, 0.6], [0.1, 0.65, -20, 4, 0.05, 0.1, 0.6]],
   ['rc1Step', 'rc1_step', [0.01, 2e6, 3600, 20, 5, 1500], [0.01, 2e6, 3600, 20, 5, 1500]],
