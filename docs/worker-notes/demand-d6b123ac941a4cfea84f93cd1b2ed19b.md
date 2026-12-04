@@ -8,3 +8,5 @@ Rust wrapper tests passed (36 tests); offline strict ESLint, tsc and prettier pa
 Four real-wasm dispatch tests passed in 0.15 seconds. Added Node tests for optional-tool skips and malformed lint exceptions; full gate is running.
 The added gate tests exposed a self-scanning lint-comment string and a TypeScript overload inference issue; fixing those before the full gate reaches Excel.
 Full gate passed Rust/C checks then failed wasm replay because the newly exposed triangle lacks a native reference route; extending that existing validation route next.
+Kept the fixed 5,052-row fixture set intact: replay checks those original 36 entries, with triangle proved separately against native Rust bits and raw wasm dispatch. Gate skip/mutation tests are now included.
+All six Node tests pass in 0.47s; strict lint and test type checking pass. Running the full gate with in-memory Excel content hashes and per-step timings.
