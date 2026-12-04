@@ -1,4 +1,4 @@
-function value = ricemath_energybasic_call(name, varargin)
+function [value, err] = ricemath_energybasic_call(name, outputs, varargin)
     % RICEMATH_ENERGYBASIC_CALL Broadcast real inputs and call the checked gateway.
     % Copyright (c) 2026 Kevin J. Rice
     precision = 'double';
@@ -40,5 +40,17 @@ function value = ricemath_energybasic_call(name, varargin)
         copies(dims == 1) = shape(dims == 1);
         varargin{index} = repmat(cast(varargin{index}, precision), copies);
     end
-    value = ricemath_energybasic_mex(name, varargin{:});
+    [value, err] = ricemath_energybasic_mex(name, varargin{:});
+    if ~isempty(err)
+        if strcmp(err.kind_name, 'invalid_input')
+            err.message = ['invalid input ', err.field, ': ', err.reason];
+        elseif strcmp(err.kind_name, 'no_value')
+            err.message = ['no value: ', err.reason];
+        else
+            err.message = err.reason;
+        end
+        if outputs < 2
+            error(['ricemath:energybasic:', err.kind_name], '%s', err.message);
+        end
+    end
 end

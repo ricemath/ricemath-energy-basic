@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stddef.h>
+#include <corecrt.h>
 #include <stdint.h>
 #include <minwindef.h>
 #include <winnt.h>
@@ -13,12 +14,18 @@
 
 typedef XLOPER12 *(*Udf)(double, double, double);
 typedef int32_t (*Core)(double, double, double, double *, rm_energybasic_error_detail *);
-typedef struct { const char *symbol; const char *name; const char *help; Core core; } Row;
+typedef struct { const char *symbol; const char *name; const char *help; const char *shape; } Row;
 static const Row rows[] = {
-#define UDF(fn, id, shape, help) {"xll_" #fn, "ENERGYBASIC." #id, help, rm_energybasic_##fn},
+#define UDF(fn, id, shape, help) {"xll_" #fn, "ENERGYBASIC." #id, help, #shape},
 #include "udf_list.h"
 #undef UDF
 };
+static const char *signature(const char *shape) {
+    static const char *const names[] = {"scalar2", "scalar3", "scalar4", "scalar5", "scalar6", "scalar7", "fit", "hourly", "days", "netsteady", "nettimes", "netstep"};
+    static const char *const types[] = {"QBB$", "QBBB$", "QBBBB$", "QBBBBB$", "QBBBBBB$", "QBBBBBBB$", "QQQ$", "QQB$", "QQBBB$", "QQBBB$", "QQ$", "QQBQBBB$"};
+    for (size_t idx = 0; idx < sizeof names / sizeof names[0]; ++idx) { if (strcmp(shape, names[idx]) == 0) { return types[idx]; } }
+    return "";
+}
 static unsigned seen[sizeof rows / sizeof rows[0]];
 static int failures, freed, reject;
 static void check(int ok, const char *what) {
@@ -49,14 +56,16 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     for (size_t idx = 0; idx < sizeof rows / sizeof rows[0]; ++idx) {
         if (!equals(args[1], rows[idx].symbol)) { continue; }
         ++seen[idx];
-        check(equals(args[2], "QBBB$") && equals(args[3], rows[idx].name), "registration type/name");
-        check(equals(args[4], "a,b,c") && equals(args[6], "ricemath energybasic"), "registration metadata");
+        check(equals(args[2], signature(rows[idx].shape)) && equals(args[3], rows[idx].name), "registration type/name");
+        check(equals(args[4], "") && equals(args[6], "ricemath energybasic"), "registration metadata");
         check(equals(args[9], rows[idx].help), "registration help");
         result->xltype = reject ? xltypeErr : xltypeNum;
         result->val.num = (double)(idx + 1); return xlretSuccess;
     }
     check(0, "unexpected registration"); return 1;
 }
+#include "replay.c" // NOLINT(bugprone-suspicious-include): Compile replay in the harness so the existing gate checks it.
+#include "docs.c" // NOLINT(bugprone-suspicious-include): Compile documentation checks in the harness so the existing gate runs them.
 int main(int argc, char **argv) {
     WCHAR path[1024];
     if (argc < 2 || MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
@@ -76,18 +85,22 @@ int main(int argc, char **argv) {
     check(open_fn() == 1 && freed == 1, "open and Excel-owned name freed");
     for (size_t idx = 0; idx < sizeof rows / sizeof rows[0]; ++idx) {
         check(seen[idx] == 1, "registered exactly once");
+        if (idx >= 4) { continue; }
         Udf udf = NULL;
         address = GetProcAddress(dll, rows[idx].symbol); memcpy((void *)&udf, (const void *)&address, sizeof udf);
         check(udf != NULL, "UDF export");
         if (udf == NULL) { continue; }
         double expected = 0;
-        check(rows[idx].core(10, 20, 30, &expected, NULL) == 0, "core valid input");
+        const Core cores[] = {rm_energybasic_balance_point, rm_energybasic_degree_day_energy, rm_energybasic_ua_from_energy, rm_energybasic_hdd_mean};
+        check(cores[idx](10, 20, 30, &expected, NULL) == 0, "core valid input");
         const XLOPER12 *actual = udf(10, 20, 30);
         check(actual != NULL && actual->xltype == xltypeNum &&
               bits(actual->val.num) == bits(expected), "equal C result bits");
         actual = udf(20, 10, -1);
         check(actual != NULL && actual->xltype == xltypeErr && actual->val.err == xlerrNum, "invalid input #NUM!");
     }
+    replay(dll, argc > 2 ? argv[2] : NULL);
+    docs_check(dll);
     XLOPER12 action = {.val.num = 1, .xltype = xltypeNum};
     check(equals(info(&action), "ricemath energybasic"), "manager name");
     action.val.num = 2;
