@@ -642,7 +642,7 @@ mod tests {
         let mut remainder = header;
         assert_eq!(FUNCTION_NAMES.len(), 40);
         for (number, (name, expected)) in FUNCTION_NAMES.iter().zip(names.split(',')).enumerate() {
-            if number == 29 || number == 36 {
+            if number == 29 || number >= 36 {
                 remainder = header;
             }
             assert_eq!(name.to_str().unwrap(), expected);
