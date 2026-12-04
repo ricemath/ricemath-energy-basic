@@ -1,7 +1,7 @@
 function [value, err] = degree_days_from_bins(bin_temps, hours, base, kind)
-% DEGREE_DAYS_FROM_BINS See the core `degree_days_from_bins` contract; slices have separate lengths..
+% DEGREE_DAYS_FROM_BINS Returns the core `degree_days_from_bins` result; lengths count records..
 % Usage: value = ricemath.energybasic.degree_days_from_bins(bin_temps, hours, base, kind)
-% See the core `degree_days_from_bins` contract; slices have separate lengths.
+% Returns the core `degree_days_from_bins` result; lengths count records.
 % Inputs: bin_temps, hours, base, kind; real arrays, in the consistent units described above.
 % Output: 1-element column; single if any input is single, otherwise double.
 % Errors: ricemath:energybasic:<C kind>, with the C field and reason.
