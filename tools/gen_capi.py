@@ -107,7 +107,7 @@ def exports(source: str) -> list[str]:
         if not re.match(r"\w+!\s*\{", line):
             continue
         # This existing private helper emits Rust bodies, not C exports.
-        if line.startswith("network_body! { "):
+        if line.startswith(("network_body! { ", "slice_body! { ")):
             continue
         match = parse(EXPORT.pattern, line)
         macro, doc, name, twin, _body, args, output = match.groups()
