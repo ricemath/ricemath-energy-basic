@@ -14,3 +14,9 @@ All nine Go sites are fixed with grouped parameters, pointer-based test rows, a 
 Both scoped Ruff configurations pass; all 30 focused Python tests pass in 0.08 seconds. The full gate is running, including Rust/C/JavaScript fixture replay and package consumers.
 
 Go package and cgo tests pass. Strict Go lint exposed one additional unnamed-result diagnostic after pointer conversion; result names are now explicit. Gate clippy, fixture checks, and lint self-tests pass.
+
+Strict lint standard v1 Go configuration now reports zero issues. Existing baseline entries for all task files were already absent, so neither baseline needs an edit.
+
+Gate Rust and no_std suites, C checks, and all 287 Python tests pass. Node replay confirms 5,052 fixture rows with equal bits. Final Go race tests and cross builds remain in progress.
+
+The gate stopped because staticcheck tried to write its cache outside the writable sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME directed to /tmp.
