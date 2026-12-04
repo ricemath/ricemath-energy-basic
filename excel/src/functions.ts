@@ -267,7 +267,9 @@ function network(values: number[][]): TwoNode {
 function selector<T>(value: number, table: readonly T[]): T {
   if (!Number.isInteger(value) || value < 0 || value >= table.length)
     throw new EnergyBasicError(100, "bad_call", "", "invalid selector");
-  return table[value] as T;
+  const result = table[value];
+  if (result === undefined) throw new EnergyBasicError(100, "bad_call", "", "invalid selector");
+  return result;
 }
 const kinds = Object.freeze(["heating", "cooling"] as const);
 const methods = Object.freeze(["mean", "met_office", "single_sine"] as const);

@@ -28,7 +28,7 @@ function coverage(bindings: object): void {
 function inputs(name: string, v: number[]): unknown[] {
   const column = (values: number[]): number[][] => [values];
   if (name === "power_law_fit")
-    return [column(v.slice(2, 2 + (v[0] as number))), column(v.slice(2 + (v[0] as number)))];
+    return [column(v.slice(2, 2 + (v[0] ?? NaN))), column(v.slice(2 + (v[0] ?? NaN)))];
   if (name.endsWith("_hourly")) return [column(v.slice(1)), v[0]];
   if (name === "degree_day_sum")
     return [
@@ -37,9 +37,7 @@ function inputs(name: string, v: number[]): unknown[] {
     ];
   if (name === "neutral_level" || name === "stack_flows")
     return [
-      Array.from({ length: (v[4] as number) / 3 }, (_, i): number[] =>
-        v.slice(5 + i * 3, 8 + i * 3),
-      ),
+      Array.from({ length: (v[4] ?? NaN) / 3 }, (_, i): number[] => v.slice(5 + i * 3, 8 + i * 3)),
       ...v.slice(0, 4),
     ];
   if (name === "two_node_steady" || name === "two_node_time_constants")
