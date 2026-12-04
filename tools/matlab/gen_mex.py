@@ -22,7 +22,8 @@ def adapter(name: str, params: list[str], suffix: str, ctype: str) -> tuple:
     for param in params[:-1]:
         match = re.search(r"(\w+)(?:\[2\])?$", param)
         if match is None:
-            raise ValueError(f"Cannot parse C parameter: {param}")
+            message = f"Cannot parse C parameter: {param}"
+            raise ValueError(message)
         field = match[1]
         if param.startswith("size_t") and field != "steps":
             divisor = 2 if args[-1] in ("days", "months") else 1
