@@ -27,15 +27,19 @@ func rcPair[T Float](p [2]T) ([2]T, error) {
 	return p, nil
 }
 
-func rcRates[T Float](n *TwoNode[T]) (a, b, c, d, gap, fast T) {
-	a = -(n.GAirOut + n.GAirMass) / n.CAir
-	b = n.GAirMass / n.CAir
-	c = n.GAirMass / n.CMass
-	d = -(n.GAirMass + n.GMassOut) / n.CMass
+type rcRateValues[T Float] struct {
+	a, b, c, d, gap, fast T
+}
+
+func rcRates[T Float](n *TwoNode[T]) rcRateValues[T] {
+	a := -(n.GAirOut + n.GAirMass) / n.CAir
+	b := n.GAirMass / n.CAir
+	c := n.GAirMass / n.CMass
+	d := -(n.GAirMass + n.GMassOut) / n.CMass
 	differ := a - d
-	gap = sqrt(T(differ*differ) + T(T(4)*T(b*c)))
-	fast = T(a+d-gap) * T(.5)
-	return
+	gap := sqrt(T(differ*differ) + T(T(4)*T(b*c)))
+	fast := T(a+d-gap) * T(.5)
+	return rcRateValues[T]{a, b, c, d, gap, fast}
 }
 
 func rcDiffExp[T Float](slow, fast, delta T) T {
@@ -71,12 +75,13 @@ func TwoNodeTimeConstants[T Float](net *TwoNode[T]) ([2]T, error) {
 	if err != nil {
 		return [2]T{}, err
 	}
-	_, _, _, _, _, fast := rcRates(net)
+	fast := rcRates(net).fast
 	return rcPair([2]T{-fast * T(T(net.CAir*net.CMass)/det), -(T(1) / fast)})
 }
 
 func rcAdvance[T Float](net *TwoNode[T], det, dt T) func([2]T, T, T, T) ([2]T, error) {
-	a, b, c, d, gap, fast := rcRates(net)
+	rates := rcRates(net)
+	a, b, c, d, gap, fast := rates.a, rates.b, rates.c, rates.d, rates.gap, rates.fast
 	slow := T(det/T(net.CAir*net.CMass)) / fast
 	muSlow, muFast, delta := slow*dt, fast*dt, gap*dt
 	e1, dd := expM1(muSlow), rcDiffExp(muSlow, muFast, delta)

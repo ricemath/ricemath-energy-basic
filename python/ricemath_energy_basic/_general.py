@@ -4,6 +4,7 @@ import ctypes as ct
 import enum
 from collections.abc import Callable, Sequence
 from dataclasses import astuple, dataclass
+from inspect import Parameter, Signature
 
 from ._native import LIB, STRUCTS, ErrorDetail, check
 
@@ -152,18 +153,50 @@ def two_node_time_constants_f32(net: TwoNode) -> tuple[float, float]:
     return _pair_out("two_node_time_constants", net, single=True)
 
 
-def two_node_step(
-    net: TwoNode, dt: float, state: Sequence[float], t_out: float, q_air: float, q_mass: float
-) -> tuple[float, float]:
-    """Return the (air, mass) temperatures after one exact step."""
-    return _pair_out("two_node_step", net, dt, t_out, q_air, q_mass, state=state, single=False)
+def _make_step(*, single: bool) -> Callable[..., tuple[float, float]]:
+    """Build a step wrapper with the same argument binding as its public signature."""
+    signature = Signature(
+        [
+            Parameter(name, Parameter.POSITIONAL_OR_KEYWORD, annotation=annotation)
+            for name, annotation in (
+                ("net", TwoNode),
+                ("dt", float),
+                ("state", Sequence[float]),
+                ("t_out", float),
+                ("q_air", float),
+                ("q_mass", float),
+            )
+        ],
+        return_annotation=tuple[float, float],
+    )
+
+    def call(*args: object, **kwargs: object) -> tuple[float, float]:
+        bound = signature.bind(*args, **kwargs).arguments
+        return _pair_out(
+            "two_node_step",
+            bound["net"],
+            bound["dt"],
+            bound["t_out"],
+            bound["q_air"],
+            bound["q_mass"],
+            state=bound["state"],
+            single=single,
+        )
+
+    call.__name__ = call.__qualname__ = "two_node_step" + ("_f32" if single else "")
+    call.__doc__ = "Return the (air, mass) temperatures after one exact step" + (
+        " in f32." if single else "."
+    )
+    call.__annotations__ = {
+        **{name: parameter.annotation for name, parameter in signature.parameters.items()},
+        "return": signature.return_annotation,
+    }
+    call.__signature__ = signature
+    return call
 
 
-def two_node_step_f32(
-    net: TwoNode, dt: float, state: Sequence[float], t_out: float, q_air: float, q_mass: float
-) -> tuple[float, float]:
-    """Return the (air, mass) temperatures after one exact step in f32."""
-    return _pair_out("two_node_step", net, dt, t_out, q_air, q_mass, state=state, single=True)
+two_node_step = _make_step(single=False)
+two_node_step_f32 = _make_step(single=True)
 
 
 def power_law_fit(dp: Sequence[float], q: Sequence[float]) -> PowerLawFit:
