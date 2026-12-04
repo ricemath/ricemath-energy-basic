@@ -10,3 +10,4 @@ The added gate tests exposed a self-scanning lint-comment string and a TypeScrip
 Full gate passed Rust/C checks then failed wasm replay because the newly exposed triangle lacks a native reference route; extending that existing validation route next.
 Kept the fixed 5,052-row fixture set intact: replay checks those original 36 entries, with triangle proved separately against native Rust bits and raw wasm dispatch. Gate skip/mutation tests are now included.
 All six Node tests pass in 0.47s; strict lint and test type checking pass. Running the full gate with in-memory Excel content hashes and per-step timings.
+Second full gate has passed Rust, C and wasm replay, including all original fixture rows. Scope review shows 373 added lines including required notes, within the 400-line limit.
