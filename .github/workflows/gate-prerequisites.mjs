@@ -6,7 +6,11 @@ import { spawnSync } from 'node:child_process';
 import test, { after } from 'node:test';
 
 const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
-const tools = 'c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
+const tools = (
+  'c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint ' +
+  'mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove ' +
+  'python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'
+).split(' ');
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
 const temporaryRoots = [];
@@ -14,7 +18,9 @@ after(() => {
   for (const root of temporaryRoots) rmSync(root, { recursive: true, force: true });
 });
 
-function fixture({ missingTool, missingTarget, rustupFails, missingModule, missingComponent, missingJs, allowComponents } = {}) {
+function fixture({
+  missingTool, missingTarget, rustupFails, missingModule, missingComponent, missingJs, allowComponents,
+} = {}) {
   const root = mkdtempSync(join(tmpdir(), 'gate-prerequisites-'));
   temporaryRoots.push(root);
   const bin = join(root, 'bin');
@@ -74,7 +80,10 @@ for (const name of ['rustfmt', 'clippy']) {
   test(`missing component ${name} fails before builds`, () => rejects({ missingComponent: name }, `required Rust component ${name} is not installed`));
 }
 for (const name of ['eslint', 'prettier', '@types/node', 'typescript-eslint']) {
-  test(`missing Office.js prerequisite ${name} fails before builds`, () => rejects({ missingJs: name }, name.includes('/') || name === 'typescript-eslint' ? `required Office.js package ${name} is missing` : `required tool ${name} is not installed`));
+  const message = name.includes('/') || name === 'typescript-eslint'
+    ? `required Office.js package ${name} is missing`
+    : `required tool ${name} is not installed`;
+  test(`missing Office.js prerequisite ${name} fails before builds`, () => rejects({ missingJs: name }, message));
 }
 
 function workflowCheck(content) {
