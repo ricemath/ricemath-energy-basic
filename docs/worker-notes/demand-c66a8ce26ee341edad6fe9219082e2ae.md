@@ -12,3 +12,5 @@ Focused Python checks passed (18 tests, 0.10 seconds); added signature, keyword-
 All nine Go sites are fixed with grouped parameters, pointer-based test rows, a checked assertion, named internal results, and an internal rates struct. Arithmetic expressions remain unchanged.
 
 Both scoped Ruff configurations pass; all 30 focused Python tests pass in 0.08 seconds. The full gate is running, including Rust/C/JavaScript fixture replay and package consumers.
+
+Go package and cgo tests pass. Strict Go lint exposed one additional unnamed-result diagnostic after pointer conversion; result names are now explicit. Gate clippy, fixture checks, and lint self-tests pass.
