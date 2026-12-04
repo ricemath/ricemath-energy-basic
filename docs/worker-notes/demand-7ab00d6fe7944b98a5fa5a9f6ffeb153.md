@@ -8,3 +8,4 @@ Gate passed Rust formatting, Clippy, lint-standard checks, C lint, JavaScript an
 Perl::Critic and perltidy both pass for the resolved wrapper; explicit scans confirm all four review findings are resolved. Gate remains in the initial workspace test compilation; no new failures reported.
 Full workspace Rust, C API replay/thread checks, WebAssembly unit tests and 61 Rust doctests passed. Gate has advanced to the no_std host test build; focused Perl bit checks remain green.
 No new failures or code changes; awaiting the gate no_std compilation before the remaining language binding checks.
+Gate passed no_std host tests, warning-free Rust docs, embedded-target builds, generated C header/symbol equality and 243 C smoke checks. Remaining binding gate steps are running.
