@@ -1,4 +1,4 @@
-function value = stack_flows(leaks, rho_out, g, t_in, t_out)
+function [value, err] = stack_flows(leaks, rho_out, g, t_in, t_out)
 % STACK_FLOWS Calls core `stack_flows`; output buffers follow core write semantics; lengths count records..
 % Usage: value = ricemath.energybasic.stack_flows(leaks, rho_out, g, t_in, t_out)
 % Calls core `stack_flows`; output buffers follow core write semantics; lengths count records.
@@ -11,5 +11,5 @@ function value = stack_flows(leaks, rho_out, g, t_in, t_out)
 % t_in: scalar.
 % t_out: scalar.
 % Copyright (c) 2026 Kevin J. Rice
-    value = ricemath_energybasic_call('stack_flows', leaks, rho_out, g, t_in, t_out);
+    [value, err] = ricemath_energybasic_call('stack_flows', nargout, leaks, rho_out, g, t_in, t_out);
 end

@@ -1,4 +1,4 @@
-function value = power_law_fit(dp, q)
+function [value, err] = power_law_fit(dp, q)
 % POWER_LAW_FIT Reads `dp_len` pressures and `q_len` flows in matching order; writes one fit struct..
 % Usage: value = ricemath.energybasic.power_law_fit(dp, q)
 % Reads `dp_len` pressures and `q_len` flows in matching order; writes one fit struct.
@@ -8,5 +8,5 @@ function value = power_law_fit(dp, q)
 % dp: real vector.
 % q: real vector.
 % Copyright (c) 2026 Kevin J. Rice
-    value = ricemath_energybasic_call('power_law_fit', dp, q);
+    [value, err] = ricemath_energybasic_call('power_law_fit', nargout, dp, q);
 end

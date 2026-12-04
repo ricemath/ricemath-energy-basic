@@ -1,4 +1,4 @@
-function value = hdd_hourly(temps, base)
+function [value, err] = hdd_hourly(temps, base)
 % HDD_HOURLY Reads n hourly temperatures in time order; writes one heating degree-day sum..
 % Usage: value = ricemath.energybasic.hdd_hourly(temps, base)
 % Reads n hourly temperatures in time order; writes one heating degree-day sum.
@@ -8,5 +8,5 @@ function value = hdd_hourly(temps, base)
 % temps: real vector.
 % base: scalar.
 % Copyright (c) 2026 Kevin J. Rice
-    value = ricemath_energybasic_call('hdd_hourly', temps, base);
+    [value, err] = ricemath_energybasic_call('hdd_hourly', nargout, temps, base);
 end

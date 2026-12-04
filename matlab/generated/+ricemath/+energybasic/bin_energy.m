@@ -1,4 +1,4 @@
-function value = bin_energy(bin_temps, hours, ua, balance, efficiency)
+function [value, err] = bin_energy(bin_temps, hours, ua, balance, efficiency)
 % BIN_ENERGY Returns the core `bin_energy` result; lengths count records..
 % Usage: value = ricemath.energybasic.bin_energy(bin_temps, hours, ua, balance, efficiency)
 % Returns the core `bin_energy` result; lengths count records.
@@ -11,5 +11,5 @@ function value = bin_energy(bin_temps, hours, ua, balance, efficiency)
 % balance: scalar.
 % efficiency: scalar.
 % Copyright (c) 2026 Kevin J. Rice
-    value = ricemath_energybasic_call('bin_energy', bin_temps, hours, ua, balance, efficiency);
+    [value, err] = ricemath_energybasic_call('bin_energy', nargout, bin_temps, hours, ua, balance, efficiency);
 end

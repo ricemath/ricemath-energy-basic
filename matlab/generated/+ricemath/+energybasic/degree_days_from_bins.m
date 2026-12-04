@@ -1,4 +1,4 @@
-function value = degree_days_from_bins(bin_temps, hours, base, kind)
+function [value, err] = degree_days_from_bins(bin_temps, hours, base, kind)
 % DEGREE_DAYS_FROM_BINS Returns the core `degree_days_from_bins` result; lengths count records..
 % Usage: value = ricemath.energybasic.degree_days_from_bins(bin_temps, hours, base, kind)
 % Returns the core `degree_days_from_bins` result; lengths count records.
@@ -10,5 +10,5 @@ function value = degree_days_from_bins(bin_temps, hours, base, kind)
 % base: scalar.
 % kind: integer selector.
 % Copyright (c) 2026 Kevin J. Rice
-    value = ricemath_energybasic_call('degree_days_from_bins', bin_temps, hours, base, kind);
+    [value, err] = ricemath_energybasic_call('degree_days_from_bins', nargout, bin_temps, hours, base, kind);
 end
