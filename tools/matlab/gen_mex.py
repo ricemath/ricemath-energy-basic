@@ -74,8 +74,10 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
     """Return generated paths, bound names and explicitly deferred C functions."""
     header = (ROOT / "capi/include/ricemath_energybasic.h").read_text()
     files = {"miss_hit.cfg": "enable: false\n"}
-    entries, skipped, code = [], list(MISSING), []
-    for name, signature in re.findall(r"int32_t rm_energybasic_(\w+)\(([^;]+)\);", header):
+    exports = re.findall(r"int32_t rm_energybasic_(\w+)\(([^;]+)\);", header)
+    skipped = [name for name in MISSING if name not in dict(exports)]
+    entries, code = [], []
+    for name, signature in exports:
         if name.endswith("_f32") or name == "error_kind":
             continue
         params = signature.split(", ")
