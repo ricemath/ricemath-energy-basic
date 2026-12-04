@@ -78,7 +78,13 @@ function xmlElements(xml) {
   const stack = [],
     elements = [];
   let roots = 0;
-  const tokens = xml.replace(/<\?xml[^?]*\?>|<!--[\s\S]*?-->/g, "").match(/<[^>]*>|[^<]+/g) ?? [];
+  const content = xml.replace(/<\?xml[^?]*\?>|<!--[\s\S]*?-->/g, "");
+  const tokens = content.match(/<[^>]*>|[^<]+/g) ?? [];
+  if (
+    tokens.join("") !== content ||
+    /&(?!(?:amp|lt|gt|quot|apos|#\d+|#x[\da-fA-F]+);)/.test(content)
+  )
+    throw new Error("Malformed XML content");
   for (const token of tokens) {
     if (!token.startsWith("<")) {
       if (!stack.length && token.trim()) throw new Error("XML text outside root");
@@ -125,9 +131,9 @@ function checkManifest() {
   for (const el of elements) {
     if (el.attrs.resid && !ids.has(el.attrs.resid))
       throw new Error(`Missing resource ${el.attrs.resid}`);
-    const url =
-      el.attrs.DefaultValue ?? (el.name === "SourceLocation" ? el.attrs.DefaultValue : undefined);
-    if (!url?.startsWith("https://")) continue;
+    if (el.name !== "bt:Url" && el.name !== "SourceLocation") continue;
+    const url = el.attrs.DefaultValue;
+    if (!url) continue;
     const parsed = new URL(url);
     const source = resources[parsed.pathname];
     if (parsed.origin !== "https://localhost:3000" || !source || !existsSync(resolve(root, source)))
