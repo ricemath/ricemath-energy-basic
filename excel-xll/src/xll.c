@@ -2,6 +2,7 @@
 #include "ricemath_energybasic.h"
 #include <string.h>
 #include <stddef.h>
+#include <corecrt.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <minwindef.h>
