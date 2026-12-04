@@ -28,8 +28,8 @@ const EMPTY_DETAIL: RmEnergybasicErrorDetail = RmEnergybasicErrorDetail {
 macro_rules! functions {
     ($($n:literal, $name:literal, $f64:ident, $f32:ident, $count:literal, [$($arg:ident),+];)+) => {
         /// Function names in call-number order.
-        pub const FUNCTION_NAMES: [&CStr; 37] = {
-            let mut names = [c""; 37];
+        pub const FUNCTION_NAMES: [&CStr; 40] = {
+            let mut names = [c""; 40];
             $(names[$n] = $name;)+
             names[29] = c"two_node_steady";
             names[30] = c"two_node_time_constants";
@@ -76,6 +76,9 @@ macro_rules! functions {
     };
 }
 functions! {
+    37, c"cdd_single_triangle", rm_energybasic_cdd_single_triangle, rm_energybasic_cdd_single_triangle_f32, 3, [a, b, c];
+    38, c"hdd_double_triangle", rm_energybasic_hdd_double_triangle, rm_energybasic_hdd_double_triangle_f32, 4, [a, b, c, d];
+    39, c"cdd_double_triangle", rm_energybasic_cdd_double_triangle, rm_energybasic_cdd_double_triangle_f32, 4, [a, b, c, d];
     36, c"hdd_single_triangle", rm_energybasic_hdd_single_triangle, rm_energybasic_hdd_single_triangle_f32, 3, [a, b, c];
     0, c"hdd_mean", rm_energybasic_hdd_mean, rm_energybasic_hdd_mean_f32, 3, [a, b, c];
     1, c"cdd_mean", rm_energybasic_cdd_mean, rm_energybasic_cdd_mean_f32, 3, [a, b, c];
@@ -340,7 +343,7 @@ exports! {
     "Returns the byte address of the result list.", rm_energybasic_wasm_result_ptr() -> u32 { STATE.with_borrow(|s| address(s.results.as_ptr())) };
     "Returns the result count: one to three on success, zero on failure.", rm_energybasic_wasm_result_len() -> u32 { STATE.with_borrow(|s| u32::try_from(s.results.len()).unwrap_or(0)) };
     "Returns the byte address of the detail of the last call.", rm_energybasic_wasm_error_ptr() -> u32 { STATE.with_borrow(|s| address(&raw const s.detail)) };
-    "Returns the number of functions.", rm_energybasic_wasm_function_count() -> u32 { 37 };
+    "Returns the number of functions.", rm_energybasic_wasm_function_count() -> u32 { 40 };
     "Returns a static nul-terminated name, or zero past the end.", rm_energybasic_wasm_function_name(function: u32) -> u32 {
         usize::try_from(function).ok().and_then(|n| FUNCTION_NAMES.get(n)).map_or(0, |name| address(name.as_ptr()))
     };
@@ -612,7 +615,7 @@ mod tests {
     #[test]
     fn bad_calls_clear_results_and_explain_fault() {
         for (number, args, reason) in [
-            (37, vec![5.0, 15.0, 18.0], "unknown function number"),
+            (40, vec![5.0, 15.0, 18.0], "unknown function number"),
             (0, vec![5.0, 15.0], "wrong argument count"),
             (0, vec![], "wrong argument count"),
         ] {
@@ -634,12 +637,12 @@ mod tests {
     }
     #[test]
     fn names_layout_status_and_version() {
-        let names = "hdd_mean,cdd_mean,hdd_met_office,cdd_met_office,hdd_single_sine,cdd_single_sine,hdd_double_sine,cdd_double_sine,cdd_single_sine_horizontal,cdd_single_sine_vertical,cdd_double_sine_horizontal,cdd_double_sine_vertical,hdd_monthly_erbs,cdd_monthly_erbs,balance_point,degree_day_energy,ua_from_energy,rc1_time_constant,rc1_steady,rc1_step,rc1_heat_for_setpoint,sherman_grimsrud_flow,enhanced_flow,air_changes_per_hour,stack_pressure,wind_pressure,power_law_flow,leakage_area,superpose_flows,two_node_steady,two_node_time_constants,two_node_step,power_law_fit,hdd_hourly,cdd_hourly,degree_day_sum,hdd_single_triangle";
+        let names = "hdd_mean,cdd_mean,hdd_met_office,cdd_met_office,hdd_single_sine,cdd_single_sine,hdd_double_sine,cdd_double_sine,cdd_single_sine_horizontal,cdd_single_sine_vertical,cdd_double_sine_horizontal,cdd_double_sine_vertical,hdd_monthly_erbs,cdd_monthly_erbs,balance_point,degree_day_energy,ua_from_energy,rc1_time_constant,rc1_steady,rc1_step,rc1_heat_for_setpoint,sherman_grimsrud_flow,enhanced_flow,air_changes_per_hour,stack_pressure,wind_pressure,power_law_flow,leakage_area,superpose_flows,two_node_steady,two_node_time_constants,two_node_step,power_law_fit,hdd_hourly,cdd_hourly,degree_day_sum,hdd_single_triangle,cdd_single_triangle,hdd_double_triangle,cdd_double_triangle";
         let header = include_str!("../../capi/include/ricemath_energybasic.h");
         let mut remainder = header;
-        assert_eq!(FUNCTION_NAMES.len(), 37);
+        assert_eq!(FUNCTION_NAMES.len(), 40);
         for (number, (name, expected)) in FUNCTION_NAMES.iter().zip(names.split(',')).enumerate() {
-            if number == 29 || number == 36 {
+            if number == 29 || number >= 36 {
                 remainder = header;
             }
             assert_eq!(name.to_str().unwrap(), expected);
@@ -655,7 +658,7 @@ mod tests {
         // SAFETY: the C version function returns a static nul-terminated string.
         let version = unsafe { CStr::from_ptr(capi::rm_energybasic_version()) };
         assert_eq!(version.to_str().unwrap(), ricemath_energy_basic::VERSION);
-        assert_eq!(rm_energybasic_wasm_function_count(), 37);
-        assert_eq!(rm_energybasic_wasm_function_name(37), 0);
+        assert_eq!(rm_energybasic_wasm_function_count(), 40);
+        assert_eq!(rm_energybasic_wasm_function_name(40), 0);
     }
 }
