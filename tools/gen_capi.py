@@ -9,6 +9,7 @@ HEADER = Path("capi/include/ricemath_energybasic.h")
 KINDS = {
     "real": "{r} {a}", "code": "int32_t {a}", "len": "size_t {a}",
     "slice": "const {r} *{a}", "pairs": "const {r} *{a}", "pair_in": "const {r} {a}[2]",
+    "triples": "const {r} *{a}", "pairs_out": "{r} *{a}",
     "net": "const rm_energybasic_two_node{s} *{a}", "real_out": "{r} *{a}",
     "pair_out": "{r} {a}[2]", "triple_out": "{r} {a}[3]",
     "quad_out": "{r} {a}[4]", "fit_out": "rm_energybasic_fit_result{s} *{a}",

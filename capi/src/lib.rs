@@ -313,6 +313,8 @@ macro_rules! general_kind {
     (code, $t:ty) => { i32 };
     (len, $t:ty) => { usize };
     (slice, $t:ty) => { *const $t };
+    (triples, $t:ty) => { *const [$t; 3] };
+    (pairs_out, $t:ty) => { *mut [$t; 2] };
     (pairs, $t:ty) => { *const [$t; 2] };
     (pair_in, $t:ty) => { *const [$t; 2] };
     (net, $t:ty) => { *const RmEnergybasicTwoNode<$t> };
@@ -324,6 +326,14 @@ macro_rules! general_kind {
 }
 
 macro_rules! general {
+    (@call neutral_level_body, $($arg:expr),+) => { neutral_level_body(($($arg),+)) };
+    (@call stack_flows_body, $($arg:expr),+) => { stack_flows_body(($($arg),+)) };
+    (@call rc1_simulate_body, $($arg:expr),+) => { rc1_simulate_body(($($arg),+)) };
+    (@call rc1_heat_for_setpoints_body, $($arg:expr),+) => { rc1_heat_for_setpoints_body(($($arg),+)) };
+    (@call two_node_simulate_body, $($arg:expr),+) => { two_node_simulate_body(($($arg),+)) };
+    (@call temperature_bins_body, $($arg:expr),+) => { temperature_bins_body(($($arg),+)) };
+    (@call degree_days_from_bins_body, $($arg:expr),+) => { degree_days_from_bins_body(($($arg),+)) };
+    (@call bin_energy_body, $($arg:expr),+) => { bin_energy_body(($($arg),+)) };
     (@call variable_body, $($arg:expr),+) => { variable_body(($($arg),+)) };
     (@call $body:ident, $($arg:expr),+) => { $body($($arg),+) };
     ($doc:literal, $f64:ident, $f32:ident, $body:ident, ($($arg:ident: $kind:ident),+)) => {
@@ -332,7 +342,7 @@ macro_rules! general {
     };
     (@one $doc:literal, $name:ident, $t:ty, $body:ident, ($($arg:ident: $kind:ident),+)) => {
         #[doc = $doc]
-        /// Writes `out` only on success; leaves it unchanged on error.
+        /// Scalar outputs are written on success; mutable slices follow the core contract.
         /// # Safety
         /// Nonnull pointers must be aligned and valid for the documented buffer lengths,
         /// including zero lengths. Inputs must be readable and outputs writable.
@@ -656,6 +666,221 @@ pub extern "C" fn rm_energybasic_error_kind_name(code: i32) -> *const c_char {
 pub extern "C" fn rm_energybasic_version() -> *const c_char {
     concat!(env!("CARGO_PKG_VERSION"), "\0").as_ptr().cast()
 }
+
+unsafe fn slice_out<'a, V>(p: *mut V, len: usize, name: &'static str) -> Result<&'a mut [V], Fail> {
+    // SAFETY: the caller guarantees readable storage too; slice_in checks the byte length.
+    unsafe {
+        slice_in(p, len, name)?;
+    }
+    // SAFETY: the caller guarantees exclusive writable storage for the checked length.
+    Ok(unsafe { core::slice::from_raw_parts_mut(p, len) })
+}
+
+direct! { "See the core `wind_speed_power_law` contract.", rm_energybasic_wind_speed_power_law, rm_energybasic_wind_speed_power_law_f32, power_law::wind_speed_power_law, (speed_ref: real, z_ref: real, z: real, alpha: real) -> real }
+direct! { "See the core `wind_speed_log_law` contract.", rm_energybasic_wind_speed_log_law, rm_energybasic_wind_speed_log_law_f32, power_law::wind_speed_log_law, (speed_ref: real, z_ref: real, z: real, z0: real) -> real }
+direct! { "See the core `wind_speed_site` contract.", rm_energybasic_wind_speed_site, rm_energybasic_wind_speed_site_f32, power_law::wind_speed_site, (speed_met: real, z_met: real, alpha_met: real, delta_met: real, z: real, alpha: real, delta: real) -> real }
+direct! { "See the core `wind_pressure_at_height` contract.", rm_energybasic_wind_pressure_at_height, rm_energybasic_wind_pressure_at_height_f32, power_law::wind_pressure_at_height, (rho: real, cp: real, speed_ref: real, z_ref: real, z: real, alpha: real) -> real }
+unsafe fn neutral_level_body<T: Float>(
+    (leaks, leaks_len, rho_out, g, t_in, t_out, out): (*const [T; 3], usize, T, T, T, T, *mut T),
+) -> Result<(), Fail> {
+    not_null(leaks, "leaks")?;
+    not_null(out, "out")?;
+    // SAFETY: all pointers are nonnull; the caller guarantees valid, disjoint buffers.
+    unsafe {
+        let leaks = slice_in(leaks, leaks_len, "leaks")?;
+        out.write(power_law::neutral_level(leaks, rho_out, g, t_in, t_out)?);
+    }
+    Ok(())
+}
+
+general! { "See the core `neutral_level` contract; mutable slices may be partially written on arithmetic error.", rm_energybasic_neutral_level, rm_energybasic_neutral_level_f32, neutral_level_body, (leaks: triples, leaks_len: len, rho_out: real, g: real, t_in: real, t_out: real, out: real_out) }
+unsafe fn stack_flows_body<T: Float>(
+    (leaks, leaks_len, rho_out, g, t_in, t_out, out, out_len, result): (
+        *const [T; 3],
+        usize,
+        T,
+        T,
+        T,
+        T,
+        *mut T,
+        usize,
+        *mut T,
+    ),
+) -> Result<(), Fail> {
+    not_null(leaks, "leaks")?;
+    not_null(out, "out")?;
+    not_null(result, "result")?;
+    // SAFETY: all pointers are nonnull; the caller guarantees valid, disjoint buffers.
+    unsafe {
+        let leaks = slice_in(leaks, leaks_len, "leaks")?;
+        let out = slice_out(out, out_len, "out")?;
+        result.write(power_law::stack_flows(leaks, rho_out, g, t_in, t_out, out)?);
+    }
+    Ok(())
+}
+
+general! { "See the core `stack_flows` contract; mutable slices may be partially written on arithmetic error.", rm_energybasic_stack_flows, rm_energybasic_stack_flows_f32, stack_flows_body, (leaks: triples, leaks_len: len, rho_out: real, g: real, t_in: real, t_out: real, out: real_out, out_len: len, result: real_out) }
+unsafe fn rc1_simulate_body<T: Float>(
+    (r, c, dt, t0, t_out, t_out_len, q, q_len, out, out_len): (
+        T,
+        T,
+        T,
+        T,
+        *const T,
+        usize,
+        *const T,
+        usize,
+        *mut T,
+        usize,
+    ),
+) -> Result<(), Fail> {
+    not_null(t_out, "t_out")?;
+    not_null(q, "q")?;
+    not_null(out, "out")?;
+    // SAFETY: all pointers are nonnull; the caller guarantees valid, disjoint buffers.
+    unsafe {
+        let t_out = slice_in(t_out, t_out_len, "t_out")?;
+        let q = slice_in(q, q_len, "q")?;
+        let out = slice_out(out, out_len, "out")?;
+        rc1::rc1_simulate(r, c, dt, t0, t_out, q, out)?;
+    }
+    Ok(())
+}
+
+general! { "See the core `rc1_simulate` contract; mutable slices may be partially written on arithmetic error.", rm_energybasic_rc1_simulate, rm_energybasic_rc1_simulate_f32, rc1_simulate_body, (r: real, c: real, dt: real, t0: real, t_out: slice, t_out_len: len, q: slice, q_len: len, out: real_out, out_len: len) }
+unsafe fn rc1_heat_for_setpoints_body<T: Float>(
+    (r, c, dt, t0, t_out, t_out_len, t_set, t_set_len, out, out_len): (
+        T,
+        T,
+        T,
+        T,
+        *const T,
+        usize,
+        *const T,
+        usize,
+        *mut T,
+        usize,
+    ),
+) -> Result<(), Fail> {
+    not_null(t_out, "t_out")?;
+    not_null(t_set, "t_set")?;
+    not_null(out, "out")?;
+    // SAFETY: all pointers are nonnull; the caller guarantees valid, disjoint buffers.
+    unsafe {
+        let t_out = slice_in(t_out, t_out_len, "t_out")?;
+        let t_set = slice_in(t_set, t_set_len, "t_set")?;
+        let out = slice_out(out, out_len, "out")?;
+        rc1::rc1_heat_for_setpoints(r, c, dt, t0, t_out, t_set, out)?;
+    }
+    Ok(())
+}
+
+general! { "See the core `rc1_heat_for_setpoints` contract; mutable slices may be partially written on arithmetic error.", rm_energybasic_rc1_heat_for_setpoints, rm_energybasic_rc1_heat_for_setpoints_f32, rc1_heat_for_setpoints_body, (r: real, c: real, dt: real, t0: real, t_out: slice, t_out_len: len, t_set: slice, t_set_len: len, out: real_out, out_len: len) }
+unsafe fn two_node_simulate_body<T: Float>(
+    (net, dt, state, t_out, t_out_len, q_air, q_air_len, q_mass, q_mass_len, out, out_len): (
+        *const RmEnergybasicTwoNode<T>,
+        T,
+        *const [T; 2],
+        *const T,
+        usize,
+        *const T,
+        usize,
+        *const T,
+        usize,
+        *mut [T; 2],
+        usize,
+    ),
+) -> Result<(), Fail> {
+    not_null(net, "net")?;
+    not_null(state, "state")?;
+    not_null(t_out, "t_out")?;
+    not_null(q_air, "q_air")?;
+    not_null(q_mass, "q_mass")?;
+    not_null(out, "out")?;
+    // SAFETY: all pointers are nonnull; the caller guarantees valid, disjoint buffers.
+    unsafe {
+        let net = two_node_in(&*net);
+        let t_out = slice_in(t_out, t_out_len, "t_out")?;
+        let q_air = slice_in(q_air, q_air_len, "q_air")?;
+        let q_mass = slice_in(q_mass, q_mass_len, "q_mass")?;
+        let out = slice_out(out, out_len, "out")?;
+        rc2::two_node_simulate(&net, dt, *state, t_out, q_air, q_mass, out)?;
+    }
+    Ok(())
+}
+
+general! { "See the core `two_node_simulate` contract; mutable slices may be partially written on arithmetic error.", rm_energybasic_two_node_simulate, rm_energybasic_two_node_simulate_f32, two_node_simulate_body, (net: net, dt: real, state: pair_in, t_out: slice, t_out_len: len, q_air: slice, q_air_len: len, q_mass: slice, q_mass_len: len, out: pairs_out, out_len: len) }
+unsafe fn temperature_bins_body<T: Float>(
+    (temps, temps_len, lowest, width, hours, hours_len): (*const T, usize, T, T, *mut T, usize),
+) -> Result<(), Fail> {
+    not_null(temps, "temps")?;
+    not_null(hours, "hours")?;
+    // SAFETY: all pointers are nonnull; the caller guarantees valid, disjoint buffers.
+    unsafe {
+        let temps = slice_in(temps, temps_len, "temps")?;
+        let hours = slice_out(hours, hours_len, "hours")?;
+        series::temperature_bins(temps, lowest, width, hours)?;
+    }
+    Ok(())
+}
+
+general! { "See the core `temperature_bins` contract; mutable slices may be partially written on arithmetic error.", rm_energybasic_temperature_bins, rm_energybasic_temperature_bins_f32, temperature_bins_body, (temps: slice, temps_len: len, lowest: real, width: real, hours: real_out, hours_len: len) }
+unsafe fn degree_days_from_bins_body<T: Float>(
+    (bin_temps, bin_temps_len, hours, hours_len, base, kind, out): (
+        *const T,
+        usize,
+        *const T,
+        usize,
+        T,
+        i32,
+        *mut T,
+    ),
+) -> Result<(), Fail> {
+    not_null(bin_temps, "bin_temps")?;
+    not_null(hours, "hours")?;
+    not_null(out, "out")?;
+    // SAFETY: all pointers are nonnull; the caller guarantees valid, disjoint buffers.
+    unsafe {
+        let bin_temps = slice_in(bin_temps, bin_temps_len, "bin_temps")?;
+        let hours = slice_in(hours, hours_len, "hours")?;
+        out.write(series::degree_days_from_bins(
+            bin_temps,
+            hours,
+            base,
+            kind_of(kind)?,
+        )?);
+    }
+    Ok(())
+}
+
+general! { "See the core `degree_days_from_bins` contract; mutable slices may be partially written on arithmetic error.", rm_energybasic_degree_days_from_bins, rm_energybasic_degree_days_from_bins_f32, degree_days_from_bins_body, (bin_temps: slice, bin_temps_len: len, hours: slice, hours_len: len, base: real, kind: code, out: real_out) }
+unsafe fn bin_energy_body<T: Float>(
+    (bin_temps, bin_temps_len, hours, hours_len, ua, balance, efficiency, out): (
+        *const T,
+        usize,
+        *const T,
+        usize,
+        T,
+        T,
+        T,
+        *mut T,
+    ),
+) -> Result<(), Fail> {
+    not_null(bin_temps, "bin_temps")?;
+    not_null(hours, "hours")?;
+    not_null(out, "out")?;
+    // SAFETY: all pointers are nonnull; the caller guarantees valid, disjoint buffers.
+    unsafe {
+        let bin_temps = slice_in(bin_temps, bin_temps_len, "bin_temps")?;
+        let hours = slice_in(hours, hours_len, "hours")?;
+        out.write(series::bin_energy(
+            bin_temps, hours, ua, balance, efficiency,
+        )?);
+    }
+    Ok(())
+}
+
+general! { "See the core `bin_energy` contract; mutable slices may be partially written on arithmetic error.", rm_energybasic_bin_energy, rm_energybasic_bin_energy_f32, bin_energy_body, (bin_temps: slice, bin_temps_len: len, hours: slice, hours_len: len, ua: real, balance: real, efficiency: real, out: real_out) }
 
 #[cfg(test)]
 mod tests {
