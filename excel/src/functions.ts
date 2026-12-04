@@ -241,15 +241,15 @@ export function power_law_fit(dp: number[][], q: number[][]): number[][] {
 function pairs(values: number[][]): [number, number][] {
   if (values.some((row): boolean => row.length !== 2))
     throw new EnergyBasicError(100, "bad_call", "", "expected pairs");
-  return values.map((row): [number, number] => [(row[0] ?? NaN), (row[1] ?? NaN)]);
+  return values.map((row): [number, number] => [row[0] ?? NaN, row[1] ?? NaN]);
 }
 function triples(values: number[][]): [number, number, number][] {
   if (values.some((row): boolean => row.length !== 3))
     throw new EnergyBasicError(100, "bad_call", "", "expected triples");
   return values.map((row): [number, number, number] => [
-    (row[0] ?? NaN),
-    (row[1] ?? NaN),
-    (row[2] ?? NaN),
+    row[0] ?? NaN,
+    row[1] ?? NaN,
+    row[2] ?? NaN,
   ]);
 }
 function network(values: number[][]): TwoNode {
@@ -257,11 +257,11 @@ function network(values: number[][]): TwoNode {
   if (v.length !== 5)
     throw new EnergyBasicError(100, "bad_call", "", "expected five network fields");
   return {
-    cAir: (v[0] ?? NaN),
-    cMass: (v[1] ?? NaN),
-    gAirOut: (v[2] ?? NaN),
-    gAirMass: (v[3] ?? NaN),
-    gMassOut: (v[4] ?? NaN),
+    cAir: v[0] ?? NaN,
+    cMass: v[1] ?? NaN,
+    gAirOut: v[2] ?? NaN,
+    gAirMass: v[3] ?? NaN,
+    gMassOut: v[4] ?? NaN,
   };
 }
 function selector<T>(value: number, table: readonly T[]): T {
@@ -508,7 +508,7 @@ export function two_node_step(
     engine().f64.twoNodeStep(
       network(net),
       dt,
-      (pairs([state.flat()])[0] ?? [NaN, NaN]),
+      pairs([state.flat()])[0] ?? [NaN, NaN],
       t_out,
       q_air,
       q_mass,
@@ -538,7 +538,7 @@ export function two_node_simulate(
     engine().f64.twoNodeSimulate(
       network(net),
       dt,
-      (pairs([state.flat()])[0] ?? [NaN, NaN]),
+      pairs([state.flat()])[0] ?? [NaN, NaN],
       t_out.flat(),
       q_air.flat(),
       q_mass.flat(),
