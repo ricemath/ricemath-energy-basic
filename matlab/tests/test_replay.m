@@ -35,11 +35,19 @@ function test_replay()
 end
 
 function same = replay_row(fields, narrow)
+    persistent names = {};
+    persistent calls = {};
+    slot = find(strcmp(names, fields{3}), 1);
+    if isempty(slot)
+        names{end + 1} = fields{3};
+        calls{end + 1} = str2func(['ricemath.energybasic.', fields{3}]);
+        slot = numel(names);
+    end
     args = wrapper_args(fields{3}, decode_bits(fields{5}));
     if narrow
         args = cellfun(@single, args, 'UniformOutput', false);
     end
-    [value, err] = feval(['ricemath.energybasic.', fields{3}], args{:});
+    [value, err] = calls{slot}(args{:});
     status = str2double(fields{6});
     if status == 0
         expected = decode_bits(fields{7});
