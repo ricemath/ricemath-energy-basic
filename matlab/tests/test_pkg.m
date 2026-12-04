@@ -3,6 +3,9 @@ function test_pkg(folder)
     % Copyright (c) 2026 Kevin J. Rice
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
     addpath(fullfile(root, 'matlab', 'pkg'));
+    addpath(fullfile(root, 'matlab', 'src'), fullfile(root, 'matlab', 'generated'), ...
+            fullfile(root, 'target', 'matlab'));
+    rmpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests');
     mex_file = which('ricemath_energybasic_mex');
     archive = build_pkg(fullfile(folder, 'build'), mex_file);
     assert(exist(archive, 'file'), 2);

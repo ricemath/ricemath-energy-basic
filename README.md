@@ -138,6 +138,8 @@ The wrapper `@ricemath/energy-basic` is private and not published; see [docs/was
 The package `ricemath_energy_basic` in `python/` binds the C library with ctypes (standard library only), with every function in f64 and f32 replayed bit for bit against the fixtures.
 The package is not published; see [docs/python.md](docs/python.md).
 
+- MATLAB/Octave functions call the C library through one MEX gateway; see [docs/matlab.md](docs/matlab.md).
+
 ## Citations and licence
 
 The [specifications](spec/) record these method citations with `read: none` and `locator: missing`.
