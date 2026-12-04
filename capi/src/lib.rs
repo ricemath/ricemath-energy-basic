@@ -685,11 +685,11 @@ unsafe fn neutral_level_body<T: Float>(
 ) -> Result<(), Fail> {
     not_null(leaks, "leaks")?;
     not_null(out, "out")?;
-    // SAFETY: all pointers are nonnull; the caller guarantees valid, disjoint buffers.
-    unsafe {
-        let leaks = slice_in(leaks, leaks_len, "leaks")?;
-        out.write(power_law::neutral_level(leaks, rho_out, g, t_in, t_out)?);
-    }
+    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
+    let leaks = unsafe { slice_in(leaks, leaks_len, "leaks")? };
+    let value = power_law::neutral_level(leaks, rho_out, g, t_in, t_out)?;
+    // SAFETY: the caller guarantees one writable, disjoint result value.
+    unsafe { out.write(value) };
     Ok(())
 }
 
@@ -710,12 +710,13 @@ unsafe fn stack_flows_body<T: Float>(
     not_null(leaks, "leaks")?;
     not_null(out, "out")?;
     not_null(result, "result")?;
-    // SAFETY: all pointers are nonnull; the caller guarantees valid, disjoint buffers.
-    unsafe {
-        let leaks = slice_in(leaks, leaks_len, "leaks")?;
-        let out = slice_out(out, out_len, "out")?;
-        result.write(power_law::stack_flows(leaks, rho_out, g, t_in, t_out, out)?);
-    }
+    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
+    let leaks = unsafe { slice_in(leaks, leaks_len, "leaks")? };
+    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
+    let out = unsafe { slice_out(out, out_len, "out")? };
+    let value = power_law::stack_flows(leaks, rho_out, g, t_in, t_out, out)?;
+    // SAFETY: the caller guarantees one writable, disjoint result value.
+    unsafe { result.write(value) };
     Ok(())
 }
 
@@ -737,13 +738,13 @@ unsafe fn rc1_simulate_body<T: Float>(
     not_null(t_out, "t_out")?;
     not_null(q, "q")?;
     not_null(out, "out")?;
-    // SAFETY: all pointers are nonnull; the caller guarantees valid, disjoint buffers.
-    unsafe {
-        let t_out = slice_in(t_out, t_out_len, "t_out")?;
-        let q = slice_in(q, q_len, "q")?;
-        let out = slice_out(out, out_len, "out")?;
-        rc1::rc1_simulate(r, c, dt, t0, t_out, q, out)?;
-    }
+    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
+    let t_out = unsafe { slice_in(t_out, t_out_len, "t_out")? };
+    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
+    let q = unsafe { slice_in(q, q_len, "q")? };
+    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
+    let out = unsafe { slice_out(out, out_len, "out")? };
+    rc1::rc1_simulate(r, c, dt, t0, t_out, q, out)?;
     Ok(())
 }
 
@@ -765,31 +766,32 @@ unsafe fn rc1_heat_for_setpoints_body<T: Float>(
     not_null(t_out, "t_out")?;
     not_null(t_set, "t_set")?;
     not_null(out, "out")?;
-    // SAFETY: all pointers are nonnull; the caller guarantees valid, disjoint buffers.
-    unsafe {
-        let t_out = slice_in(t_out, t_out_len, "t_out")?;
-        let t_set = slice_in(t_set, t_set_len, "t_set")?;
-        let out = slice_out(out, out_len, "out")?;
-        rc1::rc1_heat_for_setpoints(r, c, dt, t0, t_out, t_set, out)?;
-    }
+    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
+    let t_out = unsafe { slice_in(t_out, t_out_len, "t_out")? };
+    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
+    let t_set = unsafe { slice_in(t_set, t_set_len, "t_set")? };
+    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
+    let out = unsafe { slice_out(out, out_len, "out")? };
+    rc1::rc1_heat_for_setpoints(r, c, dt, t0, t_out, t_set, out)?;
     Ok(())
 }
 
 general! { "See the core `rc1_heat_for_setpoints` contract; mutable slices may be partially written on arithmetic error.", rm_energybasic_rc1_heat_for_setpoints, rm_energybasic_rc1_heat_for_setpoints_f32, rc1_heat_for_setpoints_body, (r: real, c: real, dt: real, t0: real, t_out: slice, t_out_len: len, t_set: slice, t_set_len: len, out: real_out, out_len: len) }
+type SimulationArgs<T> = (
+    *const RmEnergybasicTwoNode<T>,
+    T,
+    *const [T; 2],
+    *const T,
+    usize,
+    *const T,
+    usize,
+    *const T,
+    usize,
+    *mut [T; 2],
+    usize,
+);
 unsafe fn two_node_simulate_body<T: Float>(
-    (net, dt, state, t_out, t_out_len, q_air, q_air_len, q_mass, q_mass_len, out, out_len): (
-        *const RmEnergybasicTwoNode<T>,
-        T,
-        *const [T; 2],
-        *const T,
-        usize,
-        *const T,
-        usize,
-        *const T,
-        usize,
-        *mut [T; 2],
-        usize,
-    ),
+    (net, dt, state, t_out, t_out_len, q_air, q_air_len, q_mass, q_mass_len, out, out_len): SimulationArgs<T>,
 ) -> Result<(), Fail> {
     not_null(net, "net")?;
     not_null(state, "state")?;
@@ -797,15 +799,19 @@ unsafe fn two_node_simulate_body<T: Float>(
     not_null(q_air, "q_air")?;
     not_null(q_mass, "q_mass")?;
     not_null(out, "out")?;
-    // SAFETY: all pointers are nonnull; the caller guarantees valid, disjoint buffers.
-    unsafe {
-        let net = two_node_in(&*net);
-        let t_out = slice_in(t_out, t_out_len, "t_out")?;
-        let q_air = slice_in(q_air, q_air_len, "q_air")?;
-        let q_mass = slice_in(q_mass, q_mass_len, "q_mass")?;
-        let out = slice_out(out, out_len, "out")?;
-        rc2::two_node_simulate(&net, dt, *state, t_out, q_air, q_mass, out)?;
-    }
+    // SAFETY: net is nonnull and points to a readable network.
+    let net = two_node_in(unsafe { &*net });
+    // SAFETY: state is nonnull and points to a readable pair.
+    let state = unsafe { *state };
+    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
+    let t_out = unsafe { slice_in(t_out, t_out_len, "t_out")? };
+    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
+    let q_air = unsafe { slice_in(q_air, q_air_len, "q_air")? };
+    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
+    let q_mass = unsafe { slice_in(q_mass, q_mass_len, "q_mass")? };
+    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
+    let out = unsafe { slice_out(out, out_len, "out")? };
+    rc2::two_node_simulate(&net, dt, state, t_out, q_air, q_mass, out)?;
     Ok(())
 }
 
@@ -815,12 +821,11 @@ unsafe fn temperature_bins_body<T: Float>(
 ) -> Result<(), Fail> {
     not_null(temps, "temps")?;
     not_null(hours, "hours")?;
-    // SAFETY: all pointers are nonnull; the caller guarantees valid, disjoint buffers.
-    unsafe {
-        let temps = slice_in(temps, temps_len, "temps")?;
-        let hours = slice_out(hours, hours_len, "hours")?;
-        series::temperature_bins(temps, lowest, width, hours)?;
-    }
+    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
+    let temps = unsafe { slice_in(temps, temps_len, "temps")? };
+    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
+    let hours = unsafe { slice_out(hours, hours_len, "hours")? };
+    series::temperature_bins(temps, lowest, width, hours)?;
     Ok(())
 }
 
@@ -839,17 +844,13 @@ unsafe fn degree_days_from_bins_body<T: Float>(
     not_null(bin_temps, "bin_temps")?;
     not_null(hours, "hours")?;
     not_null(out, "out")?;
-    // SAFETY: all pointers are nonnull; the caller guarantees valid, disjoint buffers.
-    unsafe {
-        let bin_temps = slice_in(bin_temps, bin_temps_len, "bin_temps")?;
-        let hours = slice_in(hours, hours_len, "hours")?;
-        out.write(series::degree_days_from_bins(
-            bin_temps,
-            hours,
-            base,
-            kind_of(kind)?,
-        )?);
-    }
+    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
+    let bin_temps = unsafe { slice_in(bin_temps, bin_temps_len, "bin_temps")? };
+    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
+    let hours = unsafe { slice_in(hours, hours_len, "hours")? };
+    let value = series::degree_days_from_bins(bin_temps, hours, base, kind_of(kind)?)?;
+    // SAFETY: the caller guarantees one writable, disjoint result value.
+    unsafe { out.write(value) };
     Ok(())
 }
 
@@ -869,14 +870,13 @@ unsafe fn bin_energy_body<T: Float>(
     not_null(bin_temps, "bin_temps")?;
     not_null(hours, "hours")?;
     not_null(out, "out")?;
-    // SAFETY: all pointers are nonnull; the caller guarantees valid, disjoint buffers.
-    unsafe {
-        let bin_temps = slice_in(bin_temps, bin_temps_len, "bin_temps")?;
-        let hours = slice_in(hours, hours_len, "hours")?;
-        out.write(series::bin_energy(
-            bin_temps, hours, ua, balance, efficiency,
-        )?);
-    }
+    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
+    let bin_temps = unsafe { slice_in(bin_temps, bin_temps_len, "bin_temps")? };
+    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
+    let hours = unsafe { slice_in(hours, hours_len, "hours")? };
+    let value = series::bin_energy(bin_temps, hours, ua, balance, efficiency)?;
+    // SAFETY: the caller guarantees one writable, disjoint result value.
+    unsafe { out.write(value) };
     Ok(())
 }
 
