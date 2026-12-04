@@ -36,7 +36,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
                 f"{{ return rm_energybasic_{name}{suffix}({values}, ({ctype} *)o, d); }}"
             )
         usage = ", ".join(args)
-        comment = re.search(r"/\* ([^*]+) \*/\nint32_t rm_energybasic_" + name + r"\(", header)
+        comment = re.search(r"/\* ([^\n]+) \*/\nint32_t rm_energybasic_" + name + r"\(", header)
         help_text = comment[1] if comment else "Call the checked C library function."
         help_lines = "\n".join("% " + line for line in textwrap.wrap(help_text, 94))
         files[f"+ricemath/+energybasic/{name}.m"] = (

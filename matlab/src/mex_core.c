@@ -30,7 +30,7 @@ static mxArray *evaluate(const Binding *binding, int count, const mxArray **args
     }
     mxArray *result = mxCreateNumericArray(dimensions, shape, precision, mxREAL);
     const size_t width = mxGetElementSize(result);
-    for (size_t k = 0; k < (size_t)mxGetNumberOfElements(result); ++k) {
+    for (size_t k = 0; k < mxGetNumberOfElements(result); ++k) {
         rm_energybasic_error_detail detail = {0};
         Invoke invoke = precision == mxSINGLE_CLASS ? binding->narrow : binding->wide;
         const int32_t status = invoke(args, k, (char *)mxGetData(result) + k * width, &detail);

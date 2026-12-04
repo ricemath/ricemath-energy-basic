@@ -10,3 +10,4 @@ Generator mutation check passes: hand edit rejected with unified diff. Preserved
 All MATLAB linters are clean; gcc/clang-tidy/cppcheck checks against local minimal MEX declarations pass. Full gate has passed native Rust, no_std, C and WebAssembly checks so far.
 Full gate stopped at existing Go staticcheck cache outside writable checkout. Rerunning with XDG_CACHE_HOME and Go lint cache inside target; corrected explicit MEX size/index conversions for signed and unsigned host ABIs.
 Focused final checks pass: deterministic generation, ruff, MATLAB style/lint/metrics, C analyzers with both size conventions. Timing all four MATLAB gate sections separately.
+MATLAB section timings: generation 0.130 s; miss_hit 1.039 s; C lint skip 0.006 s; build/test skip 0.008 s. Removed a redundant element-count cast found by clang-tidy; generation now retains header help containing multiplication symbols.

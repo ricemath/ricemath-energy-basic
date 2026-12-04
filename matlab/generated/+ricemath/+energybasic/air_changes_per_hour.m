@@ -1,7 +1,8 @@
 function value = air_changes_per_hour(flow, volume)
-% AIR_CHANGES_PER_HOUR Call the checked C library function..
+% AIR_CHANGES_PER_HOUR Returns air changes per hour, `3600 * flow / volume`.
 % Usage: value = ricemath.energybasic.air_changes_per_hour(flow, volume)
-% Call the checked C library function.
+% Returns air changes per hour, `3600 * flow / volume`. Units must agree with the coefficients;
+% flow is volume per second and air changes are per hour.
 % Inputs: flow, volume; real arrays, in the consistent units described above.
 % Output: broadcast shape; single if any input is single, otherwise double.
 % Errors: ricemath:energybasic:<C kind>, with the C field and reason.
