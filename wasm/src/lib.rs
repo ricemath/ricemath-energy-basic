@@ -160,6 +160,9 @@ macro_rules! extended {
                 if !values.is_empty() {
                     return Err(Fault::BadCall("length mismatch"));
                 }
+                if function == 46 {
+                    let _: i32 = whole(*raw.get(1).ok_or(Fault::BadCall("missing kind"))?)?;
+                }
                 let mut a = [0.0; 8];
                 for (slot, value) in a.iter_mut().zip(raw) {
                     *slot = <$t>::from_f64(*value);
