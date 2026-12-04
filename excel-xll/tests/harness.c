@@ -3,6 +3,7 @@
 #include <stdio.h>
 #include <string.h>
 #include <stddef.h>
+#include <corecrt.h>
 #include <stdint.h>
 #include <minwindef.h>
 #include <winnt.h>
@@ -64,6 +65,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     check(0, "unexpected registration"); return 1;
 }
 #include "replay.c" // NOLINT(bugprone-suspicious-include): Compile replay in the harness so the existing gate checks it.
+#include "docs.c" // NOLINT(bugprone-suspicious-include): Compile documentation checks in the harness so the existing gate runs them.
 int main(int argc, char **argv) {
     WCHAR path[1024];
     if (argc < 2 || MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
@@ -98,6 +100,7 @@ int main(int argc, char **argv) {
         check(actual != NULL && actual->xltype == xltypeErr && actual->val.err == xlerrNum, "invalid input #NUM!");
     }
     replay(dll, argc > 2 ? argv[2] : NULL);
+    docs_check(dll);
     XLOPER12 action = {.val.num = 1, .xltype = xltypeNum};
     check(equals(info(&action), "ricemath energybasic"), "manager name");
     action.val.num = 2;
