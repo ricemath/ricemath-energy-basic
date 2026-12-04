@@ -8,3 +8,5 @@ Initial findings reproduced: nine Python diagnostics; listed baseline entries ar
 Python wrappers now use explicit signature binding, matching the scalar wrapper pattern; focused general binding tests run next. The first standard Go lint run overlapped another invocation; rerunning sequentially.
 
 Focused Python checks passed (18 tests, 0.10 seconds); added signature, keyword-binding, and invalid-argument regressions for both step precisions.
+
+All nine Go sites are fixed with grouped parameters, pointer-based test rows, a checked assertion, named internal results, and an internal rates struct. Arithmetic expressions remain unchanged.

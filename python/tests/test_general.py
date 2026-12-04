@@ -8,6 +8,9 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+
+# isort: split
+
 import ricemath_energy_basic as energy
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -143,9 +146,10 @@ def test_step_signature_and_keywords(suffix: str) -> None:
         "return": signature.return_annotation,
     }
     expected = function(NET, 3600.0, (20.0, 19.0), 5.0, 1000.0, 200.0)
-    assert function(
-        q_mass=200.0, q_air=1000.0, t_out=5.0, state=(20.0, 19.0), dt=3600.0, net=NET
-    ) == expected
+    assert (
+        function(q_mass=200.0, q_air=1000.0, t_out=5.0, state=(20.0, 19.0), dt=3600.0, net=NET)
+        == expected
+    )
     assert function(NET, 3600.0, (20.0, 19.0), q_mass=200.0, t_out=5.0, q_air=1000.0) == expected
 
 
