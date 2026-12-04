@@ -136,70 +136,188 @@ macro_rules! extended {
             use super::*;
             fn more(args: &[f64], function: u32, out: &mut Vec<f64>) -> Result<(), Fault> {
                 let (scalars, lengths) = match function {
-                    40 | 41 => (4, 1), 42 | 43 => (4, 2), 44 => (8, 3),
-                    45 => (2, 2), 46 => (2, 2), 47 => (3, 2),
+                    40 | 41 => (4, 1),
+                    42 | 43 => (4, 2),
+                    44 => (8, 3),
+                    45 => (2, 2),
+                    46 => (2, 2),
+                    47 => (3, 2),
                     _ => return Err(Fault::BadCall("unknown function number")),
                 };
                 let header = scalars + lengths;
-                if args.len() < header { return Err(Fault::BadCall("wrong argument count")); }
-                let sizes = args[scalars..header].iter().map(|n| whole::<usize>(*n)).collect::<Result<Vec<_>, _>>()?;
+                if args.len() < header {
+                    return Err(Fault::BadCall("wrong argument count"));
+                }
+                let sizes = args[scalars..header]
+                    .iter()
+                    .map(|n| whole::<usize>(*n))
+                    .collect::<Result<Vec<_>, _>>()?;
                 let mut values = &args[header..];
                 let mut lists = Vec::new();
                 for &size in &sizes {
-                    let Some((head, tail)) = values.split_at_checked(size) else { return Err(Fault::BadCall("length mismatch")); };
+                    let Some((head, tail)) = values.split_at_checked(size) else {
+                        return Err(Fault::BadCall("length mismatch"));
+                    };
                     lists.push(head.iter().map(|v| <$t>::from_f64(*v)).collect::<Vec<_>>());
                     values = tail;
                 }
-                if !values.is_empty() { return Err(Fault::BadCall("length mismatch")); }
+                if !values.is_empty() {
+                    return Err(Fault::BadCall("length mismatch"));
+                }
                 let a: Vec<$t> = args[..scalars].iter().map(|v| <$t>::from_f64(*v)).collect();
                 let mut detail = EMPTY_DETAIL;
                 let mut scalar = 0.0;
                 let mut result = vec![0.0; sizes[0]];
                 let code = match function {
                     40 | 41 => {
-                        if sizes[0] % 3 != 0 { return Err(Fault::BadCall("expected leak triples")); }
-                        let leaks: Vec<[$t; 3]> = lists[0].chunks_exact(3).map(|v| [v[0], v[1], v[2]]).collect();
+                        if sizes[0] % 3 != 0 {
+                            return Err(Fault::BadCall("expected leak triples"));
+                        }
+                        let leaks: Vec<[$t; 3]> = lists[0]
+                            .chunks_exact(3)
+                            .map(|v| [v[0], v[1], v[2]])
+                            .collect();
                         result.resize(leaks.len(), 0.0);
                         // SAFETY: all lists and outputs are valid, distinct storage, including empty lists.
-                        unsafe { if function == 40 {
-                            capi::$neutral(leaks.as_ptr(), leaks.len(), a[0], a[1], a[2], a[3], &raw mut scalar, &raw mut detail)
-                        } else {
-                            capi::$stack(leaks.as_ptr(), leaks.len(), a[0], a[1], a[2], a[3], result.as_mut_ptr(), result.len(), &raw mut scalar, &raw mut detail)
-                        } }
+                        unsafe {
+                            if function == 40 {
+                                capi::$neutral(
+                                    leaks.as_ptr(),
+                                    leaks.len(),
+                                    a[0],
+                                    a[1],
+                                    a[2],
+                                    a[3],
+                                    &raw mut scalar,
+                                    &raw mut detail,
+                                )
+                            } else {
+                                capi::$stack(
+                                    leaks.as_ptr(),
+                                    leaks.len(),
+                                    a[0],
+                                    a[1],
+                                    a[2],
+                                    a[3],
+                                    result.as_mut_ptr(),
+                                    result.len(),
+                                    &raw mut scalar,
+                                    &raw mut detail,
+                                )
+                            }
+                        }
                     }
                     42 | 43 => {
-                        let f = if function == 42 { capi::$sim } else { capi::$sets };
+                        let f = if function == 42 {
+                            capi::$sim
+                        } else {
+                            capi::$sets
+                        };
                         // SAFETY: lists and output are valid, nonnull, and do not overlap.
-                        unsafe { f(a[0], a[1], a[2], a[3], lists[0].as_ptr(), sizes[0], lists[1].as_ptr(), sizes[1], result.as_mut_ptr(), result.len(), &raw mut detail) }
+                        unsafe {
+                            f(
+                                a[0],
+                                a[1],
+                                a[2],
+                                a[3],
+                                lists[0].as_ptr(),
+                                sizes[0],
+                                lists[1].as_ptr(),
+                                sizes[1],
+                                result.as_mut_ptr(),
+                                result.len(),
+                                &raw mut detail,
+                            )
+                        }
                     }
                     44 => {
-                        let net = capi::RmEnergybasicTwoNode { c_air: a[0], c_mass: a[1], g_air_out: a[2], g_air_mass: a[3], g_mass_out: a[4] };
+                        let net = capi::RmEnergybasicTwoNode {
+                            c_air: a[0],
+                            c_mass: a[1],
+                            g_air_out: a[2],
+                            g_air_mass: a[3],
+                            g_mass_out: a[4],
+                        };
                         let state = [a[6], a[7]];
                         let mut pairs = vec![[0.0; 2]; sizes[0]];
                         // SAFETY: network, state, lists and output are valid, distinct storage.
-                        let code = unsafe { capi::$sim2(&raw const net, a[5], &raw const state, lists[0].as_ptr(), sizes[0], lists[1].as_ptr(), sizes[1], lists[2].as_ptr(), sizes[2], pairs.as_mut_ptr(), pairs.len(), &raw mut detail) };
+                        let code = unsafe {
+                            capi::$sim2(
+                                &raw const net,
+                                a[5],
+                                &raw const state,
+                                lists[0].as_ptr(),
+                                sizes[0],
+                                lists[1].as_ptr(),
+                                sizes[1],
+                                lists[2].as_ptr(),
+                                sizes[2],
+                                pairs.as_mut_ptr(),
+                                pairs.len(),
+                                &raw mut detail,
+                            )
+                        };
                         result = pairs.into_iter().flatten().collect();
                         code
                     }
                     45 => {
                         result.clone_from(&lists[1]);
                         // SAFETY: lists and output are valid, nonnull, and do not overlap.
-                        unsafe { capi::$bins(lists[0].as_ptr(), sizes[0], a[0], a[1], result.as_mut_ptr(), result.len(), &raw mut detail) }
+                        unsafe {
+                            capi::$bins(
+                                lists[0].as_ptr(),
+                                sizes[0],
+                                a[0],
+                                a[1],
+                                result.as_mut_ptr(),
+                                result.len(),
+                                &raw mut detail,
+                            )
+                        }
                     }
                     46 => {
                         let kind: i32 = whole(args[1])?;
                         // SAFETY: lists and scalar output are valid, nonnull, and do not overlap.
-                        unsafe { capi::$ddbins(lists[0].as_ptr(), sizes[0], lists[1].as_ptr(), sizes[1], a[0], kind, &raw mut scalar, &raw mut detail) }
+                        unsafe {
+                            capi::$ddbins(
+                                lists[0].as_ptr(),
+                                sizes[0],
+                                lists[1].as_ptr(),
+                                sizes[1],
+                                a[0],
+                                kind,
+                                &raw mut scalar,
+                                &raw mut detail,
+                            )
+                        }
                     }
                     47 => {
                         // SAFETY: lists and scalar output are valid, nonnull, and do not overlap.
-                        unsafe { capi::$energy(lists[0].as_ptr(), sizes[0], lists[1].as_ptr(), sizes[1], a[0], a[1], a[2], &raw mut scalar, &raw mut detail) }
+                        unsafe {
+                            capi::$energy(
+                                lists[0].as_ptr(),
+                                sizes[0],
+                                lists[1].as_ptr(),
+                                sizes[1],
+                                a[0],
+                                a[1],
+                                a[2],
+                                &raw mut scalar,
+                                &raw mut detail,
+                            )
+                        }
                     }
                     _ => return Err(Fault::BadCall("unknown function number")),
                 };
-                if code != 0 { return Err(Fault::Code(code, Box::new(detail))); }
-                if matches!(function, 40 | 41 | 46 | 47) { out.push(scalar.to_f64()); }
-                if matches!(function, 41..=45) { out.extend(result.into_iter().map(Float::to_f64)); }
+                if code != 0 {
+                    return Err(Fault::Code(code, Box::new(detail)));
+                }
+                if matches!(function, 40 | 41 | 46 | 47) {
+                    out.push(scalar.to_f64());
+                }
+                if matches!(function, 41..=45) {
+                    out.extend(result.into_iter().map(Float::to_f64));
+                }
                 Ok(())
             }
             fn network(
@@ -739,4 +857,3 @@ mod tests {
         assert_eq!(rm_energybasic_wasm_function_name(40), 0);
     }
 }
-

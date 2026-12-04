@@ -31,7 +31,7 @@ const cases: [string, unknown[], unknown[]][] = [
   ...["cddDoubleSineHorizontal", "cddDoubleSineVertical"].map((name): [string, unknown[], unknown[]] => [name, [0, 20, 3, 10, 15], [5, 5, 5, 5, 5]]),
   ...["hddHourly", "cddHourly"].map((name): [string, unknown[], unknown[]] => [name, [[0, 20], 10], [[5], 5]]),
   ["degreeDaySum", [[[0, 20], [5, 15]], 10, "heating", "single_sine"], [[[5, 5]], 5, "cooling", "mean"]],
-  ["temperatureBins", [[0, 2, 4], 0, 2, 3], [[-5, 20], 0, 1, 1]],
+  ["temperatureBins", [[0, 2, 4], 0, 2, [0, 1, 0]], [[-5, 20], 0, 1, [0]]],
   ["degreeDaysFromBins", [[0, 20], [12, 12], 10, "heating"], [[5], [24], 5, "cooling"]],
   ["binEnergy", [[0, 20], [12, 12], 100, 10, 0.8], [[5], [0], 0, 5, 1]],
 ];
