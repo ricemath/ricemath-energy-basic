@@ -36,11 +36,17 @@ unviable, the same timeout and zero missed mutants; both listed comparisons are
 now caught. All five new tests complete in under 0.01 seconds per test in the
 focused runs. No original-code defect was found.
 
-The full gate passed every stage through the XLL cross build and lint, but could
-not run the final XLL UDF harness under Wine: wineserver attempts to create
-`/run/user/1000/wine/server-2d-6b605e8` on a read-only filesystem. Setting
-`XDG_RUNTIME_DIR` under `target/` did not change that Wine path. An earlier
-Staticcheck cache restriction was resolved with `XDG_CACHE_HOME` under `target/`.
-The gate therefore exited 1 without `GATE GREEN`; its final Wine harness still
-needs an environment with writable Wine runtime storage. Workspace tests,
-including all five new tests, passed in the gate.
+The gate recheck uses checkout-local `TMPDIR` and `XDG_CACHE_HOME` directories
+under `target/`. Go lint completed with zero issues, resolving the retained
+parallel golangci-lint failure. Workspace tests, no_std checks, C smoke tests,
+WebAssembly replay, Go race tests and cross builds, Perl tests, MATLAB checks
+and Excel tests passed.
+
+The gate exited 1 at XLL clang-tidy 18.1.3: `misc-include-cleaner` reports no
+direct header for `size_t` at `excel-xll/src/xll.c:20` and
+`excel-xll/tests/harness.c:25`, although those files already directly include
+`<stddef.h>` at lines 4 and 5 respectively. Adding the installed MinGW compiler
+include directory to the diagnostic invocation did not resolve the finding
+and caused additional compiler-header incompatibilities. No lint was disabled
+and no file outside this row was changed to bypass the check. The final Wine
+harness was not reached, and this run did not print `GATE GREEN`.
