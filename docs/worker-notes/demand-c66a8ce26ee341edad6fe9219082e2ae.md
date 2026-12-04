@@ -2,3 +2,5 @@ The task is to remove the listed Python and Go lint findings without changing pu
 I will inspect the current findings, apply scoped refactors, and shrink only the matching lint baselines.
 I will run focused Python and Go validation, then the declared project gate.
 Fixtures, dependencies, public API files, and the repository plan will remain unchanged.
+
+Initial findings reproduced: nine Python diagnostics; listed baseline entries are already absent. Inspecting API-preserving wrapper construction and Go diagnostics next.
