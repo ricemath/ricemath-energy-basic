@@ -9,6 +9,8 @@ export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
+# The repository toolchain file selects the compiler. An inherited toolchain name must not replace it.
+unset RUSTUP_TOOLCHAIN
 J="-j 2"
 
 step() { printf '\n== %s\n' "$*"; }
@@ -19,6 +21,12 @@ require_tool() {
 }
 require_target() {
   local installed
+  installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
+  case $'\n'"$installed"$'\n' in
+    *$'\n'"$1"$'\n'*) return ;;
+  esac
+  # The active compiler may not list a target that this machine can install without a new tool.
+  rustup target add "$1" >/dev/null 2>&1 || true
   installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
   case $'\n'"$installed"$'\n' in
     *$'\n'"$1"$'\n'*) ;;
@@ -330,6 +338,7 @@ clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel
 cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 step "XLL: UDF harness under wine"
 cargo run --offline --locked $J --quiet -p ricemath-energy-basic-wasm --example fixture_results > target/xll/fixture_results.tsv
-WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_energybasic.xll target/xll/fixture_results.tsv tests/fixtures
+mkdir -p target/xll/runtime
+XDG_RUNTIME_DIR="$PWD/target/xll/runtime" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_energybasic.xll target/xll/fixture_results.tsv tests/fixtures
 
 printf '\nGATE GREEN\n'
