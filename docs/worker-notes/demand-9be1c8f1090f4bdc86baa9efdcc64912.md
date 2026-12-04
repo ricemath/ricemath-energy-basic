@@ -10,3 +10,5 @@ The full gate is compiling and running Rust checks; no source change is indicate
 The gate passed Rust, C, WebAssembly, and Python checks, then staticcheck failed because its default cache is outside the writable workspace.
 Rerunning the unchanged gate with XDG_CACHE_HOME and TMPDIR under target/; this also isolates the temporary golangci-lint lock.
 The gate rerun is in progress using workspace-local caches; the existing implementation remains unchanged.
+Workspace-local caches resolved the staticcheck failure; golangci-lint reports 0 issues without source or gate changes.
+The full gate continues through the language binding tests toward the XLL harness.
