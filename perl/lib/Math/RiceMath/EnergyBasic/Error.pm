@@ -53,13 +53,8 @@ Math::RiceMath::EnergyBasic::Error - Typed C library failures
 =head1 DESCRIPTION
 
 Errors stringify to a message. Accessors expose status, kind, kind_name, field,
-reason and position (undef when absent). Numeric accessors expected, found, index,
-expected_value and found_value return undef unless the C detail marks them valid.
-C<throw($detail)> raises InvalidInput, NoValue, NullPointer, Panic or UnknownError.
-LibraryNotFound reports the environment override and repository library path.
-
-=head1 LICENSE
-
-MIT OR Apache-2.0
+reason, position and marked numeric details; absent values return undef.
+C<throw($detail)> raises a subclass for the C kind. LibraryNotFound reports both paths.
+Licence: MIT OR Apache-2.0.
 
 =cut

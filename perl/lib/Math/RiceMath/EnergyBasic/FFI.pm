@@ -141,12 +141,9 @@ Math::RiceMath::EnergyBasic::FFI - Internal stateless C bindings
 
 =head1 DESCRIPTION
 
-C<instance> loads RICEMATH_ENERGY_BASIC_LIB, or the repository release library.
-C<make_function> creates a wrapper with caller-owned output and error storage per call.
-Records follow the C header, including fixed-size inline error text arrays.
+C<instance> loads the override or repository library. C<make_function> creates wrappers.
+Each call owns its output and error storage. Records follow the C header.
 
-=head1 LICENSE
-
-MIT OR Apache-2.0
+Licence: MIT OR Apache-2.0.
 
 =cut
