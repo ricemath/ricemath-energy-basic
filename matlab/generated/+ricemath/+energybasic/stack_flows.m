@@ -1,8 +1,7 @@
 function value = stack_flows(leaks, rho_out, g, t_in, t_out)
-% STACK_FLOWS See the core `stack_flows` contract; mutable slices may be partially written on arithmetic error..
+% STACK_FLOWS Calls core `stack_flows`; output buffers follow core write semantics; lengths count records..
 % Usage: value = ricemath.energybasic.stack_flows(leaks, rho_out, g, t_in, t_out)
-% See the core `stack_flows` contract; mutable slices may be partially written on arithmetic
-% error.
+% Calls core `stack_flows`; output buffers follow core write semantics; lengths count records.
 % Inputs: leaks, rho_out, g, t_in, t_out; real arrays, in the consistent units described above.
 % Output: buffer as a column (stack flows followed by total inflow); single if any input is single, otherwise double.
 % Errors: ricemath:energybasic:<C kind>, with the C field and reason.

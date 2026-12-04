@@ -1,8 +1,8 @@
 function value = temperature_bins(temps, lowest, width, hours)
-% TEMPERATURE_BINS See the core `temperature_bins` contract; mutable slices may be partially written on arithmetic error..
+% TEMPERATURE_BINS Calls core `temperature_bins`; output buffers follow core write semantics; lengths count records..
 % Usage: value = ricemath.energybasic.temperature_bins(temps, lowest, width, hours)
-% See the core `temperature_bins` contract; mutable slices may be partially written on
-% arithmetic error.
+% Calls core `temperature_bins`; output buffers follow core write semantics; lengths count
+% records.
 % Inputs: temps, lowest, width, hours; real arrays, in the consistent units described above.
 % Output: buffer as a column; single if any input is single, otherwise double.
 % Errors: ricemath:energybasic:<C kind>, with the C field and reason.

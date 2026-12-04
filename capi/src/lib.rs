@@ -136,9 +136,6 @@ impl From<Error> for Fail {
 }
 
 const ALIASES: &[(&str, &str)] = &[
-    ("z", "leaks"),
-    ("c", "leaks"),
-    ("n", "leaks"),
     ("c_air", "net"),
     ("c_mass", "net"),
     ("g_air_out", "net"),
@@ -321,3 +318,50 @@ macro_rules! general_kind {
     (len, $t:ty) => { usize };
     (slice, $t:ty) => { *const $t };
     (triples, $t:ty) => { *const [$t; 3] };
+    (pairs, $t:ty) => { *const [$t; 2] };
+    (pair_in, $t:ty) => { *const [$t; 2] };
+    (net, $t:ty) => { *const RmEnergybasicTwoNode<$t> };
+    (real_out, $t:ty) => { *mut $t };
+    (pair_out, $t:ty) => { *mut [$t; 2] };
+    (triple_out, $t:ty) => { *mut [$t; 3] };
+    (quad_out, $t:ty) => { *mut [$t; 4] };
+    (fit_out, $t:ty) => { *mut RmEnergybasicPowerLawFit<$t> };
+}
+
+macro_rules! general {
+    (@call neutral_body, $args:tt) => { neutral_body($args) };
+    (@call stack_body, $args:tt) => { stack_body($args) };
+    (@call simulate_body, $args:tt) => { simulate_body($args) };
+    (@call setpoints_body, $args:tt) => { setpoints_body($args) };
+    (@call simulate_two_body, $args:tt) => { simulate_two_body($args) };
+    (@call bins_body, $args:tt) => { bins_body($args) };
+    (@call bins_dd_body, $args:tt) => { bins_dd_body($args) };
+    (@call bins_energy_body, $args:tt) => { bins_energy_body($args) };
+    (@call regression_body, $args:tt) => { regression_body($args) };
+    (@call variable_body, $args:tt) => { variable_body($args) };
+    (@call decay_body, $args:tt) => { decay_body($args) };
+    (@call hitchin_body, $args:tt) => { hitchin_body($args) };
+    (@call $body:ident, ($($arg:expr,)+)) => { $body($($arg),+) };
+
+    ($doc:literal, $f64:ident, $f32:ident, $body:ident, ($($arg:ident: $kind:ident),+)) => {
+        general!(@one $doc, $f64, f64, $body, ($($arg: $kind),+));
+        general!(@one $doc, $f32, f32, $body, ($($arg: $kind),+));
+    };
+    (@one $doc:literal, $name:ident, $t:ty, $body:ident, ($($arg:ident: $kind:ident),+)) => {
+        #[doc = $doc]
+        /// Scalar outputs are written only on success; buffers follow the documented core semantics.
+        /// # Safety
+        /// Nonnull pointers must be aligned and valid for the documented buffer lengths,
+        /// including zero lengths. Inputs must be readable and outputs writable.
+        /// `detail` may be null or point to one writable struct. Writable buffers must
+        /// not overlap another argument. Each concurrent call uses its own storage.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name($($arg: general_kind!($kind, $t)),+, detail: *mut RmEnergybasicErrorDetail) -> i32 {
+            finish(guard(&[$(stringify!($arg)),+], || {
+                // SAFETY: the caller guarantees valid buffers; the body checks nulls and lengths first.
+                unsafe { general!(@call $body, ($($arg,)+)) }
+            }), detail)
+        }
+    };
+
+KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 73041 bytes)
