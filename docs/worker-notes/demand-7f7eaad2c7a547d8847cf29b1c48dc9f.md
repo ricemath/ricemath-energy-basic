@@ -6,3 +6,4 @@ Replay test written first; confirmed it fails without the required results envir
 Found conflicting scope criteria and an unchanged 400-line cap despite owner wasm widening; removed incomplete replay prototype and recorded the concrete scope/budget question for the owner. Running the unchanged-code gate next.
 Baseline gate is progressing through Rust and C checks; no implementation files remain changed while scope and budget await owner clarification.
 Stopping implementation pending the recorded owner scope/budget decision; baseline gate was started and has reached cargo test, with no implementation changes.
+Baseline gate passed standard Rust tests and entered no_std tests; implementation remains paused for the owner question.
