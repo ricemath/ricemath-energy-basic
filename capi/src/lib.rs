@@ -664,6 +664,35 @@ general! { "Calls core `two_node_simulate`; output buffers follow core write sem
 mod tests {
     use super::*;
 
+    #[test]
+    fn slice_length_accepts_exact_byte_limit() {
+        // Given a byte-sized element, when length equals isize::MAX, then it is accepted.
+        // Only the arithmetic helper is called: no buffer is allocated or dereferenced.
+        let pointer = core::ptr::null::<u8>();
+        assert!(buffer_len(pointer, isize::MAX.unsigned_abs() - 1, "n").is_ok());
+        assert!(buffer_len(pointer, isize::MAX.unsigned_abs(), "n").is_ok());
+    }
+
+    #[test]
+    fn slice_length_rejects_excess_bytes_and_multiplication_overflow() {
+        // Given excessive byte counts, when checked, then each yields the length error.
+        fn rejects<V>(len: usize) {
+            let result = buffer_len(core::ptr::null::<V>(), len, "n");
+            assert!(matches!(
+                result,
+                Err(Fail::Core(Error::InvalidInput {
+                    name: "n",
+                    reason: "the length is too large"
+                }))
+            ));
+        }
+        rejects::<u8>(isize::MAX.unsigned_abs() + 1);
+        rejects::<f32>(isize::MAX.unsigned_abs() / size_of::<f32>() + 1);
+        rejects::<f64>(isize::MAX.unsigned_abs() / size_of::<f64>() + 1);
+        rejects::<[f64; 2]>(isize::MAX.unsigned_abs() / size_of::<[f64; 2]>() + 1);
+        rejects::<f64>(usize::MAX / size_of::<f64>() + 1);
+    }
+
     macro_rules! call {
         ($call:expr) => {{
             // SAFETY: buffers are valid locals or null; oversized lengths are rejected before access; texts are static.
