@@ -5,7 +5,7 @@
 #include <string.h>
 
 typedef int32_t (*Invoke)(const mxArray **, size_t, void *, rm_energybasic_error_detail *);
-typedef struct { const char *name; int count; Invoke wide; Invoke narrow; const char *forms; size_t output; } Binding;
+typedef struct { const char *name; int count; Invoke wide; Invoke narrow; const char *forms; size_t output; size_t (*output_size)(const mxArray **); } Binding;
 #include "ricemath_energybasic_mex_table.h"
 
 static void fail(const char *reason)
@@ -19,6 +19,7 @@ static int valid_form(const mxArray *arg, char form)
     const int vector = mxGetNumberOfDimensions(arg) == 2 &&
         (mxGetM(arg) == 1 || mxGetN(arg) == 1 || n == 0);
     if (form == 'v') { return vector; }
+    if (form == 'l') { return vector && n % 3 == 0; }
     if (form == 'p') { return vector && n % 2 == 0; }
     if (form == 'n') { return vector && n == 5; }
     if (form == 't') { return vector && n == 2; }
@@ -49,7 +50,8 @@ static mxArray *evaluate(const Binding *binding, int count, const mxArray **args
             fail("Expected matching full real single or double arrays"); return NULL;
         }
     }
-    mxArray *result = special ? mxCreateNumericMatrix((mwSize)binding->output, 1, precision, mxREAL) :
+    const size_t output = binding->output_size == NULL ? binding->output : binding->output_size(args);
+    mxArray *result = special ? mxCreateNumericMatrix((mwSize)output, 1, precision, mxREAL) :
         mxCreateNumericArray(dimensions, shape, precision, mxREAL);
     const size_t width = mxGetElementSize(result);
     for (size_t k = 0; k < (special ? 1 : mxGetNumberOfElements(result)); ++k) {
