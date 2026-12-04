@@ -46,8 +46,9 @@ static int docs_compare(FILE *file, const char output[4][160], size_t *number) {
         const char *expected = idx < 4 ? output[idx] : "```";
         int present = docs_line(file, line, sizeof line, number);
         if (!present || strcmp(line, expected) != 0) {
-            (void)fprintf(stderr, "docs/excel-xll.md:%zu: first differing example line %zu\nexpected: %s\nactual: %s\n",
-                          *number, idx + 1, expected, present ? line : "<end of file>");
+            (void)fprintf(stderr, "docs/excel-xll.md:%llu: first differing example line %llu\nexpected: %s\nactual: %s\n",
+                          (unsigned long long)*number, (unsigned long long)(idx + 1), expected,
+                          present ? line : "<end of file>");
             check(0, "documentation example differs"); return 0;
         }
     }
