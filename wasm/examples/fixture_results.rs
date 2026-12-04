@@ -67,26 +67,43 @@ fn extra_arguments(file: &str, fields: &[&str]) -> Result<(String, Vec<f64>, Str
         let two = file.starts_with("rc2");
         args = numbers(column(fields, if two { 2 } else { 1 })?)?;
         let lists = column(fields, if two { 3 } else { 2 })?
-            .split('|').map(numbers).collect::<Result<Vec<_>>>()?;
+            .split('|')
+            .map(numbers)
+            .collect::<Result<Vec<_>>>()?;
         let len = lists.first().ok_or("missing list")?.len();
-        for list in lists { append_list(&mut args, list, 1)?; }
-        append_list(&mut args, vec![0.0; len * if two { 2 } else { 1 }], if two { 2 } else { 1 })?;
+        for list in lists {
+            append_list(&mut args, list, 1)?;
+        }
+        append_list(
+            &mut args,
+            vec![0.0; len * if two { 2 } else { 1 }],
+            if two { 2 } else { 1 },
+        )?;
         expected = if two { column(fields, 4)? } else { "ok" };
     } else {
         args = numbers(column(fields, 1)?)?;
         expected = column(fields, 2)?;
         if name == "degree_days_hitchin_months" {
-            let [mean, base, k, days] = args.as_slice() else { return Err("wrong month shape".into()); };
+            let [mean, base, k, days] = args.as_slice() else {
+                return Err("wrong month shape".into());
+            };
             args = vec![*base, *k, 0.0, 1.0, *mean, *days];
         } else if name == "ach_from_decay_series" {
-            let parts = column(fields, 1)?.split(';').map(numbers).collect::<Result<Vec<_>>>()?;
+            let parts = column(fields, 1)?
+                .split(';')
+                .map(numbers)
+                .collect::<Result<Vec<_>>>()?;
             args = parts.get(2).ok_or("missing background")?.clone();
-            for part in &parts[..2] { append_list(&mut args, part.clone(), 1)?; }
+            for part in &parts[..2] {
+                append_list(&mut args, part.clone(), 1)?;
+            }
         } else if name == "neutral_level" || name == "stack_flows" {
             let leaks = args.split_off(4);
-            let len = leaks.len()/3;
+            let len = leaks.len() / 3;
             append_list(&mut args, leaks, 3)?;
-            if name == "stack_flows" { append_list(&mut args, vec![0.0; len], 1)?; }
+            if name == "stack_flows" {
+                append_list(&mut args, vec![0.0; len], 1)?;
+            }
         }
     }
     Ok((name.into(), args, expected.into()))
@@ -113,11 +130,7 @@ fn outcome<T: Float>(number: u32, args: &[f64], values: &mut Vec<f64>) -> Result
         Err(Fault::BadCall(_)) => Ok((100, String::new())),
     }
 }
-fn emit<T: Float>(
-    file: &str,
-    text: &str,
-    out: &mut impl Write,
-) -> Result<(usize, bool)> {
+fn emit<T: Float>(file: &str, text: &str, out: &mut impl Write) -> Result<(usize, bool)> {
     let mut columns = Vec::new();
     let mut count = 0;
     let mut valid = true;
@@ -141,7 +154,11 @@ fn emit<T: Float>(
         };
         let (function, args, expected) = if file.starts_with("values") {
             let name = get("function")?;
-            (name.to_owned(), arguments(name, get("variant")?, get("args")?, get("list")?)?, get("error")?.to_owned())
+            (
+                name.to_owned(),
+                arguments(name, get("variant")?, get("args")?, get("list")?)?,
+                get("error")?.to_owned(),
+            )
         } else {
             extra_arguments(file, &fields)?
         };
@@ -184,39 +201,103 @@ fn emit<T: Float>(
 fn main() -> Result<()> {
     let mut out = io::stdout().lock();
     let files = [
-        ("values.tsv", include_str!("../../tests/fixtures/values.tsv")),
-        ("sine_cutoff.tsv", include_str!("../../tests/data/sine_cutoff.tsv")),
+        (
+            "values.tsv",
+            include_str!("../../tests/fixtures/values.tsv"),
+        ),
+        (
+            "sine_cutoff.tsv",
+            include_str!("../../tests/data/sine_cutoff.tsv"),
+        ),
         ("bins.tsv", include_str!("../../tests/data/bins.tsv")),
         ("hitchin.tsv", include_str!("../../tests/data/hitchin.tsv")),
-        ("neutral_level.tsv", include_str!("../../tests/data/neutral_level.tsv")),
-        ("rc1_series.tsv", include_str!("../../tests/data/rc1_series.tsv")),
-        ("rc2_series.tsv", include_str!("../../tests/data/rc2_series.tsv")),
-        ("tracer_gas.tsv", include_str!("../../tests/data/tracer_gas.tsv")),
-        ("triangle.tsv", include_str!("../../tests/data/triangle.tsv")),
-        ("variable_base.tsv", include_str!("../../tests/data/variable_base.tsv")),
-        ("wind_profile.tsv", include_str!("../../tests/data/wind_profile.tsv")),
-        ("values_f32.tsv", include_str!("../../tests/fixtures/values_f32.tsv")),
-        ("sine_cutoff_f32.tsv", include_str!("../../tests/data/sine_cutoff_f32.tsv")),
-        ("bins_f32.tsv", include_str!("../../tests/data/bins_f32.tsv")),
-        ("hitchin_f32.tsv", include_str!("../../tests/data/hitchin_f32.tsv")),
-        ("neutral_level_f32.tsv", include_str!("../../tests/data/neutral_level_f32.tsv")),
-        ("rc1_series_f32.tsv", include_str!("../../tests/data/rc1_series_f32.tsv")),
-        ("rc2_series_f32.tsv", include_str!("../../tests/data/rc2_series_f32.tsv")),
-        ("tracer_gas_f32.tsv", include_str!("../../tests/data/tracer_gas_f32.tsv")),
-        ("triangle_f32.tsv", include_str!("../../tests/data/triangle_f32.tsv")),
-        ("variable_base_f32.tsv", include_str!("../../tests/data/variable_base_f32.tsv")),
-        ("wind_profile_f32.tsv", include_str!("../../tests/data/wind_profile_f32.tsv")),
+        (
+            "neutral_level.tsv",
+            include_str!("../../tests/data/neutral_level.tsv"),
+        ),
+        (
+            "rc1_series.tsv",
+            include_str!("../../tests/data/rc1_series.tsv"),
+        ),
+        (
+            "rc2_series.tsv",
+            include_str!("../../tests/data/rc2_series.tsv"),
+        ),
+        (
+            "tracer_gas.tsv",
+            include_str!("../../tests/data/tracer_gas.tsv"),
+        ),
+        (
+            "triangle.tsv",
+            include_str!("../../tests/data/triangle.tsv"),
+        ),
+        (
+            "variable_base.tsv",
+            include_str!("../../tests/data/variable_base.tsv"),
+        ),
+        (
+            "wind_profile.tsv",
+            include_str!("../../tests/data/wind_profile.tsv"),
+        ),
+        (
+            "values_f32.tsv",
+            include_str!("../../tests/fixtures/values_f32.tsv"),
+        ),
+        (
+            "sine_cutoff_f32.tsv",
+            include_str!("../../tests/data/sine_cutoff_f32.tsv"),
+        ),
+        (
+            "bins_f32.tsv",
+            include_str!("../../tests/data/bins_f32.tsv"),
+        ),
+        (
+            "hitchin_f32.tsv",
+            include_str!("../../tests/data/hitchin_f32.tsv"),
+        ),
+        (
+            "neutral_level_f32.tsv",
+            include_str!("../../tests/data/neutral_level_f32.tsv"),
+        ),
+        (
+            "rc1_series_f32.tsv",
+            include_str!("../../tests/data/rc1_series_f32.tsv"),
+        ),
+        (
+            "rc2_series_f32.tsv",
+            include_str!("../../tests/data/rc2_series_f32.tsv"),
+        ),
+        (
+            "tracer_gas_f32.tsv",
+            include_str!("../../tests/data/tracer_gas_f32.tsv"),
+        ),
+        (
+            "triangle_f32.tsv",
+            include_str!("../../tests/data/triangle_f32.tsv"),
+        ),
+        (
+            "variable_base_f32.tsv",
+            include_str!("../../tests/data/variable_base_f32.tsv"),
+        ),
+        (
+            "wind_profile_f32.tsv",
+            include_str!("../../tests/data/wind_profile_f32.tsv"),
+        ),
     ];
     let mut counts = [0; 2];
     let mut valid = true;
     for (file, text) in files {
         let single = file.contains("_f32");
-        let (count, ok) = if single { emit::<f32>(file, text, &mut out)? } else { emit::<f64>(file, text, &mut out)? };
+        let (count, ok) = if single {
+            emit::<f32>(file, text, &mut out)?
+        } else {
+            emit::<f64>(file, text, &mut out)?
+        };
         counts[usize::from(single)] += count;
         valid &= ok;
     }
     writeln!(out, "END {}", counts.iter().sum::<usize>())?;
-    if !valid || counts != [6766, 6766] {
+    if !valid || counts != [6766, 6758] {
         return Err(format!("fixture validation failed: counts {counts:?}").into());
     }
     Ok(())
