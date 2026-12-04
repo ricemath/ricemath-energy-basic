@@ -1,16 +1,22 @@
 import assert from 'node:assert/strict';
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, chmodSync, symlinkSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, readFileSync, writeFileSync, chmodSync, symlinkSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import test from 'node:test';
+import test, { after } from 'node:test';
 
 const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
 const tools = 'c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'.split(' ');
 const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
+const temporaryRoots = [];
+after(() => {
+  for (const root of temporaryRoots) rmSync(root, { recursive: true, force: true });
+});
+
 function fixture({ missingTool, missingTarget, rustupFails, missingModule, missingComponent, missingJs } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'gate-prerequisites-'));
+  temporaryRoots.push(root);
   const bin = join(root, 'bin');
   mkdirSync(bin);
   mkdirSync(join(root, 'tools'));
@@ -93,3 +99,27 @@ test('workflow check accepts a full hash with its tag', () => assert.equal(workf
 for (const line of [`actions/checkout@${'a'.repeat(39)} # v4`, `actions/checkout@${'a'.repeat(40)}`, `actions/checkout@${'g'.repeat(40)} # v4`]) {
   test(`workflow check rejects ${line}`, () => assert.equal(workflowCheck(`steps:\n  - uses: ${line}\n`).status, 1));
 }
+
+test('all prerequisites present allows the first build check', () => {
+  const { root, env } = fixture();
+  const result = spawnSync('/bin/bash', ['tools/gate.sh'], { cwd: root, env, encoding: 'utf8', timeout: 2000 });
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+  assert.match(result.stderr, /unexpected cargo invocation/);
+  assert.doesNotMatch(result.stderr, /gate: ERROR:/);
+});
+test('only repository-file guards may skip a check', () => {
+  const skips = gate.split('\n').filter((line) => line.includes('SKIPPED:'));
+  assert.equal(skips.length, 4);
+  for (const line of skips) {
+    assert.match(line, /SKIPPED: (?:no C files|excel\/(?:tools\/addin\.mjs|manifest\.xml) is missing)/);
+  }
+  assert.doesNotMatch(gate, /\bhave(?:_go)?\b|\bxll_ready\b/);
+});
+test('workflow check accepts a folder without yml files', () => {
+  const { root, env } = fixture();
+  mkdirSync(join(root, '.github/workflows'), { recursive: true });
+  writeFileSync(join(root, '.github/workflows/check.mjs'), '');
+  const body = gate.split('step "workflow actions are pinned by full commit hash"\n')[1].split('\nstep "')[0];
+  const result = spawnSync('/bin/bash', ['-c', body], { cwd: root, env: { ...env, PATH: process.env.PATH }, encoding: 'utf8', timeout: 2000 });
+  assert.equal(result.status, 0, result.stderr);
+});
