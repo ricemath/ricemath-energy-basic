@@ -165,7 +165,7 @@ empty value and an error struct for native failures. On success `err` is empty.
 The struct has `status` (complete C code), `kind_name`, `field` (original core
 input name), `reason` and `message`; `position` is present only when the C code
 has a zero-based argument position. Shape failures may also have `expected`
-and `got`. Invalid numeric types and incompatible broadcast shapes are checked
+and `found`, plus `index`, `expected_value` or `found_value` when set. Invalid numeric types and incompatible broadcast shapes are checked
 by the MATLAB wrapper and throw `ricemath:energybasic:invalid_input` even with
 two outputs. A failed broadcast returns no partial results.
 The C metadata functions `rm_energybasic_error_kind` and

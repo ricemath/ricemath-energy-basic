@@ -9,6 +9,19 @@ function test_pkg(folder)
     mex_file = which('ricemath_energybasic_mex');
     archive = build_pkg(fullfile(folder, 'build'), mex_file);
     assert(exist(archive, 'file'), 2);
+    members = untar(archive, fullfile(folder, 'inspect'));
+    assert(~isempty(members));
+    package = fullfile(folder, 'inspect', 'ricemath-energybasic-0.1.0');
+    for name = {'LICENSE-MIT', 'LICENSE-APACHE'}
+        assert(fileread(fullfile(package, name{1})), fileread(fullfile(root, name{1})));
+    end
+    assert(fileread(fullfile(package, 'DESCRIPTION')), ...
+           fileread(fullfile(root, 'matlab', 'pkg', 'DESCRIPTION')));
+    index = fileread(fullfile(package, 'INDEX'));
+    for name = ricemath_energybasic_mex('functions')
+        assert(~isempty(strfind(index, ['ricemath.energybasic.', name{1}])));
+    end
+    assert(numel(dir(fullfile(folder, 'build'))), 3, 'Only the archive remains');
     pkg('prefix', fullfile(folder, 'installed'), fullfile(folder, 'arch'));
     pkg('local_list', fullfile(folder, 'packages'));
     pkg('install', '-local', archive);
@@ -34,3 +47,17 @@ end
 %!                    '''matlab/generated'', ''target/matlab''); test_pkg(''%s'');"'], folder);
 %! [status, output] = system(command);
 %! assert(status == 0, output);
+
+%!test
+%! % Given a checkout output path, reject it before creating any directory.
+%! previous_path = path();
+%! cleanup = onCleanup(@() path(previous_path));
+%! addpath(fullfile(pwd, 'matlab', 'pkg'));
+%! folder = tempname(fullfile(pwd, 'matlab'));
+%! try
+%!     build_pkg(folder, which('ricemath_energybasic_mex'));
+%!     error('test:missing', 'Expected checkout output rejection');
+%! catch fault
+%!     assert(~isempty(strfind(fault.message, 'outside the checkout')));
+%! end
+%! assert(~exist(folder, 'dir'));
