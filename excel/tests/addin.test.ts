@@ -32,8 +32,8 @@ await test("Given metadata, when checked, then all 60 ids match registration", (
     source.matchAll(/^  ([A-Z_0-9]+): functions\./gm),
     (m): string => m[1] ?? "",
   );
-  assert.equal(metadata.functions.length, 60);
   assert.deepEqual(ids.sort(), metadata.functions.map((fn): string => fn.id).sort());
+  assert.equal(metadata.functions.length, 60);
   assert.ok(
     metadata.functions.some((fn): boolean =>
       fn.parameters.some((p): boolean => p.dimensionality === "matrix"),
@@ -72,4 +72,23 @@ await test("Given a manifest, when validated, then wrong namespace and missing r
     writeFileSync(path, source);
     assert.notEqual(run(dir, "check-manifest").status, 0);
   }
+});
+
+await test("Given tsc, when built, then layout and resources are preserved", (): void => {
+  const dir = sandbox();
+  cpSync(new URL("wasm/js", root), join(dir, "wasm/js"), { recursive: true });
+  const result = run(dir, "build", join(dir, "dist"));
+  assert.equal(result.status, 0, result.stderr);
+  for (const file of [
+    "excel/src/register.js",
+    "excel/src/functions.js",
+    "excel/src/engine.js",
+    "wasm/js/energy-basic.js",
+    "excel/src/functions.html",
+    "excel/generated/functions.json",
+    "excel/manifest.xml",
+  ]) {
+    assert.ok(readFileSync(join(dir, "dist", file)).length);
+  }
+  assert.match(result.stdout, /SKIPPED: wasm module/);
 });
