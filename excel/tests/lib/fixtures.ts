@@ -32,7 +32,7 @@ export async function fixtureRows(file: string): Promise<string[][]> {
 
 export function resultRows(text: string): string[][] {
   const lines = text.trimEnd().split(/\r?\n/);
-  assert.equal(lines.pop(), `END ${lines.length}`, "complete native result stream");
+  assert.equal(lines.pop(), `END ${String(lines.length)}`, "complete native result stream");
   return lines
     .map((line): string[] => {
       const fields = line.split("\t");
