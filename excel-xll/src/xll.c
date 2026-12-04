@@ -2,6 +2,7 @@
 #include "ricemath_energybasic.h"
 #include <string.h>
 #include <stddef.h>
+#include <corecrt.h>
 #include <stdint.h>
 #include <stdlib.h>
 #include <minwindef.h>
@@ -80,9 +81,9 @@ static XLOPER12 *scalar7(Scalar7 fn, double a, double b, double c, double d, dou
 typedef struct { double *data; size_t length; int32_t columns; } Slice;
 static int slice(const XLOPER12 *input, Slice *out) {
     if (input == NULL) { return 0; }
-    XLOPER12 value = {0}, target = {.val.num = xltypeMulti, .xltype = xltypeInt};
-    target.val.err = xltypeMulti;
-    XLOPER12 *args[] = {(XLOPER12 *)(uintptr_t)input, &target};
+    XLOPER12 value = {0}; XLOPER12 target = {.val.err = xltypeMulti, .xltype = xltypeInt};
+    XLOPER12 source = *input;
+    XLOPER12 *args[] = {&source, &target};
     if (Excel12v(xlCoerce, &value, 2, args) != xlretSuccess) { return 0; }
     int ok = (value.xltype & ~(uint32_t)xlbitXLFree) == xltypeMulti && value.val.array.rows >= 0 && value.val.array.columns > 0;
     size_t count = ok ? (size_t)value.val.array.rows * (size_t)value.val.array.columns : 0;
@@ -101,10 +102,10 @@ static int slice(const XLOPER12 *input, Slice *out) {
 
 typedef int32_t (*Core_fit)(const double *, size_t, const double *, size_t, rm_energybasic_fit_result *, rm_energybasic_error_detail *);
 static XLOPER12 *fit(Core_fit fn, const XLOPER12 *dp, const XLOPER12 *q) {
-    Slice left = {0}, right = {0}; rm_energybasic_fit_result fit = {0};
+    Slice left = {0}; Slice right = {0}; rm_energybasic_fit_result fit = {0};
     int32_t status = RM_ENERGYBASIC_INVALID_INPUT;
     if (slice(dp, &left) && slice(q, &right)) { status = fn(left.data, left.length, right.data, right.length, &fit, NULL); }
-    free(left.data); free(right.data); double values[] = {fit.c, fit.n, fit.r_squared}; return finish(status, values, 3);
+    free(left.data); free(right.data); const double values[] = {fit.c, fit.n, fit.r_squared}; return finish(status, values, 3);
 }
 #define define_fit(fn) \
     __declspec(dllexport) XLOPER12 *xll_##fn(const XLOPER12 *dp, const XLOPER12 *q); \
@@ -139,7 +140,7 @@ static int network(const XLOPER12 *input, Slice *values, rm_energybasic_two_node
 }
 typedef int32_t (*Core_netsteady)(const rm_energybasic_two_node *, double, double, double, double *, rm_energybasic_error_detail *);
 static XLOPER12 *netsteady(Core_netsteady fn, const XLOPER12 *input, double t_out, double q_air, double q_mass) {
-    Slice values = {0}, initial = {0}; rm_energybasic_two_node net = {0}; double out[2] = {0};
+    Slice values = {0}; Slice initial = {0}; rm_energybasic_two_node net = {0}; double out[2] = {0};
     int32_t status = RM_ENERGYBASIC_INVALID_INPUT;
     if (network(input, &values, &net)) { status = fn(&net, t_out, q_air, q_mass, out, NULL); }
     free(values.data); free(initial.data); return finish(status, out, 2);
@@ -150,7 +151,7 @@ static XLOPER12 *netsteady(Core_netsteady fn, const XLOPER12 *input, double t_ou
 #define type_netsteady "QQBBB$"
 typedef int32_t (*Core_nettimes)(const rm_energybasic_two_node *, double *, rm_energybasic_error_detail *);
 static XLOPER12 *nettimes(Core_nettimes fn, const XLOPER12 *input) {
-    Slice values = {0}, initial = {0}; rm_energybasic_two_node net = {0}; double out[2] = {0};
+    Slice values = {0}; Slice initial = {0}; rm_energybasic_two_node net = {0}; double out[2] = {0};
     int32_t status = RM_ENERGYBASIC_INVALID_INPUT;
     if (network(input, &values, &net)) { status = fn(&net, out, NULL); }
     free(values.data); free(initial.data); return finish(status, out, 2);
@@ -161,7 +162,7 @@ static XLOPER12 *nettimes(Core_nettimes fn, const XLOPER12 *input) {
 #define type_nettimes "QQ$"
 typedef int32_t (*Core_netstep)(const rm_energybasic_two_node *, double, const double *, double, double, double, double *, rm_energybasic_error_detail *);
 static XLOPER12 *netstep(Core_netstep fn, const XLOPER12 *input, double dt, const XLOPER12 *state, double t_out, double q_air, double q_mass) {
-    Slice values = {0}, initial = {0}; rm_energybasic_two_node net = {0}; double out[2] = {0};
+    Slice values = {0}; Slice initial = {0}; rm_energybasic_two_node net = {0}; double out[2] = {0};
     int32_t status = RM_ENERGYBASIC_INVALID_INPUT;
     if (network(input, &values, &net) && slice(state, &initial) && initial.length == 2) { status = fn(&net, dt, initial.data, t_out, q_air, q_mass, out, NULL); }
     free(values.data); free(initial.data); return finish(status, out, 2);
