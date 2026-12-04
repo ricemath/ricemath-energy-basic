@@ -34,6 +34,9 @@ function network(net) {
 const members = [
   ...[
     "hddSingleTriangle",
+    "cddSingleTriangle",
+    "hddDoubleTriangle",
+    "cddDoubleTriangle",
     "hddMean",
     "cddMean",
     "hddMetOffice",
