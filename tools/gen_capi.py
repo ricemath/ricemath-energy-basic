@@ -9,6 +9,7 @@ HEADER = Path("capi/include/ricemath_energybasic.h")
 KINDS = {
     "real": "{r} {a}", "code": "int32_t {a}", "len": "size_t {a}",
     "slice": "const {r} *{a}", "pairs": "const {r} *{a}", "pair_in": "const {r} {a}[2]",
+    "triples": "const {r} *{a}", "pairs_out": "{r} *{a}",
     "net": "const rm_energybasic_two_node{s} *{a}", "real_out": "{r} *{a}",
     "pair_out": "{r} {a}[2]", "triple_out": "{r} {a}[3]",
     "quad_out": "{r} {a}[4]", "fit_out": "rm_energybasic_fit_result{s} *{a}",
@@ -34,11 +35,12 @@ COMMENT = """/*
  * Kinds: 1 invalid_input, 2 no_value, 3 null_pointer, 4 panic, 5 unknown_error.
  * A core error name selects the C parameter with the same name first;
  * otherwise c_air, c_mass, g_air_out, g_air_mass, g_mass_out select net,
- * and t_min, t_max select days. Unknown selector codes are invalid_input
+ * and t_min, t_max select days; z, c, n select leaks. Unknown selector codes are invalid_input
  * at kind or method.
  * Every pointer except detail must be nonnull, even for length 0.
  * Null checks precede core checks; the first null in parameter order counts.
- * Only status 0 writes out. Buffers must be aligned and valid for their lengths;
+ * Only status 0 writes scalar outputs; mutable slices follow the core contract.
+ * Buffers must be aligned and valid for their lengths;
  * inputs must be readable, outputs writable, and writable buffers must not overlap.
  * days holds 2 n values in t_min, t_max order. state and two-node temperatures
  * are [air, mass]; two-node time constants are [long, short].
@@ -106,7 +108,7 @@ def exports(source: str) -> list[str]:
         if not re.match(r"\w+!\s*\{", line):
             continue
         # This existing private helper emits Rust bodies, not C exports.
-        if line.startswith("network_body! { "):
+        if line.startswith(("network_body! { ", "slice_body! { ")):
             continue
         match = parse(EXPORT.pattern, line)
         macro, doc, name, twin, _body, args, output = match.groups()
