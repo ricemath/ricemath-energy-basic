@@ -1,8 +1,14 @@
 function value = ricemath_energybasic_call(name, varargin)
-    % RICEMATH_ENERGYBASIC_CALL Broadcast real inputs and call the scalar gateway.
+    % RICEMATH_ENERGYBASIC_CALL Broadcast real inputs and call the checked gateway.
     % Copyright (c) 2026 Kevin J. Rice
     precision = 'double';
     shape = [1, 1];
+    slices = {'degree_day_regression', 'variable_base_fit', 'ach_from_decay_series', ...
+              'degree_days_hitchin_months', 'two_node_steady', 'two_node_time_constants', ...
+              'two_node_step', 'power_law_fit', 'hdd_hourly', 'cdd_hourly', 'degree_day_sum', ...
+              'neutral_level', 'stack_flows', 'rc1_simulate', 'rc1_heat_for_setpoints', ...
+              'two_node_simulate', 'temperature_bins', 'degree_days_from_bins', 'bin_energy'};
+    special = any(strcmp(name, slices));
     for index = 1:numel(varargin)
         arg = varargin{index};
         if ~isnumeric(arg) || ~isreal(arg) || issparse(arg)
@@ -10,6 +16,9 @@ function value = ricemath_energybasic_call(name, varargin)
         end
         if isa(arg, 'single')
             precision = 'single';
+        end
+        if special
+            continue
         end
         dims = size(arg);
         shape(end + 1:numel(dims)) = 1;
@@ -21,6 +30,10 @@ function value = ricemath_energybasic_call(name, varargin)
         shape(change) = dims(change);
     end
     for index = 1:numel(varargin)
+        if special
+            varargin{index} = cast(varargin{index}, precision);
+            continue
+        end
         dims = size(varargin{index});
         dims(end + 1:numel(shape)) = 1;
         copies = ones(size(shape));
