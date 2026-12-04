@@ -16,11 +16,7 @@
             <Namespace resid="Functions.Namespace" />
         </ExtensionPoint></AllFormFactors>
     </Host></Hosts>
-    <Resources><bt:Urls xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0">
-        <bt:Url id="Functions.Page" DefaultValue="https://localhost:3000/excel/src/functions.html" />
-        <bt:Url id="Functions.Script" DefaultValue="https://localhost:3000/excel/src/register.js" />
-        <bt:Url id="Functions.Metadata" DefaultValue="https://localhost:3000/excel/generated/functions.json" />
+    <Resources><bt:Urls xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"><bt:Url id="Functions.Page" DefaultValue="https://localhost:3000/excel/src/functions.html" /><bt:Url id="Functions.Script" DefaultValue="https://localhost:3000/excel/src/register.js" /><bt:Url id="Functions.Metadata" DefaultValue="https://localhost:3000/excel/generated/functions.json" />
       </bt:Urls>
       <bt:ShortStrings xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"><bt:String id="Functions.Namespace" DefaultValue="ENERGYBASIC" /></bt:ShortStrings>
-    </Resources></VersionOverrides>
-</OfficeApp>
+    </Resources></VersionOverrides></OfficeApp>
