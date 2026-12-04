@@ -13,7 +13,11 @@
  * at kind or method.
  * Every pointer except detail must be nonnull, even for length 0.
  * Null checks precede core checks; the first null in parameter order counts.
- * Only status 0 writes out. Buffers must be aligned and valid for their lengths;
+ * Scalar results are written only on status 0; buffer writes follow core semantics.
+ * RC1 series and stack flows may partially write buffers on arithmetic failure.
+ * temperature_bins adds counts to the initialized nonnegative output hours.
+ * leaks holds triples [z, c, n]; lengths count triples or output records.
+ * Buffers must be aligned and valid for their lengths;
  * inputs must be readable, outputs writable, and writable buffers must not overlap.
  * days holds 2 n values in t_min, t_max order. state and two-node temperatures
  * are [air, mass]; two-node time constants are [long, short].
@@ -191,6 +195,42 @@ int32_t rm_energybasic_hdd_monthly_hitchin_f32(float t_mean, float base, float k
 /* See the core `cdd_monthly_hitchin` contract. */
 int32_t rm_energybasic_cdd_monthly_hitchin(double t_mean, double base, double k, double days, double *out, rm_energybasic_error_detail *detail);
 int32_t rm_energybasic_cdd_monthly_hitchin_f32(float t_mean, float base, float k, float days, float *out, rm_energybasic_error_detail *detail);
+/* Returns the core wind_speed_power_law result in caller units. */
+int32_t rm_energybasic_wind_speed_power_law(double speed_ref, double z_ref, double z, double alpha, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_wind_speed_power_law_f32(float speed_ref, float z_ref, float z, float alpha, float *out, rm_energybasic_error_detail *detail);
+/* Returns the core wind_speed_log_law result in caller units. */
+int32_t rm_energybasic_wind_speed_log_law(double speed_ref, double z_ref, double z, double z0, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_wind_speed_log_law_f32(float speed_ref, float z_ref, float z, float z0, float *out, rm_energybasic_error_detail *detail);
+/* Returns the core wind_speed_site result in caller units. */
+int32_t rm_energybasic_wind_speed_site(double speed_met, double z_met, double alpha_met, double delta_met, double z, double alpha, double delta, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_wind_speed_site_f32(float speed_met, float z_met, float alpha_met, float delta_met, float z, float alpha, float delta, float *out, rm_energybasic_error_detail *detail);
+/* Returns the core wind_pressure_at_height result in caller units. */
+int32_t rm_energybasic_wind_pressure_at_height(double rho, double cp, double speed_ref, double z_ref, double z, double alpha, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_wind_pressure_at_height_f32(float rho, float cp, float speed_ref, float z_ref, float z, float alpha, float *out, rm_energybasic_error_detail *detail);
+/* Returns the core neutral_level result; lengths count records. */
+int32_t rm_energybasic_neutral_level(const double *leaks, size_t leaks_len, double rho_out, double g, double t_in, double t_out, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_neutral_level_f32(const float *leaks, size_t leaks_len, float rho_out, float g, float t_in, float t_out, float *out, rm_energybasic_error_detail *detail);
+/* Returns the core degree_days_from_bins result; lengths count records. */
+int32_t rm_energybasic_degree_days_from_bins(const double *bin_temps, size_t bin_temps_len, const double *hours, size_t hours_len, double base, int32_t kind, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_degree_days_from_bins_f32(const float *bin_temps, size_t bin_temps_len, const float *hours, size_t hours_len, float base, int32_t kind, float *out, rm_energybasic_error_detail *detail);
+/* Returns the core bin_energy result; lengths count records. */
+int32_t rm_energybasic_bin_energy(const double *bin_temps, size_t bin_temps_len, const double *hours, size_t hours_len, double ua, double balance, double efficiency, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_bin_energy_f32(const float *bin_temps, size_t bin_temps_len, const float *hours, size_t hours_len, float ua, float balance, float efficiency, float *out, rm_energybasic_error_detail *detail);
+/* Calls core rc1_simulate; output buffers follow core write semantics; lengths count records. */
+int32_t rm_energybasic_rc1_simulate(double r, double c, double dt, double t0, const double *t_out, size_t t_out_len, const double *q, size_t q_len, double *out, size_t out_len, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_rc1_simulate_f32(float r, float c, float dt, float t0, const float *t_out, size_t t_out_len, const float *q, size_t q_len, float *out, size_t out_len, rm_energybasic_error_detail *detail);
+/* Calls core rc1_heat_for_setpoints; output buffers follow core write semantics; lengths count records. */
+int32_t rm_energybasic_rc1_heat_for_setpoints(double r, double c, double dt, double t0, const double *t_out, size_t t_out_len, const double *t_set, size_t t_set_len, double *out, size_t out_len, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_rc1_heat_for_setpoints_f32(float r, float c, float dt, float t0, const float *t_out, size_t t_out_len, const float *t_set, size_t t_set_len, float *out, size_t out_len, rm_energybasic_error_detail *detail);
+/* Calls core temperature_bins; output buffers follow core write semantics; lengths count records. */
+int32_t rm_energybasic_temperature_bins(const double *temps, size_t temps_len, double lowest, double width, double *out, size_t out_len, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_temperature_bins_f32(const float *temps, size_t temps_len, float lowest, float width, float *out, size_t out_len, rm_energybasic_error_detail *detail);
+/* Calls core stack_flows; output buffers follow core write semantics; lengths count records. */
+int32_t rm_energybasic_stack_flows(const double *leaks, size_t leaks_len, double rho_out, double g, double t_in, double t_out, double *out, size_t out_len, double *inflow, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_stack_flows_f32(const float *leaks, size_t leaks_len, float rho_out, float g, float t_in, float t_out, float *out, size_t out_len, float *inflow, rm_energybasic_error_detail *detail);
+/* Calls core two_node_simulate; output buffers follow core write semantics; lengths count records. */
+int32_t rm_energybasic_two_node_simulate(const rm_energybasic_two_node *net, double dt, const double state[2], const double *t_out, size_t t_out_len, const double *q_air, size_t q_air_len, const double *q_mass, size_t q_mass_len, double out[2], size_t out_len, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_two_node_simulate_f32(const rm_energybasic_two_node_f32 *net, float dt, const float state[2], const float *t_out, size_t t_out_len, const float *q_air, size_t q_air_len, const float *q_mass, size_t q_mass_len, float out[2], size_t out_len, rm_energybasic_error_detail *detail);
 int32_t rm_energybasic_error_kind(int32_t code);
 const char *rm_energybasic_error_kind_name(int32_t code);
 const char *rm_energybasic_version(void);

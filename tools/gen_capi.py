@@ -8,7 +8,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HEADER = Path("capi/include/ricemath_energybasic.h")
 KINDS = {
     "real": "{r} {a}", "code": "int32_t {a}", "len": "size_t {a}",
-    "slice": "const {r} *{a}", "pairs": "const {r} *{a}", "pair_in": "const {r} {a}[2]",
+    "slice": "const {r} *{a}", "pairs": "const {r} *{a}", "triples": "const {r} *{a}", "pair_in": "const {r} {a}[2]",
     "net": "const rm_energybasic_two_node{s} *{a}", "real_out": "{r} *{a}",
     "pair_out": "{r} {a}[2]", "triple_out": "{r} {a}[3]",
     "quad_out": "{r} {a}[4]", "fit_out": "rm_energybasic_fit_result{s} *{a}",
@@ -38,7 +38,11 @@ COMMENT = """/*
  * at kind or method.
  * Every pointer except detail must be nonnull, even for length 0.
  * Null checks precede core checks; the first null in parameter order counts.
- * Only status 0 writes out. Buffers must be aligned and valid for their lengths;
+ * Scalar results are written only on status 0; buffer writes follow core semantics.
+ * RC1 series and stack flows may partially write buffers on arithmetic failure.
+ * temperature_bins adds counts to the initialized nonnegative output hours.
+ * leaks holds triples [z, c, n]; lengths count triples or output records.
+ * Buffers must be aligned and valid for their lengths;
  * inputs must be readable, outputs writable, and writable buffers must not overlap.
  * days holds 2 n values in t_min, t_max order. state and two-node temperatures
  * are [air, mass]; two-node time constants are [long, short].
