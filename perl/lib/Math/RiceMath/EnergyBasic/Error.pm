@@ -34,13 +34,9 @@ sub message {
 for my $field (
     qw(status kind kind_name field reason position expected found index expected_value found_value))
 {
-    no strict 'refs'
-        ; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install named read-only accessors.
     *{ qualify_to_ref( $field, __PACKAGE__ ) } = sub { return $_[0]->{$field}; };
 }
 for my $type ( @names[ 1 .. $#names ], 'LibraryNotFound' ) {
-    no strict 'refs'
-        ; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Declare the finite set of error subclasses.
     *{ qualify_to_ref( __PACKAGE__ . "::${type}::ISA" ) } = [__PACKAGE__];
 }
 1;
