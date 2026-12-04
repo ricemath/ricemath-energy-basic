@@ -631,41 +631,34 @@ pub extern "C" fn rm_energybasic_version() -> *const c_char {
     concat!(env!("CARGO_PKG_VERSION"), "\0").as_ptr().cast()
 }
 
-unsafe fn write_scalar<T>(out: *mut T, value: T) {
-    // SAFETY: the caller guarantees a nonnull writable output.
-    unsafe { out.write(value) };
-}
-unsafe fn read_network<T: Float>(net: *const RmEnergybasicTwoNode<T>) -> TwoNode<T> {
-    // SAFETY: the caller guarantees a nonnull readable network.
-    two_node_in(unsafe { &*net })
-}
-unsafe fn read_state<T: Copy>(state: *const [T; 2]) -> [T; 2] {
-    // SAFETY: the caller guarantees a nonnull readable state.
-    unsafe { *state }
-}
-
-direct! { "Returns the core wind_speed_power_law result in caller units.", rm_energybasic_wind_speed_power_law, rm_energybasic_wind_speed_power_law_f32, power_law::wind_speed_power_law, (speed_ref: real, z_ref: real, z: real, alpha: real) -> real }
-direct! { "Returns the core wind_speed_log_law result in caller units.", rm_energybasic_wind_speed_log_law, rm_energybasic_wind_speed_log_law_f32, power_law::wind_speed_log_law, (speed_ref: real, z_ref: real, z: real, z0: real) -> real }
-direct! { "Returns the core wind_speed_site result in caller units.", rm_energybasic_wind_speed_site, rm_energybasic_wind_speed_site_f32, power_law::wind_speed_site, (speed_met: real, z_met: real, alpha_met: real, delta_met: real, z: real, alpha: real, delta: real) -> real }
-direct! { "Returns the core wind_pressure_at_height result in caller units.", rm_energybasic_wind_pressure_at_height, rm_energybasic_wind_pressure_at_height_f32, power_law::wind_pressure_at_height, (rho: real, cp: real, speed_ref: real, z_ref: real, z: real, alpha: real) -> real }
+direct! { "Returns the core `wind_speed_power_law` result in caller units.", rm_energybasic_wind_speed_power_law, rm_energybasic_wind_speed_power_law_f32, power_law::wind_speed_power_law, (speed_ref: real, z_ref: real, z: real, alpha: real) -> real }
+direct! { "Returns the core `wind_speed_log_law` result in caller units.", rm_energybasic_wind_speed_log_law, rm_energybasic_wind_speed_log_law_f32, power_law::wind_speed_log_law, (speed_ref: real, z_ref: real, z: real, z0: real) -> real }
+direct! { "Returns the core `wind_speed_site` result in caller units.", rm_energybasic_wind_speed_site, rm_energybasic_wind_speed_site_f32, power_law::wind_speed_site, (speed_met: real, z_met: real, alpha_met: real, delta_met: real, z: real, alpha: real, delta: real) -> real }
+direct! { "Returns the core `wind_pressure_at_height` result in caller units.", rm_energybasic_wind_pressure_at_height, rm_energybasic_wind_pressure_at_height_f32, power_law::wind_pressure_at_height, (rho: real, cp: real, speed_ref: real, z_ref: real, z: real, alpha: real) -> real }
 network_body! { neutral_body, (leaks: triples, leaks_len: len, rho_out: real, g: real, t_in: real, t_out: real, out: real_out), [leaks, out], [leaks: leaks_len], [out: value], [power_law::neutral_level(leaks, rho_out, g, t_in, t_out)?] }
-general! { "Returns the core neutral_level result; lengths count records.", rm_energybasic_neutral_level, rm_energybasic_neutral_level_f32, neutral_body, (leaks: triples, leaks_len: len, rho_out: real, g: real, t_in: real, t_out: real, out: real_out) }
+general! { "Returns the core `neutral_level` result; lengths count records.", rm_energybasic_neutral_level, rm_energybasic_neutral_level_f32, neutral_body, (leaks: triples, leaks_len: len, rho_out: real, g: real, t_in: real, t_out: real, out: real_out) }
 network_body! { bins_dd_body, (bin_temps: slice, bin_temps_len: len, hours: slice, hours_len: len, base: real, kind: code, out: real_out), [bin_temps, hours, out], [bin_temps: bin_temps_len, hours: hours_len], [out: value], [series::degree_days_from_bins(bin_temps, hours, base, kind_of(kind)?)?] }
-general! { "Returns the core degree_days_from_bins result; lengths count records.", rm_energybasic_degree_days_from_bins, rm_energybasic_degree_days_from_bins_f32, bins_dd_body, (bin_temps: slice, bin_temps_len: len, hours: slice, hours_len: len, base: real, kind: code, out: real_out) }
+general! { "Returns the core `degree_days_from_bins` result; lengths count records.", rm_energybasic_degree_days_from_bins, rm_energybasic_degree_days_from_bins_f32, bins_dd_body, (bin_temps: slice, bin_temps_len: len, hours: slice, hours_len: len, base: real, kind: code, out: real_out) }
 network_body! { bins_energy_body, (bin_temps: slice, bin_temps_len: len, hours: slice, hours_len: len, ua: real, balance: real, efficiency: real, out: real_out), [bin_temps, hours, out], [bin_temps: bin_temps_len, hours: hours_len], [out: value], [series::bin_energy(bin_temps, hours, ua, balance, efficiency)?] }
-general! { "Returns the core bin_energy result; lengths count records.", rm_energybasic_bin_energy, rm_energybasic_bin_energy_f32, bins_energy_body, (bin_temps: slice, bin_temps_len: len, hours: slice, hours_len: len, ua: real, balance: real, efficiency: real, out: real_out) }
+general! { "Returns the core `bin_energy` result; lengths count records.", rm_energybasic_bin_energy, rm_energybasic_bin_energy_f32, bins_energy_body, (bin_temps: slice, bin_temps_len: len, hours: slice, hours_len: len, ua: real, balance: real, efficiency: real, out: real_out) }
 network_body! { @buffer simulate_body, (r: real, c: real, dt: real, t0: real, t_out: slice, t_out_len: len, q: slice, q_len: len, out: real_out, out_len: len), [t_out, q, out], [t_out: t_out_len, q: q_len], [out: out_len], { rc1::rc1_simulate(r, c, dt, t0, t_out, q, out)?; Ok(()) } }
-general! { "Calls core rc1_simulate; output buffers follow core write semantics; lengths count records.", rm_energybasic_rc1_simulate, rm_energybasic_rc1_simulate_f32, simulate_body, (r: real, c: real, dt: real, t0: real, t_out: slice, t_out_len: len, q: slice, q_len: len, out: real_out, out_len: len) }
+general! { "Calls core `rc1_simulate`; output buffers follow core write semantics; lengths count records.", rm_energybasic_rc1_simulate, rm_energybasic_rc1_simulate_f32, simulate_body, (r: real, c: real, dt: real, t0: real, t_out: slice, t_out_len: len, q: slice, q_len: len, out: real_out, out_len: len) }
 network_body! { @buffer setpoints_body, (r: real, c: real, dt: real, t0: real, t_out: slice, t_out_len: len, t_set: slice, t_set_len: len, out: real_out, out_len: len), [t_out, t_set, out], [t_out: t_out_len, t_set: t_set_len], [out: out_len], { rc1::rc1_heat_for_setpoints(r, c, dt, t0, t_out, t_set, out)?; Ok(()) } }
-general! { "Calls core rc1_heat_for_setpoints; output buffers follow core write semantics; lengths count records.", rm_energybasic_rc1_heat_for_setpoints, rm_energybasic_rc1_heat_for_setpoints_f32, setpoints_body, (r: real, c: real, dt: real, t0: real, t_out: slice, t_out_len: len, t_set: slice, t_set_len: len, out: real_out, out_len: len) }
+general! { "Calls core `rc1_heat_for_setpoints`; output buffers follow core write semantics; lengths count records.", rm_energybasic_rc1_heat_for_setpoints, rm_energybasic_rc1_heat_for_setpoints_f32, setpoints_body, (r: real, c: real, dt: real, t0: real, t_out: slice, t_out_len: len, t_set: slice, t_set_len: len, out: real_out, out_len: len) }
 network_body! { @buffer bins_body, (temps: slice, temps_len: len, lowest: real, width: real, out: real_out, out_len: len), [temps, out], [temps: temps_len], [out: out_len], { series::temperature_bins(temps, lowest, width, out)?; Ok(()) } }
-general! { "Calls core temperature_bins; output buffers follow core write semantics; lengths count records.", rm_energybasic_temperature_bins, rm_energybasic_temperature_bins_f32, bins_body, (temps: slice, temps_len: len, lowest: real, width: real, out: real_out, out_len: len) }
+general! { "Calls core `temperature_bins`; output buffers follow core write semantics; lengths count records.", rm_energybasic_temperature_bins, rm_energybasic_temperature_bins_f32, bins_body, (temps: slice, temps_len: len, lowest: real, width: real, out: real_out, out_len: len) }
 // SAFETY: inflow is checked nonnull and the caller provides writable storage.
-network_body! { @buffer stack_body, (leaks: triples, leaks_len: len, rho_out: real, g: real, t_in: real, t_out: real, out: real_out, out_len: len, inflow: real_out), [leaks, out, inflow], [leaks: leaks_len], [out: out_len], { let value = power_law::stack_flows(leaks, rho_out, g, t_in, t_out, out)?; unsafe { write_scalar(inflow, value) }; Ok(()) } }
-general! { "Calls core stack_flows; output buffers follow core write semantics; lengths count records.", rm_energybasic_stack_flows, rm_energybasic_stack_flows_f32, stack_body, (leaks: triples, leaks_len: len, rho_out: real, g: real, t_in: real, t_out: real, out: real_out, out_len: len, inflow: real_out) }
+network_body! { @buffer stack_body, (leaks: triples, leaks_len: len, rho_out: real, g: real, t_in: real, t_out: real, out: real_out, out_len: len, inflow: real_out), [leaks, out, inflow], [leaks: leaks_len], [out: out_len], { let value = power_law::stack_flows(leaks, rho_out, g, t_in, t_out, out)?;
+// SAFETY: inflow is checked nonnull and the caller provides writable storage.
+unsafe { inflow.write(value) }; Ok(()) } }
+general! { "Calls core `stack_flows`; output buffers follow core write semantics; lengths count records.", rm_energybasic_stack_flows, rm_energybasic_stack_flows_f32, stack_body, (leaks: triples, leaks_len: len, rho_out: real, g: real, t_in: real, t_out: real, out: real_out, out_len: len, inflow: real_out) }
 // SAFETY: net and state are checked nonnull and the caller provides readable storage.
-network_body! { @buffer simulate_two_body, (net: net, dt: real, state: pair_in, t_out: slice, t_out_len: len, q_air: slice, q_air_len: len, q_mass: slice, q_mass_len: len, out: pair_out, out_len: len), [net, state, t_out, q_air, q_mass, out], [t_out: t_out_len, q_air: q_air_len, q_mass: q_mass_len], [out: out_len], { let net = unsafe { read_network(net) }; let state = unsafe { read_state(state) }; rc2::two_node_simulate(&net, dt, state, t_out, q_air, q_mass, out)?; Ok(()) } }
-general! { "Calls core two_node_simulate; output buffers follow core write semantics; lengths count records.", rm_energybasic_two_node_simulate, rm_energybasic_two_node_simulate_f32, simulate_two_body, (net: net, dt: real, state: pair_in, t_out: slice, t_out_len: len, q_air: slice, q_air_len: len, q_mass: slice, q_mass_len: len, out: pair_out, out_len: len) }
+network_body! { @buffer simulate_two_body, (net: net, dt: real, state: pair_in, t_out: slice, t_out_len: len, q_air: slice, q_air_len: len, q_mass: slice, q_mass_len: len, out: pair_out, out_len: len), [net, state, t_out, q_air, q_mass, out], [t_out: t_out_len, q_air: q_air_len, q_mass: q_mass_len], [out: out_len], {
+// SAFETY: net is checked nonnull and the caller provides readable storage.
+let net = two_node_in(unsafe { &*net });
+// SAFETY: state is checked nonnull and the caller provides a readable pair.
+let state = unsafe { *state }; rc2::two_node_simulate(&net, dt, state, t_out, q_air, q_mass, out)?; Ok(()) } }
+general! { "Calls core `two_node_simulate`; output buffers follow core write semantics; lengths count records.", rm_energybasic_two_node_simulate, rm_energybasic_two_node_simulate_f32, simulate_two_body, (net: net, dt: real, state: pair_in, t_out: slice, t_out_len: len, q_air: slice, q_air_len: len, q_mass: slice, q_mass_len: len, out: pair_out, out_len: len) }
 
 #[cfg(test)]
 mod tests {
@@ -1286,7 +1279,7 @@ mod tests {
                 #[test]
                 fn layouts() {
                     use core::mem::{offset_of, size_of};
-                    equal(include_str!("lib.rs").lines().filter(|line| line.starts_with("direct! {") || line.starts_with("general! {")).count(), 48);
+                    equal(include_str!("lib.rs").lines().filter(|line| line.starts_with("direct! {") || line.starts_with("general! {")).count(), 60);
                     let unit = size_of::<Real>();
                     equal(size_of::<RmEnergybasicTwoNode<Real>>(), 5 * unit);
                     equal(size_of::<RmEnergybasicPowerLawFit<Real>>(), 3 * unit);
