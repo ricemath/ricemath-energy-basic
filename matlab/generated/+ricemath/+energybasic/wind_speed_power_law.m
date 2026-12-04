@@ -1,7 +1,7 @@
 function [value, err] = wind_speed_power_law(speed_ref, z_ref, z, alpha)
-% WIND_SPEED_POWER_LAW See the core `wind_speed_power_law` contract..
+% WIND_SPEED_POWER_LAW Returns the core `wind_speed_power_law` result in caller units..
 % Usage: value = ricemath.energybasic.wind_speed_power_law(speed_ref, z_ref, z, alpha)
-% See the core `wind_speed_power_law` contract.
+% Returns the core `wind_speed_power_law` result in caller units.
 % Inputs: speed_ref, z_ref, z, alpha; real arrays, in the consistent units described above.
 % Output: broadcast shape; single if any input is single, otherwise double.
 % Errors: ricemath:energybasic:<C kind>, with the C field and reason.

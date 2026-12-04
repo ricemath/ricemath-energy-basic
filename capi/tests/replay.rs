@@ -21,7 +21,7 @@ struct Row<'a> {
     error: String,
 }
 fn numbers<T: Float>(text: &str) -> Vec<T> {
-    if matches!(text, "-" | "()") {
+    if matches!(text, "" | "-" | "()") {
         return Vec::new();
     }
     text.split([';', ','])
@@ -521,3 +521,148 @@ macro_rules! added_replay {
 }
 added_replay!(added_wide, f64, "", [hdd_single_triangle: rm_energybasic_hdd_single_triangle, cdd_single_triangle: rm_energybasic_cdd_single_triangle, hdd_double_triangle: rm_energybasic_hdd_double_triangle, cdd_double_triangle: rm_energybasic_cdd_double_triangle, ach_from_decay: rm_energybasic_ach_from_decay, ach_from_constant_injection: rm_energybasic_ach_from_constant_injection, hdd_monthly_hitchin: rm_energybasic_hdd_monthly_hitchin, cdd_monthly_hitchin: rm_energybasic_cdd_monthly_hitchin, ach_from_decay_series: rm_energybasic_ach_from_decay_series, degree_days_hitchin_months: rm_energybasic_degree_days_hitchin_months, degree_day_regression: rm_energybasic_degree_day_regression, variable_base_fit: rm_energybasic_variable_base_fit]);
 added_replay!(added_narrow, f32, "_f32", [hdd_single_triangle: rm_energybasic_hdd_single_triangle_f32, cdd_single_triangle: rm_energybasic_cdd_single_triangle_f32, hdd_double_triangle: rm_energybasic_hdd_double_triangle_f32, cdd_double_triangle: rm_energybasic_cdd_double_triangle_f32, ach_from_decay: rm_energybasic_ach_from_decay_f32, ach_from_constant_injection: rm_energybasic_ach_from_constant_injection_f32, hdd_monthly_hitchin: rm_energybasic_hdd_monthly_hitchin_f32, cdd_monthly_hitchin: rm_energybasic_cdd_monthly_hitchin_f32, ach_from_decay_series: rm_energybasic_ach_from_decay_series_f32, degree_days_hitchin_months: rm_energybasic_degree_days_hitchin_months_f32, degree_day_regression: rm_energybasic_degree_day_regression_f32, variable_base_fit: rm_energybasic_variable_base_fit_f32]);
+
+macro_rules! remaining_check {
+    ($row:ident, $params:expr, $result:expr, $expected:expr, $actual:expr, $call:expr) => {{
+        let result = $result;
+        let params: Vec<_> = $params.split_whitespace().collect();
+        let mut detail = fresh_detail(true);
+        // SAFETY: all pointers reference live, disjoint input and output buffers of their stated lengths.
+        let status = unsafe { ($call)(&raw mut detail) };
+        let wanted = result.err().map_or_else(|| fresh_detail(false), |e| c::fault_of(&e, &params).detail());
+        assert_eq!(status, wanted.code, "{:?}", $row);
+        assert!(same_detail(&detail, &wanted), "{:?}", $row);
+        let bits = |v: &[Real]| v.iter().map(|v| v.to_bits()).collect::<Vec<_>>();
+        assert_eq!(bits(&$actual), bits(&$expected), "{:?}", $row);
+    }};
+}
+macro_rules! remaining_replay {
+    ($module:ident, $t:ty, $suffix:literal, [$($name:ident: $f:ident),+]) => {
+        mod $module {
+            use super::*;
+            $(use c::$f as $name;)+
+            type Real = $t;
+            fn wind(row: &Row<'_>) {
+                let a = numbers::<Real>(row.args);
+                let mut expected = vec![123.0]; let mut actual = expected.clone();
+                match row.function {
+                    "wind_speed_power_law" => {
+                        let &[speed_ref, z_ref, z, alpha] = a.as_slice() else { panic!("bad wind args") };
+                        remaining_check!(row, "speed_ref z_ref z alpha out", power_law::wind_speed_power_law(speed_ref, z_ref, z, alpha).map(|v| *expected.first_mut().unwrap() = v), expected, actual,
+                            |d| wind_speed_power_law(speed_ref, z_ref, z, alpha, actual.as_mut_ptr(), d));
+                    }
+                    "wind_speed_log_law" => {
+                        let &[speed_ref, z_ref, z, z0] = a.as_slice() else { panic!("bad wind args") };
+                        remaining_check!(row, "speed_ref z_ref z z0 out", power_law::wind_speed_log_law(speed_ref, z_ref, z, z0).map(|v| *expected.first_mut().unwrap() = v), expected, actual,
+                            |d| wind_speed_log_law(speed_ref, z_ref, z, z0, actual.as_mut_ptr(), d));
+                    }
+                    "wind_speed_site" => {
+                        let &[speed_met, z_met, alpha_met, delta_met, z, alpha, delta] = a.as_slice() else { panic!("bad wind args") };
+                        remaining_check!(row, "speed_met z_met alpha_met delta_met z alpha delta out", power_law::wind_speed_site(speed_met, z_met, alpha_met, delta_met, z, alpha, delta).map(|v| *expected.first_mut().unwrap() = v), expected, actual,
+                            |d| wind_speed_site(speed_met, z_met, alpha_met, delta_met, z, alpha, delta, actual.as_mut_ptr(), d));
+                    }
+                    "wind_pressure_at_height" => {
+                        let &[rho, cp, speed_ref, z_ref, z, alpha] = a.as_slice() else { panic!("bad wind args") };
+                        remaining_check!(row, "rho cp speed_ref z_ref z alpha out", power_law::wind_pressure_at_height(rho, cp, speed_ref, z_ref, z, alpha).map(|v| *expected.first_mut().unwrap() = v), expected, actual,
+                            |d| wind_pressure_at_height(rho, cp, speed_ref, z_ref, z, alpha, actual.as_mut_ptr(), d));
+                    }
+                    _ => unreachable!(),
+                }
+            }
+            fn dispatch(row: &Row<'_>, lists: &[&str]) {
+                let a = numbers::<Real>(row.args);
+                let mut expected = vec![123.0]; let mut actual = expected.clone();
+                match row.function {
+                    "neutral_level" | "stack_flows" => {
+                        let &[rho, g, ti, to, ref rest @ ..] = a.as_slice() else { panic!("bad leaks") };
+                        let leaks: Vec<_> = rest.chunks_exact(3).map(|p| { let &[z, c, n] = p else { unreachable!() }; [z, c, n] }).collect();
+                        if row.function == "neutral_level" {
+                            remaining_check!(row, "leaks leaks_len rho_out g t_in t_out out",
+                                power_law::neutral_level(&leaks, rho, g, ti, to).map(|v| *expected.first_mut().unwrap() = v), expected, actual,
+                                |d| neutral_level(leaks.as_ptr(), leaks.len(), rho, g, ti, to, actual.as_mut_ptr(), d));
+                        } else {
+                            let mut want = vec![123.0; leaks.len()]; let mut got = want.clone();
+                            let result = power_law::stack_flows(&leaks, rho, g, ti, to, &mut want).map(|v| *expected.first_mut().unwrap() = v);
+                            remaining_check!(row, "leaks leaks_len rho_out g t_in t_out out out_len inflow", result,
+                                [want, expected].concat(), [got.clone(), actual.clone()].concat(), |d| {
+                                    let code = stack_flows(leaks.as_ptr(), leaks.len(), rho, g, ti, to, got.as_mut_ptr(), got.len(), actual.as_mut_ptr(), d);
+                                    code
+                                });
+                        }
+                    }
+                    "temperature_bins" | "degree_days_from_bins" | "bin_energy" => {
+                        let &[temps, hours] = lists else { panic!("bad bins") };
+                        let temps = numbers::<Real>(temps); let hours = numbers::<Real>(hours);
+                        if row.function == "temperature_bins" {
+                            let &[lowest, width] = a.as_slice() else { panic!("bad bins args") };
+                            expected = hours.clone(); actual = hours;
+                            remaining_check!(row, "temps temps_len lowest width out out_len",
+                                series::temperature_bins(&temps, lowest, width, &mut expected), expected, actual,
+                                |d| temperature_bins(temps.as_ptr(), temps.len(), lowest, width, actual.as_mut_ptr(), actual.len(), d));
+                        } else if row.function == "degree_days_from_bins" {
+                            let &[base] = a.as_slice() else { panic!("bad base") };
+                            let kind = i32::from(row.variant == "cooling");
+                            remaining_check!(row, "bin_temps bin_temps_len hours hours_len base kind out",
+                                series::degree_days_from_bins(&temps, &hours, base, c::kind_of(kind).unwrap()).map(|v| *expected.first_mut().unwrap() = v), expected, actual,
+                                |d| degree_days_from_bins(temps.as_ptr(), temps.len(), hours.as_ptr(), hours.len(), base, kind, actual.as_mut_ptr(), d));
+                        } else {
+                            let &[ua, balance, efficiency] = a.as_slice() else { panic!("bad energy") };
+                            remaining_check!(row, "bin_temps bin_temps_len hours hours_len ua balance efficiency out",
+                                series::bin_energy(&temps, &hours, ua, balance, efficiency).map(|v| *expected.first_mut().unwrap() = v), expected, actual,
+                                |d| bin_energy(temps.as_ptr(), temps.len(), hours.as_ptr(), hours.len(), ua, balance, efficiency, actual.as_mut_ptr(), d));
+                        }
+                    }
+                    "rc1_simulate" | "rc1_heat_for_setpoints" => {
+                        let &[r, c, dt, t0] = a.as_slice() else { panic!("bad rc1") };
+                        let &[t, q] = lists else { panic!("bad series") };
+                        let (t, q) = (numbers::<Real>(t), numbers::<Real>(q));
+                        expected = vec![123.0; t.len()]; actual = expected.clone();
+                        let (core, export): (fn(Real, Real, Real, Real, &[Real], &[Real], &mut [Real]) -> Result<(), Error>, unsafe extern "C" fn(_, _, _, _, _, _, _, _, _, _, _) -> _) =
+                            if row.function == "rc1_simulate" { (rc1::rc1_simulate::<Real>, rc1_simulate) } else { (rc1::rc1_heat_for_setpoints::<Real>, rc1_heat_for_setpoints) };
+                        let params = if row.function == "rc1_simulate" { "r c dt t0 t_out t_out_len q q_len out out_len" } else { "r c dt t0 t_out t_out_len t_set t_set_len out out_len" };
+                        remaining_check!(row, params, core(r, c, dt, t0, &t, &q, &mut expected), expected, actual,
+                            |d| export(r, c, dt, t0, t.as_ptr(), t.len(), q.as_ptr(), q.len(), actual.as_mut_ptr(), actual.len(), d));
+                    }
+                    "two_node_simulate" => {
+                        let &[ca, cm, go, gm, gmo, dt, ta, tm] = a.as_slice() else { panic!("bad rc2") };
+                        let net = Net { c_air: ca, c_mass: cm, g_air_out: go, g_air_mass: gm, g_mass_out: gmo };
+                        let core = TwoNode { c_air: ca, c_mass: cm, g_air_out: go, g_air_mass: gm, g_mass_out: gmo };
+                        let &[t, qa, qm] = lists else { panic!("bad rc2 series") };
+                        let (t, qa, qm) = (numbers::<Real>(t), numbers::<Real>(qa), numbers::<Real>(qm));
+                        let mut want = vec![[123.0; 2]; t.len()]; let mut got = want.clone();
+                        remaining_check!(row, "net dt state t_out t_out_len q_air q_air_len q_mass q_mass_len out out_len",
+                            rc2::two_node_simulate(&core, dt, [ta, tm], &t, &qa, &qm, &mut want), want.concat(), got.concat(),
+                            |d| two_node_simulate(&net, dt, &[ta, tm], t.as_ptr(), t.len(), qa.as_ptr(), qa.len(), qm.as_ptr(), qm.len(), got.as_mut_ptr(), got.len(), d));
+                    }
+                    _ => wind(row),
+                }
+            }
+            #[test]
+            fn replay_requested_exports() {
+                let start = std::time::Instant::now(); let mut counts = BTreeMap::new(); let mut skipped = 0;
+                for source in ["wind_profile", "neutral_level", "bins", "rc1_series", "rc2_series"] {
+                    let path = format!("{}/../tests/data/{source}{}.tsv", env!("CARGO_MANIFEST_DIR"), $suffix);
+                    let text = std::fs::read_to_string(path).unwrap();
+                    for line in text.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function")) {
+                        let fields: Vec<_> = line.split('\t').collect();
+                        let (name, variant, args, lists, status) = match fields.as_slice() {
+                            [n, a, e, _, _, _, _] if source == "rc1_series" => (*n, "-", *a, e.split('|').collect(), "ok"),
+                            [n, a, e, _, _, _, _] => (*n, "-", *a, vec![], *e),
+                            [n, v, a, t, h, e, _, _, _, _] => (*n, *v, *a, vec![*t, *h], *e),
+                            [n, v, a, l, e, _, _, _, _] => (*n, *v, *a, l.split('|').collect(), *e),
+                            _ => panic!("bad fixture"),
+                        };
+                        if ![$(stringify!($name)),+].contains(&name) { skipped += 1; continue; }
+                        let row = Row { function: name, variant, args, list: "-", error: status.to_owned() };
+                        dispatch(&row, &lists); *counts.entry(name.to_owned()).or_insert(0) += 1;
+                    }
+                }
+                $(assert!(counts.get(stringify!($name)).copied().unwrap_or(0) > 0);)+
+                println!("requested exports {}: {counts:?}; {skipped} skipped", stringify!($t));
+                assert!(start.elapsed().as_secs() < 60);
+            }
+        }
+    };
+}
+remaining_replay!(remaining_wide, f64, "", [wind_speed_power_law: rm_energybasic_wind_speed_power_law, wind_speed_log_law: rm_energybasic_wind_speed_log_law, wind_speed_site: rm_energybasic_wind_speed_site, wind_pressure_at_height: rm_energybasic_wind_pressure_at_height, neutral_level: rm_energybasic_neutral_level, stack_flows: rm_energybasic_stack_flows, rc1_simulate: rm_energybasic_rc1_simulate, rc1_heat_for_setpoints: rm_energybasic_rc1_heat_for_setpoints, two_node_simulate: rm_energybasic_two_node_simulate, temperature_bins: rm_energybasic_temperature_bins, degree_days_from_bins: rm_energybasic_degree_days_from_bins, bin_energy: rm_energybasic_bin_energy]);
+remaining_replay!(remaining_narrow, f32, "_f32", [wind_speed_power_law: rm_energybasic_wind_speed_power_law_f32, wind_speed_log_law: rm_energybasic_wind_speed_log_law_f32, wind_speed_site: rm_energybasic_wind_speed_site_f32, wind_pressure_at_height: rm_energybasic_wind_pressure_at_height_f32, neutral_level: rm_energybasic_neutral_level_f32, stack_flows: rm_energybasic_stack_flows_f32, rc1_simulate: rm_energybasic_rc1_simulate_f32, rc1_heat_for_setpoints: rm_energybasic_rc1_heat_for_setpoints_f32, two_node_simulate: rm_energybasic_two_node_simulate_f32, temperature_bins: rm_energybasic_temperature_bins_f32, degree_days_from_bins: rm_energybasic_degree_days_from_bins_f32, bin_energy: rm_energybasic_bin_energy_f32]);

@@ -180,8 +180,21 @@ fn main() -> Result<()> {
         *total += count;
         valid &= ok;
     }
+    // Opt-in extension keeps the fixture contract of the other language bindings stable.
+    let excel = std::env::args().any(|arg| arg == "--excel");
+    if excel {
+        let triangle = include_str!("../../tests/data/triangle.tsv");
+        let twin = include_str!("../../tests/data/triangle_f32.tsv");
+        let (count, ok) = emit::<f64>("triangle.tsv", triangle, true, &mut out)?;
+        counts[0] += count;
+        valid &= ok;
+        let (count, ok) = emit::<f32>("triangle_f32.tsv", twin, true, &mut out)?;
+        counts[1] += count;
+        valid &= ok;
+    }
     writeln!(out, "END {}", counts.iter().sum::<usize>())?;
-    if !valid || counts != [2526, 2526] {
+    let expected = if excel { 2758 } else { 2526 };
+    if !valid || counts != [expected, expected] {
         return Err(format!("fixture validation failed: counts {counts:?}").into());
     }
     Ok(())
