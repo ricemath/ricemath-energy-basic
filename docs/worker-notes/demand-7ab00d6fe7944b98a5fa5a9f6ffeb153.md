@@ -11,3 +11,4 @@ No new failures or code changes; awaiting the gate no_std compilation before the
 Gate passed no_std host tests, warning-free Rust docs, embedded-target builds, generated C header/symbol equality and 243 C smoke checks. Remaining binding gate steps are running.
 WebAssembly replay (5052 rows), Python lint and 287 Python tests passed. Gate stopped at staticcheck because its default external cache is read-only; rerunning with XDG_CACHE_HOME in writable /tmp, without changing repository configuration.
 Gate rerun with writable XDG cache passed the initial lint and workspace tests again; awaiting later binding checks. No source changes since the successful focused Perl run except wrapper formatting and corrected C signature documentation.
+Writable cache resolved the environment failure: Go staticcheck/golangci-lint report 0 issues. Gate now runs Go race tests and benchmarks, followed by Perl and MATLAB checks.
