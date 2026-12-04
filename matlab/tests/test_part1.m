@@ -80,3 +80,19 @@ end
 %! catch fault
 %!     assert(fault.identifier, 'ricemath:energybasic:invalid_input');
 %! end
+
+%!test
+%! % Given malformed direct calls, reject them before reading numeric elements.
+%! calls = {@() ricemath_energybasic_mex('hdd_mean'), ...
+%!          @() ricemath_energybasic_mex('unknown'), ...
+%!          @() ricemath_energybasic_mex('hdd_mean', [1, 2], 3, 4), ...
+%!          @() ricemath.energybasic.hdd_mean(1 + 1i, 3, 4), ...
+%!          @() ricemath.energybasic.hdd_mean(sparse(1), 3, 4)};
+%! for call = calls
+%!     try
+%!         call{1}();
+%!         error('test:missing', 'Expected invalid input');
+%!     catch fault
+%!         assert(fault.identifier, 'ricemath:energybasic:invalid_input');
+%!     end
+%! end
