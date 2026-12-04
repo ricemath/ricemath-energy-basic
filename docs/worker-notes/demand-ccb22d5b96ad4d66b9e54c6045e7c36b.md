@@ -5,3 +5,4 @@ Intent: finish the Excel user document, checked example, and README bullet, then
 Plan: read AGENTS.md, PLAN.md, docs/excel.md, the example and docs test, and the gate failure. Fix only what the task allows unless the gate failure is in this row's files. Do not push, publish, or edit forbidden paths.
 
 Next: read the named sources and locate the gate error.
+- 2026-12-04T20:26:57Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-ccb22d5b96ad4d66b9e54c6045e7c36b.md, excel-xll/src/xll.c, excel-xll/tests/harness.c, excel/tests/dispatch.test.ts, tools/gate.sh.
