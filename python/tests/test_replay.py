@@ -90,6 +90,36 @@ FUNCTIONS: dict[str, tuple[Callable[..., Any], Callable[[list[float]], tuple]]] 
 }
 
 
+# These native catalog functions have not yet been added to the Python public API.
+# Keep the original Python replay exhaustive while validating the expanded stream.
+EXTRA_FUNCTIONS = {
+    "hdd_single_triangle",
+    "cdd_single_triangle",
+    "hdd_double_triangle",
+    "cdd_double_triangle",
+    "hdd_monthly_hitchin",
+    "cdd_monthly_hitchin",
+    "wind_speed_power_law",
+    "wind_speed_log_law",
+    "wind_speed_site",
+    "wind_pressure_at_height",
+    "ach_from_decay",
+    "ach_from_constant_injection",
+    "degree_days_hitchin_months",
+    "ach_from_decay_series",
+    "degree_day_regression",
+    "variable_base_fit",
+    "neutral_level",
+    "stack_flows",
+    "rc1_simulate",
+    "rc1_heat_for_setpoints",
+    "two_node_simulate",
+    "temperature_bins",
+    "degree_days_from_bins",
+    "bin_energy",
+}
+
+
 def fixture_lines() -> list[str]:
     """Require the native fixture output provided by the Python gate step."""
     path = os.environ.get("RICEMATH_ENERGY_BASIC_RESULTS")
@@ -104,6 +134,7 @@ def replay_row(line: str) -> str | None:
     assert precision in {"f64", "f32"}
     # Later catalog entries have no Python public binding yet; Perl and wasm replay them.
     if name not in FUNCTIONS:
+        assert name in EXTRA_FUNCTIONS, f"unknown native fixture function {name}"
         return None
     function, decoder = FUNCTIONS[name]
     if precision == "f32":
@@ -156,10 +187,10 @@ def test_every_function_covered() -> None:
     assert all(len(row) == 8 and row[0] == "R" for row in rows)
     assert len(rows) == end == 13524
     assert len(FUNCTIONS) == 36
-    assert {row[2] for row in rows} >= set(FUNCTIONS)
+    assert {row[2] for row in rows} == set(FUNCTIONS) | EXTRA_FUNCTIONS
     assert Counter(row[1] for row in rows) == {"f64": 6766, "f32": 6758}
     for precision in ("f64", "f32"):
-        assert {row[2] for row in rows if row[1] == precision} >= set(FUNCTIONS)
+        assert {row[2] for row in rows if row[1] == precision} == set(FUNCTIONS) | EXTRA_FUNCTIONS
 
 
 def test_missing_results_fails(monkeypatch: pytest.MonkeyPatch) -> None:
