@@ -178,6 +178,7 @@ If there is no match, use these aliases; if neither matches, there is no positio
 |---|---|
 | `c_air`, `c_mass`, `g_air_out`, `g_air_mass`, `g_mass_out` | `net` |
 | `t_min`, `t_max` | `days` |
+| `z`, `c`, `n` | `leaks` |
 
 For example, `hdd_mean(10, 5, 18, ...)` fails at `t_max`, position 1:
 `1 + 256 * (1 + 1) = 513`. A network with `c_air = 0` fails at `net`, position 0:

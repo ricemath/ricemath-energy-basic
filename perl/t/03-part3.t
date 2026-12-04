@@ -30,8 +30,9 @@ for my $name ( sort keys %seen ) { is( $seen{$name}, 2, "$name has two inputs" )
 
 # Given invalid inputs in each module, when called, then C class and details survive.
 for my $case (
-    [ 'stack_pressure', [ 0, 9.81, 3, 300, 280 ], 'rho_out', 0 ],
-    [ 'rc1_step', [ 0, 1, 1, 20, 5, 1 ], 'r', 0 ],
+    [ 'neutral_level',  [ [ [ 0, -1, 0.5 ], [ 4, 1, 0.5 ] ], 1.2,  9.81, 300, 280 ], 'c',       0 ],
+    [ 'stack_pressure', [ 0,                                 9.81, 3,    300, 280 ], 'rho_out', 0 ],
+    [ 'rc1_step',       [ 0, 1, 1, 20, 5, 1 ], 'r', 0 ],
     [   'two_node_steady',
         [ { c_air => 0, c_mass => 1, g_air_out => 1, g_air_mass => 1, g_mass_out => 1 }, 5, 1, 1 ],
         'c_air',

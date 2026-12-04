@@ -136,6 +136,9 @@ impl From<Error> for Fail {
 }
 
 const ALIASES: &[(&str, &str)] = &[
+    ("z", "leaks"),
+    ("c", "leaks"),
+    ("n", "leaks"),
     ("c_air", "net"),
     ("c_mass", "net"),
     ("g_air_out", "net"),
