@@ -21,7 +21,7 @@ struct Row<'a> {
     error: String,
 }
 fn numbers<T: Float>(text: &str) -> Vec<T> {
-    if matches!(text, "-" | "()") {
+    if matches!(text, "" | "-" | "()") {
         return Vec::new();
     }
     text.split([';', ','])
