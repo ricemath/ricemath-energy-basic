@@ -63,7 +63,18 @@ await test("error factory receives mapped kinds; unrelated errors pass through",
 });
 
 const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
-await test("Excel gate skips missing tools and ends green", (): void => {
+await test("Excel gate skips missing tools, preserves Excel files and ends green", async (): Promise<void> => {
+  const files = [
+    "package.json",
+    "tsconfig.json",
+    "eslint.config.mjs",
+    "src/engine.ts",
+    "src/functions.ts",
+    "tests/dispatch.test.ts",
+  ];
+  const before = await Promise.all(
+    files.map((file): Promise<string> => readFile(new URL(`../${file}`, import.meta.url), "utf8")),
+  );
   const section = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
   assert.ok(section.startsWith("JS_TOOLS="));
   const result = spawnSync("bash", ["-eu"], {
@@ -78,13 +89,22 @@ await test("Excel gate skips missing tools and ends green", (): void => {
   assert.match(result.stdout, /SKIPPED: tsc/);
   assert.match(result.stdout, /SKIPPED: eslint/);
   assert.match(result.stdout, /GATE GREEN\n$/);
+  const after = await Promise.all(
+    files.map((file): Promise<string> => readFile(new URL(`../${file}`, import.meta.url), "utf8")),
+  );
+  assert.deepEqual(after, before);
 });
 
 await test("gate rejects lint exceptions missing a rule or reason with file and line", (): void => {
   const checker = gate.split("<<'PYEXCEL'\n")[1]?.split("\nPYEXCEL")[0];
   assert.ok(checker);
   const disable = "// eslint" + "-disable";
-  for (const comment of [disable, `${disable}-next-line -- reason`, `${disable}-next-line rule`]) {
+  for (const [comment, status] of [
+    [disable, 1],
+    [`${disable}-next-line -- reason`, 1],
+    [`${disable}-next-line rule`, 1],
+    [`${disable}-next-line rule -- reason`, 0],
+  ] as const) {
     const input: string = `import pathlib
 class Sample:
     suffix = ".ts"
@@ -93,7 +113,7 @@ class Sample:
 pathlib.Path.rglob = lambda self, pattern: [Sample()]
 ${checker}`;
     const result = spawnSync("python3", ["-I", "-c", input], { encoding: "utf8", timeout: 5000 });
-    assert.equal(result.status, 1, result.stderr);
-    assert.match(result.stdout, /excel\/src\/example.ts:1: lint exception/);
+    assert.equal(result.status, status, result.stderr);
+    if (status === 1) assert.match(result.stdout, /excel\/src\/example.ts:1: lint exception/);
   }
 });
