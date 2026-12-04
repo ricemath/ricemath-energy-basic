@@ -124,6 +124,29 @@ static void FN(errors, S)(void) \
     net.c_air = 1e6; net.g_air_out = 0; net.g_air_mass = 0; net.g_mass_out = 0; \
     ERROR(2, FN(two_node_time_constants, S)(&net, pair, NULL)); \
 } \
+static void FN(appended, S)(void) \
+{ \
+    T x; \
+    const T a[3] = {0, 5, 10}; \
+    const T b[3] = {45, 35, 25}; \
+    T r3[3]; \
+    T r4[4]; \
+    const T times[3] = {0, 1, 2}; \
+    const T conc[3] = {8, 4, 2}; \
+    const T months[2] = {18, 30}; \
+    FINITE(hdd_single_triangle, 0, 20, 10); \
+    FINITE(cdd_single_triangle, 0, 20, 10); \
+    FINITE(hdd_double_triangle, 0, 20, 0, 10); \
+    FINITE(cdd_double_triangle, 0, 20, 0, 10); \
+    FINITE(ach_from_decay, 8, 4, 0, 1); \
+    FINITE(ach_from_constant_injection, 2, 5, 1, 100); \
+    FINITE(hdd_monthly_hitchin, 18, 18, 0.5, 30); \
+    FINITE(cdd_monthly_hitchin, 18, 18, 0.5, 30); \
+      CHECK(FN(degree_day_regression, S)(a, 3, b, 3, 20, 0, r3, NULL) == 0); \
+      CHECK(FN(variable_base_fit, S)(a, 3, b, 3, 0, 10, 20, 10, r4, NULL) == 0); \
+      CHECK(FN(ach_from_decay_series, S)(times, 3, conc, 3, 0, &x, NULL) == 0); \
+      CHECK(FN(degree_days_hitchin_months, S)(months, 1, 18, 0.5, 0, &x, NULL) == 0); \
+} \
 static void FN(buffer_errors, S)(void) \
 { \
     T x; T pair[2]; \
@@ -203,6 +226,7 @@ int main(void)
     rm_energybasic_flows(); rm_energybasic_flows_f32();
     rm_energybasic_general(); rm_energybasic_general_f32();
     rm_energybasic_buffer_errors(); rm_energybasic_buffer_errors_f32();
+    rm_energybasic_appended(); rm_energybasic_appended_f32();
     metadata(); details();
     printf("%u checks\n", checks);
     return failed;
