@@ -33,7 +33,9 @@ Validation uses cargo-mutants 27.1.0, offline, with two workers to obey the
 repository CPU limit. The initial full run found 58 mutants: 2 missed, 42 caught,
 13 unviable and the listed timeout. The final full run found 44 caught, 13
 unviable, the same timeout and zero missed mutants; both listed comparisons are
-now caught. All five new tests complete in under 0.01 seconds per test in the
+now caught. The retained-head recheck reproduced 44 caught, 13 unviable, one
+timeout and zero missed mutants (58 total in two minutes; exit 3 for the
+known timeout). All five new tests complete in under 0.01 seconds per test in the
 focused runs. No original-code defect was found.
 
 The gate recheck uses checkout-local `TMPDIR` and `XDG_CACHE_HOME` directories
