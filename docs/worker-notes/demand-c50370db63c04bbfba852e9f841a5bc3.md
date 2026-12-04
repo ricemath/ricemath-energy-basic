@@ -13,3 +13,4 @@ C-specific gate checks passed: generated header and symbols agree, C99/C++11 hea
 Gate reached Go staticcheck after Python's 275 tests passed, then failed because its default cache is read-only. Rerunning with XDG/staticcheck/golangci caches in ignored target storage; no source change is needed.
 - 2026-12-04T05:49:33Z launcher: no commit for 60 s; 545 s elapsed. Files changed so far: capi/include/ricemath_energybasic.h, capi/src/lib.rs, capi/tests/replay.rs, capi/tests/smoke.c, docs/c-api.md, docs/worker-notes/demand-c50370db63c04bbfba852e9f841a5bc3.md.
 The cache-adjusted gate passed Go staticcheck and golangci-lint with zero issues and is running Go race tests and cross builds. All requested code, documentation, smoke tests and fixture replay are written.
+Go race tests and benchmarks passed; cross-platform builds remain in progress. Waiting for the gate to finish before recording the final result.
