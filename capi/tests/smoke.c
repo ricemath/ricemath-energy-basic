@@ -124,7 +124,7 @@ static void FN(errors, S)(void) \
     net.c_air = 1e6; net.g_air_out = 0; net.g_air_mass = 0; net.g_mass_out = 0; \
     ERROR(2, FN(two_node_time_constants, S)(&net, pair, NULL)); \
 } \
-static void FN(appended, S)(void) \
+static void FN(part3, S)(void) \
 { \
     T x; \
     T out[2] = {0, 0}; T states[2][2]; \
@@ -145,6 +145,11 @@ static void FN(appended, S)(void) \
     CHECK(FN(temperature_bins, S)(ambient, 2, 0, 10, out, 2, NULL) == 0 && out[0] == 2 && out[1] == 0); \
     FINITE(degree_days_from_bins, ambient, 2, heat, 2, 18, 0); \
     FINITE(bin_energy, ambient, 2, heat, 2, 100, 18, (T)0.8); \
+} \
+static void FN(appended, S)(void) \
+{ \
+    T x; \
+    FN(part3, S)(); \
     const T a[3] = {0, 5, 10}; \
     const T b[3] = {45, 35, 25}; \
     T r3[3]; \
