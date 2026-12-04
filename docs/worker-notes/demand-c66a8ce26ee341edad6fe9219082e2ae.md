@@ -20,3 +20,7 @@ Strict lint standard v1 Go configuration now reports zero issues. Existing basel
 Gate Rust and no_std suites, C checks, and all 287 Python tests pass. Node replay confirms 5,052 fixture rows with equal bits. Final Go race tests and cross builds remain in progress.
 
 The gate stopped because staticcheck tried to write its cache outside the writable sandbox. Rerunning the unchanged gate with XDG_CACHE_HOME directed to /tmp.
+
+The gate rerun has passed the repeated Rust checks with writable cache settings. No source or configuration files changed for the cache workaround.
+
+The gate reached Go lint and found the checked assertion pushed invoke past the local 40-statement limit. Extracted assertion checking into a small helper; running both Go lint configurations before the final gate.

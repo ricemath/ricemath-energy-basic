@@ -175,11 +175,7 @@ func invoke(fn any, r *row) (float64, error) {
 	}
 	out := f.Call(in)
 	if !out[1].IsNil() {
-		err, ok := out[1].Interface().(error)
-		if !ok {
-			return 0, fmt.Errorf("unexpected error result type %s", out[1].Type())
-		}
-		return 0, err
+		return 0, invocationError(out[1])
 	}
 	v := out[0]
 	if v.Kind() == reflect.Array {
@@ -189,6 +185,14 @@ func invoke(fn any, r *row) (float64, error) {
 		v = v.Field(map[string]int{"n": 1, "r2": 2}[r.variant])
 	}
 	return v.Float(), nil
+}
+
+func invocationError(value reflect.Value) error {
+	err, ok := value.Interface().(error)
+	if !ok {
+		return fmt.Errorf("unexpected error result type %s", value.Type())
+	}
+	return err
 }
 
 func errorName(err error) string {
