@@ -1,7 +1,8 @@
 function value = cdd_double_sine(t_min, t_max, t_min_next, base)
-% CDD_DOUBLE_SINE Call the checked C library function..
+% CDD_DOUBLE_SINE Cooling degree days by `0.5 * single(t_min, t_max) + 0.5 * single(t_min_next, t_max)`.
 % Usage: value = ricemath.energybasic.cdd_double_sine(t_min, t_max, t_min_next, base)
-% Call the checked C library function.
+% Cooling degree days by `0.5 * single(t_min, t_max) + 0.5 * single(t_min_next, t_max)`. One
+% temperature unit throughout; the result is in degree days.
 % Inputs: t_min, t_max, t_min_next, base; real arrays, in the consistent units described above.
 % Output: broadcast shape; single if any input is single, otherwise double.
 % Errors: ricemath:energybasic:<C kind>, with the C field and reason.
