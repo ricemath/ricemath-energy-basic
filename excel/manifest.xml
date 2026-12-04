@@ -2,8 +2,7 @@
 <OfficeApp xmlns="http://schemas.microsoft.com/office/appforoffice/1.1" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:type="TaskPaneApp">
   <Id>be1d6d95-75ab-4d8b-a7ba-357cbcb14703</Id>
   <Version>0.1.0.0</Version><ProviderName>ricemath</ProviderName>
-  <DefaultLocale>en-US</DefaultLocale>
-  <DisplayName DefaultValue="ricemath ENERGYBASIC" />
+  <DefaultLocale>en-US</DefaultLocale><DisplayName DefaultValue="ricemath ENERGYBASIC" />
   <Description DefaultValue="Building energy calculations in consistent caller-selected units." />
   <Hosts><Host Name="Workbook" /></Hosts>
   <Requirements><Sets DefaultMinVersion="1.1"><Set Name="CustomFunctionsRuntime" /><Set Name="SharedRuntime" /></Sets></Requirements>
@@ -12,8 +11,7 @@
   <Permissions>ReadWriteDocument</Permissions>
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
     <Requirements><bt:Sets xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0" DefaultMinVersion="1.1"><bt:Set Name="CustomFunctionsRuntime" /><bt:Set Name="SharedRuntime" /></bt:Sets></Requirements>
-    <Hosts><Host xsi:type="Workbook">
-        <Runtimes><Runtime resid="Functions.Page" lifetime="long" /></Runtimes>
+    <Hosts><Host xsi:type="Workbook"><Runtimes><Runtime resid="Functions.Page" lifetime="long" /></Runtimes>
         <AllFormFactors><ExtensionPoint xsi:type="CustomFunctions">
             <Script><SourceLocation resid="Functions.Script" /></Script><Page><SourceLocation resid="Functions.Page" /></Page>
             <Metadata><SourceLocation resid="Functions.Metadata" /></Metadata>
