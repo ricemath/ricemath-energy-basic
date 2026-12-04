@@ -7,3 +7,4 @@ Focused perl/t/03-part3.t passed all 702 assertions in one wall-clock second; al
 Gate passed Rust formatting, Clippy, lint-standard checks, C lint, JavaScript and Python lint; workspace tests are building. Updated the retained C documentation to show the separate scalar regression output pointers consistently.
 Perl::Critic and perltidy both pass for the resolved wrapper; explicit scans confirm all four review findings are resolved. Gate remains in the initial workspace test compilation; no new failures reported.
 Full workspace Rust, C API replay/thread checks, WebAssembly unit tests and 61 Rust doctests passed. Gate has advanced to the no_std host test build; focused Perl bit checks remain green.
+No new failures or code changes; awaiting the gate no_std compilation before the remaining language binding checks.
