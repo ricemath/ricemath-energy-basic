@@ -16,6 +16,24 @@ MISSING = ("neutral_level", "stack_flows", "rc1_simulate", "rc1_heat_for_setpoin
            "two_node_simulate", "temperature_bins", "degree_days_from_bins", "bin_energy")
 
 
+def input_argument(param: str, field: str, index: int, suffix: str,
+                   ctype: str) -> tuple[str, list[str], str]:
+    """Describe one input's shape, local declarations and C argument."""
+    data = f"(({ctype} *)mxGetData(a[{index}]))"
+    if "two_node" in param:
+        fields = ", ".join(f"{data}[{i}]" for i in range(5))
+        setup = [f"rm_energybasic_two_node{suffix} net = {{{fields}}};"]
+        return "n", setup, "&net"
+    if param.startswith("const "):
+        form = "t" if field == "state" else "p" if field in ("days", "months") else "v"
+        return form, [], f"(mxIsEmpty(a[{index}]) ? &empty : {data})"
+    if param.startswith("int32_t"):
+        return "i", [], f"(int32_t){data}[k]"
+    if field == "steps":
+        return "z", [], f"(size_t){data}[k]"
+    return "s", [], f"{data}[k]"
+
+
 def adapter(name: str, params: list[str], suffix: str, ctype: str) -> tuple:
     """Describe input shapes and emit one checked C invocation without layout casts."""
     args, forms, values, setup, outputs = [], "", [], [], []
@@ -39,20 +57,10 @@ def adapter(name: str, params: list[str], suffix: str, ctype: str) -> tuple:
             continue
         index = len(args)
         args.append(field)
-        data = f"(({ctype} *)mxGetData(a[{index}]))"
-        if "two_node" in param:
-            forms += "n"
-            fields = ", ".join(f"{data}[{i}]" for i in range(5))
-            setup.append(f"rm_energybasic_two_node{suffix} net = {{{fields}}};")
-            values.append("&net")
-        elif param.startswith("const "):
-            forms += "t" if field == "state" else "p" if field in ("days", "months") else "v"
-            values.append(f"(mxIsEmpty(a[{index}]) ? &empty : {data})")
-        else:
-            form = "i" if param.startswith("int32_t") else "z" if field == "steps" else "s"
-            forms += form
-            cast = "(int32_t)" if form == "i" else "(size_t)" if form == "z" else ""
-            values.append(f"{cast}{data}[k]")
+        form, declarations, value = input_argument(param, field, index, suffix, ctype)
+        forms += form
+        setup.extend(declarations)
+        values.append(value)
     special = forms != "s" * len(args)
     if special and any(c in forms for c in "vtp"):
         setup.insert(0, f"const {ctype} empty = 0;")
