@@ -1,29 +1,25 @@
 # Excel Office.js add-in
 
-Use worksheet formulas in the `ENERGYBASIC` namespace to compute degree days, building energy, infiltration and RC
-thermal models. The add-in calls the local [Rust library](../src/lib.rs) through its [WebAssembly wrapper](wasm.md).
+Compute degree days, energy, infiltration and RC models through the [Rust library](../src/lib.rs) and [wasm](wasm.md).
 
 ## Status
 
-Nothing is published: no AppSource listing or npm package. Office.js parts 1–5 are complete.
-The separate [Excel XLL chain](excel-xll.md) follows and uses the native C library.
+Nothing is published (AppSource or npm). The native [Excel XLL chain](excel-xll.md) follows Office.js parts 1–5.
 
 ## Functions
 
 Every name below has the prefix `ENERGYBASIC.` in Excel, for example `=ENERGYBASIC.HDD_MET_OFFICE(5,20,15.5)`.
 Computation uses **double precision only** (JavaScript numbers and Rust `f64`); there is no worksheet `f32` selector.
 
-The library is unit-neutral: use one consistent set of units. Temperatures and bases must share a scale. Degree days are
-temperature-days (°C·day or °F·day). For RC models, a consistent SI choice is K/W, J/K, W and s, with temperatures in °C
-or K. Stack temperatures must be absolute K, finite and positive, including `t_out` in `STACK_PRESSURE`. Flow
-coefficients must match the chosen volume, time, pressure and temperature units. There is no automatic unit conversion.
-Caller inputs supply all stack, wind, shelter and discharge coefficients.
+Use consistent units; no conversion is automatic. Temperatures and bases share a scale;
+degree days are °C·day or °F·day. RC SI units are K/W, J/K, W, s and °C or K.
+Stack temperatures, including `STACK_PRESSURE`'s `t_out`, must be finite positive K.
+Caller-supplied flow, stack, wind, shelter and discharge coefficients must match their input units.
 
-Arguments appear in worksheet order. Descriptions give units and input ranges; all numeric inputs must be finite. A
-range read row by row is flattened in that order. Daily rows are `[minimum, maximum]`, opening rows are `[z, c, n]`, and
-`net` flattens to `[c_air, c_mass, g_air_out, g_air_mass, g_mass_out]`. `state` contains exactly two values, air then
-mass. Equal nonempty lengths are required for simulation inputs and paired bin temperature/hour ranges. The opening
-models need at least one positive flow coefficient.
+Arguments follow worksheet order; numeric inputs must be finite. Ranges flatten row by row.
+Daily rows are `[minimum, maximum]`; openings are `[z, c, n]`, with at least one positive coefficient.
+`net` is `[c_air, c_mass, g_air_out, g_air_mass, g_mass_out]`; `state` is exactly `[air, mass]`.
+Simulation inputs and paired bin temperature/hour ranges need equal nonempty lengths.
 
 | Excel name (id after namespace) | Arguments with units and ranges | Rust function |
 |---|---|---|
@@ -160,8 +156,6 @@ use only `// eslint-disable-next-line <rule> -- <reason>`. For the focused docum
 RICEMATH_ENERGY_BASIC_WASM="$PWD/target/wasm/ricemath_energy_basic_wasm.wasm" node --experimental-strip-types --test excel/tests/docs.test.ts
 ```
 
-`docs.test.ts` checks output with line diagnostics, source equality, metadata ids, mutations, sections and README.
-
 ## Example
 
 From the repository root after the wasm build:
@@ -170,10 +164,9 @@ From the repository root after the wasm build:
 node --experimental-strip-types excel/examples/example.ts target/wasm/ricemath_energy_basic_wasm.wasm
 ```
 
-The module path is the first argument. Five formulas span different modules, followed by two errors.
-Node evaluates them without Excel. Values use 12 significant digits; Excel formatting controls display.
-The fit spills horizontally. English separators are commas for arguments/columns and semicolons for
-array rows; adapt to your locale.
+Node loads the module from its first argument and evaluates five formulas plus two errors without Excel.
+Values use 12 significant digits; Excel formatting controls display. The fit spills horizontally.
+English separators are commas for arguments/columns and semicolons for array rows; adapt to your locale.
 
 <!-- expected output of excel/examples/example.ts -->
 
