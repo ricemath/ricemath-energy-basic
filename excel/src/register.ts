@@ -1,0 +1,72 @@
+import * as functions from "./functions.ts";
+import { setEngine, setErrorFactory } from "./engine.ts";
+import { load } from "../../wasm/js/energy-basic.js";
+
+declare const Office: { onReady(callback: () => Promise<void>): void };
+declare const CustomFunctions: {
+  associate(id: string, fn: unknown): void;
+  Error: new (code: string, message: string) => Error;
+  ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
+};
+const registrations = {
+  BALANCE_POINT: functions.balance_point,
+  DEGREE_DAY_ENERGY: functions.degree_day_energy,
+  UA_FROM_ENERGY: functions.ua_from_energy,
+  HDD_SINGLE_TRIANGLE: functions.hdd_single_triangle,
+  CDD_SINGLE_TRIANGLE: functions.cdd_single_triangle,
+  HDD_DOUBLE_TRIANGLE: functions.hdd_double_triangle,
+  CDD_DOUBLE_TRIANGLE: functions.cdd_double_triangle,
+  HDD_MEAN: functions.hdd_mean,
+  CDD_MEAN: functions.cdd_mean,
+  HDD_MET_OFFICE: functions.hdd_met_office,
+  CDD_MET_OFFICE: functions.cdd_met_office,
+  HDD_MONTHLY_ERBS: functions.hdd_monthly_erbs,
+  CDD_MONTHLY_ERBS: functions.cdd_monthly_erbs,
+  SHERMAN_GRIMSRUD_FLOW: functions.sherman_grimsrud_flow,
+  AIR_CHANGES_PER_HOUR: functions.air_changes_per_hour,
+  WIND_PRESSURE: functions.wind_pressure,
+  POWER_LAW_FLOW: functions.power_law_flow,
+  POWER_LAW_FIT: functions.power_law_fit,
+  LEAKAGE_AREA: functions.leakage_area,
+  SUPERPOSE_FLOWS: functions.superpose_flows,
+  NEUTRAL_LEVEL: functions.neutral_level,
+  STACK_FLOWS: functions.stack_flows,
+  RC1_TIME_CONSTANT: functions.rc1_time_constant,
+  RC1_STEADY: functions.rc1_steady,
+  RC1_STEP: functions.rc1_step,
+  RC1_HEAT_FOR_SETPOINT: functions.rc1_heat_for_setpoint,
+  RC1_SIMULATE: functions.rc1_simulate,
+  RC1_HEAT_FOR_SETPOINTS: functions.rc1_heat_for_setpoints,
+  TWO_NODE_STEADY: functions.two_node_steady,
+  TWO_NODE_TIME_CONSTANTS: functions.two_node_time_constants,
+  TWO_NODE_STEP: functions.two_node_step,
+  TWO_NODE_SIMULATE: functions.two_node_simulate,
+  HDD_SINGLE_SINE: functions.hdd_single_sine,
+  CDD_SINGLE_SINE: functions.cdd_single_sine,
+  HDD_DOUBLE_SINE: functions.hdd_double_sine,
+  CDD_DOUBLE_SINE: functions.cdd_double_sine,
+  CDD_SINGLE_SINE_HORIZONTAL: functions.cdd_single_sine_horizontal,
+  CDD_SINGLE_SINE_VERTICAL: functions.cdd_single_sine_vertical,
+  CDD_DOUBLE_SINE_HORIZONTAL: functions.cdd_double_sine_horizontal,
+  CDD_DOUBLE_SINE_VERTICAL: functions.cdd_double_sine_vertical,
+  HDD_HOURLY: functions.hdd_hourly,
+  CDD_HOURLY: functions.cdd_hourly,
+  DEGREE_DAY_SUM: functions.degree_day_sum,
+  TEMPERATURE_BINS: functions.temperature_bins,
+  DEGREE_DAYS_FROM_BINS: functions.degree_days_from_bins,
+  BIN_ENERGY: functions.bin_energy,
+  ENHANCED_FLOW: functions.enhanced_flow,
+  STACK_PRESSURE: functions.stack_pressure,
+};
+Office.onReady(async (): Promise<void> => {
+  const response = await fetch(new URL("./ricemath_energy_basic_wasm.wasm", import.meta.url));
+  if (!response.ok) throw new Error(`Wasm fetch failed: ${response.status}`);
+  setEngine(await load(await response.arrayBuffer()));
+  const codes = {
+    "#NUM!": CustomFunctions.ErrorCode.invalidNumber,
+    "#N/A": CustomFunctions.ErrorCode.notAvailable,
+    "#VALUE!": CustomFunctions.ErrorCode.invalidValue,
+  };
+  setErrorFactory((code, message): Error => new CustomFunctions.Error(codes[code], message));
+  for (const [id, fn] of Object.entries(registrations)) CustomFunctions.associate(id, fn);
+});
