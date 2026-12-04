@@ -1,4 +1,4 @@
-"""Generate scalar MATLAB bindings from the public C header (standard library only)."""
+"""Generate MATLAB bindings from the public C header (standard library only)."""
 
 import argparse
 import difflib
@@ -11,30 +11,77 @@ OUTPUT = ROOT / "matlab/generated"
 COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
 
 
+# These core functions have no public C export yet; keep their absence visible.
+MISSING = ("neutral_level", "stack_flows", "rc1_simulate", "rc1_heat_for_setpoints",
+           "two_node_simulate", "temperature_bins", "degree_days_from_bins", "bin_energy")
+
+
+def adapter(name: str, params: list[str], suffix: str, ctype: str) -> tuple:
+    """Describe input shapes and emit one checked C invocation without layout casts."""
+    args, forms, values, setup, outputs = [], "", [], [], []
+    for param in params[:-1]:
+        field = re.search(r"(\w+)(?:\[2\])?$", param)[1]
+        if param.startswith("size_t") and field != "steps":
+            divisor = 2 if args[-1] in ("days", "months") else 1
+            values.append(f"mxGetNumberOfElements(a[{len(args) - 1}]) / {divisor}")
+            continue
+        if not param.startswith("const ") and ("*" in param or "[2]" in param):
+            outputs.append(field)
+            if "fit_result" in param:
+                setup.append(f"rm_energybasic_fit_result{suffix} fit;")
+                values.append("&fit")
+            else:
+                values.append(f"(({ctype} *)o) + {len(outputs) - 1}")
+            continue
+        index = len(args)
+        args.append(field)
+        data = f"(({ctype} *)mxGetData(a[{index}]))"
+        if "two_node" in param:
+            forms += "n"
+            fields = ", ".join(f"{data}[{i}]" for i in range(5))
+            setup.append(f"rm_energybasic_two_node{suffix} net = {{{fields}}};")
+            values.append("&net")
+        elif param.startswith("const "):
+            forms += "t" if field == "state" else "p" if field in ("days", "months") else "v"
+            values.append(f"(mxIsEmpty(a[{index}]) ? &empty : {data})")
+        else:
+            form = "i" if param.startswith("int32_t") else "z" if field == "steps" else "s"
+            forms += form
+            cast = "(int32_t)" if form == "i" else "(size_t)" if form == "z" else ""
+            values.append(f"{cast}{data}[k]")
+    special = forms != "s" * len(args)
+    if special:
+        setup.insert(0, f"const {ctype} empty = 0;") if any(c in forms for c in "vtp") else None
+    count = 3 if "fit" in setup[-1:] else len(outputs)
+    if name == "power_law_fit":
+        count = 3
+    elif params[-2].endswith("out[2]"):
+        count = 2
+    call = f"rm_energybasic_{name}{suffix}({', '.join(values)}, d)"
+    if name == "power_law_fit":
+        tail = (f"int32_t status = {call}; if (status == 0) {{ "
+                f"{ctype} *out = o; out[0] = fit.c; out[1] = fit.n; "
+                "out[2] = fit.r_squared; } return status;")
+    else:
+        tail = f"return {call};"
+    code = (f"static int32_t call_{name}{suffix}(const mxArray **a, size_t k, "
+            "void *o, rm_energybasic_error_detail *d) { " + " ".join(setup) + " " + tail + " }")
+    return args, forms if special else "", count, code
+
+
 def generate() -> tuple[dict[str, str], list[str], list[str]]:
     """Return generated paths, bound names and explicitly deferred C functions."""
     header = (ROOT / "capi/include/ricemath_energybasic.h").read_text()
     files = {"miss_hit.cfg": "enable: false\n"}
-    entries, skipped, code = [], [], []
+    entries, skipped, code = [], list(MISSING), []
     for name, signature in re.findall(r"int32_t rm_energybasic_(\w+)\(([^;]+)\);", header):
         if name.endswith("_f32") or name == "error_kind":
             continue
         params = signature.split(", ")
-        if (
-            not all(re.fullmatch(r"double \w+", p) for p in params[:-2])
-            or params[-2] != "double *out"
-        ):
-            skipped.append(name)
-            continue
-        args = [p.split()[-1] for p in params[:-2]]
-        entries.append((name, len(args)))
         for suffix, ctype in (("", "double"), ("_f32", "float")):
-            values = ", ".join(f"(({ctype} *)mxGetData(a[{i}]))[k]" for i in range(len(args)))
-            code.append(
-                f"static int32_t call_{name}{suffix}(const mxArray **a, size_t k, "
-                "void *o, rm_energybasic_error_detail *d) "
-                f"{{ return rm_energybasic_{name}{suffix}({values}, ({ctype} *)o, d); }}"
-            )
+            args, forms, count, wrapper = adapter(name, params, suffix, ctype)
+            code.append(wrapper)
+        entries.append((name, len(args), forms, count))
         usage = ", ".join(args)
         comment = re.search(r"/\* ([^\n]+) \*/\nint32_t rm_energybasic_" + name + r"\(", header)
         help_text = comment[1] if comment else "Call the checked C library function."
@@ -43,13 +90,15 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             f"function value = {name}({usage})\n% {name.upper()} {help_text.split('. ')[0]}.\n"
             f"% Usage: value = ricemath.energybasic.{name}({usage})\n{help_lines}\n"
             f"% Inputs: {usage}; real arrays, in the consistent units described above.\n"
-            "% Output: broadcast shape; single if any input is single, otherwise double.\n"
-            "% Errors: ricemath:energybasic:<C kind>, with the C field and reason.\n"
+            (f"% Output: {count}-element column; " if forms else "% Output: broadcast shape; ")
+            + "single if any input is single, otherwise double.\n"
+            + "% Errors: ricemath:energybasic:<C kind>, with the C field and reason.\n"
             + COPYRIGHT
             + f"    value = ricemath_energybasic_call('{name}', {usage});\nend\n"
         )
     code.append("static const Binding bindings[] = {")
-    code.extend(f'    {{"{name}", {n}, call_{name}, call_{name}_f32}},' for name, n in entries)
+    code.extend(f'    {{"{name}", {n}, call_{name}, call_{name}_f32, "{forms}", {count}}},'
+                for name, n, forms, count in entries)
     code.append("};\n")
     files["ricemath_energybasic_mex_table.h"] = "/* Generated; do not edit. */\n" + "\n".join(code)
     files["+ricemath/+energybasic/version.m"] = (
@@ -59,7 +108,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         + COPYRIGHT
         + "    value = ricemath_energybasic_mex('version');\nend\n"
     )
-    return files, [name for name, _ in entries] + ["version"], skipped
+    return files, [entry[0] for entry in entries] + ["version"], skipped
 
 
 def main() -> int:
