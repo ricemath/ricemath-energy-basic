@@ -1,6 +1,7 @@
 package Math::RiceMath::EnergyBasic;
 use strict;
 use warnings;
+use Symbol qw(qualify_to_ref);
 use Exporter 'import';
 use Math::RiceMath::EnergyBasic::FFI;
 our $VERSION = '0.1.0';
@@ -18,13 +19,13 @@ my @table = (
     [ 'cdd_mean',                    [qw(t_min t_max base)] ],
     [ 'cdd_met_office',              [qw(t_min t_max base)] ],
     [ 'power_law_fit',               [qw(dp q)] ],
-    [ 'degree_day_regression',       [qw(t_mean_list energy base kind)] ],
-    [ 'variable_base_fit',           [qw(t_mean_list energy kind base_lo base_hi steps)] ],
+    [ 'degree_day_regression',       [qw(t_mean energy base kind)] ],
+    [ 'variable_base_fit',           [qw(t_mean energy kind base_lo base_hi steps)] ],
     [ 'sherman_grimsrud_flow',       [qw(ela dt wind c_stack c_wind)] ],
     [ 'enhanced_flow',               [qw(c n dt wind c_stack c_wind shelter)] ],
     [ 'air_changes_per_hour',        [qw(flow volume)] ],
     [ 'ach_from_decay',              [qw(c0 c1 c_out dt)] ],
-    [ 'ach_from_decay_series',       [qw(times conc_list c_out)] ],
+    [ 'ach_from_decay_series',       [qw(times conc c_out)] ],
     [ 'ach_from_constant_injection', [qw(rate conc c_out volume)] ],
     [ 'hdd_monthly_erbs',            [qw(t_mean sigma base days)] ],
     [ 'hdd_monthly_hitchin',         [qw(t_mean base k days)] ],
@@ -41,8 +42,8 @@ for my $row (@table) {
         no strict 'refs'
             ; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the public function table.
         my $bound;
-        *{$public} = sub {
-            $bound //= Math::RiceMath::EnergyBasic::FFI::bind( $public, $args, $single );
+        *{ qualify_to_ref( $public, __PACKAGE__ ) } = sub {
+            $bound //= Math::RiceMath::EnergyBasic::FFI::make_function( $public, $args, $single );
             return $bound->(@_);
         };
     }

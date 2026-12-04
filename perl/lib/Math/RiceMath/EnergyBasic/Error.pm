@@ -1,6 +1,8 @@
 package Math::RiceMath::EnergyBasic::Error;
 use strict;
 use warnings;
+use Carp   qw(croak);
+use Symbol qw(qualify_to_ref);
 use overload q{""} => 'message', fallback => 1;
 my @names = qw(Ok InvalidInput NoValue NullPointer Panic UnknownError);
 
@@ -22,7 +24,7 @@ sub throw {
         $error{$field} = $detail->$field if $detail->set & ( 1 << $i );
     }
     my $type = $names[$kind] // 'UnknownError';
-    die bless \%error, "${class}::$type";
+    croak bless \%error, "${class}::$type";
 }
 
 sub message {
@@ -34,12 +36,12 @@ for my $field (
 {
     no strict 'refs'
         ; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install named read-only accessors.
-    *{$field} = sub { return $_[0]->{$field}; };
+    *{ qualify_to_ref( $field, __PACKAGE__ ) } = sub { return $_[0]->{$field}; };
 }
 for my $type ( @names[ 1 .. $#names ], 'LibraryNotFound' ) {
     no strict 'refs'
         ; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Declare the finite set of error subclasses.
-    @{ __PACKAGE__ . "::${type}::ISA" } = (__PACKAGE__);
+    *{ qualify_to_ref( __PACKAGE__ . "::${type}::ISA" ) } = [__PACKAGE__];
 }
 1;
 __END__
