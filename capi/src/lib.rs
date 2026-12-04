@@ -532,15 +532,6 @@ macro_rules! direct {
     };
 }
 
-direct! { "Degree days by the triangle method.", rm_energybasic_hdd_single_triangle, rm_energybasic_hdd_single_triangle_f32, daily::hdd_single_triangle, (t_min: real, t_max: real, base: real) -> real }
-direct! { "Degree days by the triangle method.", rm_energybasic_cdd_single_triangle, rm_energybasic_cdd_single_triangle_f32, daily::cdd_single_triangle, (t_min: real, t_max: real, base: real) -> real }
-direct! { "Degree days by the triangle method.", rm_energybasic_hdd_double_triangle, rm_energybasic_hdd_double_triangle_f32, daily::hdd_double_triangle, (t_min: real, t_max: real, t_min_next: real, base: real) -> real }
-direct! { "Degree days by the triangle method.", rm_energybasic_cdd_double_triangle, rm_energybasic_cdd_double_triangle_f32, daily::cdd_double_triangle, (t_min: real, t_max: real, t_min_next: real, base: real) -> real }
-direct! { "Air change rate in consistent caller units.", rm_energybasic_ach_from_decay, rm_energybasic_ach_from_decay_f32, infiltration::ach_from_decay, (c0: real, c1: real, c_out: real, dt: real) -> real }
-direct! { "Air change rate in consistent caller units.", rm_energybasic_ach_from_constant_injection, rm_energybasic_ach_from_constant_injection_f32, infiltration::ach_from_constant_injection, (rate: real, conc: real, c_out: real, volume: real) -> real }
-direct! { "Monthly degree days by the Hitchin method.", rm_energybasic_hdd_monthly_hitchin, rm_energybasic_hdd_monthly_hitchin_f32, monthly::hdd_monthly_hitchin, (t_mean: real, base: real, k: real, days: real) -> real }
-direct! { "Monthly degree days by the Hitchin method.", rm_energybasic_cdd_monthly_hitchin, rm_energybasic_cdd_monthly_hitchin_f32, monthly::cdd_monthly_hitchin, (t_mean: real, base: real, k: real, days: real) -> real }
-
 direct! { "The heating degree days of one day by the mean method, `max(base - (t_min + t_max) / 2, 0)`. One temperature unit throughout; the result is in degree days.", rm_energybasic_hdd_mean, rm_energybasic_hdd_mean_f32, daily::hdd_mean, (t_min: real, t_max: real, base: real) -> real }
 direct! { "The cooling degree days of one day by the mean method, `max((t_min + t_max) / 2 - base, 0)`. One temperature unit throughout; the result is in degree days.", rm_energybasic_cdd_mean, rm_energybasic_cdd_mean_f32, daily::cdd_mean, (t_min: real, t_max: real, base: real) -> real }
 direct! { "The heating degree days of one day by the four-case method of the UK Met Office. One temperature unit throughout; the result is in degree days.", rm_energybasic_hdd_met_office, rm_energybasic_hdd_met_office_f32, daily::hdd_met_office, (t_min: real, t_max: real, base: real) -> real }
@@ -570,6 +561,15 @@ direct! { "The wind pressure difference `rho cp speed^2 / 2`. Use consistent uni
 direct! { "The power-law flow `sign(dp) c |dp|^n`. Use consistent units; stack temperatures are absolute.", rm_energybasic_power_law_flow, rm_energybasic_power_law_flow_f32, power_law::power_law_flow, (c: real, n: real, dp: real) -> real }
 direct! { "The leakage area `c dp_ref^n sqrt(rho / (2 dp_ref)) / cd` at a reference pressure. Use consistent units; stack temperatures are absolute.", rm_energybasic_leakage_area, rm_energybasic_leakage_area_f32, power_law::leakage_area, (c: real, n: real, dp_ref: real, rho: real, cd: real) -> real }
 direct! { "The superposition `(q_stack^(1/n) + q_wind^(1/n) + b (q_stack q_wind)^(1/(2n)))^n`. Use consistent units; stack temperatures are absolute.", rm_energybasic_superpose_flows, rm_energybasic_superpose_flows_f32, power_law::superpose_flows, (q_stack: real, q_wind: real, n: real, b: real) -> real }
+
+direct! { "See the core `hdd_single_triangle` contract.", rm_energybasic_hdd_single_triangle, rm_energybasic_hdd_single_triangle_f32, daily::hdd_single_triangle, (t_min: real, t_max: real, base: real) -> real }
+direct! { "See the core `hdd_double_triangle` contract.", rm_energybasic_hdd_double_triangle, rm_energybasic_hdd_double_triangle_f32, daily::hdd_double_triangle, (t_min: real, t_max: real, t_min_next: real, base: real) -> real }
+direct! { "See the core `cdd_single_triangle` contract.", rm_energybasic_cdd_single_triangle, rm_energybasic_cdd_single_triangle_f32, daily::cdd_single_triangle, (t_min: real, t_max: real, base: real) -> real }
+direct! { "See the core `cdd_double_triangle` contract.", rm_energybasic_cdd_double_triangle, rm_energybasic_cdd_double_triangle_f32, daily::cdd_double_triangle, (t_min: real, t_max: real, t_min_next: real, base: real) -> real }
+direct! { "See the core `ach_from_decay` contract.", rm_energybasic_ach_from_decay, rm_energybasic_ach_from_decay_f32, infiltration::ach_from_decay, (c0: real, c1: real, c_out: real, dt: real) -> real }
+direct! { "See the core `ach_from_constant_injection` contract.", rm_energybasic_ach_from_constant_injection, rm_energybasic_ach_from_constant_injection_f32, infiltration::ach_from_constant_injection, (rate: real, conc: real, c_out: real, volume: real) -> real }
+direct! { "See the core `hdd_monthly_hitchin` contract.", rm_energybasic_hdd_monthly_hitchin, rm_energybasic_hdd_monthly_hitchin_f32, monthly::hdd_monthly_hitchin, (t_mean: real, base: real, k: real, days: real) -> real }
+direct! { "See the core `cdd_monthly_hitchin` contract.", rm_energybasic_cdd_monthly_hitchin, rm_energybasic_cdd_monthly_hitchin_f32, monthly::cdd_monthly_hitchin, (t_mean: real, base: real, k: real, days: real) -> real }
 
 /// Returns the low-byte error kind from a full status code.
 #[unsafe(no_mangle)]
