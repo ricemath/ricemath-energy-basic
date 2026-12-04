@@ -150,11 +150,7 @@ nice -n 10 tools/gate.sh
 - The add-in build to `target/excel/dist`.
 
 Missing optional tools or the wasm target produce `SKIPPED:` lines; install them and confirm these steps ran. Exceptions
-use only `// eslint-disable-next-line <rule> -- <reason>`. For the focused documentation check after building wasm:
-
-```sh
-RICEMATH_ENERGY_BASIC_WASM="$PWD/target/wasm/ricemath_energy_basic_wasm.wasm" node --experimental-strip-types --test excel/tests/docs.test.ts
-```
+use only `// eslint-disable-next-line <rule> -- <reason>`.
 
 ## Example
 
