@@ -14,8 +14,8 @@ sub throw {
         status    => $status,
         kind      => $kind,
         kind_name => (qw(ok invalid_input no_value null_pointer panic unknown_error))[$kind],
-        field     => $detail->field,
-        reason    => $detail->reason,
+        field     => $field,
+        reason    => $reason,
         position  => ( $status >> 8 ) ? ( $status >> 8 ) - 1 : undef
     );
     my @fields = qw(expected found index expected_value found_value);
