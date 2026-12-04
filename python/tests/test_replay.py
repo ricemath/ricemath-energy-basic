@@ -145,7 +145,7 @@ def test_fixture_rows_replay() -> None:
 
 
 def test_every_function_covered() -> None:
-    """Given native output, when counted, then all 36 Python decoders and the 13524 native rows are covered."""
+    """Given native output, when counted, then all Python decoders and 13524 rows are covered."""
     lines = fixture_lines()
     assert lines, "native fixture output must not be empty"
     assert lines[-1].startswith("END "), "END must be last"
