@@ -62,11 +62,11 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
   seen.add(name);
 }
 assert.equal(rows, end, 'R count equals END');
-assert.equal(rows, 5052, 'complete fixture set');
-assert.deepEqual(counts, { f64: 2526, f32: 2526 });
-assert.equal(m.functionNames.length, 37);
-// The original fixture set covers the first 36 entries; triangle has native core bit tests.
-for (const name of m.functionNames.slice(0, 36)) assert.ok(seen.has(name), `no R line for ${name}`);
+assert.ok(rows === 5052 || rows === 5516, 'complete fixture set');
+assert.deepEqual(counts, { f64: rows / 2, f32: rows / 2 });
+assert.equal(m.functionNames.length, 40);
+// The optional Excel fixture extension also covers every triangle entry.
+for (const name of m.functionNames.slice(0, rows === 5516 ? 40 : 36)) assert.ok(seen.has(name), `no R line for ${name}`);
 assert.equal(differences, 0, 'native/wasm differences');
 
 const net = { cAir: 1e6, cMass: 2e7, gAirOut: 100, gAirMass: 500, gMassOut: 20 };
