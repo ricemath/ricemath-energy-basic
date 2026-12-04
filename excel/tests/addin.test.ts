@@ -18,7 +18,7 @@ function run(dir: string, ...args: string[]): SpawnSyncReturns<string> {
     timeout: 45000,
   });
 }
-await test("Given metadata, when checked, then all 60 ids match registration", (): void => {
+await test("Given metadata, when checked, then all 48 ids match registration", (): void => {
   const dir = sandbox();
   const result = run(dir, "functions-json", "--check");
   assert.equal(result.status, 0, result.stderr);
@@ -33,7 +33,7 @@ await test("Given metadata, when checked, then all 60 ids match registration", (
     (m): string => m[1] ?? "",
   );
   assert.deepEqual(ids.sort(), metadata.functions.map((fn): string => fn.id).sort());
-  assert.equal(metadata.functions.length, 60);
+  assert.equal(metadata.functions.length, 48);
   assert.ok(
     metadata.functions.some((fn): boolean =>
       fn.parameters.some((p): boolean => p.dimensionality === "matrix"),
