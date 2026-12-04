@@ -95,11 +95,8 @@ sub inputs {
 
 sub make_function {
     my ( $name, $args, $single ) = @_;
-    my $real = $single ? 'float' : 'double';
-    my @types;
-    for my $arg ( @{$args} ) {
-        push @types, argument_types( $name, $arg, $real );
-    }
+    my $real  = $single ? 'float' : 'double';
+    my @types = map { argument_types( $name, $_, $real ) } @{$args};
     my $count
         = $name =~ m{\Avariable_base_fit}xms ? 4 : $name =~ m{\Adegree_day_regression}xms ? 3 : 1;
     my $fit          = $name =~ m{\Apower_law_fit}xms;
@@ -119,15 +116,13 @@ sub make_function {
         my @out    = (0) x $count;
         my $out    = $fit ? $layout_class->new : $count > 1 ? \@out : \$out[0];
         my $code   = $function->call( @input, $out, $detail );
-        Math::RiceMath::EnergyBasic::Error->throw($detail)  if $code;
-        return { map { $_ => $out->$_ } qw(c n r_squared) } if $fit;
-        return {
-            map { $_ => shift @out } (
-                $count == 4 ? qw(base intercept slope r_squared) : qw(intercept slope r_squared)
-            )
-            }
-            if $count > 1;
-        return $out[0];
+        Math::RiceMath::EnergyBasic::Error->throw($detail) if $code;
+        return $out[0]                                     if !$fit && $count == 1;
+        my @fields
+            = $fit        ? qw(c n r_squared)
+            : $count == 4 ? qw(base intercept slope r_squared)
+            :               qw(intercept slope r_squared);
+        return { map { $_ => $fit ? $out->$_ : shift @out } @fields };
     };
 }
 1;
