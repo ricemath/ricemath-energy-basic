@@ -28,7 +28,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             continue
         args = [p.split()[-1] for p in params[:-2]]
         entries.append((name, len(args)))
-        for suffix, ctype in [("", "double"), ("_f32", "float")]:
+        for suffix, ctype in (("", "double"), ("_f32", "float")):
             values = ", ".join(f"(({ctype} *)mxGetData(a[{i}]))[k]" for i in range(len(args)))
             code.append(
                 f"static int32_t call_{name}{suffix}(const mxArray **a, size_t k, "
