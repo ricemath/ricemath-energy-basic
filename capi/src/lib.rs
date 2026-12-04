@@ -360,6 +360,22 @@ unsafe fn slice_in<'a, V>(p: *const V, len: usize, name: &'static str) -> Result
 }
 
 macro_rules! network_body {
+    ($body:ident, ($($arg:ident: $kind:ident),+), [$($ptr:ident),+], [$($input:ident: $len:ident),+], [$($out:ident: $v:ident),+], $value:expr) => {
+        unsafe fn $body<T: Float>($($arg: general_kind!($kind, T)),+) -> Result<(), Fail> {
+            $(not_null($ptr, stringify!($ptr))?;)+
+            $(
+                // SAFETY: the caller provides readable storage; all pointers were checked nonnull.
+                let $input = unsafe { slice_in($input, $len, stringify!($len))? };
+            )+
+            let [$($v),+] = $value;
+            $(
+                // SAFETY: the caller provides disjoint writable storage, checked nonnull above.
+                unsafe { $out.write($v) };
+            )+
+            Ok(())
+        }
+    };
+
     ($($body:ident, $f:path, ($($arg:ident),*));+) => {$(
         unsafe fn $body<T: Float>(net: *const RmEnergybasicTwoNode<T>, $($arg: T,)* out: *mut [T; 2]) -> Result<(), Fail> {
             not_null(net, "net")?;
@@ -463,6 +479,15 @@ unsafe fn sum_body<T: Float>(
     Ok(())
 }
 
+network_body! { regression_body, (t_mean: slice, t_mean_len: len, energy: slice, energy_len: len, base: real, kind: code, intercept: real_out, slope: real_out, r_squared: real_out), [t_mean, energy, intercept, slope, r_squared], [t_mean: t_mean_len, energy: energy_len], [intercept: a, slope: b, r_squared: r], fit::degree_day_regression(t_mean, energy, base, kind_of(kind)?)? }
+general! { "Reads matching temperature and energy slices; writes intercept, slope and R squared.", rm_energybasic_degree_day_regression, rm_energybasic_degree_day_regression_f32, regression_body, (t_mean: slice, t_mean_len: len, energy: slice, energy_len: len, base: real, kind: code, intercept: real_out, slope: real_out, r_squared: real_out) }
+network_body! { variable_body, (t_mean: slice, t_mean_len: len, energy: slice, energy_len: len, kind: code, base_lo: real, base_hi: real, steps: len, base_out: real_out, intercept: real_out, slope: real_out, r_squared: real_out), [t_mean, energy, base_out, intercept, slope, r_squared], [t_mean: t_mean_len, energy: energy_len], [base_out: base_result, intercept: a, slope: b, r_squared: r], fit::variable_base_fit(t_mean, energy, kind_of(kind)?, base_lo, base_hi, steps)? }
+general! { "Reads matching temperature and energy slices; writes base, intercept, slope and R squared.", rm_energybasic_variable_base_fit, rm_energybasic_variable_base_fit_f32, variable_body, (t_mean: slice, t_mean_len: len, energy: slice, energy_len: len, kind: code, base_lo: real, base_hi: real, steps: len, base_out: real_out, intercept: real_out, slope: real_out, r_squared: real_out) }
+network_body! { decay_body, (times: slice, times_len: len, conc: slice, conc_len: len, c_out: real, out: real_out), [times, conc, out], [times: times_len, conc: conc_len], [out: value], [infiltration::ach_from_decay_series(times, conc, c_out)?] }
+general! { "Reads matching time and concentration slices; writes the decay rate per time unit.", rm_energybasic_ach_from_decay_series, rm_energybasic_ach_from_decay_series_f32, decay_body, (times: slice, times_len: len, conc: slice, conc_len: len, c_out: real, out: real_out) }
+network_body! { hitchin_body, (months: pairs, n: len, base: real, k: real, kind: code, out: real_out), [months, out], [months: n], [out: value], [monthly::degree_days_hitchin_months(months, base, k, kind_of(kind)?)?] }
+general! { "Reads n pairs [mean temperature, days]; writes their Hitchin degree-day sum.", rm_energybasic_degree_days_hitchin_months, rm_energybasic_degree_days_hitchin_months_f32, hitchin_body, (months: pairs, n: len, base: real, k: real, kind: code, out: real_out) }
+
 general! { "Reads one network; writes one pair [air, mass] of steady temperatures.", rm_energybasic_two_node_steady, rm_energybasic_two_node_steady_f32, steady_body, (net: net, t_out: real, q_air: real, q_mass: real, out: pair_out) }
 general! { "Reads one network; writes one pair [long, short] of time constants.", rm_energybasic_two_node_time_constants, rm_energybasic_two_node_time_constants_f32, tau_body, (net: net, out: pair_out) }
 general! { "Reads one network and one state pair [air, mass]; writes one pair [air, mass] after dt.", rm_energybasic_two_node_step, rm_energybasic_two_node_step_f32, step_body, (net: net, dt: real, state: pair_in, t_out: real, q_air: real, q_mass: real, out: pair_out) }
@@ -497,6 +522,15 @@ macro_rules! direct {
         }
     };
 }
+
+direct! { "Degree days by the triangle method.", rm_energybasic_hdd_single_triangle, rm_energybasic_hdd_single_triangle_f32, daily::hdd_single_triangle, (t_min: real, t_max: real, base: real) -> real }
+direct! { "Degree days by the triangle method.", rm_energybasic_cdd_single_triangle, rm_energybasic_cdd_single_triangle_f32, daily::cdd_single_triangle, (t_min: real, t_max: real, base: real) -> real }
+direct! { "Degree days by the triangle method.", rm_energybasic_hdd_double_triangle, rm_energybasic_hdd_double_triangle_f32, daily::hdd_double_triangle, (t_min: real, t_max: real, t_min_next: real, base: real) -> real }
+direct! { "Degree days by the triangle method.", rm_energybasic_cdd_double_triangle, rm_energybasic_cdd_double_triangle_f32, daily::cdd_double_triangle, (t_min: real, t_max: real, t_min_next: real, base: real) -> real }
+direct! { "Air change rate in consistent caller units.", rm_energybasic_ach_from_decay, rm_energybasic_ach_from_decay_f32, infiltration::ach_from_decay, (c0: real, c1: real, c_out: real, dt: real) -> real }
+direct! { "Air change rate in consistent caller units.", rm_energybasic_ach_from_constant_injection, rm_energybasic_ach_from_constant_injection_f32, infiltration::ach_from_constant_injection, (rate: real, conc: real, c_out: real, volume: real) -> real }
+direct! { "Monthly degree days by the Hitchin method.", rm_energybasic_hdd_monthly_hitchin, rm_energybasic_hdd_monthly_hitchin_f32, monthly::hdd_monthly_hitchin, (t_mean: real, base: real, k: real, days: real) -> real }
+direct! { "Monthly degree days by the Hitchin method.", rm_energybasic_cdd_monthly_hitchin, rm_energybasic_cdd_monthly_hitchin_f32, monthly::cdd_monthly_hitchin, (t_mean: real, base: real, k: real, days: real) -> real }
 
 direct! { "The heating degree days of one day by the mean method, `max(base - (t_min + t_max) / 2, 0)`. One temperature unit throughout; the result is in degree days.", rm_energybasic_hdd_mean, rm_energybasic_hdd_mean_f32, daily::hdd_mean, (t_min: real, t_max: real, base: real) -> real }
 direct! { "The cooling degree days of one day by the mean method, `max((t_min + t_max) / 2 - base, 0)`. One temperature unit throughout; the result is in degree days.", rm_energybasic_cdd_mean, rm_energybasic_cdd_mean_f32, daily::cdd_mean, (t_min: real, t_max: real, base: real) -> real }

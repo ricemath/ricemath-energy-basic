@@ -47,6 +47,18 @@ typedef struct rm_energybasic_two_node { double c_air; double c_mass; double g_a
 typedef struct rm_energybasic_two_node_f32 { float c_air; float c_mass; float g_air_out; float g_air_mass; float g_mass_out; } rm_energybasic_two_node_f32;
 typedef struct rm_energybasic_fit_result { double c; double n; double r_squared; } rm_energybasic_fit_result;
 typedef struct rm_energybasic_fit_result_f32 { float c; float n; float r_squared; } rm_energybasic_fit_result_f32;
+/* Reads matching temperature and energy slices; writes intercept, slope and R squared. */
+int32_t rm_energybasic_degree_day_regression(const double *t_mean, size_t t_mean_len, const double *energy, size_t energy_len, double base, int32_t kind, double *intercept, double *slope, double *r_squared, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_degree_day_regression_f32(const float *t_mean, size_t t_mean_len, const float *energy, size_t energy_len, float base, int32_t kind, float *intercept, float *slope, float *r_squared, rm_energybasic_error_detail *detail);
+/* Reads matching temperature and energy slices; writes base, intercept, slope and R squared. */
+int32_t rm_energybasic_variable_base_fit(const double *t_mean, size_t t_mean_len, const double *energy, size_t energy_len, int32_t kind, double base_lo, double base_hi, size_t steps, double *base_out, double *intercept, double *slope, double *r_squared, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_variable_base_fit_f32(const float *t_mean, size_t t_mean_len, const float *energy, size_t energy_len, int32_t kind, float base_lo, float base_hi, size_t steps, float *base_out, float *intercept, float *slope, float *r_squared, rm_energybasic_error_detail *detail);
+/* Reads matching time and concentration slices; writes the decay rate per time unit. */
+int32_t rm_energybasic_ach_from_decay_series(const double *times, size_t times_len, const double *conc, size_t conc_len, double c_out, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_ach_from_decay_series_f32(const float *times, size_t times_len, const float *conc, size_t conc_len, float c_out, float *out, rm_energybasic_error_detail *detail);
+/* Reads n pairs [mean temperature, days]; writes their Hitchin degree-day sum. */
+int32_t rm_energybasic_degree_days_hitchin_months(const double *months, size_t n, double base, double k, int32_t kind, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_degree_days_hitchin_months_f32(const float *months, size_t n, float base, float k, int32_t kind, float *out, rm_energybasic_error_detail *detail);
 /* Reads one network; writes one pair [air, mass] of steady temperatures. */
 int32_t rm_energybasic_two_node_steady(const rm_energybasic_two_node *net, double t_out, double q_air, double q_mass, double out[2], rm_energybasic_error_detail *detail);
 int32_t rm_energybasic_two_node_steady_f32(const rm_energybasic_two_node_f32 *net, float t_out, float q_air, float q_mass, float out[2], rm_energybasic_error_detail *detail);
@@ -68,6 +80,30 @@ int32_t rm_energybasic_cdd_hourly_f32(const float *temps, size_t n, float base, 
 /* Reads n daily pairs `[t_min, t_max]`; writes one degree-day sum selected by kind and method. */
 int32_t rm_energybasic_degree_day_sum(const double *days, size_t n, double base, int32_t kind, int32_t method, double *out, rm_energybasic_error_detail *detail);
 int32_t rm_energybasic_degree_day_sum_f32(const float *days, size_t n, float base, int32_t kind, int32_t method, float *out, rm_energybasic_error_detail *detail);
+/* Degree days by the triangle method. */
+int32_t rm_energybasic_hdd_single_triangle(double t_min, double t_max, double base, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_hdd_single_triangle_f32(float t_min, float t_max, float base, float *out, rm_energybasic_error_detail *detail);
+/* Degree days by the triangle method. */
+int32_t rm_energybasic_cdd_single_triangle(double t_min, double t_max, double base, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_cdd_single_triangle_f32(float t_min, float t_max, float base, float *out, rm_energybasic_error_detail *detail);
+/* Degree days by the triangle method. */
+int32_t rm_energybasic_hdd_double_triangle(double t_min, double t_max, double t_min_next, double base, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_hdd_double_triangle_f32(float t_min, float t_max, float t_min_next, float base, float *out, rm_energybasic_error_detail *detail);
+/* Degree days by the triangle method. */
+int32_t rm_energybasic_cdd_double_triangle(double t_min, double t_max, double t_min_next, double base, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_cdd_double_triangle_f32(float t_min, float t_max, float t_min_next, float base, float *out, rm_energybasic_error_detail *detail);
+/* Air change rate in consistent caller units. */
+int32_t rm_energybasic_ach_from_decay(double c0, double c1, double c_out, double dt, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_ach_from_decay_f32(float c0, float c1, float c_out, float dt, float *out, rm_energybasic_error_detail *detail);
+/* Air change rate in consistent caller units. */
+int32_t rm_energybasic_ach_from_constant_injection(double rate, double conc, double c_out, double volume, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_ach_from_constant_injection_f32(float rate, float conc, float c_out, float volume, float *out, rm_energybasic_error_detail *detail);
+/* Monthly degree days by the Hitchin method. */
+int32_t rm_energybasic_hdd_monthly_hitchin(double t_mean, double base, double k, double days, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_hdd_monthly_hitchin_f32(float t_mean, float base, float k, float days, float *out, rm_energybasic_error_detail *detail);
+/* Monthly degree days by the Hitchin method. */
+int32_t rm_energybasic_cdd_monthly_hitchin(double t_mean, double base, double k, double days, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_cdd_monthly_hitchin_f32(float t_mean, float base, float k, float days, float *out, rm_energybasic_error_detail *detail);
 /* The heating degree days of one day by the mean method, `max(base - (t_min + t_max) / 2, 0)`. One temperature unit throughout; the result is in degree days. */
 int32_t rm_energybasic_hdd_mean(double t_min, double t_max, double base, double *out, rm_energybasic_error_detail *detail);
 int32_t rm_energybasic_hdd_mean_f32(float t_min, float t_max, float base, float *out, rm_energybasic_error_detail *detail);
