@@ -24,7 +24,11 @@ for my $name (
 {
     $functions{$name} = [ Math::RiceMath::EnergyBasic->can($name), [] ];
 }
-$functions{degree_day_sum}[1] = [ 1, 2 ];
+$functions{degree_day_sum}[1]             = [ 1, 2 ];
+$functions{degree_day_regression}[1]      = [3];
+$functions{variable_base_fit}[1]          = [ 2, 5 ];
+$functions{degree_days_hitchin_months}[1] = [3];
+$functions{degree_days_from_bins}[1]      = [3];
 
 sub function_names {
     my @names = sort keys %functions;
@@ -159,10 +163,11 @@ sub replay_row {
     if ($ok) {
         my @values
             = ref $result eq 'HASH'
-            ? @{$result}{ $name eq 'variable_base_fit'
-            ? qw(base intercept slope r_squared)
+            ? @{$result}{
+              $name eq 'variable_base_fit'     ? qw(base intercept slope r_squared)
             : $name eq 'degree_day_regression' ? qw(intercept slope r_squared)
-            :                                    qw(c n r_squared) }
+            :                                    qw(c n r_squared)
+            }
             : ref $result eq 'ARRAY' ? @{$result}
             :                          ($result);
         push @values, @{ $arguments[-1] } if $name eq 'stack_flows';
