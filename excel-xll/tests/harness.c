@@ -85,6 +85,6 @@ int main(int argc, char **argv) {
     check(open_fn() == 0 && freed == 2, "registration rejection and cleanup");
     check(close_fn() == 1, "close");
     check(FreeLibrary(dll) != 0, "unload");
-    (void)printf("XLL: %zu UDFs checked, %d failures\n", sizeof rows / sizeof rows[0], failures);
+    (void)printf("XLL: %u UDFs checked, %d failures\n", (unsigned)(sizeof rows / sizeof rows[0]), failures);
     return failures == 0 ? 0 : 1;
 }
