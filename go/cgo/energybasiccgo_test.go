@@ -207,7 +207,7 @@ func errorName(err error) string {
 	}
 }
 
-func checkRow(t *testing.T, r *row, cf, gf any, eps float64) (bool, bool) {
+func checkRow(t *testing.T, r *row, cf, gf any, eps float64) (value, same bool) {
 	t.Helper()
 	c, ce := invoke(cf, r)
 	g, ge := invoke(gf, r)

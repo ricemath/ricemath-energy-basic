@@ -10,3 +10,5 @@ Python wrappers now use explicit signature binding, matching the scalar wrapper 
 Focused Python checks passed (18 tests, 0.10 seconds); added signature, keyword-binding, and invalid-argument regressions for both step precisions.
 
 All nine Go sites are fixed with grouped parameters, pointer-based test rows, a checked assertion, named internal results, and an internal rates struct. Arithmetic expressions remain unchanged.
+
+Both scoped Ruff configurations pass; all 30 focused Python tests pass in 0.08 seconds. The full gate is running, including Rust/C/JavaScript fixture replay and package consumers.
