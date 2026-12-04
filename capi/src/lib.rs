@@ -329,25 +329,20 @@ macro_rules! general_kind {
 }
 
 macro_rules! general {
-<<<<<<< HEAD
-    (@call neutral_level_body, $($arg:expr),+) => { neutral_level_body(($($arg),+)) };
-    (@call stack_flows_body, $($arg:expr),+) => { stack_flows_body(($($arg),+)) };
-    (@call rc1_simulate_body, $($arg:expr),+) => { rc1_simulate_body(($($arg),+)) };
-    (@call rc1_heat_for_setpoints_body, $($arg:expr),+) => { rc1_heat_for_setpoints_body(($($arg),+)) };
-    (@call two_node_simulate_body, $($arg:expr),+) => { two_node_simulate_body(($($arg),+)) };
-    (@call temperature_bins_body, $($arg:expr),+) => { temperature_bins_body(($($arg),+)) };
-    (@call degree_days_from_bins_body, $($arg:expr),+) => { degree_days_from_bins_body(($($arg),+)) };
-    (@call bin_energy_body, $($arg:expr),+) => { bin_energy_body(($($arg),+)) };
-    (@call variable_body, $($arg:expr),+) => { variable_body(($($arg),+)) };
-    (@call $body:ident, $($arg:expr),+) => { $body($($arg),+) };
-=======
+    (@call neutral_level_body, $args:tt) => { neutral_level_body($args) };
+    (@call stack_flows_body, $args:tt) => { stack_flows_body($args) };
+    (@call rc1_simulate_body, $args:tt) => { rc1_simulate_body($args) };
+    (@call rc1_heat_for_setpoints_body, $args:tt) => { rc1_heat_for_setpoints_body($args) };
+    (@call two_node_simulate_body, $args:tt) => { two_node_simulate_body($args) };
+    (@call temperature_bins_body, $args:tt) => { temperature_bins_body($args) };
+    (@call degree_days_from_bins_body, $args:tt) => { degree_days_from_bins_body($args) };
+    (@call bin_energy_body, $args:tt) => { bin_energy_body($args) };
     (@call regression_body, $args:tt) => { regression_body($args) };
     (@call variable_body, $args:tt) => { variable_body($args) };
     (@call decay_body, $args:tt) => { decay_body($args) };
     (@call hitchin_body, $args:tt) => { hitchin_body($args) };
     (@call $body:ident, ($($arg:expr,)+)) => { $body($($arg),+) };
 
->>>>>>> 074bb3ab9dcc75d5dcbef5b6f154e9bd6c263885
     ($doc:literal, $f64:ident, $f32:ident, $body:ident, ($($arg:ident: $kind:ident),+)) => {
         general!(@one $doc, $f64, f64, $body, ($($arg: $kind),+));
         general!(@one $doc, $f32, f32, $body, ($($arg: $kind),+));

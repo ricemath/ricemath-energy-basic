@@ -192,19 +192,6 @@ int32_t rm_energybasic_hdd_monthly_hitchin_f32(float t_mean, float base, float k
 /* See the core `cdd_monthly_hitchin` contract. */
 int32_t rm_energybasic_cdd_monthly_hitchin(double t_mean, double base, double k, double days, double *out, rm_energybasic_error_detail *detail);
 int32_t rm_energybasic_cdd_monthly_hitchin_f32(float t_mean, float base, float k, float days, float *out, rm_energybasic_error_detail *detail);
-<<<<<<< HEAD
-/* See the core `degree_day_regression` contract; arrays use separate lengths. */
-int32_t rm_energybasic_degree_day_regression(const double *t_mean, size_t t_len, const double *energy, size_t e_len, double base, int32_t kind, double out[3], rm_energybasic_error_detail *detail);
-int32_t rm_energybasic_degree_day_regression_f32(const float *t_mean, size_t t_len, const float *energy, size_t e_len, float base, int32_t kind, float out[3], rm_energybasic_error_detail *detail);
-/* See the core `variable_base_fit` contract; arrays use separate lengths. */
-int32_t rm_energybasic_variable_base_fit(const double *t_mean, size_t t_len, const double *energy, size_t e_len, int32_t kind, double base_lo, double base_hi, size_t steps, double out[4], rm_energybasic_error_detail *detail);
-int32_t rm_energybasic_variable_base_fit_f32(const float *t_mean, size_t t_len, const float *energy, size_t e_len, int32_t kind, float base_lo, float base_hi, size_t steps, float out[4], rm_energybasic_error_detail *detail);
-/* See the core `ach_from_decay_series` contract; arrays use separate lengths. */
-int32_t rm_energybasic_ach_from_decay_series(const double *times, size_t t_len, const double *conc, size_t c_len, double c_out, double *out, rm_energybasic_error_detail *detail);
-int32_t rm_energybasic_ach_from_decay_series_f32(const float *times, size_t t_len, const float *conc, size_t c_len, float c_out, float *out, rm_energybasic_error_detail *detail);
-/* See the core `degree_days_hitchin_months` contract; arrays use separate lengths. */
-int32_t rm_energybasic_degree_days_hitchin_months(const double *months, size_t n, double base, double k, int32_t kind, double *out, rm_energybasic_error_detail *detail);
-int32_t rm_energybasic_degree_days_hitchin_months_f32(const float *months, size_t n, float base, float k, int32_t kind, float *out, rm_energybasic_error_detail *detail);
 /* See the core `wind_speed_power_law` contract. */
 int32_t rm_energybasic_wind_speed_power_law(double speed_ref, double z_ref, double z, double alpha, double *out, rm_energybasic_error_detail *detail);
 int32_t rm_energybasic_wind_speed_power_law_f32(float speed_ref, float z_ref, float z, float alpha, float *out, rm_energybasic_error_detail *detail);
@@ -241,8 +228,6 @@ int32_t rm_energybasic_degree_days_from_bins_f32(const float *bin_temps, size_t 
 /* See the core `bin_energy` contract; slices have separate lengths. */
 int32_t rm_energybasic_bin_energy(const double *bin_temps, size_t bin_temps_len, const double *hours, size_t hours_len, double ua, double balance, double efficiency, double *out, rm_energybasic_error_detail *detail);
 int32_t rm_energybasic_bin_energy_f32(const float *bin_temps, size_t bin_temps_len, const float *hours, size_t hours_len, float ua, float balance, float efficiency, float *out, rm_energybasic_error_detail *detail);
-=======
->>>>>>> 074bb3ab9dcc75d5dcbef5b6f154e9bd6c263885
 int32_t rm_energybasic_error_kind(int32_t code);
 const char *rm_energybasic_error_kind_name(int32_t code);
 const char *rm_energybasic_version(void);
