@@ -58,7 +58,7 @@ Degree days use one temperature scale throughout. RC models need consistent ener
 temperature and time units. Infiltration coefficients must match the caller's units;
 flow is volume per second and air changes are per hour. Stack temperatures are absolute.
 
-The table lists the 60 calculation functions, without the prefix or `_f32` suffix.
+The reference below covers the 60 calculation functions, without the prefix or `_f32` suffix.
 Arguments shown exclude the final output pointers and `detail`. An unmarked result is one real value.
 
 For daily functions `t_min_next` is the following day's minimum.
@@ -119,10 +119,10 @@ The appended exports also provide single/double triangle heating/cooling degree 
 (`t_mean, base, k, days`), `ach_from_decay(c0, c1, c_out, dt)` and
 `ach_from_constant_injection(rate, conc, c_out, volume)`.
 
-`degree_day_regression(t_mean, t_len, energy, e_len, base, kind, out, detail)`
-writes three values `[intercept, slope, r_squared]`.
-`variable_base_fit(t_mean, t_len, energy, e_len, kind, base_lo, base_hi, steps, out, detail)`
-writes four values `[base, intercept, slope, r_squared]`; `steps` is `size_t`.
+`degree_day_regression(t_mean, t_mean_len, energy, energy_len, base, kind, intercept, slope, r_squared, detail)`
+writes three scalar outputs through separate pointers.
+`variable_base_fit(t_mean, t_mean_len, energy, energy_len, kind, base_lo, base_hi, steps, base_out, intercept, slope, r_squared, detail)`
+writes four scalar outputs through separate pointers; `steps` is `size_t`.
 `ach_from_decay_series(times, t_len, conc, c_len, c_out, out, detail)` writes one value.
 Each slice has its own length, so mismatches reach core validation.
 `degree_days_hitchin_months(months, n, base, k, kind, out, detail)` reads `n`
