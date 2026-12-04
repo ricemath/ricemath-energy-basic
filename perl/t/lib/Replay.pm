@@ -6,7 +6,12 @@ use Math::RiceMath::EnergyBasic ();
 
 my %functions;
 for my $name (
-    qw(hdd_mean cdd_mean hdd_met_office cdd_met_office
+    qw(hdd_single_triangle cdd_single_triangle hdd_double_triangle cdd_double_triangle
+    hdd_monthly_hitchin cdd_monthly_hitchin wind_speed_power_law wind_speed_log_law
+    wind_speed_site wind_pressure_at_height ach_from_decay ach_from_constant_injection
+    degree_days_hitchin_months ach_from_decay_series degree_day_regression variable_base_fit
+    neutral_level stack_flows rc1_simulate rc1_heat_for_setpoints two_node_simulate
+    temperature_bins degree_days_from_bins bin_energy hdd_mean cdd_mean hdd_met_office cdd_met_office
     hdd_single_sine cdd_single_sine hdd_double_sine cdd_double_sine
     cdd_single_sine_horizontal cdd_single_sine_vertical
     cdd_double_sine_horizontal cdd_double_sine_vertical
@@ -55,14 +60,55 @@ sub single_bits {
     return join q{,}, map { sprintf '%08x', unpack 'L<', pack 'f<', $_ } @{$values};
 }
 
+# Scalar count, widths of length-prefixed arrays, and public argument permutation.
+my %shapes = (
+    degree_days_hitchin_months => [3, [2], [3,0,1,2]],
+    ach_from_decay_series => [1, [1,1], [1,2,0]],
+    degree_day_regression => [2, [1,1], [2,3,0,1]],
+    variable_base_fit => [4, [1,1], [4,5,0,1,2,3]],
+    neutral_level => [4, [3], [4,0,1,2,3]],
+    stack_flows => [4, [3,1], [4,0,1,2,3,5]],
+    rc1_simulate => [4, [1,1,1], [0,1,2,3,4,5,6]],
+    rc1_heat_for_setpoints => [4, [1,1,1], [0,1,2,3,4,5,6]],
+    two_node_simulate => [8, [1,1,1,2], [0,1,2,3,4,5,6,7,8,9,10,11]],
+    temperature_bins => [2, [1,1], [2,0,1,3]],
+    degree_days_from_bins => [2, [1,1], [2,3,0,1]],
+    bin_energy => [3, [1,1], [3,4,0,1,2]],
+);
+
+sub shaped_arguments {
+    my ($name, $values) = @_;
+    my ($count, $widths, $order) = @{$shapes{$name}};
+    my @rest = @{$values};
+    my @args = splice @rest, 0, $count;
+    for my $width (@{$widths}) {
+        my $len = shift @rest;
+        croak 'Malformed list length' if !defined $len || $len < 0 || $len != int $len || @rest < $len * $width;
+        my @list = splice @rest, 0, $len * $width;
+        if ($width > 1) {
+            my @groups;
+            while (@list) { push @groups, [splice @list, 0, $width]; }
+            @list = @groups;
+        }
+        push @args, \@list;
+    }
+    croak 'Trailing list arguments' if @rest;
+    return @args[@{$order}];
+}
+
+sub flatten {
+    my ($value) = @_;
+    return ref $value eq 'ARRAY' ? map { flatten($_) } @{$value} : ($value);
+}
+
 sub arguments {
     my ( $name, $values ) = @_;
-    my @args = @{$values};
+    my @args = exists $shapes{$name} ? shaped_arguments($name, $values) : @{$values};
     $args[$_] = int $args[$_] for @{ $functions{$name}[1] };
     if ( $name =~ m{\Atwo_node_}xms ) {
         my %net;
         @net{qw(c_air c_mass g_air_out g_air_mass g_mass_out)} = splice @args, 0, 5;
-        if ( $name eq 'two_node_step' ) {
+        if ( $name eq 'two_node_step' || $name eq 'two_node_simulate' ) {
             my @state = splice @args, 1, 2;
             splice @args, 1, 0, \@state;
         }
@@ -102,17 +148,20 @@ sub replay_row {
         ? Math::RiceMath::EnergyBasic->can( $name . '_f32' )
         : $functions{$name}[0];
     my ( $result, $error );
+    my @arguments = arguments( $name, decode($args) );
     my $ok = eval {
-        $result = $function->( arguments( $name, decode($args) ) );
+        $result = $function->(@arguments);
         1;
     };
     $error = $@ if !$ok;
     my @actual;
     if ($ok) {
         my @values
-            = ref $result eq 'HASH'  ? @{$result}{qw(c n r_squared)}
+            = ref $result eq 'HASH'  ? @{$result}{ $name eq 'variable_base_fit' ? qw(base intercept slope r_squared) : $name eq 'degree_day_regression' ? qw(intercept slope r_squared) : qw(c n r_squared) }
             : ref $result eq 'ARRAY' ? @{$result}
             :                          ($result);
+        push @values, @{$arguments[-1]} if $name eq 'stack_flows';
+        @values = flatten(\@values);
         @actual = ( 0, bits( \@values ), q{-} );
     }
     else {
