@@ -15,3 +15,4 @@ The full gate continues through the language binding tests toward the XLL harnes
 Go tests, cross builds, Perl lint, and all 1045 Perl tests passed; the gate is checking MATLAB and later bindings.
 MATLAB replay passed all 5052 rows with zero differences; the gate continues through Excel Node tests before XLL checks.
 The gate reached XLL lint and found include-cleaner errors for size_t in xll.c and harness.c; owner answer R5(e) permits direct include fixes in the other file.
+Moving stddef.h first did not resolve include-cleaner; investigating the cross-target header provider. Wine also needs a writable runtime directory in this sandbox.
