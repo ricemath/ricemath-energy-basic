@@ -675,6 +675,71 @@ mod tests {
             }
         };
     }
+    macro_rules! buffer_probe {
+        ($test:ident, $f:ident, $init:expr, $expected:ident, $prepare:stmt, $bad:ident, $out:ident, ($($arg:expr),+), $field:literal, $code:expr, $position:expr) => {
+            #[test]
+            fn $test() {
+                let mut $expected = $init;
+                $prepare
+                for mode in 0..3 {
+                    let $bad = mode == 1;
+                    let mut $out = $init;
+                    
+                    let mut detail = dirty_detail();
+                    let output = if mode == 2 { core::ptr::null_mut() } else { $out.as_mut_ptr() };
+                    // SAFETY: inputs and outputs are live disjoint arrays, or a null output under test.
+                    let status = unsafe { $f($($arg,)+ output, $out.len(), &raw mut detail) };
+                    assert_eq!(status, [0, $code, 3 + 256 * ($position + 1)].get(mode).copied().unwrap());
+                    text_matches(&detail.field, if mode == 1 { $field } else if mode == 2 { "out" } else { "" });
+                    assert_eq!(detail.code, status);
+                    for (got, want) in $out.iter().zip(if mode == 0 { $expected } else { $init }) { equal_bits(*got, want); }
+                }
+            }
+        };
+    }
+    macro_rules! remaining_cases {
+        ($wind_speed_power_law:ident, $wind_speed_log_law:ident, $wind_speed_site:ident, $wind_pressure_at_height:ident, $neutral_level:ident, $degree_days_from_bins:ident, $bin_energy:ident, $rc1_simulate:ident, $rc1_heat_for_setpoints:ident, $two_node_simulate:ident, $temperature_bins:ident, $stack_flows:ident) => {
+            export_probe! { wind_speed_power_law, $wind_speed_power_law, [power_law::wind_speed_power_law(5.0, 10.0, 20.0, 0.2).unwrap()], (if bad { Real::NAN } else { 5.0 }, 10.0, 20.0, 0.2), bad, 257, "speed_ref", 4, (out) }
+            export_probe! { wind_speed_log_law, $wind_speed_log_law, [power_law::wind_speed_log_law(5.0, 10.0, 20.0, 0.1).unwrap()], (if bad { Real::NAN } else { 5.0 }, 10.0, 20.0, 0.1), bad, 257, "speed_ref", 4, (out) }
+            export_probe! { wind_speed_site, $wind_speed_site, [power_law::wind_speed_site(5.0, 10.0, 0.2, 300.0, 20.0, 0.3, 400.0).unwrap()], (if bad { Real::NAN } else { 5.0 }, 10.0, 0.2, 300.0, 20.0, 0.3, 400.0), bad, 257, "speed_met", 7, (out) }
+            export_probe! { wind_pressure_at_height, $wind_pressure_at_height, [power_law::wind_pressure_at_height(1.2, 0.6, 5.0, 10.0, 20.0, 0.2).unwrap()], (if bad { Real::NAN } else { 1.2 }, 0.6, 5.0, 10.0, 20.0, 0.2), bad, 257, "rho", 6, (out) }
+            export_probe! { neutral_level, $neutral_level, [power_law::neutral_level(&[[0.0, 0.02, 0.5], [4.0, 0.02, 0.5]], 1.2, 9.81, 300.0, 280.0).unwrap()], ([[0.0, 0.02, 0.5], [4.0, 0.02, 0.5]].as_ptr(), if bad { 0 } else { 2 }, 1.2, 9.81, 300.0, 280.0), bad, 257, "leaks", 6, (out) }
+            export_probe! { degree_days_from_bins, $degree_days_from_bins, [series::degree_days_from_bins(&[10.0], &[24.0], 18.0, DegreeDayKind::Heating).unwrap()], ([10.0].as_ptr(), if bad { 0 } else { 1 }, [24.0].as_ptr(), 1, 18.0, 0), bad, 257, "bin_temps", 6, (out) }
+            export_probe! { bin_energy, $bin_energy, [series::bin_energy(&[10.0], &[24.0], 2.0, 18.0, 0.5).unwrap()], ([10.0].as_ptr(), if bad { 0 } else { 1 }, [24.0].as_ptr(), 1, 2.0, 18.0, 0.5), bad, 257, "bin_temps", 7, (out) }
+            buffer_probe! { rc1_simulate, $rc1_simulate, [123.0; 3], expected, rc1::rc1_simulate(0.01, 1e6, 600.0, 15.0, &[0.0, 2.0, -1.0], &[100.0, 80.0, 20.0], &mut expected).unwrap(), bad, out, (0.01, 1e6, 600.0, 15.0, [0.0, 2.0, -1.0].as_ptr(), if bad { 0 } else { 3 }, [100.0, 80.0, 20.0].as_ptr(), 3), "t_out", 1281, 9 }
+            buffer_probe! { rc1_heat_for_setpoints, $rc1_heat_for_setpoints, [123.0; 3], expected, rc1::rc1_heat_for_setpoints(0.01, 1e6, 600.0, 15.0, &[0.0, 2.0, -1.0], &[20.0, 18.0, 19.0], &mut expected).unwrap(), bad, out, (0.01, 1e6, 600.0, 15.0, [0.0, 2.0, -1.0].as_ptr(), if bad { 0 } else { 3 }, [20.0, 18.0, 19.0].as_ptr(), 3), "t_out", 1281, 9 }
+            buffer_probe! { two_node_simulate, $two_node_simulate, [[123.0; 2]; 1], expected, rc2::two_node_simulate(&TwoNode { c_air: 1.0, c_mass: 1.0, g_air_out: 1.0, g_air_mass: 0.0, g_mass_out: 1.0 }, 1.0, [20.0, 15.0], &[0.0], &[0.0], &[0.0], &mut expected).unwrap(), bad, out, (&raw const RmEnergybasicTwoNode { c_air: if bad { 0.0 } else { 1.0 }, c_mass: 1.0, g_air_out: 1.0, g_air_mass: 0.0, g_mass_out: 1.0 }, 1.0, &[20.0, 15.0], [0.0].as_ptr(), 1, [0.0].as_ptr(), 1, [0.0].as_ptr(), 1), "c_air", 257, 10 }
+            buffer_probe! { temperature_bins, $temperature_bins, [1.0; 2], expected, series::temperature_bins(&[0.0, 2.0, 3.0], 0.0, 2.0, &mut expected).unwrap(), bad, out, ([0.0, 2.0, 3.0].as_ptr(), if bad { 0 } else { 3 }, 0.0, 2.0), "temps", 257, 5 }
+            #[test]
+            fn stack_flows() {
+                let leaks = [[0.0, 0.02, 0.5], [4.0, 0.02, 0.5]];
+                let mut expected: [Real; 2] = [123.0; 2];
+                let inflow = power_law::stack_flows(&leaks, 1.2, 9.81, 300.0, 280.0, &mut expected).unwrap();
+                for mode in 0..4 {
+                    let mut out = [123.0; 2]; let mut total: Real = 123.0; let mut detail = dirty_detail();
+                    let flows = if mode == 2 { core::ptr::null_mut() } else { out.as_mut_ptr() };
+                    let result = if mode == 3 { core::ptr::null_mut() } else { &raw mut total };
+                    // SAFETY: buffers are disjoint live arrays or null pointers under test.
+                    let status = unsafe { $stack_flows(leaks.as_ptr(), usize::from(mode != 1) * 2, 1.2, 9.81, 300.0, 280.0, flows, 2, result, &raw mut detail) };
+                    let code = *[0, 257, 1795, 2307].get(mode).unwrap();
+                    assert_eq!(status, code); assert_eq!(detail.code, code);
+                    text_matches(&detail.field, *["", "leaks", "out", "inflow"].get(mode).unwrap());
+                    assert_eq!(out.map(Real::to_bits), if mode == 0 { expected } else { [123.0; 2] }.map(Real::to_bits));
+                    equal_bits(total, if mode == 0 { inflow } else { 123.0 });
+                }
+            }
+        };
+    }
+    mod remaining_wide {
+        use super::*;
+        type Real = f64;
+        remaining_cases! { rm_energybasic_wind_speed_power_law, rm_energybasic_wind_speed_log_law, rm_energybasic_wind_speed_site, rm_energybasic_wind_pressure_at_height, rm_energybasic_neutral_level, rm_energybasic_degree_days_from_bins, rm_energybasic_bin_energy, rm_energybasic_rc1_simulate, rm_energybasic_rc1_heat_for_setpoints, rm_energybasic_two_node_simulate, rm_energybasic_temperature_bins, rm_energybasic_stack_flows }
+    }
+    mod remaining_narrow {
+        use super::*;
+        type Real = f32;
+        remaining_cases! { rm_energybasic_wind_speed_power_law_f32, rm_energybasic_wind_speed_log_law_f32, rm_energybasic_wind_speed_site_f32, rm_energybasic_wind_pressure_at_height_f32, rm_energybasic_neutral_level_f32, rm_energybasic_degree_days_from_bins_f32, rm_energybasic_bin_energy_f32, rm_energybasic_rc1_simulate_f32, rm_energybasic_rc1_heat_for_setpoints_f32, rm_energybasic_two_node_simulate_f32, rm_energybasic_temperature_bins_f32, rm_energybasic_stack_flows_f32 }
+    }
     macro_rules! export_cases {
         ($hdd_single_triangle:ident, $cdd_single_triangle:ident, $hdd_double_triangle:ident, $cdd_double_triangle:ident, $ach_from_decay:ident, $ach_from_constant_injection:ident, $hdd_monthly_hitchin:ident, $cdd_monthly_hitchin:ident, $degree_day_regression:ident, $variable_base_fit:ident, $ach_from_decay_series:ident, $degree_days_hitchin_months:ident) => {
             export_probe! { hdd_single_triangle, $hdd_single_triangle, [daily::hdd_single_triangle(5.0, 15.0, 18.0).unwrap()], (if bad { Real::NAN } else { 5.0 }, 15.0, 18.0), bad, 257, "t_min", 3, (out) }
