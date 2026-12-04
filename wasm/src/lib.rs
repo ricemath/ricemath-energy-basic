@@ -694,7 +694,7 @@ exports! {
     "Returns the byte address of the result list.", rm_energybasic_wasm_result_ptr() -> u32 { STATE.with_borrow(|s| address(s.results.as_ptr())) };
     "Returns the result count: one to three on success, zero on failure.", rm_energybasic_wasm_result_len() -> u32 { STATE.with_borrow(|s| u32::try_from(s.results.len()).unwrap_or(0)) };
     "Returns the byte address of the detail of the last call.", rm_energybasic_wasm_error_ptr() -> u32 { STATE.with_borrow(|s| address(&raw const s.detail)) };
-    "Returns the number of functions.", rm_energybasic_wasm_function_count() -> u32 { 37 };
+    "Returns the number of functions.", rm_energybasic_wasm_function_count() -> u32 { 60 };
     "Returns a static nul-terminated name, or zero past the end.", rm_energybasic_wasm_function_name(function: u32) -> u32 {
         usize::try_from(function).ok().and_then(|n| FUNCTION_NAMES.get(n)).map_or(0, |name| address(name.as_ptr()))
     };
