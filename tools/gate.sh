@@ -233,4 +233,50 @@ if have_go "cross builds"; then
   (cd go && CGO_ENABLED=0 GOOS=linux GOARCH=s390x go vet ./...)
 fi
 
+PATH="$PATH:$HOME/perl5/bin"; export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
+
+perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort; }
+
+step "Perl: perl -c and podchecker (perl/)"
+for f in $(perl_files); do
+  perl -Iperl/lib -c "$f"
+done
+for f in $(perl_files | grep '\.pm$'); do
+  podchecker -warnings -warnings "$f"
+done
+
+step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
+if command -v perlcritic >/dev/null 2>&1; then
+  perlcritic --profile perl/.perlcriticrc $(perl_files)
+else
+  echo "SKIPPED: perlcritic is not installed"
+fi
+bad_critic=$(grep -nE '## *no critic' $(perl_files) | grep -vE '## *no critic *\([A-Za-z]+::[A-Za-z:]+\) -- .+' || true)
+if [ -n "$bad_critic" ]; then
+  echo "$bad_critic"
+  echo "FAIL: a '## no critic' line needs a named policy and ' -- ' reason"
+  exit 1
+fi
+
+step "Perl: perltidy -st shows no change"
+if command -v perltidy >/dev/null 2>&1; then
+  for f in $(perl_files); do
+    perltidy --profile=perl/.perltidyrc -st "$f" | diff -u "$f" -
+  done
+else
+  echo "SKIPPED: perltidy is not installed"
+fi
+
+step "Perl: tests under prove"
+if ! perl -MFFI::Platypus=2.00 -e1 >/dev/null 2>&1; then
+  echo "SKIPPED: FFI::Platypus 2.00 is not installed"
+elif ! perl -MTest2::V0 -e1 >/dev/null 2>&1; then
+  echo "SKIPPED: Test2::V0 is not installed"
+else
+  cargo build --offline --locked $J --release -p ricemath-energy-basic-capi
+  mkdir -p target/perl
+  cargo run --offline --locked $J --quiet -p ricemath-energy-basic-wasm --example fixture_results > target/perl/fixture_results.tsv
+  RICEMATH_ENERGY_BASIC_LIB="$PWD/target/release/libricemath_energy_basic_capi.so" RICEMATH_ENERGY_BASIC_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+fi
+
 printf '\nGATE GREEN\n'
