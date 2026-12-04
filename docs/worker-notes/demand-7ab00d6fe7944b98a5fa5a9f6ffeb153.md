@@ -5,3 +5,4 @@ Run focused Perl checks and the declared project gate; record results here.
 Resolved four conflict files, preserving tuple-dispatched C bodies and separate regression scalar outputs alongside pair arrays; regenerated C header and MATLAB bindings.
 Focused perl/t/03-part3.t passed all 702 assertions in one wall-clock second; all four conflict-marker scans are clear. C release build and generated header checks pass; full gate now running.
 Gate passed Rust formatting, Clippy, lint-standard checks, C lint, JavaScript and Python lint; workspace tests are building. Updated the retained C documentation to show the separate scalar regression output pointers consistently.
+Perl::Critic and perltidy both pass for the resolved wrapper; explicit scans confirm all four review findings are resolved. Gate remains in the initial workspace test compilation; no new failures reported.
