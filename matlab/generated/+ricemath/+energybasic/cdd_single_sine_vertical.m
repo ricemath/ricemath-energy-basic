@@ -1,4 +1,4 @@
-function value = cdd_single_sine_vertical(t_min, t_max, base, upper)
+function [value, err] = cdd_single_sine_vertical(t_min, t_max, base, upper)
 % CDD_SINGLE_SINE_VERTICAL Cooling degree days with no contribution while temperature exceeds `upper`.
 % Usage: value = ricemath.energybasic.cdd_single_sine_vertical(t_min, t_max, base, upper)
 % Cooling degree days with no contribution while temperature exceeds `upper`. One temperature
@@ -7,5 +7,5 @@ function value = cdd_single_sine_vertical(t_min, t_max, base, upper)
 % Output: broadcast shape; single if any input is single, otherwise double.
 % Errors: ricemath:energybasic:<C kind>, with the C field and reason.
 % Copyright (c) 2026 Kevin J. Rice
-    value = ricemath_energybasic_call('cdd_single_sine_vertical', t_min, t_max, base, upper);
+    [value, err] = ricemath_energybasic_call('cdd_single_sine_vertical', nargout, t_min, t_max, base, upper);
 end

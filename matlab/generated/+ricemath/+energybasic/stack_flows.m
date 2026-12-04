@@ -1,4 +1,4 @@
-function value = stack_flows(leaks, rho_out, g, t_in, t_out)
+function [value, err] = stack_flows(leaks, rho_out, g, t_in, t_out)
 % STACK_FLOWS See the core `stack_flows` contract; mutable slices may be partially written on arithmetic error..
 % Usage: value = ricemath.energybasic.stack_flows(leaks, rho_out, g, t_in, t_out)
 % See the core `stack_flows` contract; mutable slices may be partially written on arithmetic
@@ -12,5 +12,5 @@ function value = stack_flows(leaks, rho_out, g, t_in, t_out)
 % t_in: scalar.
 % t_out: scalar.
 % Copyright (c) 2026 Kevin J. Rice
-    value = ricemath_energybasic_call('stack_flows', leaks, rho_out, g, t_in, t_out);
+    [value, err] = ricemath_energybasic_call('stack_flows', nargout, leaks, rho_out, g, t_in, t_out);
 end

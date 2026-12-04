@@ -1,4 +1,4 @@
-function value = two_node_simulate(net, dt, state, t_out, q_air, q_mass)
+function [value, err] = two_node_simulate(net, dt, state, t_out, q_air, q_mass)
 % TWO_NODE_SIMULATE See the core `two_node_simulate` contract; mutable slices may be partially written on arithmetic error..
 % Usage: value = ricemath.energybasic.two_node_simulate(net, dt, state, t_out, q_air, q_mass)
 % See the core `two_node_simulate` contract; mutable slices may be partially written on
@@ -13,5 +13,5 @@ function value = two_node_simulate(net, dt, state, t_out, q_air, q_mass)
 % q_air: real vector.
 % q_mass: real vector.
 % Copyright (c) 2026 Kevin J. Rice
-    value = ricemath_energybasic_call('two_node_simulate', net, dt, state, t_out, q_air, q_mass);
+    [value, err] = ricemath_energybasic_call('two_node_simulate', nargout, net, dt, state, t_out, q_air, q_mass);
 end

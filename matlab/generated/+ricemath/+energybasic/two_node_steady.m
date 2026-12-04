@@ -1,4 +1,4 @@
-function value = two_node_steady(net, t_out, q_air, q_mass)
+function [value, err] = two_node_steady(net, t_out, q_air, q_mass)
 % TWO_NODE_STEADY Reads one network; writes one pair [air, mass] of steady temperatures..
 % Usage: value = ricemath.energybasic.two_node_steady(net, t_out, q_air, q_mass)
 % Reads one network; writes one pair [air, mass] of steady temperatures.
@@ -10,5 +10,5 @@ function value = two_node_steady(net, t_out, q_air, q_mass)
 % q_air: scalar.
 % q_mass: scalar.
 % Copyright (c) 2026 Kevin J. Rice
-    value = ricemath_energybasic_call('two_node_steady', net, t_out, q_air, q_mass);
+    [value, err] = ricemath_energybasic_call('two_node_steady', nargout, net, t_out, q_air, q_mass);
 end

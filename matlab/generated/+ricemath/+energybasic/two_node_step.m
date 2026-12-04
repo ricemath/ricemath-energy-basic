@@ -1,4 +1,4 @@
-function value = two_node_step(net, dt, state, t_out, q_air, q_mass)
+function [value, err] = two_node_step(net, dt, state, t_out, q_air, q_mass)
 % TWO_NODE_STEP Reads one network and one state pair [air, mass]; writes one pair [air, mass] after dt..
 % Usage: value = ricemath.energybasic.two_node_step(net, dt, state, t_out, q_air, q_mass)
 % Reads one network and one state pair [air, mass]; writes one pair [air, mass] after dt.
@@ -12,5 +12,5 @@ function value = two_node_step(net, dt, state, t_out, q_air, q_mass)
 % q_air: scalar.
 % q_mass: scalar.
 % Copyright (c) 2026 Kevin J. Rice
-    value = ricemath_energybasic_call('two_node_step', net, dt, state, t_out, q_air, q_mass);
+    [value, err] = ricemath_energybasic_call('two_node_step', nargout, net, dt, state, t_out, q_air, q_mass);
 end
