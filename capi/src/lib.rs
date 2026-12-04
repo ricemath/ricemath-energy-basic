@@ -680,206 +680,64 @@ direct! { "See the core `wind_speed_power_law` contract.", rm_energybasic_wind_s
 direct! { "See the core `wind_speed_log_law` contract.", rm_energybasic_wind_speed_log_law, rm_energybasic_wind_speed_log_law_f32, power_law::wind_speed_log_law, (speed_ref: real, z_ref: real, z: real, z0: real) -> real }
 direct! { "See the core `wind_speed_site` contract.", rm_energybasic_wind_speed_site, rm_energybasic_wind_speed_site_f32, power_law::wind_speed_site, (speed_met: real, z_met: real, alpha_met: real, delta_met: real, z: real, alpha: real, delta: real) -> real }
 direct! { "See the core `wind_pressure_at_height` contract.", rm_energybasic_wind_pressure_at_height, rm_energybasic_wind_pressure_at_height_f32, power_law::wind_pressure_at_height, (rho: real, cp: real, speed_ref: real, z_ref: real, z: real, alpha: real) -> real }
-unsafe fn neutral_level_body<T: Float>(
-    (leaks, leaks_len, rho_out, g, t_in, t_out, out): (*const [T; 3], usize, T, T, T, T, *mut T),
-) -> Result<(), Fail> {
-    not_null(leaks, "leaks")?;
-    not_null(out, "out")?;
-    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
-    let leaks = unsafe { slice_in(leaks, leaks_len, "leaks")? };
-    let value = power_law::neutral_level(leaks, rho_out, g, t_in, t_out)?;
-    // SAFETY: the caller guarantees one writable, disjoint result value.
-    unsafe { out.write(value) };
-    Ok(())
+macro_rules! slice_body {
+    ($body:ident, $alias:ident, ($($arg:ident: $ty:ty),+), [$($ptr:ident),+],
+     [$($input:ident: $elem:ty => $len:ident),*], [$($output:ident: $oe:ty => $olen:ident),*], $value:block) => {
+        type $alias<T> = ($($ty),+);
+        unsafe fn $body<T: Float>(($($arg),+): $alias<T>) -> Result<(), Fail> {
+            $(not_null($ptr, stringify!($ptr))?;)+
+            $(// SAFETY: nonnull inputs have caller-guaranteed readable lengths.
+              let $input = unsafe { slice_in::<$elem>($input, $len, stringify!($input))? };)*
+            $(// SAFETY: nonnull outputs have caller-guaranteed exclusive writable lengths.
+              let $output = unsafe { slice_out::<$oe>($output, $olen, stringify!($output))? };)*
+            $value
+            Ok(())
+        }
+    };
 }
-
-general! { "See the core `neutral_level` contract; mutable slices may be partially written on arithmetic error.", rm_energybasic_neutral_level, rm_energybasic_neutral_level_f32, neutral_level_body, (leaks: triples, leaks_len: len, rho_out: real, g: real, t_in: real, t_out: real, out: real_out) }
-unsafe fn stack_flows_body<T: Float>(
-    (leaks, leaks_len, rho_out, g, t_in, t_out, out, out_len, result): (
-        *const [T; 3],
-        usize,
-        T,
-        T,
-        T,
-        T,
-        *mut T,
-        usize,
-        *mut T,
-    ),
-) -> Result<(), Fail> {
-    not_null(leaks, "leaks")?;
-    not_null(out, "out")?;
-    not_null(result, "result")?;
-    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
-    let leaks = unsafe { slice_in(leaks, leaks_len, "leaks")? };
-    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
-    let out = unsafe { slice_out(out, out_len, "out")? };
-    let value = power_law::stack_flows(leaks, rho_out, g, t_in, t_out, out)?;
-    // SAFETY: the caller guarantees one writable, disjoint result value.
-    unsafe { result.write(value) };
-    Ok(())
-}
-
-general! { "See the core `stack_flows` contract; mutable slices may be partially written on arithmetic error.", rm_energybasic_stack_flows, rm_energybasic_stack_flows_f32, stack_flows_body, (leaks: triples, leaks_len: len, rho_out: real, g: real, t_in: real, t_out: real, out: real_out, out_len: len, result: real_out) }
-unsafe fn rc1_simulate_body<T: Float>(
-    (r, c, dt, t0, t_out, t_out_len, q, q_len, out, out_len): (
-        T,
-        T,
-        T,
-        T,
-        *const T,
-        usize,
-        *const T,
-        usize,
-        *mut T,
-        usize,
-    ),
-) -> Result<(), Fail> {
-    not_null(t_out, "t_out")?;
-    not_null(q, "q")?;
-    not_null(out, "out")?;
-    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
-    let t_out = unsafe { slice_in(t_out, t_out_len, "t_out")? };
-    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
-    let q = unsafe { slice_in(q, q_len, "q")? };
-    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
-    let out = unsafe { slice_out(out, out_len, "out")? };
-    rc1::rc1_simulate(r, c, dt, t0, t_out, q, out)?;
-    Ok(())
-}
-
-general! { "See the core `rc1_simulate` contract; mutable slices may be partially written on arithmetic error.", rm_energybasic_rc1_simulate, rm_energybasic_rc1_simulate_f32, rc1_simulate_body, (r: real, c: real, dt: real, t0: real, t_out: slice, t_out_len: len, q: slice, q_len: len, out: real_out, out_len: len) }
-unsafe fn rc1_heat_for_setpoints_body<T: Float>(
-    (r, c, dt, t0, t_out, t_out_len, t_set, t_set_len, out, out_len): (
-        T,
-        T,
-        T,
-        T,
-        *const T,
-        usize,
-        *const T,
-        usize,
-        *mut T,
-        usize,
-    ),
-) -> Result<(), Fail> {
-    not_null(t_out, "t_out")?;
-    not_null(t_set, "t_set")?;
-    not_null(out, "out")?;
-    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
-    let t_out = unsafe { slice_in(t_out, t_out_len, "t_out")? };
-    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
-    let t_set = unsafe { slice_in(t_set, t_set_len, "t_set")? };
-    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
-    let out = unsafe { slice_out(out, out_len, "out")? };
-    rc1::rc1_heat_for_setpoints(r, c, dt, t0, t_out, t_set, out)?;
-    Ok(())
-}
-
-general! { "See the core `rc1_heat_for_setpoints` contract; mutable slices may be partially written on arithmetic error.", rm_energybasic_rc1_heat_for_setpoints, rm_energybasic_rc1_heat_for_setpoints_f32, rc1_heat_for_setpoints_body, (r: real, c: real, dt: real, t0: real, t_out: slice, t_out_len: len, t_set: slice, t_set_len: len, out: real_out, out_len: len) }
-type SimulationArgs<T> = (
-    *const RmEnergybasicTwoNode<T>,
-    T,
-    *const [T; 2],
-    *const T,
-    usize,
-    *const T,
-    usize,
-    *const T,
-    usize,
-    *mut [T; 2],
-    usize,
-);
-unsafe fn two_node_simulate_body<T: Float>(
-    (net, dt, state, t_out, t_out_len, q_air, q_air_len, q_mass, q_mass_len, out, out_len): SimulationArgs<T>,
-) -> Result<(), Fail> {
-    not_null(net, "net")?;
-    not_null(state, "state")?;
-    not_null(t_out, "t_out")?;
-    not_null(q_air, "q_air")?;
-    not_null(q_mass, "q_mass")?;
-    not_null(out, "out")?;
-    // SAFETY: net is nonnull and points to a readable network.
-    let net = two_node_in(unsafe { &*net });
-    // SAFETY: state is nonnull and points to a readable pair.
-    let state = unsafe { *state };
-    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
-    let t_out = unsafe { slice_in(t_out, t_out_len, "t_out")? };
-    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
-    let q_air = unsafe { slice_in(q_air, q_air_len, "q_air")? };
-    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
-    let q_mass = unsafe { slice_in(q_mass, q_mass_len, "q_mass")? };
-    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
-    let out = unsafe { slice_out(out, out_len, "out")? };
+slice_body! { neutral_level_body, NeutralLevelArgs, (leaks: *const [T; 3], leaks_len: usize, rho_out: T, g: T, t_in: T, t_out: T, out: *mut T), [leaks, out], [leaks: [T; 3] => leaks_len], [], {
+let value = power_law::neutral_level(leaks, rho_out, g, t_in, t_out)?;
+    // SAFETY: out points to one writable result.
+unsafe { out.write(value) };
+} }
+slice_body! { stack_flows_body, StackFlowsArgs, (leaks: *const [T; 3], leaks_len: usize, rho_out: T, g: T, t_in: T, t_out: T, out: *mut T, out_len: usize, result: *mut T), [leaks, out, result], [leaks: [T; 3] => leaks_len], [out: T => out_len], {
+let value = power_law::stack_flows(leaks, rho_out, g, t_in, t_out, out)?;
+    // SAFETY: result points to one writable scalar.
+unsafe { result.write(value) };
+} }
+slice_body! { rc1_simulate_body, Rc1SimulateArgs, (r: T, c: T, dt: T, t0: T, t_out: *const T, t_out_len: usize, q: *const T, q_len: usize, out: *mut T, out_len: usize), [t_out, q, out], [t_out: T => t_out_len, q: T => q_len], [out: T => out_len], {
+rc1::rc1_simulate(r, c, dt, t0, t_out, q, out)?;
+} }
+slice_body! { rc1_heat_for_setpoints_body, Rc1HeatForSetpointsArgs, (r: T, c: T, dt: T, t0: T, t_out: *const T, t_out_len: usize, t_set: *const T, t_set_len: usize, out: *mut T, out_len: usize), [t_out, t_set, out], [t_out: T => t_out_len, t_set: T => t_set_len], [out: T => out_len], {
+rc1::rc1_heat_for_setpoints(r, c, dt, t0, t_out, t_set, out)?;
+} }
+slice_body! { two_node_simulate_body, TwoNodeSimulateArgs, (net: *const RmEnergybasicTwoNode<T>, dt: T, state: *const [T; 2], t_out: *const T, t_out_len: usize, q_air: *const T, q_air_len: usize, q_mass: *const T, q_mass_len: usize, out: *mut [T; 2], out_len: usize), [net, state, t_out, q_air, q_mass, out], [t_out: T => t_out_len, q_air: T => q_air_len, q_mass: T => q_mass_len], [out: [T; 2] => out_len], {
+// SAFETY: net is nonnull and readable.
+let net = two_node_in(unsafe { &*net });
+    // SAFETY: state is a nonnull readable pair.
+let state = unsafe { *state };
     rc2::two_node_simulate(&net, dt, state, t_out, q_air, q_mass, out)?;
-    Ok(())
-}
-
+} }
+slice_body! { temperature_bins_body, TemperatureBinsArgs, (temps: *const T, temps_len: usize, lowest: T, width: T, hours: *mut T, hours_len: usize), [temps, hours], [temps: T => temps_len], [hours: T => hours_len], {
+series::temperature_bins(temps, lowest, width, hours)?;
+} }
+slice_body! { degree_days_from_bins_body, DegreeDaysFromBinsArgs, (bin_temps: *const T, bin_temps_len: usize, hours: *const T, hours_len: usize, base: T, kind: i32, out: *mut T), [bin_temps, hours, out], [bin_temps: T => bin_temps_len, hours: T => hours_len], [], {
+let value = series::degree_days_from_bins(bin_temps, hours, base, kind_of(kind)?)?;
+    // SAFETY: out points to one writable result.
+unsafe { out.write(value) };
+} }
+slice_body! { bin_energy_body, BinEnergyArgs, (bin_temps: *const T, bin_temps_len: usize, hours: *const T, hours_len: usize, ua: T, balance: T, efficiency: T, out: *mut T), [bin_temps, hours, out], [bin_temps: T => bin_temps_len, hours: T => hours_len], [], {
+let value = series::bin_energy(bin_temps, hours, ua, balance, efficiency)?;
+    // SAFETY: out points to one writable result.
+unsafe { out.write(value) };
+} }
+general! { "See the core `neutral_level` contract; mutable slices may be partially written on arithmetic error.", rm_energybasic_neutral_level, rm_energybasic_neutral_level_f32, neutral_level_body, (leaks: triples, leaks_len: len, rho_out: real, g: real, t_in: real, t_out: real, out: real_out) }
+general! { "See the core `stack_flows` contract; mutable slices may be partially written on arithmetic error.", rm_energybasic_stack_flows, rm_energybasic_stack_flows_f32, stack_flows_body, (leaks: triples, leaks_len: len, rho_out: real, g: real, t_in: real, t_out: real, out: real_out, out_len: len, result: real_out) }
+general! { "See the core `rc1_simulate` contract; mutable slices may be partially written on arithmetic error.", rm_energybasic_rc1_simulate, rm_energybasic_rc1_simulate_f32, rc1_simulate_body, (r: real, c: real, dt: real, t0: real, t_out: slice, t_out_len: len, q: slice, q_len: len, out: real_out, out_len: len) }
+general! { "See the core `rc1_heat_for_setpoints` contract; mutable slices may be partially written on arithmetic error.", rm_energybasic_rc1_heat_for_setpoints, rm_energybasic_rc1_heat_for_setpoints_f32, rc1_heat_for_setpoints_body, (r: real, c: real, dt: real, t0: real, t_out: slice, t_out_len: len, t_set: slice, t_set_len: len, out: real_out, out_len: len) }
 general! { "See the core `two_node_simulate` contract; mutable slices may be partially written on arithmetic error.", rm_energybasic_two_node_simulate, rm_energybasic_two_node_simulate_f32, two_node_simulate_body, (net: net, dt: real, state: pair_in, t_out: slice, t_out_len: len, q_air: slice, q_air_len: len, q_mass: slice, q_mass_len: len, out: pairs_out, out_len: len) }
-unsafe fn temperature_bins_body<T: Float>(
-    (temps, temps_len, lowest, width, hours, hours_len): (*const T, usize, T, T, *mut T, usize),
-) -> Result<(), Fail> {
-    not_null(temps, "temps")?;
-    not_null(hours, "hours")?;
-    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
-    let temps = unsafe { slice_in(temps, temps_len, "temps")? };
-    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
-    let hours = unsafe { slice_out(hours, hours_len, "hours")? };
-    series::temperature_bins(temps, lowest, width, hours)?;
-    Ok(())
-}
-
 general! { "See the core `temperature_bins` contract; mutable slices may be partially written on arithmetic error.", rm_energybasic_temperature_bins, rm_energybasic_temperature_bins_f32, temperature_bins_body, (temps: slice, temps_len: len, lowest: real, width: real, hours: real_out, hours_len: len) }
-unsafe fn degree_days_from_bins_body<T: Float>(
-    (bin_temps, bin_temps_len, hours, hours_len, base, kind, out): (
-        *const T,
-        usize,
-        *const T,
-        usize,
-        T,
-        i32,
-        *mut T,
-    ),
-) -> Result<(), Fail> {
-    not_null(bin_temps, "bin_temps")?;
-    not_null(hours, "hours")?;
-    not_null(out, "out")?;
-    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
-    let bin_temps = unsafe { slice_in(bin_temps, bin_temps_len, "bin_temps")? };
-    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
-    let hours = unsafe { slice_in(hours, hours_len, "hours")? };
-    let value = series::degree_days_from_bins(bin_temps, hours, base, kind_of(kind)?)?;
-    // SAFETY: the caller guarantees one writable, disjoint result value.
-    unsafe { out.write(value) };
-    Ok(())
-}
-
 general! { "See the core `degree_days_from_bins` contract; mutable slices may be partially written on arithmetic error.", rm_energybasic_degree_days_from_bins, rm_energybasic_degree_days_from_bins_f32, degree_days_from_bins_body, (bin_temps: slice, bin_temps_len: len, hours: slice, hours_len: len, base: real, kind: code, out: real_out) }
-unsafe fn bin_energy_body<T: Float>(
-    (bin_temps, bin_temps_len, hours, hours_len, ua, balance, efficiency, out): (
-        *const T,
-        usize,
-        *const T,
-        usize,
-        T,
-        T,
-        T,
-        *mut T,
-    ),
-) -> Result<(), Fail> {
-    not_null(bin_temps, "bin_temps")?;
-    not_null(hours, "hours")?;
-    not_null(out, "out")?;
-    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
-    let bin_temps = unsafe { slice_in(bin_temps, bin_temps_len, "bin_temps")? };
-    // SAFETY: nonnull pointer and checked length have caller-guaranteed valid storage.
-    let hours = unsafe { slice_in(hours, hours_len, "hours")? };
-    let value = series::bin_energy(bin_temps, hours, ua, balance, efficiency)?;
-    // SAFETY: the caller guarantees one writable, disjoint result value.
-    unsafe { out.write(value) };
-    Ok(())
-}
-
 general! { "See the core `bin_energy` contract; mutable slices may be partially written on arithmetic error.", rm_energybasic_bin_energy, rm_energybasic_bin_energy_f32, bin_energy_body, (bin_temps: slice, bin_temps_len: len, hours: slice, hours_len: len, ua: real, balance: real, efficiency: real, out: real_out) }
 
 #[cfg(test)]
@@ -1378,7 +1236,7 @@ mod tests {
                 #[test]
                 fn layouts() {
                     use core::mem::{offset_of, size_of};
-                    equal(include_str!("lib.rs").lines().filter(|line| line.starts_with("direct! {") || line.starts_with("general! {")).count(), 48);
+                    equal(include_str!("lib.rs").lines().filter(|line| line.starts_with("direct! {") || line.starts_with("general! {")).count(), 60);
                     let unit = size_of::<Real>();
                     equal(size_of::<RmEnergybasicTwoNode<Real>>(), 5 * unit);
                     equal(size_of::<RmEnergybasicPowerLawFit<Real>>(), 3 * unit);
