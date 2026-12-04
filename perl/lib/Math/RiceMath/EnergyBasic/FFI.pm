@@ -30,11 +30,11 @@ use Math::RiceMath::EnergyBasic::Error;
     record_layout_1(qw(float c float n float r_squared));
 }
 my $ffi;
+my $root = File::Spec->rel2abs(__FILE__);
+$root = dirname($root) for 1 .. 6;
 
 sub instance {
     return $ffi if $ffi;
-    my $root = File::Spec->rel2abs(__FILE__);
-    $root = dirname($root) for 1 .. 6;
     my $suffix   = $^O eq 'darwin' ? 'dylib' : 'so';
     my $fallback = File::Spec->catfile( $root, 'target', 'release',
         "libricemath_energy_basic_capi.$suffix" );
