@@ -90,6 +90,28 @@ sub argument_types {
     return $real;
 }
 
+sub flatten_input {
+    my ( $name, $arg, $value ) = @_;
+    croak "$arg must be an array reference" if ref $value ne 'ARRAY';
+    my @flat;
+    for my $item ( @{$value} ) {
+        if (   $arg eq 'months'
+            || $arg eq 'days'
+            || $arg eq 'leaks'
+            || ( $arg eq 'out' && $name =~ m{two_node}xms ) )
+        {
+            my $size = $arg eq 'leaks' ? 3 : 2;
+            croak 'Each item must be a pair or triple of the required size'
+                if ref $item ne 'ARRAY' || @{$item} != $size;
+            push @flat, @{$item};
+        }
+        else { push @flat, $item; }
+    }
+    croak 'Array elements must be scalars' if grep { !defined $_ || ref $_ } @flat;
+    croak 'state must be a pair'           if $arg eq 'state' && @flat != 2;
+    return \@flat;
+}
+
 sub inputs {
     my ( $name, $args, $values, $single ) = @_;
     my @input;
@@ -104,24 +126,8 @@ sub inputs {
             push @input, $class->new( map { $_ => $value->{$_} } @fields );
         }
         elsif ( is_list( $name, $arg ) ) {
-            croak "$arg must be an array reference" if ref $value ne 'ARRAY';
-            my @flat;
-            for my $item ( @{$value} ) {
-                if (   $arg eq 'months'
-                    || $arg eq 'days'
-                    || $arg eq 'leaks'
-                    || ( $arg eq 'out' && $name =~ m{two_node}xms ) )
-                {
-                    my $size = $arg eq 'leaks' ? 3 : 2;
-                    croak 'Each item must be a pair or triple of the required size'
-                        if ref $item ne 'ARRAY' || @{$item} != $size;
-                    push @flat, @{$item};
-                }
-                else { push @flat, $item; }
-            }
-            croak 'Array elements must be scalars' if grep { !defined $_ || ref $_ } @flat;
-            croak 'state must be a pair'           if $arg eq 'state' && @flat != 2;
-            push @input, ( @flat ? \@flat : [0] );
+            my $flat = flatten_input( $name, $arg, $value );
+            push @input, ( @{$flat} ? $flat : [0] );
             push @input, scalar @{$value} if $arg ne 'state';
         }
         else {
@@ -130,6 +136,24 @@ sub inputs {
         }
     }
     return @input;
+}
+
+sub copy_outputs {
+    my ( $name, $args, $input, $values ) = @_;
+    my $offset = 0;
+
+    for my $i ( 0 .. $#{$args} ) {
+        my $arg = $args->[$i];
+        if ( $arg eq 'out' || ( $arg eq 'hours' && $name =~ m{temperature_bins}xms ) ) {
+            my @flat = @{ $input->[$offset] };
+            if ( $name =~ m{two_node}xms ) {
+                @flat = map { [ splice @flat, 0, 2 ] } 1 .. @{ $values->[$i] };
+            }
+            @{ $values->[$i] } = @flat;
+        }
+        $offset += is_list( $name, $arg ) && $arg ne 'state' ? 2 : 1;
+    }
+    return;
 }
 
 sub make_function {
@@ -164,19 +188,7 @@ sub make_function {
         my $out    = $fit ? $layout_class->new : $count > 1 ? \@out : \$out[0];
         my $code   = $function->call( @input, ( $mutable ? () : $out ), $detail );
         Math::RiceMath::EnergyBasic::Error->throw($detail) if $code;
-        my $offset = 0;
-
-        for my $i ( 0 .. $#{$args} ) {
-            my $arg = $args->[$i];
-            if ( $arg eq 'out' || ( $arg eq 'hours' && $name =~ m{temperature_bins}xms ) ) {
-                my @flat = @{ $input[$offset] };
-                if ( $name =~ m{two_node}xms ) {
-                    @flat = map { [ splice @flat, 0, 2 ] } 1 .. @{ $_[$i] };
-                }
-                @{ $_[$i] } = @flat;
-            }
-            $offset += is_list( $name, $arg ) && $arg ne 'state' ? 2 : 1;
-        }
+        copy_outputs( $name, $args, \@input, [@_] );
         return $_[-1]  if $mutable;
         return \@out   if $pair;
         return $out[0] if !$fit && $count == 1;
