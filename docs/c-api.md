@@ -58,7 +58,7 @@ Degree days use one temperature scale throughout. RC models need consistent ener
 temperature and time units. Infiltration coefficients must match the caller's units;
 flow is volume per second and air changes are per hour. Stack temperatures are absolute.
 
-The table lists the 48 calculation functions, without the prefix or `_f32` suffix.
+The table lists the 60 calculation functions, without the prefix or `_f32` suffix.
 Arguments shown exclude the final output pointers and `detail`. An unmarked result is one real value.
 For daily functions `t_min_next` is the following day's minimum.
 
@@ -112,6 +112,18 @@ For daily functions `t_min_next` is the following day's minimum.
 | rc2 | `two_node_steady` | `net, t_out, q_air, q_mass` | Two steady temperatures |
 | rc2 | `two_node_time_constants` | `net` | Two time constants |
 | rc2 | `two_node_step` | `net, dt, state, t_out, q_air, q_mass` | Two temperatures after exact step |
+| power_law | `wind_speed_power_law` | `speed_ref, z_ref, z, alpha` | Power-law wind profile |
+| power_law | `wind_speed_log_law` | `speed_ref, z_ref, z, z0` | Logarithmic wind profile |
+| power_law | `wind_speed_site` | `speed_met, z_met, alpha_met, delta_met, z, alpha, delta` | Site wind profile |
+| power_law | `wind_pressure_at_height` | `rho, cp, speed_ref, z_ref, z, alpha` | Wind pressure at height |
+| power_law | `neutral_level` | `leaks, leaks_len, rho_out, g, t_in, t_out` | Neutral level from leakage triples [z, c, n] |
+| power_law | `stack_flows` | `leaks, leaks_len, rho_out, g, t_in, t_out, out, out_len, inflow` | Per-opening flows and scalar total inflow |
+| rc1 | `rc1_simulate` | `r, c, dt, t0, t_out, t_out_len, q, q_len, out, out_len` | Temperature series |
+| rc1 | `rc1_heat_for_setpoints` | `r, c, dt, t0, t_out, t_out_len, t_set, t_set_len, out, out_len` | Heat series for setpoints |
+| rc2 | `two_node_simulate` | `net, dt, state, t_out, t_out_len, q_air, q_air_len, q_mass, q_mass_len, out, out_len` | Temperature pairs [air, mass] |
+| series | `temperature_bins` | `temps, temps_len, lowest, width, out, out_len` | Accumulate counts into initialized nonnegative hours |
+| series | `degree_days_from_bins` | `bin_temps, bin_temps_len, hours, hours_len, base, kind` | Degree days from temperature bins |
+| series | `bin_energy` | `bin_temps, bin_temps_len, hours, hours_len, ua, balance, efficiency` | Heating energy from bins |
 
 The appended exports also provide single/double triangle heating/cooling degree days
 (`t_min, t_max, [t_min_next,] base`), Hitchin heating/cooling monthly degree days
@@ -250,3 +262,8 @@ hdd_single_sine_f32 4.08098793
 error code=513 kind=1 name=invalid_input position=1 field=t_max reason=must be at least t_min
 error code=257 kind=1 name=invalid_input position=0 field=c_air reason=must be finite and greater than 0
 ```
+
+The series buffer lengths count scalar entries, except `two_node_simulate`, whose output
+length counts `[air, mass]` pairs. Leakage lengths count triples `[z, c, n]`.
+RC1 series and stack flows retain core partial buffer writes on arithmetic failure;
+scalar `inflow` is written only on success. `temperature_bins` adds to existing hours.

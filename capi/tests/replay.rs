@@ -610,7 +610,7 @@ macro_rules! remaining_replay {
                         let &[t, q] = lists else { panic!("bad series") };
                         let (t, q) = (numbers::<Real>(t), numbers::<Real>(q));
                         expected = vec![123.0; t.len()]; actual = expected.clone();
-                        let (core, export): (_, unsafe extern "C" fn(_, _, _, _, _, _, _, _, _, _, _) -> _) =
+                        let (core, export): (fn(Real, Real, Real, Real, &[Real], &[Real], &mut [Real]) -> Result<(), Error>, unsafe extern "C" fn(_, _, _, _, _, _, _, _, _, _, _) -> _) =
                             if row.function == "rc1_simulate" { (rc1::rc1_simulate::<Real>, rc1_simulate) } else { (rc1::rc1_heat_for_setpoints::<Real>, rc1_heat_for_setpoints) };
                         let params = if row.function == "rc1_simulate" { "r c dt t0 t_out t_out_len q q_len out out_len" } else { "r c dt t0 t_out t_out_len t_set t_set_len out out_len" };
                         remaining_check!(row, params, core(r, c, dt, t0, &t, &q, &mut expected), expected, actual,
