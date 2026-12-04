@@ -8,3 +8,4 @@ Focused C package tests now pass (44 unit tests, four fixture replays and the co
 Kept the implementation within the 400-line budget using the repository's existing compact macro invocation style. Strengthened checks to verify the field for each null fit output; running the full gate.
 Full gate caught C cognitive-complexity and declaration-style findings in the expanded smoke function. Split it into triangle, tracer, Hitchin and regression checks without adding exceptions.
 C lint now passes after splitting smoke checks and removing a redundant expected-value cast flagged by cppcheck. The full gate is running again; no lint baseline changes were needed.
+Workspace tests passed, including all new boundary and fixture replay checks. The gate is now checking no_std mode and the remaining binding/build validations; all requested functions were exported, with none skipped.
