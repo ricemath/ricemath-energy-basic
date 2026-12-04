@@ -4,3 +4,5 @@ I will run focused Python and Go validation, then the declared project gate.
 Fixtures, dependencies, public API files, and the repository plan will remain unchanged.
 
 Initial findings reproduced: nine Python diagnostics; listed baseline entries are already absent. Inspecting API-preserving wrapper construction and Go diagnostics next.
+
+Python wrappers now use explicit signature binding, matching the scalar wrapper pattern; focused general binding tests run next. The first standard Go lint run overlapped another invocation; rerunning sequentially.
