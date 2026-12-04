@@ -38,32 +38,34 @@ function list(values) {
 /** @type {Entry[]} */
 const members = [
   ["binEnergy", (call) => (temps, hours, ua, balance, efficiency) => call("bin_energy", [ua, balance, efficiency, ...list(temps), ...list(hours)])[0]],
-  ["degreeDaysFromBins", (call) => (temps, hours, base, kind) => call("degree_days_from_bins", [base, kind, ...list(temps), ...list(hours)])[0]],
+  ["degreeDaysFromBins", (call) => (temps, hours, base, kind) => call("degree_days_from_bins", [base, (typeof kind === "string" ? ["heating", "cooling"].indexOf(kind) : kind), ...list(temps), ...list(hours)])[0]],
   ["temperatureBins", (call) => (temps, lowest, width, hours) => {
     const values = Array.from(call("temperature_bins", [lowest, width, ...list(temps), ...list(hours)]));
     hours.splice(0, hours.length, ...values);
     return hours;
   }],
-  ["twoNodeSimulate", (call) => (net, dt, state, tOut, qAir, qMass, out) => {
+  ["twoNodeSimulate", (call) => (net, dt, state, tOut, qAir, qMass, out = tOut.map(() => [0, 0])) => {
     const values = Array.from(call("two_node_simulate", [...network(net), dt, ...state, ...list(tOut), ...list(qAir), ...list(qMass), ...list(out)]));
     out.splice(0, out.length, ...Array.from({ length: values.length / 2 }, (_, i) => values.slice(i * 2, i * 2 + 2)));
     return out;
   }],
-  ["rc1HeatForSetpoints", (call) => (r, c, dt, t0, tOut, tSet, out) => {
+  ["rc1HeatForSetpoints", (call) => (r, c, dt, t0, tOut, tSet, out = tOut.map(() => 0)) => {
     const values = Array.from(call("rc1_heat_for_setpoints", [r, c, dt, t0, ...list(tOut), ...list(tSet), ...list(out)]));
     out.splice(0, out.length, ...values);
     return out;
   }],
-  ["rc1Simulate", (call) => (r, c, dt, t0, tOut, q, out) => {
+  ["rc1Simulate", (call) => (r, c, dt, t0, tOut, q, out = tOut.map(() => 0)) => {
     const values = Array.from(call("rc1_simulate", [r, c, dt, t0, ...list(tOut), ...list(q), ...list(out)]));
     out.splice(0, out.length, ...values);
     return out;
   }],
   ["stackFlows", (call) => (leaks, rhoOut, g, tIn, tOut, out) => {
+    const supplied = out !== undefined;
+    out ??= leaks.map(() => 0);
     const values = Array.from(call("stack_flows", [rhoOut, g, tIn, tOut, ...list(leaks), ...list(out)]));
     const result = values.shift();
     out.splice(0, out.length, ...values);
-    return result;
+    return supplied ? result : [result, ...out];
   }],
   ["neutralLevel", (call) => (leaks, rhoOut, g, tIn, tOut) => call("neutral_level", [rhoOut, g, tIn, tOut, ...list(leaks)])[0]],
   ["variableBaseFit", (call) => (temps, energy, kind, baseLo, baseHi, steps) => {
@@ -72,7 +74,7 @@ const members = [
     return { base, intercept, slope, rSquared };
   }],
   ["degreeDayRegression", (call) => (temps, energy, base, kind) => {
-    const values = Array.from(call("degree_day_regression", [base, kind, ...list(temps), ...list(energy)]));
+    const values = Array.from(call("degree_day_regression", [base, (typeof kind === "string" ? ["heating", "cooling"].indexOf(kind) : kind), ...list(temps), ...list(energy)]));
     const [intercept, slope, rSquared] = values;
     return { intercept, slope, rSquared };
   }],
@@ -123,23 +125,6 @@ const members = [
     "superposeFlows",
   ].map((name) => /** @type {Entry} */ ([name, (call) => (...args) => call(
     name.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`), args)[0]])),
-  ...["neutralLevel", "stackFlows"].map((name) => /** @type {Entry} */ ([name, (call) => (leaks, rho, g, ti, to) => {
-    const result = call(name === "neutralLevel" ? "neutral_level" : "stack_flows", [rho, g, ti, to, leaks.flat().length, ...leaks.flat()]);
-    return name === "neutralLevel" ? result[0] : Array.from(result);
-  }])),
-  ...["rc1Simulate", "rc1HeatForSetpoints"].map((name) => /** @type {Entry} */ ([name, (call) => (r, c, dt, t0, temps, heat) => Array.from(call(
-    name === "rc1Simulate" ? "rc1_simulate" : "rc1_heat_for_setpoints", [r, c, dt, t0, temps.length, heat.length, ...temps, ...heat]))])),
-  ["twoNodeSimulate", (call) => (net, dt, state, temps, air, mass) => {
-    const values = call("two_node_simulate", [...network(net), dt, ...state, temps.length, air.length, mass.length, ...temps, ...air, ...mass]);
-    return Array.from({ length: values.length / 2 }, (_, i) => [values[2 * i], values[2 * i + 1]]);
-  }],
-  ["temperatureBins", (call) => (temps, lowest, width, hours) => Array.from(call("temperature_bins", [lowest, width, temps.length, hours.length, ...temps, ...hours]))],
-  ["degreeDaysFromBins", (call) => (temps, hours, base, kind) => {
-    const k = ["heating", "cooling"].indexOf(kind);
-    if (k < 0) throw new EnergyBasicError(STATUS.BAD_CALL, "bad_call", "", "unknown kind");
-    return call("degree_days_from_bins", [base, k, temps.length, hours.length, ...temps, ...hours])[0];
-  }],
-  ["binEnergy", (call) => (temps, hours, ua, balance, efficiency) => call("bin_energy", [ua, balance, efficiency, temps.length, hours.length, ...temps, ...hours])[0]],
   ["twoNodeSteady", (call) => (net, tOut, qAir, qMass) =>
     Array.from(call("two_node_steady", [...network(net), tOut, qAir, qMass]))],
   ["twoNodeTimeConstants", (call) => (net) => Array.from(call("two_node_time_constants", network(net)))],
