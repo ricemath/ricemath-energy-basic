@@ -1,6 +1,6 @@
 function value = ricemath_energybasic_call(name, varargin)
-% RICEMATH_ENERGYBASIC_CALL Broadcast real inputs and call the scalar gateway.
-% Copyright (c) 2026 Kevin J. Rice
+    % RICEMATH_ENERGYBASIC_CALL Broadcast real inputs and call the scalar gateway.
+    % Copyright (c) 2026 Kevin J. Rice
     precision = 'double';
     shape = [1, 1];
     for index = 1:numel(varargin)
@@ -22,7 +22,7 @@ function value = ricemath_energybasic_call(name, varargin)
     end
     for index = 1:numel(varargin)
         varargin{index} = bsxfun(@plus, cast(varargin{index}, precision), ...
-                                zeros(shape, precision));
+                                 zeros(shape, precision));
     end
     value = ricemath_energybasic_mex(name, varargin{:});
 end

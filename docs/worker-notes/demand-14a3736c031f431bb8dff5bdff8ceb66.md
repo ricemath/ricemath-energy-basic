@@ -3,3 +3,5 @@ Inspect the plan, provenance, C interface, existing tests, and gate before imple
 Implement only the authorized MATLAB files, generator, gate additions, and AGENTS item.
 Run focused checks and the full gate; record results and limitations here.
 Confirmed retained tests fail before implementation (generator missing); added scalar generator, gateway, broadcasting helper and lint configuration.
+Added all four MATLAB gate steps and AGENTS rule. Focused checks found unsupported --ci on mh_style/mh_lint; use their --brief mode and mh_metric --ci.
+Focused generator and Python lint pass. Correcting MATLAB help indentation with mh_style, then running the complete gate.
