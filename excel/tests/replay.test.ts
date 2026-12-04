@@ -76,7 +76,7 @@ await test("Given native fixture results, When bound functions run, Then bits an
     replayed++;
     seen.add(name);
   }
-  assert.ok(replayed > 0);
+  assert.equal(replayed, 1182);
   for (const name of Object.keys(functions)) assert.ok(seen.has(name), `no replay for ${name}`);
   console.log(
     `Excel replay: ${String(replayed)} bound f64 rows; unbound: ${JSON.stringify(Object.fromEntries(unbound))}`,
