@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from test_general import flatten
 
 # isort: split
 
@@ -92,32 +93,34 @@ FUNCTIONS: dict[str, tuple[Callable[..., Any], Callable[[list[float]], tuple]]] 
 
 # These native catalog functions have not yet been added to the Python public API.
 # Keep the original Python replay exhaustive while validating the expanded stream.
-EXTRA_FUNCTIONS = {
-    "hdd_single_triangle",
-    "cdd_single_triangle",
-    "hdd_double_triangle",
-    "cdd_double_triangle",
-    "hdd_monthly_hitchin",
-    "cdd_monthly_hitchin",
-    "wind_speed_power_law",
-    "wind_speed_log_law",
-    "wind_speed_site",
-    "wind_pressure_at_height",
-    "ach_from_decay",
-    "ach_from_constant_injection",
-    "degree_days_hitchin_months",
-    "ach_from_decay_series",
-    "degree_day_regression",
-    "variable_base_fit",
-    "neutral_level",
-    "stack_flows",
-    "rc1_simulate",
-    "rc1_heat_for_setpoints",
-    "two_node_simulate",
-    "temperature_bins",
-    "degree_days_from_bins",
-    "bin_energy",
-}
+EXTRA_FUNCTIONS = set(
+    [
+        "ach_from_constant_injection",
+        "ach_from_decay",
+        "ach_from_decay_series",
+        "bin_energy",
+        "cdd_double_triangle",
+        "cdd_monthly_hitchin",
+        "cdd_single_triangle",
+        "degree_day_regression",
+        "degree_days_from_bins",
+        "degree_days_hitchin_months",
+        "hdd_double_triangle",
+        "hdd_monthly_hitchin",
+        "hdd_single_triangle",
+        "neutral_level",
+        "rc1_heat_for_setpoints",
+        "rc1_simulate",
+        "stack_flows",
+        "temperature_bins",
+        "two_node_simulate",
+        "variable_base_fit",
+        "wind_pressure_at_height",
+        "wind_speed_log_law",
+        "wind_speed_power_law",
+        "wind_speed_site",
+    ]
+)
 
 
 def fixture_lines() -> list[str]:
@@ -149,13 +152,9 @@ def replay_row(line: str) -> str | None:
     except energy.EnergyBasicError as error:
         actual = (error.code, "-", error.name or "-")
     else:
-        if isinstance(result, energy.PowerLawFit):
-            results = (result.c, result.n, result.r_squared)
-        elif isinstance(result, tuple):
-            results = result
-        else:
-            results = (result,)
-        bits = ",".join(f"{int.from_bytes(struct.pack('<d', v), 'little'):016x}" for v in results)
+        bits = ",".join(
+            f"{int.from_bytes(struct.pack('<d', v), 'little'):016x}" for v in flatten(result)
+        )
         actual = (0, bits, "-")
     expected = (int(status), expected_bits, field)
     if actual != expected:
