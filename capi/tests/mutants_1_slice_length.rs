@@ -86,16 +86,20 @@ macro_rules! slice_cases {
             // Given a null input with zero length, when called, then the pointer error wins.
             let mut out: $real = -123.0;
             let mut detail = dirty_detail();
-            // SAFETY: the null input is rejected before access; writable locals are disjoint.
-            let code = unsafe {
-                capi::$export(ptr::null(), 0, 18.0, &raw mut out, &raw mut detail)
+            let code = {
+                // SAFETY: the null input is rejected before access; writable locals are disjoint.
+                unsafe { capi::$export(ptr::null(), 0, 18.0, &raw mut out, &raw mut detail) };
             };
             assert_eq!(code, 259);
             assert_eq!(out.to_bits(), <$real>::to_bits(-123.0));
-            check_detail(detail, code, "temps", "null pointer");
+            check_detail(detail, code, "temps", "the pointer is null");
         }
     };
 }
 
 slice_cases!(short_slices_f64_match_core, f64, rm_energybasic_hdd_hourly);
-slice_cases!(short_slices_f32_match_core, f32, rm_energybasic_hdd_hourly_f32);
+slice_cases!(
+    short_slices_f32_match_core,
+    f32,
+    rm_energybasic_hdd_hourly_f32
+);
