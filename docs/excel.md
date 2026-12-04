@@ -5,9 +5,8 @@ thermal models. The add-in calls the local [Rust library](../src/lib.rs) through
 
 ## Status
 
-Nothing is published: no AppSource listing or npm package. The Office.js chain (parts 1–5) covers the functions, errors,
-fixture replay, runtime, build and this checked example. The separate [Excel XLL chain](excel-xll.md) follows it and
-uses the native C library. This document describes the Office.js add-in.
+Nothing is published: no AppSource listing or npm package. Office.js parts 1–5 are complete.
+The separate [Excel XLL chain](excel-xll.md) follows and uses the native C library.
 
 ## Functions
 
@@ -100,19 +99,15 @@ host without a promised custom cell mapping.
 
 ## How it works
 
-The shared runtime page, `excel/src/functions.html`, loads Office.js and compiled `register.js`. After `Office.onReady`,
-registration fetches the adjacent `ricemath_energy_basic_wasm.wasm`, loads it, calls `setEngine`, installs the error
-factory and associates every function id. Calls use `engine().f64`; range adapters change shapes without replacing
-numerical methods.
+The shared runtime page `excel/src/functions.html` loads Office.js and compiled `register.js`.
+After `Office.onReady`, registration loads the adjacent wasm module, calls `setEngine`, installs
+`CustomFunctions.Error` and associates every id. Range adapters shape inputs for `engine().f64`.
 
-`node excel/tools/addin.mjs functions-json` generates `excel/generated/functions.json` from JSDoc in `excel/src/`;
-`--check` verifies it. The manifest supplies the namespace and runtime, script and metadata URLs. The build compiles
-erasable TypeScript and copies the runtime page, manifest, metadata, JavaScript wrapper and wasm module, preserving
-relative paths.
-
-The Rust bits run through `wasm/`, `capi/` and the core crate. The wrapper copies results and error details out of
-reused wasm storage; one instance serves one thread. Transcendental math uses the core library's `libm` path; see [the
-wasm document](wasm.md).
+`node excel/tools/addin.mjs functions-json` generates `excel/generated/functions.json` from
+`excel/src/` JSDoc; `--check` verifies it. The manifest provides namespace and resource URLs.
+The build compiles TypeScript and copies the page, manifest, metadata, wrapper and wasm,
+preserving relative paths. Rust calls pass through `wasm/`, `capi/` and the core crate's `libm`.
+The wrapper copies results/errors from reused storage; one wasm instance serves one thread.
 
 ## Build and sideload
 
@@ -120,9 +115,8 @@ These are **owner steps**, not run by the gate as a sideload procedure. Use Node
 `wasm32-unknown-unknown`, and the host tools below. The gate checks the local build; HTTPS hosting, upload, online
 validation and publication are owner actions.
 
-1. Run `nice -n 10 tools/gate.sh` from the repository root. With the wasm target installed,
-   it builds and copies `target/wasm/ricemath_energy_basic_wasm.wasm`. Ensure this exists:
-   the add-in build reports `SKIPPED:` for its copy if the module is missing.
+1. Run `nice -n 10 tools/gate.sh` from the repository root to build
+   `target/wasm/ricemath_energy_basic_wasm.wasm`; a missing module causes a `SKIPPED:` copy.
 2. Build the add-in:
 
    ```sh
@@ -130,9 +124,8 @@ validation and publication are owner actions.
    ```
 
 3. Serve `target/excel/dist` over HTTPS on `localhost:3000` with a certificate trusted by Excel.
-   Configure your chosen HTTPS server. The manifest's `https://localhost:3000` URLs are placeholders;
-   preserve `/excel/src/` and `/excel/generated/` or update your local manifest to match.
-   The runtime must be reachable at `https://localhost:3000/excel/src/functions.html`.
+   The `https://localhost:3000` URLs are placeholders; preserve `/excel/src/` and `/excel/generated/`
+   or update your manifest. The runtime URL is `https://localhost:3000/excel/src/functions.html`.
 4. In Excel with CustomFunctionsRuntime and SharedRuntime support, select
    **Insert > Add-ins > Upload My Add-in**, then `target/excel/dist/excel/manifest.xml`.
    The owner checks host support and upload availability, then enters an example formula.
@@ -150,8 +143,7 @@ export PATH="$HOME/.local/share/ricemath-js-tools/node_modules/.bin:$PATH"
 nice -n 10 tools/gate.sh
 ```
 
-`RICEMATH_JS_TOOLS` selects an alternative host prefix. There is no runtime npm dependency; the gate never runs `npm
-install`. Its Excel steps check:
+`RICEMATH_JS_TOOLS` selects the host prefix. No runtime npm dependency or gate install is needed. Excel steps check:
 
 - `functions.json` against JSDoc.
 - `tsc --strict --noEmit` for source and, with `@types/node`, tests.
@@ -168,8 +160,7 @@ use only `// eslint-disable-next-line <rule> -- <reason>`. For the focused docum
 RICEMATH_ENERGY_BASIC_WASM="$PWD/target/wasm/ricemath_energy_basic_wasm.wasm" node --experimental-strip-types --test excel/tests/docs.test.ts
 ```
 
-`docs.test.ts` compares example output (naming the line on a mismatch), checks source equality and every metadata id,
-exercises changed output lines, and checks sections, owner steps and README.
+`docs.test.ts` checks output with line diagnostics, source equality, metadata ids, mutations, sections and README.
 
 ## Example
 
@@ -179,10 +170,10 @@ From the repository root after the wasm build:
 node --experimental-strip-types excel/examples/example.ts target/wasm/ricemath_energy_basic_wasm.wasm
 ```
 
-The first argument supplies the module. Five formulas span different modules, followed by two error cells. Values use 12
-significant digits; Excel's display depends on cell formatting. The fit spills horizontally, shown comma-separated here.
-English Excel separators are commas for arguments and array columns, semicolons for rows; adapt to your locale. Node
-evaluates the corresponding functions directly without an Excel host.
+The module path is the first argument. Five formulas span different modules, followed by two errors.
+Node evaluates them without Excel. Values use 12 significant digits; Excel formatting controls display.
+The fit spills horizontally. English separators are commas for arguments/columns and semicolons for
+array rows; adapt to your locale.
 
 <!-- expected output of excel/examples/example.ts -->
 
