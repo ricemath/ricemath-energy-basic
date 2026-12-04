@@ -88,7 +88,7 @@ fn row_arguments<'a>(
 ) -> Result<(&'a str, Vec<f64>, &'a str)> {
     let get = |name| -> Result<&str> {
         column(
-            &fields,
+            fields,
             columns
                 .iter()
                 .position(|c| *c == name)
@@ -96,20 +96,20 @@ fn row_arguments<'a>(
         )
     };
     let result = if file.starts_with("neutral_level") {
-        let function = column(&fields, 0)?;
-        let raw = numbers(column(&fields, 1)?)?;
+        let function = column(fields, 0)?;
+        let raw = numbers(column(fields, 1)?)?;
         let (scalars, leaks) = raw.split_at(4);
         let mut args = scalars.to_vec();
         args.push(leaks.len().to_string().parse()?);
         args.extend(leaks);
-        (function, args, column(&fields, 2)?)
+        (function, args, column(fields, 2)?)
     } else if file.starts_with("bins") {
-        let function = column(&fields, 0)?;
-        let lists = format!("{}|{}", column(&fields, 3)?, column(&fields, 4)?);
+        let function = column(fields, 0)?;
+        let lists = format!("{}|{}", column(fields, 3)?, column(fields, 4)?);
         (
             function,
-            extended_arguments(function, column(&fields, 2)?, &lists, column(&fields, 1)?)?,
-            column(&fields, 5)?,
+            extended_arguments(function, column(fields, 2)?, &lists, column(fields, 1)?)?,
+            column(fields, 5)?,
         )
     } else if file.starts_with("rc1_series") {
         let function = get("function")?;
@@ -127,9 +127,9 @@ fn row_arguments<'a>(
         )
     } else if cutoff {
         (
-            column(&fields, 0)?,
-            numbers(column(&fields, 1)?)?,
-            column(&fields, 2)?,
+            column(fields, 0)?,
+            numbers(column(fields, 1)?)?,
+            column(fields, 2)?,
         )
     } else {
         let name = get("function")?;
