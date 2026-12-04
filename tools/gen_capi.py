@@ -39,7 +39,8 @@ COMMENT = """/*
  * at kind or method.
  * Every pointer except detail must be nonnull, even for length 0.
  * Null checks precede core checks; the first null in parameter order counts.
- * Only status 0 writes out. Buffers must be aligned and valid for their lengths;
+ * Only status 0 writes scalar outputs; mutable slices follow the core contract.
+ * Buffers must be aligned and valid for their lengths;
  * inputs must be readable, outputs writable, and writable buffers must not overlap.
  * days holds 2 n values in t_min, t_max order. state and two-node temperatures
  * are [air, mass]; two-node time constants are [long, short].
