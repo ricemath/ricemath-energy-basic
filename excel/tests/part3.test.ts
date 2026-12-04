@@ -10,7 +10,6 @@ assert.ok(path);
 const wrapper = await load(await readFile(path));
 setEngine(wrapper);
 const net = { cAir: 1e6, cMass: 2e7, gAirOut: 100, gAirMass: 500, gMassOut: 20 };
-const network = [[1e6, 2e7, 100, 500, 20]];
 const leaks = [[0, 0.02, 0.5], [4, 0.03, 0.7]];
 const cases: [string, unknown[], unknown[]][] = [
   ["leakageArea", [0.02, 0.65, 4, 1.2, 0.6], [0.03, 0.5, 10, 1.3, 1]],
@@ -26,9 +25,9 @@ const cases: [string, unknown[], unknown[]][] = [
   ["twoNodeStep", [net, 0, [20, 19], 5, 100, 200], [net, 3600, [18, 17], -5, 0, -100]],
   ["twoNodeSimulate", [net, 600, [20, 19], [5, 6], [100, 200], [0, 10]], [net, 0, [18, 17], [-5], [0], [-100]]],
   ...["hddSingleSine", "cddSingleSine"].map((name): [string, unknown[], unknown[]] => [name, [0, 20, 10], [5, 5, 5]]),
-  ...["hddDoubleSine", "cddDoubleSine"].map((name): [string, unknown[], unknown[]] => [name, [0, 20, 3, 10], [5, 5, 5, 5]]),
-  ...["cddSingleSineHorizontal", "cddSingleSineVertical"].map((name): [string, unknown[], unknown[]] => [name, [0, 20, 10, 15], [5, 5, 5, 5]]),
-  ...["cddDoubleSineHorizontal", "cddDoubleSineVertical"].map((name): [string, unknown[], unknown[]] => [name, [0, 20, 3, 10, 15], [5, 5, 5, 5, 5]]),
+  ...["hddDoubleSine", "cddDoubleSine"].map((name): [string, unknown[], unknown[]] => [name, [0, 20, 3, 10], [5, 5, 5, 6]]),
+  ...["cddSingleSineHorizontal", "cddSingleSineVertical"].map((name): [string, unknown[], unknown[]] => [name, [0, 20, 10, 15], [5, 5, 5, 6]]),
+  ...["cddDoubleSineHorizontal", "cddDoubleSineVertical"].map((name): [string, unknown[], unknown[]] => [name, [0, 20, 3, 10, 15], [5, 5, 5, 5, 6]]),
   ...["hddHourly", "cddHourly"].map((name): [string, unknown[], unknown[]] => [name, [[0, 20], 10], [[5], 5]]),
   ["degreeDaySum", [[[0, 20], [5, 15]], 10, "heating", "single_sine"], [[[5, 5]], 5, "cooling", "mean"]],
   ["temperatureBins", [[0, 2, 4], 0, 2, [0, 1, 0]], [[-5, 20], 0, 1, [0]]],
@@ -37,7 +36,7 @@ const cases: [string, unknown[], unknown[]][] = [
 ];
 function excelArgs(name: string, args: unknown[]): unknown[] {
   return args.map((value, index): unknown => {
-    if (value === net || (typeof value === "object" && !Array.isArray(value))) return network;
+    if (value === net || (typeof value === "object" && !Array.isArray(value))) return [Object.values(value as typeof net)];
     if (typeof value === "string") return ["heating", "mean"].includes(value) ? 0 : value === "single_sine" ? 2 : 1;
     if (Array.isArray(value) && !Array.isArray(value[0])) return [value];
     if (name === "temperatureBins" && index === 3) return value;
