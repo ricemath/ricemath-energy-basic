@@ -7,3 +7,5 @@ Confirmed retained documentation, all 36 function rows, checked example, and har
 The gate has passed fixture, spec, Rust format, Rust lint, and lint-baseline checks so far.
 Static acceptance checks passed for unsigned status, Unblock steps, SmartScreen warning, declaration explanation, absence of TODO, and the exact one-bullet README diff.
 The full gate is compiling and running Rust checks; no source change is indicated yet.
+The gate passed Rust, C, WebAssembly, and Python checks, then staticcheck failed because its default cache is outside the writable workspace.
+Rerunning the unchanged gate with XDG_CACHE_HOME and TMPDIR under target/; this also isolates the temporary golangci-lint lock.
