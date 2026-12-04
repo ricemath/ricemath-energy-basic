@@ -18,13 +18,12 @@ for my $row ( @{ decode_json($data) } ) {
         ok( Math::RiceMath::EnergyBasic->can($public), "$public exists" );
         my @copy   = @{ decode_json( JSON::PP::encode_json($args) ) };
         my $result = Math::RiceMath::EnergyBasic->can($public)->(@copy);
+
         # Given caller arrays, when marshalled, then only the output buffer changes.
         my @original = @{$args};
         if ( $name =~ m{simulate|setpoints|temperature_bins|stack_flows}xms ) {
             pop @original;
-            my $buffer = pop @copy;
-            push @copy, $buffer;
-            is( refaddr($result), refaddr($buffer), "$public returns caller buffer" )
+            is( refaddr($result), refaddr( $copy[-1] ), "$public returns caller buffer" )
                 if $name ne 'stack_flows';
         }
         is( [ @copy[ 0 .. $#original ] ], \@original, "$public preserves inputs" );
