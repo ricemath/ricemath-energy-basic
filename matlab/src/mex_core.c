@@ -46,7 +46,6 @@ static mxArray *evaluate(const Binding *binding, int count, const mxArray **args
     return result;
 }
 
-void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[]);
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0])) { fail("Expected a command"); return; }
