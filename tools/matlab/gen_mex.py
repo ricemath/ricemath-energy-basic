@@ -52,16 +52,17 @@ def adapter(name: str, params: list[str], suffix: str, ctype: str) -> tuple:
     special = forms != "s" * len(args)
     if special and any(c in forms for c in "vtp"):
         setup.insert(0, f"const {ctype} empty = 0;")
-    count, tail = result_call(name, params, suffix, ctype, values, len(outputs))
+    call = f"rm_energybasic_{name}{suffix}({', '.join(values)}, d)"
+    count, tail = result_call(name, params, ctype, call, len(outputs))
     code = (f"static int32_t call_{name}{suffix}(const mxArray **a, size_t k, "
-            "void *o, rm_energybasic_error_detail *d) { (void)k; " + " ".join(setup) + " " + tail + " }")
+            "void *o, rm_energybasic_error_detail *d) { (void)k; "
+            + " ".join(setup) + " " + tail + " }")
     return args, forms if special else "", count, code
 
 
-def result_call(name: str, params: list[str], suffix: str, ctype: str,
-                values: list[str], count: int) -> tuple[int, str]:
+def result_call(name: str, params: list[str], ctype: str, call: str,
+                count: int) -> tuple[int, str]:
     """Write fixed-size outputs using their C types and explicit fit fields."""
-    call = f"rm_energybasic_{name}{suffix}({', '.join(values)}, d)"
     if name == "power_law_fit":
         return 3, (f"int32_t status = {call}; if (status == 0) {{ "
                    f"{ctype} *out = o; out[0] = fit.c; out[1] = fit.n; "
@@ -86,6 +87,11 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         comment = re.search(r"/\* ([^\n]+) \*/\nint32_t rm_energybasic_" + name + r"\(", header)
         help_text = comment[1] if comment else "Call the checked C library function."
         help_lines = "\n".join("% " + line for line in textwrap.wrap(help_text, 94))
+        shapes = {"v": "real vector", "p": "flat adjacent pairs", "n":
+                  "[c_air c_mass g_air_out g_air_mass g_mass_out]", "t": "[air mass]",
+                  "s": "scalar", "i": "integer selector", "z": "nonnegative integer"}
+        input_help = "".join(f"% {arg}: {shapes[form]}.\n"
+                             for arg, form in zip(args, forms, strict=False))
         files[f"+ricemath/+energybasic/{name}.m"] = (
             f"function value = {name}({usage})\n% {name.upper()} {help_text.split('. ')[0]}.\n"
             f"% Usage: value = ricemath.energybasic.{name}({usage})\n{help_lines}\n"
@@ -93,7 +99,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             + (f"% Output: {count}-element column; " if forms else "% Output: broadcast shape; ")
             + "single if any input is single, otherwise double.\n"
             + "% Errors: ricemath:energybasic:<C kind>, with the C field and reason.\n"
-            + COPYRIGHT
+            + input_help + COPYRIGHT
             + f"    value = ricemath_energybasic_call('{name}', {usage});\nend\n"
         )
     code.append("static const Binding bindings[] = {")

@@ -5,6 +5,7 @@ function value = two_node_time_constants(net)
 % Inputs: net; real arrays, in the consistent units described above.
 % Output: 2-element column; single if any input is single, otherwise double.
 % Errors: ricemath:energybasic:<C kind>, with the C field and reason.
+% net: [c_air c_mass g_air_out g_air_mass g_mass_out].
 % Copyright (c) 2026 Kevin J. Rice
     value = ricemath_energybasic_call('two_node_time_constants', net);
 end

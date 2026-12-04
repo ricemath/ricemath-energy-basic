@@ -5,6 +5,8 @@ function value = power_law_fit(dp, q)
 % Inputs: dp, q; real arrays, in the consistent units described above.
 % Output: 3-element column; single if any input is single, otherwise double.
 % Errors: ricemath:energybasic:<C kind>, with the C field and reason.
+% dp: real vector.
+% q: real vector.
 % Copyright (c) 2026 Kevin J. Rice
     value = ricemath_energybasic_call('power_law_fit', dp, q);
 end
