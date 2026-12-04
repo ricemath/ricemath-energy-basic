@@ -35,8 +35,11 @@ function test_replay()
 end
 
 function same = replay_row(fields, narrow)
-    persistent names = {};
-    persistent calls = {};
+    persistent names calls;
+    if isempty(names)
+        names = {};
+        calls = {};
+    end
     slot = find(strcmp(names, fields{3}), 1);
     if isempty(slot)
         names{end + 1} = fields{3};
