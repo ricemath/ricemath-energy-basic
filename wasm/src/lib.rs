@@ -560,7 +560,7 @@ exports! {
     "Runs the numbered function in f64 precision.", rm_energybasic_wasm_call(function: u32) -> i32 { run::<f64>(function) };
     "Runs the numbered function in f32 precision, widening its result.", rm_energybasic_wasm_call_f32(function: u32) -> i32 { run::<f32>(function) };
     "Returns the byte address of the result list.", rm_energybasic_wasm_result_ptr() -> u32 { STATE.with_borrow(|s| address(s.results.as_ptr())) };
-    "Returns the result count: one to three on success, zero on failure.", rm_energybasic_wasm_result_len() -> u32 { STATE.with_borrow(|s| u32::try_from(s.results.len()).unwrap_or(0)) };
+    "Returns the result count on success, zero on failure.", rm_energybasic_wasm_result_len() -> u32 { STATE.with_borrow(|s| u32::try_from(s.results.len()).unwrap_or(0)) };
     "Returns the byte address of the detail of the last call.", rm_energybasic_wasm_error_ptr() -> u32 { STATE.with_borrow(|s| address(&raw const s.detail)) };
     "Returns the number of functions.", rm_energybasic_wasm_function_count() -> u32 { 48 };
     "Returns a static nul-terminated name, or zero past the end.", rm_energybasic_wasm_function_name(function: u32) -> u32 {
