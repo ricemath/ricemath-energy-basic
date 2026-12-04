@@ -58,13 +58,9 @@ Degree days use one temperature scale throughout. RC models need consistent ener
 temperature and time units. Infiltration coefficients must match the caller's units;
 flow is volume per second and air changes are per hour. Stack temperatures are absolute.
 
-<<<<<<< HEAD
 The table lists the 60 calculation functions, without the prefix or `_f32` suffix.
-Arguments shown exclude the final `out, detail`. An unmarked result is one real value.
-=======
-The table lists the 48 calculation functions, without the prefix or `_f32` suffix.
 Arguments shown exclude the final output pointers and `detail`. An unmarked result is one real value.
->>>>>>> 074bb3ab9dcc75d5dcbef5b6f154e9bd6c263885
+
 For daily functions `t_min_next` is the following day's minimum.
 
 | Module | Function | Arguments before outputs and `detail` | Result |
