@@ -5,6 +5,10 @@ function value = degree_day_sum(days, base, kind, method)
 % Inputs: days, base, kind, method; real arrays, in the consistent units described above.
 % Output: 1-element column; single if any input is single, otherwise double.
 % Errors: ricemath:energybasic:<C kind>, with the C field and reason.
+% days: flat adjacent pairs.
+% base: scalar.
+% kind: integer selector.
+% method: integer selector.
 % Copyright (c) 2026 Kevin J. Rice
     value = ricemath_energybasic_call('degree_day_sum', days, base, kind, method);
 end

@@ -5,6 +5,10 @@ function value = degree_days_hitchin_months(months, base, k, kind)
 % Inputs: months, base, k, kind; real arrays, in the consistent units described above.
 % Output: 1-element column; single if any input is single, otherwise double.
 % Errors: ricemath:energybasic:<C kind>, with the C field and reason.
+% months: flat adjacent pairs.
+% base: scalar.
+% k: scalar.
+% kind: integer selector.
 % Copyright (c) 2026 Kevin J. Rice
     value = ricemath_energybasic_call('degree_days_hitchin_months', months, base, k, kind);
 end
