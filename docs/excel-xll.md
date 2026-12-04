@@ -1,0 +1,186 @@
+# Excel XLL
+
+## Status
+
+The XLL supports **64-bit Excel for Windows desktop only**. It is not published.
+It is not signed and will never be code-signed (owner decision D55).
+The build has no signing step or certificate placeholder.
+
+## Which route
+
+The Office.js add-in, where available, serves Excel on the web, Mac and Windows.
+The XLL runs in Windows desktop Excel without a web server and is intended for
+faster calculation on large sheets; no performance benchmark is claimed here.
+Both routes use the same `ENERGYBASIC.<ID>` names: load only one route at a time.
+The XLL binds the f64 C library; it does not implement the formulas again.
+
+## Functions
+
+These are all 36 registered UDFs. Arguments appear in call order. The C column
+names the calculation called by the exported `xll_<function>` wrapper; see the
+[C API guide](c-api.md) for validation and C output/detail arguments.
+
+Units are caller-controlled and never converted. In the table, T means one
+consistent temperature scale (for example °C), ΔT a temperature difference in K,
+DD temperature-days, Q volume flow in m³/s, and 1 dimensionless. Example SI units
+for RC models are resistance r in K/W, capacity c in J/K, heat q in W and time in s.
+Coefficients must match the selected units; no handbook coefficient table is supplied.
+
+| Excel name | Arguments (units) | C function | Result |
+|---|---|---|---|
+| `ENERGYBASIC.BALANCE_POINT` | t_set (T), gains (W), ua (W/K) | `rm_energybasic_balance_point` | T |
+| `ENERGYBASIC.DEGREE_DAY_ENERGY` | ua (W/K), degree_days (DD), efficiency (1) | `rm_energybasic_degree_day_energy` | Wh |
+| `ENERGYBASIC.UA_FROM_ENERGY` | energy (Wh), degree_days (DD), efficiency (1) | `rm_energybasic_ua_from_energy` | W/K |
+| `ENERGYBASIC.HDD_MEAN` | t_min, t_max, base (T) | `rm_energybasic_hdd_mean` | DD |
+| `ENERGYBASIC.AIR_CHANGES_PER_HOUR` | flow (Q), volume (m³) | `rm_energybasic_air_changes_per_hour` | h⁻¹ |
+| `ENERGYBASIC.RC1_TIME_CONSTANT` | r (K/W), c (J/K) | `rm_energybasic_rc1_time_constant` | s |
+| `ENERGYBASIC.CDD_MEAN` | t_min, t_max, base (T) | `rm_energybasic_cdd_mean` | DD |
+| `ENERGYBASIC.HDD_MET_OFFICE` | t_min, t_max, base (T) | `rm_energybasic_hdd_met_office` | DD |
+| `ENERGYBASIC.CDD_MET_OFFICE` | t_min, t_max, base (T) | `rm_energybasic_cdd_met_office` | DD |
+| `ENERGYBASIC.WIND_PRESSURE` | rho (kg/m³), cp (1), speed (m/s) | `rm_energybasic_wind_pressure` | Pa |
+| `ENERGYBASIC.POWER_LAW_FLOW` | c (Q/Paⁿ), n (1), dp (Pa) | `rm_energybasic_power_law_flow` | Signed Q |
+| `ENERGYBASIC.RC1_STEADY` | r (K/W), t_out (T), q (W) | `rm_energybasic_rc1_steady` | T |
+| `ENERGYBASIC.HDD_SINGLE_SINE` | t_min, t_max, base (T) | `rm_energybasic_hdd_single_sine` | DD |
+| `ENERGYBASIC.CDD_SINGLE_SINE` | t_min, t_max, base (T) | `rm_energybasic_cdd_single_sine` | DD |
+| `ENERGYBASIC.HDD_MONTHLY_ERBS` | t_mean, sigma, base (T), days (day) | `rm_energybasic_hdd_monthly_erbs` | DD |
+| `ENERGYBASIC.CDD_MONTHLY_ERBS` | t_mean, sigma, base (T), days (day) | `rm_energybasic_cdd_monthly_erbs` | DD |
+| `ENERGYBASIC.SUPERPOSE_FLOWS` | q_stack, q_wind (Q), n, b (1) | `rm_energybasic_superpose_flows` | Q |
+| `ENERGYBASIC.HDD_DOUBLE_SINE` | t_min, t_max, t_min_next, base (T) | `rm_energybasic_hdd_double_sine` | DD |
+| `ENERGYBASIC.CDD_DOUBLE_SINE` | t_min, t_max, t_min_next, base (T) | `rm_energybasic_cdd_double_sine` | DD |
+| `ENERGYBASIC.CDD_SINGLE_SINE_HORIZONTAL` | t_min, t_max, base, upper (T) | `rm_energybasic_cdd_single_sine_horizontal` | DD |
+| `ENERGYBASIC.CDD_SINGLE_SINE_VERTICAL` | t_min, t_max, base, upper (T) | `rm_energybasic_cdd_single_sine_vertical` | DD |
+| `ENERGYBASIC.SHERMAN_GRIMSRUD_FLOW` | ela (area), dt (ΔT), wind (m/s), c_stack (Q²/area²/K), c_wind (Q²/area²/(m/s)²) | `rm_energybasic_sherman_grimsrud_flow` | Q |
+| `ENERGYBASIC.STACK_PRESSURE` | rho_out (kg/m³), g (m/s²), height (m), t_in, t_out (absolute K) | `rm_energybasic_stack_pressure` | Signed Pa |
+| `ENERGYBASIC.LEAKAGE_AREA` | c (Q/Paⁿ), n (1), dp_ref (Pa), rho (kg/m³), cd (1) | `rm_energybasic_leakage_area` | m² |
+| `ENERGYBASIC.CDD_DOUBLE_SINE_HORIZONTAL` | t_min, t_max, t_min_next, base, upper (T) | `rm_energybasic_cdd_double_sine_horizontal` | DD |
+| `ENERGYBASIC.CDD_DOUBLE_SINE_VERTICAL` | t_min, t_max, t_min_next, base, upper (T) | `rm_energybasic_cdd_double_sine_vertical` | DD |
+| `ENERGYBASIC.RC1_STEP` | r (K/W), c (J/K), dt (s), t0, t_out (T), q (W) | `rm_energybasic_rc1_step` | T |
+| `ENERGYBASIC.RC1_HEAT_FOR_SETPOINT` | r (K/W), c (J/K), dt (s), t0, t_out, t_set (T) | `rm_energybasic_rc1_heat_for_setpoint` | W |
+| `ENERGYBASIC.ENHANCED_FLOW` | c (Q/Paⁿ), n (1), dt (ΔT), wind (m/s), c_stack (Paⁿ/Kⁿ), c_wind (Paⁿ/(m/s)²ⁿ), shelter (1) | `rm_energybasic_enhanced_flow` | Q |
+| `ENERGYBASIC.POWER_LAW_FIT` | dp (Pa range), q (Q range) | `rm_energybasic_power_law_fit` | Row: c (Q/Paⁿ), n (1), R² (1) |
+| `ENERGYBASIC.TWO_NODE_STEADY` | net (five cells), t_out (T), q_air, q_mass (W) | `rm_energybasic_two_node_steady` | Row: air, mass (T) |
+| `ENERGYBASIC.TWO_NODE_TIME_CONSTANTS` | net (five cells) | `rm_energybasic_two_node_time_constants` | Row: long, short (s) |
+| `ENERGYBASIC.TWO_NODE_STEP` | net (five cells), dt (s), state (two T cells), t_out (T), q_air, q_mass (W) | `rm_energybasic_two_node_step` | Row: air, mass (T) |
+| `ENERGYBASIC.HDD_HOURLY` | temps (hourly T range), base (T) | `rm_energybasic_hdd_hourly` | DD |
+| `ENERGYBASIC.CDD_HOURLY` | temps (hourly T range), base (T) | `rm_energybasic_cdd_hourly` | DD |
+| `ENERGYBASIC.DEGREE_DAY_SUM` | days (two-column T range), base (T), kind, method (enum numbers) | `rm_energybasic_degree_day_sum` | DD |
+
+`kind`: 0 = heating, 1 = cooling. `method`: 0 = mean, 1 = Met Office,
+2 = single sine. Other numbers, including fractional selectors, are rejected.
+`t_min_next` is the next day's minimum; `upper` is the upper temperature cutoff.
+
+Ranges contain numeric cells only and are read in row order. `days` has one
+minimum/maximum pair per row. The fit takes matching pressure and flow ranges.
+`net` has five values in order: c_air, c_mass (J/K), g_air_out, g_air_mass,
+g_mass_out (W/K). Set g_mass_out to zero for a 2R2C network. `state` has air,
+mass temperatures in that order. Multi-value results occupy one horizontal row.
+
+## Errors
+
+Core invalid input and no finite result map to `#NUM!`, including reversed daily
+extrema, invalid selectors, malformed ranges and disconnected thermal networks.
+Other C library failures map to `#VALUE!`. Excel can also reject an argument
+before calling the UDF. The XLL returns worksheet errors rather than C detail
+structs; consult the C API guide for the underlying input domains.
+
+## Build
+
+From the repository root run the project gate:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+The XLL steps require mingw-w64 (`x86_64-w64-mingw32-gcc`) and the installed Rust
+`x86_64-pc-windows-gnu` target. Wine enables execution of the test harness on Linux.
+The gate builds the static C library with:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-energy-basic-capi
+nice -n 10 cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-energy-basic-capi --lib --crate-type staticlib -- --print native-static-libs
+```
+
+It uses the reported native libraries when linking `excel-xll/src/xll.c` as a
+shared library (`-static-libgcc -shared`) and `excel-xll/tests/harness.c` as an
+executable. The outputs are `target/xll/ricemath_energybasic.xll` and
+`target/xll/harness.exe`. No Excel installation or SDK is needed to build.
+A gate that skips a missing tool does not prove that tool's check passed.
+
+## Install and unblock (owner steps)
+
+1. Build the XLL, or obtain the owner's build, and copy it to a trusted folder
+   that you control on the Windows computer running 64-bit Excel.
+2. For a downloaded file, right-click `ricemath_energybasic.xll`, select
+   **Properties**, tick **Unblock**, then select **Apply** and **OK** before
+   adding it to Excel. If Unblock is absent, Windows has no unblock option for
+   that file. If it came in an archive, unblock the archive before extracting,
+   or unblock the extracted XLL.
+3. In Excel select **File > Options > Add-ins**. Select **Excel Add-ins** in
+   Manage, then **Go > Browse**, select the XLL and enable its checkbox.
+4. Load only one ENERGYBASIC add-in route. Enter a formula from the example
+   below to check that the functions are available.
+
+The add-in is never signed (D55). Windows SmartScreen or Excel may warn about
+an unsigned add-in. Follow the organization's add-in policy; unblocking a file
+does not override that policy. There is no certificate to install or signing
+step to perform. These installation actions belong to the owner, not the gate.
+
+## The declarations
+
+`excel-xll/src/xll_abi.h` contains this project's own minimal interface
+text for the publicly described Excel C API, under the repository's
+MIT OR Apache-2.0 licence. It is not a redistributed Microsoft SDK header.
+No Microsoft SDK file is in the tree or fetched by the build. The declarations
+cover only the types and callback constants used here; they are not a full SDK.
+Their layout is pinned by compile-time checks: 8-byte pointers, 2-byte XCHAR,
+32-byte XLOPER12, and xltype at offset 24. The harness also checks registration
+signatures and lifecycle callbacks against these declarations. These checks
+are not a claim of testing in every Excel version.
+
+## Lint and tests
+
+The cross build uses C11, `-O2`, and these GCC diagnostics as errors:
+
+```text
+-Wall -Wextra -Wpedantic -Werror -Wconversion -Wsign-conversion -Wshadow
+-Wstrict-prototypes -Wmissing-prototypes -Wcast-qual -Wcast-align -Wformat=2
+-Wundef -Wnull-dereference -Wdouble-promotion -Wvla -fanalyzer
+```
+
+The gate runs clang-tidy with `excel-xll/.clang-tidy` and the Windows GNU target,
+and cppcheck with `--platform=win64`, `--std=c11`,
+`--enable=warning,style,performance,portability`, `--error-exitcode=1` and
+`--inline-suppr`. Both check the XLL and harness; the harness includes
+`replay.c` and `docs.c` so they are checked without another gate step.
+An exception must use `// NOLINT(<check>): <reason>` or
+`// cppcheck-suppress <id> ; <reason>`.
+
+The gate creates the reference result stream through the Rust fixture runner,
+then runs the harness from the repository root:
+
+```sh
+cargo run --offline --locked -j 2 --quiet -p ricemath-energy-basic-wasm --example fixture_results > target/xll/fixture_results.tsv
+WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_energybasic.xll target/xll/fixture_results.tsv tests/fixtures
+```
+
+The isolated Wine prefix is `target/xll/wine`. The DLL overrides disable
+`mscoree` and `mshtml`. The harness checks registration, lifecycle, worksheet
+errors and fixture replay, then requires exactly one table row for every
+registered Excel name and compares the example below with actual exported-UDF
+results. A mismatch reports the first differing line and exits unsuccessfully.
+The complete gate must exit zero with `GATE GREEN` as its last line.
+
+## Example
+
+Enter these formulas with a leading `=` in Excel. They exercise daily, balance
+and power-law modules, then an invalid daily input. Numeric results below use
+12 significant digits (`%.12g`); trailing zeros are omitted. These are checked
+example results, not hand-authored fixture data.
+
+<!-- expected output of the XLL harness example -->
+```text
+ENERGYBASIC.HDD_MET_OFFICE(5,20,15.5) = 4.125
+ENERGYBASIC.BALANCE_POINT(20,300,100) = 17
+ENERGYBASIC.WIND_PRESSURE(1.2,0.6,5) = 9
+ENERGYBASIC.HDD_MET_OFFICE(20,5,15.5) = #NUM!
+```

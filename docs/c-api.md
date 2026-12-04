@@ -58,9 +58,8 @@ Degree days use one temperature scale throughout. RC models need consistent ener
 temperature and time units. Infiltration coefficients must match the caller's units;
 flow is volume per second and air changes are per hour. Stack temperatures are absolute.
 
-The reference below covers the 60 calculation functions, without the prefix or `_f32` suffix.
+The table lists the 60 calculation functions, without the prefix or `_f32` suffix.
 Arguments shown exclude the final output pointers and `detail`. An unmarked result is one real value.
-
 For daily functions `t_min_next` is the following day's minimum.
 
 | Module | Function | Arguments before outputs and `detail` | Result |
@@ -113,44 +112,33 @@ For daily functions `t_min_next` is the following day's minimum.
 | rc2 | `two_node_steady` | `net, t_out, q_air, q_mass` | Two steady temperatures |
 | rc2 | `two_node_time_constants` | `net` | Two time constants |
 | rc2 | `two_node_step` | `net, dt, state, t_out, q_air, q_mass` | Two temperatures after exact step |
+| power_law | `wind_speed_power_law` | `speed_ref, z_ref, z, alpha` | Power-law wind profile |
+| power_law | `wind_speed_log_law` | `speed_ref, z_ref, z, z0` | Logarithmic wind profile |
+| power_law | `wind_speed_site` | `speed_met, z_met, alpha_met, delta_met, z, alpha, delta` | Site wind profile |
+| power_law | `wind_pressure_at_height` | `rho, cp, speed_ref, z_ref, z, alpha` | Wind pressure at height |
+| power_law | `neutral_level` | `leaks, leaks_len, rho_out, g, t_in, t_out` | Neutral level from leakage triples [z, c, n] |
+| power_law | `stack_flows` | `leaks, leaks_len, rho_out, g, t_in, t_out, out, out_len, inflow` | Per-opening flows and scalar total inflow |
+| rc1 | `rc1_simulate` | `r, c, dt, t0, t_out, t_out_len, q, q_len, out, out_len` | Temperature series |
+| rc1 | `rc1_heat_for_setpoints` | `r, c, dt, t0, t_out, t_out_len, t_set, t_set_len, out, out_len` | Heat series for setpoints |
+| rc2 | `two_node_simulate` | `net, dt, state, t_out, t_out_len, q_air, q_air_len, q_mass, q_mass_len, out, out_len` | Temperature pairs [air, mass] |
+| series | `temperature_bins` | `temps, temps_len, lowest, width, out, out_len` | Accumulate counts into initialized nonnegative hours |
+| series | `degree_days_from_bins` | `bin_temps, bin_temps_len, hours, hours_len, base, kind` | Degree days from temperature bins |
+| series | `bin_energy` | `bin_temps, bin_temps_len, hours, hours_len, ua, balance, efficiency` | Heating energy from bins |
 
 The appended exports also provide single/double triangle heating/cooling degree days
 (`t_min, t_max, [t_min_next,] base`), Hitchin heating/cooling monthly degree days
 (`t_mean, base, k, days`), `ach_from_decay(c0, c1, c_out, dt)` and
 `ach_from_constant_injection(rate, conc, c_out, volume)`.
 
-`degree_day_regression(t_mean, t_mean_len, energy, energy_len, base, kind, intercept, slope, r_squared, detail)`
-writes three scalar outputs through separate pointers.
-`variable_base_fit(t_mean, t_mean_len, energy, energy_len, kind, base_lo, base_hi, steps, base_out, intercept, slope, r_squared, detail)`
-writes four scalar outputs through separate pointers; `steps` is `size_t`.
+`degree_day_regression(t_mean, t_len, energy, e_len, base, kind, out, detail)`
+writes three values `[intercept, slope, r_squared]`.
+`variable_base_fit(t_mean, t_len, energy, e_len, kind, base_lo, base_hi, steps, out, detail)`
+writes four values `[base, intercept, slope, r_squared]`; `steps` is `size_t`.
 `ach_from_decay_series(times, t_len, conc, c_len, c_out, out, detail)` writes one value.
 Each slice has its own length, so mismatches reach core validation.
 `degree_days_hitchin_months(months, n, base, k, kind, out, detail)` reads `n`
 adjacent `[t_mean, days]` pairs and writes one sum. Each has an `_f32` twin.
 These functions retain the core units, validation and operation order.
-
-The final appended functions (each with an `_f32` twin) are:
-`wind_speed_power_law(speed_ref, z_ref, z, alpha)`,
-`wind_speed_log_law(speed_ref, z_ref, z, z0)`,
-`wind_speed_site(speed_met, z_met, alpha_met, delta_met, z, alpha, delta)`,
-`wind_pressure_at_height(rho, cp, speed_ref, z_ref, z, alpha)`,
-`neutral_level(leaks, leaks_len, rho_out, g, t_in, t_out)`,
-`stack_flows(leaks, leaks_len, rho_out, g, t_in, t_out, out, out_len, result, detail)`,
-`rc1_simulate(r, c, dt, t0, t_out, t_out_len, q, q_len, out, out_len, detail)`,
-`rc1_heat_for_setpoints(r, c, dt, t0, t_out, t_out_len, t_set, t_set_len, out, out_len, detail)`,
-`two_node_simulate(net, dt, state, t_out, t_out_len, q_air, q_air_len, q_mass, q_mass_len, out, out_len, detail)`,
-`temperature_bins(temps, temps_len, lowest, width, hours, hours_len, detail)`,
-`degree_days_from_bins(bin_temps, bin_temps_len, hours, hours_len, base, kind)`,
-and `bin_energy(bin_temps, bin_temps_len, hours, hours_len, ua, balance, efficiency)`.
-Signatures without explicit output arguments end in `out, detail`.
-Leaks contain `leaks_len` adjacent `[height, coefficient, exponent]` triples.
-Simulation lengths count time steps; two-node output stores adjacent `[air, mass]`
-pairs. Output lengths count scalar entries or pairs respectively. `stack_flows`
-writes per-opening flows and scalar total inflow in `result`. `temperature_bins`
-increments existing nonnegative counts. Each slice length is checked independently.
-These mutable slice outputs follow the core contract and may be partially written
-on arithmetic error; scalar results remain unchanged on error. Buffers must not overlap.
-
 
 `temps` contains `n` hourly values. `days` contains `2*n` real values in adjacent
 `[t_min, t_max]` pairs; `n` counts days. The fit reads `dp_len` pressures and `q_len`
@@ -192,7 +180,6 @@ If there is no match, use these aliases; if neither matches, there is no positio
 |---|---|
 | `c_air`, `c_mass`, `g_air_out`, `g_air_mass`, `g_mass_out` | `net` |
 | `t_min`, `t_max` | `days` |
-| `z`, `c`, `n` | `leaks` |
 
 For example, `hdd_mean(10, 5, 18, ...)` fails at `t_max`, position 1:
 `1 + 256 * (1 + 1) = 513`. A network with `c_air = 0` fails at `net`, position 0:
@@ -205,8 +192,7 @@ static name above (`unknown` for an unrecognized kind).
 These three functions have no detail argument. Returned text pointers are static;
 do not free them. Text arrays inside a detail belong to the caller's struct.
 
-Only success writes scalar outputs; errors leave them unchanged. Mutable slices follow
-the exceptions documented above. Every pointer argument except
+Only success writes `out`; errors leave it unchanged. Every pointer argument except
 `detail` must be nonnull, even with length 0. Null checks precede every other check;
 the first null in C parameter order determines the code. Nonnull pointers must be
 aligned and valid for the documented lengths, with readable inputs and writable outputs.
@@ -276,3 +262,8 @@ hdd_single_sine_f32 4.08098793
 error code=513 kind=1 name=invalid_input position=1 field=t_max reason=must be at least t_min
 error code=257 kind=1 name=invalid_input position=0 field=c_air reason=must be finite and greater than 0
 ```
+
+The series buffer lengths count scalar entries, except `two_node_simulate`, whose output
+length counts `[air, mass]` pairs. Leakage lengths count triples `[z, c, n]`.
+RC1 series and stack flows retain core partial buffer writes on arithmetic failure;
+scalar `inflow` is written only on success. `temperature_bins` adds to existing hours.

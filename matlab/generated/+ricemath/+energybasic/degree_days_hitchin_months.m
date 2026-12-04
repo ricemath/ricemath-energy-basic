@@ -1,4 +1,4 @@
-function value = degree_days_hitchin_months(months, base, k, kind)
+function [value, err] = degree_days_hitchin_months(months, base, k, kind)
 % DEGREE_DAYS_HITCHIN_MONTHS Reads n pairs [mean temperature, days]; writes their Hitchin degree-day sum..
 % Usage: value = ricemath.energybasic.degree_days_hitchin_months(months, base, k, kind)
 % Reads n pairs [mean temperature, days]; writes their Hitchin degree-day sum.
@@ -10,5 +10,5 @@ function value = degree_days_hitchin_months(months, base, k, kind)
 % k: scalar.
 % kind: integer selector.
 % Copyright (c) 2026 Kevin J. Rice
-    value = ricemath_energybasic_call('degree_days_hitchin_months', months, base, k, kind);
+    [value, err] = ricemath_energybasic_call('degree_days_hitchin_months', nargout, months, base, k, kind);
 end

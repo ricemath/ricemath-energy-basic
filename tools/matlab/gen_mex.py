@@ -58,7 +58,7 @@ def adapter(name: str, params: list[str], suffix: str, ctype: str) -> tuple:
         if param.startswith("size_t") and field != "steps":
             values.append(length)
             continue
-        if name == "temperature_bins" and field == "hours":
+        if name == "temperature_bins" and field in ("hours", "out"):
             args.append(field)
             forms += "v"
             length = f"mxGetNumberOfElements(a[{len(args) - 1}])"
@@ -71,7 +71,7 @@ def adapter(name: str, params: list[str], suffix: str, ctype: str) -> tuple:
                 setup.append(f"rm_energybasic_fit_result{suffix} fit;")
                 values.append("&fit")
             elif buffer:
-                offset = " + n" if field == "result" else ""
+                offset = " + n" if field in ("result", "inflow") else ""
                 values.append(f"(n == 0 ? &empty : ({ctype} *)o{offset})")
                 length = "n"
             else:
@@ -138,7 +138,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         input_help = "".join(f"% {arg}: {shapes[form]}.\n"
                              for arg, form in zip(args, forms, strict=False))
         files[f"+ricemath/+energybasic/{name}.m"] = (
-            f"function value = {name}({usage})\n% {name.upper()} {help_text.split('. ')[0]}.\n"
+            f"function [value, err] = {name}({usage})\n"
+            f"% {name.upper()} {help_text.split('. ')[0]}.\n"
             f"% Usage: value = ricemath.energybasic.{name}({usage})\n{help_lines}\n"
             f"% Inputs: {usage}; real arrays, in the consistent units described above.\n"
             + ("% Output: buffer as a column (stack flows followed by total inflow); "
@@ -148,7 +149,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             + "single if any input is single, otherwise double.\n"
             + "% Errors: ricemath:energybasic:<C kind>, with the C field and reason.\n"
             + input_help + COPYRIGHT
-            + f"    value = ricemath_energybasic_call('{name}', {usage});\nend\n"
+            + f"    [value, err] = ricemath_energybasic_call('{name}', nargout, {usage});\nend\n"
         )
     code.append("static const Binding bindings[] = {")
     code.extend(f'    {{"{name}", {n}, call_{name}, call_{name}_f32, "{forms}", {count}, {sizer}}},'

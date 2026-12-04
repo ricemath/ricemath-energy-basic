@@ -33,7 +33,36 @@ static int valid_form(const mxArray *arg, char form)
     return 1;
 }
 
-static mxArray *evaluate(const Binding *binding, int count, const mxArray **args)
+static mxArray *error_detail(int32_t status, const rm_energybasic_error_detail *d)
+{
+    const char *fields[] = {"status", "kind_name", "field", "reason"};
+    mxArray *err = mxCreateStructMatrix(1, 1, 4, fields);
+    mxSetField(err, 0, "status", mxCreateDoubleScalar((double)status));
+    mxSetField(err, 0, "kind_name", mxCreateString(rm_energybasic_error_kind_name(status)));
+    mxSetField(err, 0, "field", mxCreateString(d->field));
+    mxSetField(err, 0, "reason", mxCreateString(d->reason));
+    if (status >= 256) {
+        (void)mxAddField(err, "position");
+        mxSetField(err, 0, "position", mxCreateDoubleScalar((double)((status >> 8) - 1)));
+    }
+    const char *names[] = {"expected", "found", "index", "expected_value", "found_value"};
+    const uint64_t integers[] = {d->expected, d->found, d->index};
+    const double reals[] = {d->expected_value, d->found_value};
+    for (unsigned int j = 0; j < 5; ++j) {
+        if ((d->set & (1U << j)) != 0) {
+            mxArray *value;
+            if (j < 3) {
+                value = mxCreateNumericMatrix(1, 1, mxUINT64_CLASS, mxREAL);
+                *(uint64_t *)mxGetData(value) = integers[j];
+            } else { value = mxCreateDoubleScalar(reals[j - 3]); }
+            (void)mxAddField(err, names[j]);
+            mxSetField(err, 0, names[j], value);
+        }
+    }
+    return err;
+}
+
+static mxArray *evaluate(const Binding *binding, int count, const mxArray **args, mxArray **err)
 {
     if (count != binding->count) { fail("Wrong input count"); return NULL; }
     const int special = binding->forms[0] != '\0';
@@ -59,23 +88,39 @@ static mxArray *evaluate(const Binding *binding, int count, const mxArray **args
         Invoke invoke = precision == mxSINGLE_CLASS ? binding->narrow : binding->wide;
         const int32_t status = invoke(args, k, (char *)mxGetData(result) + k * width, &detail);
         if (status != RM_ENERGYBASIC_OK) {
-            char identifier[96];
-            (void)snprintf(identifier, sizeof(identifier), "ricemath:energybasic:%s",
-                           rm_energybasic_error_kind_name(status));
             mxDestroyArray(result);
-            mexErrMsgIdAndTxt(identifier, "%s: %s", detail.field, detail.reason);
-            return NULL;
+            *err = error_detail(status, &detail);
+            return mxCreateDoubleMatrix(0, 0, mxREAL);
         }
     }
     return result;
 }
 
+static void return_outputs(int nlhs, mxArray *plhs[], mxArray *result, mxArray *err)
+{
+    if (nlhs == 2) { plhs[1] = err == NULL ? mxCreateDoubleMatrix(0, 0, mxREAL) : err; }
+    else if (err != NULL) {
+        char identifier[96];
+        char reason[128];
+        char kind[32];
+        (void)mxGetString(mxGetField(err, 0, "kind_name"), kind, sizeof(kind));
+        (void)mxGetString(mxGetField(err, 0, "reason"), reason, sizeof(reason));
+        (void)snprintf(identifier, sizeof(identifier), "ricemath:energybasic:%s", kind);
+        mxDestroyArray(err);
+        mxDestroyArray(result);
+        mexErrMsgIdAndTxt(identifier, "%s", reason);
+        return;
+    }
+    if (nlhs == 0) { mxDestroyArray(result); } else { plhs[0] = result; }
+}
+
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
-    if (nlhs > 1 || nrhs < 1 || !mxIsChar(prhs[0])) { fail("Expected a command"); return; }
+    if (nlhs > 2 || nrhs < 1 || !mxIsChar(prhs[0])) { fail("Expected a command"); return; }
     char name[128];
     if (mxGetString(prhs[0], name, sizeof(name)) != 0) { fail("Command too long"); return; }
     mxArray *result = NULL;
+    mxArray *err = NULL;
     const size_t count = sizeof(bindings) / sizeof(bindings[0]);
     if (strcmp(name, "version") == 0 && nrhs == 1) {
         result = mxCreateString(rm_energybasic_version());
@@ -88,11 +133,11 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     } else {
         for (size_t i = 0; i < count; ++i) {
             if (strcmp(name, bindings[i].name) == 0) {
-                result = evaluate(&bindings[i], nrhs - 1, prhs + 1);
+                result = evaluate(&bindings[i], nrhs - 1, prhs + 1, &err);
                 break;
             }
         }
         if (result == NULL) { fail("Unknown function"); return; }
     }
-    if (nlhs == 0) { mxDestroyArray(result); } else { plhs[0] = result; }
+    return_outputs(nlhs, plhs, result, err);
 }

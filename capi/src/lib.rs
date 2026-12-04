@@ -136,9 +136,6 @@ impl From<Error> for Fail {
 }
 
 const ALIASES: &[(&str, &str)] = &[
-    ("z", "leaks"),
-    ("c", "leaks"),
-    ("n", "leaks"),
     ("c_air", "net"),
     ("c_mass", "net"),
     ("g_air_out", "net"),
@@ -146,6 +143,10 @@ const ALIASES: &[(&str, &str)] = &[
     ("g_mass_out", "net"),
     ("t_min", "days"),
     ("t_max", "days"),
+    ("hours", "out"),
+    ("z", "leaks"),
+    ("c", "leaks"),
+    ("n", "leaks"),
 ];
 
 fn at(kind: i32, name: &str, params: &[&str]) -> i32 {
@@ -317,7 +318,6 @@ macro_rules! general_kind {
     (len, $t:ty) => { usize };
     (slice, $t:ty) => { *const $t };
     (triples, $t:ty) => { *const [$t; 3] };
-    (pairs_out, $t:ty) => { *mut [$t; 2] };
     (pairs, $t:ty) => { *const [$t; 2] };
     (pair_in, $t:ty) => { *const [$t; 2] };
     (net, $t:ty) => { *const RmEnergybasicTwoNode<$t> };
@@ -329,14 +329,14 @@ macro_rules! general_kind {
 }
 
 macro_rules! general {
-    (@call neutral_level_body, $args:tt) => { neutral_level_body($args) };
-    (@call stack_flows_body, $args:tt) => { stack_flows_body($args) };
-    (@call rc1_simulate_body, $args:tt) => { rc1_simulate_body($args) };
-    (@call rc1_heat_for_setpoints_body, $args:tt) => { rc1_heat_for_setpoints_body($args) };
-    (@call two_node_simulate_body, $args:tt) => { two_node_simulate_body($args) };
-    (@call temperature_bins_body, $args:tt) => { temperature_bins_body($args) };
-    (@call degree_days_from_bins_body, $args:tt) => { degree_days_from_bins_body($args) };
-    (@call bin_energy_body, $args:tt) => { bin_energy_body($args) };
+    (@call neutral_body, $args:tt) => { neutral_body($args) };
+    (@call stack_body, $args:tt) => { stack_body($args) };
+    (@call simulate_body, $args:tt) => { simulate_body($args) };
+    (@call setpoints_body, $args:tt) => { setpoints_body($args) };
+    (@call simulate_two_body, $args:tt) => { simulate_two_body($args) };
+    (@call bins_body, $args:tt) => { bins_body($args) };
+    (@call bins_dd_body, $args:tt) => { bins_dd_body($args) };
+    (@call bins_energy_body, $args:tt) => { bins_energy_body($args) };
     (@call regression_body, $args:tt) => { regression_body($args) };
     (@call variable_body, $args:tt) => { variable_body($args) };
     (@call decay_body, $args:tt) => { decay_body($args) };
@@ -349,7 +349,7 @@ macro_rules! general {
     };
     (@one $doc:literal, $name:ident, $t:ty, $body:ident, ($($arg:ident: $kind:ident),+)) => {
         #[doc = $doc]
-        /// Scalar outputs are written on success; mutable slices follow the core contract.
+        /// Scalar outputs are written only on success; buffers follow the documented core semantics.
         /// # Safety
         /// Nonnull pointers must be aligned and valid for the documented buffer lengths,
         /// including zero lengths. Inputs must be readable and outputs writable.
@@ -365,7 +365,7 @@ macro_rules! general {
     };
 }
 
-fn slice_length<V>(len: usize, name: &'static str) -> Result<(), Fail> {
+fn buffer_len<V>(_pointer: *const V, len: usize, name: &'static str) -> Result<(), Fail> {
     if len
         .checked_mul(size_of::<V>())
         .is_none_or(|bytes| bytes > isize::MAX.unsigned_abs())
@@ -380,12 +380,27 @@ fn slice_length<V>(len: usize, name: &'static str) -> Result<(), Fail> {
 }
 
 unsafe fn slice_in<'a, V>(p: *const V, len: usize, name: &'static str) -> Result<&'a [V], Fail> {
-    slice_length::<V>(len, name)?;
+    buffer_len(p, len, name)?;
     // SAFETY: the caller provides a nonnull, aligned, readable buffer; its byte length was checked above.
     Ok(unsafe { core::slice::from_raw_parts(p, len) })
 }
 
 macro_rules! network_body {
+    (@buffer $body:ident, ($($arg:ident: $kind:ident),+), [$($ptr:ident),+], [$($input:ident: $len:ident),*], [$output:ident: $capacity:ident], $value:expr) => {
+        unsafe fn $body<T: Float>(args: ($(general_kind!($kind, T),)+)) -> Result<(), Fail> {
+            let ($($arg,)+) = args;
+            $(not_null($ptr, stringify!($ptr))?;)+
+            $(
+                // SAFETY: pointers are checked nonnull; the caller provides readable buffers.
+                let $input = unsafe { slice_in($input, $len, stringify!($len))? };
+            )*
+            buffer_len($output, $capacity, stringify!($capacity))?;
+            // SAFETY: the caller provides disjoint writable storage of the checked length.
+            let $output = unsafe { core::slice::from_raw_parts_mut($output, $capacity) };
+            $value
+        }
+    };
+
     ($body:ident, ($($arg:ident: $kind:ident),+), [$($ptr:ident),+], [$($input:ident: $len:ident),+], [$($out:ident: $v:ident),+], $value:expr) => {
         unsafe fn $body<T: Float>(args: ($(general_kind!($kind, T),)+)) -> Result<(), Fail> {
             let ($($arg,)+) = args;
@@ -616,79 +631,67 @@ pub extern "C" fn rm_energybasic_version() -> *const c_char {
     concat!(env!("CARGO_PKG_VERSION"), "\0").as_ptr().cast()
 }
 
-unsafe fn slice_out<'a, V>(p: *mut V, len: usize, name: &'static str) -> Result<&'a mut [V], Fail> {
-    slice_length::<V>(len, name)?;
-    // SAFETY: the caller guarantees exclusive writable storage for the checked length.
-    Ok(unsafe { core::slice::from_raw_parts_mut(p, len) })
-}
-
-direct! { "See the core `wind_speed_power_law` contract.", rm_energybasic_wind_speed_power_law, rm_energybasic_wind_speed_power_law_f32, power_law::wind_speed_power_law, (speed_ref: real, z_ref: real, z: real, alpha: real) -> real }
-direct! { "See the core `wind_speed_log_law` contract.", rm_energybasic_wind_speed_log_law, rm_energybasic_wind_speed_log_law_f32, power_law::wind_speed_log_law, (speed_ref: real, z_ref: real, z: real, z0: real) -> real }
-direct! { "See the core `wind_speed_site` contract.", rm_energybasic_wind_speed_site, rm_energybasic_wind_speed_site_f32, power_law::wind_speed_site, (speed_met: real, z_met: real, alpha_met: real, delta_met: real, z: real, alpha: real, delta: real) -> real }
-direct! { "See the core `wind_pressure_at_height` contract.", rm_energybasic_wind_pressure_at_height, rm_energybasic_wind_pressure_at_height_f32, power_law::wind_pressure_at_height, (rho: real, cp: real, speed_ref: real, z_ref: real, z: real, alpha: real) -> real }
-macro_rules! slice_body {
-    ($body:ident, $alias:ident, ($($arg:ident: $ty:ty),+), [$($ptr:ident),+],
-     [$($input:ident: $elem:ty => $len:ident),*], [$($output:ident: $oe:ty => $olen:ident),*], $value:block) => {
-        type $alias<T> = ($($ty),+);
-        unsafe fn $body<T: Float>(($($arg),+): $alias<T>) -> Result<(), Fail> {
-            $(not_null($ptr, stringify!($ptr))?;)+
-            $(// SAFETY: nonnull inputs have caller-guaranteed readable lengths.
-              let $input = unsafe { slice_in::<$elem>($input, $len, stringify!($input))? };)*
-            $(// SAFETY: nonnull outputs have caller-guaranteed exclusive writable lengths.
-              let $output = unsafe { slice_out::<$oe>($output, $olen, stringify!($output))? };)*
-            $value
-            Ok(())
-        }
-    };
-}
-slice_body! { neutral_level_body, NeutralLevelArgs, (leaks: *const [T; 3], leaks_len: usize, rho_out: T, g: T, t_in: T, t_out: T, out: *mut T), [leaks, out], [leaks: [T; 3] => leaks_len], [], {
-    let value = power_law::neutral_level(leaks, rho_out, g, t_in, t_out)?;
-    // SAFETY: out points to one writable result.
-    unsafe { out.write(value) };
-} }
-slice_body! { stack_flows_body, StackFlowsArgs, (leaks: *const [T; 3], leaks_len: usize, rho_out: T, g: T, t_in: T, t_out: T, out: *mut T, out_len: usize, result: *mut T), [leaks, out, result], [leaks: [T; 3] => leaks_len], [out: T => out_len], {
-    let value = power_law::stack_flows(leaks, rho_out, g, t_in, t_out, out)?;
-    // SAFETY: result points to one writable scalar.
-    unsafe { result.write(value) };
-} }
-slice_body! { rc1_simulate_body, Rc1SimulateArgs, (r: T, c: T, dt: T, t0: T, t_out: *const T, t_out_len: usize, q: *const T, q_len: usize, out: *mut T, out_len: usize), [t_out, q, out], [t_out: T => t_out_len, q: T => q_len], [out: T => out_len], {
-    rc1::rc1_simulate(r, c, dt, t0, t_out, q, out)?;
-} }
-slice_body! { rc1_heat_for_setpoints_body, Rc1HeatForSetpointsArgs, (r: T, c: T, dt: T, t0: T, t_out: *const T, t_out_len: usize, t_set: *const T, t_set_len: usize, out: *mut T, out_len: usize), [t_out, t_set, out], [t_out: T => t_out_len, t_set: T => t_set_len], [out: T => out_len], {
-    rc1::rc1_heat_for_setpoints(r, c, dt, t0, t_out, t_set, out)?;
-} }
-slice_body! { two_node_simulate_body, TwoNodeSimulateArgs, (net: *const RmEnergybasicTwoNode<T>, dt: T, state: *const [T; 2], t_out: *const T, t_out_len: usize, q_air: *const T, q_air_len: usize, q_mass: *const T, q_mass_len: usize, out: *mut [T; 2], out_len: usize), [net, state, t_out, q_air, q_mass, out], [t_out: T => t_out_len, q_air: T => q_air_len, q_mass: T => q_mass_len], [out: [T; 2] => out_len], {
-    // SAFETY: net is nonnull and readable.
-    let net = two_node_in(unsafe { &*net });
-    // SAFETY: state is a nonnull readable pair.
-    let state = unsafe { *state };
-    rc2::two_node_simulate(&net, dt, state, t_out, q_air, q_mass, out)?;
-} }
-slice_body! { temperature_bins_body, TemperatureBinsArgs, (temps: *const T, temps_len: usize, lowest: T, width: T, hours: *mut T, hours_len: usize), [temps, hours], [temps: T => temps_len], [hours: T => hours_len], {
-    series::temperature_bins(temps, lowest, width, hours)?;
-} }
-slice_body! { degree_days_from_bins_body, DegreeDaysFromBinsArgs, (bin_temps: *const T, bin_temps_len: usize, hours: *const T, hours_len: usize, base: T, kind: i32, out: *mut T), [bin_temps, hours, out], [bin_temps: T => bin_temps_len, hours: T => hours_len], [], {
-    let value = series::degree_days_from_bins(bin_temps, hours, base, kind_of(kind)?)?;
-    // SAFETY: out points to one writable result.
-    unsafe { out.write(value) };
-} }
-slice_body! { bin_energy_body, BinEnergyArgs, (bin_temps: *const T, bin_temps_len: usize, hours: *const T, hours_len: usize, ua: T, balance: T, efficiency: T, out: *mut T), [bin_temps, hours, out], [bin_temps: T => bin_temps_len, hours: T => hours_len], [], {
-    let value = series::bin_energy(bin_temps, hours, ua, balance, efficiency)?;
-    // SAFETY: out points to one writable result.
-    unsafe { out.write(value) };
-} }
-general! { "See the core `neutral_level` contract; leaks are height/coefficient/exponent triples.", rm_energybasic_neutral_level, rm_energybasic_neutral_level_f32, neutral_level_body, (leaks: triples, leaks_len: len, rho_out: real, g: real, t_in: real, t_out: real, out: real_out) }
-general! { "See the core `stack_flows` contract; mutable slices may be partially written on arithmetic error.", rm_energybasic_stack_flows, rm_energybasic_stack_flows_f32, stack_flows_body, (leaks: triples, leaks_len: len, rho_out: real, g: real, t_in: real, t_out: real, out: real_out, out_len: len, result: real_out) }
-general! { "See the core `rc1_simulate` contract; mutable slices may be partially written on arithmetic error.", rm_energybasic_rc1_simulate, rm_energybasic_rc1_simulate_f32, rc1_simulate_body, (r: real, c: real, dt: real, t0: real, t_out: slice, t_out_len: len, q: slice, q_len: len, out: real_out, out_len: len) }
-general! { "See the core `rc1_heat_for_setpoints` contract; mutable slices may be partially written on arithmetic error.", rm_energybasic_rc1_heat_for_setpoints, rm_energybasic_rc1_heat_for_setpoints_f32, rc1_heat_for_setpoints_body, (r: real, c: real, dt: real, t0: real, t_out: slice, t_out_len: len, t_set: slice, t_set_len: len, out: real_out, out_len: len) }
-general! { "See the core `two_node_simulate` contract; mutable slices may be partially written on arithmetic error.", rm_energybasic_two_node_simulate, rm_energybasic_two_node_simulate_f32, two_node_simulate_body, (net: net, dt: real, state: pair_in, t_out: slice, t_out_len: len, q_air: slice, q_air_len: len, q_mass: slice, q_mass_len: len, out: pairs_out, out_len: len) }
-general! { "See the core `temperature_bins` contract; mutable slices may be partially written on arithmetic error.", rm_energybasic_temperature_bins, rm_energybasic_temperature_bins_f32, temperature_bins_body, (temps: slice, temps_len: len, lowest: real, width: real, hours: real_out, hours_len: len) }
-general! { "See the core `degree_days_from_bins` contract; slices have separate lengths.", rm_energybasic_degree_days_from_bins, rm_energybasic_degree_days_from_bins_f32, degree_days_from_bins_body, (bin_temps: slice, bin_temps_len: len, hours: slice, hours_len: len, base: real, kind: code, out: real_out) }
-general! { "See the core `bin_energy` contract; slices have separate lengths.", rm_energybasic_bin_energy, rm_energybasic_bin_energy_f32, bin_energy_body, (bin_temps: slice, bin_temps_len: len, hours: slice, hours_len: len, ua: real, balance: real, efficiency: real, out: real_out) }
+direct! { "Returns the core `wind_speed_power_law` result in caller units.", rm_energybasic_wind_speed_power_law, rm_energybasic_wind_speed_power_law_f32, power_law::wind_speed_power_law, (speed_ref: real, z_ref: real, z: real, alpha: real) -> real }
+direct! { "Returns the core `wind_speed_log_law` result in caller units.", rm_energybasic_wind_speed_log_law, rm_energybasic_wind_speed_log_law_f32, power_law::wind_speed_log_law, (speed_ref: real, z_ref: real, z: real, z0: real) -> real }
+direct! { "Returns the core `wind_speed_site` result in caller units.", rm_energybasic_wind_speed_site, rm_energybasic_wind_speed_site_f32, power_law::wind_speed_site, (speed_met: real, z_met: real, alpha_met: real, delta_met: real, z: real, alpha: real, delta: real) -> real }
+direct! { "Returns the core `wind_pressure_at_height` result in caller units.", rm_energybasic_wind_pressure_at_height, rm_energybasic_wind_pressure_at_height_f32, power_law::wind_pressure_at_height, (rho: real, cp: real, speed_ref: real, z_ref: real, z: real, alpha: real) -> real }
+network_body! { neutral_body, (leaks: triples, leaks_len: len, rho_out: real, g: real, t_in: real, t_out: real, out: real_out), [leaks, out], [leaks: leaks_len], [out: value], [power_law::neutral_level(leaks, rho_out, g, t_in, t_out)?] }
+general! { "Returns the core `neutral_level` result; lengths count records.", rm_energybasic_neutral_level, rm_energybasic_neutral_level_f32, neutral_body, (leaks: triples, leaks_len: len, rho_out: real, g: real, t_in: real, t_out: real, out: real_out) }
+network_body! { bins_dd_body, (bin_temps: slice, bin_temps_len: len, hours: slice, hours_len: len, base: real, kind: code, out: real_out), [bin_temps, hours, out], [bin_temps: bin_temps_len, hours: hours_len], [out: value], [series::degree_days_from_bins(bin_temps, hours, base, kind_of(kind)?)?] }
+general! { "Returns the core `degree_days_from_bins` result; lengths count records.", rm_energybasic_degree_days_from_bins, rm_energybasic_degree_days_from_bins_f32, bins_dd_body, (bin_temps: slice, bin_temps_len: len, hours: slice, hours_len: len, base: real, kind: code, out: real_out) }
+network_body! { bins_energy_body, (bin_temps: slice, bin_temps_len: len, hours: slice, hours_len: len, ua: real, balance: real, efficiency: real, out: real_out), [bin_temps, hours, out], [bin_temps: bin_temps_len, hours: hours_len], [out: value], [series::bin_energy(bin_temps, hours, ua, balance, efficiency)?] }
+general! { "Returns the core `bin_energy` result; lengths count records.", rm_energybasic_bin_energy, rm_energybasic_bin_energy_f32, bins_energy_body, (bin_temps: slice, bin_temps_len: len, hours: slice, hours_len: len, ua: real, balance: real, efficiency: real, out: real_out) }
+network_body! { @buffer simulate_body, (r: real, c: real, dt: real, t0: real, t_out: slice, t_out_len: len, q: slice, q_len: len, out: real_out, out_len: len), [t_out, q, out], [t_out: t_out_len, q: q_len], [out: out_len], { rc1::rc1_simulate(r, c, dt, t0, t_out, q, out)?; Ok(()) } }
+general! { "Calls core `rc1_simulate`; output buffers follow core write semantics; lengths count records.", rm_energybasic_rc1_simulate, rm_energybasic_rc1_simulate_f32, simulate_body, (r: real, c: real, dt: real, t0: real, t_out: slice, t_out_len: len, q: slice, q_len: len, out: real_out, out_len: len) }
+network_body! { @buffer setpoints_body, (r: real, c: real, dt: real, t0: real, t_out: slice, t_out_len: len, t_set: slice, t_set_len: len, out: real_out, out_len: len), [t_out, t_set, out], [t_out: t_out_len, t_set: t_set_len], [out: out_len], { rc1::rc1_heat_for_setpoints(r, c, dt, t0, t_out, t_set, out)?; Ok(()) } }
+general! { "Calls core `rc1_heat_for_setpoints`; output buffers follow core write semantics; lengths count records.", rm_energybasic_rc1_heat_for_setpoints, rm_energybasic_rc1_heat_for_setpoints_f32, setpoints_body, (r: real, c: real, dt: real, t0: real, t_out: slice, t_out_len: len, t_set: slice, t_set_len: len, out: real_out, out_len: len) }
+network_body! { @buffer bins_body, (temps: slice, temps_len: len, lowest: real, width: real, out: real_out, out_len: len), [temps, out], [temps: temps_len], [out: out_len], { series::temperature_bins(temps, lowest, width, out)?; Ok(()) } }
+general! { "Calls core `temperature_bins`; output buffers follow core write semantics; lengths count records.", rm_energybasic_temperature_bins, rm_energybasic_temperature_bins_f32, bins_body, (temps: slice, temps_len: len, lowest: real, width: real, out: real_out, out_len: len) }
+// SAFETY: inflow is checked nonnull and the caller provides writable storage.
+network_body! { @buffer stack_body, (leaks: triples, leaks_len: len, rho_out: real, g: real, t_in: real, t_out: real, out: real_out, out_len: len, inflow: real_out), [leaks, out, inflow], [leaks: leaks_len], [out: out_len], { let value = power_law::stack_flows(leaks, rho_out, g, t_in, t_out, out)?;
+// SAFETY: inflow is checked nonnull and the caller provides writable storage.
+unsafe { inflow.write(value) }; Ok(()) } }
+general! { "Calls core `stack_flows`; output buffers follow core write semantics; lengths count records.", rm_energybasic_stack_flows, rm_energybasic_stack_flows_f32, stack_body, (leaks: triples, leaks_len: len, rho_out: real, g: real, t_in: real, t_out: real, out: real_out, out_len: len, inflow: real_out) }
+// SAFETY: net and state are checked nonnull and the caller provides readable storage.
+network_body! { @buffer simulate_two_body, (net: net, dt: real, state: pair_in, t_out: slice, t_out_len: len, q_air: slice, q_air_len: len, q_mass: slice, q_mass_len: len, out: pair_out, out_len: len), [net, state, t_out, q_air, q_mass, out], [t_out: t_out_len, q_air: q_air_len, q_mass: q_mass_len], [out: out_len], {
+// SAFETY: net is checked nonnull and the caller provides readable storage.
+let net = two_node_in(unsafe { &*net });
+// SAFETY: state is checked nonnull and the caller provides a readable pair.
+let state = unsafe { *state }; rc2::two_node_simulate(&net, dt, state, t_out, q_air, q_mass, out)?; Ok(()) } }
+general! { "Calls core `two_node_simulate`; output buffers follow core write semantics; lengths count records.", rm_energybasic_two_node_simulate, rm_energybasic_two_node_simulate_f32, simulate_two_body, (net: net, dt: real, state: pair_in, t_out: slice, t_out_len: len, q_air: slice, q_air_len: len, q_mass: slice, q_mass_len: len, out: pair_out, out_len: len) }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn slice_length_accepts_exact_byte_limit() {
+        // Given a byte-sized element, when length equals isize::MAX, then it is accepted.
+        // Only the arithmetic helper is called: no buffer is allocated or dereferenced.
+        let pointer = core::ptr::null::<u8>();
+        assert!(buffer_len(pointer, isize::MAX.unsigned_abs() - 1, "n").is_ok());
+        assert!(buffer_len(pointer, isize::MAX.unsigned_abs(), "n").is_ok());
+    }
+
+    #[test]
+    fn slice_length_rejects_excess_bytes_and_multiplication_overflow() {
+        // Given excessive byte counts, when checked, then each yields the length error.
+        fn rejects<V>(len: usize) {
+            let result = buffer_len(core::ptr::null::<V>(), len, "n");
+            assert!(matches!(
+                result,
+                Err(Fail::Core(Error::InvalidInput {
+                    name: "n",
+                    reason: "the length is too large"
+                }))
+            ));
+        }
+        rejects::<u8>(isize::MAX.unsigned_abs() + 1);
+        rejects::<f32>(isize::MAX.unsigned_abs() / size_of::<f32>() + 1);
+        rejects::<f64>(isize::MAX.unsigned_abs() / size_of::<f64>() + 1);
+        rejects::<[f64; 2]>(isize::MAX.unsigned_abs() / size_of::<[f64; 2]>() + 1);
+        rejects::<f64>(usize::MAX / size_of::<f64>() + 1);
+    }
 
     macro_rules! call {
         ($call:expr) => {{
@@ -762,6 +765,71 @@ mod tests {
                 }
             }
         };
+    }
+    macro_rules! buffer_probe {
+        ($test:ident, $f:ident, $init:expr, $expected:ident, $prepare:stmt, $bad:ident, $out:ident, ($($arg:expr),+), $field:literal, $code:expr, $position:expr) => {
+            #[test]
+            fn $test() {
+                let mut $expected = $init;
+                $prepare
+                for mode in 0..3 {
+                    let $bad = mode == 1;
+                    let mut $out = $init;
+
+                    let mut detail = dirty_detail();
+                    let output = if mode == 2 { core::ptr::null_mut() } else { $out.as_mut_ptr() };
+                    // SAFETY: inputs and outputs are live disjoint arrays, or a null output under test.
+                    let status = unsafe { $f($($arg,)+ output, $out.len(), &raw mut detail) };
+                    assert_eq!(status, [0, $code, 3 + 256 * $position].get(mode).copied().unwrap());
+                    text_matches(&detail.field, if mode == 1 { $field } else if mode == 2 { "out" } else { "" });
+                    assert_eq!(detail.code, status);
+                    for (got, want) in $out.iter().zip(if mode == 0 { $expected } else { $init }) { equal_bits(*got, want); }
+                }
+            }
+        };
+    }
+    macro_rules! remaining_cases {
+        ($wind_speed_power_law:ident, $wind_speed_log_law:ident, $wind_speed_site:ident, $wind_pressure_at_height:ident, $neutral_level:ident, $degree_days_from_bins:ident, $bin_energy:ident, $rc1_simulate:ident, $rc1_heat_for_setpoints:ident, $two_node_simulate:ident, $temperature_bins:ident, $stack_flows:ident) => {
+            export_probe! { wind_speed_power_law, $wind_speed_power_law, [power_law::wind_speed_power_law(5.0, 10.0, 20.0, 0.2).unwrap()], (if bad { Real::NAN } else { 5.0 }, 10.0, 20.0, 0.2), bad, 257, "speed_ref", 4, (out) }
+            export_probe! { wind_speed_log_law, $wind_speed_log_law, [power_law::wind_speed_log_law(5.0, 10.0, 20.0, 0.1).unwrap()], (if bad { Real::NAN } else { 5.0 }, 10.0, 20.0, 0.1), bad, 257, "speed_ref", 4, (out) }
+            export_probe! { wind_speed_site, $wind_speed_site, [power_law::wind_speed_site(5.0, 10.0, 0.2, 300.0, 20.0, 0.3, 400.0).unwrap()], (if bad { Real::NAN } else { 5.0 }, 10.0, 0.2, 300.0, 20.0, 0.3, 400.0), bad, 257, "speed_met", 7, (out) }
+            export_probe! { wind_pressure_at_height, $wind_pressure_at_height, [power_law::wind_pressure_at_height(1.2, 0.6, 5.0, 10.0, 20.0, 0.2).unwrap()], (if bad { Real::NAN } else { 1.2 }, 0.6, 5.0, 10.0, 20.0, 0.2), bad, 257, "rho", 6, (out) }
+            export_probe! { neutral_level, $neutral_level, [power_law::neutral_level(&[[0.0, 0.02, 0.5], [4.0, 0.02, 0.5]], 1.2, 9.81, 300.0, 280.0).unwrap()], ([[0.0, 0.02, 0.5], [4.0, 0.02, 0.5]].as_ptr(), if bad { 0 } else { 2 }, 1.2, 9.81, 300.0, 280.0), bad, 257, "leaks", 6, (out) }
+            export_probe! { degree_days_from_bins, $degree_days_from_bins, [series::degree_days_from_bins(&[10.0], &[24.0], 18.0, DegreeDayKind::Heating).unwrap()], ([10.0].as_ptr(), if bad { 0 } else { 1 }, [24.0].as_ptr(), 1, 18.0, 0), bad, 257, "bin_temps", 6, (out) }
+            export_probe! { bin_energy, $bin_energy, [series::bin_energy(&[10.0], &[24.0], 2.0, 18.0, 0.5).unwrap()], ([10.0].as_ptr(), if bad { 0 } else { 1 }, [24.0].as_ptr(), 1, 2.0, 18.0, 0.5), bad, 257, "bin_temps", 7, (out) }
+            buffer_probe! { rc1_simulate, $rc1_simulate, [123.0; 3], expected, rc1::rc1_simulate(0.01, 1e6, 600.0, 15.0, &[0.0, 2.0, -1.0], &[100.0, 80.0, 20.0], &mut expected).unwrap(), bad, out, (0.01, 1e6, 600.0, 15.0, [0.0, 2.0, -1.0].as_ptr(), if bad { 0 } else { 3 }, [100.0, 80.0, 20.0].as_ptr(), 3), "t_out", 1281, 9 }
+            buffer_probe! { rc1_heat_for_setpoints, $rc1_heat_for_setpoints, [123.0; 3], expected, rc1::rc1_heat_for_setpoints(0.01, 1e6, 600.0, 15.0, &[0.0, 2.0, -1.0], &[20.0, 18.0, 19.0], &mut expected).unwrap(), bad, out, (0.01, 1e6, 600.0, 15.0, [0.0, 2.0, -1.0].as_ptr(), if bad { 0 } else { 3 }, [20.0, 18.0, 19.0].as_ptr(), 3), "t_out", 1281, 9 }
+            buffer_probe! { two_node_simulate, $two_node_simulate, [[123.0; 2]; 1], expected, rc2::two_node_simulate(&TwoNode { c_air: 1.0, c_mass: 1.0, g_air_out: 1.0, g_air_mass: 0.0, g_mass_out: 1.0 }, 1.0, [20.0, 15.0], &[0.0], &[0.0], &[0.0], &mut expected).unwrap(), bad, out, (&RmEnergybasicTwoNode { c_air: if bad { 0.0 } else { 1.0 }, c_mass: 1.0, g_air_out: 1.0, g_air_mass: 0.0, g_mass_out: 1.0 }, 1.0, &[20.0, 15.0], [0.0].as_ptr(), 1, [0.0].as_ptr(), 1, [0.0].as_ptr(), 1), "c_air", 257, 10 }
+            buffer_probe! { temperature_bins, $temperature_bins, [1.0; 2], expected, series::temperature_bins(&[0.0, 2.0, 3.0], 0.0, 2.0, &mut expected).unwrap(), bad, out, ([0.0, 2.0, 3.0].as_ptr(), if bad { 0 } else { 3 }, 0.0, 2.0), "temps", 257, 5 }
+            #[test]
+            fn stack_flows() {
+                let leaks = [[0.0, 0.02, 0.5], [4.0, 0.02, 0.5]];
+                let mut expected: [Real; 2] = [123.0; 2];
+                let inflow = power_law::stack_flows(&leaks, 1.2, 9.81, 300.0, 280.0, &mut expected).unwrap();
+                for mode in 0..4 {
+                    let mut out = [123.0; 2]; let mut total: Real = 123.0; let mut detail = dirty_detail();
+                    let flows = if mode == 2 { core::ptr::null_mut() } else { out.as_mut_ptr() };
+                    let result = if mode == 3 { core::ptr::null_mut() } else { &raw mut total };
+                    // SAFETY: buffers are disjoint live arrays or null pointers under test.
+                    let status = unsafe { $stack_flows(leaks.as_ptr(), usize::from(mode != 1) * 2, 1.2, 9.81, 300.0, 280.0, flows, 2, result, &raw mut detail) };
+                    let code = *[0, 257, 1795, 2307].get(mode).unwrap();
+                    assert_eq!(status, code); assert_eq!(detail.code, code);
+                    text_matches(&detail.field, *["", "leaks", "out", "inflow"].get(mode).unwrap());
+                    assert_eq!(out.map(Real::to_bits), if mode == 0 { expected } else { [123.0; 2] }.map(Real::to_bits));
+                    equal_bits(total, if mode == 0 { inflow } else { 123.0 });
+                }
+            }
+        };
+    }
+    mod remaining_wide {
+        use super::*;
+        type Real = f64;
+        remaining_cases! { rm_energybasic_wind_speed_power_law, rm_energybasic_wind_speed_log_law, rm_energybasic_wind_speed_site, rm_energybasic_wind_pressure_at_height, rm_energybasic_neutral_level, rm_energybasic_degree_days_from_bins, rm_energybasic_bin_energy, rm_energybasic_rc1_simulate, rm_energybasic_rc1_heat_for_setpoints, rm_energybasic_two_node_simulate, rm_energybasic_temperature_bins, rm_energybasic_stack_flows }
+    }
+    mod remaining_narrow {
+        use super::*;
+        type Real = f32;
+        remaining_cases! { rm_energybasic_wind_speed_power_law_f32, rm_energybasic_wind_speed_log_law_f32, rm_energybasic_wind_speed_site_f32, rm_energybasic_wind_pressure_at_height_f32, rm_energybasic_neutral_level_f32, rm_energybasic_degree_days_from_bins_f32, rm_energybasic_bin_energy_f32, rm_energybasic_rc1_simulate_f32, rm_energybasic_rc1_heat_for_setpoints_f32, rm_energybasic_two_node_simulate_f32, rm_energybasic_temperature_bins_f32, rm_energybasic_stack_flows_f32 }
     }
     macro_rules! export_cases {
         ($hdd_single_triangle:ident, $cdd_single_triangle:ident, $hdd_double_triangle:ident, $cdd_double_triangle:ident, $ach_from_decay:ident, $ach_from_constant_injection:ident, $hdd_monthly_hitchin:ident, $cdd_monthly_hitchin:ident, $degree_day_regression:ident, $variable_base_fit:ident, $ach_from_decay_series:ident, $degree_days_hitchin_months:ident) => {
