@@ -80,10 +80,8 @@ sub is_list {
 
 sub argument_types {
     my ( $name, $arg, $real ) = @_;
-    return
-        'record(Math::RiceMath::EnergyBasic::FFI::'
-        . ( $real eq 'float' ? 'Net32' : 'Net' ) . ')*'
-        if $arg eq 'net';
+    my $network = $real eq 'float' ? 'Net32' : 'Net';
+    return "record(Math::RiceMath::EnergyBasic::FFI::$network)*" if $arg eq 'net';
     return "$real\[2\]"              if $arg eq 'state';
     return ( "$real\[\]", 'size_t' ) if is_list( $name, $arg );
     return 'sint32'                  if $arg eq 'kind' || $arg eq 'method';
@@ -96,9 +94,7 @@ sub flatten_input {
     croak "$arg must be an array reference" if ref $value ne 'ARRAY';
     my @flat;
     for my $item ( @{$value} ) {
-        if (   $arg eq 'months'
-            || $arg eq 'days'
-            || $arg eq 'leaks'
+        if ( $arg =~ m{\A(?:months|days|leaks)\z}xms
             || ( $arg eq 'out' && $name =~ m{two_node}xms ) )
         {
             my $size = $arg eq 'leaks' ? 3 : 2;
