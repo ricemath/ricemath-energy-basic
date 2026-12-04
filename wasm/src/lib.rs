@@ -28,8 +28,8 @@ const EMPTY_DETAIL: RmEnergybasicErrorDetail = RmEnergybasicErrorDetail {
 macro_rules! functions {
     ($($n:literal, $name:literal, $f64:ident, $f32:ident, $count:literal, [$($arg:ident),+];)+) => {
         /// Function names in call-number order.
-        pub const FUNCTION_NAMES: [&CStr; 37] = {
-            let mut names = [c""; 37];
+        pub const FUNCTION_NAMES: [&CStr; 40] = {
+            let mut names = [c""; 40];
             $(names[$n] = $name;)+
             names[29] = c"two_node_steady";
             names[30] = c"two_node_time_constants";
@@ -76,6 +76,9 @@ macro_rules! functions {
     };
 }
 functions! {
+    37, c"cdd_single_triangle", rm_energybasic_cdd_single_triangle, rm_energybasic_cdd_single_triangle_f32, 3, [a, b, c];
+    38, c"hdd_double_triangle", rm_energybasic_hdd_double_triangle, rm_energybasic_hdd_double_triangle_f32, 4, [a, b, c, d];
+    39, c"cdd_double_triangle", rm_energybasic_cdd_double_triangle, rm_energybasic_cdd_double_triangle_f32, 4, [a, b, c, d];
     36, c"hdd_single_triangle", rm_energybasic_hdd_single_triangle, rm_energybasic_hdd_single_triangle_f32, 3, [a, b, c];
     0, c"hdd_mean", rm_energybasic_hdd_mean, rm_energybasic_hdd_mean_f32, 3, [a, b, c];
     1, c"cdd_mean", rm_energybasic_cdd_mean, rm_energybasic_cdd_mean_f32, 3, [a, b, c];

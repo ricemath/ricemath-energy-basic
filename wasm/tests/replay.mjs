@@ -64,7 +64,7 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
 assert.equal(rows, end, 'R count equals END');
 assert.equal(rows, 5052, 'complete fixture set');
 assert.deepEqual(counts, { f64: 2526, f32: 2526 });
-assert.equal(m.functionNames.length, 37);
+assert.equal(m.functionNames.length, 40);
 // The original fixture set covers the first 36 entries; triangle has native core bit tests.
 for (const name of m.functionNames.slice(0, 36)) assert.ok(seen.has(name), `no R line for ${name}`);
 assert.equal(differences, 0, 'native/wasm differences');
