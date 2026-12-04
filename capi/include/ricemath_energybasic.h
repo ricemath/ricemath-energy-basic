@@ -155,6 +155,42 @@ int32_t rm_energybasic_leakage_area_f32(float c, float n, float dp_ref, float rh
 /* The superposition `(q_stack^(1/n) + q_wind^(1/n) + b (q_stack q_wind)^(1/(2n)))^n`. Use consistent units; stack temperatures are absolute. */
 int32_t rm_energybasic_superpose_flows(double q_stack, double q_wind, double n, double b, double *out, rm_energybasic_error_detail *detail);
 int32_t rm_energybasic_superpose_flows_f32(float q_stack, float q_wind, float n, float b, float *out, rm_energybasic_error_detail *detail);
+/* See the core hdd_single_triangle contract. */
+int32_t rm_energybasic_hdd_single_triangle(double t_min, double t_max, double base, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_hdd_single_triangle_f32(float t_min, float t_max, float base, float *out, rm_energybasic_error_detail *detail);
+/* See the core hdd_double_triangle contract. */
+int32_t rm_energybasic_hdd_double_triangle(double t_min, double t_max, double t_min_next, double base, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_hdd_double_triangle_f32(float t_min, float t_max, float t_min_next, float base, float *out, rm_energybasic_error_detail *detail);
+/* See the core cdd_single_triangle contract. */
+int32_t rm_energybasic_cdd_single_triangle(double t_min, double t_max, double base, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_cdd_single_triangle_f32(float t_min, float t_max, float base, float *out, rm_energybasic_error_detail *detail);
+/* See the core cdd_double_triangle contract. */
+int32_t rm_energybasic_cdd_double_triangle(double t_min, double t_max, double t_min_next, double base, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_cdd_double_triangle_f32(float t_min, float t_max, float t_min_next, float base, float *out, rm_energybasic_error_detail *detail);
+/* See the core ach_from_decay contract. */
+int32_t rm_energybasic_ach_from_decay(double c0, double c1, double c_out, double dt, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_ach_from_decay_f32(float c0, float c1, float c_out, float dt, float *out, rm_energybasic_error_detail *detail);
+/* See the core ach_from_constant_injection contract. */
+int32_t rm_energybasic_ach_from_constant_injection(double rate, double conc, double c_out, double volume, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_ach_from_constant_injection_f32(float rate, float conc, float c_out, float volume, float *out, rm_energybasic_error_detail *detail);
+/* See the core hdd_monthly_hitchin contract. */
+int32_t rm_energybasic_hdd_monthly_hitchin(double t_mean, double base, double k, double days, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_hdd_monthly_hitchin_f32(float t_mean, float base, float k, float days, float *out, rm_energybasic_error_detail *detail);
+/* See the core cdd_monthly_hitchin contract. */
+int32_t rm_energybasic_cdd_monthly_hitchin(double t_mean, double base, double k, double days, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_cdd_monthly_hitchin_f32(float t_mean, float base, float k, float days, float *out, rm_energybasic_error_detail *detail);
+/* See the core degree_day_regression contract; arrays use separate lengths. */
+int32_t rm_energybasic_degree_day_regression(const double *t_mean, size_t t_len, const double *energy, size_t e_len, double base, int32_t kind, double out[3], rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_degree_day_regression_f32(const float *t_mean, size_t t_len, const float *energy, size_t e_len, float base, int32_t kind, float out[3], rm_energybasic_error_detail *detail);
+/* See the core variable_base_fit contract; arrays use separate lengths. */
+int32_t rm_energybasic_variable_base_fit(const double *t_mean, size_t t_len, const double *energy, size_t e_len, int32_t kind, double base_lo, double base_hi, size_t steps, double out[4], rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_variable_base_fit_f32(const float *t_mean, size_t t_len, const float *energy, size_t e_len, int32_t kind, float base_lo, float base_hi, size_t steps, float out[4], rm_energybasic_error_detail *detail);
+/* See the core ach_from_decay_series contract; arrays use separate lengths. */
+int32_t rm_energybasic_ach_from_decay_series(const double *times, size_t t_len, const double *conc, size_t c_len, double c_out, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_ach_from_decay_series_f32(const float *times, size_t t_len, const float *conc, size_t c_len, float c_out, float *out, rm_energybasic_error_detail *detail);
+/* See the core degree_days_hitchin_months contract; arrays use separate lengths. */
+int32_t rm_energybasic_degree_days_hitchin_months(const double *months, size_t n, double base, double k, int32_t kind, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_degree_days_hitchin_months_f32(const float *months, size_t n, float base, float k, int32_t kind, float *out, rm_energybasic_error_detail *detail);
 int32_t rm_energybasic_error_kind(int32_t code);
 const char *rm_energybasic_error_kind_name(int32_t code);
 const char *rm_energybasic_version(void);
