@@ -1,0 +1,11 @@
+Name: ricemath-energybasic
+Version: 0.1.0
+Date: 2026-12-04
+Title: Building Energy Calculations
+Author: Copyright (c) 2026 Kevin J. Rice
+Maintainer: Copyright (c) 2026 Kevin J. Rice
+Description: Checked degree days, infiltration and RC thermal models through
+ the stateless RiceMath C library. Includes a platform-specific MEX gateway.
+Categories: Engineering
+License: MIT OR Apache-2.0
+Depends: octave (>= 8.0.0)
