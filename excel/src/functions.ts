@@ -201,30 +201,6 @@ export function sherman_grimsrud_flow(
 }
 
 /**
- * Returns infiltration flow with a shelter factor.
- * @customfunction ENHANCED_FLOW
- * @param c Flow coefficient, finite and nonnegative; units match the coefficients.
- * @param n Dimensionless exponent, finite, greater than zero and at most one.
- * @param dt Temperature difference, finite, either sign; units match the coefficients.
- * @param wind Wind speed, finite and nonnegative; units match the coefficients.
- * @param c_stack Stack coefficient, finite and nonnegative; caller supplies consistent units.
- * @param c_wind Wind coefficient, finite and nonnegative; caller supplies consistent units.
- * @param shelter Dimensionless shelter factor, finite and nonnegative.
- * @returns Flow in the volume/time unit of the coefficients.
- */
-export function enhanced_flow(
-  c: number,
-  n: number,
-  dt: number,
-  wind: number,
-  c_stack: number,
-  c_wind: number,
-  shelter: number,
-): number {
-  return call(() => engine().f64.enhancedFlow(c, n, dt, wind, c_stack, c_wind, shelter));
-}
-
-/**
  * Converts volume flow per second to air changes per hour.
  * @customfunction AIR_CHANGES_PER_HOUR
  * @param flow Volume flow per second, finite and nonnegative.
@@ -233,26 +209,6 @@ export function enhanced_flow(
  */
 export function air_changes_per_hour(flow: number, volume: number): number {
   return call(() => engine().f64.airChangesPerHour(flow, volume));
-}
-
-/**
- * Returns pressure from the stack effect.
- * @customfunction STACK_PRESSURE
- * @param rho_out Outside density, finite and positive (for example kg/m^3).
- * @param g Gravity, finite and positive (for example m/s^2).
- * @param height Height from the neutral plane, finite, either sign (for example m).
- * @param t_in Inside absolute temperature, finite and positive (for example K).
- * @param t_out Outside absolute temperature, finite and positive, in the same unit.
- * @returns Pressure in consistent units (Pa for SI inputs).
- */
-export function stack_pressure(
-  rho_out: number,
-  g: number,
-  height: number,
-  t_in: number,
-  t_out: number,
-): number {
-  return call(() => engine().f64.stackPressure(rho_out, g, height, t_in, t_out));
 }
 
 /**

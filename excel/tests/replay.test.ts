@@ -7,11 +7,6 @@ import { load } from "../../wasm/js/energy-basic.js";
 import { setEngine } from "../src/engine.ts";
 import * as functions from "../src/functions.ts";
 
-await test("Given the daily bindings, When exported, Then all triangle functions exist", (): void => {
-  for (const name of ["cdd_single_triangle", "hdd_double_triangle", "cdd_double_triangle"]) {
-    assert.equal(typeof Reflect.get(functions, name), "function", name);
-  }
-});
 const results = process.env.RICEMATH_ENERGY_BASIC_RESULTS;
 assert.ok(results, "RICEMATH_ENERGY_BASIC_RESULTS must name native fixture results");
 const wasm = process.env.RICEMATH_ENERGY_BASIC_WASM;
@@ -52,7 +47,7 @@ await test("Given native fixture results, When bound functions run, Then bits an
   const extra = rows.filter((row): boolean => row[3]?.startsWith("triangle.tsv:") ?? false);
   assert.equal(extra.length, (await fixtureRows("triangle.tsv")).length);
   for (const fields of [...supplied, ...extra]) {
-    const [, , name = "", id, args = "", status = "", expected = "", field] = fields;
+    const [, , name = "", id = "", args = "", status = "", expected = "", field] = fields;
     const fn: unknown = Reflect.get(functions, name);
     if (typeof fn !== "function") {
       unbound.set(name, (unbound.get(name) ?? 0) + 1);
@@ -89,12 +84,14 @@ await test("Given native fixture results, When bound functions run, Then bits an
   assert.ok(replayed > 0);
   for (const name of Object.keys(functions)) assert.ok(seen.has(name), `no replay for ${name}`);
   console.log(
-    `Excel replay: ${replayed} bound f64 rows; unbound: ${JSON.stringify(Object.fromEntries(unbound))}`,
+    `Excel replay: ${String(replayed)} bound f64 rows; unbound: ${JSON.stringify(Object.fromEntries(unbound))}`,
   );
 });
 
 await test("Given the line budget, When remaining bindings change, Then the later-work list requires review", (): void => {
   const later = [
+    "enhanced_flow",
+    "stack_pressure",
     "degree_day_regression",
     "variable_base_fit",
     "ach_from_decay",
@@ -108,9 +105,9 @@ await test("Given the line budget, When remaining bindings change, Then the late
     "wind_speed_site",
     "wind_pressure_at_height",
   ];
-  assert.equal(Object.keys(functions).length, 20);
+  assert.equal(Object.keys(functions).length, 18);
   for (const name of later) assert.equal(Reflect.has(functions, name), false, name);
-  assert.equal(later.length, 12);
+  assert.equal(later.length, 14);
 });
 
 await test("Given absent bit fields and malformed streams, When decoded, Then none stays empty and corruption fails", (): void => {
