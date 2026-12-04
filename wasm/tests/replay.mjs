@@ -30,6 +30,66 @@ function raw(type, name, args) {
   const bytes = new Uint8Array(e.memory.buffer, fieldPtr, 32);
   return { code, field: new TextDecoder().decode(bytes.subarray(0, bytes.indexOf(0))) || '-' };
 }
+// Rebuild public wrapper arguments from the same ABI shapes used by the producer.
+const shapes = {
+  degree_days_hitchin_months: [3, [2], [3, 0, 1, 2]],
+  ach_from_decay_series: [1, [1, 1], [1, 2, 0]],
+  degree_day_regression: [2, [1, 1], [2, 3, 0, 1]],
+  variable_base_fit: [4, [1, 1], [4, 5, 0, 1, 2, 3]],
+  neutral_level: [4, [3], [4, 0, 1, 2, 3]],
+  stack_flows: [4, [3, 1], [4, 0, 1, 2, 3, 5]],
+  rc1_simulate: [4, [1, 1, 1], [0, 1, 2, 3, 4, 5, 6]],
+  rc1_heat_for_setpoints: [4, [1, 1, 1], [0, 1, 2, 3, 4, 5, 6]],
+  two_node_simulate: [8, [1, 1, 1, 2], [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11]],
+  temperature_bins: [2, [1, 1], [2, 0, 1, 3]],
+  degree_days_from_bins: [2, [1, 1], [2, 3, 0, 1]],
+  bin_energy: [3, [1, 1], [3, 4, 0, 1, 2]],
+};
+function publicCall(type, name, values) {
+  let args = Array.from(values);
+  if (shapes[name]) {
+    const [count, widths, order] = shapes[name];
+    const parts = args.splice(0, count);
+    for (const width of widths) {
+      const count = args.shift();
+      const list = args.splice(0, count * width);
+      parts.push(width === 1 ? list : Array.from({ length: count }, () => list.splice(0, width)));
+    }
+    assert.equal(args.length, 0);
+    args = order.map((i) => parts[i]);
+  }
+  if (name.startsWith('two_node_')) {
+    const [cAir, cMass, gAirOut, gAirMass, gMassOut] = args.splice(0, 5);
+    if (name === 'two_node_step' || name === 'two_node_simulate') {
+      const state = args.splice(1, 2);
+      args.splice(1, 0, state);
+    }
+    args.unshift({ cAir, cMass, gAirOut, gAirMass, gMassOut });
+  } else if (name === 'power_law_fit') {
+    const [dpLen, qLen] = args.splice(0, 2);
+    args = [args.splice(0, dpLen), args.splice(0, qLen)];
+  } else if (name === 'hdd_hourly' || name === 'cdd_hourly') {
+    const base = args.shift();
+    args = [args, base];
+  } else if (name === 'degree_day_sum') {
+    const [base, kind, method] = args.splice(0, 3);
+    const days = Array.from({ length: args.length / 2 }, () => args.splice(0, 2));
+    args = [days, base, ['heating', 'cooling'][kind], ['mean', 'met_office', 'single_sine'][method]];
+  }
+  try {
+    const member = name.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
+    const value = m[type][member](...args);
+    const result = typeof value === 'number' ? [value] : Array.isArray(value) ? value.flat()
+      : name === 'power_law_fit' ? [value.c, value.n, value.rSquared]
+      : name === 'variable_base_fit' ? [value.base, value.intercept, value.slope, value.rSquared]
+      : [value.intercept, value.slope, value.rSquared];
+    if (name === 'stack_flows') result.push(...args.at(-1));
+    return { code: 0, values: Float64Array.from(result) };
+  } catch (error) {
+    if (!(error instanceof EnergyBasicError)) throw error;
+    return { code: error.code, field: error.field || '-' };
+  }
+}
 const counts = { f64: 0, f32: 0 };
 const seen = new Set();
 let end;
@@ -50,6 +110,10 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
   assert.ok(Object.hasOwn(counts, type), `precision ${type}`);
   assert.match(status, /^\d+$/);
   const got = raw(type, name, decode(args));
+  const wrapped = publicCall(type, name, decode(args));
+  assert.equal(wrapped.code, got.code, `${type} ${name} wrapper status`);
+  if (got.code === 0) assert.equal(hex(wrapped.values), hex(got.values), `${type} ${name} wrapper bits`);
+  else assert.equal(wrapped.field, got.field, `${type} ${name} wrapper field`);
   const expected = Number(status);
   const same = got.code === expected && (expected === 0
     ? hex(got.values) === results : got.field === field);
