@@ -24,13 +24,13 @@ static mxArray *evaluate(const Binding *binding, int count, const mxArray **args
             mxIsComplex(args[j]) || mxIsSparse(args[j]) ||
             mxGetClassID(args[j]) != precision ||
             mxGetNumberOfDimensions(args[j]) != dimensions ||
-            memcmp(shape, mxGetDimensions(args[j]), dimensions * sizeof(*shape)) != 0) {
+            memcmp(shape, mxGetDimensions(args[j]), (size_t)dimensions * sizeof(*shape)) != 0) {
             fail("Expected matching full real single or double arrays"); return NULL;
         }
     }
     mxArray *result = mxCreateNumericArray(dimensions, shape, precision, mxREAL);
     const size_t width = mxGetElementSize(result);
-    for (size_t k = 0; k < mxGetNumberOfElements(result); ++k) {
+    for (size_t k = 0; k < (size_t)mxGetNumberOfElements(result); ++k) {
         rm_energybasic_error_detail detail = {0};
         Invoke invoke = precision == mxSINGLE_CLASS ? binding->narrow : binding->wide;
         const int32_t status = invoke(args, k, (char *)mxGetData(result) + k * width, &detail);
@@ -57,11 +57,11 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
     if (strcmp(name, "version") == 0 && nrhs == 1) {
         result = mxCreateString(rm_energybasic_version());
     } else if (strcmp(name, "functions") == 0 && nrhs == 1) {
-        result = mxCreateCellMatrix(1, count + 1);
+        result = mxCreateCellMatrix(1, (mwSize)(count + 1));
         for (size_t i = 0; i < count; ++i) {
-            mxSetCell(result, i, mxCreateString(bindings[i].name));
+            mxSetCell(result, (mwIndex)i, mxCreateString(bindings[i].name));
         }
-        mxSetCell(result, count, mxCreateString("version"));
+        mxSetCell(result, (mwIndex)count, mxCreateString("version"));
     } else {
         for (size_t i = 0; i < count; ++i) {
             if (strcmp(name, bindings[i].name) == 0) {
