@@ -14,3 +14,4 @@ Gate rerun with writable XDG cache passed the initial lint and workspace tests a
 Writable cache resolved the environment failure: Go staticcheck/golangci-lint report 0 issues. Gate now runs Go race tests and benchmarks, followed by Perl and MATLAB checks.
 Go race tests and one-pass benchmarks passed; gate now cross-builds the Go package for its declared platforms. No additional source fixes needed.
 Go cross-builds passed. Perl syntax, POD and Perl::Critic checks pass for the entire distribution; gate is checking perltidy before running all Perl tests.
+Completed: XDG_CACHE_HOME=/tmp/energy-perl3-cache nice -n 10 tools/gate.sh exited 0 with final line GATE GREEN; all 1045 Perl assertions and MATLAB checks passed. All four retained conflict findings are resolved, with original function coverage preserved.
