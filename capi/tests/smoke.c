@@ -207,10 +207,10 @@ static void FN(remaining, S)(void) \
     EXACT(wind_speed_log_law, 5, 5, 10, 10, (T)0.1); \
     EXACT(wind_speed_site, 5, 5, 10, 0, 300, 10, 0, 300); \
     EXACT(wind_pressure_at_height, 25, 2, 1, 5, 10, 10, 0); \
-    EXACT(neutral_level, 0, leaks, 2, (T)1.2, (T)9.81, 280, 280); \
+    EXACT(neutral_level, 0, leaks, 1, (T)1.2, (T)9.81, 300, 280); \
     EXACT(degree_days_from_bins, 16, t, 2, hours, 2, 18, 0); \
     EXACT(bin_energy, 1536, t, 2, hours, 2, 2, 18, (T)0.5); \
-    CHECK(FN(stack_flows, S)(leaks, 2, (T)1.2, (T)9.81, 280, 280, out, 2, &x, NULL) == 0 && x == 0 && out[0] == 0 && out[1] == 0); \
+    CHECK(FN(stack_flows, S)(leaks, 1, (T)1.2, (T)9.81, 300, 280, out, 2, &x, NULL) == 0 && x == 0 && out[0] == 0 && out[1] == 0); \
     CHECK(FN(rc1_simulate, S)(1, 10, 0, 20, t, 2, q, 2, out, 2, NULL) == 0 && out[0] == 20 && out[1] == 20); \
     CHECK(FN(rc1_heat_for_setpoints, S)(1, 10, 1, 10, t, 2, t, 2, out, 2, NULL) == 0 && out[0] == 0 && out[1] == 0); \
     CHECK(FN(two_node_simulate, S)(&net, 0, t, t, 1, q, 1, q, 1, pair, 1, NULL) == 0 && pair[0] == 10 && pair[1] == 10); \
