@@ -24,3 +24,5 @@ The gate stopped because staticcheck tried to write its cache outside the writab
 The gate rerun has passed the repeated Rust checks with writable cache settings. No source or configuration files changed for the cache workaround.
 
 The gate reached Go lint and found the checked assertion pushed invoke past the local 40-statement limit. Extracted assertion checking into a small helper; running both Go lint configurations before the final gate.
+
+Both Go lint configurations report zero issues after helper extraction. Final gate rerun is underway with writable caches; no remaining source changes are planned.
