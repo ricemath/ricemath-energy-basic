@@ -5,3 +5,5 @@ CodeGraph found no matching Python symbols; direct inspection showed both findin
 I reproduced the Vulture findings and extended the existing signature test to verify both metadata attributes in both precisions.
 Focused tests exposed package initialization appending the native C symbol to each public docstring; the metadata assertion must include that existing suffix.
 Ruff strict checks and lint baseline validation pass. The full gate is running.
+Corrected the docstring expectation to include the package-provided native-symbol suffix; all 30 general-wrapper tests now pass in 0.18 seconds.
+The first gate loaded the earlier assertion while it was being corrected; rerunning the complete gate against the final test.
