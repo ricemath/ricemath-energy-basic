@@ -10,7 +10,11 @@ sub throw {
     my ( $class, $detail ) = @_;
     my $status = $detail->code;
     my $kind   = $status & 255;
-    my %error  = (
+    my $field  = $detail->field;
+    my $reason = $detail->reason;
+    $field  =~ s{\x00.*\z}{}xms;
+    $reason =~ s{\x00.*\z}{}xms;
+    my %error = (
         status    => $status,
         kind      => $kind,
         kind_name => (qw(ok invalid_input no_value null_pointer panic unknown_error))[$kind],
@@ -19,9 +23,10 @@ sub throw {
         position  => ( $status >> 8 ) ? ( $status >> 8 ) - 1 : undef
     );
     my @fields = qw(expected found index expected_value found_value);
+
     for my $i ( 0 .. $#fields ) {
-        my $field = $fields[$i];
-        $error{$field} = $detail->$field if $detail->set & ( 1 << $i );
+        my $numeric_field = $fields[$i];
+        $error{$numeric_field} = $detail->$numeric_field if $detail->set & ( 1 << $i );
     }
     my $type = $names[$kind] // 'UnknownError';
     croak bless \%error, "${class}::$type";

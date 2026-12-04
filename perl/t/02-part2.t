@@ -1,5 +1,7 @@
+package main;
 use strict;
 use warnings;
+use Carp qw(croak);
 use Test2::V0;
 use JSON::PP                    qw(decode_json);
 use Math::RiceMath::EnergyBasic ();
@@ -51,7 +53,7 @@ my $no_value = dies { Math::RiceMath::EnergyBasic::power_law_fit( [ 1, 1 ], [ 2,
 isa_ok( $no_value, ['Math::RiceMath::EnergyBasic::Error::NoValue'] );
 my $source = 'perl/lib/Math/RiceMath/EnergyBasic.pm';
 $source = 'lib/Math/RiceMath/EnergyBasic.pm' if !-f $source;
-open my $fh, '<', $source or die "Cannot read $source: $!";
+open my $fh, '<', $source or croak "Cannot read $source: $!";
 my $pod = do { local $/ = undef; <$fh> };
 close $fh;
 
@@ -59,6 +61,7 @@ for my $name (@Math::RiceMath::EnergyBasic::EXPORT_OK) {
     like( $pod, qr/\b\Q$name\E\b/xms, "$name documented" );
 }
 done_testing;
+1;
 __DATA__
 ["balance_point",[20.0,200.0,100.0],"4032000000000000","41900000"]
 ["balance_point",[22.0,150.0,75.0],"4034000000000000","41a00000"]
