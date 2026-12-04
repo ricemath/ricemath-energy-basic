@@ -106,7 +106,7 @@ is( $bad_length->field, 'q', 'independent slice lengths preserved' );
     );
 }
 {
-    local $ENV{RICEMATH_ENERGY_BASIC_LIB};
+    local $ENV{RICEMATH_ENERGY_BASIC_LIB} = undef;
     delete $ENV{RICEMATH_ENERGY_BASIC_LIB};
     local $ENV{PERL5LIB} = join ':', @INC;
     my $program = 'chdir File::Spec->tmpdir or die $!; '
