@@ -486,7 +486,7 @@ export function cdd_double_sine(t_min: number, t_max: number, t_min_next: number
  * @param t_min Minimum, finite, in degrees.
  * @param t_max Maximum, finite and at least t_min, in degrees.
  * @param base Base temperature, finite, in degrees.
- * @param upper Upper cutoff, finite and at least base, in degrees.
+ * @param upper Upper cutoff, finite and greater than base, in degrees.
  * @returns Degree days in temperature-days.
  */
 export function cdd_single_sine_horizontal(t_min: number, t_max: number, base: number, upper: number): number {
@@ -498,7 +498,7 @@ export function cdd_single_sine_horizontal(t_min: number, t_max: number, base: n
  * @param t_min Minimum, finite, in degrees.
  * @param t_max Maximum, finite and at least t_min, in degrees.
  * @param base Base temperature, finite, in degrees.
- * @param upper Upper cutoff, finite and at least base, in degrees.
+ * @param upper Upper cutoff, finite and greater than base, in degrees.
  * @returns Degree days in temperature-days.
  */
 export function cdd_single_sine_vertical(t_min: number, t_max: number, base: number, upper: number): number {
@@ -511,7 +511,7 @@ export function cdd_single_sine_vertical(t_min: number, t_max: number, base: num
  * @param t_max Maximum, finite and at least t_min, in degrees.
  * @param t_min_next Next minimum, finite and at most t_max, in degrees.
  * @param base Base temperature, finite, in degrees.
- * @param upper Upper cutoff, finite and at least base, in degrees.
+ * @param upper Upper cutoff, finite and greater than base, in degrees.
  * @returns Degree days in temperature-days.
  */
 export function cdd_double_sine_horizontal(t_min: number, t_max: number, t_min_next: number, base: number, upper: number): number {
@@ -524,7 +524,7 @@ export function cdd_double_sine_horizontal(t_min: number, t_max: number, t_min_n
  * @param t_max Maximum, finite and at least t_min, in degrees.
  * @param t_min_next Next minimum, finite and at most t_max, in degrees.
  * @param base Base temperature, finite, in degrees.
- * @param upper Upper cutoff, finite and at least base, in degrees.
+ * @param upper Upper cutoff, finite and greater than base, in degrees.
  * @returns Degree days in temperature-days.
  */
 export function cdd_double_sine_vertical(t_min: number, t_max: number, t_min_next: number, base: number, upper: number): number {
