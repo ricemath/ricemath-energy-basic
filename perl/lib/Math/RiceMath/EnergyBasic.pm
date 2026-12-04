@@ -61,8 +61,7 @@ Math::RiceMath::EnergyBasic - Perl binding of the ricemath-energy-basic C librar
 
 Functions use the Rust argument order and consistent caller-selected units.
 Slice inputs are array references; months are array references of [mean, days]
-pairs. Kind is 0 for heating or 1 for cooling. Results are scalars, except fits:
-power_law_fit returns {c, n, r_squared}; degree_day_regression returns
+pairs. Kind is 0 for heating or 1 for cooling. Results are scalars, except fits: power_law_fit returns {c, n, r_squared}; degree_day_regression returns
 {intercept, slope, r_squared}; variable_base_fit also returns base.
 The _f32 variants compute in single precision.
 
