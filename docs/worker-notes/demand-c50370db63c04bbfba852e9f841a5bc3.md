@@ -9,3 +9,4 @@ Kept the implementation within the 400-line budget using the repository's existi
 Full gate caught C cognitive-complexity and declaration-style findings in the expanded smoke function. Split it into triangle, tracer, Hitchin and regression checks without adding exceptions.
 C lint now passes after splitting smoke checks and removing a redundant expected-value cast flagged by cppcheck. The full gate is running again; no lint baseline changes were needed.
 Workspace tests passed, including all new boundary and fixture replay checks. The gate is now checking no_std mode and the remaining binding/build validations; all requested functions were exported, with none skipped.
+C-specific gate checks passed: generated header and symbols agree, C99/C++11 headers compile, microcontroller no_std static library builds, and smoke reports 195 checks. WebAssembly replay also passed all 5,052 rows.
