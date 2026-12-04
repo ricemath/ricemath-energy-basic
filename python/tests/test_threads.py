@@ -8,9 +8,12 @@ from time import monotonic
 from typing import Any
 
 import pytest
+from test_replay import FUNCTIONS, fixture_lines
+
+# isort: split
+
 import ricemath_energy_basic as energy
 from ricemath_energy_basic._native import LIB
-from test_replay import FUNCTIONS, fixture_lines
 
 
 def call_result(call: tuple) -> tuple:

@@ -184,9 +184,8 @@ def _make_step(*, single: bool) -> Callable[..., tuple[float, float]]:
         )
 
     call.__name__ = call.__qualname__ = "two_node_step" + ("_f32" if single else "")
-    call.__doc__ = (
-        "Return the (air, mass) temperatures after one exact step"
-        + (" in f32." if single else ".")
+    call.__doc__ = "Return the (air, mass) temperatures after one exact step" + (
+        " in f32." if single else "."
     )
     call.__annotations__ = {
         **{name: parameter.annotation for name, parameter in signature.parameters.items()},

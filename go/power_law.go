@@ -122,11 +122,11 @@ func SuperposeFlows[T Float](qStack, qWind, n, b T) (T, error) {
 	return finite(powf(inner, n), "overflow")
 }
 
-func neutralInputs[T Float](leaks [][3]T, p [4]T) (T, T, error) {
+func neutralInputs[T Float](leaks [][3]T, p [4]T) (lo, hi T, err error) {
 	if len(leaks) == 0 {
 		return 0, 0, &InvalidInputError{Name: "leaks", Reason: "must not be empty"}
 	}
-	lo, hi := leaks[0][0], leaks[0][0]
+	lo, hi = leaks[0][0], leaks[0][0]
 	for _, v := range leaks {
 		if err := check("z", v[0], finiteRule); err != nil {
 			return 0, 0, err

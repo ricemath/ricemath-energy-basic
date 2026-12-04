@@ -6,6 +6,9 @@ import struct
 from pathlib import Path
 
 import pytest
+
+# isort: split
+
 import ricemath_energy_basic as energy
 from ricemath_energy_basic._scalar import DAILY
 
