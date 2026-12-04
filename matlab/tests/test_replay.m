@@ -76,11 +76,11 @@ function values = decode_bits(text)
         values = [];
         return
     end
-    hex = strsplit(text, ',');
-    assert(all(cellfun(@(word) numel(word) == 16, hex)));
-    bits = bitor(bitshift(uint64(cellfun(@(word) hex2dec(word(1:8)), hex)), 32), ...
-                 uint64(cellfun(@(word) hex2dec(word(9:16)), hex)));
-    values = typecast(bits, 'double');
+    hex = char(strsplit(text, ','));
+    assert(size(hex, 2), 16);
+    bits = bitor(bitshift(uint64(hex2dec(hex(:, 1:8))), 32), ...
+                 uint64(hex2dec(hex(:, 9:16))));
+    values = typecast(bits, 'double').';
 end
 
 function args = wrapper_args(name, values)
