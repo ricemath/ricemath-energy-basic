@@ -12,3 +12,4 @@ Rerunning the unchanged gate with XDG_CACHE_HOME and TMPDIR under target/; this 
 The gate rerun is in progress using workspace-local caches; the existing implementation remains unchanged.
 Workspace-local caches resolved the staticcheck failure; golangci-lint reports 0 issues without source or gate changes.
 The full gate continues through the language binding tests toward the XLL harness.
+Go tests, cross builds, Perl lint, and all 1045 Perl tests passed; the gate is checking MATLAB and later bindings.
