@@ -20,6 +20,7 @@ export interface TwoNode {
 export interface PowerLawFit { c: number; n: number; rSquared: number; }
 export interface Functions {
   call(name: string, args: number[]): Float64Array;
+  hddSingleTriangle(tMin: number, tMax: number, base: number): number;
   hddMean(tMin: number, tMax: number, base: number): number;
   cddMean(tMin: number, tMax: number, base: number): number;
   hddMetOffice(tMin: number, tMax: number, base: number): number;

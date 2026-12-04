@@ -33,6 +33,7 @@ function network(net) {
 /** @type {Entry[]} */
 const members = [
   ...[
+    "hddSingleTriangle",
     "hddMean",
     "cddMean",
     "hddMetOffice",
