@@ -57,7 +57,7 @@ Degree days use one temperature scale throughout. RC models need consistent ener
 temperature and time units. Infiltration coefficients must match the caller's units;
 flow is volume per second and air changes are per hour. Stack temperatures are absolute.
 
-The table lists the 48 calculation functions, without the prefix or `_f32` suffix.
+The table lists the 60 calculation functions, without the prefix or `_f32` suffix.
 Arguments shown exclude the final `out, detail`. An unmarked result is one real value.
 For daily functions `t_min_next` is the following day's minimum.
 
@@ -115,6 +115,29 @@ Each slice has its own length, so mismatches reach core validation.
 adjacent `[t_mean, days]` pairs and writes one sum. Each has an `_f32` twin.
 These functions retain the core units, validation and operation order.
 
+The final appended functions (each with an `_f32` twin) are:
+`wind_speed_power_law(speed_ref, z_ref, z, alpha)`,
+`wind_speed_log_law(speed_ref, z_ref, z, z0)`,
+`wind_speed_site(speed_met, z_met, alpha_met, delta_met, z, alpha, delta)`,
+`wind_pressure_at_height(rho, cp, speed_ref, z_ref, z, alpha)`,
+`neutral_level(leaks, leaks_len, rho_out, g, t_in, t_out)`,
+`stack_flows(leaks, leaks_len, rho_out, g, t_in, t_out, out, out_len, result, detail)`,
+`rc1_simulate(r, c, dt, t0, t_out, t_out_len, q, q_len, out, out_len, detail)`,
+`rc1_heat_for_setpoints(r, c, dt, t0, t_out, t_out_len, t_set, t_set_len, out, out_len, detail)`,
+`two_node_simulate(net, dt, state, t_out, t_out_len, q_air, q_air_len, q_mass, q_mass_len, out, out_len, detail)`,
+`temperature_bins(temps, temps_len, lowest, width, hours, hours_len, detail)`,
+`degree_days_from_bins(bin_temps, bin_temps_len, hours, hours_len, base, kind)`,
+and `bin_energy(bin_temps, bin_temps_len, hours, hours_len, ua, balance, efficiency)`.
+Signatures without explicit output arguments end in `out, detail`.
+Leaks contain `leaks_len` adjacent `[height, coefficient, exponent]` triples.
+Simulation lengths count time steps; two-node output stores adjacent `[air, mass]`
+pairs. Output lengths count scalar entries or pairs respectively. `stack_flows`
+writes per-opening flows and scalar total inflow in `result`. `temperature_bins`
+increments existing nonnegative counts. Each slice length is checked independently.
+These mutable slice outputs follow the core contract and may be partially written
+on arithmetic error; scalar results remain unchanged on error. Buffers must not overlap.
+
+
 `temps` contains `n` hourly values. `days` contains `2*n` real values in adjacent
 `[t_min, t_max]` pairs; `n` counts days. The fit reads `dp_len` pressures and `q_len`
 flows in matching order. `state` and two-node temperature outputs have two values in
@@ -167,7 +190,8 @@ static name above (`unknown` for an unrecognized kind).
 These three functions have no detail argument. Returned text pointers are static;
 do not free them. Text arrays inside a detail belong to the caller's struct.
 
-Only success writes `out`; errors leave it unchanged. Every pointer argument except
+Only success writes scalar outputs; errors leave them unchanged. Mutable slices follow
+the exceptions documented above. Every pointer argument except
 `detail` must be nonnull, even with length 0. Null checks precede every other check;
 the first null in C parameter order determines the code. Nonnull pointers must be
 aligned and valid for the documented lengths, with readable inputs and writable outputs.
