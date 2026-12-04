@@ -3,3 +3,4 @@ Read the plan and existing wrappers first; write failing Node tests before imple
 Keep the generator deterministic and dependency free, and validate the runtime registration against generated ids.
 Run focused Excel checks and the repository gate; leave git writes to the launcher.
 Wrote metadata drift, missing documentation, registration coverage and invalid-manifest tests first; they fail because the add-in script is absent. External documentation is unavailable under the network and provenance/path restrictions; using local interfaces without importing external files.
+- 2026-12-04T16:04:22Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: docs/worker-notes/demand-8d146ba5182a42efb8ebcc9f176a482b.md, excel/tests/addin.test.ts.
