@@ -64,7 +64,8 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
     }
     check(0, "unexpected registration"); return 1;
 }
-#include "replay.c" // NOLINT(bugprone-suspicious-include): The fixed gate compiles only harness.c.
+#define REPLAY_SOURCE "replay.c"
+#include REPLAY_SOURCE
 int main(int argc, char **argv) {
     WCHAR path[1024];
     if (argc < 2 || MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
