@@ -35,3 +35,12 @@ repository CPU limit. The initial full run found 58 mutants: 2 missed, 42 caught
 unviable, the same timeout and zero missed mutants; both listed comparisons are
 now caught. All five new tests complete in under 0.01 seconds per test in the
 focused runs. No original-code defect was found.
+
+The full gate passed every stage through the XLL cross build and lint, but could
+not run the final XLL UDF harness under Wine: wineserver attempts to create
+`/run/user/1000/wine/server-2d-6b605e8` on a read-only filesystem. Setting
+`XDG_RUNTIME_DIR` under `target/` did not change that Wine path. An earlier
+Staticcheck cache restriction was resolved with `XDG_CACHE_HOME` under `target/`.
+The gate therefore exited 1 without `GATE GREEN`; its final Wine harness still
+needs an environment with writable Wine runtime storage. Workspace tests,
+including all five new tests, passed in the gate.
