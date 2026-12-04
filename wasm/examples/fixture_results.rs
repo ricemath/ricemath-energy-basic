@@ -198,90 +198,35 @@ fn emit<T: Float>(file: &str, text: &str, out: &mut impl Write) -> Result<(usize
     }
     Ok((count, valid))
 }
-const FILES: [(&str, &str); 22] = [
-    (
-        "values.tsv",
-        include_str!("../../tests/fixtures/values.tsv"),
-    ),
-    (
-        "sine_cutoff.tsv",
-        include_str!("../../tests/data/sine_cutoff.tsv"),
-    ),
-    ("bins.tsv", include_str!("../../tests/data/bins.tsv")),
-    ("hitchin.tsv", include_str!("../../tests/data/hitchin.tsv")),
-    (
-        "neutral_level.tsv",
-        include_str!("../../tests/data/neutral_level.tsv"),
-    ),
-    (
-        "rc1_series.tsv",
-        include_str!("../../tests/data/rc1_series.tsv"),
-    ),
-    (
-        "rc2_series.tsv",
-        include_str!("../../tests/data/rc2_series.tsv"),
-    ),
-    (
-        "tracer_gas.tsv",
-        include_str!("../../tests/data/tracer_gas.tsv"),
-    ),
-    (
-        "triangle.tsv",
-        include_str!("../../tests/data/triangle.tsv"),
-    ),
-    (
-        "variable_base.tsv",
-        include_str!("../../tests/data/variable_base.tsv"),
-    ),
-    (
-        "wind_profile.tsv",
-        include_str!("../../tests/data/wind_profile.tsv"),
-    ),
-    (
-        "values_f32.tsv",
-        include_str!("../../tests/fixtures/values_f32.tsv"),
-    ),
-    (
-        "sine_cutoff_f32.tsv",
-        include_str!("../../tests/data/sine_cutoff_f32.tsv"),
-    ),
-    (
-        "bins_f32.tsv",
-        include_str!("../../tests/data/bins_f32.tsv"),
-    ),
-    (
-        "hitchin_f32.tsv",
-        include_str!("../../tests/data/hitchin_f32.tsv"),
-    ),
-    (
-        "neutral_level_f32.tsv",
-        include_str!("../../tests/data/neutral_level_f32.tsv"),
-    ),
-    (
-        "rc1_series_f32.tsv",
-        include_str!("../../tests/data/rc1_series_f32.tsv"),
-    ),
-    (
-        "rc2_series_f32.tsv",
-        include_str!("../../tests/data/rc2_series_f32.tsv"),
-    ),
-    (
-        "tracer_gas_f32.tsv",
-        include_str!("../../tests/data/tracer_gas_f32.tsv"),
-    ),
-    (
-        "triangle_f32.tsv",
-        include_str!("../../tests/data/triangle_f32.tsv"),
-    ),
-    (
-        "variable_base_f32.tsv",
-        include_str!("../../tests/data/variable_base_f32.tsv"),
-    ),
-    (
-        "wind_profile_f32.tsv",
-        include_str!("../../tests/data/wind_profile_f32.tsv"),
-    ),
-];
+macro_rules! fixtures {
+    ($($name:literal => $path:literal),+ $(,)?) => {
+        const FILES: [(&str, &str); 22] = [$(($name, include_str!($path))),+];
+    };
+}
+fixtures! {
+    "values.tsv" => "../../tests/fixtures/values.tsv",
+    "sine_cutoff.tsv" => "../../tests/data/sine_cutoff.tsv",
+    "bins.tsv" => "../../tests/data/bins.tsv",
+    "hitchin.tsv" => "../../tests/data/hitchin.tsv",
+    "neutral_level.tsv" => "../../tests/data/neutral_level.tsv",
+    "rc1_series.tsv" => "../../tests/data/rc1_series.tsv",
+    "rc2_series.tsv" => "../../tests/data/rc2_series.tsv",
+    "tracer_gas.tsv" => "../../tests/data/tracer_gas.tsv",
+    "triangle.tsv" => "../../tests/data/triangle.tsv",
+    "variable_base.tsv" => "../../tests/data/variable_base.tsv",
+    "wind_profile.tsv" => "../../tests/data/wind_profile.tsv",
+    "values_f32.tsv" => "../../tests/fixtures/values_f32.tsv",
+    "sine_cutoff_f32.tsv" => "../../tests/data/sine_cutoff_f32.tsv",
+    "bins_f32.tsv" => "../../tests/data/bins_f32.tsv",
+    "hitchin_f32.tsv" => "../../tests/data/hitchin_f32.tsv",
+    "neutral_level_f32.tsv" => "../../tests/data/neutral_level_f32.tsv",
+    "rc1_series_f32.tsv" => "../../tests/data/rc1_series_f32.tsv",
+    "rc2_series_f32.tsv" => "../../tests/data/rc2_series_f32.tsv",
+    "tracer_gas_f32.tsv" => "../../tests/data/tracer_gas_f32.tsv",
+    "triangle_f32.tsv" => "../../tests/data/triangle_f32.tsv",
+    "variable_base_f32.tsv" => "../../tests/data/variable_base_f32.tsv",
+    "wind_profile_f32.tsv" => "../../tests/data/wind_profile_f32.tsv",
+}
 fn main() -> Result<()> {
     let mut out = io::stdout().lock();
     let mut counts = [0; 2];
