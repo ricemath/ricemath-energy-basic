@@ -47,11 +47,11 @@ await test("Given a changed output line, when compared, then it fails and names 
   for (let i = 0; i < lines.length; i++) {
     const changed = [...lines];
     changed[i] = `${changed[i] ?? ""} changed`;
-    const modified = document.slice(0, start) + document.slice(start).replace(output, changed.join("\n") + "\n");
-    assert.throws(
-      (): void => compareOutput(modified, output),
-      { message: new RegExp(`docs/excel\\.md line ${String(firstLine + i)}(?:\\D|$)`) },
-    );
+    const modified =
+      document.slice(0, start) + document.slice(start).replace(output, changed.join("\n") + "\n");
+    assert.throws((): void => compareOutput(modified, output), {
+      message: new RegExp(`docs/excel\\.md line ${String(firstLine + i)}(?:\\D|$)`),
+    });
   }
 });
 
@@ -67,7 +67,15 @@ await test("Given metadata, when the document is read, then every Excel id has a
 });
 
 await test("Given the guide, when read, then required sections and owner steps are present", (): void => {
-  for (const heading of ["Status", "Functions", "Errors", "How it works", "Build and sideload", "Lint and tests", "Example"]) {
+  for (const heading of [
+    "Status",
+    "Functions",
+    "Errors",
+    "How it works",
+    "Build and sideload",
+    "Lint and tests",
+    "Example",
+  ]) {
     assert.ok(document.includes(`## ${heading}\n`), `missing section: ${heading}`);
   }
   assert.match(document, /owner steps[^\n]*not run by the gate/i);
