@@ -1,14 +1,7 @@
-function test_pkg()
+function test_pkg(folder)
     % TEST_PKG Install and exercise an archive without using checkout bindings.
     % Copyright (c) 2026 Kevin J. Rice
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
-    previous_path = path();
-    [previous_prefix, previous_arch] = pkg('prefix');
-    previous_list = pkg('local_list');
-    folder = tempname();
-    mkdir(folder);
-    cleanup = onCleanup(@() restore_package(folder, previous_path, previous_prefix, ...
-                                           previous_arch, previous_list));
     addpath(fullfile(root, 'matlab', 'pkg'));
     mex_file = which('ricemath_energybasic_mex');
     archive = build_pkg(fullfile(folder, 'build'), mex_file);
@@ -28,17 +21,13 @@ function test_pkg()
     pkg('uninstall', '-local', 'ricemath-energybasic');
 end
 
-function restore_package(folder, previous_path, prefix, arch, list)
-    % Restore caller settings even when an install or assertion fails.
-    clear ricemath_energybasic_mex;
-    path(previous_path);
-    pkg('prefix', prefix, arch);
-    pkg('local_list', list);
-    if exist(folder, 'dir')
-        rmdir(folder, 's');
-    end
-end
-
 %!test
-%! % Given an archive, install and load it from an isolated temporary prefix.
-%! test_pkg();
+%! % Given an archive, install and load it in a separate process and temporary prefix.
+%! folder = tempname();
+%! mkdir(folder);
+%! cleanup = onCleanup(@() rmdir(folder, 's'));
+%! command = sprintf(['octave --no-gui --no-window-system --norc --quiet ', ...
+%!                    '--eval "addpath(''matlab/tests'', ''matlab/src'', ', ...
+%!                    '''matlab/generated'', ''target/matlab''); test_pkg(''%s'');"'], folder);
+%! [status, output] = system(command);
+%! assert(status == 0, output);
