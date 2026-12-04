@@ -190,6 +190,9 @@ cargo run --offline --locked $J --quiet -p ricemath-energy-basic-wasm --example 
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ENERGY_BASIC_LIB="$PWD/target/release/libricemath_energy_basic_capi.so" RICEMATH_ENERGY_BASIC_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
+mkdir -p target/go-cache target/xdg-cache
+export GOCACHE="$PWD/target/go-cache"
+export XDG_CACHE_HOME="$PWD/target/xdg-cache"
 
 step "Go: build, vet, standard library only (go/)"
 test ! -e go/go.sum
