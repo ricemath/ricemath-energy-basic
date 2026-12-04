@@ -6,3 +6,4 @@ Plan: read AGENTS.md, PLAN.md, docs/excel.md, the example and docs test, and the
 
 Next: read the named sources and locate the gate error.
 - 2026-12-04T20:26:57Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-ccb22d5b96ad4d66b9e54c6045e7c36b.md, excel-xll/src/xll.c, excel-xll/tests/harness.c, excel/tests/dispatch.test.ts, tools/gate.sh.
+- 2026-12-04T20:27:58Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, docs/worker-notes/demand-ccb22d5b96ad4d66b9e54c6045e7c36b.md, excel-xll/src/xll.c, excel-xll/tests/harness.c, excel/tests/dispatch.test.ts, tools/gate.sh.
