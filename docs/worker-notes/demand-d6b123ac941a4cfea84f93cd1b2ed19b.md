@@ -15,3 +15,4 @@ Gate reached Go lint then hit a read-only host staticcheck cache. Re-running wit
 No source changes remain. The cache-adjusted full gate is running; Excel content hashes are checked before and after it, and step timings will be recorded automatically on success.
 Cache-adjusted gate passed Go lint and reached race tests; waiting for the remaining language checks and final Excel steps.
 Go race tests passed; gate is now running Go cross builds. No implementation changes since the successful focused tests.
+Go cross builds are still running with the writable cache; no failures have been reported.
