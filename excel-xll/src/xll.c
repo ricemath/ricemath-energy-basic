@@ -50,9 +50,9 @@ static int register_row(const Registration *row, XLOPER12 *module) {
     args[0] = module;
     for (size_t idx = 0; idx < 9; ++idx) {
         if (!text(&values[idx + 1], buffers[idx], strings[idx])) { return 0; }
+        if (idx == 4) { values[idx + 1].xltype = xltypeNum; values[idx + 1].val.num = 1; }
         args[idx + 1] = &values[idx + 1];
     }
-    values[5].xltype = xltypeNum; values[5].val.num = 1;
     return callback(xlfRegister, 10, args, &answer) == xlretSuccess && answer.xltype == xltypeNum;
 }
 __declspec(dllexport) int xlAutoOpen(void);
@@ -73,8 +73,8 @@ int xlAutoOpen(void) {
 }
 __declspec(dllexport) int xlAutoClose(void);
 int xlAutoClose(void) { return 1; }
-__declspec(dllexport) XLOPER12 *xlAddInManagerInfo12(XLOPER12 *action);
-XLOPER12 *xlAddInManagerInfo12(XLOPER12 *action) {
+__declspec(dllexport) XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action);
+XLOPER12 *xlAddInManagerInfo12(const XLOPER12 *action) {
     if (action == NULL || action->xltype != xltypeNum || action->val.num != 1) {
         return error_result(xlerrValue);
     }

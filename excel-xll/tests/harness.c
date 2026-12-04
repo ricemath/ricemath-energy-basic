@@ -52,7 +52,7 @@ int main(int argc, char **argv) {
     HMODULE dll = LoadLibraryW(path);
     if (dll == NULL) { (void)fprintf(stderr, "LoadLibraryW failed: %lu\n", GetLastError()); return 1; }
     typedef int (*Lifecycle)(void);
-    typedef XLOPER12 *(*Info)(XLOPER12 *);
+    typedef XLOPER12 *(*Info)(const XLOPER12 *);
     Lifecycle open_fn = NULL, close_fn = NULL;
     Info info = NULL;
     FARPROC address = GetProcAddress(dll, "xlAutoOpen");
@@ -70,7 +70,7 @@ int main(int argc, char **argv) {
         if (udf == NULL) { continue; }
         double expected = 0;
         check(rows[idx].core(10, 20, 30, &expected, NULL) == 0, "core valid input");
-        XLOPER12 *actual = udf(10, 20, 30);
+        const XLOPER12 *actual = udf(10, 20, 30);
         check(actual != NULL && actual->xltype == xltypeNum &&
               memcmp(&actual->val.num, &expected, sizeof expected) == 0, "equal C result bits");
         actual = udf(20, 10, -1);
@@ -79,7 +79,7 @@ int main(int argc, char **argv) {
     XLOPER12 action = {.val.num = 1, .xltype = xltypeNum};
     check(equals(info(&action), "ricemath energybasic"), "manager name");
     action.val.num = 2;
-    XLOPER12 *answer = info(&action);
+    const XLOPER12 *answer = info(&action);
     check(answer != NULL && answer->xltype == xltypeErr && answer->val.err == xlerrValue, "manager invalid action");
     reject = 1;
     check(open_fn() == 0 && freed == 2, "registration rejection and cleanup");
