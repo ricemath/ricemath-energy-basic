@@ -39,8 +39,6 @@ for my $row (@table) {
     for my $single ( 0, 1 ) {
         my $public = $name . ( $single ? '_f32' : q{} );
         push @EXPORT_OK, $public;
-        no strict 'refs'
-            ; ## no critic (TestingAndDebugging::ProhibitNoStrict) -- Install the public function table.
         my $bound;
         *{ qualify_to_ref( $public, __PACKAGE__ ) } = sub {
             $bound //= Math::RiceMath::EnergyBasic::FFI::make_function( $public, $args, $single );
