@@ -111,7 +111,8 @@ is( $bad_length->field, 'q', 'independent slice lengths preserved' );
     local $ENV{PERL5LIB} = join ':', @INC;
     my $program = 'chdir File::Spec->tmpdir or die $!; '
         . 'print Math::RiceMath::EnergyBasic::balance_point(20, 200, 100);';
-    open my $child, '-|', $^X, '-MMath::RiceMath::EnergyBasic', '-e', $program
+    my $include = -d 'perl/lib' ? 'perl/lib' : 'lib';
+    open my $child, '-|', $^X, "-I$include", '-MMath::RiceMath::EnergyBasic', '-e', $program
         or croak 'Cannot start Perl';
     my $value = do { local $/ = undef; <$child> };
     close $child;
