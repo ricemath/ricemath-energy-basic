@@ -171,7 +171,7 @@ macro_rules! extended {
             fn catalog_48(
                 mut args: &[f64],
                 result: &mut [$t; 4],
-                output: &mut Vec<$t>,
+                _output: &mut [$t],
                 detail: &mut RmEnergybasicErrorDetail,
             ) -> Result<i32, Fault> {
                 let raw: [f64; 3] = take(&mut args, 3)?
@@ -198,7 +198,7 @@ macro_rules! extended {
             fn catalog_49(
                 mut args: &[f64],
                 result: &mut [$t; 4],
-                output: &mut Vec<$t>,
+                _output: &mut [$t],
                 detail: &mut RmEnergybasicErrorDetail,
             ) -> Result<i32, Fault> {
                 let raw: [f64; 1] = take(&mut args, 1)?
@@ -226,7 +226,7 @@ macro_rules! extended {
             fn catalog_50(
                 mut args: &[f64],
                 result: &mut [$t; 4],
-                output: &mut Vec<$t>,
+                _output: &mut [$t],
                 detail: &mut RmEnergybasicErrorDetail,
             ) -> Result<i32, Fault> {
                 let raw: [f64; 2] = take(&mut args, 2)?
@@ -257,7 +257,7 @@ macro_rules! extended {
             fn catalog_51(
                 mut args: &[f64],
                 result: &mut [$t; 4],
-                output: &mut Vec<$t>,
+                _output: &mut [$t],
                 detail: &mut RmEnergybasicErrorDetail,
             ) -> Result<i32, Fault> {
                 let raw: [f64; 4] = take(&mut args, 4)?
@@ -291,7 +291,7 @@ macro_rules! extended {
             fn catalog_52(
                 mut args: &[f64],
                 result: &mut [$t; 4],
-                output: &mut Vec<$t>,
+                _output: &mut [$t],
                 detail: &mut RmEnergybasicErrorDetail,
             ) -> Result<i32, Fault> {
                 let raw: [f64; 4] = take(&mut args, 4)?
@@ -487,7 +487,7 @@ macro_rules! extended {
             fn catalog_58(
                 mut args: &[f64],
                 result: &mut [$t; 4],
-                output: &mut Vec<$t>,
+                _output: &mut [$t],
                 detail: &mut RmEnergybasicErrorDetail,
             ) -> Result<i32, Fault> {
                 let raw: [f64; 2] = take(&mut args, 2)?
@@ -516,7 +516,7 @@ macro_rules! extended {
             fn catalog_59(
                 mut args: &[f64],
                 result: &mut [$t; 4],
-                output: &mut Vec<$t>,
+                _output: &mut [$t],
                 detail: &mut RmEnergybasicErrorDetail,
             ) -> Result<i32, Fault> {
                 let raw: [f64; 3] = take(&mut args, 3)?
