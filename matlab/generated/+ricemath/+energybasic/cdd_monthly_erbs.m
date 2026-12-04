@@ -1,0 +1,12 @@
+function value = cdd_monthly_erbs(t_mean, sigma, base, days)
+% CDD_MONTHLY_ERBS The monthly cooling degree days of Erbs, `sigma * N^(3/2) * (h / 2 + ln(exp(-a h) + exp(a h)) / (2 a))` with `a = 1.698`, `N = days` and `h = (t_mean - base) / (sigma * sqrt(days))`.
+% Usage: value = ricemath.energybasic.cdd_monthly_erbs(t_mean, sigma, base, days)
+% The monthly cooling degree days of Erbs, `sigma * N^(3/2) * (h / 2 + ln(exp(-a h) + exp(a h))
+% / (2 a))` with `a = 1.698`, `N = days` and `h = (t_mean - base) / (sigma * sqrt(days))`. One
+% temperature unit throughout; the result is in degree days for the month.
+% Inputs: t_mean, sigma, base, days; real arrays, in the consistent units described above.
+% Output: broadcast shape; single if any input is single, otherwise double.
+% Errors: ricemath:energybasic:<C kind>, with the C field and reason.
+% Copyright (c) 2026 Kevin J. Rice
+    value = ricemath_energybasic_call('cdd_monthly_erbs', t_mean, sigma, base, days);
+end
