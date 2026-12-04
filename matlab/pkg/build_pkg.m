@@ -4,13 +4,10 @@ function archive = build_pkg(out_dir, mex_file)
     root = fileparts(fileparts(fileparts(mfilename('fullpath'))));
     assert(exist(mex_file, 'file') ~= 0, 'MEX file does not exist');
     mex_file = canonicalize_file_name(mex_file);
+    out_dir = outside_checkout(out_dir, root);
     if ~exist(out_dir, 'dir')
         mkdir(out_dir);
     end
-    out_dir = canonicalize_file_name(out_dir);
-    assert(~strcmp(out_dir, root) && ...
-           ~strncmp(out_dir, [root, filesep], numel(root) + 1), ...
-           'Package output must be outside the checkout');
     description = fileread(fullfile(root, 'matlab', 'pkg', 'DESCRIPTION'));
     version = regexp(description, 'Version: ([^\n]+)', 'tokens', 'once');
     manifest = fileread(fullfile(root, 'Cargo.toml'));
@@ -51,4 +48,20 @@ function write_index(root, package)
         fprintf(file, ' ricemath.energybasic.%s\n', name{1});
     end
     fprintf(file, ' ricemath.energybasic.version\n');
+end
+
+function destination = outside_checkout(destination, root)
+    % Resolve existing ancestors before creating anything, including through symlinks.
+    destination = make_absolute_filename(destination);
+    suffix = {};
+    while ~exist(destination, 'dir')
+        [parent, leaf, extension] = fileparts(destination);
+        assert(~strcmp(parent, destination), 'Cannot resolve output directory');
+        suffix = [{[leaf, extension]}, suffix];
+        destination = parent;
+    end
+    destination = fullfile(canonicalize_file_name(destination), suffix{:});
+    assert(~strcmp(destination, root) && ...
+           ~strncmp(destination, [root, filesep], numel(root) + 1), ...
+           'Package output must be outside the checkout');
 end
