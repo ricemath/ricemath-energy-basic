@@ -7,7 +7,6 @@ use File::Basename qw(dirname);
 use File::Spec;
 use Math::RiceMath::EnergyBasic::Error;
 {
-
     ## no critic (Modules::ProhibitMultiplePackages) -- Keep the three C layouts in the internal FFI module.
     package Math::RiceMath::EnergyBasic::FFI::Detail;
     use FFI::Platypus::Record;
@@ -19,14 +18,12 @@ use Math::RiceMath::EnergyBasic::Error;
     );
 }
 {
-
     ## no critic (Modules::ProhibitMultiplePackages) -- Keep the three C layouts in the internal FFI module.
     package Math::RiceMath::EnergyBasic::FFI::Fit;
     use FFI::Platypus::Record;
     record_layout_1(qw(double c double n double r_squared));
 }
 {
-
     ## no critic (Modules::ProhibitMultiplePackages) -- Keep the three C layouts in the internal FFI module.
     package Math::RiceMath::EnergyBasic::FFI::Fit32;
     use FFI::Platypus::Record;
