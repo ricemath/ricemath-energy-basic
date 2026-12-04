@@ -57,7 +57,7 @@ Degree days use one temperature scale throughout. RC models need consistent ener
 temperature and time units. Infiltration coefficients must match the caller's units;
 flow is volume per second and air changes are per hour. Stack temperatures are absolute.
 
-The table lists the 36 calculation functions, without the prefix or `_f32` suffix.
+The table lists the 48 calculation functions, without the prefix or `_f32` suffix.
 Arguments shown exclude the final `out, detail`. An unmarked result is one real value.
 For daily functions `t_min_next` is the following day's minimum.
 
@@ -99,6 +99,21 @@ For daily functions `t_min_next` is the following day's minimum.
 | rc2 | `two_node_steady` | `net, t_out, q_air, q_mass` | Two steady temperatures |
 | rc2 | `two_node_time_constants` | `net` | Two time constants |
 | rc2 | `two_node_step` | `net, dt, state, t_out, q_air, q_mass` | Two temperatures after exact step |
+
+The appended exports also provide single/double triangle heating/cooling degree days
+(`t_min, t_max, [t_min_next,] base`), Hitchin heating/cooling monthly degree days
+(`t_mean, base, k, days`), `ach_from_decay(c0, c1, c_out, dt)` and
+`ach_from_constant_injection(rate, conc, c_out, volume)`.
+
+`degree_day_regression(t_mean, t_len, energy, e_len, base, kind, out, detail)`
+writes three values `[intercept, slope, r_squared]`.
+`variable_base_fit(t_mean, t_len, energy, e_len, kind, base_lo, base_hi, steps, out, detail)`
+writes four values `[base, intercept, slope, r_squared]`; `steps` is `size_t`.
+`ach_from_decay_series(times, t_len, conc, c_len, c_out, out, detail)` writes one value.
+Each slice has its own length, so mismatches reach core validation.
+`degree_days_hitchin_months(months, n, base, k, kind, out, detail)` reads `n`
+adjacent `[t_mean, days]` pairs and writes one sum. Each has an `_f32` twin.
+These functions retain the core units, validation and operation order.
 
 `temps` contains `n` hourly values. `days` contains `2*n` real values in adjacent
 `[t_min, t_max]` pairs; `n` counts days. The fit reads `dp_len` pressures and `q_len`
