@@ -29,11 +29,69 @@ function network(net) {
   return [net.cAir, net.cMass, net.gAirOut, net.gAirMass, net.gMassOut];
 }
 
+/** @param {number[] | number[][]} values @param {number} [width] @returns {number[]} */
+function list(values, width = 1) {
+  return [values.length, ...values.flat()];
+}
+
 // One member table shared by f64 and f32. Call numbers always come from the module.
 /** @type {Entry[]} */
 const members = [
+  ["binEnergy", (call) => (temps, hours, ua, balance, efficiency) => call("bin_energy", [ua, balance, efficiency, ...list(temps), ...list(hours)])[0]],
+  ["degreeDaysFromBins", (call) => (temps, hours, base, kind) => call("degree_days_from_bins", [base, kind, ...list(temps), ...list(hours)])[0]],
+  ["temperatureBins", (call) => (temps, lowest, width, hours) => {
+    const values = Array.from(call("temperature_bins", [lowest, width, ...list(temps), ...list(hours)]));
+    hours.splice(0, hours.length, ...values);
+    return hours;
+  }],
+  ["twoNodeSimulate", (call) => (net, dt, state, tOut, qAir, qMass, out) => {
+    const values = Array.from(call("two_node_simulate", [...network(net), dt, ...state, ...list(tOut), ...list(qAir), ...list(qMass), ...list(out, 2)]));
+    out.splice(0, out.length, ...Array.from({ length: values.length / 2 }, (_, i) => values.slice(i * 2, i * 2 + 2)));
+    return out;
+  }],
+  ["rc1HeatForSetpoints", (call) => (r, c, dt, t0, tOut, tSet, out) => {
+    const values = Array.from(call("rc1_heat_for_setpoints", [r, c, dt, t0, ...list(tOut), ...list(tSet), ...list(out)]));
+    out.splice(0, out.length, ...values);
+    return out;
+  }],
+  ["rc1Simulate", (call) => (r, c, dt, t0, tOut, q, out) => {
+    const values = Array.from(call("rc1_simulate", [r, c, dt, t0, ...list(tOut), ...list(q), ...list(out)]));
+    out.splice(0, out.length, ...values);
+    return out;
+  }],
+  ["stackFlows", (call) => (leaks, rhoOut, g, tIn, tOut, out) => {
+    const values = Array.from(call("stack_flows", [rhoOut, g, tIn, tOut, ...list(leaks, 3), ...list(out)]));
+    const result = values.shift();
+    out.splice(0, out.length, ...values);
+    return result;
+  }],
+  ["neutralLevel", (call) => (leaks, rhoOut, g, tIn, tOut) => call("neutral_level", [rhoOut, g, tIn, tOut, ...list(leaks, 3)])[0]],
+  ["variableBaseFit", (call) => (temps, energy, kind, baseLo, baseHi, steps) => {
+    const values = Array.from(call("variable_base_fit", [kind, baseLo, baseHi, steps, ...list(temps), ...list(energy)]));
+    const [base, intercept, slope, rSquared] = values;
+    return { base, intercept, slope, rSquared };
+  }],
+  ["degreeDayRegression", (call) => (temps, energy, base, kind) => {
+    const values = Array.from(call("degree_day_regression", [base, kind, ...list(temps), ...list(energy)]));
+    const [intercept, slope, rSquared] = values;
+    return { intercept, slope, rSquared };
+  }],
+  ["achFromDecaySeries", (call) => (times, conc, cOut) => call("ach_from_decay_series", [cOut, ...list(times), ...list(conc)])[0]],
+  ["degreeDaysHitchinMonths", (call) => (months, base, k, kind) => call("degree_days_hitchin_months", [base, k, kind, ...list(months, 2)])[0]],
   ...[
     "hddSingleTriangle",
+    "cddSingleTriangle",
+    "hddDoubleTriangle",
+    "cddDoubleTriangle",
+    "hddMonthlyHitchin",
+    "cddMonthlyHitchin",
+    "windSpeedPowerLaw",
+    "windSpeedLogLaw",
+    "windSpeedSite",
+    "windPressureAtHeight",
+    "achFromDecay",
+    "achFromConstantInjection",
+
     "hddMean",
     "cddMean",
     "hddMetOffice",

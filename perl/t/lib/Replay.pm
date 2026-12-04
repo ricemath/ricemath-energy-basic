@@ -62,38 +62,39 @@ sub single_bits {
 
 # Scalar count, widths of length-prefixed arrays, and public argument permutation.
 my %shapes = (
-    degree_days_hitchin_months => [3, [2], [3,0,1,2]],
-    ach_from_decay_series => [1, [1,1], [1,2,0]],
-    degree_day_regression => [2, [1,1], [2,3,0,1]],
-    variable_base_fit => [4, [1,1], [4,5,0,1,2,3]],
-    neutral_level => [4, [3], [4,0,1,2,3]],
-    stack_flows => [4, [3,1], [4,0,1,2,3,5]],
-    rc1_simulate => [4, [1,1,1], [0,1,2,3,4,5,6]],
-    rc1_heat_for_setpoints => [4, [1,1,1], [0,1,2,3,4,5,6]],
-    two_node_simulate => [8, [1,1,1,2], [0,1,2,3,4,5,6,7,8,9,10,11]],
-    temperature_bins => [2, [1,1], [2,0,1,3]],
-    degree_days_from_bins => [2, [1,1], [2,3,0,1]],
-    bin_energy => [3, [1,1], [3,4,0,1,2]],
+    degree_days_hitchin_months => [ 3, [2],            [ 3, 0, 1, 2 ] ],
+    ach_from_decay_series      => [ 1, [ 1, 1 ],       [ 1, 2, 0 ] ],
+    degree_day_regression      => [ 2, [ 1, 1 ],       [ 2, 3, 0, 1 ] ],
+    variable_base_fit          => [ 4, [ 1, 1 ],       [ 4, 5, 0, 1, 2, 3 ] ],
+    neutral_level              => [ 4, [3],            [ 4, 0, 1, 2, 3 ] ],
+    stack_flows                => [ 4, [ 3, 1 ],       [ 4, 0, 1, 2, 3, 5 ] ],
+    rc1_simulate               => [ 4, [ 1, 1, 1 ],    [ 0, 1, 2, 3, 4, 5, 6 ] ],
+    rc1_heat_for_setpoints     => [ 4, [ 1, 1, 1 ],    [ 0, 1, 2, 3, 4, 5, 6 ] ],
+    two_node_simulate          => [ 8, [ 1, 1, 1, 2 ], [ 0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11 ] ],
+    temperature_bins           => [ 2, [ 1, 1 ],       [ 2, 0, 1, 3 ] ],
+    degree_days_from_bins      => [ 2, [ 1, 1 ],       [ 2, 3, 0, 1 ] ],
+    bin_energy                 => [ 3, [ 1, 1 ],       [ 3, 4, 0, 1, 2 ] ],
 );
 
 sub shaped_arguments {
-    my ($name, $values) = @_;
-    my ($count, $widths, $order) = @{$shapes{$name}};
+    my ( $name, $values ) = @_;
+    my ( $count, $widths, $order ) = @{ $shapes{$name} };
     my @rest = @{$values};
     my @args = splice @rest, 0, $count;
-    for my $width (@{$widths}) {
+    for my $width ( @{$widths} ) {
         my $len = shift @rest;
-        croak 'Malformed list length' if !defined $len || $len < 0 || $len != int $len || @rest < $len * $width;
+        croak 'Malformed list length'
+            if !defined $len || $len < 0 || $len != int $len || @rest < $len * $width;
         my @list = splice @rest, 0, $len * $width;
-        if ($width > 1) {
+        if ( $width > 1 ) {
             my @groups;
-            while (@list) { push @groups, [splice @list, 0, $width]; }
+            while (@list) { push @groups, [ splice @list, 0, $width ]; }
             @list = @groups;
         }
         push @args, \@list;
     }
     croak 'Trailing list arguments' if @rest;
-    return @args[@{$order}];
+    return @args[ @{$order} ];
 }
 
 sub flatten {
@@ -103,7 +104,7 @@ sub flatten {
 
 sub arguments {
     my ( $name, $values ) = @_;
-    my @args = exists $shapes{$name} ? shaped_arguments($name, $values) : @{$values};
+    my @args = exists $shapes{$name} ? shaped_arguments( $name, $values ) : @{$values};
     $args[$_] = int $args[$_] for @{ $functions{$name}[1] };
     if ( $name =~ m{\Atwo_node_}xms ) {
         my %net;
@@ -149,7 +150,7 @@ sub replay_row {
         : $functions{$name}[0];
     my ( $result, $error );
     my @arguments = arguments( $name, decode($args) );
-    my $ok = eval {
+    my $ok        = eval {
         $result = $function->(@arguments);
         1;
     };
@@ -157,11 +158,15 @@ sub replay_row {
     my @actual;
     if ($ok) {
         my @values
-            = ref $result eq 'HASH'  ? @{$result}{ $name eq 'variable_base_fit' ? qw(base intercept slope r_squared) : $name eq 'degree_day_regression' ? qw(intercept slope r_squared) : qw(c n r_squared) }
+            = ref $result eq 'HASH'
+            ? @{$result}{ $name eq 'variable_base_fit'
+            ? qw(base intercept slope r_squared)
+            : $name eq 'degree_day_regression' ? qw(intercept slope r_squared)
+            :                                    qw(c n r_squared) }
             : ref $result eq 'ARRAY' ? @{$result}
             :                          ($result);
-        push @values, @{$arguments[-1]} if $name eq 'stack_flows';
-        @values = flatten(\@values);
+        push @values, @{ $arguments[-1] } if $name eq 'stack_flows';
+        @values = flatten( \@values );
         @actual = ( 0, bits( \@values ), q{-} );
     }
     else {
