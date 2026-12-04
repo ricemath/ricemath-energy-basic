@@ -128,41 +128,24 @@ C<cdd_monthly_erbs(t_mean, sigma, base, days)> / C<cdd_monthly_erbs_f32>
 C<cdd_monthly_hitchin(t_mean, base, k, days)> / C<cdd_monthly_hitchin_f32>
 C<degree_days_hitchin_months(months, base, k, kind)> / C<degree_days_hitchin_months_f32>
 
-C<stack_pressure(rho_out, g, height, t_in, t_out)> / C<stack_pressure_f32>
-C<wind_pressure(rho, cp, speed)> / C<wind_pressure_f32>
-C<wind_speed_power_law(speed_ref, z_ref, z, alpha)> / C<wind_speed_power_law_f32>
-C<wind_speed_log_law(speed_ref, z_ref, z, z0)> / C<wind_speed_log_law_f32>
-C<wind_speed_site(speed_met, z_met, alpha_met, delta_met, z, alpha, delta)> / C<wind_speed_site_f32>
-C<wind_pressure_at_height(rho, cp, speed_ref, z_ref, z, alpha)> / C<wind_pressure_at_height_f32>
-C<power_law_flow(c, n, dp)> / C<power_law_flow_f32>
-C<leakage_area(c, n, dp_ref, rho, cd)> / C<leakage_area_f32>
-C<superpose_flows(q_stack, q_wind, n, b)> / C<superpose_flows_f32>
-C<neutral_level(leaks, rho_out, g, t_in, t_out)> / C<neutral_level_f32>
-C<stack_flows(leaks, rho_out, g, t_in, t_out, out)> / C<stack_flows_f32>
-C<rc1_time_constant(r, c)> / C<rc1_time_constant_f32>
-C<rc1_steady(r, t_out, q)> / C<rc1_steady_f32>
-C<rc1_step(r, c, dt, t0, t_out, q)> / C<rc1_step_f32>
-C<rc1_heat_for_setpoint(r, c, dt, t0, t_out, t_set)> / C<rc1_heat_for_setpoint_f32>
-C<rc1_simulate(r, c, dt, t0, t_out, q, out)> / C<rc1_simulate_f32>
-C<rc1_heat_for_setpoints(r, c, dt, t0, t_out, t_set, out)> / C<rc1_heat_for_setpoints_f32>
-C<two_node_steady(net, t_out, q_air, q_mass)> / C<two_node_steady_f32>
-C<two_node_time_constants(net)> / C<two_node_time_constants_f32>
-C<two_node_step(net, dt, state, t_out, q_air, q_mass)> / C<two_node_step_f32>
-C<two_node_simulate(net, dt, state, t_out, q_air, q_mass, out)> / C<two_node_simulate_f32>
-C<hdd_single_sine(t_min, t_max, base)> / C<hdd_single_sine_f32>
-C<cdd_single_sine(t_min, t_max, base)> / C<cdd_single_sine_f32>
-C<hdd_double_sine(t_min, t_max, t_min_next, base)> / C<hdd_double_sine_f32>
-C<cdd_double_sine(t_min, t_max, t_min_next, base)> / C<cdd_double_sine_f32>
-C<cdd_single_sine_horizontal(t_min, t_max, base, upper)> / C<cdd_single_sine_horizontal_f32>
-C<cdd_single_sine_vertical(t_min, t_max, base, upper)> / C<cdd_single_sine_vertical_f32>
-C<cdd_double_sine_horizontal(t_min, t_max, t_min_next, base, upper)> / C<cdd_double_sine_horizontal_f32>
-C<cdd_double_sine_vertical(t_min, t_max, t_min_next, base, upper)> / C<cdd_double_sine_vertical_f32>
-C<hdd_hourly(temps, base)> / C<hdd_hourly_f32>
-C<cdd_hourly(temps, base)> / C<cdd_hourly_f32>
-C<degree_day_sum(days, base, kind, method)> / C<degree_day_sum_f32>
-C<temperature_bins(temps, lowest, width, hours)> / C<temperature_bins_f32>
-C<degree_days_from_bins(bin_temps, hours, base, kind)> / C<degree_days_from_bins_f32>
-C<bin_energy(bin_temps, hours, ua, balance, efficiency)> / C<bin_energy_f32>
+C<stack_pressure>, C<stack_pressure_f32> / C<wind_pressure>, C<wind_pressure_f32>
+C<wind_speed_power_law>, C<wind_speed_power_law_f32> / C<wind_speed_log_law>, C<wind_speed_log_law_f32>
+C<wind_speed_site>, C<wind_speed_site_f32> / C<wind_pressure_at_height>, C<wind_pressure_at_height_f32>
+C<power_law_flow>, C<power_law_flow_f32> / C<leakage_area>, C<leakage_area_f32>
+C<superpose_flows>, C<superpose_flows_f32> / C<neutral_level>, C<neutral_level_f32>
+C<stack_flows>, C<stack_flows_f32> / C<rc1_time_constant>, C<rc1_time_constant_f32>
+C<rc1_steady>, C<rc1_steady_f32> / C<rc1_step>, C<rc1_step_f32>
+C<rc1_heat_for_setpoint>, C<rc1_heat_for_setpoint_f32> / C<rc1_simulate>, C<rc1_simulate_f32>
+C<rc1_heat_for_setpoints>, C<rc1_heat_for_setpoints_f32> / C<two_node_steady>, C<two_node_steady_f32>
+C<two_node_time_constants>, C<two_node_time_constants_f32> / C<two_node_step>, C<two_node_step_f32>
+C<two_node_simulate>, C<two_node_simulate_f32> / C<hdd_single_sine>, C<hdd_single_sine_f32>
+C<cdd_single_sine>, C<cdd_single_sine_f32> / C<hdd_double_sine>, C<hdd_double_sine_f32>
+C<cdd_double_sine>, C<cdd_double_sine_f32> / C<cdd_single_sine_horizontal>, C<cdd_single_sine_horizontal_f32>
+C<cdd_single_sine_vertical>, C<cdd_single_sine_vertical_f32> / C<cdd_double_sine_horizontal>, C<cdd_double_sine_horizontal_f32>
+C<cdd_double_sine_vertical>, C<cdd_double_sine_vertical_f32> / C<hdd_hourly>, C<hdd_hourly_f32>
+C<cdd_hourly>, C<cdd_hourly_f32> / C<degree_day_sum>, C<degree_day_sum_f32>
+C<temperature_bins>, C<temperature_bins_f32> / C<degree_days_from_bins>, C<degree_days_from_bins_f32>
+C<bin_energy>, C<bin_energy_f32>
 
 Networks are hash references with c_air, c_mass, g_air_out, g_air_mass and
  g_mass_out. Leaks are [height, coefficient, exponent] triples; days and states
