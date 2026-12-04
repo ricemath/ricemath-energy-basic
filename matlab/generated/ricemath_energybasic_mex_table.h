@@ -57,6 +57,22 @@ static int32_t call_leakage_area(const mxArray **a, size_t k, void *o, rm_energy
 static int32_t call_leakage_area_f32(const mxArray **a, size_t k, void *o, rm_energybasic_error_detail *d) { return rm_energybasic_leakage_area_f32(((float *)mxGetData(a[0]))[k], ((float *)mxGetData(a[1]))[k], ((float *)mxGetData(a[2]))[k], ((float *)mxGetData(a[3]))[k], ((float *)mxGetData(a[4]))[k], (float *)o, d); }
 static int32_t call_superpose_flows(const mxArray **a, size_t k, void *o, rm_energybasic_error_detail *d) { return rm_energybasic_superpose_flows(((double *)mxGetData(a[0]))[k], ((double *)mxGetData(a[1]))[k], ((double *)mxGetData(a[2]))[k], ((double *)mxGetData(a[3]))[k], (double *)o, d); }
 static int32_t call_superpose_flows_f32(const mxArray **a, size_t k, void *o, rm_energybasic_error_detail *d) { return rm_energybasic_superpose_flows_f32(((float *)mxGetData(a[0]))[k], ((float *)mxGetData(a[1]))[k], ((float *)mxGetData(a[2]))[k], ((float *)mxGetData(a[3]))[k], (float *)o, d); }
+static int32_t call_hdd_single_triangle(const mxArray **a, size_t k, void *o, rm_energybasic_error_detail *d) { return rm_energybasic_hdd_single_triangle(((double *)mxGetData(a[0]))[k], ((double *)mxGetData(a[1]))[k], ((double *)mxGetData(a[2]))[k], (double *)o, d); }
+static int32_t call_hdd_single_triangle_f32(const mxArray **a, size_t k, void *o, rm_energybasic_error_detail *d) { return rm_energybasic_hdd_single_triangle_f32(((float *)mxGetData(a[0]))[k], ((float *)mxGetData(a[1]))[k], ((float *)mxGetData(a[2]))[k], (float *)o, d); }
+static int32_t call_hdd_double_triangle(const mxArray **a, size_t k, void *o, rm_energybasic_error_detail *d) { return rm_energybasic_hdd_double_triangle(((double *)mxGetData(a[0]))[k], ((double *)mxGetData(a[1]))[k], ((double *)mxGetData(a[2]))[k], ((double *)mxGetData(a[3]))[k], (double *)o, d); }
+static int32_t call_hdd_double_triangle_f32(const mxArray **a, size_t k, void *o, rm_energybasic_error_detail *d) { return rm_energybasic_hdd_double_triangle_f32(((float *)mxGetData(a[0]))[k], ((float *)mxGetData(a[1]))[k], ((float *)mxGetData(a[2]))[k], ((float *)mxGetData(a[3]))[k], (float *)o, d); }
+static int32_t call_cdd_single_triangle(const mxArray **a, size_t k, void *o, rm_energybasic_error_detail *d) { return rm_energybasic_cdd_single_triangle(((double *)mxGetData(a[0]))[k], ((double *)mxGetData(a[1]))[k], ((double *)mxGetData(a[2]))[k], (double *)o, d); }
+static int32_t call_cdd_single_triangle_f32(const mxArray **a, size_t k, void *o, rm_energybasic_error_detail *d) { return rm_energybasic_cdd_single_triangle_f32(((float *)mxGetData(a[0]))[k], ((float *)mxGetData(a[1]))[k], ((float *)mxGetData(a[2]))[k], (float *)o, d); }
+static int32_t call_cdd_double_triangle(const mxArray **a, size_t k, void *o, rm_energybasic_error_detail *d) { return rm_energybasic_cdd_double_triangle(((double *)mxGetData(a[0]))[k], ((double *)mxGetData(a[1]))[k], ((double *)mxGetData(a[2]))[k], ((double *)mxGetData(a[3]))[k], (double *)o, d); }
+static int32_t call_cdd_double_triangle_f32(const mxArray **a, size_t k, void *o, rm_energybasic_error_detail *d) { return rm_energybasic_cdd_double_triangle_f32(((float *)mxGetData(a[0]))[k], ((float *)mxGetData(a[1]))[k], ((float *)mxGetData(a[2]))[k], ((float *)mxGetData(a[3]))[k], (float *)o, d); }
+static int32_t call_ach_from_decay(const mxArray **a, size_t k, void *o, rm_energybasic_error_detail *d) { return rm_energybasic_ach_from_decay(((double *)mxGetData(a[0]))[k], ((double *)mxGetData(a[1]))[k], ((double *)mxGetData(a[2]))[k], ((double *)mxGetData(a[3]))[k], (double *)o, d); }
+static int32_t call_ach_from_decay_f32(const mxArray **a, size_t k, void *o, rm_energybasic_error_detail *d) { return rm_energybasic_ach_from_decay_f32(((float *)mxGetData(a[0]))[k], ((float *)mxGetData(a[1]))[k], ((float *)mxGetData(a[2]))[k], ((float *)mxGetData(a[3]))[k], (float *)o, d); }
+static int32_t call_ach_from_constant_injection(const mxArray **a, size_t k, void *o, rm_energybasic_error_detail *d) { return rm_energybasic_ach_from_constant_injection(((double *)mxGetData(a[0]))[k], ((double *)mxGetData(a[1]))[k], ((double *)mxGetData(a[2]))[k], ((double *)mxGetData(a[3]))[k], (double *)o, d); }
+static int32_t call_ach_from_constant_injection_f32(const mxArray **a, size_t k, void *o, rm_energybasic_error_detail *d) { return rm_energybasic_ach_from_constant_injection_f32(((float *)mxGetData(a[0]))[k], ((float *)mxGetData(a[1]))[k], ((float *)mxGetData(a[2]))[k], ((float *)mxGetData(a[3]))[k], (float *)o, d); }
+static int32_t call_hdd_monthly_hitchin(const mxArray **a, size_t k, void *o, rm_energybasic_error_detail *d) { return rm_energybasic_hdd_monthly_hitchin(((double *)mxGetData(a[0]))[k], ((double *)mxGetData(a[1]))[k], ((double *)mxGetData(a[2]))[k], ((double *)mxGetData(a[3]))[k], (double *)o, d); }
+static int32_t call_hdd_monthly_hitchin_f32(const mxArray **a, size_t k, void *o, rm_energybasic_error_detail *d) { return rm_energybasic_hdd_monthly_hitchin_f32(((float *)mxGetData(a[0]))[k], ((float *)mxGetData(a[1]))[k], ((float *)mxGetData(a[2]))[k], ((float *)mxGetData(a[3]))[k], (float *)o, d); }
+static int32_t call_cdd_monthly_hitchin(const mxArray **a, size_t k, void *o, rm_energybasic_error_detail *d) { return rm_energybasic_cdd_monthly_hitchin(((double *)mxGetData(a[0]))[k], ((double *)mxGetData(a[1]))[k], ((double *)mxGetData(a[2]))[k], ((double *)mxGetData(a[3]))[k], (double *)o, d); }
+static int32_t call_cdd_monthly_hitchin_f32(const mxArray **a, size_t k, void *o, rm_energybasic_error_detail *d) { return rm_energybasic_cdd_monthly_hitchin_f32(((float *)mxGetData(a[0]))[k], ((float *)mxGetData(a[1]))[k], ((float *)mxGetData(a[2]))[k], ((float *)mxGetData(a[3]))[k], (float *)o, d); }
 static const Binding bindings[] = {
     {"hdd_mean", 3, call_hdd_mean, call_hdd_mean_f32},
     {"cdd_mean", 3, call_cdd_mean, call_cdd_mean_f32},
@@ -87,4 +103,12 @@ static const Binding bindings[] = {
     {"power_law_flow", 3, call_power_law_flow, call_power_law_flow_f32},
     {"leakage_area", 5, call_leakage_area, call_leakage_area_f32},
     {"superpose_flows", 4, call_superpose_flows, call_superpose_flows_f32},
+    {"hdd_single_triangle", 3, call_hdd_single_triangle, call_hdd_single_triangle_f32},
+    {"hdd_double_triangle", 4, call_hdd_double_triangle, call_hdd_double_triangle_f32},
+    {"cdd_single_triangle", 3, call_cdd_single_triangle, call_cdd_single_triangle_f32},
+    {"cdd_double_triangle", 4, call_cdd_double_triangle, call_cdd_double_triangle_f32},
+    {"ach_from_decay", 4, call_ach_from_decay, call_ach_from_decay_f32},
+    {"ach_from_constant_injection", 4, call_ach_from_constant_injection, call_ach_from_constant_injection_f32},
+    {"hdd_monthly_hitchin", 4, call_hdd_monthly_hitchin, call_hdd_monthly_hitchin_f32},
+    {"cdd_monthly_hitchin", 4, call_cdd_monthly_hitchin, call_cdd_monthly_hitchin_f32},
 };
