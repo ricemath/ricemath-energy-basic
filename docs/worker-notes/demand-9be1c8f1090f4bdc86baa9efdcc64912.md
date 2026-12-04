@@ -18,3 +18,4 @@ The gate reached XLL lint and found include-cleaner errors for size_t in xll.c a
 Moving stddef.h first did not resolve include-cleaner; investigating the cross-target header provider. Wine also needs a writable runtime directory in this sandbox.
 Added direct MinGW corecrt.h includes for size_t in the two flagged C files; no behavior change.
 Focused XLL clang-tidy now exits 0 after adding direct corecrt.h includes. Wine still selects read-only /run/user/1001 despite XDG_RUNTIME_DIR; resolving its temporary directory environment.
+Focused Wine harness execution is blocked by read-only /run/user/1001/wine, including with TMPDIR set; source lint fix is verified.
