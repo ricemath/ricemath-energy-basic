@@ -135,7 +135,7 @@ func sliceValue(typ reflect.Type, ns []float64) reflect.Value {
 }
 
 // invoke adapts the public signatures, including structured inputs and selected outputs.
-func invoke(fn any, r row) (float64, error) {
+func invoke(fn any, r *row) (float64, error) {
 	f := reflect.ValueOf(fn)
 	a := numbers(r.args)
 	lists := strings.Split(r.list, "|")
@@ -175,7 +175,7 @@ func invoke(fn any, r row) (float64, error) {
 	}
 	out := f.Call(in)
 	if !out[1].IsNil() {
-		return 0, out[1].Interface().(error)
+		return 0, invocationError(out[1])
 	}
 	v := out[0]
 	if v.Kind() == reflect.Array {
@@ -185,6 +185,14 @@ func invoke(fn any, r row) (float64, error) {
 		v = v.Field(map[string]int{"n": 1, "r2": 2}[r.variant])
 	}
 	return v.Float(), nil
+}
+
+func invocationError(value reflect.Value) error {
+	err, ok := value.Interface().(error)
+	if !ok {
+		return fmt.Errorf("unexpected error result type %s", value.Type())
+	}
+	return err
 }
 
 func errorName(err error) string {
@@ -203,7 +211,7 @@ func errorName(err error) string {
 	}
 }
 
-func checkRow(t *testing.T, r row, cf, gf any, eps float64) (bool, bool) {
+func checkRow(t *testing.T, r *row, cf, gf any, eps float64) (value, same bool) {
 	t.Helper()
 	c, ce := invoke(cf, r)
 	g, ge := invoke(gf, r)
@@ -235,7 +243,7 @@ func TestFixtureAgreement(t *testing.T) {
 					continue
 				}
 				count++
-				value, same := checkRow(t, r, cf, gf, eps)
+				value, same := checkRow(t, &r, cf, gf, eps)
 				if value {
 					values++
 				}
@@ -267,8 +275,8 @@ func TestConcurrentCallsOwnTheirErrors(t *testing.T) {
 					status = "InvalidInput:" + []string{"", "t_set", "gains", "ua"}[id%4]
 				}
 				r := row{name: "balance_point", args: args, status: status, oracle: fmt.Sprint(id + 10), scale: "1", k: "16"}
-				checkRow(t, r, BalancePoint, energybasic.BalancePoint[float64], 0x1p-52)
-				checkRow(t, r, BalancePointF32, energybasic.BalancePoint[float32], 0x1p-23)
+				checkRow(t, &r, BalancePoint, energybasic.BalancePoint[float64], 0x1p-52)
+				checkRow(t, &r, BalancePointF32, energybasic.BalancePoint[float32], 0x1p-23)
 			}
 		}()
 	}
@@ -279,7 +287,9 @@ func TestConcurrentCallsOwnTheirErrors(t *testing.T) {
 func benchmark(b *testing.B, name string, f func(float64, float64, float64) (float64, error)) {
 	b.Helper()
 	var a []float64
-	for _, r := range rows(b, false) {
+	table := rows(b, false)
+	for i := range table {
+		r := &table[i]
 		if r.name == name && r.status == "-" {
 			a = numbers(r.args)
 			break
