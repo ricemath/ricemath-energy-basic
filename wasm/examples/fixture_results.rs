@@ -80,6 +80,67 @@ fn outcome<T: Float>(number: u32, args: &[f64], values: &mut Vec<f64>) -> Result
         Err(Fault::BadCall(_)) => Ok((100, String::new())),
     }
 }
+fn row_arguments<'a>(
+    file: &str,
+    fields: &[&'a str],
+    columns: &[&str],
+    cutoff: bool,
+) -> Result<(&'a str, Vec<f64>, &'a str)> {
+    let get = |name| -> Result<&str> {
+        column(
+            &fields,
+            columns
+                .iter()
+                .position(|c| *c == name)
+                .ok_or("missing header")?,
+        )
+    };
+    let result = if file.starts_with("neutral_level") {
+        let function = column(&fields, 0)?;
+        let raw = numbers(column(&fields, 1)?)?;
+        let (scalars, leaks) = raw.split_at(4);
+        let mut args = scalars.to_vec();
+        args.push(leaks.len().to_string().parse()?);
+        args.extend(leaks);
+        (function, args, column(&fields, 2)?)
+    } else if file.starts_with("bins") {
+        let function = column(&fields, 0)?;
+        let lists = format!("{}|{}", column(&fields, 3)?, column(&fields, 4)?);
+        (
+            function,
+            extended_arguments(function, column(&fields, 2)?, &lists, column(&fields, 1)?)?,
+            column(&fields, 5)?,
+        )
+    } else if file.starts_with("rc1_series") {
+        let function = get("function")?;
+        (
+            function,
+            extended_arguments(function, get("args")?, get("lists")?, "")?,
+            "-",
+        )
+    } else if file.starts_with("rc2_series") {
+        let function = get("function")?;
+        (
+            function,
+            extended_arguments(function, get("args")?, get("list")?, "")?,
+            get("error")?,
+        )
+    } else if cutoff {
+        (
+            column(&fields, 0)?,
+            numbers(column(&fields, 1)?)?,
+            column(&fields, 2)?,
+        )
+    } else {
+        let name = get("function")?;
+        (
+            name,
+            arguments(name, get("variant")?, get("args")?, get("list")?)?,
+            get("error")?,
+        )
+    };
+    Ok(result)
+}
 fn emit<T: Float>(
     file: &str,
     text: &str,
@@ -98,59 +159,7 @@ fn emit<T: Float>(
             columns = fields;
             continue;
         }
-        let get = |name| -> Result<&str> {
-            column(
-                &fields,
-                columns
-                    .iter()
-                    .position(|c| *c == name)
-                    .ok_or("missing header")?,
-            )
-        };
-        let (function, args, expected) = if file.starts_with("neutral_level") {
-            let function = column(&fields, 0)?;
-            let raw = numbers(column(&fields, 1)?)?;
-            let (scalars, leaks) = raw.split_at(4);
-            let mut args = scalars.to_vec();
-            args.push(leaks.len().to_string().parse()?);
-            args.extend(leaks);
-            (function, args, column(&fields, 2)?)
-        } else if file.starts_with("bins") {
-            let function = column(&fields, 0)?;
-            let lists = format!("{}|{}", column(&fields, 3)?, column(&fields, 4)?);
-            (
-                function,
-                extended_arguments(function, column(&fields, 2)?, &lists, column(&fields, 1)?)?,
-                column(&fields, 5)?,
-            )
-        } else if file.starts_with("rc1_series") {
-            let function = get("function")?;
-            (
-                function,
-                extended_arguments(function, get("args")?, get("lists")?, "")?,
-                "-",
-            )
-        } else if file.starts_with("rc2_series") {
-            let function = get("function")?;
-            (
-                function,
-                extended_arguments(function, get("args")?, get("list")?, "")?,
-                get("error")?,
-            )
-        } else if cutoff {
-            (
-                column(&fields, 0)?,
-                numbers(column(&fields, 1)?)?,
-                column(&fields, 2)?,
-            )
-        } else {
-            let name = get("function")?;
-            (
-                name,
-                arguments(name, get("variant")?, get("args")?, get("list")?)?,
-                get("error")?,
-            )
-        };
+        let (function, args, expected) = row_arguments(file, &fields, &columns, cutoff)?;
         let number = FUNCTION_NAMES
             .iter()
             .position(|n| n.to_bytes() == function.as_bytes())
@@ -186,6 +195,47 @@ fn emit<T: Float>(
         count += 1;
     }
     Ok((count, valid))
+}
+fn emit_extra(out: &mut impl Write, counts: &mut [usize; 2], valid: &mut bool) -> Result<()> {
+    let extra = [
+        (
+            "neutral_level.tsv",
+            include_str!("../../tests/data/neutral_level.tsv"),
+            "neutral_level_f32.tsv",
+            include_str!("../../tests/data/neutral_level_f32.tsv"),
+            true,
+        ),
+        (
+            "rc1_series.tsv",
+            include_str!("../../tests/data/rc1_series.tsv"),
+            "rc1_series_f32.tsv",
+            include_str!("../../tests/data/rc1_series_f32.tsv"),
+            false,
+        ),
+        (
+            "rc2_series.tsv",
+            include_str!("../../tests/data/rc2_series.tsv"),
+            "rc2_series_f32.tsv",
+            include_str!("../../tests/data/rc2_series_f32.tsv"),
+            false,
+        ),
+        (
+            "bins.tsv",
+            include_str!("../../tests/data/bins.tsv"),
+            "bins_f32.tsv",
+            include_str!("../../tests/data/bins_f32.tsv"),
+            true,
+        ),
+    ];
+    for (file, text, twin, twin_text, cutoff) in extra {
+        let (count, ok) = emit::<f64>(file, text, cutoff, out)?;
+        counts[0] += count;
+        *valid &= ok;
+        let (count, ok) = emit::<f32>(twin, twin_text, cutoff, out)?;
+        counts[1] += count;
+        *valid &= ok;
+    }
+    Ok(())
 }
 fn main() -> Result<()> {
     let mut out = io::stdout().lock();
@@ -238,44 +288,7 @@ fn main() -> Result<()> {
         valid &= ok;
     }
     if excel {
-        let extra = [
-            (
-                "neutral_level.tsv",
-                include_str!("../../tests/data/neutral_level.tsv"),
-                "neutral_level_f32.tsv",
-                include_str!("../../tests/data/neutral_level_f32.tsv"),
-                true,
-            ),
-            (
-                "rc1_series.tsv",
-                include_str!("../../tests/data/rc1_series.tsv"),
-                "rc1_series_f32.tsv",
-                include_str!("../../tests/data/rc1_series_f32.tsv"),
-                false,
-            ),
-            (
-                "rc2_series.tsv",
-                include_str!("../../tests/data/rc2_series.tsv"),
-                "rc2_series_f32.tsv",
-                include_str!("../../tests/data/rc2_series_f32.tsv"),
-                false,
-            ),
-            (
-                "bins.tsv",
-                include_str!("../../tests/data/bins.tsv"),
-                "bins_f32.tsv",
-                include_str!("../../tests/data/bins_f32.tsv"),
-                true,
-            ),
-        ];
-        for (file, text, twin, twin_text, cutoff) in extra {
-            let (count, ok) = emit::<f64>(file, text, cutoff, &mut out)?;
-            counts[0] += count;
-            valid &= ok;
-            let (count, ok) = emit::<f32>(twin, twin_text, cutoff, &mut out)?;
-            counts[1] += count;
-            valid &= ok;
-        }
+        emit_extra(&mut out, &mut counts, &mut valid)?;
     }
     writeln!(out, "END {}", counts.iter().sum::<usize>())?;
     let expected = if excel { 6469 } else { 2526 };

@@ -239,20 +239,24 @@ export function power_law_fit(dp: number[][], q: number[][]): number[][] {
 }
 
 function pairs(values: number[][]): [number, number][] {
-  if (values.some((row): boolean => row.length !== 2)) throw new EnergyBasicError(100, "bad_call", "", "expected pairs");
+  if (values.some((row): boolean => row.length !== 2))
+    throw new EnergyBasicError(100, "bad_call", "", "expected pairs");
   return values.map((row): [number, number] => [row[0]!, row[1]!]);
 }
 function triples(values: number[][]): [number, number, number][] {
-  if (values.some((row): boolean => row.length !== 3)) throw new EnergyBasicError(100, "bad_call", "", "expected triples");
+  if (values.some((row): boolean => row.length !== 3))
+    throw new EnergyBasicError(100, "bad_call", "", "expected triples");
   return values.map((row): [number, number, number] => [row[0]!, row[1]!, row[2]!]);
 }
 function network(values: number[][]): TwoNode {
   const v = values.flat();
-  if (v.length !== 5) throw new EnergyBasicError(100, "bad_call", "", "expected five network fields");
+  if (v.length !== 5)
+    throw new EnergyBasicError(100, "bad_call", "", "expected five network fields");
   return { cAir: v[0]!, cMass: v[1]!, gAirOut: v[2]!, gAirMass: v[3]!, gMassOut: v[4]! };
 }
 function selector<T>(value: number, table: readonly T[]): T {
-  if (!Number.isInteger(value) || value < 0 || value >= table.length) throw new EnergyBasicError(100, "bad_call", "", "invalid selector");
+  if (!Number.isInteger(value) || value < 0 || value >= table.length)
+    throw new EnergyBasicError(100, "bad_call", "", "invalid selector");
   return table[value]!;
 }
 const kinds = Object.freeze(["heating", "cooling"] as const);
@@ -267,7 +271,13 @@ const methods = Object.freeze(["mean", "met_office", "single_sine"] as const);
  * @param cd Discharge coefficient, finite and positive, dimensionless.
  * @returns Area in m^2 for SI inputs.
  */
-export function leakage_area(c: number, n: number, dp_ref: number, rho: number, cd: number): number {
+export function leakage_area(
+  c: number,
+  n: number,
+  dp_ref: number,
+  rho: number,
+  cd: number,
+): number {
   return call(() => engine().f64.leakageArea(c, n, dp_ref, rho, cd));
 }
 
@@ -292,7 +302,13 @@ export function superpose_flows(q_stack: number, q_wind: number, n: number, b: n
  * @param t_out Outside temperature, finite, in degrees; absolute positive K for stack.
  * @returns Height in m.
  */
-export function neutral_level(leaks: number[][], rho_out: number, g: number, t_in: number, t_out: number): number {
+export function neutral_level(
+  leaks: number[][],
+  rho_out: number,
+  g: number,
+  t_in: number,
+  t_out: number,
+): number {
   return call(() => engine().f64.neutralLevel(triples(leaks), rho_out, g, t_in, t_out));
 }
 
@@ -305,8 +321,18 @@ export function neutral_level(leaks: number[][], rho_out: number, g: number, t_i
  * @param t_out Outside temperature, finite, in degrees; absolute positive K for stack.
  * @returns Column: total inflow, then signed opening flows in volume/time.
  */
-export function stack_flows(leaks: number[][], rho_out: number, g: number, t_in: number, t_out: number): number[][] {
-  return call(() => engine().f64.stackFlows(triples(leaks), rho_out, g, t_in, t_out).map((v): number[] => [v]));
+export function stack_flows(
+  leaks: number[][],
+  rho_out: number,
+  g: number,
+  t_in: number,
+  t_out: number,
+): number[][] {
+  return call(() =>
+    engine()
+      .f64.stackFlows(triples(leaks), rho_out, g, t_in, t_out)
+      .map((v): number[] => [v]),
+  );
 }
 
 /** Returns the one-node time constant.
@@ -340,7 +366,14 @@ export function rc1_steady(r: number, t_out: number, q: number): number {
  * @param q Heat input, finite, in W.
  * @returns Temperature in degrees.
  */
-export function rc1_step(r: number, c: number, dt: number, t0: number, t_out: number, q: number): number {
+export function rc1_step(
+  r: number,
+  c: number,
+  dt: number,
+  t0: number,
+  t_out: number,
+  q: number,
+): number {
   return call(() => engine().f64.rc1Step(r, c, dt, t0, t_out, q));
 }
 
@@ -354,7 +387,14 @@ export function rc1_step(r: number, c: number, dt: number, t0: number, t_out: nu
  * @param t_set Set temperature, finite, in degrees.
  * @returns Heat input in W.
  */
-export function rc1_heat_for_setpoint(r: number, c: number, dt: number, t0: number, t_out: number, t_set: number): number {
+export function rc1_heat_for_setpoint(
+  r: number,
+  c: number,
+  dt: number,
+  t0: number,
+  t_out: number,
+  t_set: number,
+): number {
   return call(() => engine().f64.rc1HeatForSetpoint(r, c, dt, t0, t_out, t_set));
 }
 
@@ -368,8 +408,19 @@ export function rc1_heat_for_setpoint(r: number, c: number, dt: number, t0: numb
  * @param q Heat input, finite, in W. Range read row by row.
  * @returns Column of temperatures in degrees.
  */
-export function rc1_simulate(r: number, c: number, dt: number, t0: number, t_out: number[][], q: number[][]): number[][] {
-  return call(() => engine().f64.rc1Simulate(r, c, dt, t0, t_out.flat(), q.flat()).map((v): number[] => [v]));
+export function rc1_simulate(
+  r: number,
+  c: number,
+  dt: number,
+  t0: number,
+  t_out: number[][],
+  q: number[][],
+): number[][] {
+  return call(() =>
+    engine()
+      .f64.rc1Simulate(r, c, dt, t0, t_out.flat(), q.flat())
+      .map((v): number[] => [v]),
+  );
 }
 
 /** Runs the one-node series; input ranges must have equal nonzero lengths.
@@ -382,8 +433,19 @@ export function rc1_simulate(r: number, c: number, dt: number, t0: number, t_out
  * @param t_set Set temperature, finite, in degrees. Range read row by row.
  * @returns Column of heat inputs in W.
  */
-export function rc1_heat_for_setpoints(r: number, c: number, dt: number, t0: number, t_out: number[][], t_set: number[][]): number[][] {
-  return call(() => engine().f64.rc1HeatForSetpoints(r, c, dt, t0, t_out.flat(), t_set.flat()).map((v): number[] => [v]));
+export function rc1_heat_for_setpoints(
+  r: number,
+  c: number,
+  dt: number,
+  t0: number,
+  t_out: number[][],
+  t_set: number[][],
+): number[][] {
+  return call(() =>
+    engine()
+      .f64.rc1HeatForSetpoints(r, c, dt, t0, t_out.flat(), t_set.flat())
+      .map((v): number[] => [v]),
+  );
 }
 
 /** Evaluates the two-node thermal network.
@@ -394,7 +456,12 @@ export function rc1_heat_for_setpoints(r: number, c: number, dt: number, t0: num
  * @param q_mass Mass heat input, finite, in W.
  * @returns One row: air, mass temperatures in degrees.
  */
-export function two_node_steady(net: number[][], t_out: number, q_air: number, q_mass: number): number[][] {
+export function two_node_steady(
+  net: number[][],
+  t_out: number,
+  q_air: number,
+  q_mass: number,
+): number[][] {
   return call(() => [engine().f64.twoNodeSteady(network(net), t_out, q_air, q_mass)]);
 }
 
@@ -417,8 +484,17 @@ export function two_node_time_constants(net: number[][]): number[][] {
  * @param q_mass Mass heat input, finite, in W.
  * @returns One row: air, mass temperatures in degrees.
  */
-export function two_node_step(net: number[][], dt: number, state: number[][], t_out: number, q_air: number, q_mass: number): number[][] {
-  return call(() => [engine().f64.twoNodeStep(network(net), dt, pairs([state.flat()])[0]!, t_out, q_air, q_mass)]);
+export function two_node_step(
+  net: number[][],
+  dt: number,
+  state: number[][],
+  t_out: number,
+  q_air: number,
+  q_mass: number,
+): number[][] {
+  return call(() => [
+    engine().f64.twoNodeStep(network(net), dt, pairs([state.flat()])[0]!, t_out, q_air, q_mass),
+  ]);
 }
 
 /** Evaluates the two-node thermal network.
@@ -431,8 +507,24 @@ export function two_node_step(net: number[][], dt: number, state: number[][], t_
  * @param q_mass Mass heat input, finite, in W. Range read row by row.
  * @returns Rows: air, mass temperatures in degrees for each step; equal nonempty input lengths.
  */
-export function two_node_simulate(net: number[][], dt: number, state: number[][], t_out: number[][], q_air: number[][], q_mass: number[][]): number[][] {
-  return call(() => engine().f64.twoNodeSimulate(network(net), dt, pairs([state.flat()])[0]!, t_out.flat(), q_air.flat(), q_mass.flat()));
+export function two_node_simulate(
+  net: number[][],
+  dt: number,
+  state: number[][],
+  t_out: number[][],
+  q_air: number[][],
+  q_mass: number[][],
+): number[][] {
+  return call(() =>
+    engine().f64.twoNodeSimulate(
+      network(net),
+      dt,
+      pairs([state.flat()])[0]!,
+      t_out.flat(),
+      q_air.flat(),
+      q_mass.flat(),
+    ),
+  );
 }
 
 /** Returns heating degree days by the single sine method.
@@ -465,7 +557,12 @@ export function cdd_single_sine(t_min: number, t_max: number, base: number): num
  * @param base Base temperature, finite, in degrees.
  * @returns Degree days in temperature-days.
  */
-export function hdd_double_sine(t_min: number, t_max: number, t_min_next: number, base: number): number {
+export function hdd_double_sine(
+  t_min: number,
+  t_max: number,
+  t_min_next: number,
+  base: number,
+): number {
   return call(() => engine().f64.hddDoubleSine(t_min, t_max, t_min_next, base));
 }
 
@@ -477,7 +574,12 @@ export function hdd_double_sine(t_min: number, t_max: number, t_min_next: number
  * @param base Base temperature, finite, in degrees.
  * @returns Degree days in temperature-days.
  */
-export function cdd_double_sine(t_min: number, t_max: number, t_min_next: number, base: number): number {
+export function cdd_double_sine(
+  t_min: number,
+  t_max: number,
+  t_min_next: number,
+  base: number,
+): number {
   return call(() => engine().f64.cddDoubleSine(t_min, t_max, t_min_next, base));
 }
 
@@ -489,7 +591,12 @@ export function cdd_double_sine(t_min: number, t_max: number, t_min_next: number
  * @param upper Upper cutoff, finite and greater than base, in degrees.
  * @returns Degree days in temperature-days.
  */
-export function cdd_single_sine_horizontal(t_min: number, t_max: number, base: number, upper: number): number {
+export function cdd_single_sine_horizontal(
+  t_min: number,
+  t_max: number,
+  base: number,
+  upper: number,
+): number {
   return call(() => engine().f64.cddSingleSineHorizontal(t_min, t_max, base, upper));
 }
 
@@ -501,7 +608,12 @@ export function cdd_single_sine_horizontal(t_min: number, t_max: number, base: n
  * @param upper Upper cutoff, finite and greater than base, in degrees.
  * @returns Degree days in temperature-days.
  */
-export function cdd_single_sine_vertical(t_min: number, t_max: number, base: number, upper: number): number {
+export function cdd_single_sine_vertical(
+  t_min: number,
+  t_max: number,
+  base: number,
+  upper: number,
+): number {
   return call(() => engine().f64.cddSingleSineVertical(t_min, t_max, base, upper));
 }
 
@@ -514,7 +626,13 @@ export function cdd_single_sine_vertical(t_min: number, t_max: number, base: num
  * @param upper Upper cutoff, finite and greater than base, in degrees.
  * @returns Degree days in temperature-days.
  */
-export function cdd_double_sine_horizontal(t_min: number, t_max: number, t_min_next: number, base: number, upper: number): number {
+export function cdd_double_sine_horizontal(
+  t_min: number,
+  t_max: number,
+  t_min_next: number,
+  base: number,
+  upper: number,
+): number {
   return call(() => engine().f64.cddDoubleSineHorizontal(t_min, t_max, t_min_next, base, upper));
 }
 
@@ -527,7 +645,13 @@ export function cdd_double_sine_horizontal(t_min: number, t_max: number, t_min_n
  * @param upper Upper cutoff, finite and greater than base, in degrees.
  * @returns Degree days in temperature-days.
  */
-export function cdd_double_sine_vertical(t_min: number, t_max: number, t_min_next: number, base: number, upper: number): number {
+export function cdd_double_sine_vertical(
+  t_min: number,
+  t_max: number,
+  t_min_next: number,
+  base: number,
+  upper: number,
+): number {
   return call(() => engine().f64.cddDoubleSineVertical(t_min, t_max, t_min_next, base, upper));
 }
 
@@ -559,8 +683,15 @@ export function cdd_hourly(temps: number[][], base: number): number {
  * @param method Method code: 0 mean, 1 Met Office, 2 single sine; finite whole number.
  * @returns Degree days in temperature-days.
  */
-export function degree_day_sum(days: number[][], base: number, kind: number, method: number): number {
-  return call(() => engine().f64.degreeDaySum(pairs(days), base, selector(kind, kinds), selector(method, methods)));
+export function degree_day_sum(
+  days: number[][],
+  base: number,
+  kind: number,
+  method: number,
+): number {
+  return call(() =>
+    engine().f64.degreeDaySum(pairs(days), base, selector(kind, kinds), selector(method, methods)),
+  );
 }
 
 /** Adds samples to existing bin hours.
@@ -571,8 +702,17 @@ export function degree_day_sum(days: number[][], base: number, kind: number, met
  * @param hours Nonempty finite nonnegative hour range, read row by row; bins retain existing counts.
  * @returns Column of updated hours.
  */
-export function temperature_bins(temps: number[][], lowest: number, width: number, hours: number[][]): number[][] {
-  return call(() => engine().f64.temperatureBins(temps.flat(), lowest, width, hours.flat()).map((v): number[] => [v]));
+export function temperature_bins(
+  temps: number[][],
+  lowest: number,
+  width: number,
+  hours: number[][],
+): number[][] {
+  return call(() =>
+    engine()
+      .f64.temperatureBins(temps.flat(), lowest, width, hours.flat())
+      .map((v): number[] => [v]),
+  );
 }
 
 /** Computes degree days from bins.
@@ -583,8 +723,15 @@ export function temperature_bins(temps: number[][], lowest: number, width: numbe
  * @param kind Kind code: 0 heating, 1 cooling; finite whole number.
  * @returns Degree days in temperature-days.
  */
-export function degree_days_from_bins(bin_temps: number[][], hours: number[][], base: number, kind: number): number {
-  return call(() => engine().f64.degreeDaysFromBins(bin_temps.flat(), hours.flat(), base, selector(kind, kinds)));
+export function degree_days_from_bins(
+  bin_temps: number[][],
+  hours: number[][],
+  base: number,
+  kind: number,
+): number {
+  return call(() =>
+    engine().f64.degreeDaysFromBins(bin_temps.flat(), hours.flat(), base, selector(kind, kinds)),
+  );
 }
 
 /** Computes heating energy from bins.
@@ -596,8 +743,16 @@ export function degree_days_from_bins(bin_temps: number[][], hours: number[][], 
  * @param efficiency Efficiency, finite and positive, dimensionless.
  * @returns Energy in Wh for SI inputs.
  */
-export function bin_energy(bin_temps: number[][], hours: number[][], ua: number, balance: number, efficiency: number): number {
-  return call(() => engine().f64.binEnergy(bin_temps.flat(), hours.flat(), ua, balance, efficiency));
+export function bin_energy(
+  bin_temps: number[][],
+  hours: number[][],
+  ua: number,
+  balance: number,
+  efficiency: number,
+): number {
+  return call(() =>
+    engine().f64.binEnergy(bin_temps.flat(), hours.flat(), ua, balance, efficiency),
+  );
 }
 
 /** Returns enhanced infiltration flow.
@@ -611,7 +766,15 @@ export function bin_energy(bin_temps: number[][], hours: number[][], ua: number,
  * @param shelter Shelter factor, finite and nonnegative, dimensionless.
  * @returns Volume flow per time.
  */
-export function enhanced_flow(c: number, n: number, dt: number, wind: number, c_stack: number, c_wind: number, shelter: number): number {
+export function enhanced_flow(
+  c: number,
+  n: number,
+  dt: number,
+  wind: number,
+  c_stack: number,
+  c_wind: number,
+  shelter: number,
+): number {
   return call(() => engine().f64.enhancedFlow(c, n, dt, wind, c_stack, c_wind, shelter));
 }
 
@@ -624,6 +787,12 @@ export function enhanced_flow(c: number, n: number, dt: number, wind: number, c_
  * @param t_out Outside temperature, finite, in degrees; absolute positive K for stack.
  * @returns Pressure in Pa for SI inputs.
  */
-export function stack_pressure(rho_out: number, g: number, height: number, t_in: number, t_out: number): number {
+export function stack_pressure(
+  rho_out: number,
+  g: number,
+  height: number,
+  t_in: number,
+  t_out: number,
+): number {
   return call(() => engine().f64.stackPressure(rho_out, g, height, t_in, t_out));
 }
