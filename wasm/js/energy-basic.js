@@ -29,8 +29,8 @@ function network(net) {
   return [net.cAir, net.cMass, net.gAirOut, net.gAirMass, net.gMassOut];
 }
 
-/** @param {number[] | number[][]} values @param {number} [width] @returns {number[]} */
-function list(values, width = 1) {
+/** @param {number[] | number[][]} values @returns {number[]} */
+function list(values) {
   return [values.length, ...values.flat()];
 }
 
@@ -45,7 +45,7 @@ const members = [
     return hours;
   }],
   ["twoNodeSimulate", (call) => (net, dt, state, tOut, qAir, qMass, out) => {
-    const values = Array.from(call("two_node_simulate", [...network(net), dt, ...state, ...list(tOut), ...list(qAir), ...list(qMass), ...list(out, 2)]));
+    const values = Array.from(call("two_node_simulate", [...network(net), dt, ...state, ...list(tOut), ...list(qAir), ...list(qMass), ...list(out)]));
     out.splice(0, out.length, ...Array.from({ length: values.length / 2 }, (_, i) => values.slice(i * 2, i * 2 + 2)));
     return out;
   }],
@@ -60,12 +60,12 @@ const members = [
     return out;
   }],
   ["stackFlows", (call) => (leaks, rhoOut, g, tIn, tOut, out) => {
-    const values = Array.from(call("stack_flows", [rhoOut, g, tIn, tOut, ...list(leaks, 3), ...list(out)]));
+    const values = Array.from(call("stack_flows", [rhoOut, g, tIn, tOut, ...list(leaks), ...list(out)]));
     const result = values.shift();
     out.splice(0, out.length, ...values);
     return result;
   }],
-  ["neutralLevel", (call) => (leaks, rhoOut, g, tIn, tOut) => call("neutral_level", [rhoOut, g, tIn, tOut, ...list(leaks, 3)])[0]],
+  ["neutralLevel", (call) => (leaks, rhoOut, g, tIn, tOut) => call("neutral_level", [rhoOut, g, tIn, tOut, ...list(leaks)])[0]],
   ["variableBaseFit", (call) => (temps, energy, kind, baseLo, baseHi, steps) => {
     const values = Array.from(call("variable_base_fit", [kind, baseLo, baseHi, steps, ...list(temps), ...list(energy)]));
     const [base, intercept, slope, rSquared] = values;
@@ -77,7 +77,7 @@ const members = [
     return { intercept, slope, rSquared };
   }],
   ["achFromDecaySeries", (call) => (times, conc, cOut) => call("ach_from_decay_series", [cOut, ...list(times), ...list(conc)])[0]],
-  ["degreeDaysHitchinMonths", (call) => (months, base, k, kind) => call("degree_days_hitchin_months", [base, k, kind, ...list(months, 2)])[0]],
+  ["degreeDaysHitchinMonths", (call) => (months, base, k, kind) => call("degree_days_hitchin_months", [base, k, kind, ...list(months)])[0]],
   ...[
     "hddSingleTriangle",
     "cddSingleTriangle",

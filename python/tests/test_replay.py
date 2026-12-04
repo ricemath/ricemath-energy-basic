@@ -102,6 +102,7 @@ def replay_row(line: str) -> str | None:
     marker, precision, name, row_id, arguments, status, expected_bits, field = line.split("\t")
     assert marker == "R"
     assert precision in {"f64", "f32"}
+    # Later catalog entries have no Python public binding yet; Perl and wasm replay them.
     if name not in FUNCTIONS:
         return None
     function, decoder = FUNCTIONS[name]
