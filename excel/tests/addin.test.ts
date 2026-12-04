@@ -21,14 +21,23 @@ await test("Given metadata, when checked, then all 60 ids match registration", (
   const dir = sandbox();
   const result = run(dir, "functions-json", "--check");
   assert.equal(result.status, 0, result.stderr);
-  const metadata = JSON.parse(readFileSync(join(dir, "excel/generated/functions.json"), "utf8")) as {
+  const metadata = JSON.parse(
+    readFileSync(join(dir, "excel/generated/functions.json"), "utf8"),
+  ) as {
     functions: { id: string; parameters: { dimensionality: string }[] }[];
   };
   const source = readFileSync(join(dir, "excel/src/register.ts"), "utf8");
-  const ids = Array.from(source.matchAll(/^  ([A-Z_0-9]+): functions\./gm), (m): string => m[1] ?? "");
+  const ids = Array.from(
+    source.matchAll(/^  ([A-Z_0-9]+): functions\./gm),
+    (m): string => m[1] ?? "",
+  );
   assert.equal(metadata.functions.length, 60);
   assert.deepEqual(ids.sort(), metadata.functions.map((fn): string => fn.id).sort());
-  assert.ok(metadata.functions.some((fn): boolean => fn.parameters.some((p): boolean => p.dimensionality === "matrix")));
+  assert.ok(
+    metadata.functions.some((fn): boolean =>
+      fn.parameters.some((p): boolean => p.dimensionality === "matrix"),
+    ),
+  );
 });
 await test("Given changed or missing docs, when checked, then the function is named", (): void => {
   const dir = sandbox();
@@ -36,7 +45,10 @@ await test("Given changed or missing docs, when checked, then the function is na
   const original = readFileSync(path, "utf8");
   for (const source of [
     original.replace("Set temperature, finite", "Changed temperature, finite"),
-    original.replace("@param t_set Set temperature, finite, in the chosen temperature unit.", "@param t_set"),
+    original.replace(
+      "@param t_set Set temperature, finite, in the chosen temperature unit.",
+      "@param t_set",
+    ),
     original.replace("Returns the balance-point temperature from set point and gains.", ""),
   ]) {
     writeFileSync(path, source);
@@ -51,7 +63,7 @@ await test("Given a manifest, when validated, then wrong namespace and missing r
   const original = readFileSync(path, "utf8");
   assert.equal(run(dir, "check-manifest").status, 0);
   for (const source of [
-    original.replace("ENERGYBASIC", "WRONG"),
+    original.replaceAll("ENERGYBASIC", "WRONG"),
     original.replace("functions.html", "missing.html"),
     original.replace("</OfficeApp>", "</Broken>"),
     original.replace("0.1.0.0", "9.0.0.0"),
