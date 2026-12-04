@@ -1,37 +1,30 @@
 # Excel Office.js add-in
 
-Use worksheet formulas in the `ENERGYBASIC` namespace to compute degree days,
-building energy, infiltration and RC thermal models. The add-in calls the local
-[Rust library](../src/lib.rs) through its [WebAssembly wrapper](wasm.md).
+Use worksheet formulas in the `ENERGYBASIC` namespace to compute degree days, building energy, infiltration and RC
+thermal models. The add-in calls the local [Rust library](../src/lib.rs) through its [WebAssembly wrapper](wasm.md).
 
 ## Status
 
-Nothing is published: no AppSource listing or npm package. The Office.js chain
-(parts 1–5) covers the functions, errors, fixture replay, runtime, build and this
-checked example. The separate [Excel XLL chain](excel-xll.md) follows it and uses
-the native C library. This document describes the Office.js add-in.
+Nothing is published: no AppSource listing or npm package. The Office.js chain (parts 1–5) covers the functions, errors,
+fixture replay, runtime, build and this checked example. The separate [Excel XLL chain](excel-xll.md) follows it and
+uses the native C library. This document describes the Office.js add-in.
 
 ## Functions
 
-Every name below has the prefix `ENERGYBASIC.` in Excel, for example
-`=ENERGYBASIC.HDD_MET_OFFICE(5,20,15.5)`. Computation uses **double precision only**
-(JavaScript numbers and Rust `f64`); there is no worksheet `f32` selector.
+Every name below has the prefix `ENERGYBASIC.` in Excel, for example `=ENERGYBASIC.HDD_MET_OFFICE(5,20,15.5)`.
+Computation uses **double precision only** (JavaScript numbers and Rust `f64`); there is no worksheet `f32` selector.
 
-The library is unit-neutral: use one consistent set of units. Temperatures and
-bases must share a scale. Degree days are temperature-days (°C·day or °F·day).
-For RC models, a consistent SI choice is K/W, J/K, W and s, with temperatures in
-°C or K. Stack temperatures must be absolute K, finite and positive, including
-`t_out` in `STACK_PRESSURE`. Flow coefficients must match the chosen volume,
-time, pressure and temperature units. There is no automatic unit conversion.
+The library is unit-neutral: use one consistent set of units. Temperatures and bases must share a scale. Degree days are
+temperature-days (°C·day or °F·day). For RC models, a consistent SI choice is K/W, J/K, W and s, with temperatures in °C
+or K. Stack temperatures must be absolute K, finite and positive, including `t_out` in `STACK_PRESSURE`. Flow
+coefficients must match the chosen volume, time, pressure and temperature units. There is no automatic unit conversion.
 Caller inputs supply all stack, wind, shelter and discharge coefficients.
 
-Arguments appear in worksheet order. Descriptions give units and input ranges;
-all numeric inputs must be finite. A range read row by row is flattened in that
-order. Daily rows are `[minimum, maximum]`, opening rows are `[z, c, n]`, and
-`net` flattens to `[c_air, c_mass, g_air_out, g_air_mass, g_mass_out]`.
-`state` contains exactly two values, air then mass. Equal nonempty lengths are
-required for simulation inputs and paired bin temperature/hour ranges. The
-opening models need at least one positive flow coefficient.
+Arguments appear in worksheet order. Descriptions give units and input ranges; all numeric inputs must be finite. A
+range read row by row is flattened in that order. Daily rows are `[minimum, maximum]`, opening rows are `[z, c, n]`, and
+`net` flattens to `[c_air, c_mass, g_air_out, g_air_mass, g_mass_out]`. `state` contains exactly two values, air then
+mass. Equal nonempty lengths are required for simulation inputs and paired bin temperature/hour ranges. The opening
+models need at least one positive flow coefficient.
 
 | Excel name (id after namespace) | Arguments with units and ranges | Rust function |
 |---|---|---|
@@ -84,14 +77,12 @@ opening models need at least one positive flow coefficient.
 | `ENERGYBASIC.ENHANCED_FLOW` | `c`: Flow coefficient, finite and nonnegative, in volume/time/pressure^n.<br>`n`: Dimensionless exponent, finite, greater than zero and at most one.<br>`dt`: Temperature difference, finite, either sign, in coefficient units.<br>`wind`: Wind speed, finite and nonnegative, in coefficient units.<br>`c_stack`: Stack coefficient, finite and nonnegative, in consistent units.<br>`c_wind`: Wind coefficient, finite and nonnegative, in consistent units.<br>`shelter`: Shelter factor, finite and nonnegative, dimensionless. | [`infiltration::enhanced_flow`](../src/infiltration.rs) |
 | `ENERGYBASIC.STACK_PRESSURE` | `rho_out`: Outside density, finite and positive, in kg/m^3.<br>`g`: Gravity, finite and positive, in m/s^2.<br>`height`: Height above neutral level, finite, in m.<br>`t_in`: Inside absolute temperature, finite and positive, in K.<br>`t_out`: Outside absolute temperature, finite and positive, in K. | [`power_law::stack_pressure`](../src/power_law.rs) |
 
-Scalar functions return one cell. `POWER_LAW_FIT` spills one row `[c, n, r_squared]`
-with dimensionless `n` and R²; `c` has flow/pressureⁿ units. `STACK_FLOWS` spills a
-column with total inflow followed by signed outward opening flows.
-`TWO_NODE_STEADY` and `TWO_NODE_STEP` spill `[air, mass]` temperatures;
-`TWO_NODE_TIME_CONSTANTS` spills `[long, short]` times in seconds.
-`TWO_NODE_SIMULATE` spills one `[air, mass]` row per step. `RC1_SIMULATE` spills a
-column of temperatures, `RC1_HEAT_FOR_SETPOINTS` a column of heat inputs, and
-`TEMPERATURE_BINS` a column of updated hours. Leave the destination cells empty.
+Scalar functions return one cell. `POWER_LAW_FIT` spills one row `[c, n, r_squared]` with dimensionless `n` and R²; `c`
+has flow/pressureⁿ units. `STACK_FLOWS` spills a column with total inflow followed by signed outward opening flows.
+`TWO_NODE_STEADY` and `TWO_NODE_STEP` spill `[air, mass]` temperatures; `TWO_NODE_TIME_CONSTANTS` spills `[long, short]`
+times in seconds. `TWO_NODE_SIMULATE` spills one `[air, mass]` row per step. `RC1_SIMULATE` spills a column of
+temperatures, `RC1_HEAT_FOR_SETPOINTS` a column of heat inputs, and `TEMPERATURE_BINS` a column of updated hours. Leave
+the destination cells empty.
 
 ## Errors
 
@@ -101,34 +92,33 @@ column of temperatures, `RC1_HEAT_FOR_SETPOINTS` a column of heat inputs, and
 | No finite or defined result (`NoValue`, kind 2), including overflow | `#NUM!` | Wasm error message with the reason. |
 | Bad call (100), including a wrong row shape or invalid selector; other `EnergyBasicError` kinds | `#VALUE!` | Wasm error message with the field and reason when supplied. |
 
-Hover over the cell for `status_name (code N): field: reason`, with empty parts omitted.
-Checks report the first failing input in argument order. Disconnected networks, fits without
-pressure spread and overflow can fail even with individually valid inputs.
-The runtime uses `CustomFunctions.Error`; Node's default factory carries the same code and text
-in an ordinary `Error`. No current mapping emits `#N/A`. Other errors, including wasm panic
-traps, propagate to the host without a promised custom cell mapping.
+Hover over the cell for `status_name (code N): field: reason`, with empty parts omitted. Checks report the first failing
+input in argument order. Disconnected networks, fits without pressure spread and overflow can fail even with
+individually valid inputs. The runtime uses `CustomFunctions.Error`; Node's default factory carries the same code and
+text in an ordinary `Error`. No current mapping emits `#N/A`. Other errors, including wasm panic traps, propagate to the
+host without a promised custom cell mapping.
 
 ## How it works
 
-The shared runtime page, `excel/src/functions.html`, loads Office.js and compiled `register.js`.
-After `Office.onReady`, registration fetches the adjacent `ricemath_energy_basic_wasm.wasm`,
-loads it, calls `setEngine`, installs the error factory and associates every function id.
-Calls use `engine().f64`; range adapters change shapes without replacing numerical methods.
+The shared runtime page, `excel/src/functions.html`, loads Office.js and compiled `register.js`. After `Office.onReady`,
+registration fetches the adjacent `ricemath_energy_basic_wasm.wasm`, loads it, calls `setEngine`, installs the error
+factory and associates every function id. Calls use `engine().f64`; range adapters change shapes without replacing
+numerical methods.
 
-`node excel/tools/addin.mjs functions-json` generates `excel/generated/functions.json` from
-JSDoc in `excel/src/`; `--check` verifies it. The manifest supplies the namespace and runtime,
-script and metadata URLs. The build compiles erasable TypeScript and copies the runtime page,
-manifest, metadata, JavaScript wrapper and wasm module, preserving relative paths.
+`node excel/tools/addin.mjs functions-json` generates `excel/generated/functions.json` from JSDoc in `excel/src/`;
+`--check` verifies it. The manifest supplies the namespace and runtime, script and metadata URLs. The build compiles
+erasable TypeScript and copies the runtime page, manifest, metadata, JavaScript wrapper and wasm module, preserving
+relative paths.
 
-The Rust bits run through `wasm/`, `capi/` and the core crate. The wrapper copies results and
-error details out of reused wasm storage; one instance serves one thread. Transcendental math
-uses the core library's `libm` path; see [the wasm document](wasm.md).
+The Rust bits run through `wasm/`, `capi/` and the core crate. The wrapper copies results and error details out of
+reused wasm storage; one instance serves one thread. Transcendental math uses the core library's `libm` path; see [the
+wasm document](wasm.md).
 
 ## Build and sideload
 
-These are **owner steps**, not run by the gate as a sideload procedure. Use Node 22 with
-TypeScript stripping, Rust with `wasm32-unknown-unknown`, and the host tools below.
-The gate checks the local build; HTTPS hosting, upload, online validation and publication are owner actions.
+These are **owner steps**, not run by the gate as a sideload procedure. Use Node 22 with TypeScript stripping, Rust with
+`wasm32-unknown-unknown`, and the host tools below. The gate checks the local build; HTTPS hosting, upload, online
+validation and publication are owner actions.
 
 1. Run `nice -n 10 tools/gate.sh` from the repository root. With the wasm target installed,
    it builds and copies `target/wasm/ricemath_energy_basic_wasm.wasm`. Ensure this exists:
@@ -160,8 +150,8 @@ export PATH="$HOME/.local/share/ricemath-js-tools/node_modules/.bin:$PATH"
 nice -n 10 tools/gate.sh
 ```
 
-`RICEMATH_JS_TOOLS` selects an alternative host prefix. There is no runtime npm dependency;
-the gate never runs `npm install`. Its Excel steps check:
+`RICEMATH_JS_TOOLS` selects an alternative host prefix. There is no runtime npm dependency; the gate never runs `npm
+install`. Its Excel steps check:
 
 - `functions.json` against JSDoc.
 - `tsc --strict --noEmit` for source and, with `@types/node`, tests.
@@ -171,16 +161,15 @@ the gate never runs `npm install`. Its Excel steps check:
   fixture replay with equal bits, range/selector cases, build and documentation checks.
 - The add-in build to `target/excel/dist`.
 
-Missing optional tools or the wasm target produce `SKIPPED:` lines; install them and confirm
-these steps ran. Exceptions use only `// eslint-disable-next-line <rule> -- <reason>`.
-For the focused documentation check after building wasm:
+Missing optional tools or the wasm target produce `SKIPPED:` lines; install them and confirm these steps ran. Exceptions
+use only `// eslint-disable-next-line <rule> -- <reason>`. For the focused documentation check after building wasm:
 
 ```sh
 RICEMATH_ENERGY_BASIC_WASM="$PWD/target/wasm/ricemath_energy_basic_wasm.wasm" node --experimental-strip-types --test excel/tests/docs.test.ts
 ```
 
-`docs.test.ts` compares example output (naming the line on a mismatch), checks source equality
-and every metadata id, exercises changed output lines, and checks sections, owner steps and README.
+`docs.test.ts` compares example output (naming the line on a mismatch), checks source equality and every metadata id,
+exercises changed output lines, and checks sections, owner steps and README.
 
 ## Example
 
@@ -190,11 +179,10 @@ From the repository root after the wasm build:
 node --experimental-strip-types excel/examples/example.ts target/wasm/ricemath_energy_basic_wasm.wasm
 ```
 
-The first argument supplies the module. Five formulas span different modules, followed by two
-error cells. Values use 12 significant digits; Excel's display depends on cell formatting.
-The fit spills horizontally, shown comma-separated here. English Excel separators are commas
-for arguments and array columns, semicolons for rows; adapt to your locale. Node evaluates the
-corresponding functions directly without an Excel host.
+The first argument supplies the module. Five formulas span different modules, followed by two error cells. Values use 12
+significant digits; Excel's display depends on cell formatting. The fit spills horizontally, shown comma-separated here.
+English Excel separators are commas for arguments and array columns, semicolons for rows; adapt to your locale. Node
+evaluates the corresponding functions directly without an Excel host.
 
 <!-- expected output of excel/examples/example.ts -->
 
