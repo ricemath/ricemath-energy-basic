@@ -4,7 +4,6 @@
 #include <stdio.h>
 #include <string.h>
 #include <stddef.h>
-#include <stdlib.h>
 #include <stdint.h>
 #include <minwindef.h>
 #include <winnt.h>
