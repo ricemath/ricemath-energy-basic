@@ -26,7 +26,7 @@ for my $row ( @{ decode_json($data) } ) {
     }
 }
 is( scalar keys %seen, 50, 'all exports tested twice in both precisions' );
-for my $name (sort keys %seen) {
+for my $name ( sort keys %seen ) {
     is( $seen{$name}, 2, "$name has two cases" );
 }
 for my $case (
