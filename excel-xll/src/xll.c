@@ -121,7 +121,7 @@ static XLOPER12 *hourly(Core_hourly fn, const XLOPER12 *temps, double base) {
     XLOPER12 *xll_##fn(const XLOPER12 *temps, double base) { return hourly(rm_energybasic_##fn, temps, base); }
 #define type_hourly "QQB$"
 typedef int32_t (*Core_days)(const double *, size_t, double, int32_t, int32_t, double *, rm_energybasic_error_detail *);
-static XLOPER12 *days(Core_days fn, const XLOPER12 *days, double base, double kind, double method) {
+static XLOPER12 *daily_sum(Core_days fn, const XLOPER12 *days, double base, double kind, double method) {
     Slice values = {0}; double out = 0; int32_t status = RM_ENERGYBASIC_INVALID_INPUT;
     if (slice(days, &values) && values.columns == 2 && (kind == 0 || kind == 1) && (method == 0 || method == 1 || method == 2)) {
         status = fn(values.data, values.length / 2, base, (int32_t)kind, (int32_t)method, &out, NULL);
@@ -130,7 +130,7 @@ static XLOPER12 *days(Core_days fn, const XLOPER12 *days, double base, double ki
 }
 #define define_days(fn) \
     __declspec(dllexport) XLOPER12 *xll_##fn(const XLOPER12 *days, double base, double kind, double method); \
-    XLOPER12 *xll_##fn(const XLOPER12 *days, double base, double kind, double method) { return days(rm_energybasic_##fn, days, base, kind, method); }
+    XLOPER12 *xll_##fn(const XLOPER12 *days, double base, double kind, double method) { return daily_sum(rm_energybasic_##fn, days, base, kind, method); }
 #define type_days "QQBBB$"
 
 static int network(const XLOPER12 *input, Slice *values, rm_energybasic_two_node *net) {
