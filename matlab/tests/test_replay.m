@@ -35,7 +35,7 @@ function test_replay()
 end
 
 function same = replay_row(fields, narrow)
-    persistent names calls;
+    persistent names calls
     if isempty(names)
         names = {};
         calls = {};
