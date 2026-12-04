@@ -72,6 +72,51 @@ if (existsSync(folder)) {
 }
 JSWORKFLOWS
 
+step "release files: CITATION.cff and .zenodo.json"
+python3 -I - <<'PYRELEASE'
+import json
+import pathlib
+import re
+import sys
+
+try:
+    citation = pathlib.Path("CITATION.cff").read_text(encoding="utf-8")
+    zenodo = json.loads(pathlib.Path(".zenodo.json").read_text(encoding="utf-8"))
+
+    def fields(name, *, top=False):
+        # These seed fields are scalar YAML values; no YAML dependency is needed.
+        prefix = "^" if top else r"^\s*(?:-\s*)?"
+        return re.findall(prefix + re.escape(name) + r":[ \t]*(.*)$", citation, re.M)
+
+    def scalar(value):
+        value = value.strip()
+        if value.startswith('"'):
+            return json.loads(value)
+        if value.startswith("'") and value.endswith("'"):
+            return value[1:-1].replace("''", "'")
+        return value
+
+    def require(condition, message):
+        if not condition:
+            raise ValueError(message)
+
+    require(fields("cff-version", top=True) == ["1.2.0"], "cff-version must be 1.2.0")
+    titles = fields("title", top=True)
+    require(len(titles) == 1 and bool(scalar(titles[0])), "CITATION.cff needs a title")
+    require(fields("license", top=True) == ['"MIT OR Apache-2.0"'], "CITATION.cff license mismatch")
+    for field in ("orcid", "doi", "date-released"):
+        require(all(value.strip() == '""' for value in fields(field)), f"CITATION.cff {field} must be absent or empty")
+    require(zenodo["title"] == scalar(titles[0]), "release titles differ")
+    require(zenodo["license"] == "MIT OR Apache-2.0", "Zenodo license mismatch")
+    for field in ("doi", "publication_date"):
+        require(zenodo[field] == "", f"Zenodo {field} must be empty")
+    creators = zenodo["creators"]
+    require(isinstance(creators, list) and bool(creators), "Zenodo needs creators")
+    require(all(creator["orcid"] == "" for creator in creators), "Zenodo creator orcid must be empty")
+except (OSError, ValueError, KeyError, TypeError) as error:
+    sys.exit(f"gate: ERROR: release files: {error}")
+PYRELEASE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
