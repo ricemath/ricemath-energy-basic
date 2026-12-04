@@ -68,6 +68,23 @@ const members = [
     "superposeFlows",
   ].map((name) => /** @type {Entry} */ ([name, (call) => (...args) => call(
     name.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`), args)[0]])),
+  ...["neutralLevel", "stackFlows"].map((name) => /** @type {Entry} */ ([name, (call) => (leaks, rho, g, ti, to) => {
+    const result = call(name === "neutralLevel" ? "neutral_level" : "stack_flows", [rho, g, ti, to, leaks.flat().length, ...leaks.flat()]);
+    return name === "neutralLevel" ? result[0] : Array.from(result);
+  }])),
+  ...["rc1Simulate", "rc1HeatForSetpoints"].map((name) => /** @type {Entry} */ ([name, (call) => (r, c, dt, t0, temps, heat) => Array.from(call(
+    name === "rc1Simulate" ? "rc1_simulate" : "rc1_heat_for_setpoints", [r, c, dt, t0, temps.length, heat.length, ...temps, ...heat]))])),
+  ["twoNodeSimulate", (call) => (net, dt, state, temps, air, mass) => {
+    const values = call("two_node_simulate", [...network(net), dt, ...state, temps.length, air.length, mass.length, ...temps, ...air, ...mass]);
+    return Array.from({ length: values.length / 2 }, (_, i) => [values[2 * i], values[2 * i + 1]]);
+  }],
+  ["temperatureBins", (call) => (temps, lowest, width, hours) => Array.from(call("temperature_bins", [lowest, width, temps.length, hours.length, ...temps, ...hours]))],
+  ["degreeDaysFromBins", (call) => (temps, hours, base, kind) => {
+    const k = ["heating", "cooling"].indexOf(kind);
+    if (k < 0) throw new EnergyBasicError(STATUS.BAD_CALL, "bad_call", "", "unknown kind");
+    return call("degree_days_from_bins", [base, k, temps.length, hours.length, ...temps, ...hours])[0];
+  }],
+  ["binEnergy", (call) => (temps, hours, ua, balance, efficiency) => call("bin_energy", [ua, balance, efficiency, temps.length, hours.length, ...temps, ...hours])[0]],
   ["twoNodeSteady", (call) => (net, tOut, qAir, qMass) =>
     Array.from(call("two_node_steady", [...network(net), tOut, qAir, qMass]))],
   ["twoNodeTimeConstants", (call) => (net) => Array.from(call("two_node_time_constants", network(net)))],
