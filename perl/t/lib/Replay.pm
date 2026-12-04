@@ -22,7 +22,8 @@ for my $name (
 $functions{degree_day_sum}[1] = [ 1, 2 ];
 
 sub function_names {
-    return sort keys %functions;
+    my @names = sort keys %functions;
+    return @names;
 }
 
 sub fixture_lines {

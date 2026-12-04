@@ -15,7 +15,7 @@ is( Replay::bits( Replay::decode('8000000000000000,3ff0000000000000') ),
 is( Replay::single_bits( Replay::decode('8000000000000000,3ff0000000000000') ),
     '80000000,3f800000', 'single bit helper preserves signed zero' );
 {
-    local $ENV{RICEMATH_ENERGY_BASIC_RESULTS};
+    local $ENV{RICEMATH_ENERGY_BASIC_RESULTS} = undef;
     delete $ENV{RICEMATH_ENERGY_BASIC_RESULTS};
     like(
         dies { Replay::fixture_lines(); },
