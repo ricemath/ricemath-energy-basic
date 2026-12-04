@@ -28,8 +28,8 @@ const EMPTY_DETAIL: RmEnergybasicErrorDetail = RmEnergybasicErrorDetail {
 macro_rules! functions {
     ($($n:literal, $name:literal, $f64:ident, $f32:ident, $count:literal, [$($arg:ident),+];)+) => {
         /// Function names in call-number order.
-        pub const FUNCTION_NAMES: [&CStr; 37] = {
-            let mut names = [c""; 37];
+        pub const FUNCTION_NAMES: [&CStr; 60] = {
+            let mut names = [c""; 60];
             $(names[$n] = $name;)+
             names[29] = c"two_node_steady";
             names[30] = c"two_node_time_constants";
@@ -37,6 +37,18 @@ macro_rules! functions {
             names[32] = c"power_law_fit";
             names[33] = c"hdd_hourly";
             names[34] = c"cdd_hourly";
+            names[48] = c"degree_days_hitchin_months";
+            names[49] = c"ach_from_decay_series";
+            names[50] = c"degree_day_regression";
+            names[51] = c"variable_base_fit";
+            names[52] = c"neutral_level";
+            names[53] = c"stack_flows";
+            names[54] = c"rc1_simulate";
+            names[55] = c"rc1_heat_for_setpoints";
+            names[56] = c"two_node_simulate";
+            names[57] = c"temperature_bins";
+            names[58] = c"degree_days_from_bins";
+            names[59] = c"bin_energy";
             names[35] = c"degree_day_sum";
             names
         };
@@ -76,6 +88,17 @@ macro_rules! functions {
     };
 }
 functions! {
+    47, c"ach_from_constant_injection", rm_energybasic_ach_from_constant_injection, rm_energybasic_ach_from_constant_injection_f32, 4, [a, b, c, d];
+    46, c"ach_from_decay", rm_energybasic_ach_from_decay, rm_energybasic_ach_from_decay_f32, 4, [a, b, c, d];
+    45, c"wind_pressure_at_height", rm_energybasic_wind_pressure_at_height, rm_energybasic_wind_pressure_at_height_f32, 6, [a, b, c, d, e, f];
+    44, c"wind_speed_site", rm_energybasic_wind_speed_site, rm_energybasic_wind_speed_site_f32, 7, [a, b, c, d, e, f, g];
+    43, c"wind_speed_log_law", rm_energybasic_wind_speed_log_law, rm_energybasic_wind_speed_log_law_f32, 4, [a, b, c, d];
+    42, c"wind_speed_power_law", rm_energybasic_wind_speed_power_law, rm_energybasic_wind_speed_power_law_f32, 4, [a, b, c, d];
+    41, c"cdd_monthly_hitchin", rm_energybasic_cdd_monthly_hitchin, rm_energybasic_cdd_monthly_hitchin_f32, 4, [a, b, c, d];
+    40, c"hdd_monthly_hitchin", rm_energybasic_hdd_monthly_hitchin, rm_energybasic_hdd_monthly_hitchin_f32, 4, [a, b, c, d];
+    39, c"cdd_double_triangle", rm_energybasic_cdd_double_triangle, rm_energybasic_cdd_double_triangle_f32, 4, [a, b, c, d];
+    38, c"hdd_double_triangle", rm_energybasic_hdd_double_triangle, rm_energybasic_hdd_double_triangle_f32, 4, [a, b, c, d];
+    37, c"cdd_single_triangle", rm_energybasic_cdd_single_triangle, rm_energybasic_cdd_single_triangle_f32, 3, [a, b, c];
     36, c"hdd_single_triangle", rm_energybasic_hdd_single_triangle, rm_energybasic_hdd_single_triangle_f32, 3, [a, b, c];
     0, c"hdd_mean", rm_energybasic_hdd_mean, rm_energybasic_hdd_mean_f32, 3, [a, b, c];
     1, c"cdd_mean", rm_energybasic_cdd_mean, rm_energybasic_cdd_mean_f32, 3, [a, b, c];
@@ -120,9 +143,149 @@ fn whole<I: core::str::FromStr>(value: f64) -> Result<I, Fault> {
         .map_err(|_| Fault::BadCall("integer out of range"))
 }
 macro_rules! extended {
-    ($name:ident, $t:ty; $steady:ident, $tau:ident, $step:ident, $fit:ident, $hdd:ident, $cdd:ident, $sum:ident) => {
+    ($name:ident, $t:ty; $steady:ident, $tau:ident, $step:ident, $fit:ident, $hdd:ident, $cdd:ident, $sum:ident, $degree_days_hitchin_months:ident, $ach_from_decay_series:ident, $degree_day_regression:ident, $variable_base_fit:ident, $neutral_level:ident, $stack_flows:ident, $rc1_simulate:ident, $rc1_heat_for_setpoints:ident, $two_node_simulate:ident, $temperature_bins:ident, $degree_days_from_bins:ident, $bin_energy:ident) => {
         mod $name {
             use super::*;
+
+            fn take<'a>(args: &mut &'a [f64], count: usize) -> Result<&'a [f64], Fault> {
+                let head = args.get(..count).ok_or(Fault::BadCall("wrong argument count"))?;
+                *args = &args[count..];
+                Ok(head)
+            }
+            fn list(args: &mut &[f64], width: usize) -> Result<Vec<$t>, Fault> {
+                let count: usize = whole(take(args, 1)?[0])?;
+                let count = count.checked_mul(width).ok_or(Fault::BadCall("length overflow"))?;
+                Ok(take(args, count)?.iter().map(|v| <$t>::from_f64(*v)).collect())
+            }
+            fn catalog(function: u32, mut args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
+                let mut detail = EMPTY_DETAIL;
+                let mut result = [0.0; 4];
+                let mut output = Vec::<$t>::new();
+                let code = match function {
+                    48 => {
+                        let raw = take(&mut args, 3)?;
+                        let v = raw.iter().map(|v| <$t>::from_f64(*v)).collect::<Vec<_>>();
+                        let a = list(&mut args, 2)?;
+                        if !args.is_empty() { return Err(Fault::BadCall("wrong argument count")); }
+                        // SAFETY: validated owned buffers and distinct outputs remain live throughout the C call.
+                        unsafe { capi::$degree_days_hitchin_months(a.as_ptr(), a.len()/2, v[0], v[1], whole(raw[2])?, &raw mut result[0], &raw mut detail) }
+                    }
+                    49 => {
+                        let raw = take(&mut args, 1)?;
+                        let v = raw.iter().map(|v| <$t>::from_f64(*v)).collect::<Vec<_>>();
+                        let a = list(&mut args, 1)?;
+                        let b = list(&mut args, 1)?;
+                        if !args.is_empty() { return Err(Fault::BadCall("wrong argument count")); }
+                        // SAFETY: validated owned buffers and distinct outputs remain live throughout the C call.
+                        unsafe { capi::$ach_from_decay_series(a.as_ptr(), a.len(), b.as_ptr(), b.len(), v[0], &raw mut result[0], &raw mut detail) }
+                    }
+                    50 => {
+                        let raw = take(&mut args, 2)?;
+                        let v = raw.iter().map(|v| <$t>::from_f64(*v)).collect::<Vec<_>>();
+                        let a = list(&mut args, 1)?;
+                        let b = list(&mut args, 1)?;
+                        if !args.is_empty() { return Err(Fault::BadCall("wrong argument count")); }
+                        // SAFETY: validated owned buffers and distinct outputs remain live throughout the C call.
+                        unsafe { capi::$degree_day_regression(a.as_ptr(), a.len(), b.as_ptr(), b.len(), v[0], whole(raw[1])?, &raw mut result[0], &raw mut result[1], &raw mut result[2], &raw mut detail) }
+                    }
+                    51 => {
+                        let raw = take(&mut args, 4)?;
+                        let v = raw.iter().map(|v| <$t>::from_f64(*v)).collect::<Vec<_>>();
+                        let a = list(&mut args, 1)?;
+                        let b = list(&mut args, 1)?;
+                        if !args.is_empty() { return Err(Fault::BadCall("wrong argument count")); }
+                        // SAFETY: validated owned buffers and distinct outputs remain live throughout the C call.
+                        unsafe { capi::$variable_base_fit(a.as_ptr(), a.len(), b.as_ptr(), b.len(), whole(raw[0])?, v[1], v[2], whole(raw[3])?, &raw mut result[0], &raw mut result[1], &raw mut result[2], &raw mut result[3], &raw mut detail) }
+                    }
+                    52 => {
+                        let raw = take(&mut args, 4)?;
+                        let v = raw.iter().map(|v| <$t>::from_f64(*v)).collect::<Vec<_>>();
+                        let a = list(&mut args, 3)?;
+                        if !args.is_empty() { return Err(Fault::BadCall("wrong argument count")); }
+                        // SAFETY: validated owned buffers and distinct outputs remain live throughout the C call.
+                        unsafe { capi::$neutral_level(a.as_ptr(), a.len()/3, v[0], v[1], v[2], v[3], &raw mut result[0], &raw mut detail) }
+                    }
+                    53 => {
+                        let raw = take(&mut args, 4)?;
+                        let v = raw.iter().map(|v| <$t>::from_f64(*v)).collect::<Vec<_>>();
+                        let a = list(&mut args, 3)?;
+                        output = list(&mut args, 1)?;
+                        if !args.is_empty() { return Err(Fault::BadCall("wrong argument count")); }
+                        // SAFETY: validated owned buffers and distinct outputs remain live throughout the C call.
+                        unsafe { capi::$stack_flows(a.as_ptr(), a.len()/3, v[0], v[1], v[2], v[3], output.as_mut_ptr(), output.len(), &raw mut result[0], &raw mut detail) }
+                    }
+                    54 => {
+                        let raw = take(&mut args, 4)?;
+                        let v = raw.iter().map(|v| <$t>::from_f64(*v)).collect::<Vec<_>>();
+                        let a = list(&mut args, 1)?;
+                        let b = list(&mut args, 1)?;
+                        output = list(&mut args, 1)?;
+                        if !args.is_empty() { return Err(Fault::BadCall("wrong argument count")); }
+                        // SAFETY: validated owned buffers and distinct outputs remain live throughout the C call.
+                        unsafe { capi::$rc1_simulate(v[0], v[1], v[2], v[3], a.as_ptr(), a.len(), b.as_ptr(), b.len(), output.as_mut_ptr(), output.len(), &raw mut detail) }
+                    }
+                    55 => {
+                        let raw = take(&mut args, 4)?;
+                        let v = raw.iter().map(|v| <$t>::from_f64(*v)).collect::<Vec<_>>();
+                        let a = list(&mut args, 1)?;
+                        let b = list(&mut args, 1)?;
+                        output = list(&mut args, 1)?;
+                        if !args.is_empty() { return Err(Fault::BadCall("wrong argument count")); }
+                        // SAFETY: validated owned buffers and distinct outputs remain live throughout the C call.
+                        unsafe { capi::$rc1_heat_for_setpoints(v[0], v[1], v[2], v[3], a.as_ptr(), a.len(), b.as_ptr(), b.len(), output.as_mut_ptr(), output.len(), &raw mut detail) }
+                    }
+                    56 => {
+                        let raw = take(&mut args, 8)?;
+                        let v = raw.iter().map(|v| <$t>::from_f64(*v)).collect::<Vec<_>>();
+                        let a = list(&mut args, 1)?;
+                        let b = list(&mut args, 1)?;
+                        let c = list(&mut args, 1)?;
+                        output = list(&mut args, 2)?;
+                        let net = capi::RmEnergybasicTwoNode { c_air: v[0], c_mass: v[1], g_air_out: v[2], g_air_mass: v[3], g_mass_out: v[4] };
+                        let state = [v[6], v[7]];
+                        if !args.is_empty() { return Err(Fault::BadCall("wrong argument count")); }
+                        // SAFETY: validated owned buffers and distinct outputs remain live throughout the C call.
+                        unsafe { capi::$two_node_simulate(&raw const net, v[5], &raw const state, a.as_ptr(), a.len(), b.as_ptr(), b.len(), c.as_ptr(), c.len(), output.as_mut_ptr(), output.len()/2, &raw mut detail) }
+                    }
+                    57 => {
+                        let raw = take(&mut args, 2)?;
+                        let v = raw.iter().map(|v| <$t>::from_f64(*v)).collect::<Vec<_>>();
+                        let a = list(&mut args, 1)?;
+                        output = list(&mut args, 1)?;
+                        if !args.is_empty() { return Err(Fault::BadCall("wrong argument count")); }
+                        // SAFETY: validated owned buffers and distinct outputs remain live throughout the C call.
+                        unsafe { capi::$temperature_bins(a.as_ptr(), a.len(), v[0], v[1], output.as_mut_ptr(), output.len(), &raw mut detail) }
+                    }
+                    58 => {
+                        let raw = take(&mut args, 2)?;
+                        let v = raw.iter().map(|v| <$t>::from_f64(*v)).collect::<Vec<_>>();
+                        let a = list(&mut args, 1)?;
+                        let b = list(&mut args, 1)?;
+                        if !args.is_empty() { return Err(Fault::BadCall("wrong argument count")); }
+                        // SAFETY: validated owned buffers and distinct outputs remain live throughout the C call.
+                        unsafe { capi::$degree_days_from_bins(a.as_ptr(), a.len(), b.as_ptr(), b.len(), v[0], whole(raw[1])?, &raw mut result[0], &raw mut detail) }
+                    }
+                    59 => {
+                        let raw = take(&mut args, 3)?;
+                        let v = raw.iter().map(|v| <$t>::from_f64(*v)).collect::<Vec<_>>();
+                        let a = list(&mut args, 1)?;
+                        let b = list(&mut args, 1)?;
+                        if !args.is_empty() { return Err(Fault::BadCall("wrong argument count")); }
+                        // SAFETY: validated owned buffers and distinct outputs remain live throughout the C call.
+                        unsafe { capi::$bin_energy(a.as_ptr(), a.len(), b.as_ptr(), b.len(), v[0], v[1], v[2], &raw mut result[0], &raw mut detail) }
+                    }
+                    _ => return Err(Fault::BadCall("unknown function number")),
+                };
+                if code != 0 { return Err(Fault::Code(code, Box::new(detail))); }
+                match function {
+                    50 => out.extend(result[..3].iter().map(|v| v.to_f64())),
+                    51 => out.extend(result.map(Float::to_f64)),
+                    53 => { out.push(result[0].to_f64()); out.extend(output.iter().map(|v| v.to_f64())); }
+                    54..=57 => out.extend(output.iter().map(|v| v.to_f64())),
+                    _ => out.push(result[0].to_f64()),
+                }
+                Ok(())
+            }
             fn network(
                 function: u32,
                 args: &[$t],
@@ -264,7 +427,7 @@ macro_rules! extended {
                         }
                     }
                     35 => sum(args, &mut scalar, &mut detail)?,
-                    _ => return Err(Fault::BadCall("unknown function number")),
+                    _ => return catalog(function, args, out),
                 };
                 if code != 0 {
                     return Err(Fault::Code(code, Box::new(detail)));
@@ -279,8 +442,8 @@ macro_rules! extended {
         }
     };
 }
-extended! { extended_f64, f64; rm_energybasic_two_node_steady, rm_energybasic_two_node_time_constants, rm_energybasic_two_node_step, rm_energybasic_power_law_fit, rm_energybasic_hdd_hourly, rm_energybasic_cdd_hourly, rm_energybasic_degree_day_sum }
-extended! { extended_f32, f32; rm_energybasic_two_node_steady_f32, rm_energybasic_two_node_time_constants_f32, rm_energybasic_two_node_step_f32, rm_energybasic_power_law_fit_f32, rm_energybasic_hdd_hourly_f32, rm_energybasic_cdd_hourly_f32, rm_energybasic_degree_day_sum_f32 }
+extended! { extended_f64, f64; rm_energybasic_two_node_steady, rm_energybasic_two_node_time_constants, rm_energybasic_two_node_step, rm_energybasic_power_law_fit, rm_energybasic_hdd_hourly, rm_energybasic_cdd_hourly, rm_energybasic_degree_day_sum, rm_energybasic_degree_days_hitchin_months, rm_energybasic_ach_from_decay_series, rm_energybasic_degree_day_regression, rm_energybasic_variable_base_fit, rm_energybasic_neutral_level, rm_energybasic_stack_flows, rm_energybasic_rc1_simulate, rm_energybasic_rc1_heat_for_setpoints, rm_energybasic_two_node_simulate, rm_energybasic_temperature_bins, rm_energybasic_degree_days_from_bins, rm_energybasic_bin_energy }
+extended! { extended_f32, f32; rm_energybasic_two_node_steady_f32, rm_energybasic_two_node_time_constants_f32, rm_energybasic_two_node_step_f32, rm_energybasic_power_law_fit_f32, rm_energybasic_hdd_hourly_f32, rm_energybasic_cdd_hourly_f32, rm_energybasic_degree_day_sum_f32, rm_energybasic_degree_days_hitchin_months_f32, rm_energybasic_ach_from_decay_series_f32, rm_energybasic_degree_day_regression_f32, rm_energybasic_variable_base_fit_f32, rm_energybasic_neutral_level_f32, rm_energybasic_stack_flows_f32, rm_energybasic_rc1_simulate_f32, rm_energybasic_rc1_heat_for_setpoints_f32, rm_energybasic_two_node_simulate_f32, rm_energybasic_temperature_bins_f32, rm_energybasic_degree_days_from_bins_f32, rm_energybasic_bin_energy_f32 }
 struct State {
     args: Vec<f64>,
     results: Vec<f64>,
@@ -612,7 +775,7 @@ mod tests {
     #[test]
     fn bad_calls_clear_results_and_explain_fault() {
         for (number, args, reason) in [
-            (37, vec![5.0, 15.0, 18.0], "unknown function number"),
+            (60, vec![5.0, 15.0, 18.0], "unknown function number"),
             (0, vec![5.0, 15.0], "wrong argument count"),
             (0, vec![], "wrong argument count"),
         ] {
@@ -634,12 +797,12 @@ mod tests {
     }
     #[test]
     fn names_layout_status_and_version() {
-        let names = "hdd_mean,cdd_mean,hdd_met_office,cdd_met_office,hdd_single_sine,cdd_single_sine,hdd_double_sine,cdd_double_sine,cdd_single_sine_horizontal,cdd_single_sine_vertical,cdd_double_sine_horizontal,cdd_double_sine_vertical,hdd_monthly_erbs,cdd_monthly_erbs,balance_point,degree_day_energy,ua_from_energy,rc1_time_constant,rc1_steady,rc1_step,rc1_heat_for_setpoint,sherman_grimsrud_flow,enhanced_flow,air_changes_per_hour,stack_pressure,wind_pressure,power_law_flow,leakage_area,superpose_flows,two_node_steady,two_node_time_constants,two_node_step,power_law_fit,hdd_hourly,cdd_hourly,degree_day_sum,hdd_single_triangle";
+        let names = "hdd_mean,cdd_mean,hdd_met_office,cdd_met_office,hdd_single_sine,cdd_single_sine,hdd_double_sine,cdd_double_sine,cdd_single_sine_horizontal,cdd_single_sine_vertical,cdd_double_sine_horizontal,cdd_double_sine_vertical,hdd_monthly_erbs,cdd_monthly_erbs,balance_point,degree_day_energy,ua_from_energy,rc1_time_constant,rc1_steady,rc1_step,rc1_heat_for_setpoint,sherman_grimsrud_flow,enhanced_flow,air_changes_per_hour,stack_pressure,wind_pressure,power_law_flow,leakage_area,superpose_flows,two_node_steady,two_node_time_constants,two_node_step,power_law_fit,hdd_hourly,cdd_hourly,degree_day_sum,hdd_single_triangle,cdd_single_triangle,hdd_double_triangle,cdd_double_triangle,hdd_monthly_hitchin,cdd_monthly_hitchin,wind_speed_power_law,wind_speed_log_law,wind_speed_site,wind_pressure_at_height,ach_from_decay,ach_from_constant_injection,degree_days_hitchin_months,ach_from_decay_series,degree_day_regression,variable_base_fit,neutral_level,stack_flows,rc1_simulate,rc1_heat_for_setpoints,two_node_simulate,temperature_bins,degree_days_from_bins,bin_energy";
         let header = include_str!("../../capi/include/ricemath_energybasic.h");
         let mut remainder = header;
-        assert_eq!(FUNCTION_NAMES.len(), 37);
+        assert_eq!(FUNCTION_NAMES.len(), 60);
         for (number, (name, expected)) in FUNCTION_NAMES.iter().zip(names.split(',')).enumerate() {
-            if number == 29 || number == 36 {
+            if number >= 29 {
                 remainder = header;
             }
             assert_eq!(name.to_str().unwrap(), expected);
@@ -655,7 +818,7 @@ mod tests {
         // SAFETY: the C version function returns a static nul-terminated string.
         let version = unsafe { CStr::from_ptr(capi::rm_energybasic_version()) };
         assert_eq!(version.to_str().unwrap(), ricemath_energy_basic::VERSION);
-        assert_eq!(rm_energybasic_wasm_function_count(), 37);
-        assert_eq!(rm_energybasic_wasm_function_name(37), 0);
+        assert_eq!(rm_energybasic_wasm_function_count(), 60);
+        assert_eq!(rm_energybasic_wasm_function_name(60), 0);
     }
 }
