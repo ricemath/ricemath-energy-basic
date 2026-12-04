@@ -50,9 +50,9 @@ def adapter(name: str, params: list[str], suffix: str, ctype: str) -> tuple:
             cast = "(int32_t)" if form == "i" else "(size_t)" if form == "z" else ""
             values.append(f"{cast}{data}[k]")
     special = forms != "s" * len(args)
-    if special:
-        setup.insert(0, f"const {ctype} empty = 0;") if any(c in forms for c in "vtp") else None
-    count = 3 if "fit" in setup[-1:] else len(outputs)
+    if special and any(c in forms for c in "vtp"):
+        setup.insert(0, f"const {ctype} empty = 0;")
+    count = len(outputs)
     if name == "power_law_fit":
         count = 3
     elif params[-2].endswith("out[2]"):
