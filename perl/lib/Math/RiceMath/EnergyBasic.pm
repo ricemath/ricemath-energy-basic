@@ -32,6 +32,41 @@ my @table = (
     [ 'cdd_monthly_erbs',            [qw(t_mean sigma base days)] ],
     [ 'cdd_monthly_hitchin',         [qw(t_mean base k days)] ],
     [ 'degree_days_hitchin_months',  [qw(months base k kind)] ],
+    [ 'stack_pressure',              [qw(rho_out g height t_in t_out)] ],
+    [ 'wind_pressure',               [qw(rho cp speed)] ],
+    [ 'wind_speed_power_law',        [qw(speed_ref z_ref z alpha)] ],
+    [ 'wind_speed_log_law',          [qw(speed_ref z_ref z z0)] ],
+    [ 'wind_speed_site',             [qw(speed_met z_met alpha_met delta_met z alpha delta)] ],
+    [ 'wind_pressure_at_height',     [qw(rho cp speed_ref z_ref z alpha)] ],
+    [ 'power_law_flow',              [qw(c n dp)] ],
+    [ 'leakage_area',                [qw(c n dp_ref rho cd)] ],
+    [ 'superpose_flows',             [qw(q_stack q_wind n b)] ],
+    [ 'neutral_level',               [qw(leaks rho_out g t_in t_out)] ],
+    [ 'stack_flows',                 [qw(leaks rho_out g t_in t_out out)] ],
+    [ 'rc1_time_constant',           [qw(r c)] ],
+    [ 'rc1_steady',                  [qw(r t_out q)] ],
+    [ 'rc1_step',                    [qw(r c dt t0 t_out q)] ],
+    [ 'rc1_heat_for_setpoint',       [qw(r c dt t0 t_out t_set)] ],
+    [ 'rc1_simulate',                [qw(r c dt t0 t_out q out)] ],
+    [ 'rc1_heat_for_setpoints',      [qw(r c dt t0 t_out t_set out)] ],
+    [ 'two_node_steady',             [qw(net t_out q_air q_mass)] ],
+    [ 'two_node_time_constants',     [qw(net)] ],
+    [ 'two_node_step',               [qw(net dt state t_out q_air q_mass)] ],
+    [ 'two_node_simulate',           [qw(net dt state t_out q_air q_mass out)] ],
+    [ 'hdd_single_sine',             [qw(t_min t_max base)] ],
+    [ 'cdd_single_sine',             [qw(t_min t_max base)] ],
+    [ 'hdd_double_sine',             [qw(t_min t_max t_min_next base)] ],
+    [ 'cdd_double_sine',             [qw(t_min t_max t_min_next base)] ],
+    [ 'cdd_single_sine_horizontal',  [qw(t_min t_max base upper)] ],
+    [ 'cdd_single_sine_vertical',    [qw(t_min t_max base upper)] ],
+    [ 'cdd_double_sine_horizontal',  [qw(t_min t_max t_min_next base upper)] ],
+    [ 'cdd_double_sine_vertical',    [qw(t_min t_max t_min_next base upper)] ],
+    [ 'hdd_hourly',                  [qw(temps base)] ],
+    [ 'cdd_hourly',                  [qw(temps base)] ],
+    [ 'degree_day_sum',              [qw(days base kind method)] ],
+    [ 'temperature_bins',            [qw(temps lowest width hours)] ],
+    [ 'degree_days_from_bins',       [qw(bin_temps hours base kind)] ],
+    [ 'bin_energy',                  [qw(bin_temps hours ua balance efficiency)] ],
 );
 
 for my $row (@table) {
@@ -92,6 +127,33 @@ C<hdd_monthly_hitchin(t_mean, base, k, days)> / C<hdd_monthly_hitchin_f32>
 C<cdd_monthly_erbs(t_mean, sigma, base, days)> / C<cdd_monthly_erbs_f32>
 C<cdd_monthly_hitchin(t_mean, base, k, days)> / C<cdd_monthly_hitchin_f32>
 C<degree_days_hitchin_months(months, base, k, kind)> / C<degree_days_hitchin_months_f32>
+
+C<stack_pressure>, C<stack_pressure_f32> / C<wind_pressure>, C<wind_pressure_f32>
+C<wind_speed_power_law>, C<wind_speed_power_law_f32> / C<wind_speed_log_law>, C<wind_speed_log_law_f32>
+C<wind_speed_site>, C<wind_speed_site_f32> / C<wind_pressure_at_height>, C<wind_pressure_at_height_f32>
+C<power_law_flow>, C<power_law_flow_f32> / C<leakage_area>, C<leakage_area_f32>
+C<superpose_flows>, C<superpose_flows_f32> / C<neutral_level>, C<neutral_level_f32>
+C<stack_flows>, C<stack_flows_f32> / C<rc1_time_constant>, C<rc1_time_constant_f32>
+C<rc1_steady>, C<rc1_steady_f32> / C<rc1_step>, C<rc1_step_f32>
+C<rc1_heat_for_setpoint>, C<rc1_heat_for_setpoint_f32> / C<rc1_simulate>, C<rc1_simulate_f32>
+C<rc1_heat_for_setpoints>, C<rc1_heat_for_setpoints_f32> / C<two_node_steady>, C<two_node_steady_f32>
+C<two_node_time_constants>, C<two_node_time_constants_f32> / C<two_node_step>, C<two_node_step_f32>
+C<two_node_simulate>, C<two_node_simulate_f32> / C<hdd_single_sine>, C<hdd_single_sine_f32>
+C<cdd_single_sine>, C<cdd_single_sine_f32> / C<hdd_double_sine>, C<hdd_double_sine_f32>
+C<cdd_double_sine>, C<cdd_double_sine_f32> / C<cdd_single_sine_horizontal>, C<cdd_single_sine_horizontal_f32>
+C<cdd_single_sine_vertical>, C<cdd_single_sine_vertical_f32> / C<cdd_double_sine_horizontal>, C<cdd_double_sine_horizontal_f32>
+C<cdd_double_sine_vertical>, C<cdd_double_sine_vertical_f32> / C<hdd_hourly>, C<hdd_hourly_f32>
+C<cdd_hourly>, C<cdd_hourly_f32> / C<degree_day_sum>, C<degree_day_sum_f32>
+C<temperature_bins>, C<temperature_bins_f32> / C<degree_days_from_bins>, C<degree_days_from_bins_f32>
+C<bin_energy>, C<bin_energy_f32>
+
+Networks are hash references with c_air, c_mass, g_air_out, g_air_mass and
+ g_mass_out. Leaks are [height, coefficient, exponent] triples; days and states
+are pairs. Two-node scalar calls return array references. Simulations fill the
+caller output array and return it; stack_flows fills out and returns total inflow.
+Temperature bins update hours and return it. Output arrays must be sized by the
+caller. Mutable arrays are copied back on success. Kind is 0/1; method is
+0 mean, 1 Met Office, 2 single sine. Malformed array shapes fail before FFI.
 
 =head1 ERRORS
 
