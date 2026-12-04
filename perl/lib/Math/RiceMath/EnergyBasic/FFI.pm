@@ -57,7 +57,7 @@ sub instance {
 sub is_list {
     my ( $name, $arg ) = @_;
     return $name
-        =~ m{\A(?:power_law_fit|degree_day_regression|variable_base_fit|ach_from_decay_series)}xms
+        =~ m{\A(?:$series)}xms
         && $arg =~ m{\A(?:dp|q|t_mean|energy|times|conc)\z}xms
         || $arg eq 'months';
 }
