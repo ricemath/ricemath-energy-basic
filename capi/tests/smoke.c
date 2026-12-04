@@ -200,33 +200,35 @@ static void FN(appended, S)(void) \
 static void FN(remaining, S)(void) \
 { \
     T x; T out[2] = {0, 0}; T pair[2]; \
-    const T leaks[] = {0, (T)0.02, (T)0.5, 4, (T)0.02, (T)0.5}; \
+    const T dh = sizeof(T) == sizeof(float) ? (T)0x1p-23 : (T)0x1p-52; \
+    const T leaks[] = {1 - dh, 1, 1, 1 + dh, 1, 1}; \
     const T t[] = {10, 10}; const T q[] = {0, 0}; const T hours[] = {24, 24}; \
     const FN(two_node, S) net = {1, 1, 1, 0, 1}; \
     EXACT(wind_speed_power_law, 5, 5, 10, 10, (T)0.2); \
     EXACT(wind_speed_log_law, 5, 5, 10, 10, (T)0.1); \
     EXACT(wind_speed_site, 5, 5, 10, 0, 300, 10, 0, 300); \
     EXACT(wind_pressure_at_height, 25, 2, 1, 5, 10, 10, 0); \
-    EXACT(neutral_level, 0, leaks, 1, (T)1.2, (T)9.81, 300, 280); \
+    EXACT(neutral_level, 1, leaks, 2, 1, 1, 2, 1); \
     EXACT(degree_days_from_bins, 16, t, 2, hours, 2, 18, 0); \
     EXACT(bin_energy, 1536, t, 2, hours, 2, 2, 18, (T)0.5); \
-    CHECK(FN(stack_flows, S)(leaks, 1, (T)1.2, (T)9.81, 300, 280, out, 2, &x, NULL) == 0 && x == 0 && out[0] == 0 && out[1] == 0); \
+    CHECK(FN(stack_flows, S)(leaks, 2, 1, 1, 2, 1, out, 2, &x, NULL) == 0 && x == dh / 2 && out[0] == -dh / 2 && out[1] == dh / 2); \
     CHECK(FN(rc1_simulate, S)(1, 10, 0, 20, t, 2, q, 2, out, 2, NULL) == 0 && out[0] == 20 && out[1] == 20); \
     CHECK(FN(rc1_heat_for_setpoints, S)(1, 10, 1, 10, t, 2, t, 2, out, 2, NULL) == 0 && out[0] == 0 && out[1] == 0); \
     CHECK(FN(two_node_simulate, S)(&net, 0, t, t, 1, q, 1, q, 1, pair, 1, NULL) == 0 && pair[0] == 10 && pair[1] == 10); \
+    out[0] = 0; out[1] = 0; \
     CHECK(FN(temperature_bins, S)(t, 2, 0, 10, out, 2, NULL) == 0 && out[0] == 0 && out[1] == 2); \
-    ERROR(257, FN(wind_speed_power_law, S)(-1, 10, 10, 0, &x, NULL)); \
-    ERROR(257, FN(wind_speed_log_law, S)(-1, 10, 10, 1, &x, NULL)); \
-    ERROR(257, FN(wind_speed_site, S)(-1, 10, 0, 300, 10, 0, 300, &x, NULL)); \
-    ERROR(257, FN(wind_pressure_at_height, S)(0, 1, 5, 10, 10, 0, &x, NULL)); \
-    ERROR(257, FN(neutral_level, S)(leaks, 0, 1, 1, 280, 280, &x, NULL)); \
-    ERROR(257, FN(stack_flows, S)(leaks, 0, 1, 1, 280, 280, out, 2, &x, NULL)); \
-    ERROR(257, FN(rc1_simulate, S)(0, 10, 1, 10, t, 2, q, 2, out, 2, NULL)); \
-    ERROR(257, FN(rc1_heat_for_setpoints, S)(0, 10, 1, 10, t, 2, t, 2, out, 2, NULL)); \
-    ERROR(513, FN(two_node_simulate, S)(&net, -1, t, t, 1, q, 1, q, 1, pair, 1, NULL)); \
-    ERROR(257, FN(temperature_bins, S)(t, 0, 0, 10, out, 2, NULL)); \
-    ERROR(257, FN(degree_days_from_bins, S)(t, 0, hours, 2, 18, 0, &x, NULL)); \
-    ERROR(257, FN(bin_energy, S)(t, 0, hours, 2, 2, 18, 1, &x, NULL)); \
+    CHECK(FN(wind_speed_power_law, S)(-1, 10, 10, 0, &x, NULL) == 257); \
+    CHECK(FN(wind_speed_log_law, S)(-1, 10, 10, 1, &x, NULL) == 257); \
+    CHECK(FN(wind_speed_site, S)(-1, 10, 0, 300, 10, 0, 300, &x, NULL) == 257); \
+    CHECK(FN(wind_pressure_at_height, S)(0, 1, 5, 10, 10, 0, &x, NULL) == 257); \
+    CHECK(FN(neutral_level, S)(leaks, 0, 1, 1, 280, 280, &x, NULL) == 257); \
+    CHECK(FN(stack_flows, S)(leaks, 0, 1, 1, 280, 280, out, 2, &x, NULL) == 257); \
+    CHECK(FN(rc1_simulate, S)(0, 10, 1, 10, t, 2, q, 2, out, 2, NULL) == 257); \
+    CHECK(FN(rc1_heat_for_setpoints, S)(0, 10, 1, 10, t, 2, t, 2, out, 2, NULL) == 257); \
+    CHECK(FN(two_node_simulate, S)(&net, -1, t, t, 1, q, 1, q, 1, pair, 1, NULL) == 513); \
+    CHECK(FN(temperature_bins, S)(t, 0, 0, 10, out, 2, NULL) == 257); \
+    CHECK(FN(degree_days_from_bins, S)(t, 0, hours, 2, 18, 0, &x, NULL) == 257); \
+    CHECK(FN(bin_energy, S)(t, 0, hours, 2, 2, 18, 1, &x, NULL) == 257); \
 } \
 static void FN(buffer_errors, S)(void) \
 { \
