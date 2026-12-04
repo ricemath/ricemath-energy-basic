@@ -16,3 +16,5 @@ No source changes remain. The cache-adjusted full gate is running; Excel content
 Cache-adjusted gate passed Go lint and reached race tests; waiting for the remaining language checks and final Excel steps.
 Go race tests passed; gate is now running Go cross builds. No implementation changes since the successful focused tests.
 Go cross builds are still running with the writable cache; no failures have been reported.
+Full gate exited 0 with GATE GREEN; Excel files unchanged. Timings: Excel: functions.json matches the JSDoc 0.000s; Excel: tsc --strict --noEmit 11.340s; Excel: eslint (typescript-eslint strict) and prettier --check 4.897s; Excel: manifest check 0.001s; Excel: custom functions under Node over the wasm module 0.792s; Excel: add-in build 0.002s.
+Complete: Excel package, engine/error mapping, four custom functions, six Node tests and all gate hooks implemented. The previously absent hdd_single_triangle wrapper is appended at dispatch 36 with core-bit validation; existing function signatures and dispatch numbers are preserved. Final gate exited 0 with GATE GREEN, Excel unchanged; launcher handles commits.
