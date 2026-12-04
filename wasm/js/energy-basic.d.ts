@@ -18,6 +18,8 @@ export interface TwoNode {
   gMassOut: number;
 }
 export interface PowerLawFit { c: number; n: number; rSquared: number; }
+export interface DegreeDayRegression { intercept: number; slope: number; rSquared: number; }
+export interface VariableBaseFit extends DegreeDayRegression { base: number; }
 export interface Functions {
   cddSingleTriangle(a: number, b: number, c: number): number;
   hddDoubleTriangle(a: number, b: number, c: number, d: number): number;
@@ -32,8 +34,8 @@ export interface Functions {
   achFromConstantInjection(a: number, b: number, c: number, d: number): number;
   degreeDaysHitchinMonths(months: [number, number][], base: number, k: number, kind: number): number;
   achFromDecaySeries(times: number[], conc: number[], cOut: number): number;
-  degreeDayRegression(temps: number[], energy: number[], base: number, kind: number): { intercept: number; slope: number; rSquared: number; };
-  variableBaseFit(temps: number[], energy: number[], kind: number, baseLo: number, baseHi: number, steps: number): { intercept: number; slope: number; rSquared: number; base: number; };
+  degreeDayRegression(temps: number[], energy: number[], base: number, kind: number): DegreeDayRegression;
+  variableBaseFit(temps: number[], energy: number[], kind: number, baseLo: number, baseHi: number, steps: number): VariableBaseFit;
   neutralLevel(leaks: [number, number, number][], rhoOut: number, g: number, tIn: number, tOut: number): number;
   stackFlows(leaks: [number, number, number][], rhoOut: number, g: number, tIn: number, tOut: number, out: number[]): number;
   rc1Simulate(r: number, c: number, dt: number, t0: number, tOut: number[], q: number[], out: number[]): number[];
