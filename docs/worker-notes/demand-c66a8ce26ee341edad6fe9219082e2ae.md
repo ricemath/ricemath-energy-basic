@@ -11,3 +11,6 @@ The installed Vulture executable confirms both reported metadata findings are go
 Only existing metadata assertions and worker notes changed; no production arithmetic, public signatures, fixtures, or lint exceptions changed.
 The final Python suite passed all 287 tests, and Rust/C/WebAssembly checks passed, including 5052 WebAssembly rows with equal bits.
 The gate stopped at staticcheck because its default cache is read-only; rerunning with XDG_CACHE_HOME in target/lint-cache.
+Strict Ruff JSON output is an empty finding list. The gate now passes Go staticcheck and golangci-lint with the writable cache; race tests and cross builds are running.
+Completed: both Vulture metadata findings are cleared by assertions in the existing API test; all 287 Python tests and the complete gate pass.
+Final validation: XDG_CACHE_HOME set to target/lint-cache, tools/gate.sh ended with GATE GREEN; public APIs, arithmetic, and fixtures remain unchanged.
