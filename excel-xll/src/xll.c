@@ -5,7 +5,6 @@
 #include <stdint.h>
 #include <windows.h> // IWYU pragma: keep
 #include <minwindef.h>
-#include <winnt.h>
 #include <libloaderapi.h>
 
 typedef int (WINAPI *Callback)(int, int, XLOPER12 **, XLOPER12 *);
