@@ -6,3 +6,4 @@ Dispatch tests fail on missing engine as expected; implemented the six Excel fil
 Excel implementation and all future add-in gate hooks are written; checking Rust dispatch bits and locating the offline TypeScript lint tools.
 Rust wrapper tests passed (36 tests); offline strict ESLint, tsc and prettier pass. Building wasm for the Node dispatch run next.
 Four real-wasm dispatch tests passed in 0.15 seconds. Added Node tests for optional-tool skips and malformed lint exceptions; full gate is running.
+The added gate tests exposed a self-scanning lint-comment string and a TypeScript overload inference issue; fixing those before the full gate reaches Excel.
