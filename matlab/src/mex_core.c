@@ -96,6 +96,24 @@ static mxArray *evaluate(const Binding *binding, int count, const mxArray **args
     return result;
 }
 
+static void return_outputs(int nlhs, mxArray *plhs[], mxArray *result, mxArray *err)
+{
+    if (nlhs == 2) { plhs[1] = err == NULL ? mxCreateDoubleMatrix(0, 0, mxREAL) : err; }
+    else if (err != NULL) {
+        char identifier[96];
+        char reason[128];
+        char kind[32];
+        (void)mxGetString(mxGetField(err, 0, "kind_name"), kind, sizeof(kind));
+        (void)mxGetString(mxGetField(err, 0, "reason"), reason, sizeof(reason));
+        (void)snprintf(identifier, sizeof(identifier), "ricemath:energybasic:%s", kind);
+        mxDestroyArray(err);
+        mxDestroyArray(result);
+        mexErrMsgIdAndTxt(identifier, "%s", reason);
+        return;
+    }
+    if (nlhs == 0) { mxDestroyArray(result); } else { plhs[0] = result; }
+}
+
 void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
 {
     if (nlhs > 2 || nrhs < 1 || !mxIsChar(prhs[0])) { fail("Expected a command"); return; }
@@ -121,18 +139,5 @@ void mexFunction(int nlhs, mxArray *plhs[], int nrhs, const mxArray *prhs[])
         }
         if (result == NULL) { fail("Unknown function"); return; }
     }
-    if (nlhs == 2) { plhs[1] = err == NULL ? mxCreateDoubleMatrix(0, 0, mxREAL) : err; }
-    else if (err != NULL) {
-        char identifier[96];
-        char reason[128];
-        char kind[32];
-        (void)mxGetString(mxGetField(err, 0, "kind_name"), kind, sizeof(kind));
-        (void)mxGetString(mxGetField(err, 0, "reason"), reason, sizeof(reason));
-        (void)snprintf(identifier, sizeof(identifier), "ricemath:energybasic:%s", kind);
-        mxDestroyArray(err);
-        mxDestroyArray(result);
-        mexErrMsgIdAndTxt(identifier, "%s", reason);
-        return;
-    }
-    if (nlhs == 0) { mxDestroyArray(result); } else { plhs[0] = result; }
+    return_outputs(nlhs, plhs, result, err);
 }
