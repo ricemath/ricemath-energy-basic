@@ -181,5 +181,89 @@ If there is no match, use these aliases; if neither matches, there is no positio
 | `c_air`, `c_mass`, `g_air_out`, `g_air_mass`, `g_mass_out` | `net` |
 | `t_min`, `t_max` | `days` |
 
-For example, `hdd_mean(10, 5, 18, ...)` fails at `t_max`, position
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 4319 bytes)
+For example, `hdd_mean(10, 5, 18, ...)` fails at `t_max`, position 1:
+`1 + 256 * (1 + 1) = 513`. A network with `c_air = 0` fails at `net`, position 0:
+`1 + 256 * (0 + 1) = 257`. The detail retains `c_air` as the core field name.
+
+`rm_energybasic_error_kind(code)` extracts the kind from the full code.
+`rm_energybasic_error_kind_name(code)` also takes the **full code**, and returns the
+static name above (`unknown` for an unrecognized kind).
+`rm_energybasic_version(void)` returns the static version string.
+These three functions have no detail argument. Returned text pointers are static;
+do not free them. Text arrays inside a detail belong to the caller's struct.
+
+Only success writes `out`; errors leave it unchanged. Every pointer argument except
+`detail` must be nonnull, even with length 0. Null checks precede every other check;
+the first null in C parameter order determines the code. Nonnull pointers must be
+aligned and valid for the documented lengths, with readable inputs and writable outputs.
+Writable buffers must not overlap another argument; overlap is not checked.
+With `std`, an internal panic is caught and returns kind `panic`; without `std`, the
+bare-metal panic handler described above applies.
+
+The library stores no error state and is thread safe. Each call uses caller-owned storage.
+A .NET async call or a Java virtual thread that changes its OS thread cannot lose its error:
+the status and optional detail are returned to that call. Concurrent calls must use separate
+writable buffers and one detail struct for each call in progress.
+
+## Error detail
+
+The optional last argument points to one `rm_energybasic_error_detail`, shared by both real types.
+Its size is 208 bytes, with the following field offsets:
+
+| Field | C type | Offset |
+|---|---|---|
+| `code` | `int32_t` | 0 |
+| `set` | `uint32_t` | 4 |
+| `expected` | `uint64_t` | 8 |
+| `found` | `uint64_t` | 16 |
+| `index` | `uint64_t` | 24 |
+| `expected_value` | `double` | 32 |
+| `found_value` | `double` | 40 |
+| `field` | `char[32]` | 48 |
+| `reason` | `char[128]` | 80 |
+
+`code` is the full returned status. `set` marks valid numeric fields with these bits:
+
+| Bit constant | Value | Valid field |
+|---|---|---|
+| `RM_ENERGYBASIC_DETAIL_EXPECTED` | 1 | `expected` |
+| `RM_ENERGYBASIC_DETAIL_FOUND` | 2 | `found` |
+| `RM_ENERGYBASIC_DETAIL_INDEX` | 4 | `index` |
+| `RM_ENERGYBASIC_DETAIL_EXPECTED_VALUE` | 8 | `expected_value` |
+| `RM_ENERGYBASIC_DETAIL_FOUND_VALUE` | 16 | `found_value` |
+
+No core error of this version sets a bit; numeric detail fields remain zero.
+`field` holds the original core name, such as `c_air` or `t_max`; the status code instead
+identifies the C argument. `reason` holds the core reason text, or fixed text for a null
+pointer, an unknown selector code, an excessive length or a panic. Texts are nul-terminated
+UTF-8 with zero-filled remainders (bounded to 31 and 127 bytes respectively).
+The entire struct is written on every call, including a caught panic, and is all zero on success.
+A null `detail` is allowed and never causes `null_pointer`. Otherwise it must be aligned,
+writable, valid for one struct, and must not overlap any other argument.
+Use one caller-owned struct for each call in progress.
+
+## Example
+
+The C99 program [capi/examples/example.c](../capi/examples/example.c) calls both real types
+and prints two errors with their details. The gate builds it against both static and shared
+libraries and compares each output with this block:
+
+<!-- expected output of capi/examples/example.c -->
+```text
+hdd_met_office 4.125
+hdd_single_sine 4.0809883631383626
+degree_day_sum 8.6524889409269878
+balance_point 18
+enhanced_flow 0.046927669963889612
+power_law_fit 0.09415418501195208 0.62872002987616427 0.99998771599245961
+rc1_step 20
+two_node_step 18.525565036340161 18.986967529512924
+hdd_single_sine_f32 4.08098793
+error code=513 kind=1 name=invalid_input position=1 field=t_max reason=must be at least t_min
+error code=257 kind=1 name=invalid_input position=0 field=c_air reason=must be finite and greater than 0
+```
+
+The series buffer lengths count scalar entries, except `two_node_simulate`, whose output
+length counts `[air, mass]` pairs. Leakage lengths count triples `[z, c, n]`.
+RC1 series and stack flows retain core partial buffer writes on arithmetic failure;
+scalar `inflow` is written only on success. `temperature_bins` adds to existing hours.
