@@ -66,7 +66,8 @@ sub instance {
 
 sub is_list {
     my ( $name, $arg ) = @_;
-    return 1 if $arg =~ m{\A(?:leaks|days|temps|bin_temps|hours|out|state)\z}xms;
+    return 1 if $arg                    =~ m{\A(?:leaks|temps|bin_temps|hours|out|state)\z}xms;
+    return 1 if $arg eq 'days' && $name =~ m{\Adegree_day_sum}xms;
     return 1
         if $name =~ m{simulate|setpoints}xms && $arg =~ m{\A(?:t_out|q|q_air|q_mass|t_set)\z}xms;
     my $fit_series   = qr{power_law_fit|degree_day_regression}xms;
@@ -156,17 +157,20 @@ sub copy_outputs {
     return;
 }
 
+sub output_count {
+    my ( $name, $pair ) = @_;
+    return 4 if $name =~ m{\Avariable_base_fit}xms;
+    return 3 if $name =~ m{\Adegree_day_regression}xms;
+    return $pair ? 2 : 1;
+}
+
 sub make_function {
     my ( $name, $args, $single ) = @_;
-    my $real    = $single ? 'float' : 'double';
-    my @types   = map { argument_types( $name, $_, $real ) } @{$args};
-    my $mutable = $name =~ m{simulate|setpoints|temperature_bins}xms;
-    my $pair    = $name =~ m{\Atwo_node_(?:steady|time_constants|step)}xms;
-    my $count
-        = $name =~ m{\Avariable_base_fit}xms     ? 4
-        : $name =~ m{\Adegree_day_regression}xms ? 3
-        : $pair                                  ? 2
-        :                                          1;
+    my $real         = $single ? 'float' : 'double';
+    my @types        = map { argument_types( $name, $_, $real ) } @{$args};
+    my $mutable      = $name =~ m{simulate|setpoints|temperature_bins}xms;
+    my $pair         = $name =~ m{\Atwo_node_(?:steady|time_constants|step)}xms;
+    my $count        = output_count( $name, $pair );
     my $fit          = $name =~ m{\Apower_law_fit}xms;
     my $layout_class = 'Math::RiceMath::EnergyBasic::FFI::' . ( $single ? 'Fit32' : 'Fit' );
     my $function     = instance()->function(
