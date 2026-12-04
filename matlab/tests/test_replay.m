@@ -42,10 +42,14 @@ function same = replay_row(fields, narrow)
     [value, err] = feval(['ricemath.energybasic.', fields{3}], args{:});
     status = str2double(fields{6});
     if status == 0
-        same = isempty(err) && strcmp(class(value), ...
-                                     class(cast(0, class(args{1})))) && ...
+        expected = decode_bits(fields{7});
+        precision = 'double';
+        if narrow
+            precision = 'single';
+        end
+        same = isempty(err) && isa(value, precision) && ...
                isequal(typecast(double(value(:)), 'uint64'), ...
-                       typecast(decode_bits(fields{7})(:), 'uint64'));
+                       typecast(expected(:), 'uint64'));
     else
         field = fields{8};
         if strcmp(field, '-')
