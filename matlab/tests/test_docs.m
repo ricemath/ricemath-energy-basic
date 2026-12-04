@@ -13,8 +13,8 @@ function test_docs(document)
     expected = regexp(document, [marker, '\s*```text\n([\s\S]*?)```'], 'tokens', 'once');
     assert(~isempty(expected), 'Missing expected output block');
     actual = evalc('eval(fileread(script))');
-    want = strsplit(expected{1}, '\n');
-    got = strsplit(actual, '\n');
+    want = strsplit(expected{1}, '\n', 'collapsedelimiters', false);
+    got = strsplit(actual, '\n', 'collapsedelimiters', false);
     assert(numel(got), numel(want), 'Example output line count');
     for index = 1:numel(want)
         assert(strcmp(got{index}, want{index}), ...
