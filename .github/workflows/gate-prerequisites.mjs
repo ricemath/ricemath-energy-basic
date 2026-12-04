@@ -170,3 +170,41 @@ for (const field of ['doi', 'publication_date', 'orcid', 'title', 'license']) {
 test('invalid Zenodo JSON fails release check', () => {
   assert.equal(releaseCheck(citation, '{').status, 1);
 });
+
+test('citation permits explicitly empty owner fields', () => {
+  const result = releaseCheck(`${citation}\norcid: ""\ndoi: ""\ndate-released: ""\n`, zenodo());
+  assert.equal(result.status, 0, result.stderr);
+});
+test('citation rejects an author ORCID', () => {
+  const result = releaseCheck(`${citation}\n  - orcid: "filled"\n`, zenodo());
+  assert.equal(result.status, 1, result.stderr);
+});
+for (const [field, replacement] of [['cff-version', '9.9.9'], ['title', '""'], ['license', '"MIT"']]) {
+  test(`citation rejects invalid ${field}`, () => {
+    const invalid = citation.replace(new RegExp(`^${field}:.*$`, 'm'), `${field}: ${replacement}`);
+    assert.equal(releaseCheck(invalid, zenodo()).status, 1);
+  });
+}
+test('CI runs setup, prerequisites and offline gate for pushes and pull requests', () => {
+  const workflow = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+  assert.equal(workflowCheck(workflow).status, 0);
+  assert.match(workflow, /^name: gate$/m);
+  assert.match(workflow, /^on: \[push, pull_request\]$/m);
+  assert.match(workflow, /permissions:\n  contents: read/);
+  assert.match(workflow, /runs-on: ubuntu-24\.04/);
+  const steps = [
+    'rustup toolchain install 1.100.1 --profile minimal --component clippy,rustfmt',
+    'rustup default 1.100.1',
+    'rustup override set 1.100.1',
+    'bash .github/workflows/gate-setup.sh',
+    'node --test .github/workflows/gate-prerequisites.mjs',
+    'nice -n 10 tools/gate.sh',
+  ];
+  let previous = -1;
+  for (const step of steps) {
+    const index = workflow.indexOf(step);
+    assert.ok(index > previous, `CI must run ${step} in order`);
+    previous = index;
+  }
+  assert.doesNotMatch(workflow, /dtolnay\/rust-toolchain/);
+});
