@@ -53,14 +53,12 @@ function same = replay_row(fields, narrow)
     [value, err] = calls{slot}(args{:});
     status = str2double(fields{6});
     if status == 0
-        expected = decode_bits(fields{7});
         precision = 'double';
         if narrow
             precision = 'single';
         end
         same = isempty(err) && isa(value, precision) && ...
-               isequal(typecast(double(value(:)), 'uint64'), ...
-                       typecast(expected(:), 'uint64'));
+               isequal(num2hex(double(value(:))), char(strsplit(fields{7}, ',')));
     else
         field = fields{8};
         if strcmp(field, '-')
@@ -78,9 +76,7 @@ function values = decode_bits(text)
     end
     hex = char(strsplit(text, ','));
     assert(size(hex, 2), 16);
-    bits = bitor(bitshift(uint64(hex2dec(hex(:, 1:8))), 32), ...
-                 uint64(hex2dec(hex(:, 9:16))));
-    values = typecast(bits, 'double').';
+    values = hex2num(hex).';
 end
 
 function args = wrapper_args(name, values)
