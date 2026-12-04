@@ -127,13 +127,13 @@ static void FN(errors, S)(void) \
 static void FN(appended, S)(void) \
 { \
     T x; \
-    T a[3] = {0, 5, 10}; \
-    T b[3] = {45, 35, 25}; \
+    const T a[3] = {0, 5, 10}; \
+    const T b[3] = {45, 35, 25}; \
     T r3[3]; \
     T r4[4]; \
-    T times[3] = {0, 1, 2}; \
-    T conc[3] = {8, 4, 2}; \
-    T months[2] = {18, 30}; \
+    const T times[3] = {0, 1, 2}; \
+    const T conc[3] = {8, 4, 2}; \
+    const T months[2] = {18, 30}; \
     FINITE(hdd_single_triangle, 0, 20, 10); \
     FINITE(cdd_single_triangle, 0, 20, 10); \
     FINITE(hdd_double_triangle, 0, 20, 0, 10); \

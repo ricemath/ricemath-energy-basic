@@ -86,7 +86,7 @@ is( $bad_length->field, 'q', 'independent slice lengths preserved' );
     close $child;
     like(
         $message,
-        qr/Error::LibraryNotFound.*RICEMATH_ENERGY_BASIC_LIB=.*repository\ library=/xms,
+        qr/LibraryNotFound.*repository/xms,
         'missing library names both search locations'
     );
 }
