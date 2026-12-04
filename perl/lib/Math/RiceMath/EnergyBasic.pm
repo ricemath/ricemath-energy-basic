@@ -68,105 +68,31 @@ The _f32 variants compute in single precision.
 
 =head1 FUNCTIONS
 
-=head2 balance_point / balance_point_f32
-
-    balance_point(t_set, gains, ua);
-
-=head2 degree_day_energy / degree_day_energy_f32
-
-    degree_day_energy(ua, degree_days, efficiency);
-
-=head2 ua_from_energy / ua_from_energy_f32
-
-    ua_from_energy(energy, degree_days, efficiency);
-
-=head2 hdd_single_triangle / hdd_single_triangle_f32
-
-    hdd_single_triangle(t_min, t_max, base);
-
-=head2 hdd_double_triangle / hdd_double_triangle_f32
-
-    hdd_double_triangle(t_min, t_max, t_min_next, base);
-
-=head2 hdd_mean / hdd_mean_f32
-
-    hdd_mean(t_min, t_max, base);
-
-=head2 hdd_met_office / hdd_met_office_f32
-
-    hdd_met_office(t_min, t_max, base);
-
-=head2 cdd_single_triangle / cdd_single_triangle_f32
-
-    cdd_single_triangle(t_min, t_max, base);
-
-=head2 cdd_double_triangle / cdd_double_triangle_f32
-
-    cdd_double_triangle(t_min, t_max, t_min_next, base);
-
-=head2 cdd_mean / cdd_mean_f32
-
-    cdd_mean(t_min, t_max, base);
-
-=head2 cdd_met_office / cdd_met_office_f32
-
-    cdd_met_office(t_min, t_max, base);
-
-=head2 power_law_fit / power_law_fit_f32
-
-    power_law_fit(dp, q);
-
-=head2 degree_day_regression / degree_day_regression_f32
-
-    degree_day_regression(t_mean, energy, base, kind);
-
-=head2 variable_base_fit / variable_base_fit_f32
-
-    variable_base_fit(t_mean, energy, kind, base_lo, base_hi, steps);
-
-=head2 sherman_grimsrud_flow / sherman_grimsrud_flow_f32
-
-    sherman_grimsrud_flow(ela, dt, wind, c_stack, c_wind);
-
-=head2 enhanced_flow / enhanced_flow_f32
-
-    enhanced_flow(c, n, dt, wind, c_stack, c_wind, shelter);
-
-=head2 air_changes_per_hour / air_changes_per_hour_f32
-
-    air_changes_per_hour(flow, volume);
-
-=head2 ach_from_decay / ach_from_decay_f32
-
-    ach_from_decay(c0, c1, c_out, dt);
-
-=head2 ach_from_decay_series / ach_from_decay_series_f32
-
-    ach_from_decay_series(times, conc, c_out);
-
-=head2 ach_from_constant_injection / ach_from_constant_injection_f32
-
-    ach_from_constant_injection(rate, conc, c_out, volume);
-
-=head2 hdd_monthly_erbs / hdd_monthly_erbs_f32
-
-    hdd_monthly_erbs(t_mean, sigma, base, days);
-
-=head2 hdd_monthly_hitchin / hdd_monthly_hitchin_f32
-
-    hdd_monthly_hitchin(t_mean, base, k, days);
-
-=head2 cdd_monthly_erbs / cdd_monthly_erbs_f32
-
-    cdd_monthly_erbs(t_mean, sigma, base, days);
-
-=head2 cdd_monthly_hitchin / cdd_monthly_hitchin_f32
-
-    cdd_monthly_hitchin(t_mean, base, k, days);
-
-=head2 degree_days_hitchin_months / degree_days_hitchin_months_f32
-
-    degree_days_hitchin_months(months, base, k, kind);
+C<balance_point(t_set, gains, ua)> / C<balance_point_f32>
+C<degree_day_energy(ua, degree_days, efficiency)> / C<degree_day_energy_f32>
+C<ua_from_energy(energy, degree_days, efficiency)> / C<ua_from_energy_f32>
+C<hdd_single_triangle(t_min, t_max, base)> / C<hdd_single_triangle_f32>
+C<hdd_double_triangle(t_min, t_max, t_min_next, base)> / C<hdd_double_triangle_f32>
+C<hdd_mean(t_min, t_max, base)> / C<hdd_mean_f32>
+C<hdd_met_office(t_min, t_max, base)> / C<hdd_met_office_f32>
+C<cdd_single_triangle(t_min, t_max, base)> / C<cdd_single_triangle_f32>
+C<cdd_double_triangle(t_min, t_max, t_min_next, base)> / C<cdd_double_triangle_f32>
+C<cdd_mean(t_min, t_max, base)> / C<cdd_mean_f32>
+C<cdd_met_office(t_min, t_max, base)> / C<cdd_met_office_f32>
+C<power_law_fit(dp, q)> / C<power_law_fit_f32>
+C<degree_day_regression(t_mean, energy, base, kind)> / C<degree_day_regression_f32>
+C<variable_base_fit(t_mean, energy, kind, base_lo, base_hi, steps)> / C<variable_base_fit_f32>
+C<sherman_grimsrud_flow(ela, dt, wind, c_stack, c_wind)> / C<sherman_grimsrud_flow_f32>
+C<enhanced_flow(c, n, dt, wind, c_stack, c_wind, shelter)> / C<enhanced_flow_f32>
+C<air_changes_per_hour(flow, volume)> / C<air_changes_per_hour_f32>
+C<ach_from_decay(c0, c1, c_out, dt)> / C<ach_from_decay_f32>
+C<ach_from_decay_series(times, conc, c_out)> / C<ach_from_decay_series_f32>
+C<ach_from_constant_injection(rate, conc, c_out, volume)> / C<ach_from_constant_injection_f32>
+C<hdd_monthly_erbs(t_mean, sigma, base, days)> / C<hdd_monthly_erbs_f32>
+C<hdd_monthly_hitchin(t_mean, base, k, days)> / C<hdd_monthly_hitchin_f32>
+C<cdd_monthly_erbs(t_mean, sigma, base, days)> / C<cdd_monthly_erbs_f32>
+C<cdd_monthly_hitchin(t_mean, base, k, days)> / C<cdd_monthly_hitchin_f32>
+C<degree_days_hitchin_months(months, base, k, kind)> / C<degree_days_hitchin_months_f32>
 
 =head1 ERRORS
 
