@@ -13,7 +13,8 @@
  * at kind or method.
  * Every pointer except detail must be nonnull, even for length 0.
  * Null checks precede core checks; the first null in parameter order counts.
- * Only status 0 writes out. Buffers must be aligned and valid for their lengths;
+ * Only status 0 writes scalar outputs; mutable slices follow the core contract.
+ * Buffers must be aligned and valid for their lengths;
  * inputs must be readable, outputs writable, and writable buffers must not overlap.
  * days holds 2 n values in t_min, t_max order. state and two-node temperatures
  * are [air, mass]; two-node time constants are [long, short].
@@ -203,7 +204,7 @@ int32_t rm_energybasic_wind_speed_site_f32(float speed_met, float z_met, float a
 /* See the core `wind_pressure_at_height` contract. */
 int32_t rm_energybasic_wind_pressure_at_height(double rho, double cp, double speed_ref, double z_ref, double z, double alpha, double *out, rm_energybasic_error_detail *detail);
 int32_t rm_energybasic_wind_pressure_at_height_f32(float rho, float cp, float speed_ref, float z_ref, float z, float alpha, float *out, rm_energybasic_error_detail *detail);
-/* See the core `neutral_level` contract; mutable slices may be partially written on arithmetic error. */
+/* See the core `neutral_level` contract; leaks are height/coefficient/exponent triples. */
 int32_t rm_energybasic_neutral_level(const double *leaks, size_t leaks_len, double rho_out, double g, double t_in, double t_out, double *out, rm_energybasic_error_detail *detail);
 int32_t rm_energybasic_neutral_level_f32(const float *leaks, size_t leaks_len, float rho_out, float g, float t_in, float t_out, float *out, rm_energybasic_error_detail *detail);
 /* See the core `stack_flows` contract; mutable slices may be partially written on arithmetic error. */
@@ -221,10 +222,10 @@ int32_t rm_energybasic_two_node_simulate_f32(const rm_energybasic_two_node_f32 *
 /* See the core `temperature_bins` contract; mutable slices may be partially written on arithmetic error. */
 int32_t rm_energybasic_temperature_bins(const double *temps, size_t temps_len, double lowest, double width, double *hours, size_t hours_len, rm_energybasic_error_detail *detail);
 int32_t rm_energybasic_temperature_bins_f32(const float *temps, size_t temps_len, float lowest, float width, float *hours, size_t hours_len, rm_energybasic_error_detail *detail);
-/* See the core `degree_days_from_bins` contract; mutable slices may be partially written on arithmetic error. */
+/* See the core `degree_days_from_bins` contract; slices have separate lengths. */
 int32_t rm_energybasic_degree_days_from_bins(const double *bin_temps, size_t bin_temps_len, const double *hours, size_t hours_len, double base, int32_t kind, double *out, rm_energybasic_error_detail *detail);
 int32_t rm_energybasic_degree_days_from_bins_f32(const float *bin_temps, size_t bin_temps_len, const float *hours, size_t hours_len, float base, int32_t kind, float *out, rm_energybasic_error_detail *detail);
-/* See the core `bin_energy` contract; mutable slices may be partially written on arithmetic error. */
+/* See the core `bin_energy` contract; slices have separate lengths. */
 int32_t rm_energybasic_bin_energy(const double *bin_temps, size_t bin_temps_len, const double *hours, size_t hours_len, double ua, double balance, double efficiency, double *out, rm_energybasic_error_detail *detail);
 int32_t rm_energybasic_bin_energy_f32(const float *bin_temps, size_t bin_temps_len, const float *hours, size_t hours_len, float ua, float balance, float efficiency, float *out, rm_energybasic_error_detail *detail);
 int32_t rm_energybasic_error_kind(int32_t code);
