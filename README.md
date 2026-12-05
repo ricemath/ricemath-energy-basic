@@ -159,3 +159,4 @@ Their spec entries also say `read: none`; their locators describe validation rou
 [Provenance](PROVENANCE.md) records documentation use and public-function calls, with package source code unread.
 
 Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml). See [NOTICE](NOTICE).
+Development cycle dev-002 starts from main commit a21110e0e13f4bf69f93f684813596d249c79ba1.
