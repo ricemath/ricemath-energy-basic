@@ -1,0 +1,27 @@
+name: neutral_level
+module: power_law
+status: implemented
+row: ENERGY-STACK-NEUTRAL-PRESSURE-LEVEL
+functions: [neutral_level, stack_flows]
+signatures: |
+  pub fn neutral_level<T: Float>(leaks: &[[T; 3]], rho_out: T, g: T, t_in: T, t_out: T) -> Result<T, Error>
+  pub fn stack_flows<T: Float>(leaks: &[[T; 3]], rho_out: T, g: T, t_in: T, t_out: T, out: &mut [T]) -> Result<T, Error>
+summary: "one-zone neutral pressure level and outward-positive opening flows; one-density volume balance"
+fixture: ../data/neutral_level.tsv neutral_level
+formula: "dp_i=rho_out*g*(z_i-h)*((t_in-t_out)/t_in); q_i=sign(dp_i)*c_i*|dp_i|^n_i; sum q_i=0; inflow=-sum min(q_i,0)"
+range_note: "finite heights; non-negative c; 0<n<=1; positive finite rho_out,g,t_in,t_out; nonempty leaks; out long enough; NoValue for equal temperatures/heights, all-zero coefficients or overflow; 200 bisections or width <=4 eps (|zmin|+|zmax|), midpoint"
+citations:
+  - source: "stack pressure and power-law flow equations (mathematics)"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "70-digit bracketed mpmath findroot and flows; numpy float mirror bounds; error names"
+    test: tests/neutral_level.rs
+  - route: X
+    what: "scipy.optimize.brentq independently solves volume balance"
+    test: tests/neutral_level.rs
+  - route: P
+    what: "flow sum within bound, symmetric midpoint, equal-n temperature swap preserves level and reverses flow signs, coefficient scaling"
+    test: tests/neutral_level.rs
+types: [f32, f64]

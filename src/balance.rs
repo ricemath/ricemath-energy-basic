@@ -1,8 +1,7 @@
 //! The balance-point temperature and the degree-day energy of a building, and the heat loss
 //! coefficient from a measured energy.
 //!
-//! Status: planned. Row `BALANCE-POINT-ENERGY` writes this module and its test file `tests/balance.rs`, and
-//! sets `status: implemented` in `spec/balance.yaml`. Nothing else is in this file yet.
+//! Row `BALANCE-POINT-ENERGY`; replay and property tests are in `tests/balance.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
@@ -38,3 +37,135 @@
 //! ```
 //!
 //! Property: `ua_from_energy(degree_day_energy(ua, dd, eff), dd, eff)` gives `ua` back.
+
+use crate::error::{Error, Rule, check, finite};
+use crate::float::Float;
+
+/// Returns the balance-point temperature, `t_set - gains / ua`.
+///
+/// # Usage
+///
+/// Use it to find the base temperature for degree days from the set temperature and gains.
+/// `t_set`: finite, any temperature unit (the result has the same unit).
+/// `gains`: mean internal and solar gains, finite (for example W).
+/// `ua`: heat loss coefficient, finite and greater than 0, in the unit of `gains` per degree
+/// (for example W/K).
+/// Common mistake: `gains` in kW with `ua` in W/K.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] named `"t_set"` or `"gains"` when it is not finite, and `"ua"`
+/// when it is not finite and greater than 0 (the first in argument order).
+/// [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_energy_basic::balance_point;
+/// fn main() -> Result<(), ricemath_energy_basic::Error> {
+///     // Set point 21 degrees C, gains 600 W, 200 W/K: 18 degrees C.
+///     assert_eq!(balance_point(21.0_f64, 600.0, 200.0)?, 18.0);
+///     Ok(())
+/// }
+/// ```
+///
+/// # See also
+///
+/// - [`degree_day_energy`]: the energy for degree days counted against this base.
+/// - [`hdd_met_office`](crate::hdd_met_office): heating degree days of a day against a base.
+pub fn balance_point<T: Float>(t_set: T, gains: T, ua: T) -> Result<T, Error> {
+    check("t_set", t_set, Rule::Finite)?;
+    check("gains", gains, Rule::Finite)?;
+    check("ua", ua, Rule::Positive)?;
+    finite(
+        t_set - gains / ua,
+        "balance-point temperature is not finite",
+    )
+}
+
+/// Returns degree-day energy, `24 * ua * degree_days / efficiency`.
+///
+/// # Usage
+///
+/// Use it to estimate energy from degree days; to find `ua` from a meter use [`ua_from_energy`].
+/// `ua`: heat loss coefficient, finite and at least 0 (for example W/K).
+/// `degree_days`: finite and at least 0, in the temperature unit of `ua`.
+/// `efficiency`: dimensionless, finite and greater than 0; it may exceed 1.
+/// The result is in the power unit of `ua` times hours (Wh for W/K and kelvin days).
+/// Common mistakes: giving degree hours (the factor 24 is applied here), or efficiency in percent.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] named `"ua"` or `"degree_days"` when it is not finite and at
+/// least 0, and `"efficiency"` when it is not finite and greater than 0 (the first in
+/// argument order). [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_energy_basic::degree_day_energy;
+/// fn main() -> Result<(), ricemath_energy_basic::Error> {
+///     // 200 W/K, 2000 kelvin days, efficiency 0.8: 12 MWh.
+///     let wh = degree_day_energy(200.0_f64, 2000.0, 0.8)?;
+///     assert!((wh - 12.0e6).abs() < 1e-3);
+///     Ok(())
+/// }
+/// ```
+///
+/// # See also
+///
+/// - [`ua_from_energy`]: the inverse, `ua` from a measured energy.
+/// - [`balance_point`]: the base temperature for the degree days.
+/// - [`degree_day_sum`](crate::degree_day_sum): the degree days of many days.
+pub fn degree_day_energy<T: Float>(ua: T, degree_days: T, efficiency: T) -> Result<T, Error> {
+    check("ua", ua, Rule::NonNegative)?;
+    check("degree_days", degree_days, Rule::NonNegative)?;
+    check("efficiency", efficiency, Rule::Positive)?;
+    finite(
+        T::from_f64(24.0) * ua * degree_days / efficiency,
+        "degree-day energy is not finite",
+    )
+}
+
+/// Returns the heat loss coefficient, `energy * efficiency / (24 * degree_days)`.
+///
+/// # Usage
+///
+/// Use it to find `ua` from a metered energy; for the energy from `ua` use [`degree_day_energy`].
+/// `energy`: finite and at least 0, power unit times hours (for example Wh).
+/// `degree_days`: finite and greater than 0, for the same period as `energy`.
+/// `efficiency`: dimensionless, finite and greater than 0; it may exceed 1.
+/// Wh and kelvin days give W/K.
+/// Common mistakes: energy in kWh when W/K is wanted, or zero degree days.
+///
+/// # Errors
+///
+/// [`Error::InvalidInput`] named `"energy"` when it is not finite and at least 0, and
+/// `"degree_days"` or `"efficiency"` when it is not finite and greater than 0 (the first in
+/// argument order). [`Error::NoValue`] when the result is not finite.
+///
+/// # Examples
+///
+/// ```
+/// use ricemath_energy_basic::ua_from_energy;
+/// fn main() -> Result<(), ricemath_energy_basic::Error> {
+///     // 12 MWh over 2000 kelvin days at efficiency 0.8: 200 W/K.
+///     let ua = ua_from_energy(12.0e6_f64, 2000.0, 0.8)?;
+///     assert!((ua - 200.0).abs() < 1e-9);
+///     Ok(())
+/// }
+/// ```
+///
+/// # See also
+///
+/// - [`degree_day_energy`]: the inverse, energy from `ua`.
+/// - [`balance_point`]: uses `ua` to find the base temperature.
+pub fn ua_from_energy<T: Float>(energy: T, degree_days: T, efficiency: T) -> Result<T, Error> {
+    check("energy", energy, Rule::NonNegative)?;
+    check("degree_days", degree_days, Rule::Positive)?;
+    check("efficiency", efficiency, Rule::Positive)?;
+    finite(
+        energy * efficiency / (T::from_f64(24.0) * degree_days),
+        "heat loss coefficient is not finite",
+    )
+}

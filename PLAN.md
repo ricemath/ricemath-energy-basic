@@ -1,9 +1,8 @@
 # PLAN: ricemath-energy-basic
 
-Status 2026-12-01: repository seeded (shared API, `daily` and `rc1` with tests, oracle and fixtures
-of every planned function, stubs and specs, gate with lint standard v1). The rows below are drafted
-for the SkyBuild project of this repository; a row key is written here by its tail (the service adds
-the project prefix `ENERGY-`). Nothing is published. Plan source: the owner's `ricemathplan`
+Status 2026-12-01: release 0.1 prepared; all rows done, nothing published. The rows below are
+drafted for the SkyBuild project of this repository; a row key is written here by its tail (the service
+adds the project prefix `ENERGY-`). Plan source: the owner's `ricemathplan`
 directory (domains/build-heat-building-physics.md row BUILD-6; 08-owner-decisions.md, D13;
 14-citations-and-validation.md; 29-lint-standard-and-refactory.md).
 
@@ -60,7 +59,7 @@ Later, not in 0.1: the horizontal and vertical cutoffs of the sine methods, the 
 degree days from a bin method, variable-base degree days by regression (PRISM), the ISO 13790 /
 52016 5R1C model, networks of more than two nodes, simulation over input slices with a caller
 output buffer, the AIM-2 flow coefficients, wind speed profiles, the stack effect of multi-zone
-buildings, unit types, the Python package (its own repository), calculator pages, a C ABI and
+buildings, unit types, the Python package (its own repository), calculator pages,
 other languages, the platform matrix of the owner decision of 2026-11-28.
 
 ## Design points
@@ -123,6 +122,9 @@ generator run.
 | DEGREE-DAY-SERIES | `series`: 3 functions (the sum calls the sine functions) | SINE-DEGREE-DAYS |
 | ROOT-RE-EXPORTS-AND-VALIDATION-REPORT | Root re-exports, `tests/validation_report.rs`, `docs/validation-report.json` | all rows above |
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
+| C-LIBRARY-1 to -7 | C library `capi/` (stateless): C functions for the 36 functions named in the rows in f64 and f32, error details, generated header, C test, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
+| WASM-1 to -5 | WebAssembly module `wasm/` over the C library, JavaScript wrapper `wasm/js/` with `.d.ts`, types check, fixture replay under Node with equal bits, docs/wasm.md | C-LIBRARY-1 to -7 |
+| PYTHON-1 to -5 | Python package `python/ricemath_energy_basic` (ctypes over the C library), fixture replay with equal bits, thread test, docs/python.md | WASM-1 to -5 |
 
 Each function row edits only its own module file and spec file and creates its own test file, so
 the seven parallel rows run without file overlap.

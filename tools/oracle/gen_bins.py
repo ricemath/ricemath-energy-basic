@@ -1,0 +1,149 @@
+"""Generate bin fixtures independently using exact fractions, numpy X, and a float mirror."""
+
+import argparse
+import importlib.metadata
+import math
+import pathlib
+import platform
+from fractions import Fraction as Q
+
+import numpy as np
+from numpy.typing import NDArray
+
+type Case = tuple[str, str, list[float], list[float], list[float], str]
+type DType = type[np.float32 | np.float64]
+
+
+def evaluate(
+    fn: str, variant: str, arrays: list[NDArray[np.float32 | np.float64]], dtype: DType
+) -> tuple[list[Q], list[float], list[float]] | None:
+    """Compute exact O, public numpy X, and the stated arithmetic mirror independently."""
+    a, t, h = arrays
+    aq, tq, hq = [[Q(float(v)) for v in seq] for seq in (a, t, h)]
+    if fn == "temperature_bins":
+        edges = [a[0] + dtype(j) * a[1] for j in range(1, len(h))]
+        if not all(np.isfinite(edges)):
+            return None
+        o = hq.copy()
+        mirror = h.copy()
+        for value, exact in zip(t, tq, strict=True):
+            index = sum(exact >= aq[0] + j * aq[1] for j in range(1, len(h)))
+            o[index] += 1
+            mirror[sum(value >= edge for edge in edges)] += dtype(1)
+        wide_edges = float(a[0]) + np.arange(1, len(h), dtype=np.float64) * float(a[1])
+        x = np.histogram(np.asarray(t, dtype=np.float64), [-np.inf, *wide_edges, np.inf])[0] + h
+    else:
+        degree_days = fn == "degree_days_from_bins"
+        base_index = 0 if degree_days else 1
+        base, base_t = aq[base_index], a[base_index]
+        d = [max(v - base if variant == "cooling" else base - v, Q(0)) for v in tq]
+        o = [sum((hours * delta for hours, delta in zip(hq, d, strict=True)), Q(0))]
+        o[0] *= Q(1, 24) if degree_days else aq[0] / aq[2]
+        raw = t - base_t if variant == "cooling" else base_t - t
+        acc = dtype(0)
+        for hours, delta in zip(h, raw, strict=True):
+            if delta > 0:
+                acc += hours * delta if degree_days else hours * a[0] * delta / a[2]
+        mirror = [acc / dtype(24) if degree_days else acc]
+        wide = np.asarray(t, dtype=np.float64)
+        delta = np.maximum(
+            wide - float(base_t) if variant == "cooling" else float(base_t) - wide, 0
+        )
+        factor = 1 / 24 if degree_days else float(a[0]) / float(a[2])
+        x = [np.dot(np.asarray(h, dtype=np.float64), delta) * factor]
+    return (o, [float(v) for v in mirror], [float(v) for v in x])
+
+
+def write(date: str, dtype: DType, suffix: str, raw_rows: list[Case]) -> None:
+    """Round inputs per type, measure power-of-two bounds, and write the fixture."""
+    python_version = platform.python_version()
+    header = [
+        f"# generator: tools/oracle/gen_bins.py v1; date: {date}; Python {python_version}",
+        "# versions: "
+        + ", ".join(f"{p} {importlib.metadata.version(p)}" for p in ("numpy", "mpmath", "scipy")),
+        "# O: exact fractions; X: numpy histogram/dot; mirror: left-to-right in T",
+        "# bound: |y-o| <= k eps scale; k=2^j >= max(16, 4*mirror_error/(eps*scale))",
+        "# scale=|o|_1 + sum |scalar and slice arguments|; X coarse: bound + 1e-6 scale",
+        "# function\tvariant\targs\ttemps\thours\terror\to\tscale\tk\tx",
+    ]
+    rows = raw_rows.copy()
+    maximum = float(np.finfo(dtype).max)
+    neighbours = [float(np.nextafter(dtype(1), dtype(v))) for v in (0, 2)]
+    rows += [
+        ("temperature_bins", "-", [0.0, 1.0], [*neighbours, 0.0, 1.0, 2.0], [0.0] * 3, "-"),
+        ("temperature_bins", "-", [-maximum, maximum], [0.0], [1.0] * 4, "NoValue"),
+        ("degree_days_from_bins", "heating", [maximum], [-maximum], [1.0], "NoValue"),
+        ("bin_energy", "-", [maximum, 18.0, 0.5], [0.0], [maximum], "NoValue"),
+    ]
+    for fn, variant, args, temps, hours, error in rows:
+        a, t, h = [np.asarray(v, dtype=dtype) for v in (args, temps, hours)]
+        out, scale, k, x = ("-", "0", 16, "-")
+        result = evaluate(fn, variant, [a, t, h], dtype) if error in ("-", "NoValue") else None
+        if error == "NoValue":
+            assert result is None or not all(np.isfinite(result[1]))
+        if error == "-":
+            assert result is not None
+            o, mirror, reference = result
+            assert all(np.isfinite(mirror))
+            scale_q = sum(map(abs, o)) + sum(Q(abs(float(v))) for seq in (a, t, h) for v in seq)
+            unit = Q(float(np.finfo(dtype).eps)) * scale_q
+            measured = max((abs(Q(m) - exact) for m, exact in zip(mirror, o, strict=True)))
+            while k * unit < 4 * measured:
+                k *= 2
+            out = ",".join(str(float(v)) for v in o)
+            scale = str(float(scale_q))
+            x = ",".join(str(v) for v in reference)
+        lists = [",".join(str(float(v)) for v in seq) for seq in (a, t, h)]
+        fields = [fn, variant, *lists, error, out, scale, str(k), x]
+        header.append("\t".join(fields))
+    path = pathlib.Path(__file__).resolve().parents[2] / "tests" / "data" / f"bins{suffix}.tsv"
+    path.write_text("\n".join(header) + "\n", encoding="utf-8")
+
+
+if __name__ == "__main__":
+    rows: list[Case] = []
+    rng = np.random.default_rng(731)
+    for i in range(30):
+        t = [round(rng.uniform(-20, 30), 3) for _ in range(1 + i % 48)]
+        width = 1 + i % 2
+        t += [-10.0, -10.0 + width, -10.0 + 8 * width]
+        h = [float(i % 3)] * (1 + i % 8)
+        rows.append(("temperature_bins", "-", [-10.0, width], t, h, "-"))
+        h = [float(rng.integers(25)) for _ in t]
+        rows += [
+            ("degree_days_from_bins", "cooling" if i % 2 else "heating", [18.3], t, h, "-"),
+            ("bin_energy", "-", [0.0 if i == 0 else 2.7, 18.3, 0.85], t, h, "-"),
+        ]
+    for fn, a, names in (
+        ("temperature_bins", [0.0, 1.0], ["lowest", "width"]),
+        ("degree_days_from_bins", [18.0], ["base"]),
+        ("bin_energy", [2.0, 18.0, 0.8], ["ua", "balance", "efficiency"]),
+    ):
+        temperature = "temps" if fn == "temperature_bins" else "bin_temps"
+        # All error cases share the same row shape and first-invalid-input assertion.
+        bad_slices = ([], [math.nan], [math.inf], [-math.inf], [0.0, math.nan])
+        invalid = [(a, t, [0.0], temperature) for t in bad_slices]
+        invalid += [(a, [0.0], h, "hours") for h in ([], [-1.0], *bad_slices[1:3], [0.0, -1.0])]
+        for j, name in enumerate(names):
+            for bad in (math.nan, math.inf):
+                invalid.append(([*a[:j], bad, *a[j + 1:]], [0.0], [0.0], name))
+        first = "lowest" if fn == "temperature_bins" else "hours"
+        invalid.append(([math.nan] * len(a), [0.0], [-1.0], first))
+        invalid += [
+            ([math.nan, 0.0], [math.nan], [-1.0], "temps"),
+            ([0.0, 0.0], [0.0], [0.0], "width"),
+            ([0.0, -1.0], [0.0], [0.0], "width"),
+        ] if fn == "temperature_bins" else [
+            (a, [0.0, 1.0], [0.0], "hours"),
+            ([math.nan] * len(a), [math.nan], [-1.0], "bin_temps"),
+        ]
+        rows.extend((fn, "-", b, t, h, f"InvalidInput:{name}") for b, t, h, name in invalid)
+    rows.append(("bin_energy", "-", [-1.0, 18.0, 1.0], [0.0], [1.0], "InvalidInput:ua"))
+    rows += [("bin_energy", "-", [1.0, 18.0, b], [0.0], [1.0], "InvalidInput:efficiency")
+             for b in (0.0, -1.0)]
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--date", required=True)
+    args = parser.parse_args()
+    with np.errstate(over="ignore", invalid="ignore"):
+        write(args.date, np.float64, "", rows)
+        write(args.date, np.float32, "_f32", rows)
