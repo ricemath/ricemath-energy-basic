@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: sine
 module: sine
-status: planned
+status: implemented
 row: SINE-DEGREE-DAYS
 functions: [hdd_single_sine, cdd_single_sine, hdd_double_sine, cdd_double_sine]
 signatures: |

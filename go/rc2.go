@@ -1,0 +1,148 @@
+package energybasic
+
+func rcCheckNet[T Float](n *TwoNode[T]) error {
+	if n == nil {
+		return &InvalidInputError{Name: "net", Reason: "must not be nil"}
+	}
+	return rcFirstError(check("c_air", n.CAir, positiveRule), check("c_mass", n.CMass, positiveRule),
+		check("g_air_out", n.GAirOut, nonNegativeRule), check("g_air_mass", n.GAirMass, nonNegativeRule), check("g_mass_out", n.GMassOut, nonNegativeRule))
+}
+
+func rcDet[T Float](n *TwoNode[T]) (T, error) {
+	det := T(T(n.GAirOut*n.GAirMass)+T(n.GAirOut*n.GMassOut)) + T(n.GAirMass*n.GMassOut)
+	if det > 0 {
+		return det, nil
+	}
+	return 0, &NoValueError{Reason: "a node has no path to the outside"}
+}
+
+func rcSteady[T Float](n *TwoNode[T], det, tOut, qAir, qMass T) [2]T {
+	return [2]T{tOut + T(T(T(n.GAirMass+n.GMassOut)*qAir)+T(n.GAirMass*qMass))/det, tOut + T(T(n.GAirMass*qAir)+T(T(n.GAirOut+n.GAirMass)*qMass))/det}
+}
+
+func rcPair[T Float](p [2]T) ([2]T, error) {
+	if !isFinite(p[0]) || !isFinite(p[1]) {
+		return [2]T{}, &NoValueError{Reason: "overflow"}
+	}
+	return p, nil
+}
+
+type rcRateValues[T Float] struct {
+	a, b, c, d, gap, fast T
+}
+
+func rcRates[T Float](n *TwoNode[T]) rcRateValues[T] {
+	a := -(n.GAirOut + n.GAirMass) / n.CAir
+	b := n.GAirMass / n.CAir
+	c := n.GAirMass / n.CMass
+	d := -(n.GAirMass + n.GMassOut) / n.CMass
+	differ := a - d
+	gap := sqrt(T(differ*differ) + T(T(4)*T(b*c)))
+	fast := T(a+d-gap) * T(.5)
+	return rcRateValues[T]{a, b, c, d, gap, fast}
+}
+
+func rcDiffExp[T Float](slow, fast, delta T) T {
+	if delta < 1 {
+		if delta > 0 {
+			return exp(fast) * T(expM1(delta)/delta)
+		}
+		return exp(fast)
+	}
+	return (exp(slow) - exp(fast)) / delta
+}
+
+// TwoNodeSteady solves the conductance system for [air,mass] K; inputs: J/K, W/K, K, W.
+// InvalidInputError: invalid fields/inputs; NoValueError: no outside path or overflow.
+func TwoNodeSteady[T Float](net *TwoNode[T], tOut, qAir, qMass T) ([2]T, error) {
+	if err := rcFirstError(rcCheckNet(net), checkInputs([3]string{"t_out", "q_air", "q_mass"}, [3]T{tOut, qAir, qMass}, [3]rule{})); err != nil {
+		return [2]T{}, err
+	}
+	det, err := rcDet(net)
+	if err != nil {
+		return [2]T{}, err
+	}
+	return rcPair(rcSteady(net, det, tOut, qAir, qMass))
+}
+
+// TwoNodeTimeConstants returns [-lambdaFast*cAir*cMass/det,-1/lambdaFast] s, [long,short].
+// Units match TwoNodeSteady. InvalidInputError: fields; NoValueError: no outside path/overflow.
+func TwoNodeTimeConstants[T Float](net *TwoNode[T]) ([2]T, error) {
+	if err := rcCheckNet(net); err != nil {
+		return [2]T{}, err
+	}
+	det, err := rcDet(net)
+	if err != nil {
+		return [2]T{}, err
+	}
+	fast := rcRates(net).fast
+	return rcPair([2]T{-fast * T(T(net.CAir*net.CMass)/det), -(T(1) / fast)})
+}
+
+func rcAdvance[T Float](net *TwoNode[T], det, dt T) func([2]T, T, T, T) ([2]T, error) {
+	rates := rcRates(net)
+	a, b, c, d, gap, fast := rates.a, rates.b, rates.c, rates.d, rates.gap, rates.fast
+	slow := T(det/T(net.CAir*net.CMass)) / fast
+	muSlow, muFast, delta := slow*dt, fast*dt, gap*dt
+	e1, dd := expM1(muSlow), rcDiffExp(muSlow, muFast, delta)
+	return func(state [2]T, tOut, qAir, qMass T) ([2]T, error) {
+		ss := rcSteady(net, det, tOut, qAir, qMass)
+		y0, y1 := state[0]-ss[0], state[1]-ss[1]
+		z0, z1 := dt*T(T(a*y0)+T(b*y1)), dt*T(T(c*y0)+T(d*y1))
+		return rcPair([2]T{state[0] + T(T(e1*y0)+T(dd*T(z0-T(muSlow*y0)))), state[1] + T(T(e1*y1)+T(dd*T(z1-T(muSlow*y1))))})
+	}
+}
+
+// TwoNodeStep applies exp(A*dt) to departure from steady; units match TwoNodeSteady, dt: s.
+// InvalidInputError: fields, dt<0, nonfinite inputs; NoValueError: no outside path/overflow.
+func TwoNodeStep[T Float](net *TwoNode[T], dt T, state [2]T, tOut, qAir, qMass T) ([2]T, error) {
+	if err := rcFirstError(rcCheckNet(net), checkInputs([3]string{"dt", "state", "state"}, [3]T{dt, state[0], state[1]}, [3]rule{nonNegativeRule}), checkInputs([3]string{"t_out", "q_air", "q_mass"}, [3]T{tOut, qAir, qMass}, [3]rule{})); err != nil {
+		return [2]T{}, err
+	}
+	det, err := rcDet(net)
+	if err != nil {
+		return [2]T{}, err
+	}
+	return rcAdvance(net, det, dt)(state, tOut, qAir, qMass)
+}
+
+func rc2Slices[T Float](outside, qa, qm []T, out [][2]T) error {
+	if len(outside) == 0 {
+		return &InvalidInputError{Name: "t_out", Reason: "must not be empty"}
+	}
+	for _, v := range []struct {
+		name   string
+		length int
+	}{{"q_air", len(qa)}, {"q_mass", len(qm)}, {"out", len(out)}} {
+		if v.length != len(outside) {
+			return &InvalidInputError{Name: v.name, Reason: "must have same length as t_out"}
+		}
+	}
+	return rcFirstError(rcValues("t_out", outside), rcValues("q_air", qa), rcValues("q_mass", qm))
+}
+
+// TwoNodeSimulate repeats TwoNodeStep (same units), checking every output before writing.
+// InvalidInputError: fields/inputs/lengths; NoValueError: no outside path/overflow.
+func TwoNodeSimulate[T Float](net *TwoNode[T], dt T, state [2]T, tOut, qAir, qMass []T, out [][2]T) error {
+	if err := rcFirstError(rcCheckNet(net), checkInputs([3]string{"dt", "state", "state"}, [3]T{dt, state[0], state[1]}, [3]rule{nonNegativeRule}), rc2Slices(tOut, qAir, qMass, out)); err != nil {
+		return err
+	}
+	det, err := rcDet(net)
+	if err != nil {
+		return err
+	}
+	advance := rcAdvance(net, det, dt)
+	for pass := 0; pass < 2; pass++ {
+		current := state
+		for i, outside := range tOut {
+			current, err = advance(current, outside, qAir[i], qMass[i])
+			if err != nil {
+				return err
+			}
+			if pass == 1 {
+				out[i] = current
+			}
+		}
+	}
+	return nil
+}

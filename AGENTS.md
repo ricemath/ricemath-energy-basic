@@ -46,9 +46,9 @@
    order. Keep them exactly.
 3. When the functions of a spec exist, set `status: implemented` in it. `tools/check_specs.py` checks
    this.
-4. A row adds at most 400 lines outside `tests/fixtures/` and at most 3 new files. No `unsafe`, no
+4. A row adds at most 800 lines outside `tests/fixtures/` and at most 3 new files. No `unsafe`, no
    `todo!()`, no `unimplemented!()`, no allocation in `src/`. No new dependency and no
-   dev-dependency.
+   dev-dependency. Exception: the crates `capi/` (the C library) and `wasm/` (the WebAssembly module) use `unsafe` only at the C boundary or the WebAssembly boundary, each time with a `// SAFETY:` comment, and their only dependencies are the core crate and, for `wasm/`, `capi/` by path; `src/lib.rs` keeps `#![forbid(unsafe_code)]`.
 5. A row puts each new file in a folder (`src/`, `tests/`, `spec/`, `docs/`). A new file in the
    repository root is not saved by the factory. Every root file of release 0.1 is in the seed.
 6. A file that a test compares (for example `docs/validation-report.json`) is committed by the row
@@ -95,6 +95,14 @@ This crate follows lint standard v1 (`tools/lint/`). New code passes it, and no 
 5. Keep builds small and CPU-limited: `nice -n 10`, `-j 2` (the gate does this). Run no other
    project's tests.
 6. Do not publish, push, or create remote repositories. The owner does the first publish.
+7. The Go module `go/` ports the public API with the Go standard library only (no `require`, no `go.sum`); Go rows edit only `go/` (the document row also `docs/go.md` and `README.md`), may add up to 6 new files, keep the Go steps of `tools/gate.sh` green, write a lint exception only as `//nolint:<linter> // reason`, and write `T(x*y) + z` where a product feeds a sum.
+8. The Perl dist `perl/` (Math::RiceMath::EnergyBasic) binds the C library with FFI::Platypus (its only runtime dependency; tests use Test2::V0); Perl rows edit only `perl/` (the document row also `docs/perl.md` and `README.md`), add at most 6 new files, keep the Perl steps of `tools/gate.sh` green, and write a lint exception only as `## no critic (Policy::Name) -- reason`.
+
+9. The MATLAB/Octave functions (`ricemath.energybasic`) call the C library through one MEX gateway; `tools/matlab/gen_mex.py` writes `matlab/generated/` (never edit it by hand; a row that changes the C header reruns it); MATLAB rows edit only `matlab/` and that generator (the document row also `docs/matlab.md` and `README.md`), add at most 6 new files, keep the MATLAB steps of `tools/gate.sh` green, and write a lint exception only as `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_style -- <reason>`.
+
+10. The Excel add-in `excel/` holds Office.js custom functions over the wasm wrapper (erasable TypeScript, no runtime dependency, namespace `ENERGYBASIC`); Excel rows edit only `excel/` (the document row also `docs/excel.md` and `README.md`), add at most 6 new files, keep every file prettier clean and the Excel steps of `tools/gate.sh` green, never run `npm install` in the gate, and write a lint exception only as `// eslint-disable-next-line <rule> -- <reason>`.
+
+11. The XLL `excel-xll/` is C over the static library of `capi/` with its own Excel C API declarations (`excel-xll/src/xll_abi.h`); never add, read or copy a Microsoft SDK file; XLL rows edit only `excel-xll/` (the document row also `docs/excel-xll.md` and `README.md`), add at most 6 new files, keep the XLL steps of `tools/gate.sh` green, and write a lint exception only as `// NOLINT(<check>): <reason>` or `// cppcheck-suppress <id> ; <reason>`.
 
 ## 7. Where things are
 
@@ -110,3 +118,12 @@ This crate follows lint standard v1 (`tools/lint/`). New code passes it, and no 
 | `tools/lint/` | Lint standard v1: configuration, baseline and `check_lints.py` |
 | `spec/` | One spec per function module |
 | `docs/` | Generated reports (made by rows) |
+
+## C library error details
+
+The last argument of each fallible C function is a caller-owned detail pointer; null is allowed.
+`rm_energybasic_error_kind`, `rm_energybasic_error_kind_name` and `rm_energybasic_version` omit it.
+Use small `Fault` errors; only `finish` writes the entire detail struct, including on panic.
+The order is null checks, core call, output on success, detail write, then return.
+The code gives the C argument position; `field` gives the original core input name.
+Each call uses caller-owned storage; the library keeps no stored error state.

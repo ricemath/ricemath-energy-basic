@@ -1,7 +1,7 @@
 # Spec of public functions; checked by tools/check_specs.py.
 name: series
 module: series
-status: planned
+status: implemented
 row: DEGREE-DAY-SERIES
 functions: [hdd_hourly, cdd_hourly, degree_day_sum]
 signatures: |
