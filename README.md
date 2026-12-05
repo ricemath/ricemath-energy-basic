@@ -1,5 +1,26 @@
 # ricemath-energy-basic
 
+<!-- factory-progress:start -->
+## Factory progress
+
+Updated: 2026-12-05 15:37:51 UTC
+Development branch: `dev-001`
+Commits main..dev-001: 80
+Commits to the 500 close: 420
+
+| Done | Ready | Blocked | In work |
+| ---: | ---: | ---: | ---: |
+| 81 | 1 | 1 | 0 |
+
+Last 10 merged tasks:
+- None recorded.
+
+In work now:
+- None.
+
+Last cycle close: none recorded.
+<!-- factory-progress:end -->
+
 Compute building heating and cooling degree days (°C·day or °F·day), air infiltration and RC thermal temperatures in Rust for engineers and scientists, using UK Met Office, Baskerville–Emin single sine, Allen double sine, Erbs monthly, Sherman–Grimsrud and 1R1C / 2R2C / 3R2C methods.
 
 ## What you can compute
