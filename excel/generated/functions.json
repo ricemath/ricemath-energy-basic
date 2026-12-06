@@ -1915,7 +1915,7 @@
         },
         {
           "name": "c_out",
-          "description": "Background concentration, finite and nonnegative, in the same units.",
+          "description": "Background concentration, finite, in the same units.",
           "type": "number",
           "dimensionality": "scalar"
         },
@@ -1950,7 +1950,7 @@
         },
         {
           "name": "c_out",
-          "description": "Background concentration, finite and nonnegative, in the same units.",
+          "description": "Background concentration, finite, in the same units.",
           "type": "number",
           "dimensionality": "scalar"
         },
@@ -2020,7 +2020,7 @@
         },
         {
           "name": "c_out",
-          "description": "Background concentration, finite and nonnegative, in concentration units.",
+          "description": "Background concentration, finite, in concentration units.",
           "type": "number",
           "dimensionality": "scalar"
         }

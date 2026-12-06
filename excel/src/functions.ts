@@ -924,7 +924,7 @@ export function wind_pressure_at_height(
  * @customfunction ACH_FROM_DECAY
  * @param c0 Initial concentration, finite and greater than c_out, in consistent units.
  * @param c1 Final concentration, finite and greater than c_out, in the same units.
- * @param c_out Background concentration, finite and nonnegative, in the same units.
+ * @param c_out Background concentration, finite, in the same units.
  * @param dt Elapsed time, finite and positive, in hours for ACH.
  * @returns Air changes per time unit.
  */
@@ -936,7 +936,7 @@ export function ach_from_decay(c0: number, c1: number, c_out: number, dt: number
  * @customfunction ACH_FROM_CONSTANT_INJECTION
  * @param rate Injection rate, finite and positive, in concentration times volume/time.
  * @param conc Steady concentration, finite and greater than c_out, in consistent units.
- * @param c_out Background concentration, finite and nonnegative, in the same units.
+ * @param c_out Background concentration, finite, in the same units.
  * @param volume Volume, finite and positive, in the volume unit of rate.
  * @returns Air changes per time unit.
  */
@@ -972,7 +972,7 @@ export function degree_days_hitchin_months(
  * @customfunction ACH_FROM_DECAY_SERIES
  * @param times At least two finite increasing times, in hours for ACH, read row by row.
  * @param conc Matching concentrations, finite and greater than c_out, read row by row.
- * @param c_out Background concentration, finite and nonnegative, in concentration units.
+ * @param c_out Background concentration, finite, in concentration units.
  * @returns Air changes per time unit.
  */
 export function ach_from_decay_series(times: number[][], conc: number[][], c_out: number): number {
