@@ -247,3 +247,9 @@ fn overflow_is_an_error_never_infinity() {
     assert!(rc1_time_constant(1e20_f64, 1e20).is_ok());
     assert!(matches!(rc1_time_constant(1e20_f32, 1e20), Err(Error::NoValue { .. })));
 }
+
+#[test]
+fn fixture_replay_helper_still_accepts_the_mean_method() {
+    let r = common::replay::<f64, _>("hdd_mean", |_, a, _| hdd_mean(a[0], a[1], a[2]));
+    assert!(r.rows > 0 && r.error_rows <= r.rows && r.x_rows <= r.rows && r.worst >= 0.0);
+}
