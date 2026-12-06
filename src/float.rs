@@ -107,10 +107,10 @@ impl Float for f32 {
     #[inline]
     #[expect(
         clippy::cast_possible_truncation,
-        reason = "rounding f64 to the nearest f32 is the purpose of this function"
+        reason = "the rounding of f64 to the nearest f32 is the purpose of this function"
     )]
     fn from_f64(v: f64) -> Self {
-        v as Self
+        v as f32
     }
     #[inline]
     fn to_f64(self) -> f64 {
@@ -292,6 +292,50 @@ mod tests {
         assert_eq!(
             <f64 as Float>::MIN_POSITIVE.to_bits(),
             f64::MIN_POSITIVE.to_bits()
+        );
+    }
+
+    #[test]
+    fn from_f64_f32_matches_the_hardware_rounding() {
+        let mut x: u64 = 0x9e37_79b9_7f4a_7c15;
+        for e in [
+            0_u64, 1, 2, 800, 896, 897, 898, 920, 950, 969, 970, 971, 1000, 1023, 1150, 1151, 1152,
+            1500, 2046, 2047,
+        ] {
+            for f in [
+                0_u64,
+                1,
+                0x1f_ffff_ffff,
+                0x2000_0000,
+                0x1fff_ffff,
+                0x2000_0001,
+                0xf_ffff_ffff_ffff,
+                0xf_ffff_e000_0000,
+                1 << 51,
+            ] {
+                for s in [0_u64, 1] {
+                    check_rounding((s << 63) | (e << 52) | f);
+                }
+            }
+        }
+        for _ in 0..200_000 {
+            x ^= x << 13;
+            x ^= x >> 7;
+            x ^= x << 17;
+            check_rounding(x);
+        }
+    }
+
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "the rounding of f64 to the nearest f32 is the purpose of this test"
+    )]
+    fn check_rounding(b: u64) {
+        let v = f64::from_bits(b);
+        assert_eq!(
+            <f32 as Float>::from_f64(v).to_bits(),
+            (v as f32).to_bits(),
+            "{b:#x}"
         );
     }
 }

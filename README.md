@@ -1,5 +1,27 @@
 # ricemath-energy-basic
 
+<!-- factory-progress:start -->
+## Factory progress
+
+Updated: 2026-12-06 18:28:03 UTC
+Development branch: `dev-002`
+Commits main..dev-002: 5
+Commits to the 500 close: 495
+
+| Done | Ready | Blocked | In work |
+| ---: | ---: | ---: | ---: |
+| 85 | 1 | 0 | 2 |
+
+Last 10 merged tasks:
+- None recorded.
+
+In work now:
+- `ENERGY-PERL-4-FIXTURE-REPLAY-WITH-EQUAL-BITS`
+- `ENERGY-RESTORE-THE-F64-TO-F32-CAST-IN-FROM-F64-WITH-ITS-D`
+
+Last cycle close: dev-001 → dev-002 at 2026-12-05 15:49:53 UTC
+<!-- factory-progress:end -->
+
 Compute building heating and cooling degree days (°C·day or °F·day), air infiltration and RC thermal temperatures in Rust for engineers and scientists, using UK Met Office, Baskerville–Emin single sine, Allen double sine, Erbs monthly, Sherman–Grimsrud and 1R1C / 2R2C / 3R2C methods.
 
 ## What you can compute
@@ -133,6 +155,7 @@ A pure Go port of every function is in `go/` (package `energybasic`, standard li
 The WebAssembly module `wasm/` exposes the C library through the JavaScript wrapper `wasm/js/`, with TypeScript declarations.
 The wrapper `@ricemath/energy-basic` is private and not published; see [docs/wasm.md](docs/wasm.md) for build instructions and a Node example.
 
+- [Excel add-in](docs/excel.md)
 - [Excel XLL](docs/excel-xll.md)
 ## Python
 
@@ -158,3 +181,4 @@ Their spec entries also say `read: none`; their locators describe validation rou
 [Provenance](PROVENANCE.md) records documentation use and public-function calls, with package source code unread.
 
 Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml). See [NOTICE](NOTICE).
+Development cycle dev-002 starts from main commit a21110e0e13f4bf69f93f684813596d249c79ba1.
