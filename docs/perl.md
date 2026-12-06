@@ -31,11 +31,11 @@ Use an absolute override when installing the Perl dist outside the checkout;
 the dist does not bundle the native library. The current loader uses Unix shared
 library names. Library lookup occurs lazily on the first calculation.
 
-For a local installation, run `perl Makefile.PL`, `make`, `make test`, and
-`make install` from `perl/`, with the absolute library override set. The tests
-also expect the enclosing repository (docs, Cargo version and fixture data),
-so run them from the checkout; the tarball check verifies packaging rather than
-standalone numerical tests. Tests require Test2::V0. No CPAN upload is performed.
+For a local installation, run `perl Makefile.PL`, `make`, and `make install`
+from `perl/`, with the absolute library override set. Run the gate before these
+installation steps: the tests expect a clean `perl/` source directory and the
+enclosing repository (docs, Cargo version and fixture data). The tarball check
+verifies packaging. Tests require Test2::V0. No CPAN upload is performed.
 
 ## API
 
