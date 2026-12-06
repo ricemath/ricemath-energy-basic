@@ -8,7 +8,7 @@ from time import monotonic
 from typing import Any
 
 import pytest
-from test_replay import FUNCTIONS, fixture_lines
+from test_replay import EXTRA_FUNCTIONS, FUNCTIONS, fixture_lines
 
 # isort: split
 
@@ -39,6 +39,9 @@ def test_threads_equal_serial_bits() -> None:
         if not line.startswith("R\t"):
             continue
         _, precision, name, _, arguments, *_ = line.split("\t")
+        if name not in FUNCTIONS:
+            assert name in EXTRA_FUNCTIONS
+            continue
         function, decoder = FUNCTIONS[name]
         if precision == "f32":
             function = getattr(energy, name + "_f32")

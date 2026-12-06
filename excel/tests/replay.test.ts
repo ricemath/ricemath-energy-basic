@@ -35,38 +35,44 @@ function inputs(name: string, v: number[]): unknown[] {
       Array.from({ length: (v.length - 3) / 2 }, (_, i): number[] => v.slice(3 + i * 2, 5 + i * 2)),
       ...v.slice(0, 3),
     ];
-  if (name === "neutral_level" || name === "stack_flows")
-    return [
-      Array.from({ length: (v[4] ?? NaN) / 3 }, (_, i): number[] => v.slice(5 + i * 3, 8 + i * 3)),
-      ...v.slice(0, 4),
-    ];
   if (name === "two_node_steady" || name === "two_node_time_constants")
     return [column(v.slice(0, 5)), ...v.slice(5)];
   if (name === "two_node_step")
     return [column(v.slice(0, 5)), v[5], column(v.slice(6, 8)), ...v.slice(8)];
-  const offset =
-    name === "two_node_simulate" ? 8 : name.startsWith("rc1_") ? 4 : name === "bin_energy" ? 3 : 2;
-  const count = name === "two_node_simulate" ? 3 : 2;
-  if (
-    [
-      "rc1_simulate",
-      "rc1_heat_for_setpoints",
-      "two_node_simulate",
-      "temperature_bins",
-      "degree_days_from_bins",
-      "bin_energy",
-    ].includes(name)
-  ) {
-    let index = offset + count;
-    const lists = v.slice(offset, offset + count).map((length): number[][] => {
-      const values = column(v.slice(index, index + length));
-      index += length;
-      return values;
+  // Native lists store each length immediately before its values, including output buffers.
+  const shapes: Record<string, [number, number[]]> = {
+    neutral_level: [4, [3]],
+    stack_flows: [4, [3, 1]],
+    degree_days_hitchin_months: [3, [2]],
+    ach_from_decay_series: [1, [1, 1]],
+    degree_day_regression: [2, [1, 1]],
+    variable_base_fit: [4, [1, 1]],
+    rc1_simulate: [4, [1, 1, 1]],
+    rc1_heat_for_setpoints: [4, [1, 1, 1]],
+    two_node_simulate: [8, [1, 1, 1, 2]],
+    temperature_bins: [2, [1, 1]],
+    degree_days_from_bins: [2, [1, 1]],
+    bin_energy: [3, [1, 1]],
+  };
+  const shape = shapes[name];
+  if (shape) {
+    const [offset, widths] = shape;
+    let index = offset;
+    const lists = widths.map((width): number[][] => {
+      const length = v[index++] ?? NaN;
+      const values = v.slice(index, index + length * width);
+      index += length * width;
+      return width === 1
+        ? column(values)
+        : Array.from({ length }, (_, i): number[] => values.slice(i * width, (i + 1) * width));
     });
+    assert.equal(index, v.length, `${name} complete argument layout`);
     if (name === "two_node_simulate")
-      return [column(v.slice(0, 5)), v[5], column(v.slice(6, 8)), ...lists];
-    if (name.startsWith("rc1_")) return [...v.slice(0, 4), ...lists];
+      return [column(v.slice(0, 5)), v[5], column(v.slice(6, 8)), ...lists.slice(0, 3)];
+    if (name.startsWith("rc1_")) return [...v.slice(0, 4), ...lists.slice(0, 2)];
     if (name === "temperature_bins") return [lists[0], v[0], v[1], lists[1]];
+    if (name === "neutral_level" || name === "stack_flows") return [lists[0], ...v.slice(0, 4)];
+    if (name === "degree_days_hitchin_months") return [lists[0], ...v.slice(0, 3)];
     return [...lists, ...v.slice(0, offset)];
   }
   return v;
@@ -123,8 +129,8 @@ await test("Given native fixture results, When every R line runs, Then bits and 
   );
   assert.equal(extended.status, 0, extended.stderr);
   const rows = resultRows(extended.stdout);
-  assert.equal(rows.length, 6469);
-  assert.equal(resultRows(await readFile(results, "utf8")).length, 2526);
+  assert.equal(rows.length, 6766);
+  assert.equal(resultRows(await readFile(results, "utf8")).length, 6766);
   const seen = new Set<string>();
   for (const fields of rows) {
     const [, , name = "", id = "", args = "", status = "", expected = "", field] = fields;
@@ -154,7 +160,17 @@ await test("Given native fixture results, When every R line runs, Then bits and 
     seen.add(name);
   }
   for (const name of Object.keys(functions)) assert.ok(seen.has(name), `no replay for ${name}`);
-  for (const file of ["triangle", "neutral_level", "rc1_series", "rc2_series", "bins"])
+  for (const file of [
+    "triangle",
+    "neutral_level",
+    "rc1_series",
+    "rc2_series",
+    "bins",
+    "hitchin",
+    "tracer_gas",
+    "variable_base",
+    "wind_profile",
+  ])
     assert.equal(
       rows.filter((row): boolean => row[3]?.startsWith(`${file}.tsv:`) ?? false).length,
       (await fixtureRows(`${file}.tsv`)).length,

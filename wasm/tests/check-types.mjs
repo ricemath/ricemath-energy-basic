@@ -21,8 +21,8 @@ function members(name) {
   return names(body[1], /^\s*([A-Za-z_$][\w$]*)\s*(?:\(|:)/gm);
 }
 const functions = members('Functions');
-assert.deepEqual(functions, Object.keys(m.f64).sort(), 'Functions / f64');
-assert.deepEqual(functions, Object.keys(m.f32).sort(), 'Functions / f32');
+assert.deepEqual([...new Set(functions)], Object.keys(m.f64).sort(), 'Functions / f64');
+assert.deepEqual([...new Set(functions)], Object.keys(m.f32).sort(), 'Functions / f32');
 assert.deepEqual(members('EnergyBasic'), Object.keys(m).sort(), 'EnergyBasic');
 const pkg = JSON.parse(packageText);
 assert.equal(pkg.private, true);
