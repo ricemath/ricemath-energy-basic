@@ -64,7 +64,7 @@ await test("error factory receives mapped kinds; unrelated errors pass through",
 });
 
 const gate = await readFile(new URL("../../tools/gate.sh", import.meta.url), "utf8");
-await test("Excel gate skips missing tools, preserves Excel files and ends green", async (): Promise<void> => {
+await test("Excel gate requires tools and preserves Excel files", async (): Promise<void> => {
   const files = [
     "package.json",
     "tsconfig.json",
@@ -76,20 +76,22 @@ await test("Excel gate skips missing tools, preserves Excel files and ends green
   const before = await Promise.all(
     files.map((file): Promise<string> => readFile(new URL(`../${file}`, import.meta.url), "utf8")),
   );
-  const section = gate.slice(gate.indexOf('JS_TOOLS="${RICEMATH_JS_TOOLS:'));
-  assert.ok(section.startsWith("JS_TOOLS="));
-  const result = spawnSync("bash", ["-eu"], {
-    input:
-      'step() { echo "$*"; }; have() { echo "SKIPPED: $1"; return 1; }; command() { return 1; };\n' +
-      section,
-    encoding: "utf8",
-    timeout: 5000,
-    cwd: new URL("../../", import.meta.url),
-  });
-  assert.equal(result.status, 0, result.stderr);
-  assert.match(result.stdout, /SKIPPED: tsc/);
-  assert.match(result.stdout, /SKIPPED: eslint/);
-  assert.match(result.stdout, /GATE GREEN\n$/);
+  const section = gate.slice(
+    gate.indexOf("fail() {"),
+    gate.indexOf('step "gate prerequisite regression tests"'),
+  );
+  assert.ok(section.startsWith("fail() {"));
+  for (const tool of ["tsc", "eslint", "prettier"]) {
+    const result = spawnSync("bash", ["-eu"], {
+      input: `command() { [ "$2" != "${tool}" ]; };\n${section}`,
+      encoding: "utf8",
+      timeout: 5000,
+      cwd: new URL("../../", import.meta.url),
+    });
+    assert.equal(result.status, 1, result.stderr);
+    assert.match(result.stderr, new RegExp(`required tool ${tool} is not installed`));
+    assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN/);
+  }
   const after = await Promise.all(
     files.map((file): Promise<string> => readFile(new URL(`../${file}`, import.meta.url), "utf8")),
   );

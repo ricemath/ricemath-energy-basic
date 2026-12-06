@@ -1,0 +1,1660 @@
+{
+  "functions": [
+    {
+      "id": "BALANCE_POINT",
+      "name": "BALANCE_POINT",
+      "description": "Returns the balance-point temperature from set point and gains.",
+      "parameters": [
+        {
+          "name": "t_set",
+          "description": "Set temperature, finite, in the chosen temperature unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gains",
+          "description": "Mean gains, finite, in power units (for example W).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ua",
+          "description": "Heat loss coefficient, finite and greater than zero, in power per degree.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DEGREE_DAY_ENERGY",
+      "name": "DEGREE_DAY_ENERGY",
+      "description": "Estimates energy from degree days and a heat loss coefficient.",
+      "parameters": [
+        {
+          "name": "ua",
+          "description": "Heat loss coefficient, finite and at least zero, in power per degree.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "degree_days",
+          "description": "Degree days, finite and at least zero, in the temperature unit of ua.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "efficiency",
+          "description": "Dimensionless efficiency, finite and greater than zero; may exceed one.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "UA_FROM_ENERGY",
+      "name": "UA_FROM_ENERGY",
+      "description": "Returns the heat loss coefficient from metered energy and degree days.",
+      "parameters": [
+        {
+          "name": "energy",
+          "description": "Energy, finite and at least zero, in power units times hours (for example Wh).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "degree_days",
+          "description": "Degree days, finite and greater than zero, for the same period as energy.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "efficiency",
+          "description": "Dimensionless efficiency, finite and greater than zero; may exceed one.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HDD_SINGLE_TRIANGLE",
+      "name": "HDD_SINGLE_TRIANGLE",
+      "description": "Returns heating degree days for a linear daily temperature profile.",
+      "parameters": [
+        {
+          "name": "t_min",
+          "description": "Daily minimum, finite, in the chosen temperature unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Daily maximum, finite and at least t_min, in the same temperature unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Heating base, finite, in the same temperature unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CDD_SINGLE_TRIANGLE",
+      "name": "CDD_SINGLE_TRIANGLE",
+      "description": "Returns cooling degree days for a linear daily profile.",
+      "parameters": [
+        {
+          "name": "t_min",
+          "description": "Daily minimum, finite, in the chosen temperature unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Daily maximum, finite and at least t_min, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HDD_DOUBLE_TRIANGLE",
+      "name": "HDD_DOUBLE_TRIANGLE",
+      "description": "Returns heating degree days for two linear half days.",
+      "parameters": [
+        {
+          "name": "t_min",
+          "description": "Daily minimum, finite, in the chosen temperature unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Daily maximum, finite and at least t_min, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_next",
+          "description": "Next minimum, finite and at most t_max, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CDD_DOUBLE_TRIANGLE",
+      "name": "CDD_DOUBLE_TRIANGLE",
+      "description": "Returns cooling degree days for two linear half days.",
+      "parameters": [
+        {
+          "name": "t_min",
+          "description": "Daily minimum, finite, in the chosen temperature unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Daily maximum, finite and at least t_min, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_next",
+          "description": "Next minimum, finite and at most t_max, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HDD_MEAN",
+      "name": "HDD_MEAN",
+      "description": "Returns heating degree days from the daily mean.",
+      "parameters": [
+        {
+          "name": "t_min",
+          "description": "Daily minimum, finite, in the chosen temperature unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Daily maximum, finite and at least t_min, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CDD_MEAN",
+      "name": "CDD_MEAN",
+      "description": "Returns cooling degree days from the daily mean.",
+      "parameters": [
+        {
+          "name": "t_min",
+          "description": "Daily minimum, finite, in the chosen temperature unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Daily maximum, finite and at least t_min, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HDD_MET_OFFICE",
+      "name": "HDD_MET_OFFICE",
+      "description": "Returns heating degree days by the Met Office method.",
+      "parameters": [
+        {
+          "name": "t_min",
+          "description": "Daily minimum, finite, in the chosen temperature unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Daily maximum, finite and at least t_min, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CDD_MET_OFFICE",
+      "name": "CDD_MET_OFFICE",
+      "description": "Returns cooling degree days by the Met Office method.",
+      "parameters": [
+        {
+          "name": "t_min",
+          "description": "Daily minimum, finite, in the chosen temperature unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Daily maximum, finite and at least t_min, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HDD_MONTHLY_ERBS",
+      "name": "HDD_MONTHLY_ERBS",
+      "description": "Returns monthly heating degree days by Erbs.",
+      "parameters": [
+        {
+          "name": "t_mean",
+          "description": "Monthly mean, finite, in the chosen temperature unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma",
+          "description": "Daily-mean standard deviation, finite and positive, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "days",
+          "description": "Month length in days, finite and positive; a real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CDD_MONTHLY_ERBS",
+      "name": "CDD_MONTHLY_ERBS",
+      "description": "Returns monthly cooling degree days by Erbs.",
+      "parameters": [
+        {
+          "name": "t_mean",
+          "description": "Monthly mean, finite, in the chosen temperature unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma",
+          "description": "Daily-mean standard deviation, finite and positive, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "days",
+          "description": "Month length in days, finite and positive; a real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SHERMAN_GRIMSRUD_FLOW",
+      "name": "SHERMAN_GRIMSRUD_FLOW",
+      "description": "Returns infiltration flow from effective leakage area.",
+      "parameters": [
+        {
+          "name": "ela",
+          "description": "Leakage area, finite and nonnegative; units match the coefficients.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dt",
+          "description": "Temperature difference, finite, either sign; units match the coefficients.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wind",
+          "description": "Wind speed, finite and nonnegative; units match the coefficients.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_stack",
+          "description": "Stack coefficient, finite and nonnegative; caller supplies consistent units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_wind",
+          "description": "Wind coefficient, finite and nonnegative; caller supplies consistent units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "AIR_CHANGES_PER_HOUR",
+      "name": "AIR_CHANGES_PER_HOUR",
+      "description": "Converts volume flow per second to air changes per hour.",
+      "parameters": [
+        {
+          "name": "flow",
+          "description": "Volume flow per second, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "volume",
+          "description": "Volume in the same volume unit, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "WIND_PRESSURE",
+      "name": "WIND_PRESSURE",
+      "description": "Returns pressure from wind.",
+      "parameters": [
+        {
+          "name": "rho",
+          "description": "Density, finite and positive (for example kg/m^3).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cp",
+          "description": "Dimensionless pressure coefficient, finite, either sign.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speed",
+          "description": "Wind speed, finite and nonnegative (for example m/s).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "POWER_LAW_FLOW",
+      "name": "POWER_LAW_FLOW",
+      "description": "Returns signed flow at a pressure difference.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Flow coefficient, finite and nonnegative; volume/time per pressure^n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless exponent, finite, greater than zero and at most one.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp",
+          "description": "Pressure difference, finite, either sign; units match c.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "POWER_LAW_FIT",
+      "name": "POWER_LAW_FIT",
+      "description": "Fits flow against pressure by least squares in logarithms.",
+      "parameters": [
+        {
+          "name": "dp",
+          "description": "Pressure range, read row by row; at least two finite positive values (for example Pa).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "q",
+          "description": "Flow range, read row by row; same length, finite positive values (for example m^3/s).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LEAKAGE_AREA",
+      "name": "LEAKAGE_AREA",
+      "description": "Returns effective leakage area.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Flow coefficient, finite and nonnegative, in volume/time/pressure^n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless exponent, finite, greater than zero and at most one.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_ref",
+          "description": "Reference pressure, finite and positive, in Pa.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Density, finite and positive, in kg/m^3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cd",
+          "description": "Discharge coefficient, finite and positive, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "SUPERPOSE_FLOWS",
+      "name": "SUPERPOSE_FLOWS",
+      "description": "Combines stack and wind flows.",
+      "parameters": [
+        {
+          "name": "q_stack",
+          "description": "Stack flow magnitude, finite and nonnegative, in volume/time.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q_wind",
+          "description": "Wind flow magnitude, finite and nonnegative, in volume/time.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless exponent, finite, greater than zero and at most one.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Interaction factor, finite, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "NEUTRAL_LEVEL",
+      "name": "NEUTRAL_LEVEL",
+      "description": "Returns the neutral height.",
+      "parameters": [
+        {
+          "name": "leaks",
+          "description": "Nonempty rows [z, c, n]: finite height, nonnegative coefficient, exponent in (0,1].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rho_out",
+          "description": "Outside density, finite and positive, in kg/m^3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, finite and positive, in m/s^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_in",
+          "description": "Inside absolute temperature, finite and positive, in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_out",
+          "description": "Outside absolute temperature, finite and positive, in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STACK_FLOWS",
+      "name": "STACK_FLOWS",
+      "description": "Returns inflow followed by per-opening outward flows.",
+      "parameters": [
+        {
+          "name": "leaks",
+          "description": "Nonempty rows [z, c, n]: finite height, nonnegative coefficient, exponent in (0,1].",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "rho_out",
+          "description": "Outside density, finite and positive, in kg/m^3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, finite and positive, in m/s^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_in",
+          "description": "Inside absolute temperature, finite and positive, in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_out",
+          "description": "Outside absolute temperature, finite and positive, in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RC1_TIME_CONSTANT",
+      "name": "RC1_TIME_CONSTANT",
+      "description": "Returns the one-node time constant.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Resistance, finite and positive, in K/W.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Capacity, finite and positive, in J/K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RC1_STEADY",
+      "name": "RC1_STEADY",
+      "description": "Returns the steady node temperature.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Resistance, finite and positive, in K/W.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_out",
+          "description": "Outside temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q",
+          "description": "Heat input, finite, in W.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RC1_STEP",
+      "name": "RC1_STEP",
+      "description": "Advances one thermal step.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Resistance, finite and positive, in K/W.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Capacity, finite and positive, in J/K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dt",
+          "description": "Time step, finite and nonnegative (positive for setpoints), in s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t0",
+          "description": "Initial temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_out",
+          "description": "Outside temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q",
+          "description": "Heat input, finite, in W.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RC1_HEAT_FOR_SETPOINT",
+      "name": "RC1_HEAT_FOR_SETPOINT",
+      "description": "Returns heat to reach a setpoint.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Resistance, finite and positive, in K/W.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Capacity, finite and positive, in J/K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dt",
+          "description": "Time step, finite and nonnegative (positive for setpoints), in s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t0",
+          "description": "Initial temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_out",
+          "description": "Outside temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_set",
+          "description": "Set temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "RC1_SIMULATE",
+      "name": "RC1_SIMULATE",
+      "description": "Runs the one-node series; input ranges must have equal nonzero lengths.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Resistance, finite and positive, in K/W.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Capacity, finite and positive, in J/K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dt",
+          "description": "Time step, finite and nonnegative (positive for setpoints), in s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t0",
+          "description": "Initial temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_out",
+          "description": "Outside temperature, finite, in degrees. Range read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "q",
+          "description": "Heat input, finite, in W. Range read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RC1_HEAT_FOR_SETPOINTS",
+      "name": "RC1_HEAT_FOR_SETPOINTS",
+      "description": "Runs the one-node series; input ranges must have equal nonzero lengths.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Resistance, finite and positive, in K/W.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Capacity, finite and positive, in J/K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dt",
+          "description": "Time step, finite and nonnegative (positive for setpoints), in s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t0",
+          "description": "Initial temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_out",
+          "description": "Outside temperature, finite, in degrees. Range read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_set",
+          "description": "Set temperature, finite, in degrees. Range read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TWO_NODE_STEADY",
+      "name": "TWO_NODE_STEADY",
+      "description": "Evaluates the two-node thermal network.",
+      "parameters": [
+        {
+          "name": "net",
+          "description": "Five fields: c_air, c_mass (positive J/K), g_air_out, g_air_mass, g_mass_out (nonnegative W/K), all finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_out",
+          "description": "Outside temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q_air",
+          "description": "Air heat input, finite, in W.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q_mass",
+          "description": "Mass heat input, finite, in W.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TWO_NODE_TIME_CONSTANTS",
+      "name": "TWO_NODE_TIME_CONSTANTS",
+      "description": "Evaluates the two-node thermal network.",
+      "parameters": [
+        {
+          "name": "net",
+          "description": "Five fields: c_air, c_mass (positive J/K), g_air_out, g_air_mass, g_mass_out (nonnegative W/K), all finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TWO_NODE_STEP",
+      "name": "TWO_NODE_STEP",
+      "description": "Evaluates the two-node thermal network.",
+      "parameters": [
+        {
+          "name": "net",
+          "description": "Five fields: c_air, c_mass (positive J/K), g_air_out, g_air_mass, g_mass_out (nonnegative W/K), all finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dt",
+          "description": "Time step, finite and nonnegative (positive for setpoints), in s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "state",
+          "description": "One pair [air, mass], finite temperatures in degrees.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_out",
+          "description": "Outside temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q_air",
+          "description": "Air heat input, finite, in W.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q_mass",
+          "description": "Mass heat input, finite, in W.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "TWO_NODE_SIMULATE",
+      "name": "TWO_NODE_SIMULATE",
+      "description": "Evaluates the two-node thermal network.",
+      "parameters": [
+        {
+          "name": "net",
+          "description": "Five fields: c_air, c_mass (positive J/K), g_air_out, g_air_mass, g_mass_out (nonnegative W/K), all finite.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dt",
+          "description": "Time step, finite and nonnegative (positive for setpoints), in s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "state",
+          "description": "One pair [air, mass], finite temperatures in degrees.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_out",
+          "description": "Outside temperature, finite, in degrees. Range read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "q_air",
+          "description": "Air heat input, finite, in W. Range read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "q_mass",
+          "description": "Mass heat input, finite, in W. Range read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HDD_SINGLE_SINE",
+      "name": "HDD_SINGLE_SINE",
+      "description": "Returns heating degree days by the single sine method.",
+      "parameters": [
+        {
+          "name": "t_min",
+          "description": "Minimum, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Maximum, finite and at least t_min, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CDD_SINGLE_SINE",
+      "name": "CDD_SINGLE_SINE",
+      "description": "Returns cooling degree days by the single sine method.",
+      "parameters": [
+        {
+          "name": "t_min",
+          "description": "Minimum, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Maximum, finite and at least t_min, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HDD_DOUBLE_SINE",
+      "name": "HDD_DOUBLE_SINE",
+      "description": "Returns heating degree days by the double sine method.",
+      "parameters": [
+        {
+          "name": "t_min",
+          "description": "Minimum, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Maximum, finite and at least t_min, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_next",
+          "description": "Next minimum, finite and at most t_max, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CDD_DOUBLE_SINE",
+      "name": "CDD_DOUBLE_SINE",
+      "description": "Returns cooling degree days by the double sine method.",
+      "parameters": [
+        {
+          "name": "t_min",
+          "description": "Minimum, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Maximum, finite and at least t_min, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_next",
+          "description": "Next minimum, finite and at most t_max, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CDD_SINGLE_SINE_HORIZONTAL",
+      "name": "CDD_SINGLE_SINE_HORIZONTAL",
+      "description": "Returns cooling degree days by the single sine method with horizontal cutoff.",
+      "parameters": [
+        {
+          "name": "t_min",
+          "description": "Minimum, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Maximum, finite and at least t_min, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "upper",
+          "description": "Upper cutoff, finite and greater than base, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CDD_SINGLE_SINE_VERTICAL",
+      "name": "CDD_SINGLE_SINE_VERTICAL",
+      "description": "Returns cooling degree days by the single sine method with vertical cutoff.",
+      "parameters": [
+        {
+          "name": "t_min",
+          "description": "Minimum, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Maximum, finite and at least t_min, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "upper",
+          "description": "Upper cutoff, finite and greater than base, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CDD_DOUBLE_SINE_HORIZONTAL",
+      "name": "CDD_DOUBLE_SINE_HORIZONTAL",
+      "description": "Returns cooling degree days by the double sine method with horizontal cutoff.",
+      "parameters": [
+        {
+          "name": "t_min",
+          "description": "Minimum, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Maximum, finite and at least t_min, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_next",
+          "description": "Next minimum, finite and at most t_max, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "upper",
+          "description": "Upper cutoff, finite and greater than base, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CDD_DOUBLE_SINE_VERTICAL",
+      "name": "CDD_DOUBLE_SINE_VERTICAL",
+      "description": "Returns cooling degree days by the double sine method with vertical cutoff.",
+      "parameters": [
+        {
+          "name": "t_min",
+          "description": "Minimum, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Maximum, finite and at least t_min, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_next",
+          "description": "Next minimum, finite and at most t_max, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "upper",
+          "description": "Upper cutoff, finite and greater than base, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "HDD_HOURLY",
+      "name": "HDD_HOURLY",
+      "description": "Sums hourly degree days.",
+      "parameters": [
+        {
+          "name": "temps",
+          "description": "Nonempty finite hourly temperature range in degrees, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "CDD_HOURLY",
+      "name": "CDD_HOURLY",
+      "description": "Sums hourly degree days.",
+      "parameters": [
+        {
+          "name": "temps",
+          "description": "Nonempty finite hourly temperature range in degrees, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "DEGREE_DAY_SUM",
+      "name": "DEGREE_DAY_SUM",
+      "description": "Sums daily degree days.",
+      "parameters": [
+        {
+          "name": "days",
+          "description": "Nonempty rows [minimum, maximum], finite degrees with maximum at least minimum.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kind",
+          "description": "Kind code: 0 heating, 1 cooling; finite whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "method",
+          "description": "Method code: 0 mean, 1 Met Office, 2 single sine; finite whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "TEMPERATURE_BINS",
+      "name": "TEMPERATURE_BINS",
+      "description": "Adds samples to existing bin hours.",
+      "parameters": [
+        {
+          "name": "temps",
+          "description": "Nonempty finite hourly temperature range in degrees, read row by row.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "lowest",
+          "description": "Lowest bin edge, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "width",
+          "description": "Bin width, finite and positive, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "hours",
+          "description": "Nonempty finite nonnegative hour range, read row by row; bins retain existing counts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DEGREE_DAYS_FROM_BINS",
+      "name": "DEGREE_DAYS_FROM_BINS",
+      "description": "Computes degree days from bins.",
+      "parameters": [
+        {
+          "name": "bin_temps",
+          "description": "Nonempty finite representative bin temperatures in degrees, same length as hours.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "hours",
+          "description": "Nonempty finite nonnegative hour range, read row by row; bins retain existing counts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "kind",
+          "description": "Kind code: 0 heating, 1 cooling; finite whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "BIN_ENERGY",
+      "name": "BIN_ENERGY",
+      "description": "Computes heating energy from bins.",
+      "parameters": [
+        {
+          "name": "bin_temps",
+          "description": "Nonempty finite representative bin temperatures in degrees, same length as hours.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "hours",
+          "description": "Nonempty finite nonnegative hour range, read row by row; bins retain existing counts.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "ua",
+          "description": "Heat loss coefficient, finite and nonnegative, in W/K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "balance",
+          "description": "Balance temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "efficiency",
+          "description": "Efficiency, finite and positive, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ENHANCED_FLOW",
+      "name": "ENHANCED_FLOW",
+      "description": "Returns enhanced infiltration flow.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Flow coefficient, finite and nonnegative, in volume/time/pressure^n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless exponent, finite, greater than zero and at most one.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dt",
+          "description": "Temperature difference, finite, either sign, in coefficient units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wind",
+          "description": "Wind speed, finite and nonnegative, in coefficient units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_stack",
+          "description": "Stack coefficient, finite and nonnegative, in consistent units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_wind",
+          "description": "Wind coefficient, finite and nonnegative, in consistent units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shelter",
+          "description": "Shelter factor, finite and nonnegative, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "STACK_PRESSURE",
+      "name": "STACK_PRESSURE",
+      "description": "Returns stack pressure.",
+      "parameters": [
+        {
+          "name": "rho_out",
+          "description": "Outside density, finite and positive, in kg/m^3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, finite and positive, in m/s^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Height above neutral level, finite, in m.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_in",
+          "description": "Inside absolute temperature, finite and positive, in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_out",
+          "description": "Outside temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    }
+  ]
+}
