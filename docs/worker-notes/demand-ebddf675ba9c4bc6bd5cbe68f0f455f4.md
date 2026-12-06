@@ -14,3 +14,4 @@ Go static analysis reported zero issues; the gate continues through race tests a
 Go race tests and benchmark smoke runs passed. The gate is building the Go target-platform matrix; Perl checks are next.
 The gate remains in Go cross-compilation with no new output or errors. Waiting for it to reach the Perl and remaining binding checks.
 All Perl syntax, POD, perlcritic and perltidy gate steps passed. The full prove step has started, including the new documentation and dist tests.
+The full Perl prove step passed all six files and 1,216 assertions, including both new tests. MATLAB style, lint and metrics passed; remaining binding checks are running.
