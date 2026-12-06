@@ -175,28 +175,37 @@ It catches one native input error. Values use fixed three-decimal formatting.
 Run the script with the setup command above. The following block is the script:
 
 ```perl
+package main;
 use strict;
 use warnings;
+use Carp                        qw(croak);
 use Math::RiceMath::EnergyBasic qw(
     hdd_met_office balance_point air_changes_per_hour rc1_step power_law_fit
 );
 
-printf "hdd_met_office %.3f\n",      hdd_met_office( 5, 20, 15.5 );
-printf "balance_point %.3f\n",       balance_point( 20, 200, 100 );
+printf "hdd_met_office %.3f\n",       hdd_met_office( 5, 20, 15.5 );
+printf "balance_point %.3f\n",        balance_point( 20, 200, 100 );
 printf "air_changes_per_hour %.3f\n", air_changes_per_hour( 0.05, 300 );
-printf "rc1_step %.3f\n",            rc1_step( 0.01, 1_000_000, 3600, 20, 5, 1500 );
+printf "rc1_step %.3f\n",             rc1_step( 0.01, 1_000_000, 3600, 20, 5, 1500 );
 my $fit = power_law_fit( [ 1, 4, 9 ], [ 2, 4, 6 ] );
 printf "power_law_fit c=%.3f n=%.3f r_squared=%.3f\n", @{$fit}{qw(c n r_squared)};
 
 my $ok = eval { hdd_met_office( 20, 5, 15.5 ); 1; };
 if ( !$ok ) {
     my $error = $@;
-    die $error if !ref $error || !$error->isa('Math::RiceMath::EnergyBasic::Error::InvalidInput');
+    croak $error if !ref $error || !$error->isa('Math::RiceMath::EnergyBasic::Error::InvalidInput');
     printf "error kind=%s field=%s position=%d\n",
         $error->kind_name, $error->field, $error->position;
 }
+1;
 ```
 
 <!-- expected output of perl/examples/example.pl -->
 ```text
+hdd_met_office 4.125
+balance_point 18.000
+air_changes_per_hour 0.600
+rc1_step 20.000
+power_law_fit c=2.000 n=0.500 r_squared=1.000
+error kind=invalid_input field=t_max position=1
 ```
