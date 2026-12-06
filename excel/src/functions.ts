@@ -815,3 +815,163 @@ export function stack_pressure(
 ): number {
   return call(() => engine().f64.stackPressure(rho_out, g, height, t_in, t_out));
 }
+
+/** Returns monthly heating degree days by Hitchin.
+ * @customfunction HDD_MONTHLY_HITCHIN
+ * @param t_mean Monthly mean, finite, in degrees.
+ * @param base Base temperature, finite, in degrees.
+ * @param k Hitchin coefficient, finite and positive, in inverse degrees.
+ * @param days Month length, finite and positive, in days.
+ * @returns Monthly degree days in temperature-days.
+ */
+export function hdd_monthly_hitchin(t_mean: number, base: number, k: number, days: number): number {
+  return call(() => engine().f64.hddMonthlyHitchin(t_mean, base, k, days));
+}
+
+/** Returns monthly cooling degree days by Hitchin.
+ * @customfunction CDD_MONTHLY_HITCHIN
+ * @param t_mean Monthly mean, finite, in degrees.
+ * @param base Base temperature, finite, in degrees.
+ * @param k Hitchin coefficient, finite and positive, in inverse degrees.
+ * @param days Month length, finite and positive, in days.
+ * @returns Monthly degree days in temperature-days.
+ */
+export function cdd_monthly_hitchin(t_mean: number, base: number, k: number, days: number): number {
+  return call(() => engine().f64.cddMonthlyHitchin(t_mean, base, k, days));
+}
+
+/** Returns wind speed at a height using a power law.
+ * @customfunction WIND_SPEED_POWER_LAW
+ * @param speed_ref Reference speed, finite and nonnegative, in m/s.
+ * @param z_ref Reference height, finite and positive, in m.
+ * @param z Target height, finite and positive, in m.
+ * @param alpha Exponent, finite and nonnegative, dimensionless.
+ * @returns Wind speed in m/s.
+ */
+export function wind_speed_power_law(speed_ref: number, z_ref: number, z: number, alpha: number): number {
+  return call(() => engine().f64.windSpeedPowerLaw(speed_ref, z_ref, z, alpha));
+}
+
+/** Returns wind speed at a height using a logarithmic law.
+ * @customfunction WIND_SPEED_LOG_LAW
+ * @param speed_ref Reference speed, finite and nonnegative, in m/s.
+ * @param z_ref Reference height, finite and greater than z0, in m.
+ * @param z Target height, finite and greater than z0, in m.
+ * @param z0 Roughness length, finite and positive, in m.
+ * @returns Wind speed in m/s.
+ */
+export function wind_speed_log_law(speed_ref: number, z_ref: number, z: number, z0: number): number {
+  return call(() => engine().f64.windSpeedLogLaw(speed_ref, z_ref, z, z0));
+}
+
+/** Returns site wind speed from meteorological wind.
+ * @customfunction WIND_SPEED_SITE
+ * @param speed_met Measured speed, finite and nonnegative, in m/s.
+ * @param z_met Measurement height, finite and positive, in m.
+ * @param alpha_met Measurement exponent, finite and nonnegative, dimensionless.
+ * @param delta_met Measurement boundary height, finite and positive, in m.
+ * @param z Site height, finite and positive, in m.
+ * @param alpha Site exponent, finite and nonnegative, dimensionless.
+ * @param delta Site boundary height, finite and positive, in m.
+ * @returns Wind speed in m/s.
+ */
+export function wind_speed_site(speed_met: number, z_met: number, alpha_met: number, delta_met: number, z: number, alpha: number, delta: number): number {
+  return call(() => engine().f64.windSpeedSite(speed_met, z_met, alpha_met, delta_met, z, alpha, delta));
+}
+
+/** Returns wind pressure at the target height.
+ * @customfunction WIND_PRESSURE_AT_HEIGHT
+ * @param rho Density, finite and positive, in kg/m^3.
+ * @param cp Pressure coefficient, finite, dimensionless.
+ * @param speed_ref Reference speed, finite and nonnegative, in m/s.
+ * @param z_ref Reference height, finite and positive, in m.
+ * @param z Target height, finite and positive, in m.
+ * @param alpha Exponent, finite and nonnegative, dimensionless.
+ * @returns Pressure in Pa.
+ */
+export function wind_pressure_at_height(rho: number, cp: number, speed_ref: number, z_ref: number, z: number, alpha: number): number {
+  return call(() => engine().f64.windPressureAtHeight(rho, cp, speed_ref, z_ref, z, alpha));
+}
+
+/** Returns air changes from tracer decay.
+ * @customfunction ACH_FROM_DECAY
+ * @param c0 Initial concentration, finite and greater than c_out, in consistent units.
+ * @param c1 Final concentration, finite and greater than c_out, in the same units.
+ * @param c_out Background concentration, finite and nonnegative, in the same units.
+ * @param dt Elapsed time, finite and positive, in hours for ACH.
+ * @returns Air changes per time unit.
+ */
+export function ach_from_decay(c0: number, c1: number, c_out: number, dt: number): number {
+  return call(() => engine().f64.achFromDecay(c0, c1, c_out, dt));
+}
+
+/** Returns air changes from steady tracer injection.
+ * @customfunction ACH_FROM_CONSTANT_INJECTION
+ * @param rate Injection rate, finite and positive, in concentration times volume/time.
+ * @param conc Steady concentration, finite and greater than c_out, in consistent units.
+ * @param c_out Background concentration, finite and nonnegative, in the same units.
+ * @param volume Volume, finite and positive, in the volume unit of rate.
+ * @returns Air changes per time unit.
+ */
+export function ach_from_constant_injection(rate: number, conc: number, c_out: number, volume: number): number {
+  return call(() => engine().f64.achFromConstantInjection(rate, conc, c_out, volume));
+}
+
+/** Returns total Hitchin degree days for monthly rows.
+ * @customfunction DEGREE_DAYS_HITCHIN_MONTHS
+ * @param months Nonempty rows [mean, days], finite mean in degrees and positive days.
+ * @param base Base temperature, finite, in degrees.
+ * @param k Coefficient, finite and positive, in inverse degrees.
+ * @param kind Kind code: 0 heating, 1 cooling; finite whole number.
+ * @returns Total degree days in temperature-days.
+ */
+export function degree_days_hitchin_months(months: number[][], base: number, k: number, kind: number): number {
+  return call(() => {
+    return engine().f64.degreeDaysHitchinMonths(pairs(months), base, k, selector(kind, [0, 1]));
+  });
+}
+
+/** Returns air changes from a tracer decay series.
+ * @customfunction ACH_FROM_DECAY_SERIES
+ * @param times At least two finite increasing times, in hours for ACH, read row by row.
+ * @param conc Matching concentrations, finite and greater than c_out, read row by row.
+ * @param c_out Background concentration, finite and nonnegative, in concentration units.
+ * @returns Air changes per time unit.
+ */
+export function ach_from_decay_series(times: number[][], conc: number[][], c_out: number): number {
+  return call(() => {
+    return engine().f64.achFromDecaySeries(times.flat(), conc.flat(), c_out);
+  });
+}
+
+/** Fits energy against degree days at a fixed base.
+ * @customfunction DEGREE_DAY_REGRESSION
+ * @param t_mean Nonempty finite temperature range in degrees, read row by row.
+ * @param energy Matching finite energy range in consistent units, read row by row.
+ * @param base Base temperature, finite, in degrees.
+ * @param kind Kind code: 0 heating, 1 cooling; finite whole number.
+ * @returns One row: intercept, slope, r_squared in energy, energy/degree and dimensionless units.
+ */
+export function degree_day_regression(t_mean: number[][], energy: number[][], base: number, kind: number): number[][] {
+  return call(() => {
+    const fit = engine().f64.degreeDayRegression(t_mean.flat(), energy.flat(), base, selector(kind, [0, 1]));
+    return [[fit.intercept, fit.slope, fit.rSquared]];
+  });
+}
+
+/** Fits the base temperature and energy regression.
+ * @customfunction VARIABLE_BASE_FIT
+ * @param t_mean Nonempty finite temperature range in degrees, read row by row.
+ * @param energy Matching finite energy range in consistent units, read row by row.
+ * @param kind Kind code: 0 heating, 1 cooling; finite whole number.
+ * @param base_lo Lower base, finite, in degrees.
+ * @param base_hi Upper base, finite and greater than base_lo, in degrees.
+ * @param steps Positive whole number of grid intervals.
+ * @returns One row: base, intercept, slope, r_squared in degrees, energy, energy/degree and dimensionless units.
+ */
+export function variable_base_fit(t_mean: number[][], energy: number[][], kind: number, base_lo: number, base_hi: number, steps: number): number[][] {
+  return call(() => {
+    const fit = engine().f64.variableBaseFit(t_mean.flat(), energy.flat(), selector(kind, [0, 1]), base_lo, base_hi, steps);
+    return [[fit.base, fit.intercept, fit.slope, fit.rSquared]];
+  });
+}

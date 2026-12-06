@@ -9,6 +9,19 @@ declare const CustomFunctions: {
   ErrorCode: { invalidNumber: string; notAvailable: string; invalidValue: string };
 };
 const registrations = {
+  HDD_MONTHLY_HITCHIN: functions.hdd_monthly_hitchin,
+  CDD_MONTHLY_HITCHIN: functions.cdd_monthly_hitchin,
+  WIND_SPEED_POWER_LAW: functions.wind_speed_power_law,
+  WIND_SPEED_LOG_LAW: functions.wind_speed_log_law,
+  WIND_SPEED_SITE: functions.wind_speed_site,
+  WIND_PRESSURE_AT_HEIGHT: functions.wind_pressure_at_height,
+  ACH_FROM_DECAY: functions.ach_from_decay,
+  ACH_FROM_CONSTANT_INJECTION: functions.ach_from_constant_injection,
+  DEGREE_DAYS_HITCHIN_MONTHS: functions.degree_days_hitchin_months,
+  ACH_FROM_DECAY_SERIES: functions.ach_from_decay_series,
+  DEGREE_DAY_REGRESSION: functions.degree_day_regression,
+  VARIABLE_BASE_FIT: functions.variable_base_fit,
+
   BALANCE_POINT: functions.balance_point,
   DEGREE_DAY_ENERGY: functions.degree_day_energy,
   UA_FROM_ENERGY: functions.ua_from_energy,
