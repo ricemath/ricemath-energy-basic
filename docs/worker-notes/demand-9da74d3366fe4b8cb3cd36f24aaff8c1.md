@@ -1,3 +1,4 @@
 Plan: write docs/sverif/dod.md from PLAN.md, spec/, signatures only; run gate.
 Wrote dod.md; running gate.
 - 2026-12-06T20:54:21Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: docs/sverif/dod.md, docs/worker-notes/demand-9da74d3366fe4b8cb3cd36f24aaff8c1.md.
+- 2026-12-06T20:55:23Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: docs/sverif/dod.md, docs/worker-notes/demand-9da74d3366fe4b8cb3cd36f24aaff8c1.md.
