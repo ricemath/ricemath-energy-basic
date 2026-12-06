@@ -8,3 +8,4 @@ Repository specs already implement several PLAN.md later items; exclude those fr
 Drafted 12 distinct candidates and four full proposed specs; paper/standard research and catalog ownership remain explicit start decisions, with no invented licences or locators.
 Focused checks pass for candidate counts, required spec fields, ranking links and planned O/X/P scenarios; corrected the check to distinguish relative tests/data paths from forbidden absolute paths. The full gate is running.
 The gate has passed default-mode Rust tests and doctests and is checking no_std and bindings. No implementation, fixture, spec/ or tooling files were changed.
+Confirmed the checkout-base diff contains only five new docs/sverif documents plus these required notes; whitespace and YAML parsing pass. Gate passed Rust/no_std, docs and C checks and reached wasm replay.
