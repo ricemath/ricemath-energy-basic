@@ -25,3 +25,21 @@ TEXT: Finding F1 of docs/sverif/report.md. PLAN.md names as later some items tha
 CRITERIA:
 1. Given PLAN.md, when its later list is read, then no item that a spec marks implemented is named as later.
 2. Given the gate, when it runs, then it exits 0.
+
+KEY_TAIL: SVERIF-FIX-4-FRESH-ORACLE-COVERAGE
+TITLE: Energybasic SVERIF fix 4: cover the remaining functions with fresh oracle points
+SIZE: m
+DEPENDS_ON: none
+TEXT: Finding F2, D2 statements marked SKIPPED in docs/sverif/report.md. Extend the generator and replay dispatcher to every spec function and check fresh-point bounds and both float types. No ignored tests exist to enable. Files it may change: tools/sverif/fresh_points.py, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, docs/sverif/report.md. Never type reference values or change the library. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given the spec function list, when fresh_points_f64 and fresh_points_f32 in tests/sverif.rs replay generated points, then every function has 3 to 6 distinct input sets and passes its route tolerance.
+2. Given the generated input sets, when tests/sverif.rs compares both rounded float representations with the fixture inputs, then no set overlaps a fixture input.
+
+KEY_TAIL: SVERIF-FIX-5-API-AND-DOC-EVIDENCE
+TITLE: Energybasic SVERIF fix 5: complete the API and documentation checks
+SIZE: m
+DEPENDS_ON: none
+TEXT: Finding F2, remaining D1, D6 and D7 statements marked SKIPPED in docs/sverif/report.md. Record signature, type, sealing, citation and per-function precision-policy evidence. No ignored tests exist to enable. Files it may change: tests/sverif.rs, docs/sverif/report.md. Report any library defect without fixing it. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given every public signature and spec, when tests/sverif.rs checks API availability and the report records the comparison, then every scoped function is accounted for with evidence.
+2. Given every public function's documentation, when its units, range, citation and f32 rule are checked, then docs/sverif/report.md identifies each omission or records the supporting item.
