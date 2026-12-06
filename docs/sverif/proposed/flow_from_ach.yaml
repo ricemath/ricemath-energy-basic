@@ -1,0 +1,26 @@
+name: flow_from_ach
+module: infiltration
+status: proposed
+row: EXPANSION-FLOW-FROM-ACH
+functions: [flow_from_ach]
+signatures: |
+  pub fn flow_from_ach<T: Float>(ach: T, volume: T) -> Result<T, Error>
+summary: "volume flow per second from air changes per hour and the matching volume unit"
+fixture: "proposed: tests/data/flow_from_ach.tsv and flow_from_ach_f32.tsv; generate before implementation"
+formula: "Check inputs in signature order; compute (ach / 3600) * volume in T; reject non-finite result; return flow. This inverts ACH = 3600 Q / V in spec/infiltration.yaml."
+range_note: "ach finite and nonnegative; volume finite and positive. InvalidInput names ach then volume; zero ach returns zero. Underflow may round to zero; no representability guarantee for inverse round trips at extreme magnitudes. Non-finite result gives NoValue. No allocation; no new dependency."
+citations:
+  - source: "algebraic inverse of spec/infiltration.yaml air_changes_per_hour; mathematics only, no external text"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Planned: independent 70-digit mpmath (1.4.1, BSD-3-Clause) inverse on rounded inputs, both types; generator mirror derives k eps scale per C8; record underflow and overflow rows."
+    test: tests/flow_from_ach.rs
+  - route: X
+    what: "Planned: numpy (2.5.5, BSD-3-Clause) float64 arithmetic with alternate order, coarse comparison only; not an independent physical-model check."
+    test: tests/flow_from_ach.rs
+  - route: P
+    what: "Given valid moderate ACH and volume, when converted to flow and back with air_changes_per_hour, then ACH agrees within measured bounds (ach_round_trip). Given zero ACH, when converted, then flow is zero (zero_ach). Given NaN, infinities, negative ACH, zero/negative volume and paired invalid inputs, when called, then the first invalid name is returned; overflowing results give NoValue (input_contract). Run both types in under one minute."
+    test: tests/flow_from_ach.rs
+types: [f32, f64]

@@ -1,0 +1,26 @@
+name: power_law_coefficient_from_area
+module: power_law
+status: proposed
+row: EXPANSION-COEFFICIENT-FROM-AREA
+functions: [power_law_coefficient_from_area]
+signatures: |
+  pub fn power_law_coefficient_from_area<T: Float>(area: T, n: T, dp_ref: T, rho: T, cd: T) -> Result<T, Error>
+summary: "power-law coefficient from effective leakage area at a caller-selected reference pressure"
+fixture: "proposed: tests/data/coefficient_from_area.tsv and coefficient_from_area_f32.tsv; generate before implementation"
+formula: "Check all inputs in signature order. After validation return zero if area is zero. Otherwise compute v=sqrt((2*dp_ref)/rho), q=(area*cd)*v, p=pow(dp_ref,n), c=q/p in T using Float/libm. Require finite positive v and p, finite q and c; NoValue if these checks fail. This is the algebraic inverse of area=c*dp_ref^n*sqrt(rho/(2*dp_ref))/cd in spec/power_law.yaml."
+range_note: "area finite and nonnegative; n finite in (0,1]; dp_ref, rho and cd finite and positive. InvalidInput uses those names in order. Units must match the existing leakage_area convention. Finite underflow of q/c to zero is accepted; inverse round trip is only promised away from underflow/overflow. NoValue for invalid numerical intermediates, including overflow of 2*dp_ref; no automatic reference pressure or discharge coefficient."
+citations:
+  - source: "algebraic inverse of the orifice and power-law equations in spec/power_law.yaml; no external text or handbook data"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Planned: independent mpmath (1.4.1, BSD-3-Clause) 70-digit inverse, both rounded input types; separate float mirror for C8 bounds and operation-order failures."
+    test: tests/power_law_coefficient_from_area.rs
+  - route: X
+    what: "Planned: numpy (2.5.5, BSD-3-Clause) float64 exp/log form; coarse comparison only and never a call to the core function."
+    test: tests/power_law_coefficient_from_area.rs
+  - route: P
+    what: "Given moderate parameters, when coefficient is converted back by leakage_area, then area agrees within measured bounds (area_round_trip). Given zero area and otherwise valid inputs, when called, then coefficient is zero (zero_area). Given n at one, just above one or zero, and invalid paired inputs, when called, then endpoints and first-error ordering follow the contract (input_contract). Include both types, subnormals and numerical overflow; tests under one minute."
+    test: tests/power_law_coefficient_from_area.rs
+types: [f32, f64]

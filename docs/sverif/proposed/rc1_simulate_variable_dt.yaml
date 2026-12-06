@@ -1,0 +1,26 @@
+name: rc1_simulate_variable_dt
+module: rc1
+status: proposed
+row: EXPANSION-RC1-VARIABLE-DT
+functions: [rc1_simulate_variable_dt]
+signatures: |
+  pub fn rc1_simulate_variable_dt<T: Float>(r: T, c: T, dt: &[T], t0: T, t_out: &[T], q: &[T], out: &mut [T]) -> Result<(), Error>
+summary: "exact 1R1C zero-order-hold simulation with a separate elapsed interval for each input sample"
+fixture: "proposed: tests/data/rc1_variable_dt.tsv and rc1_variable_dt_f32.tsv; generate before implementation"
+formula: "Validate every argument before writes in signature order, each slice left to right. Start t=t0; for each i call rc1_step(r,c,dt[i],t,t_out[i],q[i]); store the successful result in out[i] and use it as the next t. Each outside temperature and heat is held constant for its interval; a zero interval repeats the prior state. No caching across unequal intervals."
+range_note: "r,c finite positive; nonempty dt with finite nonnegative elements; t0 finite; t_out and q nonempty, finite and equal in length to dt; out exactly that length. Check t_out/q length before their elements; out values need no validation. InvalidInput names the first bad scalar/slice; output unchanged on input error. NoValue from rc1_step leaves earlier successful outputs written and the remaining suffix unchanged. Same unit-neutral and finite-result rules as spec/rc1.yaml; no allocation."
+citations:
+  - source: "piecewise constant exact first-order ODE solution from spec/rc1.yaml and spec/rc1_series.yaml; mathematics, no external text"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Planned: mpmath (1.4.1, BSD-3-Clause) 70-digit analytic recurrence independent of core code, at rounded inputs; separate float mirror measures accumulated C8 bounds; generate both types and failure rows."
+    test: tests/rc1_simulate_variable_dt.rs
+  - route: X
+    what: "Planned: scipy (1.18.1, BSD-3-Clause) solve_ivp separately on each positive interval; copy state on zero interval; coarse float64 comparison, no core calls."
+    test: tests/rc1_simulate_variable_dt.rs
+  - route: P
+    what: "Given constant dt, when simulated, then outputs equal rc1_simulate bit for bit (constant_dt). Given a zero interval, when simulated, then state repeats (zero_interval). Given held inputs, when an interval is split, then the endpoint agrees within measured bounds (split_interval). Given bad lengths, elements or paired errors, when called, then first-error ordering holds and output is unchanged (prevalidation). Given a later overflow, when called, then only successful prefix elements are written (numerical_failure_prefix). Include one sample, tiny/large dt, f32/f64; each test under one minute."
+    test: tests/rc1_simulate_variable_dt.rs
+types: [f32, f64]
