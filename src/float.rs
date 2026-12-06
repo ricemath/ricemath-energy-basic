@@ -328,6 +328,10 @@ mod tests {
 
     fn check_rounding(b: u64) {
         let v = f64::from_bits(b);
-        assert_eq!(<f32 as Float>::from_f64(v).to_bits(), (v as f32).to_bits(), "{b:#x}");
+        assert_eq!(
+            <f32 as Float>::from_f64(v).to_bits(),
+            (v as f32).to_bits(),
+            "{b:#x}"
+        );
     }
 }
