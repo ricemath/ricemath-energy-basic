@@ -1,4 +1,4 @@
-//! SVERIF-2: fresh oracle points (tools/sverif/fresh_points.py) and checks of docs/sverif/dod.md.
+//! SVERIF-2: fresh oracle points (`tools/sverif/fresh_points.py`) and checks of docs/sverif/dod.md.
 
 mod common;
 
