@@ -3,20 +3,20 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-06 05:50:30 UTC
+Updated: 2026-12-06 11:52:50 UTC
 Development branch: `dev-002`
-Commits main..dev-002: 2
-Commits to the 500 close: 498
+Commits main..dev-002: 3
+Commits to the 500 close: 497
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 82 | 1 | 1 | 1 |
+| 83 | 2 | 1 | 0 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- `ENERGY-REFACTORY-4-FLOAT`
+- None.
 
 Last cycle close: dev-001 → dev-002 at 2026-12-05 15:49:53 UTC
 <!-- factory-progress:end -->
