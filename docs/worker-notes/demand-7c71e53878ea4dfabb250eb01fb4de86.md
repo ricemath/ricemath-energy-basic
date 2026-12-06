@@ -11,3 +11,4 @@ The gate has passed default-mode Rust tests and doctests and is checking no_std 
 Confirmed the checkout-base diff contains only five new docs/sverif documents plus these required notes; whitespace and YAML parsing pass. Gate passed Rust/no_std, docs and C checks and reached wasm replay.
 Wasm replay passed all 13,524 rows with equal bits; Python binding tests passed (287 tests). Waiting for the remaining Go, Perl, MATLAB and Excel gate stages.
 Go build, vet, formatting and static lint checks passed; the gate is running race-detector tests. Draft content and focused validation remain complete.
+Go race tests and benchmark smoke runs passed; cross-builds are running. No further document changes are needed while the gate finishes.
