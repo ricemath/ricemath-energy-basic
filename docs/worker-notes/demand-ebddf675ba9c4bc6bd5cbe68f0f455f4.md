@@ -20,3 +20,4 @@ Still awaiting MATLAB package completion; no new gate output. All requested code
 Checking the active gate process names to distinguish a slow package check from a stalled command; no test or gate configuration is being changed.
 The gate has not returned from its MATLAB execution step. All requested Perl changes remain verified; continuing to wait for the full gate outcome.
 Octave replay passed all 13,524 rows with zero differences; the gate reached Excel checks. Git status contains no dist artifacts, and the base comparison confirms exactly one README line added.
+Excel passed all 48 Node tests, including all 6,766 f64 fixture rows. The gate is finishing the add-in build and XLL checks.
