@@ -9,3 +9,4 @@ Re-ran the focused tests after final documentation wording: all 158 assertions p
 The workspace Rust tests and doctests passed, including README checks. The gate is continuing through no_std and cross-language build checks; no task file changes are needed.
 The gate passed no_std tests, Rust documentation, microcontroller builds, C header and symbol checks, C smoke tests, and C example parity; it is progressing through the bindings.
 WebAssembly replay passed 13,524 fixture rows with equal bits and its documented example matched. Python lint passed; awaiting the remaining gate tests.
+Python passed all 287 tests. Go build, formatting and analysis checks are running before the Perl gate steps. The implementation and focused verification remain complete.
