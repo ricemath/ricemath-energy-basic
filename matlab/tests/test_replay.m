@@ -51,6 +51,9 @@ function same = replay_row(fields, narrow)
         args = cellfun(@single, args, 'UniformOutput', false);
     end
     [value, err] = calls{slot}(args{:});
+    if strcmp(fields{3}, 'stack_flows') && isempty(err)
+        value = [value(end); value(1:end - 1)];
+    end
     status = str2double(fields{6});
     if status == 0
         precision = 'double';
@@ -102,27 +105,49 @@ function args = shaped_args(name, values)
     args = num2cell(values);
     switch name
         case 'degree_days_hitchin_months'
-            count = 3; widths = 2; order = [4, 1, 2, 3];
+            count = 3;
+            widths = 2;
+            order = [4, 1, 2, 3];
         case 'ach_from_decay_series'
-            count = 1; widths = [1, 1]; order = [2, 3, 1];
+            count = 1;
+            widths = [1, 1];
+            order = [2, 3, 1];
         case 'degree_day_regression'
-            count = 2; widths = [1, 1]; order = [3, 4, 1, 2];
+            count = 2;
+            widths = [1, 1];
+            order = [3, 4, 1, 2];
         case 'variable_base_fit'
-            count = 4; widths = [1, 1]; order = [5, 6, 1, 2, 3, 4];
+            count = 4;
+            widths = [1, 1];
+            order = [5, 6, 1, 2, 3, 4];
         case 'neutral_level'
-            count = 4; widths = 3; order = [5, 1, 2, 3, 4];
+            count = 4;
+            widths = 3;
+            order = [5, 1, 2, 3, 4];
         case 'stack_flows'
-            count = 4; widths = [3, 1]; order = [5, 1, 2, 3, 4];
+            count = 4;
+            widths = [3, 1];
+            order = [5, 1, 2, 3, 4];
         case {'rc1_simulate', 'rc1_heat_for_setpoints'}
-            count = 4; widths = [1, 1, 1]; order = 1:6;
+            count = 4;
+            widths = [1, 1, 1];
+            order = 1:6;
         case 'two_node_simulate'
-            count = 8; widths = [1, 1, 1, 2]; order = 1:11;
+            count = 8;
+            widths = [1, 1, 1, 2];
+            order = 1:11;
         case 'temperature_bins'
-            count = 2; widths = [1, 1]; order = [3, 1, 2, 4];
+            count = 2;
+            widths = [1, 1];
+            order = [3, 1, 2, 4];
         case 'degree_days_from_bins'
-            count = 2; widths = [1, 1]; order = [3, 4, 1, 2];
+            count = 2;
+            widths = [1, 1];
+            order = [3, 4, 1, 2];
         case 'bin_energy'
-            count = 3; widths = [1, 1]; order = [4, 5, 1, 2, 3];
+            count = 3;
+            widths = [1, 1];
+            order = [4, 5, 1, 2, 3];
         otherwise
             return
     end
