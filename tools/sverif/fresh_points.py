@@ -11,7 +11,6 @@ from __future__ import annotations
 import argparse
 import importlib.util
 import pathlib
-import random
 import sys
 from itertools import chain
 
@@ -48,7 +47,7 @@ def key(fn: str, variant: str, args: str, lst: str) -> tuple:
     return (fn, variant, r(args), tuple(r(s) for s in lst.split("|")))
 
 
-def move(rng: random.Random, v: float) -> float:
+def move(rng: np.random.Generator, v: float) -> float:
     """Return v moved by a seeded relative step of at most 4 percent, rounded to f32."""
     return float(np.float32(v * (1.0 + rng.uniform(-0.04, 0.04)))) if v != 0.0 else v
 
@@ -76,7 +75,7 @@ def main() -> None:
     upstream = f"scipy {scipy.__version__} numpy {np.__version__}" if args.upstream_src else "none"
     seen = fixture_keys()
     gen = G.Gen(np.float32)
-    rng = random.Random(20261206)
+    rng = np.random.default_rng(20261206)
     out = []
     for fn in G.functions(1):
         for variant in fn.variants:
