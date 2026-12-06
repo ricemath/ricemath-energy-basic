@@ -3,22 +3,22 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-05 15:37:51 UTC
-Development branch: `dev-001`
-Commits main..dev-001: 80
-Commits to the 500 close: 420
+Updated: 2026-12-06 05:50:30 UTC
+Development branch: `dev-002`
+Commits main..dev-002: 2
+Commits to the 500 close: 498
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 81 | 1 | 1 | 0 |
+| 82 | 1 | 1 | 1 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- None.
+- `ENERGY-REFACTORY-4-FLOAT`
 
-Last cycle close: none recorded.
+Last cycle close: dev-001 → dev-002 at 2026-12-05 15:49:53 UTC
 <!-- factory-progress:end -->
 
 Compute building heating and cooling degree days (°C·day or °F·day), air infiltration and RC thermal temperatures in Rust for engineers and scientists, using UK Met Office, Baskerville–Emin single sine, Allen double sine, Erbs monthly, Sherman–Grimsrud and 1R1C / 2R2C / 3R2C methods.
