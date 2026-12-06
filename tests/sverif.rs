@@ -156,7 +156,7 @@ fn fresh_points_f32() {
     assert!(fresh::<f32>() >= 150);
 }
 
-fn bad_name<T: std::fmt::Debug>(r: Result<T, Error>) -> &'static str {
+fn bad_name<T: core::fmt::Debug>(r: Result<T, Error>) -> &'static str {
     match r {
         Err(Error::InvalidInput { name, .. }) => name,
         other => panic!("expected InvalidInput, got {other:?}"),
@@ -230,9 +230,9 @@ fn mean_hdd_minus_cdd_is_base_minus_mean_and_nonnegative() {
     let mut s = 12345_u64;
     let mut u = move || {
         s = s
-            .wrapping_mul(6364136223846793005)
-            .wrapping_add(1442695040888963407);
-        (s >> 11) as f64 / (1_u64 << 53) as f64
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        f64::from(u32::try_from(s >> 40).unwrap()) / f64::from(1_u32 << 24)
     };
     for _ in 0..1000 {
         let (tn, span, b) = (u() * 60.0 - 30.0, u() * 25.0, u() * 60.0 - 20.0);
@@ -245,7 +245,7 @@ fn mean_hdd_minus_cdd_is_base_minus_mean_and_nonnegative() {
             let (h, c) = (h.unwrap(), c.unwrap());
             assert!(h >= 0.0 && c >= 0.0, "{tn} {tx} {b}");
             assert!(
-                (h - c - (b - 0.5 * (tn + tx))).abs() < 1e-9,
+                (h - c - (b - f64::midpoint(tn, tx))).abs() < 1e-9,
                 "{tn} {tx} {b}: {h} {c}"
             );
         }
