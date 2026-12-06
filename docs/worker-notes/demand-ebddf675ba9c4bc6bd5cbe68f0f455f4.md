@@ -7,3 +7,4 @@ Focused tests passed: 158 assertions. Changed one documented output line tempora
 Confirmed the missing-make branch skips with a reason. Clarified installation versus clean-checkout test commands; the full gate has passed prerequisite, fixture, Rust lint and C lint checks and is running Rust tests.
 Re-ran the focused tests after final documentation wording: all 158 assertions pass. README is a single added Perl bullet, and git diff --check passes. Gate is still compiling the Rust test suite.
 The workspace Rust tests and doctests passed, including README checks. The gate is continuing through no_std and cross-language build checks; no task file changes are needed.
+The gate passed no_std tests, Rust documentation, microcontroller builds, C header and symbol checks, C smoke tests, and C example parity; it is progressing through the bindings.
