@@ -23,3 +23,4 @@ Octave replay passed all 13,524 rows with zero differences; the gate reached Exc
 Excel passed all 48 Node tests, including all 6,766 f64 fixture rows. The gate is finishing the add-in build and XLL checks.
 Windows static-library and XLL cross builds completed, and XLL lint passed. Waiting for the final UDF harness under Wine.
 The first gate reached the final Wine harness but failed because /run/user/1000 is read-only. Retrying the unchanged gate with XDG_RUNTIME_DIR in target/xll/runtime; all earlier gate checks passed.
+The isolated Wine retry still failed on the same read-only /run/user/1000 path despite the runtime override. All task files are complete; all 1,216 Perl assertions and earlier gate stages passed. Full GATE GREEN is blocked by this machine's final Wine harness environment, not a failing task test.
