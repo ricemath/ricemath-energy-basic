@@ -14,6 +14,9 @@ import pathlib
 import random
 import sys
 
+import mpmath as mp
+import numpy as np
+
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = HERE.parent.parent
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
@@ -21,8 +24,6 @@ spec = importlib.util.spec_from_file_location("gen_fixtures", ROOT / "tools/orac
 G = importlib.util.module_from_spec(spec)
 sys.modules["gen_fixtures"] = G
 spec.loader.exec_module(G)
-import mpmath as mp  # noqa: E402
-import numpy as np  # noqa: E402
 
 PER_FUNCTION = 5
 
@@ -32,7 +33,7 @@ def fixture_keys() -> set[tuple]:
     keys = set()
     for name in ["values.tsv", "values_f32.tsv"]:
         for line in (ROOT / "tests/fixtures" / name).read_text().splitlines():
-            if line.startswith("#") or line.startswith("function\t"):
+            if line.startswith(("#", "function\t")):
                 continue
             f = line.split("\t")
             keys.add(key(f[0], f[1], f[2], f[3]))
@@ -69,7 +70,7 @@ def main() -> None:
     args = ap.parse_args()
     if args.upstream_src is not None:
         sys.path.insert(0, str(args.upstream_src))
-    import scipy  # noqa: PLC0415
+    scipy = importlib.import_module("scipy")
 
     upstream = f"scipy {scipy.__version__} numpy {np.__version__}" if args.upstream_src else "none"
     seen = fixture_keys()
@@ -87,7 +88,7 @@ def main() -> None:
                     break
                 ra = [move(rng, v) for v in a]
                 rl = [[move(rng, v) for v in s] for s in lst]
-                if not all(np.isfinite(ra + sum(rl, []))) or not in_range(fn, ra):
+                if not all(np.isfinite([*ra, *(v for s in rl for v in s)])) or not in_range(fn, ra):
                     continue
                 k = key(fn.name, variant, ";".join(map(repr, ra)) or "-",
                         "|".join(";".join(map(repr, s)) or "()" for s in rl) or "-")
@@ -114,8 +115,8 @@ def main() -> None:
             f"upstream {upstream}")
     cols = "function\tvariant\targs\tlist\toracle\tscale\tupstream"
     path = ROOT / "tests/sverif/generated/fresh_points.tsv"
-    path.write_text("\n".join([head, "# inputs are f32-exact; k per function comes from the "
-                               "fixture files", cols, *out]) + "\n")
+    note = "# inputs are f32-exact; k per function comes from the fixture files"
+    path.write_text("\n".join([head, note, cols, *out]) + "\n")
     print(f"{len(out)} rows")
 
 
