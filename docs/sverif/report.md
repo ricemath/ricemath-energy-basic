@@ -110,7 +110,7 @@ sections: ok"). No code outside the allowed files was changed.
 | D7.3 | SKIPPED | tolerances of older tests not listed |
 | D7.4 | yes | `grep -rn '#\[ignore' tests src` -> no output |
 | D7.5 | yes | `grep -rn '#\[allow' src tests capi wasm` -> no output; `#[expect]` reasons not listed |
-| D7.6 | yes | `tools/gate.sh` run for this row, see Gate below |
+| D7.6 | SKIPPED | gate not run in this session, see Gate below |
 | D7.7 | SKIPPED | test names not read per module |
 
 ## Findings
@@ -136,6 +136,7 @@ finding of grade C, D or F, so there is no ignored test.
 
 ## Gate
 
-`tools/gate.sh` was run after `cargo fmt`; its earlier failure was only rustfmt layout of tests/sverif.rs.
+`cargo fmt --check` showed only layout differences in tests/sverif.rs, and `cargo fmt` fixed them. The full
+`tools/gate.sh` could not be started in this session (command refused), so its result is SKIPPED here.
 
 SVERIF: B 2026-12-06 badd583d67be49e786a821aa18b15353b68382e4
