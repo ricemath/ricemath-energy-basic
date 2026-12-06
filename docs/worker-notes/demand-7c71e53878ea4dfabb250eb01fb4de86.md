@@ -22,3 +22,4 @@ Rerun Python tests and Go checks passed again; Perl/MATLAB stages remain under o
 External temporary storage cleared the Octave package-output rejection; package installation ran and the rerun is completing MATLAB checks. No source or configuration fix was needed.
 Octave tests continue without further output or new errors. Waiting for the unchanged gate rather than weakening or bypassing the package checks.
 Both gate processes remain in the existing Octave test stage. Document/schema/scope validation is complete; continue waiting for final process results.
+Correction: the first run did not stop at its package diagnostic; it completed Octave replay with zero differences and all 48 Excel tests, then reached XLL checks. Its final exit status, not the child diagnostic alone, determines gate success.
