@@ -848,7 +848,12 @@ export function cdd_monthly_hitchin(t_mean: number, base: number, k: number, day
  * @param alpha Exponent, finite and nonnegative, dimensionless.
  * @returns Wind speed in m/s.
  */
-export function wind_speed_power_law(speed_ref: number, z_ref: number, z: number, alpha: number): number {
+export function wind_speed_power_law(
+  speed_ref: number,
+  z_ref: number,
+  z: number,
+  alpha: number,
+): number {
   return call(() => engine().f64.windSpeedPowerLaw(speed_ref, z_ref, z, alpha));
 }
 
@@ -860,7 +865,12 @@ export function wind_speed_power_law(speed_ref: number, z_ref: number, z: number
  * @param z0 Roughness length, finite and positive, in m.
  * @returns Wind speed in m/s.
  */
-export function wind_speed_log_law(speed_ref: number, z_ref: number, z: number, z0: number): number {
+export function wind_speed_log_law(
+  speed_ref: number,
+  z_ref: number,
+  z: number,
+  z0: number,
+): number {
   return call(() => engine().f64.windSpeedLogLaw(speed_ref, z_ref, z, z0));
 }
 
@@ -875,8 +885,18 @@ export function wind_speed_log_law(speed_ref: number, z_ref: number, z: number, 
  * @param delta Site boundary height, finite and positive, in m.
  * @returns Wind speed in m/s.
  */
-export function wind_speed_site(speed_met: number, z_met: number, alpha_met: number, delta_met: number, z: number, alpha: number, delta: number): number {
-  return call(() => engine().f64.windSpeedSite(speed_met, z_met, alpha_met, delta_met, z, alpha, delta));
+export function wind_speed_site(
+  speed_met: number,
+  z_met: number,
+  alpha_met: number,
+  delta_met: number,
+  z: number,
+  alpha: number,
+  delta: number,
+): number {
+  return call(() =>
+    engine().f64.windSpeedSite(speed_met, z_met, alpha_met, delta_met, z, alpha, delta),
+  );
 }
 
 /** Returns wind pressure at the target height.
@@ -889,7 +909,14 @@ export function wind_speed_site(speed_met: number, z_met: number, alpha_met: num
  * @param alpha Exponent, finite and nonnegative, dimensionless.
  * @returns Pressure in Pa.
  */
-export function wind_pressure_at_height(rho: number, cp: number, speed_ref: number, z_ref: number, z: number, alpha: number): number {
+export function wind_pressure_at_height(
+  rho: number,
+  cp: number,
+  speed_ref: number,
+  z_ref: number,
+  z: number,
+  alpha: number,
+): number {
   return call(() => engine().f64.windPressureAtHeight(rho, cp, speed_ref, z_ref, z, alpha));
 }
 
@@ -913,7 +940,12 @@ export function ach_from_decay(c0: number, c1: number, c_out: number, dt: number
  * @param volume Volume, finite and positive, in the volume unit of rate.
  * @returns Air changes per time unit.
  */
-export function ach_from_constant_injection(rate: number, conc: number, c_out: number, volume: number): number {
+export function ach_from_constant_injection(
+  rate: number,
+  conc: number,
+  c_out: number,
+  volume: number,
+): number {
   return call(() => engine().f64.achFromConstantInjection(rate, conc, c_out, volume));
 }
 
@@ -925,7 +957,12 @@ export function ach_from_constant_injection(rate: number, conc: number, c_out: n
  * @param kind Kind code: 0 heating, 1 cooling; finite whole number.
  * @returns Total degree days in temperature-days.
  */
-export function degree_days_hitchin_months(months: number[][], base: number, k: number, kind: number): number {
+export function degree_days_hitchin_months(
+  months: number[][],
+  base: number,
+  k: number,
+  kind: number,
+): number {
   return call(() => {
     return engine().f64.degreeDaysHitchinMonths(pairs(months), base, k, selector(kind, [0, 1]));
   });
@@ -952,9 +989,19 @@ export function ach_from_decay_series(times: number[][], conc: number[][], c_out
  * @param kind Kind code: 0 heating, 1 cooling; finite whole number.
  * @returns One row: intercept, slope, r_squared in energy, energy/degree and dimensionless units.
  */
-export function degree_day_regression(t_mean: number[][], energy: number[][], base: number, kind: number): number[][] {
+export function degree_day_regression(
+  t_mean: number[][],
+  energy: number[][],
+  base: number,
+  kind: number,
+): number[][] {
   return call(() => {
-    const fit = engine().f64.degreeDayRegression(t_mean.flat(), energy.flat(), base, selector(kind, [0, 1]));
+    const fit = engine().f64.degreeDayRegression(
+      t_mean.flat(),
+      energy.flat(),
+      base,
+      selector(kind, [0, 1]),
+    );
     return [[fit.intercept, fit.slope, fit.rSquared]];
   });
 }
@@ -969,9 +1016,23 @@ export function degree_day_regression(t_mean: number[][], energy: number[][], ba
  * @param steps Positive whole number of grid intervals.
  * @returns One row: base, intercept, slope, r_squared in degrees, energy, energy/degree and dimensionless units.
  */
-export function variable_base_fit(t_mean: number[][], energy: number[][], kind: number, base_lo: number, base_hi: number, steps: number): number[][] {
+export function variable_base_fit(
+  t_mean: number[][],
+  energy: number[][],
+  kind: number,
+  base_lo: number,
+  base_hi: number,
+  steps: number,
+): number[][] {
   return call(() => {
-    const fit = engine().f64.variableBaseFit(t_mean.flat(), energy.flat(), selector(kind, [0, 1]), base_lo, base_hi, steps);
+    const fit = engine().f64.variableBaseFit(
+      t_mean.flat(),
+      energy.flat(),
+      selector(kind, [0, 1]),
+      base_lo,
+      base_hi,
+      steps,
+    );
     return [[fit.base, fit.intercept, fit.slope, fit.rSquared]];
   });
 }
