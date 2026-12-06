@@ -104,11 +104,17 @@ fn fresh<T: Float>() -> usize {
             Ok(y) => {
                 let y = y.to_f64();
                 if (y - o).abs() > bound || y.is_nan() {
-                    failures.push(format!("{} {} {}: got {y:e} oracle {o:e} bound {bound:e}", f[0], f[1], f[2]));
+                    failures.push(format!(
+                        "{} {} {}: got {y:e} oracle {o:e} bound {bound:e}",
+                        f[0], f[1], f[2]
+                    ));
                 }
                 if let Some(x) = common::opt(f[6]) {
                     if (y - x).abs() > bound + (x - o).abs() {
-                        failures.push(format!("{} {} {}: route X got {y:e} x {x:e}", f[0], f[1], f[2]));
+                        failures.push(format!(
+                            "{} {} {}: route X got {y:e} x {x:e}",
+                            f[0], f[1], f[2]
+                        ));
                     }
                 }
             }
@@ -159,8 +165,18 @@ fn empty_slices_and_inverted_day_name_the_input() {
     assert_eq!(bad_name(hdd_hourly::<f64>(&[], 18.0)), "temps");
     assert_eq!(bad_name(cdd_hourly::<f32>(&[], 18.0)), "temps");
     let none: [[f64; 2]; 0] = [];
-    assert_eq!(bad_name(degree_day_sum(&none, 18.0, DegreeDayKind::Heating, DailyMethod::Mean)), "days");
-    for f in [hdd_mean, cdd_mean, hdd_met_office, cdd_met_office, hdd_single_sine, cdd_single_sine] {
+    assert_eq!(
+        bad_name(degree_day_sum(&none, 18.0, DegreeDayKind::Heating, DailyMethod::Mean)),
+        "days"
+    );
+    for f in [
+        hdd_mean,
+        cdd_mean,
+        hdd_met_office,
+        cdd_met_office,
+        hdd_single_sine,
+        cdd_single_sine,
+    ] {
         assert_eq!(bad_name(f(5.0, 4.0, 18.0)), "t_max");
     }
 }
@@ -225,16 +241,27 @@ fn superposition_edge_cases() {
 
 #[test]
 fn fit_of_equal_pressures_is_no_value_and_exact_data_is_exact() {
-    assert!(matches!(power_law_fit(&[50.0, 50.0, 50.0], &[1.0, 1.1, 1.2]), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        power_law_fit(&[50.0, 50.0, 50.0], &[1.0, 1.1, 1.2]),
+        Err(Error::NoValue { .. })
+    ));
     let dp = [5.0, 10.0, 20.0, 40.0, 80.0];
     let q: Vec<f64> = dp.iter().map(|d: &f64| 0.3 * d.powf(0.65)).collect();
     let f = power_law_fit(&dp, &q).unwrap();
-    assert!((f.c - 0.3).abs() < 1e-12 && (f.n - 0.65).abs() < 1e-12 && (f.r_squared - 1.0).abs() < 1e-12);
+    assert!(
+        (f.c - 0.3).abs() < 1e-12 && (f.n - 0.65).abs() < 1e-12 && (f.r_squared - 1.0).abs() < 1e-12
+    );
 }
 
 #[test]
 fn two_node_without_path_to_outside_is_no_value() {
-    let net = TwoNode { c_air: 1e6, c_mass: 1e7, g_air_out: 0.0, g_air_mass: 500.0, g_mass_out: 0.0 };
+    let net = TwoNode {
+        c_air: 1e6,
+        c_mass: 1e7,
+        g_air_out: 0.0,
+        g_air_mass: 500.0,
+        g_mass_out: 0.0,
+    };
     assert!(matches!(two_node_steady(&net, 5.0, 0.0, 0.0), Err(Error::NoValue { .. })));
 }
 
