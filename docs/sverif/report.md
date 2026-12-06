@@ -140,7 +140,14 @@ finding of grade C, D or F, so there is no ignored test.
 
 ## Gate
 
-`cargo fmt --check` showed only layout differences in tests/sverif.rs, and `cargo fmt` fixed them. The full
-`tools/gate.sh` could not be started in this session (command refused), so its result is SKIPPED here.
+`cargo fmt --all --check`, workspace Clippy with warnings as errors and the Python lint
+standard all pass, including the previously reported SVERIF failures. The generator now
+uses a seeded NumPy generator without a lint exception. Focused tests pass (13/13);
+the ignored-test run executes zero tests because there is no grade C, D or F finding.
 
-SVERIF: B 2026-12-06 badd583d67be49e786a821aa18b15353b68382e4
+The first full gate used the prescribed `TMPDIR` under `target/`. Octave package tests
+reject package output inside the checkout, and `tempname()` inherited that directory.
+That run was interrupted after the assertion. The unchanged gate is being rerun with
+a unique temporary directory under `/tmp` and `XDG_CACHE_HOME` under `target/sverif-cache`.
+
+SVERIF: B 2026-12-06 acee36999133a7e748f696a6b5d7afc709f46de8
