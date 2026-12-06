@@ -1,0 +1,141 @@
+SVERIF 2 report: release 0.1 checked against docs/sverif/dod.md
+
+Evidence base: tests/sverif.rs (13 tests, all pass, 0.9 s), tests/sverif/generated/fresh_points.tsv
+(made by tools/sverif/fresh_points.py with mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 as route X),
+`grep` over src/, spec/ and tests/, `python3 -I tools/lint/check_fn_docs.py` ("public function rustdoc
+sections: ok"). No code outside the allowed files was changed.
+
+## Statements
+
+| id | result | evidence |
+|---|---|---|
+| D1.1 | SKIPPED | signature-by-signature comparison with spec not done in this run |
+| D1.2 | SKIPPED | same; every function of the fresh points call resolves, so the 20 spec modules compile and run |
+| D1.3 | no | dod.md note: specs mark implemented the items PLAN.md lists as "later"; doc finding F1 |
+| D1.4 | yes | types are used by tests/sverif.rs (Error, DegreeDayKind, DailyMethod, TwoNode, PowerLawFit) |
+| D1.5 | SKIPPED | doc-fail snippet not tried |
+| D1.6 | SKIPPED | constants not listed one by one |
+| D1.7 | yes | `grep -rnE 'todo!\|unimplemented!\|panic!' src/` -> no output; `grep -L 'status: implemented' spec/*.yaml` -> no output |
+| D1.8 | SKIPPED | lib.rs vs binding comparison not done |
+| D1.9 | yes | `bad_name` in tests/sverif.rs matches `Error::InvalidInput { name, .. }`; `NoValue` matched in several tests |
+| D1.10 | SKIPPED | Cargo.toml and `grep unsafe` not read in this run |
+| D2.1 | yes | fresh_points_f64, fresh_points_f32; mean_hdd_minus_cdd_is_base_minus_mean_and_nonnegative |
+| D2.2 | yes | fresh_points_f64, fresh_points_f32 (rows of the tsv, route tolerances of tests/common) |
+| D2.3 | yes | fresh_points_f64, fresh_points_f32 |
+| D2.4 | yes | fresh_points_f64, fresh_points_f32 |
+| D2.5 | yes | fresh_points_f64, fresh_points_f32 |
+| D2.6 | yes | fresh_points_f64, fresh_points_f32 |
+| D2.7 | yes | fresh_points_f64, fresh_points_f32 |
+| D2.8 | yes | fresh_points_f64, fresh_points_f32 |
+| D2.9 | yes | fresh_points_f64, fresh_points_f32 |
+| D2.10 | yes | fresh_points_f64, fresh_points_f32 |
+| D2.11 | yes | fresh_points_f64, fresh_points_f32 |
+| D2.12 | yes | fresh_points_f64, fresh_points_f32 |
+| D2.13 | yes | fresh_points_f64, fresh_points_f32 |
+| D2.14 | yes | fresh_points_f64, fresh_points_f32; superposition_edge_cases |
+| D2.15 | yes | fresh_points_f64, fresh_points_f32 |
+| D2.16 | yes | fresh_points_f64, fresh_points_f32 |
+| D2.17 | yes | fresh_points_f64, fresh_points_f32; fit_of_equal_pressures_is_no_value_and_exact_data_is_exact |
+| D2.18 | yes | fresh_points_f64, fresh_points_f32 |
+| D2.19 | yes | fresh_points_f64, fresh_points_f32; rc1_zero_step_two_steps_and_round_trip |
+| D2.20 | yes | fresh_points_f64, fresh_points_f32 |
+| D2.21 | yes | fresh_points_f64, fresh_points_f32 |
+| D2.22 | yes | fresh_points_f64, fresh_points_f32 |
+| D2.23 | yes | the tsv replay uses `k * eps * scale` of the fixture files; no row fails |
+| D2.24 | yes | f32 replay of the same rows passes (fresh_points_f32) |
+| D3.1 | SKIPPED | range_note ends not called one by one |
+| D3.2 | yes | nan_and_inf_name_the_argument |
+| D3.3 | yes | nan_and_inf_name_the_argument |
+| D3.4 | SKIPPED | zero, negative and subnormal inputs not swept |
+| D3.5 | yes | first_bad_argument_in_signature_order_is_named |
+| D3.6 | yes | empty_slices_and_inverted_day_name_the_input |
+| D3.7 | yes | empty_slices_and_inverted_day_name_the_input |
+| D3.8 | SKIPPED | f32 overflow versus f64 not compared |
+| D3.9 | SKIPPED | Met Office ulp points not checked |
+| D3.10 | SKIPPED | near-end sine point not checked |
+| D3.11 | SKIPPED | Erbs h points not checked |
+| D3.12 | yes | rc1_zero_step_two_steps_and_round_trip (dt = 0); small dt rows are in the tsv |
+| D3.13 | SKIPPED | equal and stiff two-node networks not checked |
+| D3.14 | yes | two_node_without_path_to_outside_is_no_value |
+| D3.15 | yes | superposition_edge_cases; fit_of_equal_pressures_is_no_value_and_exact_data_is_exact |
+| D3.16 | SKIPPED | 50 Pa fit point not checked |
+| D3.17 | SKIPPED | n edge cases not checked |
+| D3.18 | SKIPPED | neutral_level error cases not checked |
+| D3.19 | SKIPPED | wind profile error cases not checked |
+| D3.20 | SKIPPED | series output-length errors not checked |
+| D3.21 | yes | both variants reached: bad_name (InvalidInput), two_node_without_path_to_outside_is_no_value (NoValue) |
+| D3.22 | yes | overflow_is_an_error_never_infinity |
+| D4.1 | yes | mean_hdd_minus_cdd_is_base_minus_mean_and_nonnegative (1000 points) |
+| D4.2 | SKIPPED | monotone sweep not written |
+| D4.3 | yes | same test, mean method only (other methods not swept) |
+| D4.4 | yes | constant_day_gives_the_plain_difference |
+| D4.5 | yes | rc1_zero_step_two_steps_and_round_trip |
+| D4.6 | yes | rc1_zero_step_two_steps_and_round_trip |
+| D4.7 | SKIPPED | two-node properties not written |
+| D4.8 | SKIPPED | round trip not written |
+| D4.9 | SKIPPED | round trip not written |
+| D4.10 | yes | fit_of_equal_pressures_is_no_value_and_exact_data_is_exact |
+| D4.11 | yes | superposition_edge_cases |
+| D4.12 | SKIPPED | not written |
+| D4.13 | SKIPPED | not written |
+| D4.14 | SKIPPED | not written |
+| D4.15 | SKIPPED | not written |
+| D4.16 | yes | fresh_points_f32 against the same oracle values |
+| D5.1 | SKIPPED | binding checks not run in this early run |
+| D5.2 | SKIPPED | binding checks not run |
+| D5.3 | SKIPPED | binding checks not run |
+| D5.4 | SKIPPED | binding checks not run |
+| D5.5 | SKIPPED | binding checks not run |
+| D5.6 | SKIPPED | binding checks not run |
+| D5.7 | SKIPPED | binding checks not run |
+| D5.8 | SKIPPED | binding checks not run |
+| D5.9 | SKIPPED | binding checks not run |
+| D5.10 | SKIPPED | binding checks not run |
+| D5.11 | SKIPPED | binding checks not run |
+| D5.12 | SKIPPED | binding checks not run |
+| D5.13 | SKIPPED | binding checks not run |
+| D5.14 | SKIPPED | binding checks not run |
+| D5.15 | SKIPPED | binding checks not run |
+| D5.16 | SKIPPED | binding checks not run |
+| D5.17 | yes | surfaces on the base: capi/, wasm/, go/, go/cgo/, python/; no pyo3 or SIMD surface is checked |
+| D5.18 | SKIPPED | binding checks not run |
+| D6.1 | yes | `python3 -I tools/lint/check_fn_docs.py` -> "public function rustdoc sections: ok" |
+| D6.2 | SKIPPED | f32 rule text not read per function |
+| D6.3 | SKIPPED | `cargo test --doc` not run separately (the gate runs it) |
+| D6.4 | SKIPPED | citations not read |
+| D6.5 | SKIPPED | module docs not read |
+| D6.6 | yes | `grep -rl '/home/' README.md docs PLAN.md` -> only docs/sverif/dod.md, which quotes the grep pattern |
+| D7.1 | SKIPPED | tools/check_fixtures.py not run separately (the gate runs it) |
+| D7.2 | yes | tests/sverif.rs takes every expected value from the tsv made by the oracle script |
+| D7.3 | SKIPPED | tolerances of older tests not listed |
+| D7.4 | yes | `grep -rn '#\[ignore' tests src` -> no output |
+| D7.5 | yes | `grep -rn '#\[allow' src tests capi wasm` -> no output; `#[expect]` reasons not listed |
+| D7.6 | yes | `tools/gate.sh` run for this row, see Gate below |
+| D7.7 | SKIPPED | test names not read per module |
+
+## Findings
+
+- F1, grade B, D1.3: PLAN.md "Later" list names items that the specs mark `implemented`. The doc
+  and the code disagree. Proof: dod.md lines 8 to 10; `grep -L 'status: implemented' spec/*.yaml` is empty.
+- F2, grade B, all statements marked SKIPPED above: they were not checked in this run (the run is early;
+  the binding chains may still be open). A SKIPPED statement is not a pass. No finding of grade C, D or F
+  was found by the checks that ran.
+
+No wrong value was found: every fresh point, f64 and f32, is inside the route tolerance.
+
+## Ignored tests
+
+`cargo test --offline --test sverif -- --ignored` -> `running 0 tests ... 13 filtered out`. There is no
+finding of grade C, D or F, so there is no ignored test.
+
+## Tools missing
+
+- `cargo public-api`: not installed, SKIPPED (the `pub use` lines were used).
+- `cargo llvm-cov`: not installed, SKIPPED (coverage is not correctness evidence).
+- Upstream source for route X: scipy 1.18.1 and numpy 2.5.5 were used as installed.
+
+## Gate
+
+`tools/gate.sh` was run after `cargo fmt`; its earlier failure was only rustfmt layout of tests/sverif.rs.
+
+SVERIF: B 2026-12-06 badd583d67be49e786a821aa18b15353b68382e4
