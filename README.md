@@ -155,6 +155,8 @@ A pure Go port of every function is in `go/` (package `energybasic`, standard li
 The WebAssembly module `wasm/` exposes the C library through the JavaScript wrapper `wasm/js/`, with TypeScript declarations.
 The wrapper `@ricemath/energy-basic` is private and not published; see [docs/wasm.md](docs/wasm.md) for build instructions and a Node example.
 
+The Perl binding `Math::RiceMath::EnergyBasic` uses FFI::Platypus over the C library; see [docs/perl.md](docs/perl.md).
+
 - [Excel add-in](docs/excel.md)
 - [Excel XLL](docs/excel-xll.md)
 ## Python
