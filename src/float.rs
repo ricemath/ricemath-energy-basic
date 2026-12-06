@@ -326,6 +326,10 @@ mod tests {
         }
     }
 
+    #[expect(
+        clippy::cast_possible_truncation,
+        reason = "the rounding of f64 to the nearest f32 is the purpose of this test"
+    )]
     fn check_rounding(b: u64) {
         let v = f64::from_bits(b);
         assert_eq!(
