@@ -71,13 +71,6 @@ Simulation inputs and paired bin temperature/hour ranges need equal nonempty len
 | `ENERGYBASIC.BIN_ENERGY` | `bin_temps`: Nonempty finite representative bin temperatures in degrees, same length as hours.<br>`hours`: Nonempty finite nonnegative hour range, read row by row; bins retain existing counts.<br>`ua`: Heat loss coefficient, finite and nonnegative, in W/K.<br>`balance`: Balance temperature, finite, in degrees.<br>`efficiency`: Efficiency, finite and positive, dimensionless. | [`series::bin_energy`](../src/series.rs) |
 | `ENERGYBASIC.ENHANCED_FLOW` | `c`: Flow coefficient, finite and nonnegative, in volume/time/pressure^n.<br>`n`: Dimensionless exponent, finite, greater than zero and at most one.<br>`dt`: Temperature difference, finite, either sign, in coefficient units.<br>`wind`: Wind speed, finite and nonnegative, in coefficient units.<br>`c_stack`: Stack coefficient, finite and nonnegative, in consistent units.<br>`c_wind`: Wind coefficient, finite and nonnegative, in consistent units.<br>`shelter`: Shelter factor, finite and nonnegative, dimensionless. | [`infiltration::enhanced_flow`](../src/infiltration.rs) |
 | `ENERGYBASIC.STACK_PRESSURE` | `rho_out`: Outside density, finite and positive, in kg/m^3.<br>`g`: Gravity, finite and positive, in m/s^2.<br>`height`: Height above neutral level, finite, in m.<br>`t_in`: Inside absolute temperature, finite and positive, in K.<br>`t_out`: Outside absolute temperature, finite and positive, in K. | [`power_law::stack_pressure`](../src/power_law.rs) |
-
-Scalar functions return one cell. `POWER_LAW_FIT` spills one row `[c, n, r_squared]` with dimensionless `n` and R²; `c`
-has flow/pressureⁿ units. `STACK_FLOWS` spills a column with total inflow followed by signed outward opening flows.
-`TWO_NODE_STEADY` and `TWO_NODE_STEP` spill `[air, mass]` temperatures; `TWO_NODE_TIME_CONSTANTS` spills `[long, short]`
-times in seconds. `TWO_NODE_SIMULATE` spills one `[air, mass]` row per step. `RC1_SIMULATE` spills a column of
-temperatures, `RC1_HEAT_FOR_SETPOINTS` a column of heat inputs, and `TEMPERATURE_BINS` a column of updated hours. Leave
-the destination cells empty.
 | `ENERGYBASIC.HDD_MONTHLY_HITCHIN` | `t_mean`: Monthly mean, finite, in degrees.<br>`base`: Base temperature, finite, in degrees.<br>`k`: Hitchin coefficient, finite and positive, in inverse degrees.<br>`days`: Month length, finite and positive, in days. | [`hitchin::hdd_monthly_hitchin`](../src/hitchin.rs) |
 | `ENERGYBASIC.CDD_MONTHLY_HITCHIN` | `t_mean`: Monthly mean, finite, in degrees.<br>`base`: Base temperature, finite, in degrees.<br>`k`: Hitchin coefficient, finite and positive, in inverse degrees.<br>`days`: Month length, finite and positive, in days. | [`hitchin::cdd_monthly_hitchin`](../src/hitchin.rs) |
 | `ENERGYBASIC.WIND_SPEED_POWER_LAW` | `speed_ref`: Reference speed, finite and nonnegative, in m/s.<br>`z_ref`: Reference height, finite and positive, in m.<br>`z`: Target height, finite and positive, in m.<br>`alpha`: Exponent, finite and nonnegative, dimensionless. | [`wind_profile::wind_speed_power_law`](../src/wind_profile.rs) |
@@ -90,6 +83,15 @@ the destination cells empty.
 | `ENERGYBASIC.ACH_FROM_DECAY_SERIES` | `times`: At least two finite increasing times, in hours for ACH, read row by row.<br>`conc`: Matching concentrations, finite and greater than c_out, read row by row.<br>`c_out`: Background concentration, finite and nonnegative, in concentration units. | [`tracer_gas::ach_from_decay_series`](../src/tracer_gas.rs) |
 | `ENERGYBASIC.DEGREE_DAY_REGRESSION` | `t_mean`: Nonempty finite temperature range in degrees, read row by row.<br>`energy`: Matching finite energy range in consistent units, read row by row.<br>`base`: Base temperature, finite, in degrees.<br>`kind`: Kind code: 0 heating, 1 cooling; finite whole number. | [`variable_base::degree_day_regression`](../src/variable_base.rs) |
 | `ENERGYBASIC.VARIABLE_BASE_FIT` | `t_mean`: Nonempty finite temperature range in degrees, read row by row.<br>`energy`: Matching finite energy range in consistent units, read row by row.<br>`kind`: Kind code: 0 heating, 1 cooling; finite whole number.<br>`base_lo`: Lower base, finite, in degrees.<br>`base_hi`: Upper base, finite and greater than base_lo, in degrees.<br>`steps`: Positive whole number of grid intervals. | [`variable_base::variable_base_fit`](../src/variable_base.rs) |
+
+Scalar functions return one cell. `POWER_LAW_FIT` spills one row `[c, n, r_squared]` with dimensionless `n` and R²; `c`
+has flow/pressureⁿ units. `STACK_FLOWS` spills a column with total inflow followed by signed outward opening flows.
+`TWO_NODE_STEADY` and `TWO_NODE_STEP` spill `[air, mass]` temperatures; `TWO_NODE_TIME_CONSTANTS` spills `[long, short]`
+times in seconds. `TWO_NODE_SIMULATE` spills one `[air, mass]` row per step. `RC1_SIMULATE` spills a column of
+temperatures, `RC1_HEAT_FOR_SETPOINTS` a column of heat inputs, and `TEMPERATURE_BINS` a column of updated hours. Leave
+the destination cells empty. `DEGREE_DAY_REGRESSION` spills `[intercept, slope, r_squared]`;
+`VARIABLE_BASE_FIT` spills `[base, intercept, slope, r_squared]`. Monthly Hitchin
+inputs are rows `[mean, days]`; regression and tracer ranges flatten row by row.
 
 ## Errors
 
