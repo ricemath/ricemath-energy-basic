@@ -101,7 +101,7 @@ sections: ok"). No code outside the allowed files was changed.
 | D5.18 | SKIPPED | binding checks not run |
 | D6.1 | yes | `python3 -I tools/lint/check_fn_docs.py` -> "public function rustdoc sections: ok" |
 | D6.2 | SKIPPED | f32 rule text not read per function |
-| D6.3 | SKIPPED | `cargo test --doc` not run separately (the gate runs it) |
+| D6.3 | yes | gate workspace doctests: 61 passed, 0 failed, 0 ignored |
 | D6.4 | SKIPPED | citations not read |
 | D6.5 | SKIPPED | module docs not read |
 | D6.6 | SKIPPED | historical evidence, not rerun: `grep -rl '/home/' README.md docs PLAN.md` -> only docs/sverif/dod.md, which quotes the grep pattern |
