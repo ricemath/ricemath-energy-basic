@@ -19,3 +19,4 @@ MATLAB package tests emitted help-cache and Octave shutdown warnings; the gate h
 Still awaiting MATLAB package completion; no new gate output. All requested code and documentation is written and the Perl-specific checks remain green.
 Checking the active gate process names to distinguish a slow package check from a stalled command; no test or gate configuration is being changed.
 The gate has not returned from its MATLAB execution step. All requested Perl changes remain verified; continuing to wait for the full gate outcome.
+Octave replay passed all 13,524 rows with zero differences; the gate reached Excel checks. Git status contains no dist artifacts, and the base comparison confirms exactly one README line added.
