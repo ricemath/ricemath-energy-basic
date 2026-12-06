@@ -3,20 +3,21 @@
 <!-- factory-progress:start -->
 ## Factory progress
 
-Updated: 2026-12-06 11:52:50 UTC
+Updated: 2026-12-06 18:28:03 UTC
 Development branch: `dev-002`
-Commits main..dev-002: 3
-Commits to the 500 close: 497
+Commits main..dev-002: 5
+Commits to the 500 close: 495
 
 | Done | Ready | Blocked | In work |
 | ---: | ---: | ---: | ---: |
-| 83 | 2 | 1 | 0 |
+| 85 | 1 | 0 | 2 |
 
 Last 10 merged tasks:
 - None recorded.
 
 In work now:
-- None.
+- `ENERGY-PERL-4-FIXTURE-REPLAY-WITH-EQUAL-BITS`
+- `ENERGY-RESTORE-THE-F64-TO-F32-CAST-IN-FROM-F64-WITH-ITS-D`
 
 Last cycle close: dev-001 → dev-002 at 2026-12-05 15:49:53 UTC
 <!-- factory-progress:end -->
