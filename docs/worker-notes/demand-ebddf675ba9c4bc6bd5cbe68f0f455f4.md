@@ -21,3 +21,5 @@ Checking the active gate process names to distinguish a slow package check from 
 The gate has not returned from its MATLAB execution step. All requested Perl changes remain verified; continuing to wait for the full gate outcome.
 Octave replay passed all 13,524 rows with zero differences; the gate reached Excel checks. Git status contains no dist artifacts, and the base comparison confirms exactly one README line added.
 Excel passed all 48 Node tests, including all 6,766 f64 fixture rows. The gate is finishing the add-in build and XLL checks.
+Windows static-library and XLL cross builds completed, and XLL lint passed. Waiting for the final UDF harness under Wine.
+The first gate reached the final Wine harness but failed because /run/user/1000 is read-only. Retrying the unchanged gate with XDG_RUNTIME_DIR in target/xll/runtime; all earlier gate checks passed.
