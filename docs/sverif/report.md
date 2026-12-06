@@ -1,6 +1,6 @@
 SVERIF 2 report: release 0.1 checked against docs/sverif/dod.md
 
-Evidence base: tests/sverif.rs (13 tests, all pass, 0.9 s), tests/sverif/generated/fresh_points.tsv
+Evidence base: tests/sverif.rs (13 tests, all pass, 3.40 s), tests/sverif/generated/fresh_points.tsv
 (made by tools/sverif/fresh_points.py with mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 as route X),
 `grep` over src/, spec/ and tests/, `python3 -I tools/lint/check_fn_docs.py` ("public function rustdoc
 sections: ok"). No code outside the allowed files was changed.
@@ -10,7 +10,7 @@ sections: ok"). No code outside the allowed files was changed.
 | id | result | evidence |
 |---|---|---|
 | D1.1 | SKIPPED | signature-by-signature comparison with spec not done in this run |
-| D1.2 | SKIPPED | same; every function of the fresh points call resolves, so the 20 spec modules compile and run |
+| D1.2 | SKIPPED | same; every function of the fresh points call resolves, covering 32 functions; remaining spec functions need fresh-point checks |
 | D1.3 | no | dod.md note: specs mark implemented the items PLAN.md lists as "later"; doc finding F1 |
 | D1.4 | yes | types are used by tests/sverif.rs (Error, DegreeDayKind, DailyMethod, TwoNode, PowerLawFit) |
 | D1.5 | SKIPPED | doc-fail snippet not tried |
@@ -23,24 +23,24 @@ sections: ok"). No code outside the allowed files was changed.
 | D2.2 | yes | fresh_points_f64, fresh_points_f32 (rows of the tsv, route tolerances of tests/common) |
 | D2.3 | yes | fresh_points_f64, fresh_points_f32 |
 | D2.4 | yes | fresh_points_f64, fresh_points_f32 |
-| D2.5 | yes | fresh_points_f64, fresh_points_f32 |
-| D2.6 | yes | fresh_points_f64, fresh_points_f32 |
+| D2.5 | SKIPPED | the current generator and replay dispatch do not cover these functions |
+| D2.6 | SKIPPED | the current generator and replay dispatch do not cover these functions |
 | D2.7 | yes | fresh_points_f64, fresh_points_f32 |
-| D2.8 | yes | fresh_points_f64, fresh_points_f32 |
+| D2.8 | SKIPPED | the current generator and replay dispatch do not cover these functions |
 | D2.9 | yes | fresh_points_f64, fresh_points_f32 |
-| D2.10 | yes | fresh_points_f64, fresh_points_f32 |
+| D2.10 | SKIPPED | the current generator and replay dispatch do not cover these functions |
 | D2.11 | yes | fresh_points_f64, fresh_points_f32 |
 | D2.12 | yes | fresh_points_f64, fresh_points_f32 |
-| D2.13 | yes | fresh_points_f64, fresh_points_f32 |
+| D2.13 | SKIPPED | the current generator and replay dispatch do not cover these functions |
 | D2.14 | yes | fresh_points_f64, fresh_points_f32; superposition_edge_cases |
-| D2.15 | yes | fresh_points_f64, fresh_points_f32 |
-| D2.16 | yes | fresh_points_f64, fresh_points_f32 |
+| D2.15 | SKIPPED | the current generator and replay dispatch do not cover these functions |
+| D2.16 | SKIPPED | the current generator and replay dispatch do not cover these functions |
 | D2.17 | yes | fresh_points_f64, fresh_points_f32; fit_of_equal_pressures_is_no_value_and_exact_data_is_exact |
-| D2.18 | yes | fresh_points_f64, fresh_points_f32 |
+| D2.18 | SKIPPED | the current generator and replay dispatch do not cover these functions |
 | D2.19 | yes | fresh_points_f64, fresh_points_f32; rc1_zero_step_two_steps_and_round_trip |
-| D2.20 | yes | fresh_points_f64, fresh_points_f32 |
+| D2.20 | SKIPPED | the current generator and replay dispatch do not cover these functions |
 | D2.21 | yes | fresh_points_f64, fresh_points_f32 |
-| D2.22 | yes | fresh_points_f64, fresh_points_f32 |
+| D2.22 | SKIPPED | the current generator and replay dispatch do not cover these functions |
 | D2.23 | yes | the tsv replay uses `k * eps * scale` of the fixture files; no row fails |
 | D2.24 | yes | f32 replay of the same rows passes (fresh_points_f32) |
 | D3.1 | SKIPPED | range_note ends not called one by one |
@@ -67,7 +67,7 @@ sections: ok"). No code outside the allowed files was changed.
 | D3.22 | yes | overflow_is_an_error_never_infinity |
 | D4.1 | yes | mean_hdd_minus_cdd_is_base_minus_mean_and_nonnegative (1000 points) |
 | D4.2 | SKIPPED | monotone sweep not written |
-| D4.3 | yes | same test, mean method only (other methods not swept) |
+| D4.3 | yes | same test sweeps mean, Met Office and single sine; remaining methods not swept |
 | D4.4 | yes | constant_day_gives_the_plain_difference |
 | D4.5 | yes | rc1_zero_step_two_steps_and_round_trip |
 | D4.6 | yes | rc1_zero_step_two_steps_and_round_trip |
@@ -104,8 +104,8 @@ sections: ok"). No code outside the allowed files was changed.
 | D6.3 | SKIPPED | `cargo test --doc` not run separately (the gate runs it) |
 | D6.4 | SKIPPED | citations not read |
 | D6.5 | SKIPPED | module docs not read |
-| D6.6 | yes | `grep -rl '/home/' README.md docs PLAN.md` -> only docs/sverif/dod.md, which quotes the grep pattern |
-| D7.1 | SKIPPED | tools/check_fixtures.py not run separately (the gate runs it) |
+| D6.6 | SKIPPED | historical evidence, not rerun: `grep -rl '/home/' README.md docs PLAN.md` -> only docs/sverif/dod.md, which quotes the grep pattern |
+| D7.1 | yes | gate fixture integrity check: 5 files match tests/fixtures/MANIFEST |
 | D7.2 | yes | tests/sverif.rs takes every expected value from the tsv made by the oracle script |
 | D7.3 | SKIPPED | tolerances of older tests not listed |
 | D7.4 | yes | `grep -rn '#\[ignore' tests src` -> no output |
@@ -132,7 +132,9 @@ finding of grade C, D or F, so there is no ignored test.
 
 - `cargo public-api`: not installed, SKIPPED (the `pub use` lines were used).
 - `cargo llvm-cov`: not installed, SKIPPED (coverage is not correctness evidence).
-- Upstream source for route X: scipy 1.18.1 and numpy 2.5.5 were used as installed.
+- Fresh-point header records scipy 1.18.1 and numpy 2.5.5 from the original generation.
+  System Python currently lacks mpmath; regeneration is SKIPPED pending a local package environment.
+  No network was used. Existing generated references are retained until regeneration succeeds.
 
 ## Gate
 
