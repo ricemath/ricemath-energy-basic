@@ -51,6 +51,16 @@ def move(rng: random.Random, v: float) -> float:
     return float(np.float32(v * (1.0 + rng.uniform(-0.04, 0.04)))) if v != 0.0 else v
 
 
+def in_range(fn: G.Fn, a: list[float]) -> bool:
+    """Return False when a moved point leaves the range of the function (order, n in (0, 1])."""
+    named = dict(zip([n for n, _ in fn.args], a, strict=False))
+    if "n" in named and not 0.0 < named["n"] <= 1.0:
+        return False
+    if "t_max" in named and named["t_max"] < named["t_min"]:
+        return False
+    return not ("t_min_next" in named and named["t_min_next"] > named["t_max"])
+
+
 def main() -> None:
     """Write tests/sverif/generated/fresh_points.tsv."""
     ap = argparse.ArgumentParser()
@@ -77,7 +87,7 @@ def main() -> None:
                     break
                 ra = [move(rng, v) for v in a]
                 rl = [[move(rng, v) for v in s] for s in lst]
-                if not all(np.isfinite(ra + sum(rl, []))):
+                if not all(np.isfinite(ra + sum(rl, []))) or not in_range(fn, ra):
                     continue
                 k = key(fn.name, variant, ";".join(map(repr, ra)) or "-",
                         "|".join(";".join(map(repr, s)) or "()" for s in rl) or "-")
