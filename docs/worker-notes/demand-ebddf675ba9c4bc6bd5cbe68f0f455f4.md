@@ -11,3 +11,4 @@ The gate passed no_std tests, Rust documentation, microcontroller builds, C head
 WebAssembly replay passed 13,524 fixture rows with equal bits and its documented example matched. Python lint passed; awaiting the remaining gate tests.
 Python passed all 287 tests. Go build, formatting and analysis checks are running before the Perl gate steps. The implementation and focused verification remain complete.
 Go static analysis reported zero issues; the gate continues through race tests and cross builds. No additional changes were made while waiting for verification.
+Go race tests and benchmark smoke runs passed. The gate is building the Go target-platform matrix; Perl checks are next.
