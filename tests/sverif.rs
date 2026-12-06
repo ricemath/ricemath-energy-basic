@@ -236,7 +236,10 @@ fn rc1_zero_step_two_steps_and_round_trip() {
 fn superposition_edge_cases() {
     assert!((superpose_flows(3.0, 4.0, 1.0, 0.0).unwrap() - 7.0).abs() < 1e-12);
     assert!((superpose_flows(3.0, 0.0, 0.65, 0.5).unwrap() - 3.0).abs() < 1e-12);
-    assert!(matches!(superpose_flows(1.0, 1.0, 0.5, -3.0), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        superpose_flows(1.0, 1.0, 0.5, -3.0),
+        Err(Error::NoValue { .. })
+    ));
 }
 
 #[test]
@@ -262,17 +265,26 @@ fn two_node_without_path_to_outside_is_no_value() {
         g_air_mass: 500.0,
         g_mass_out: 0.0,
     };
-    assert!(matches!(two_node_steady(&net, 5.0, 0.0, 0.0), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        two_node_steady(&net, 5.0, 0.0, 0.0),
+        Err(Error::NoValue { .. })
+    ));
 }
 
 #[test]
 fn overflow_is_an_error_never_infinity() {
     let r = rc1_steady(f64::MAX, 0.0, f64::MAX);
     assert!(matches!(r, Err(Error::NoValue { .. })));
-    assert!(matches!(power_law_flow(f64::MAX, 1.0, f64::MAX), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        power_law_flow(f64::MAX, 1.0, f64::MAX),
+        Err(Error::NoValue { .. })
+    ));
     // f32 overflow where f64 is finite (dod D3.8)
     assert!(rc1_time_constant(1e20_f64, 1e20).is_ok());
-    assert!(matches!(rc1_time_constant(1e20_f32, 1e20), Err(Error::NoValue { .. })));
+    assert!(matches!(
+        rc1_time_constant(1e20_f32, 1e20),
+        Err(Error::NoValue { .. })
+    ));
 }
 
 #[test]
