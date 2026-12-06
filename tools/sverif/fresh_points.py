@@ -13,6 +13,7 @@ import importlib.util
 import pathlib
 import random
 import sys
+from itertools import chain
 
 import mpmath as mp
 import numpy as np
@@ -88,7 +89,7 @@ def main() -> None:
                     break
                 ra = [move(rng, v) for v in a]
                 rl = [[move(rng, v) for v in s] for s in lst]
-                if not all(np.isfinite([*ra, *(v for s in rl for v in s)])) or not in_range(fn, ra):
+                if not all(np.isfinite([*ra, *chain.from_iterable(rl)])) or not in_range(fn, ra):
                     continue
                 k = key(fn.name, variant, ";".join(map(repr, ra)) or "-",
                         "|".join(";".join(map(repr, s)) or "()" for s in rl) or "-")
