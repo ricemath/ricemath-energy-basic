@@ -1,5 +1,4 @@
 # Lint standard v1 baseline: per file, the number of #[expect(..)] lint names and NOLINT /
 # cppcheck-suppress / //nolint: markers. This list only shrinks. A new exception adds its line
 # in the same change (tools/lint/check_lints.py rule R4 compares it).
-src/float.rs 1
 excel-xll/tests/harness.c 2
