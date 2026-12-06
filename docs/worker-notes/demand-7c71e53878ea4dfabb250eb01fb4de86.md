@@ -21,3 +21,4 @@ The external-temp gate rerun has passed Rust/no_std/C/wasm and is proceeding thr
 Rerun Python tests and Go checks passed again; Perl/MATLAB stages remain under observation. The original local-temp run has not yet returned its final status after the package error.
 External temporary storage cleared the Octave package-output rejection; package installation ran and the rerun is completing MATLAB checks. No source or configuration fix was needed.
 Octave tests continue without further output or new errors. Waiting for the unchanged gate rather than weakening or bypassing the package checks.
+Both gate processes remain in the existing Octave test stage. Document/schema/scope validation is complete; continue waiting for final process results.
