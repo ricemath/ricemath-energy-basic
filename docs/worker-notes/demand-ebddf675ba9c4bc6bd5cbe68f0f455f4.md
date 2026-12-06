@@ -16,3 +16,5 @@ The gate remains in Go cross-compilation with no new output or errors. Waiting f
 All Perl syntax, POD, perlcritic and perltidy gate steps passed. The full prove step has started, including the new documentation and dist tests.
 The full Perl prove step passed all six files and 1,216 assertions, including both new tests. MATLAB style, lint and metrics passed; remaining binding checks are running.
 MATLAB package tests emitted help-cache and Octave shutdown warnings; the gate has not returned yet. Waiting for the final gate result rather than treating those messages as a task-code failure.
+Still awaiting MATLAB package completion; no new gate output. All requested code and documentation is written and the Perl-specific checks remain green.
+Checking the active gate process names to distinguish a slow package check from a stalled command; no test or gate configuration is being changed.
