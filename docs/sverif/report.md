@@ -41,11 +41,11 @@ sections: ok"). No code outside the allowed files was changed.
 | D2.20 | SKIPPED | the current generator and replay dispatch do not cover these functions |
 | D2.21 | yes | fresh_points_f64, fresh_points_f32 |
 | D2.22 | SKIPPED | the current generator and replay dispatch do not cover these functions |
-| D2.23 | yes | the tsv replay uses `k * eps * scale` of the fixture files; no row fails |
-| D2.24 | yes | f32 replay of the same rows passes (fresh_points_f32) |
+| D2.23 | SKIPPED | all 210 replayed rows pass `k * eps * scale`; unrepresented functions remain unchecked |
+| D2.24 | SKIPPED | both float replays pass for 32 functions; remaining functions not compared |
 | D3.1 | SKIPPED | range_note ends not called one by one |
-| D3.2 | yes | nan_and_inf_name_the_argument |
-| D3.3 | yes | nan_and_inf_name_the_argument |
+| D3.2 | SKIPPED | nan_and_inf_name_the_argument passes for selected arguments, not every input |
+| D3.3 | SKIPPED | nan_and_inf_name_the_argument passes for selected arguments, not every input |
 | D3.4 | SKIPPED | zero, negative and subnormal inputs not swept |
 | D3.5 | yes | first_bad_argument_in_signature_order_is_named |
 | D3.6 | yes | empty_slices_and_inverted_day_name_the_input |
@@ -67,8 +67,8 @@ sections: ok"). No code outside the allowed files was changed.
 | D3.22 | yes | overflow_is_an_error_never_infinity |
 | D4.1 | yes | mean_hdd_minus_cdd_is_base_minus_mean_and_nonnegative (1000 points) |
 | D4.2 | SKIPPED | monotone sweep not written |
-| D4.3 | yes | same test sweeps mean, Met Office and single sine; remaining methods not swept |
-| D4.4 | yes | constant_day_gives_the_plain_difference |
+| D4.3 | SKIPPED | same test sweeps mean, Met Office and single sine; remaining methods not swept |
+| D4.4 | SKIPPED | constant_day_gives_the_plain_difference covers mean, Met Office and single sine only |
 | D4.5 | yes | rc1_zero_step_two_steps_and_round_trip |
 | D4.6 | yes | rc1_zero_step_two_steps_and_round_trip |
 | D4.7 | SKIPPED | two-node properties not written |
@@ -121,7 +121,8 @@ sections: ok"). No code outside the allowed files was changed.
   the binding chains may still be open). A SKIPPED statement is not a pass. No finding of grade C, D or F
   was found by the checks that ran.
 
-No wrong value was found: every fresh point, f64 and f32, is inside the route tolerance.
+No wrong value was found in the 210 fresh rows covering 32 functions: f64 and f32
+are inside the route tolerance. After f32 rounding, no fresh input row overlaps either fixture file.
 
 ## Ignored tests
 
@@ -131,7 +132,8 @@ finding of grade C, D or F, so there is no ignored test.
 ## Tools missing
 
 - `cargo public-api`: not installed, SKIPPED (the `pub use` lines were used).
-- `cargo llvm-cov`: not installed, SKIPPED (coverage is not correctness evidence).
+- `cargo llvm-cov`: installed; coverage measurement SKIPPED while the gate runs
+  (coverage is not correctness evidence).
 - Fresh-point header records scipy 1.18.1 and numpy 2.5.5 from the original generation.
   System Python currently lacks mpmath; regeneration is SKIPPED pending a local package environment.
   No network was used. Existing generated references are retained until regeneration succeeds.
