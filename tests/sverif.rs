@@ -15,7 +15,13 @@ use ricemath_energy_basic::{
 };
 
 fn node<T: Float>(a: &[T]) -> TwoNode<T> {
-    TwoNode { c_air: a[0], c_mass: a[1], g_air_out: a[2], g_air_mass: a[3], g_mass_out: a[4] }
+    TwoNode {
+        c_air: a[0],
+        c_mass: a[1],
+        g_air_out: a[2],
+        g_air_mass: a[3],
+        g_mass_out: a[4],
+    }
 }
 
 fn pick(v: &str) -> usize {
@@ -37,7 +43,11 @@ fn call<T: Float>(name: &str, v: &str, a: &[T], l: &[Vec<T>]) -> Result<T, Error
         "cdd_hourly" => cdd_hourly(&l[0], a[0]),
         "degree_day_sum" => {
             let (k, m) = v.split_once('/').expect("kind/method");
-            let kind = if k == "heating" { DegreeDayKind::Heating } else { DegreeDayKind::Cooling };
+            let kind = if k == "heating" {
+                DegreeDayKind::Heating
+            } else {
+                DegreeDayKind::Cooling
+            };
             let method = match m {
                 "mean" => DailyMethod::Mean,
                 "met_office" => DailyMethod::MetOffice,
@@ -90,11 +100,17 @@ fn k_of<T: Float>(name: &str, v: &str) -> f64 {
 
 /// Replays every fresh row with the route tolerance `k * eps * scale` (and route X).
 fn fresh<T: Float>() -> usize {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv");
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
     let text = fs::read_to_string(path).expect("fresh_points.tsv");
     let mut failures = Vec::new();
     let mut n = 0;
-    for line in text.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function\t")) {
+    for line in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function\t"))
+    {
         let f: Vec<&str> = line.split('\t').collect();
         let (a, l) = (common::args::<T>(f[2]), common::lists::<T>(f[3]));
         let (o, scale) = (common::num(f[4]), common::num(f[5]));
@@ -121,7 +137,12 @@ fn fresh<T: Float>() -> usize {
             Err(e) => failures.push(format!("{} {} {}: error {e:?}", f[0], f[1], f[2])),
         }
     }
-    assert!(failures.is_empty(), "{} failed of {n}:\n{}", failures.len(), failures.join("\n"));
+    assert!(
+        failures.is_empty(),
+        "{} failed of {n}:\n{}",
+        failures.len(),
+        failures.join("\n")
+    );
     n
 }
 
@@ -156,7 +177,10 @@ fn nan_and_inf_name_the_argument() {
 #[test]
 fn first_bad_argument_in_signature_order_is_named() {
     assert_eq!(bad_name(hdd_mean(f64::NAN, f64::NAN, f64::NAN)), "t_min");
-    assert_eq!(bad_name(rc1_step(-1.0, -1.0, -1.0, f64::NAN, 0.0, 0.0)), "r");
+    assert_eq!(
+        bad_name(rc1_step(-1.0, -1.0, -1.0, f64::NAN, 0.0, 0.0)),
+        "r"
+    );
     assert_eq!(bad_name(hdd_hourly(&[1.0, f64::NAN], f64::NAN)), "temps");
 }
 
@@ -166,7 +190,12 @@ fn empty_slices_and_inverted_day_name_the_input() {
     assert_eq!(bad_name(cdd_hourly::<f32>(&[], 18.0)), "temps");
     let none: [[f64; 2]; 0] = [];
     assert_eq!(
-        bad_name(degree_day_sum(&none, 18.0, DegreeDayKind::Heating, DailyMethod::Mean)),
+        bad_name(degree_day_sum(
+            &none,
+            18.0,
+            DegreeDayKind::Heating,
+            DailyMethod::Mean
+        )),
         "days"
     );
     for f in [
@@ -200,7 +229,9 @@ fn constant_day_gives_the_plain_difference() {
 fn mean_hdd_minus_cdd_is_base_minus_mean_and_nonnegative() {
     let mut s = 12345_u64;
     let mut u = move || {
-        s = s.wrapping_mul(6364136223846793005).wrapping_add(1442695040888963407);
+        s = s
+            .wrapping_mul(6364136223846793005)
+            .wrapping_add(1442695040888963407);
         (s >> 11) as f64 / (1_u64 << 53) as f64
     };
     for _ in 0..1000 {
@@ -213,7 +244,10 @@ fn mean_hdd_minus_cdd_is_base_minus_mean_and_nonnegative() {
         ] {
             let (h, c) = (h.unwrap(), c.unwrap());
             assert!(h >= 0.0 && c >= 0.0, "{tn} {tx} {b}");
-            assert!((h - c - (b - 0.5 * (tn + tx))).abs() < 1e-9, "{tn} {tx} {b}: {h} {c}");
+            assert!(
+                (h - c - (b - 0.5 * (tn + tx))).abs() < 1e-9,
+                "{tn} {tx} {b}: {h} {c}"
+            );
         }
     }
 }
@@ -252,7 +286,9 @@ fn fit_of_equal_pressures_is_no_value_and_exact_data_is_exact() {
     let q: Vec<f64> = dp.iter().map(|d: &f64| 0.3 * d.powf(0.65)).collect();
     let f = power_law_fit(&dp, &q).unwrap();
     assert!(
-        (f.c - 0.3).abs() < 1e-12 && (f.n - 0.65).abs() < 1e-12 && (f.r_squared - 1.0).abs() < 1e-12
+        (f.c - 0.3).abs() < 1e-12
+            && (f.n - 0.65).abs() < 1e-12
+            && (f.r_squared - 1.0).abs() < 1e-12
     );
 }
 
