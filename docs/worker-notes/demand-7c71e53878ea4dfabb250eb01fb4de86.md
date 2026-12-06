@@ -13,3 +13,5 @@ Wasm replay passed all 13,524 rows with equal bits; Python binding tests passed 
 Go build, vet, formatting and static lint checks passed; the gate is running race-detector tests. Draft content and focused validation remain complete.
 Go race tests and benchmark smoke runs passed; cross-builds are running. No further document changes are needed while the gate finishes.
 Gate remains active in cross-platform/binding checks; no failing check has been reported. Await its final exit status and GATE GREEN marker.
+Cross-builds and Perl static checks passed. Continuing to monitor the final binding tests without changing implementation or gate configuration.
+The requested in-checkout TMPDIR failed Octave package validation: package output must be outside the checkout. Rerun the unchanged gate with a dedicated external temporary directory and the same run-local cache, without modifying protected files.
