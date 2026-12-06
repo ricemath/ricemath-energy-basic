@@ -97,7 +97,7 @@ for (const [member, first, second] of cases) {
       const expected: unknown = Reflect.apply(
         Reflect.get(wrapper.f64, member) as (...args: unknown[]) => unknown,
         wrapper.f64,
-        input,
+        structuredClone(input),
       );
       const actual: unknown = Reflect.apply(
         fn as (...args: unknown[]) => unknown,
@@ -123,7 +123,7 @@ await test("Given invalid inputs in each module, When called, Then Excel NUM err
         Reflect.apply(
           Reflect.get(functions, name) as (...args: unknown[]) => unknown,
           undefined,
-          input,
+          structuredClone(input),
         ),
       new RegExp(`#NUM!.*${field}`),
     );
@@ -143,7 +143,7 @@ await test("Given malformed ranges and selectors, When called, Then Excel VALUE 
         Reflect.apply(
           Reflect.get(functions, name) as (...args: unknown[]) => unknown,
           undefined,
-          input,
+          structuredClone(input),
         ),
       /#VALUE!/,
     );

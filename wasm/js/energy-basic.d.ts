@@ -18,15 +18,31 @@ export interface TwoNode {
   gMassOut: number;
 }
 export interface PowerLawFit { c: number; n: number; rSquared: number; }
+export interface DegreeDayRegression { intercept: number; slope: number; rSquared: number; }
+export interface VariableBaseFit extends DegreeDayRegression { base: number; }
 export interface Functions {
+  hddMonthlyHitchin(a: number, b: number, c: number, d: number): number;
+  cddMonthlyHitchin(a: number, b: number, c: number, d: number): number;
+  windSpeedPowerLaw(a: number, b: number, c: number, d: number): number;
+  windSpeedLogLaw(a: number, b: number, c: number, d: number): number;
+  windSpeedSite(a: number, b: number, c: number, d: number, e: number, f: number, g: number): number;
+  windPressureAtHeight(a: number, b: number, c: number, d: number, e: number, f: number): number;
+  achFromDecay(a: number, b: number, c: number, d: number): number;
+  achFromConstantInjection(a: number, b: number, c: number, d: number): number;
+  degreeDaysHitchinMonths(months: [number, number][], base: number, k: number, kind: number): number;
+  achFromDecaySeries(times: number[], conc: number[], cOut: number): number;
+  degreeDayRegression(temps: number[], energy: number[], base: number, kind: number): DegreeDayRegression;
+  variableBaseFit(temps: number[], energy: number[], kind: number, baseLo: number, baseHi: number, steps: number): VariableBaseFit;
   neutralLevel(leaks: [number, number, number][], rhoOut: number, g: number, tIn: number, tOut: number): number;
   stackFlows(leaks: [number, number, number][], rhoOut: number, g: number, tIn: number, tOut: number): number[];
-  rc1Simulate(r: number, c: number, dt: number, t0: number, tOut: number[], q: number[]): number[];
-  rc1HeatForSetpoints(r: number, c: number, dt: number, t0: number, tOut: number[], tSet: number[]): number[];
-  twoNodeSimulate(net: TwoNode, dt: number, state: [number, number], tOut: number[], qAir: number[], qMass: number[]): [number, number][];
+  stackFlows(leaks: [number, number, number][], rhoOut: number, g: number, tIn: number, tOut: number, out: number[]): number;
+  rc1Simulate(r: number, c: number, dt: number, t0: number, tOut: number[], q: number[], out?: number[]): number[];
+  rc1HeatForSetpoints(r: number, c: number, dt: number, t0: number, tOut: number[], tSet: number[], out?: number[]): number[];
+  twoNodeSimulate(net: TwoNode, dt: number, state: [number, number], tOut: number[], qAir: number[], qMass: number[], out?: [number, number][]): [number, number][];
   temperatureBins(temps: number[], lowest: number, width: number, hours: number[]): number[];
-  degreeDaysFromBins(binTemps: number[], hours: number[], base: number, kind: "heating" | "cooling"): number;
-  binEnergy(binTemps: number[], hours: number[], ua: number, balance: number, efficiency: number): number;
+  degreeDaysFromBins(temps: number[], hours: number[], base: number, kind: number | "heating" | "cooling"): number;
+  binEnergy(temps: number[], hours: number[], ua: number, balance: number, efficiency: number): number;
+
   call(name: string, args: number[]): Float64Array;
   cddSingleTriangle(tMin: number, tMax: number, base: number): number;
   hddDoubleTriangle(tMin: number, tMax: number, tMinNext: number, base: number): number;

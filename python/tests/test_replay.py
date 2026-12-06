@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 import pytest
+from test_general import flatten
 
 # isort: split
 
@@ -90,6 +91,36 @@ FUNCTIONS: dict[str, tuple[Callable[..., Any], Callable[[list[float]], tuple]]] 
 }
 
 
+# These native catalog functions have not yet been added to the Python public API.
+# Keep the original Python replay exhaustive while validating the expanded stream.
+EXTRA_FUNCTIONS = {
+    "wind_speed_power_law",
+    "ach_from_constant_injection",
+    "two_node_simulate",
+    "stack_flows",
+    "hdd_double_triangle",
+    "hdd_monthly_hitchin",
+    "neutral_level",
+    "wind_speed_site",
+    "rc1_simulate",
+    "degree_day_regression",
+    "ach_from_decay_series",
+    "cdd_monthly_hitchin",
+    "cdd_double_triangle",
+    "wind_speed_log_law",
+    "cdd_single_triangle",
+    "temperature_bins",
+    "wind_pressure_at_height",
+    "variable_base_fit",
+    "bin_energy",
+    "ach_from_decay",
+    "hdd_single_triangle",
+    "degree_days_from_bins",
+    "degree_days_hitchin_months",
+    "rc1_heat_for_setpoints",
+}
+
+
 def fixture_lines() -> list[str]:
     """Require the native fixture output provided by the Python gate step."""
     path = os.environ.get("RICEMATH_ENERGY_BASIC_RESULTS")
@@ -102,6 +133,10 @@ def replay_row(line: str) -> str | None:
     marker, precision, name, row_id, arguments, status, expected_bits, field = line.split("\t")
     assert marker == "R"
     assert precision in {"f64", "f32"}
+    # Later catalog entries have no Python public binding yet; Perl and wasm replay them.
+    if name not in FUNCTIONS:
+        assert name in EXTRA_FUNCTIONS, f"unknown native fixture function {name}"
+        return None
     function, decoder = FUNCTIONS[name]
     if precision == "f32":
         function = getattr(energy, name + "_f32")
@@ -115,13 +150,9 @@ def replay_row(line: str) -> str | None:
     except energy.EnergyBasicError as error:
         actual = (error.code, "-", error.name or "-")
     else:
-        if isinstance(result, energy.PowerLawFit):
-            results = (result.c, result.n, result.r_squared)
-        elif isinstance(result, tuple):
-            results = result
-        else:
-            results = (result,)
-        bits = ",".join(f"{int.from_bytes(struct.pack('<d', v), 'little'):016x}" for v in results)
+        bits = ",".join(
+            f"{int.from_bytes(struct.pack('<d', v), 'little'):016x}" for v in flatten(result)
+        )
         actual = (0, bits, "-")
     expected = (int(status), expected_bits, field)
     if actual != expected:
@@ -143,7 +174,7 @@ def test_fixture_rows_replay() -> None:
 
 
 def test_every_function_covered() -> None:
-    """Given native output, when counted, then all 36 decoders and 5052 rows are covered."""
+    """Given native output, when counted, then all Python decoders and 13524 rows are covered."""
     lines = fixture_lines()
     assert lines, "native fixture output must not be empty"
     assert lines[-1].startswith("END "), "END must be last"
@@ -151,12 +182,12 @@ def test_every_function_covered() -> None:
     end = int(lines[-1].removeprefix("END "))
     rows = [line.split("\t") for line in lines[:-1]]
     assert all(len(row) == 8 and row[0] == "R" for row in rows)
-    assert len(rows) == end == 5052
+    assert len(rows) == end == 13524
     assert len(FUNCTIONS) == 36
-    assert {row[2] for row in rows} == set(FUNCTIONS)
-    assert Counter(row[1] for row in rows) == {"f64": 2526, "f32": 2526}
+    assert {row[2] for row in rows} == set(FUNCTIONS) | EXTRA_FUNCTIONS
+    assert Counter(row[1] for row in rows) == {"f64": 6766, "f32": 6758}
     for precision in ("f64", "f32"):
-        assert {row[2] for row in rows if row[1] == precision} == set(FUNCTIONS)
+        assert {row[2] for row in rows if row[1] == precision} == set(FUNCTIONS) | EXTRA_FUNCTIONS
 
 
 def test_missing_results_fails(monkeypatch: pytest.MonkeyPatch) -> None:
