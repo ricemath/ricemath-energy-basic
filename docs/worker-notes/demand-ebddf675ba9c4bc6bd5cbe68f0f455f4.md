@@ -4,3 +4,4 @@ Will keep fixture and implementation files unchanged and verify the focused test
 Added both tests first: documentation test fails on the missing document; dist test fails on absent MANIFEST entries as expected. The dist commands already run successfully in a temporary directory.
 Wrote the full 120-name API table and five-call example. The C library builds offline. Corrected the local Perl tool include path and regenerated the new scripts after an initial formatter invocation failed.
 Focused tests passed: 158 assertions. Changed one documented output line temporarily; 20-docs.t failed and named output line 1 and docs/perl.md line 205, then the document was restored. Started the full gate.
+Confirmed the missing-make branch skips with a reason. Clarified installation versus clean-checkout test commands; the full gate has passed prerequisite, fixture, Rust lint and C lint checks and is running Rust tests.
