@@ -7,6 +7,7 @@ import sys
 from pathlib import Path
 
 from setuptools import Distribution, setup
+from setuptools.command.bdist_wheel import bdist_wheel
 from setuptools.command.build_py import build_py
 
 HERE = Path(__file__).resolve().parent
@@ -57,5 +58,16 @@ class PlatformDistribution(Distribution):
         return True
 
 
+class PlatformWheel(bdist_wheel):
+    """Tag the wheel py3-none-<platform>: ctypes needs no Python ABI, only the platform."""
+
+    def get_tag(self) -> tuple[str, str, str]:
+        """Keep the platform tag and drop the interpreter and ABI tags."""
+        return ("py3", "none", super().get_tag()[2])
+
+
 copy_licences()
-setup(cmdclass={"build_py": BuildWithLibrary}, distclass=PlatformDistribution)
+setup(
+    cmdclass={"build_py": BuildWithLibrary, "bdist_wheel": PlatformWheel},
+    distclass=PlatformDistribution,
+)
