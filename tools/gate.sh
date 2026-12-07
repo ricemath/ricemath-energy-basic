@@ -246,12 +246,13 @@ if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEELS"
   mkdir -p target/wheel-run
+  ROOT_DIR="$PWD"
   (cd target/wheel-run && env -u RICEMATH_ENERGY_BASIC_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
-    RICEMATH_ENERGY_BASIC_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
-    ../wheel-venv/bin/python -c 'import pathlib, sys, pyrmenergybasic._native as n; p = pathlib.Path(n.LIB._name); sys.exit(0 if p.parent.name == "_lib" and pathlib.Path(sys.prefix) in p.parents else f"library not from the wheel: {p}")' && \
+    RICEMATH_ENERGY_BASIC_RESULTS="$ROOT_DIR/target/python/fixture_results.tsv" \
+    "$ROOT_DIR/target/wheel-venv/bin/python" -c 'import pathlib, sys, pyrmenergybasic._native as n; p = pathlib.Path(n.LIB._name); sys.exit(0 if p.parent.name == "_lib" and pathlib.Path(sys.prefix) in p.parents else f"library not from the wheel: {p}")' && \
    env -u RICEMATH_ENERGY_BASIC_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
-    RICEMATH_ENERGY_BASIC_RESULTS="$OLDPWD/target/python/fixture_results.tsv" \
-    ../wheel-venv/bin/python -m pytest -q -p no:cacheprovider "$OLDPWD/python/tests/test_replay.py")
+    RICEMATH_ENERGY_BASIC_RESULTS="$ROOT_DIR/target/python/fixture_results.tsv" \
+    "$ROOT_DIR/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider "$ROOT_DIR/python/tests/test_replay.py")
 else
   echo "SKIPPED: setuptools or wheel is not installed"
 fi
