@@ -9,6 +9,15 @@ readme = "README.md"
 keywords = ["degree-days", "infiltration", "building-energy", "rc-model", "no-std"]
 categories = ["science", "mathematics", "no-std"]
 repository = "https://github.com/ricemath/ricemath-energy-basic-rust"
+# The crates.io package: the crate, its release files, and the files that a test reads (the last
+# four lines). `tools/gate.sh` (step "crates.io package: file list and size") checks the list.
+include = [
+    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
+    "/CITATION.cff", "/Cargo.toml",
+    "/docs/guide/**", "/docs/metadata.toml", "/docs/validation-report.json",
+    "/tools/lint/check_fn_docs.py",
+]
 # Guard: refuses `cargo publish`. The owner removes it for the first publish of the name.
 publish = false
 
