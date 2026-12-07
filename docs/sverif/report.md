@@ -151,7 +151,9 @@ That run was interrupted after the assertion. The unchanged gate is being rerun 
 a unique temporary directory under `/tmp` and `XDG_CACHE_HOME` under `target/sverif-cache`.
 That run passed Octave (13,524 replay rows, zero differences), Excel (48 tests) and XLL
 static analysis, then exited 1 because Wine could not create its server directory in
-read-only `/run/user`. A final rerun sets a private, mode-700 `XDG_RUNTIME_DIR` under
-`target/sverif-runtime` as well; its result is pending.
+read-only `/run/user`. A final rerun also exports a private, mode-700 runtime directory. Inspection shows
+the gate itself overrides that variable for Wine, so this export does not establish
+that Wine can avoid the read-only `/run/user` path. Its result is pending; no full
+`GATE GREEN` result is claimed.
 
 SVERIF: B 2026-12-06 acee36999133a7e748f696a6b5d7afc709f46de8
