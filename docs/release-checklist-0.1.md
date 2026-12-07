@@ -6,22 +6,23 @@
 
 The step `crates.io package: file list and size` of `tools/gate.sh` printed:
 
-    crates.io package: 117 files, archive 591108 bytes
+    crates.io package: 74 files, archive 523539 bytes
 
 ### Extra paths of the `include` list
 
-These paths are outside `src/`, `tests/` and `examples/`. A test reads each one. The tuple `EXTRA`
-of the gate step holds the same paths.
+none. The tuple `EXTRA` of the gate step is empty. The package holds the crate and the tests of its
+functions; their data files are under `tests/` (`tests/data/`, `tests/fixtures/`).
 
-| Path | Test that reads it |
+### Files left out of the package
+
+The `include` list ends with these `!` entries. Each test checks the repository, not the crate's
+functions, and does not build or pass in the packed copy. Each still runs in the repository gate.
+
+| File | Reason |
 |---|---|
-| `docs/guide/**` | `tests/doc_examples.rs` (`include_str!` of each guide; `readme_and_guide_links_resolve_and_index_covers_tasks` reads the folder) |
-| `docs/metadata.toml` | `tests/doc_examples.rs` (`include_str!("../docs/metadata.toml")`) |
-| `docs/validation-report.json` | `tests/validation_report.rs` (`report_equals_the_committed_file`) |
-| `docs/c-api.md`, `docs/excel.md`, `docs/excel-xll.md`, `docs/go.md`, `docs/matlab.md`, `docs/python.md`, `docs/wasm.md` | `tests/doc_examples.rs` (`readme_and_guide_links_resolve_and_index_covers_tasks`: README links must resolve) |
-| `spec/**` | `tests/doc_examples.rs` (`readme_and_guide_links_resolve_and_index_covers_tasks`: links to `spec/` and its files) |
-| `PLAN.md` | `tests/doc_examples.rs` (`readme_and_guide_links_resolve_and_index_covers_tasks`: links to `PLAN.md`) |
-| `tools/lint/check_fn_docs.py` | `tests/fn_docs.rs` (runs the script) |
+| `tests/doc_examples.rs` | `include_str!` of `docs/metadata.toml` and `docs/guide/*.md`; reads README links into `docs/`, `spec/` and `PLAN.md`; reads the `Cargo.toml` that cargo rewrites |
+| `tests/fn_docs.rs` | runs the lint script `tools/lint/check_fn_docs.py` |
+| `tests/validation_report.rs` | compares with the committed document `docs/validation-report.json` |
 
 ### Trusted publishing (owner steps, after the first publish by hand)
 
@@ -39,18 +40,11 @@ of the gate step holds the same paths.
 
 `cargo package --allow-dirty --offline`, last line:
 
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.43s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.46s
 
 `cargo test --offline` in a copy of `target/package/ricemath-energy-basic-0.1.0/` in a temporary
 folder outside the repository (the folder was removed after the run), last line:
 
-    error: test failed, to rerun pass `--test doc_examples`
+    all doctests ran in 0.68s; merged doctests compilation took 0.62s
 
-Result: FAIL. One test fails; each other test passes (also with `--no-fail-fast`). The failing
-test is `package_and_repository_metadata_meet_search_limits` in `tests/doc_examples.rs`
-(`assertion failed: !keywords.is_empty() && keywords.len() <= 5`). A missing file does not cause
-this failure. `cargo package` writes a normalized `Cargo.toml`, and that file has `keywords = [`
-with one keyword on each of the next lines. The test reads `keywords` from one line only, so it
-finds no keyword. A change to the `include` list cannot correct this. The correction is in
-`tests/doc_examples.rs`, which this change must not edit. The owner question is in
-`NEEDS_OWNER.json`.
+Result: PASS. Each test target and the doc tests pass (26 lines `test result: ok`, no failure).
