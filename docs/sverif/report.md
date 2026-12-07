@@ -1,6 +1,6 @@
 SVERIF 2 report: release 0.1 checked against docs/sverif/dod.md
 
-Evidence base: tests/sverif.rs (13 tests, all pass, 3.40 s), tests/sverif/generated/fresh_points.tsv
+Evidence base: tests/sverif.rs (13 tests, all pass, 1.80 s), tests/sverif/generated/fresh_points.tsv
 (made by tools/sverif/fresh_points.py with mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 as route X),
 `grep` over src/, spec/ and tests/, `python3 -I tools/lint/check_fn_docs.py` ("public function rustdoc
 sections: ok"). No code outside the allowed files was changed.
