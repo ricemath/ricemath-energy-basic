@@ -81,24 +81,24 @@ sections: ok"). No code outside the allowed files was changed.
 | D4.14 | SKIPPED | not written |
 | D4.15 | SKIPPED | not written |
 | D4.16 | yes | fresh_points_f32 against the same oracle values |
-| D5.1 | SKIPPED | binding checks not run in this early run |
-| D5.2 | SKIPPED | binding checks not run |
-| D5.3 | SKIPPED | binding checks not run |
-| D5.4 | SKIPPED | binding checks not run |
-| D5.5 | SKIPPED | binding checks not run |
-| D5.6 | SKIPPED | binding checks not run |
-| D5.7 | SKIPPED | binding checks not run |
-| D5.8 | SKIPPED | binding checks not run |
-| D5.9 | SKIPPED | binding checks not run |
-| D5.10 | SKIPPED | binding checks not run |
-| D5.11 | SKIPPED | binding checks not run |
-| D5.12 | SKIPPED | binding checks not run |
-| D5.13 | SKIPPED | binding checks not run |
-| D5.14 | SKIPPED | binding checks not run |
-| D5.15 | SKIPPED | binding checks not run |
-| D5.16 | SKIPPED | binding checks not run |
+| D5.1 | SKIPPED | gate binding tests pass; detailed per-function/error audit not completed |
+| D5.2 | SKIPPED | gate binding tests pass; detailed per-function/error audit not completed |
+| D5.3 | SKIPPED | gate binding tests pass; detailed per-function/error audit not completed |
+| D5.4 | SKIPPED | gate binding tests pass; detailed per-function/error audit not completed |
+| D5.5 | SKIPPED | gate binding tests pass; detailed per-function/error audit not completed |
+| D5.6 | SKIPPED | gate binding tests pass; detailed per-function/error audit not completed |
+| D5.7 | SKIPPED | gate binding tests pass; detailed per-function/error audit not completed |
+| D5.8 | SKIPPED | gate binding tests pass; detailed per-function/error audit not completed |
+| D5.9 | SKIPPED | gate binding tests pass; detailed per-function/error audit not completed |
+| D5.10 | SKIPPED | gate binding tests pass; detailed per-function/error audit not completed |
+| D5.11 | SKIPPED | gate binding tests pass; detailed per-function/error audit not completed |
+| D5.12 | SKIPPED | gate binding tests pass; detailed per-function/error audit not completed |
+| D5.13 | SKIPPED | gate binding tests pass; detailed per-function/error audit not completed |
+| D5.14 | SKIPPED | gate binding tests pass; detailed per-function/error audit not completed |
+| D5.15 | SKIPPED | gate binding tests pass; detailed per-function/error audit not completed |
+| D5.16 | SKIPPED | gate binding tests pass; detailed per-function/error audit not completed |
 | D5.17 | yes | surfaces on the base: capi/, wasm/, go/, go/cgo/, python/; no pyo3 or SIMD surface is checked |
-| D5.18 | SKIPPED | binding checks not run |
+| D5.18 | SKIPPED | gate binding tests pass; detailed per-function/error audit not completed |
 | D6.1 | yes | `python3 -I tools/lint/check_fn_docs.py` -> "public function rustdoc sections: ok" |
 | D6.2 | SKIPPED | f32 rule text not read per function |
 | D6.3 | yes | gate workspace doctests: 61 passed, 0 failed, 0 ignored |
@@ -149,5 +149,9 @@ The first full gate used the prescribed `TMPDIR` under `target/`. Octave package
 reject package output inside the checkout, and `tempname()` inherited that directory.
 That run was interrupted after the assertion. The unchanged gate is being rerun with
 a unique temporary directory under `/tmp` and `XDG_CACHE_HOME` under `target/sverif-cache`.
+That run passed Octave (13,524 replay rows, zero differences), Excel (48 tests) and XLL
+static analysis, then exited 1 because Wine could not create its server directory in
+read-only `/run/user`. A final rerun sets a private, mode-700 `XDG_RUNTIME_DIR` under
+`target/sverif-runtime` as well; its result is pending.
 
 SVERIF: B 2026-12-06 acee36999133a7e748f696a6b5d7afc709f46de8
