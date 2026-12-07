@@ -126,13 +126,9 @@ import sys
 import tarfile
 import tempfile
 
-# Files outside src/, tests/ and examples/ that a test reads (the include list of Cargo.toml).
-# A path that ends in "/" allows each file below it.
-EXTRA = (
-    "docs/guide/", "docs/metadata.toml", "docs/validation-report.json", "docs/c-api.md", "docs/excel.md",
-    "docs/excel-xll.md", "docs/go.md", "docs/matlab.md", "docs/python.md", "docs/wasm.md", "spec/", "PLAN.md",
-    "tools/lint/check_fn_docs.py",
-)
+# Files outside src/, tests/ and examples/ that a packed test reads (the include list of Cargo.toml).
+# A path that ends in "/" allows each file below it. Empty: the packed tests read no such file.
+EXTRA = ()
 FILES = {
     "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md", "LICENSE-MIT",
     "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
