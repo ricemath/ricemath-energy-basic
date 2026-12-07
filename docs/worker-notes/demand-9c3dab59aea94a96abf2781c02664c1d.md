@@ -8,3 +8,4 @@ The gate has built the native library; the focused docs test now passes. I am ch
 Focused tests pass: 2 files, 158 assertions, about two seconds. The temporary output mutation fails exactly one assertion and identifies documentation line 205. The dist test leaves git status clean; the full gate continues.
 The full standard-feature Rust and C tests pass. The gate is now building and testing no_std; the reported Go lint contention has not yet been reached. No source correction is indicated.
 Rust no_std tests, documentation, microcontroller builds, the C smoke test, and the C example pass. The gate continues through WebAssembly toward Go and Perl; the existing implementation remains unchanged.
+WebAssembly release build and declaration checks pass. Waiting for the gate's fixture replay and subsequent language-binding steps; no new failure has appeared.
