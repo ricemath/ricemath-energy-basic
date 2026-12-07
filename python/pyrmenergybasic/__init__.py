@@ -23,14 +23,14 @@ __all__ = [  # pyright: ignore[reportUnsupportedDunderAll]
     "NoValueError",
     "PowerLawFit",
     "TwoNode",
-] + [name + suffix for name in GENERAL for suffix in ["", "_f32"]]
-__all__ += [name + suffix for name, _ in _scalar.SCALARS for suffix in ["", "_f32"]]
+] + [name + suffix for name in GENERAL for suffix in ("", "_f32")]
+__all__ += [name + suffix for name, _ in _scalar.SCALARS for suffix in ("", "_f32")]
 __version__ = LIB.rm_energybasic_version().decode()
 for _name in GENERAL:
-    for _suffix in ["", "_f32"]:
+    for _suffix in ("", "_f32"):
         _function = getattr(_general, _name + _suffix)
         _function.__doc__ = f"{_function.__doc__} Calls rm_energybasic_{_name + _suffix}."
         globals()[_name + _suffix] = _function
 for _name, _parameters in _scalar.SCALARS:
-    for _suffix in ["", "_f32"]:
+    for _suffix in ("", "_f32"):
         globals()[_name + _suffix] = getattr(_scalar, _name + _suffix)

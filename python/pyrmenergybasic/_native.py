@@ -53,11 +53,11 @@ def load() -> ct.CDLL:
 
 LIB = load()
 STRUCTS = {}
-for _suffix, _real in [("", ct.c_double), ("_f32", ct.c_float)]:
-    for _name, _fields in [
+for _suffix, _real in (("", ct.c_double), ("_f32", ct.c_float)):
+    for _name, _fields in (
         ("two_node", "c_air c_mass g_air_out g_air_mass g_mass_out"),
         ("fit_result", "c n r_squared"),
-    ]:
+    ):
         STRUCTS[_name + _suffix] = type(
             _name + _suffix,
             (ct.Structure,),
@@ -82,10 +82,10 @@ rrrrrp sherman_grimsrud_flow stack_pressure leakage_area
 rrp rc1_time_constant air_changes_per_hour
 rrrrrrp rc1_step rc1_heat_for_setpoint
 rrrrrrrp enhanced_flow""".splitlines()
-    for parameters, *names in [line.split()]
+    for parameters, *names in (line.split(),)
     for name in names
 ]
-for _suffix, _real in [("", ct.c_double), ("_f32", ct.c_float)]:
+for _suffix, _real in (("", ct.c_double), ("_f32", ct.c_float)):
     _types = {
         "r": _real,
         "p": ct.POINTER(_real),
@@ -98,11 +98,11 @@ for _suffix, _real in [("", ct.c_double), ("_f32", ct.c_float)]:
         _function = getattr(LIB, "rm_energybasic_" + _name + _suffix)
         _function.argtypes = [_types[key] for key in _parameters] + [ct.POINTER(ErrorDetail)]
         _function.restype = ct.c_int32
-for _name, _arguments, _result in [
+for _name, _arguments, _result in (
     ("error_kind", [ct.c_int32], ct.c_int32),
     ("error_kind_name", [ct.c_int32], ct.c_char_p),
     ("version", [], ct.c_char_p),
-]:
+):
     _function = getattr(LIB, "rm_energybasic_" + _name)
     _function.argtypes, _function.restype = _arguments, _result
 
