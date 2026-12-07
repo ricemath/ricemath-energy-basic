@@ -68,6 +68,11 @@ class PlatformWheel(bdist_wheel):
 
 copy_licences()
 setup(
+    # Keep build copies out of python/: a second package copy there confuses linters.
+    options={
+        "build": {"build_base": str(ROOT / "target/python-build")},
+        "egg_info": {"egg_base": str(ROOT / "target/python-build")},
+    },
     cmdclass={"build_py": BuildWithLibrary, "bdist_wheel": PlatformWheel},
     distclass=PlatformDistribution,
 )
