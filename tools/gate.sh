@@ -128,7 +128,11 @@ import tempfile
 
 # Files outside src/, tests/ and examples/ that a test reads (the include list of Cargo.toml).
 # A path that ends in "/" allows each file below it.
-EXTRA = ("docs/guide/", "docs/metadata.toml", "docs/validation-report.json", "tools/lint/check_fn_docs.py")
+EXTRA = (
+    "docs/guide/", "docs/metadata.toml", "docs/validation-report.json", "docs/c-api.md", "docs/excel.md",
+    "docs/excel-xll.md", "docs/go.md", "docs/matlab.md", "docs/python.md", "docs/wasm.md", "spec/", "PLAN.md",
+    "tools/lint/check_fn_docs.py",
+)
 FILES = {
     "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md", "LICENSE-MIT",
     "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
