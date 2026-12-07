@@ -31,7 +31,8 @@ class BuildWithLibrary(build_py):
     def run(self) -> None:
         """Build the package files, then add the release C library under _lib/."""
         super().run()
-        cargo = shutil.which("cargo")
+        # rustup installs cargo in ~/.cargo/bin, which a build PATH may leave out.
+        cargo = shutil.which("cargo") or shutil.which("cargo", path=Path.home() / ".cargo/bin")
         if cargo is None:
             message = "cargo is required to build the pyrmenergybasic wheel"
             raise RuntimeError(message)
