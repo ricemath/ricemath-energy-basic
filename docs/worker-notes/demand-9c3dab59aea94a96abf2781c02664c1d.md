@@ -5,3 +5,4 @@ I will keep implementation files unchanged unless a reproducible failure needs a
 The existing implementation is present. The focused docs test correctly reports missing native build artifacts; the full gate will build them before prove. The temporary dist test passes.
 README comparison against the dependency head confirms exactly one Perl bullet was added. Gate prerequisites, fixture integrity, and specs pass; native compilation is underway.
 The gate has built the native library; the focused docs test now passes. I am checking a one-line documentation mutation in a temporary copy while the gate runs Rust tests.
+Focused tests pass: 2 files, 158 assertions, about two seconds. The temporary output mutation fails exactly one assertion and identifies documentation line 205. The dist test leaves git status clean; the full gate continues.
