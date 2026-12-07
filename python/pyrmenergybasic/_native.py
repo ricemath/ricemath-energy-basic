@@ -27,17 +27,25 @@ class ErrorDetail(ct.Structure):
 
 
 def load() -> ct.CDLL:
-    """Load an explicit environment path or the checkout release library."""
+    """Load the environment path, the wheel library, or the checkout release library."""
     filename = {
         "darwin": "libricemath_energy_basic_capi.dylib",
         "win32": "ricemath_energy_basic_capi.dll",
     }.get(sys.platform, "libricemath_energy_basic_capi.so")
-    default = Path(__file__).resolve().parents[2] / "target/release" / filename
+    here = Path(__file__).resolve().parent
+    bundled = here / "_lib" / filename
+    default = here.parents[1] / "target/release" / filename
     configured = os.environ.get("RICEMATH_ENERGY_BASIC_LIB")
-    selected = Path(configured) if configured is not None else default
+    if configured is not None:
+        selected = Path(configured)
+    elif bundled.is_file():
+        selected = bundled
+    else:
+        selected = default
     if not selected.is_file():
         message = (
-            f"Native library missing: RICEMATH_ENERGY_BASIC_LIB={configured!r}; default={default}"
+            f"Native library missing: RICEMATH_ENERGY_BASIC_LIB={configured!r}; "
+            f"wheel={bundled}; default={default}"
         )
         raise LibraryNotFoundError(message)
     return ct.CDLL(str(selected.resolve()))
