@@ -1,0 +1,6 @@
+ENERGY-OWNER-FIX-CRATES-IO-PACKAGE-AND-RELEASE-WORKFLOW: gate waits for a parallel golangci-lint
+
+The review gate failed with exit 3 because another golangci-lint ran on the
+same box. Run golangci-lint with --allow-serial-runners so it waits for the lock.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
