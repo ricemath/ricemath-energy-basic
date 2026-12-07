@@ -17,7 +17,7 @@ const pkg = JSON.parse(readFileSync(join(js, 'package.json'), 'utf8'));
 const built = ['energy-basic.wasm', 'LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE'];
 
 function run(command, args, cwd) {
-  return execFileSync(command, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+  return execFileSync(command, args, { cwd, encoding: 'utf8', maxBuffer: 1 << 30, stdio: ['ignore', 'pipe', 'inherit'] });
 }
 
 if (!built.every((file) => existsSync(join(js, file)))) run('bash', [join(root, 'wasm', 'build-npm.sh')], root);
