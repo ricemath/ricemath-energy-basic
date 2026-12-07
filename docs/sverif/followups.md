@@ -43,3 +43,13 @@ TEXT: Finding F2, remaining D1, D6 and D7 statements marked SKIPPED in docs/sver
 CRITERIA:
 1. Given every public signature and spec, when tests/sverif.rs checks API availability and the report records the comparison, then every scoped function is accounted for with evidence.
 2. Given every public function's documentation, when its units, range, citation and f32 rule are checked, then docs/sverif/report.md identifies each omission or records the supporting item.
+
+
+KEY_TAIL: SVERIF-FIX-6-GATE-ENVIRONMENT
+TITLE: Energybasic SVERIF fix 6: finish gate validation with a writable Wine runtime
+SIZE: m
+DEPENDS_ON: none
+TEXT: Finding F3 in docs/sverif/report.md. Run the unchanged gate in an environment with writable Wine runtime storage and package temporary output outside the checkout. No ignored tests exist to enable. Files it may change: docs/sverif/report.md. Do not weaken the gate or alter library code. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+CRITERIA:
+1. Given writable runtime storage and external temporary output, when tools/gate.sh runs, then the Wine harness completes without a filesystem permission error.
+2. Given a completed gate run, when docs/sverif/report.md is read, then it records the exit status and final GATE GREEN marker supported by that run.

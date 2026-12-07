@@ -110,7 +110,7 @@ sections: ok"). No code outside the allowed files was changed.
 | D7.3 | SKIPPED | tolerances of older tests not listed |
 | D7.4 | yes | `grep -rn '#\[ignore' tests src` -> no output |
 | D7.5 | yes | `grep -rn '#\[allow' src tests capi wasm` -> no output; `#[expect]` reasons not listed |
-| D7.6 | SKIPPED | gate not run in this session, see Gate below |
+| D7.6 | no | full gate exited 1 at Wine: read-only runtime directory; see Gate below |
 | D7.7 | SKIPPED | test names not read per module |
 
 ## Findings
@@ -123,6 +123,10 @@ sections: ok"). No code outside the allowed files was changed.
 
 No wrong value was found in the 210 fresh rows covering 32 functions: f64 and f32
 are inside the route tolerance. After f32 rounding, no fresh input row overlaps either fixture file.
+
+- F3, grade B, D7.6: full gate validation is blocked by the execution environment.
+  Proof: `tools/gate.sh` exited 1 at the XLL Wine harness with `Read-only file system`
+  while creating its server directory under `/run/user`. No crate defect is established.
 
 ## Ignored tests
 
@@ -153,7 +157,7 @@ That run passed Octave (13,524 replay rows, zero differences), Excel (48 tests) 
 static analysis, then exited 1 because Wine could not create its server directory in
 read-only `/run/user`. A final rerun also exports a private, mode-700 runtime directory. Inspection shows
 the gate itself overrides that variable for Wine, so this export does not establish
-that Wine can avoid the read-only `/run/user` path. Its result is pending; no full
+that Wine can avoid the read-only `/run/user` path. The final rerun was interrupted during Octave at the session limit (exit 130); no full
 `GATE GREEN` result is claimed.
 
 SVERIF: B 2026-12-06 acee36999133a7e748f696a6b5d7afc709f46de8
