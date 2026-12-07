@@ -5,28 +5,31 @@ The `_f32` functions are exported through `globals()` in `pyrmenergybasic/__init
 `has_ext_modules` is a setuptools Distribution override that bdist_wheel calls.
 """
 
-from typing import Any
+from setuptools.dist import Distribution
+
+from pyrmenergybasic import _general, _native
 
 
-def names_read_at_run_time(item: Any) -> tuple[object, ...]:  # noqa: ANN401 - vulture only reads the attribute names
-    """Return every attribute that vulture cannot see read; never called at run time."""
+def names_read_at_run_time(node: _general.TwoNode) -> tuple[object, ...]:
+    """Return every name that vulture cannot see read; vulture reads this file, nothing calls it."""
+    function = _native.LIB.rm_energybasic_version
     return (
-        item.c_air,
-        item.c_mass,
-        item.g_air_out,
-        item.g_air_mass,
-        item.g_mass_out,
-        item.COOLING,
-        item.MEAN,
-        item.MET_OFFICE,
-        item.two_node_steady_f32,
-        item.two_node_time_constants_f32,
-        item.power_law_fit_f32,
-        item.hdd_hourly_f32,
-        item.cdd_hourly_f32,
-        item.degree_day_sum_f32,
-        item.argtypes,
-        item.restype,
-        item.has_ext_modules,
+        node.c_air,
+        node.c_mass,
+        node.g_air_out,
+        node.g_air_mass,
+        node.g_mass_out,
+        _general.DegreeDayKind.COOLING,
+        _general.DailyMethod.MEAN,
+        _general.DailyMethod.MET_OFFICE,
+        _general.two_node_steady_f32,
+        _general.two_node_time_constants_f32,
+        _general.power_law_fit_f32,
+        _general.hdd_hourly_f32,
+        _general.cdd_hourly_f32,
+        _general.degree_day_sum_f32,
+        function.argtypes,
+        function.restype,
+        Distribution.has_ext_modules,
         names_read_at_run_time,
     )
