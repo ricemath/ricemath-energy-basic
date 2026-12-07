@@ -149,15 +149,15 @@ standard all pass, including the previously reported SVERIF failures. The genera
 uses a seeded NumPy generator without a lint exception. Focused tests pass (13/13);
 the ignored-test run executes zero tests because there is no grade C, D or F finding.
 
-The first full gate used the prescribed `TMPDIR` under `target/`. Octave package tests
-reject package output inside the checkout, and `tempname()` inherited that directory.
-That run was interrupted after the assertion. The unchanged gate is being rerun with
-a unique temporary directory under `/tmp` and `XDG_CACHE_HOME` under `target/sverif-cache`.
-That run passed Octave (13,524 replay rows, zero differences), Excel (48 tests) and XLL
-static analysis, then exited 1 because Wine could not create its server directory in
-read-only `/run/user`. A final rerun also exports a private, mode-700 runtime directory. Inspection shows
-the gate itself overrides that variable for Wine, so this export does not establish
-that Wine can avoid the read-only `/run/user` path. The final rerun was interrupted during Octave at the session limit (exit 130); no full
-`GATE GREEN` result is claimed.
+The continuation reran the unchanged gate with temporary output outside the checkout and
+`XDG_CACHE_HOME` under `target/sverif-cache`. The Wine runtime directory selected by the gate
+was set to mode 700 before the harness ran. Rust, WebAssembly, Python, Go, Perl, MATLAB/Octave,
+Excel and XLL static-analysis stages completed. The gate then exited 1 at the Wine harness:
+`wineserver: mkdir /run/user/<uid>/wine/server-<id>: Read-only file system`
+(the user and server identifiers are elided). No `GATE GREEN` result is claimed; F3 remains open.
 
-SVERIF: B 2026-12-06 acee36999133a7e748f696a6b5d7afc709f46de8
+The untracked root `octave-workspace` left by the earlier interruption was moved to
+`target/sverif-tmp/octave-workspace`. No repository file references that artifact, and the completed
+Octave stage did not recreate it. Generated temporary and cache files are excluded from delivery.
+
+SVERIF: B 2026-12-06 7783bc449b0cc1a0f74cbda3c129d2cf8ce45dd0
