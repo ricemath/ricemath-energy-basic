@@ -7,3 +7,5 @@ known-first-party = ["pyrmenergybasic"]
 "**/pyrmenergybasic/__init__.pyi" = ["PLR0913", "PLR0917"]
 # These public signatures mirror the six-input Rust and C two-node step.
 "**/pyrmenergybasic/_general.py" = ["PLR0913", "PLR0917"]
+# setup.py runs the cargo found on PATH with a fixed argument list to build the C library.
+"setup.py" = ["S603"]
