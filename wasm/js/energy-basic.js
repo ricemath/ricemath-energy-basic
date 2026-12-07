@@ -144,12 +144,37 @@ const members = [
   }],
 ];
 
+/** File name of the module that the npm package ships next to this file. */
+const PACKAGED_MODULE = "energy-basic.wasm";
+
 /**
- * Instantiate supplied bytes or a compiled module, without imports or network access.
- * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} source
+ * Read the packaged module: node:fs in Node, fetch in a browser.
+ * @returns {Promise<ArrayBuffer | ArrayBufferView>}
+ */
+async function packagedBytes() {
+  const url = new URL(PACKAGED_MODULE, import.meta.url);
+  const proc = /** @type {{process?: {versions?: {node?: string}}}} */ (globalThis).process;
+  if (url.protocol === "file:" && proc?.versions?.node) {
+    // Specifiers held in variables keep the lint configuration free of Node types.
+    const fsName = "node:fs/promises";
+    const urlName = "node:url";
+    const { readFile } = await import(fsName);
+    const { fileURLToPath } = await import(urlName);
+    return /** @type {ArrayBufferView} */ (await readFile(fileURLToPath(url)));
+  }
+  const response = await fetch(url);
+  if (!response.ok) throw new Error(`cannot fetch ${url.href}: HTTP ${response.status}`);
+  return response.arrayBuffer();
+}
+
+/**
+ * Instantiate supplied bytes or a compiled module, without imports. With no argument,
+ * load the module file packaged next to this file.
+ * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
  * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: readonly string[], f64: Record<string, Member>, f32: Record<string, Member>}>}
  */
 export async function load(source) {
+  source ??= await packagedBytes();
   const input = ArrayBuffer.isView(source)
     ? new Uint8Array(source.buffer, source.byteOffset, source.byteLength) : source;
   const instantiated = await WebAssembly.instantiate(input, {});
