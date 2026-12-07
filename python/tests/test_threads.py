@@ -12,8 +12,8 @@ from test_replay import EXTRA_FUNCTIONS, FUNCTIONS, fixture_lines
 
 # isort: split
 
-import ricemath_energy_basic as energy
-from ricemath_energy_basic._native import LIB
+import pyrmenergybasic as energy
+from pyrmenergybasic._native import LIB
 
 
 def call_result(call: tuple) -> tuple:

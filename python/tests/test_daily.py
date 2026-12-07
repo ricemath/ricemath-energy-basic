@@ -9,8 +9,8 @@ import pytest
 
 # isort: split
 
-import ricemath_energy_basic as energy
-from ricemath_energy_basic._scalar import DAILY
+import pyrmenergybasic as energy
+from pyrmenergybasic._scalar import DAILY
 
 ROOT = Path(__file__).resolve().parents[2]
 

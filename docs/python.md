@@ -3,7 +3,7 @@
 ## Status
 
 Parts 1 to 5 are done: the package, scalar and structured calls, fixture replay,
-thread checks, and this checked example. `python/ricemath_energy_basic` is not
+thread checks, and this checked example. `python/pyrmenergybasic` is not
 published, and no wheel is provided.
 
 ## Why ctypes

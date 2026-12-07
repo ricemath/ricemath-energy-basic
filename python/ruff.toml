@@ -1,9 +1,9 @@
 extend = "../tools/lint/ruff.toml"
 
 [lint.isort]
-known-first-party = ["ricemath_energy_basic"]
+known-first-party = ["pyrmenergybasic"]
 
 [lint.per-file-ignores]
-"**/ricemath_energy_basic/__init__.pyi" = ["PLR0913", "PLR0917"]
+"**/pyrmenergybasic/__init__.pyi" = ["PLR0913", "PLR0917"]
 # These public signatures mirror the six-input Rust and C two-node step.
-"**/ricemath_energy_basic/_general.py" = ["PLR0913", "PLR0917"]
+"**/pyrmenergybasic/_general.py" = ["PLR0913", "PLR0917"]

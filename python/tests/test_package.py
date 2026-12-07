@@ -8,14 +8,14 @@ import subprocess
 import sys
 from pathlib import Path
 
-import ricemath_energy_basic as energy
+import pyrmenergybasic as energy
 
 ROOT = Path(__file__).resolve().parents[2]
 
 
 def test_public_stubs() -> None:
     """Given the public API, every export has a matching stub declaration."""
-    stub = ast.parse((ROOT / "python/ricemath_energy_basic/__init__.pyi").read_text())
+    stub = ast.parse((ROOT / "python/pyrmenergybasic/__init__.pyi").read_text())
     declarations = {node.name: node for node in stub.body if hasattr(node, "name")}
     for name in energy.__all__:
         node = declarations[name]
@@ -29,7 +29,7 @@ def test_public_stubs() -> None:
             # A class without an explicit base inherits object in Python.
             bases = [base.id for base in node.bases] or ["object"]
             assert bases == [base.__name__ for base in value.__bases__]
-    assert (ROOT / "python/ricemath_energy_basic/py.typed").is_file()
+    assert (ROOT / "python/pyrmenergybasic/py.typed").is_file()
     version = re.search(r'(?m)^version = "([^"]+)"', (ROOT / "Cargo.toml").read_text())
     assert version is not None
     assert energy.__version__ == version[1]
@@ -40,7 +40,7 @@ def test_missing_library(tmp_path: Path) -> None:
     missing = tmp_path / "missing.so"
     environment = os.environ | {"RICEMATH_ENERGY_BASIC_LIB": str(missing)}
     result = subprocess.run(
-        [sys.executable, "-c", "import ricemath_energy_basic"],
+        [sys.executable, "-c", "import pyrmenergybasic"],
         env=environment,
         capture_output=True,
         text=True,
