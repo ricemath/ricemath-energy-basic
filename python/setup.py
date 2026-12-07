@@ -67,6 +67,7 @@ class PlatformWheel(bdist_wheel):
 
 
 copy_licences()
+(ROOT / "target/python-build").mkdir(parents=True, exist_ok=True)
 setup(
     # Keep build copies out of python/: a second package copy there confuses linters.
     options={
