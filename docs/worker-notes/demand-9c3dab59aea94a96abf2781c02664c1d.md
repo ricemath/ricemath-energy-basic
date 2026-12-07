@@ -7,3 +7,4 @@ README comparison against the dependency head confirms exactly one Perl bullet w
 The gate has built the native library; the focused docs test now passes. I am checking a one-line documentation mutation in a temporary copy while the gate runs Rust tests.
 Focused tests pass: 2 files, 158 assertions, about two seconds. The temporary output mutation fails exactly one assertion and identifies documentation line 205. The dist test leaves git status clean; the full gate continues.
 The full standard-feature Rust and C tests pass. The gate is now building and testing no_std; the reported Go lint contention has not yet been reached. No source correction is indicated.
+Rust no_std tests, documentation, microcontroller builds, the C smoke test, and the C example pass. The gate continues through WebAssembly toward Go and Perl; the existing implementation remains unchanged.
