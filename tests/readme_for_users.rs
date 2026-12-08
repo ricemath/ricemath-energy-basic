@@ -58,7 +58,6 @@ fn each_language_has_a_header_status_and_link() {
     // Given the README, when Other languages is read, then each language has a header, a status and a link.
     let other = heading_offset("## Other languages").expect("## Other languages");
     let citations = heading_offset("## Citations and licence").expect("citations");
-    let section = &README[other..citations];
     let languages = [
         ("### Python", "(docs/python.md)"),
         ("### C", "(docs/c-api.md)"),
@@ -71,19 +70,11 @@ fn each_language_has_a_header_status_and_link() {
     ];
     let mut last = 0;
     for (header, link) in languages {
-        let start = section
-            .lines()
-            .scan(0, |offset, line| {
-                let here = *offset;
-                *offset += line.len() + 1;
-                Some((here, line))
-            })
-            .find(|(_, line)| *line == header)
-            .map(|(here, _)| here)
-            .unwrap_or_else(|| panic!("missing {header}"));
+        let start = heading_offset(header).unwrap_or_else(|| panic!("missing {header}"));
+        assert!(other < start && start < citations, "{header} is outside the section");
         assert!(start >= last, "{header} is out of order");
         last = start;
-        let body = section[start + header.len()..]
+        let body = README[start + header.len()..citations]
             .split("\n### ")
             .next()
             .expect("body");
