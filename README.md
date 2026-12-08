@@ -138,6 +138,11 @@ The routes check algebra and implementation; they do not establish agreement wit
 
 ## Other languages
 
+The documents of the Excel add-ins:
+
+- [Excel add-in](docs/excel.md)
+- [Excel XLL](docs/excel-xll.md)
+
 ### Python
 
 The repository of this crate also contains a binding over the C library for Python (`python/`, ctypes, standard library only).
