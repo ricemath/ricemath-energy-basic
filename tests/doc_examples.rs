@@ -6,11 +6,13 @@ fn readme_has_ordered_sections_and_complete_root_function_index() {
     let readme = include_str!("../README.md");
     let mut remaining = readme;
     for heading in [
-        "## What you can compute",
-        "## Install and compute heating degree days",
+        "## Install",
+        "## Example",
+        "## What you can calculate",
         "## Find a function",
         "## Handle errors and choose units",
         "## Check accuracy and validation",
+        "## Other languages",
         "## Citations and licence",
     ] {
         remaining = remaining.split_once(heading).expect("ordered section").1;
