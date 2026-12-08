@@ -1,59 +1,40 @@
 # ricemath-energy-basic
 
-<!-- factory-progress:start -->
-## Factory progress
+This crate calculates building heating and cooling degree days, air infiltration and RC thermal temperatures.
+It is for engineers and scientists who model the energy use of buildings.
+The degree-day methods are UK Met Office, Baskerville–Emin single sine, Allen double sine and Erbs monthly.
+Infiltration uses Sherman–Grimsrud and power-law flow; the thermal models are 1R1C, 2R2C and 3R2C networks.
+The crate is unit-neutral: use one consistent set of units in each call.
 
-Updated: 2026-12-06 18:28:03 UTC
-Development branch: `dev-002`
-Commits main..dev-002: 5
-Commits to the 500 close: 495
+- `no_std`: disable the default feature `std`.
+- No allocation.
+- No unsafe code (`#![forbid(unsafe_code)]`).
+- Each function accepts `f32` and `f64`.
+- The same result bits on every platform: all transcendental math uses `libm`.
+- Every function returns a `Result`.
 
-| Done | Ready | Blocked | In work |
-| ---: | ---: | ---: | ---: |
-| 85 | 1 | 0 | 2 |
+## Install
 
-Last 10 merged tasks:
-- None recorded.
-
-In work now:
-- `ENERGY-PERL-4-FIXTURE-REPLAY-WITH-EQUAL-BITS`
-- `ENERGY-RESTORE-THE-F64-TO-F32-CAST-IN-FROM-F64-WITH-ITS-D`
-
-Last cycle close: dev-001 → dev-002 at 2026-12-05 15:49:53 UTC
-<!-- factory-progress:end -->
-
-Compute building heating and cooling degree days (°C·day or °F·day), air infiltration and RC thermal temperatures in Rust for engineers and scientists, using UK Met Office, Baskerville–Emin single sine, Allen double sine, Erbs monthly, Sherman–Grimsrud and 1R1C / 2R2C / 3R2C methods.
-
-## What you can compute
-
-Use the [guide index and “Which function do I need?” map](docs/guide/index.md) to choose a task.
-
-- [Compute daily heating and cooling degree days](docs/guide/daily-heating-and-cooling-degree-days.md): mean, UK Met Office, single sine and double sine.
-- [Sum degree days from hourly or daily temperatures](docs/guide/degree-days-from-hourly-and-daily-temperatures.md).
-- [Estimate monthly degree days with Erbs](docs/guide/monthly-degree-days-erbs.md).
-- [Compute balance temperature and degree-day energy](docs/guide/balance-temperature-and-degree-day-energy.md).
-- [Compute infiltration and air changes per hour](docs/guide/infiltration-and-air-changes-per-hour.md): Sherman–Grimsrud (LBL) and enhanced models.
-- [Compute air leakage from stack and wind pressure](docs/guide/air-leakage-from-stack-and-wind-pressure.md): power law, leakage area and flow superposition.
-- [Fit a blower-door power law](docs/guide/blower-door-power-law-fit.md): log-log least squares; ASTM E779 and ISO 9972 are cited for the test context.
-- [Step a building RC thermal model](docs/guide/building-rc-thermal-model.md): 1R1C and two-node 2R2C / 3R2C networks.
-
-## Install and compute heating degree days
-
-The package is `ricemath-energy-basic`; Rust imports use `ricemath_energy_basic`.
-Release 0.1 is prepared but unpublished (`publish = false`). After the owner publishes it,
-the registry dependency will be:
-
-```toml
-[dependencies]
-ricemath-energy-basic = "0.1.0"
+```sh
+cargo add ricemath-energy-basic
 ```
 
-For a local checkout, use `ricemath-energy-basic = { path = "../ricemath-energy-basic-rust" }`
-instead, with the path adjusted to your checkout. The declared minimum Rust version is 1.85.
+Or add this line to the `[dependencies]` section of your Cargo.toml:
 
-Compute heating degree days by the UK Met Office method, then estimate heating energy.
-Temperatures are °C, the heat loss coefficient is W/K, and the returned energy is Wh.
-The example body can run in a function returning `Result<(), Error>`.
+```toml
+ricemath-energy-basic = "0.1"
+```
+
+For `no_std`, use `ricemath-energy-basic = { version = "0.1", default-features = false }`.
+The package name is `ricemath-energy-basic`. The Rust import name is `ricemath_energy_basic`.
+The minimum Rust version is 1.85.
+
+## Example
+
+This example calculates heating degree days by the UK Met Office method.
+Then it estimates the heating energy.
+Temperatures are in °C. The heat loss coefficient is in W/K. The energy is in Wh.
+The example body runs in a function that returns `Result<(), Error>`.
 
 ```rust
 use ricemath_energy_basic::{Error, degree_day_energy, hdd_met_office};
@@ -67,6 +48,19 @@ assert_eq!(hdd.to_bits(), 4.125_f64.to_bits());
 assert!(energy > 0.0);
 Ok::<(), Error>(())
 ```
+
+## What you can calculate
+
+Use the [guide index and “Which function do I need?” map](docs/guide/index.md) to choose a task.
+
+- [Calculate daily heating and cooling degree days](docs/guide/daily-heating-and-cooling-degree-days.md): mean, UK Met Office, single sine and double sine.
+- [Sum degree days from hourly or daily temperatures](docs/guide/degree-days-from-hourly-and-daily-temperatures.md).
+- [Estimate monthly degree days with Erbs](docs/guide/monthly-degree-days-erbs.md).
+- [Calculate balance temperature and degree-day energy](docs/guide/balance-temperature-and-degree-day-energy.md).
+- [Calculate infiltration and air changes per hour](docs/guide/infiltration-and-air-changes-per-hour.md): Sherman–Grimsrud (LBL) and enhanced models.
+- [Calculate air leakage from stack and wind pressure](docs/guide/air-leakage-from-stack-and-wind-pressure.md): power law, leakage area and flow superposition.
+- [Fit a blower-door power law](docs/guide/blower-door-power-law-fit.md): log-log least squares. ASTM E779 and ISO 9972 are cited for the test context.
+- [Step a building RC thermal model](docs/guide/building-rc-thermal-model.md): 1R1C and two-node 2R2C / 3R2C networks.
 
 ## Find a function
 
@@ -142,27 +136,48 @@ Route X uses scipy/numpy float64 values for 1,384 `f64` rows and 1,381 `f32` row
 `worst` measures error in units of epsilon times the fixture scale: maxima are 3.389 (`f64`) and 2.139 (`f32`), within the fixture factor 16. These are fixture results, not a universal relative-error guarantee.
 The routes check algebra and implementation; they do not establish agreement with unread source texts, published tables or measured buildings.
 
-## C library
+## Other languages
 
-The C library `capi/` gives the functions listed in [docs/c-api.md](docs/c-api.md) to C with the bits of the Rust result; it is stateless and builds without `std`.
-It uses `unsafe` only at the C boundary, and the Rust crate has no unsafe code.
-The C library is not published.
+### Python
 
-A pure Go port of every function is in `go/` (package `energybasic`, standard library only, `float32` and `float64`); see [docs/go.md](docs/go.md).
+The repository of this crate also contains a binding over the C library for Python (`python/`, ctypes, standard library only).
+Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
-## JavaScript and WebAssembly
+### C
 
-The WebAssembly module `wasm/` exposes the C library through the JavaScript wrapper `wasm/js/`, with TypeScript declarations.
-The wrapper `@ricemath/energy-basic` is private and not published; see [docs/wasm.md](docs/wasm.md) for build instructions and a Node example.
+The repository of this crate also contains the C library (`capi/`) for C. It gives the same bits as the Rust result.
+Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 
-- [Excel add-in](docs/excel.md)
-- [Excel XLL](docs/excel-xll.md)
-## Python
+### WebAssembly and JavaScript
 
-The package `ricemath_energy_basic` in `python/` binds the C library with ctypes (standard library only), with every function in f64 and f32 replayed bit for bit against the fixtures.
-The package is not published; see [docs/python.md](docs/python.md).
+The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript (`wasm/`, with TypeScript declarations).
+Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
 
-- MATLAB/Octave functions call the C library through one MEX gateway; see [docs/matlab.md](docs/matlab.md).
+### Go
+
+The repository of this crate also contains a complete port for Go (`go/`, package `energybasic`, standard library only).
+Status: complete, not yet published. See [docs/go.md](docs/go.md).
+
+### Perl
+
+The repository of this crate also contains a binding over the C library for Perl (`Math::RiceMath::EnergyBasic`).
+Status: complete, not yet published. See [the Perl folder](perl/).
+
+### Excel (Office add-in)
+
+The repository of this crate also contains a binding over the C library for Excel, as an Office.js add-in over the WebAssembly module.
+Status: complete, not yet published. See [docs/excel.md](docs/excel.md).
+
+### Excel (XLL add-in)
+
+The repository of this crate also contains a binding over the C library for Excel, as a native XLL for 64-bit Excel for Windows.
+Status: complete, not yet published. See [docs/excel-xll.md](docs/excel-xll.md).
+
+### MATLAB and Octave
+
+The repository of this crate also contains a binding over the C library for MATLAB and Octave (one MEX gateway).
+Status: complete, not yet published. See [docs/matlab.md](docs/matlab.md).
+
 ## Citations and licence
 
 The [specifications](spec/) record these method citations with `read: none` and `locator: missing`.
@@ -181,4 +196,3 @@ Their spec entries also say `read: none`; their locators describe validation rou
 [Provenance](PROVENANCE.md) records documentation use and public-function calls, with package source code unread.
 
 Licence: **MIT OR Apache-2.0**, as declared in [Cargo.toml](Cargo.toml). See [NOTICE](NOTICE).
-Development cycle dev-002 starts from main commit a21110e0e13f4bf69f93f684813596d249c79ba1.
