@@ -71,7 +71,10 @@ fn each_language_has_a_header_status_and_link() {
     let mut last = 0;
     for (header, link) in languages {
         let start = heading_offset(header).unwrap_or_else(|| panic!("missing {header}"));
-        assert!(other < start && start < citations, "{header} is outside the section");
+        assert!(
+            other < start && start < citations,
+            "{header} is outside the section"
+        );
         assert!(start >= last, "{header} is out of order");
         last = start;
         let body = README[start + header.len()..citations]
