@@ -1,7 +1,8 @@
 name: wheels
-# Builds the pyrmathenergybasic platform wheels (C library inside) and keeps them as an
-# artifact. On a py-v* tag it also publishes them to PyPI with trusted publishing (no token,
-# no secret): the publish job runs only after every build job succeeds.
+# Builds the pyrmathenergybasic platform wheels with maturin (pyo3 module and the C library for
+# the ctypes layer inside) and keeps them as an artifact. On a py-v* tag the publish job below
+# publishes them to PyPI with trusted publishing (no token, no secret) after every build job
+# succeeds. The build job has no publish step and no secret.
 on:
   push:
     tags: ['py-v*']
@@ -22,39 +23,37 @@ jobs:
           - { name: macos-arm64, os: macos-15, arch: arm64 }
           - { name: windows-amd64, os: windows-2022, arch: AMD64 }
     env:
-      # One build per platform: the wheel is py3-none-<platform> (ctypes, no Python ABI).
-      CIBW_BUILD: 'cp312-*'
-      CIBW_ARCHS: ${{ matrix.arch }}
-      CIBW_BUILD_FRONTEND: 'pip'
-      # Rust and the native fixture results for the replay test.
-      CIBW_BEFORE_ALL_LINUX: >-
-        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal &&
-        cd {project} && mkdir -p target/python &&
-        $HOME/.cargo/bin/cargo run --locked --quiet -p ricemath-energy-basic-wasm --example fixture_results
-        > target/python/fixture_results.tsv
-      CIBW_BEFORE_ALL_MACOS: >-
-        cd {project} && mkdir -p target/python &&
-        cargo run --locked --quiet -p ricemath-energy-basic-wasm --example fixture_results
-        > target/python/fixture_results.tsv
-      CIBW_BEFORE_ALL_WINDOWS: >-
-        cd {project} && mkdir target\python &&
-        cargo run --locked --quiet -p ricemath-energy-basic-wasm --example fixture_results
-        > target\python\fixture_results.tsv
-      CIBW_ENVIRONMENT_LINUX: >-
-        PATH="$HOME/.cargo/bin:$PATH"
-        RICEMATH_ENERGY_BASIC_RESULTS=/project/target/python/fixture_results.tsv
-      # macOS and Windows build on the runner, so the job variable below reaches the test.
       RICEMATH_ENERGY_BASIC_RESULTS: ${{ github.workspace }}/target/python/fixture_results.tsv
-      # The replay test runs against the installed wheel, outside the checkout, with
-      # RICEMATH_ENERGY_BASIC_LIB unset: equal bits with the native build.
-      CIBW_TEST_REQUIRES: pytest
-      CIBW_TEST_COMMAND: python -m pytest -q -p no:cacheprovider {project}/python/tests/test_replay.py
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: pypa/cibuildwheel@f9b966cfadf4109556cadc5bb39ddb72d0ce664e # v4.3.5
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
-          package-dir: python
-          output-dir: wheelhouse
+          python-version: '3.12'
+      # The C library goes into the package folder for the ctypes layer; the native fixture
+      # results feed the replay test.
+      - name: Build the C library and the fixture results
+        shell: bash
+        run: |
+          cargo build --release --locked -p ricemath-energy-basic-capi
+          mkdir -p target/python python/pyrmathenergybasic/_lib
+          cargo run --locked --quiet -p ricemath-energy-basic-wasm --example fixture_results > target/python/fixture_results.tsv
+          cp target/release/*ricemath_energy_basic_capi.* python/pyrmathenergybasic/_lib/
+          cp LICENSE-MIT LICENSE-APACHE python/
+      - uses: PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b # v1.51.0
+        with:
+          command: build
+          working-directory: python
+          args: --release --locked --out ../wheelhouse
+          manylinux: 'off'
+      # The replay runs against the installed wheel, outside the checkout.
+      - name: Replay the fixtures through the installed wheel
+        shell: bash
+        run: |
+          python -m venv target/venv
+          target/venv/*/python -m pip install pytest
+          target/venv/*/python -m pip install --no-index --no-deps wheelhouse/*.whl
+          cd target
+          venv/*/python -m pytest -q -p no:cacheprovider ../python/tests/test_replay.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: wheels-${{ matrix.name }}

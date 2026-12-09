@@ -351,25 +351,28 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-energy-basic-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ENERGY_BASIC_LIB="$PWD/target/release/libricemath_energy_basic_capi.so" RICEMATH_ENERGY_BASIC_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
-step "Python: wheel build, install and replay"
-if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
+step "Python: maturin wheel build, install and replay through pyo3"
+if command -v maturin >/dev/null 2>&1; then
   rm -rf target/wheels target/wheel-venv target/wheel-run
-  python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
-  WHEELS=$(find target/wheels -name 'pyrmathenergybasic-0.1.1-py3-none-*.whl')
-  [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathenergybasic-0.1.1-py3-none-*.whl in target/wheels"
-  [ "$(find target/wheels -name '*.whl' | wc -l)" = 1 ] || fail "target/wheels holds more than one wheel"
+  mkdir -p python/pyrmathenergybasic/_lib target/wheels
+  cp target/release/libricemath_energy_basic_capi.so python/pyrmathenergybasic/_lib/
+  cp LICENSE-MIT LICENSE-APACHE python/
+  (cd python && maturin build --release --offline --locked -q -o ../target/wheels)
+  [ "$(find target/wheels -name '*.whl' | wc -l)" = 1 ] || fail "expected exactly one wheel in target/wheels"
+  WHEELS=$(find target/wheels -name 'pyrmathenergybasic-0.1.1-*abi3*.whl')
+  [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected one pyrmathenergybasic-0.1.1 abi3 wheel"
   case "$WHEELS" in *-any.whl) fail "the wheel must be platform specific, not -any" ;; esac
   python3 -I -m zipfile -l "$WHEELS" | grep -q 'pyrmathenergybasic/_lib/' || fail "the wheel does not hold pyrmathenergybasic/_lib/"
+  python3 -I -m zipfile -l "$WHEELS" | grep -q 'pyrmathenergybasic/_native_pyo3' || fail "the wheel does not hold the pyo3 module"
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEELS"
   mkdir -p target/wheel-run
   ROOT_DIR="$PWD"
   (cd target/wheel-run && env -u RICEMATH_ENERGY_BASIC_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
     RICEMATH_ENERGY_BASIC_RESULTS="$ROOT_DIR/target/python/fixture_results.tsv" \
-    "$ROOT_DIR/target/wheel-venv/bin/python" -c 'import pathlib, sys, pyrmathenergybasic._native as n; p = pathlib.Path(n.LIB._name); sys.exit(0 if p.parent.name == "_lib" and pathlib.Path(sys.prefix) in p.parents else f"library not from the wheel: {p}")' && \
-   env -u RICEMATH_ENERGY_BASIC_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
-    RICEMATH_ENERGY_BASIC_RESULTS="$ROOT_DIR/target/python/fixture_results.tsv" \
-    "$ROOT_DIR/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider "$ROOT_DIR/python/tests/test_replay.py")
+    RICEMATH_WHEEL_INSTALLED=1 \
+    "$ROOT_DIR/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider \
+      "$ROOT_DIR/python/tests/test_backend_select.py" "$ROOT_DIR/python/tests/test_replay.py")
 else
   echo "SKIPPED: setuptools or wheel is not installed"
 fi
