@@ -14,6 +14,15 @@ use ricemath_energy_basic::{
     ua_from_energy, wind_pressure,
 };
 
+use ricemath_energy_basic::fit::{degree_day_regression, variable_base_fit};
+use ricemath_energy_basic::infiltration::{
+    ach_from_constant_injection, ach_from_decay, ach_from_decay_series,
+};
+use ricemath_energy_basic::power_law::{neutral_level, stack_flows};
+use ricemath_energy_basic::rc1::{rc1_heat_for_setpoints, rc1_simulate};
+use ricemath_energy_basic::rc2::two_node_simulate;
+use ricemath_energy_basic::series::{bin_energy, degree_days_from_bins, temperature_bins};
+
 use ricemath_energy_basic::daily::{
     cdd_double_triangle, cdd_single_triangle, hdd_double_triangle, hdd_single_triangle,
 };
@@ -114,6 +123,82 @@ fn call<T: Float>(name: &str, v: &str, a: &[T], l: &[Vec<T>]) -> Result<T, Error
         "wind_speed_log_law" => wind_speed_log_law(a[0], a[1], a[2], a[3]),
         "wind_speed_site" => wind_speed_site(a[0], a[1], a[2], a[3], a[4], a[5], a[6]),
         "wind_pressure_at_height" => wind_pressure_at_height(a[0], a[1], a[2], a[3], a[4], a[5]),
+        other => call_more(other, v, a, l),
+    }
+}
+
+/// Calls the bins, tracer gas, neutral level, variable base and series functions by name.
+fn call_more<T: Float>(name: &str, v: &str, a: &[T], l: &[Vec<T>]) -> Result<T, Error> {
+    match name {
+        "temperature_bins" => {
+            let mut hours = l[1].clone();
+            temperature_bins(&l[0], a[0], a[1], &mut hours)?;
+            let weights = (1..).map(|j| T::from_f64(f64::from(j)));
+            Ok(hours
+                .iter()
+                .zip(weights)
+                .fold(T::ZERO, |s, (&h, w)| s + h * w))
+        }
+        "degree_days_from_bins" => {
+            let kind = if v == "cooling" {
+                DegreeDayKind::Cooling
+            } else {
+                DegreeDayKind::Heating
+            };
+            degree_days_from_bins(&l[0], &l[1], a[0], kind)
+        }
+        "bin_energy" => bin_energy(&l[0], &l[1], a[0], a[1], a[2]),
+        "ach_from_decay" => ach_from_decay(a[0], a[1], a[2], a[3]),
+        "ach_from_constant_injection" => ach_from_constant_injection(a[0], a[1], a[2], a[3]),
+        "ach_from_decay_series" => ach_from_decay_series(&l[0], &l[1], a[0]),
+        "neutral_level" | "stack_flows" => {
+            let leaks: Vec<[T; 3]> = l[0].chunks_exact(3).map(|p| [p[0], p[1], p[2]]).collect();
+            if name == "neutral_level" {
+                neutral_level(&leaks, a[0], a[1], a[2], a[3])
+            } else {
+                stack_flows(
+                    &leaks,
+                    a[0],
+                    a[1],
+                    a[2],
+                    a[3],
+                    &mut vec![T::ZERO; leaks.len()],
+                )
+            }
+        }
+        "degree_day_regression" | "variable_base_fit" => {
+            let (k, i) = v.split_once('/').expect("kind/index");
+            let kind = if k == "heating" {
+                DegreeDayKind::Heating
+            } else {
+                DegreeDayKind::Cooling
+            };
+            let i: usize = i.parse().expect("index");
+            if name == "degree_day_regression" {
+                Ok(degree_day_regression(&l[0], &l[1], a[0], kind)?[i])
+            } else {
+                let (mut steps, mut count) = (0_usize, T::ZERO);
+                while count < a[2] {
+                    count = count + T::ONE;
+                    steps += 1;
+                }
+                Ok(variable_base_fit(&l[0], &l[1], kind, a[0], a[1], steps)?[i])
+            }
+        }
+        "rc1_simulate" | "rc1_heat_for_setpoints" => {
+            let mut out = vec![T::ZERO; l[0].len()];
+            if name == "rc1_simulate" {
+                rc1_simulate(a[0], a[1], a[2], a[3], &l[0], &l[1], &mut out)?;
+            } else {
+                rc1_heat_for_setpoints(a[0], a[1], a[2], a[3], &l[0], &l[1], &mut out)?;
+            }
+            Ok(out[out.len() - 1])
+        }
+        "two_node_simulate" => {
+            let mut out = vec![[T::ZERO; 2]; l[0].len()];
+            two_node_simulate(&node(a), a[5], [a[6], a[7]], &l[0], &l[1], &l[2], &mut out)?;
+            Ok(out[out.len() - 1][pick(v)])
+        }
         other => panic!("no call for {other}"),
     }
 }
@@ -360,7 +445,7 @@ fn every_oracle_function_has_three_to_six_fresh_sets_per_variant() {
     }
     let names: std::collections::BTreeSet<&str> = counts.keys().map(|k| k.0.as_str()).collect();
     assert!(
-        names.len() >= 46,
+        names.len() >= 59,
         "only {} functions have fresh points",
         names.len()
     );
