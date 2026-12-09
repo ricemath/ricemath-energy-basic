@@ -178,12 +178,200 @@ def day_oracle(mod: types.ModuleType, fam: str, fn: str, a: list[float]) -> Mpf 
     return o
 
 
+def f32(v: float) -> float:
+    """Return v rounded to f32 (one input row serves both types)."""
+    return float(np.float32(v))
+
+
+def line(fn: str, variant: str, a: list[float], lists: list[list[float]], o: Mpf, scale: Mpf,
+         k: int) -> str:
+    """Return one tsv row: scalar arguments, lists joined by '|', oracle, scale and k."""
+    cols = fmt(a, lists)
+    return "\t".join([fn, variant, *cols, str(mp.nstr(o, 17, min_fixed=-400, max_fixed=400)),
+                      repr(float(scale)), "-", str(k)])
+
+
+def mpl(xs: list[float]) -> list[Mpf]:
+    """Return the values as exact mpmath numbers."""
+    return [mp.mpf(v) for v in xs]
+
+
+def bins_rows(rng: np.random.Generator) -> list[str]:
+    """Fresh rows of temperature_bins (weighted count), degree_days_from_bins and bin_energy."""
+    out = []
+    for i in range(PER_FUNCTION):
+        n = 6 + 3 * i
+        t = [f32(rng.uniform(-20, 30)) for _ in range(n)]
+        h = [float(rng.integers(1, 25)) for _ in range(n)]
+        low, width = f32(rng.uniform(-12, -8)), f32(rng.uniform(1.5, 3.5))
+        nb = 4 + i
+        edges = [mp.mpf(low) + j * mp.mpf(width) for j in range(1, nb)]
+        if any(abs(mp.mpf(v) - e) < 1e-3 for v in t for e in edges):
+            continue
+        hb = [float(rng.integers(0, 5)) for _ in range(nb)]
+        o = mp.mpf(0)
+        for j, c in enumerate(hb):
+            o += (j + 1) * c
+        for v in t:
+            o += 1 + sum(mp.mpf(v) >= e for e in edges)
+        out.append(line("temperature_bins", "weighted", [low, width], [t, hb], o,
+                        abs(o) + sum(map(abs, hb)) + abs(low) + width, 16))
+        base = f32(rng.uniform(15, 20))
+        for kind in ("heating", "cooling"):
+            d = [(mp.mpf(base) - mp.mpf(v)) if kind == "heating" else (mp.mpf(v) - mp.mpf(base))
+                 for v in t]
+            terms = [mp.mpf(x) * max(y, 0) for x, y in zip(h, d, strict=True)]
+            o = sum(terms) / 24
+            out.append(line("degree_days_from_bins", kind, [base], [t, h], o,
+                            abs(o) + sum(terms) / 24 + abs(base), 64))
+        ua, bal, eff = f32(rng.uniform(0.5, 4)), f32(rng.uniform(12, 20)), f32(rng.uniform(.5, 1))
+        terms = [mp.mpf(x) * mp.mpf(ua) * (mp.mpf(bal) - mp.mpf(v)) / mp.mpf(eff)
+                 for x, v in zip(h, t, strict=True) if bal > v]
+        o = sum(terms)
+        out.append(line("bin_energy", "-", [ua, bal, eff], [t, h], o, abs(o) + sum(terms), 64))
+    return out
+
+
+def tracer_rows(rng: np.random.Generator) -> list[str]:
+    """Fresh rows of the tracer gas functions, values from evaluate_mp of gen_tracer_gas."""
+    mod = importlib.import_module("gen_tracer_gas")
+    out = []
+    for i in range(PER_FUNCTION):
+        co = f32(rng.uniform(380, 440))
+        c0 = f32(co + rng.uniform(400, 1500))
+        c1 = f32(co + (c0 - co) * rng.uniform(0.2, 0.8))
+        dt = f32(rng.uniform(0.2, 2.0))
+        rate, vol = f32(rng.uniform(1, 9)), f32(rng.uniform(60, 400))
+        conc = f32(co + rng.uniform(5, 50))
+        times = [f32(0.3 * j + rng.uniform(0, 0.05)) for j in range(3 + i)]
+        ach = rng.uniform(0.3, 2)
+        conc_s = [f32(co + (c0 - co) * np.exp(-ach * v) * (1 + rng.uniform(-.02, .02)))
+                  for v in times]
+        for fn, a, lists in (("ach_from_decay", [c0, c1, co, dt], []),
+                             ("ach_from_constant_injection", [rate, conc, co, vol], []),
+                             ("ach_from_decay_series", [co], [times, conc_s])):
+            parts = [[v] for v in a] if not lists else [lists[0], lists[1], [co]]
+            o = mod.evaluate_mp(fn, [mpl(p) for p in parts])
+            out.append(line(fn, "-", a, lists, o, mod.scale_of(fn, parts, o), 256))
+    return out
+
+
+def stack_rows(rng: np.random.Generator) -> list[str]:
+    """Fresh rows of neutral_level (level) and stack_flows (inflow); bisection in mpmath."""
+    out = []
+    for count in range(2, 2 + PER_FUNCTION):
+        ti, to = (300.0, 280.0) if count % 2 == 0 else (280.0, 300.0)
+        leaks = []
+        for j in range(count):
+            leaks += [f32(j * 2 - 3 + rng.uniform(-.3, .3)),
+                      f32(0.01 * (j + 1) * rng.uniform(.9, 1.1)),
+                      f32(0.5 + j / 10 * rng.uniform(.9, 1.0))]
+        a = [f32(1.2 * rng.uniform(.95, 1.05)), 9.81, f32(ti * rng.uniform(.99, 1.01)),
+             f32(to * rng.uniform(.99, 1.01))]
+        mrho, mg, mti, mto = mpl(a)
+        zs, cs, ns = (mpl(leaks[x::3]) for x in range(3))
+
+        def flows(h: Mpf, p: tuple = (mrho, mg, mti, mto, zs, cs, ns)) -> list[Mpf]:
+            ps = [p[0] * p[1] * (z - h) * ((p[2] - p[3]) / p[2]) for z in p[4]]
+            return [c * abs(x) ** n * (1 if x > 0 else -1)
+                    for c, n, x in zip(p[5], p[6], ps, strict=True)]
+
+        lo, hi = min(zs), max(zs)
+        low_positive = sum(flows(lo)) > 0
+        for _ in range(250):
+            mid = (lo + hi) / 2
+            if (sum(flows(mid)) > 0) == low_positive:
+                lo = mid
+            else:
+                hi = mid
+        h = (lo + hi) / 2
+        q = flows(h)
+        inflow = -sum(v for v in q if v < 0)
+        out.append(line("neutral_level", "-", a, [leaks], h, abs(h) + 2 * max(map(abs, zs)), 4096))
+        out.append(line("stack_flows", "-", a, [leaks], inflow, abs(inflow) + sum(map(abs, q)),
+                        4096))
+    return out
+
+
+def fit_rows(rng: np.random.Generator) -> list[str]:
+    """Fresh rows of degree_day_regression and variable_base_fit (gen_variable_base code)."""
+    mod = importlib.import_module("gen_variable_base")
+    out = []
+    for i in range(PER_FUNCTION):
+        for kind in ("heating", "cooling"):
+            heating = kind == "heating"
+            t, e = mod.series(rng, 12 + 2 * i, f32(rng.uniform(14, 18)), heating=heating,
+                              dtype=np.float32)
+            base = f32(rng.uniform(12, 20))
+            sc = sum(map(abs, t)) / len(t) + sum(map(abs, e)) / len(e)
+            fit = mod.regress(mpl(t), mpl(e), mp.mpf(base), mp.mpf, heating=heating)
+            if fit is not None:
+                out += [line("degree_day_regression", f"{kind}/{j}", [base], [t, e], o,
+                             abs(o) + sc, 256) for j, o in enumerate(fit)]
+            lo, hi, steps = f32(base - 4), f32(base + 6), 12
+            res = mod.search(t, e, (lo, hi, steps), mp.mpf, heating=heating)
+            if res is None or res[1]:
+                continue
+            out += [line("variable_base_fit", f"{kind}/{j}", [lo, hi, float(steps)], [t, e], o,
+                         abs(o) + sc + hi, 4096) for j, o in enumerate(res[0])]
+    return out
+
+
+def series_rows(rng: np.random.Generator) -> list[str]:
+    """Fresh rows of rc1_simulate, rc1_heat_for_setpoints and two_node_simulate (last step)."""
+    out = []
+    for i in range(PER_FUNCTION):
+        n = 3 + 3 * i
+        r, c = f32(rng.uniform(.002, .01)), f32(rng.uniform(2e5, 5e5))
+        dt, t0 = f32(rng.uniform(60, 3600)), f32(rng.uniform(-5, 5))
+        to = [f32(rng.uniform(-8, 8)) for _ in range(n)]
+        q = [f32(rng.uniform(0, 300)) for _ in range(n)]
+        ts = [f32(rng.uniform(15, 22)) for _ in range(n)]
+        mr, mc, md = mpl([r, c, dt])
+        e = -mp.expm1(-md / (mr * mc))
+        s, scale = mp.mpf(t0), abs(mp.mpf(t0))
+        for x, y in zip(to, q, strict=True):
+            ss = mp.mpf(x) + mr * mp.mpf(y)
+            scale += abs(ss - s) + md / (mr * mc)
+            s = s + (ss - s) * e
+        out.append(line("rc1_simulate", "-", [r, c, dt, t0], [to, q], s, scale, 256))
+        s, scale = mp.mpf(t0), abs(mp.mpf(t0))
+        for x, y in zip(to, ts, strict=True):
+            ss = s + (mp.mpf(y) - s) / e
+            last = (ss - mp.mpf(x)) / mr
+            scale += abs(mp.mpf(y) - s) / e + abs(last)
+            s = mp.mpf(y)
+        out.append(line("rc1_heat_for_setpoints", "-", [r, c, dt, t0], [to, ts], last, scale, 256))
+        net = [f32(rng.uniform(3, 6)), f32(rng.uniform(7, 12)), f32(rng.uniform(.8, 1.2)),
+               f32(rng.uniform(.4, .6)), f32(rng.uniform(.2, .3))]
+        d2, st = f32(rng.uniform(.2, 1.5)), [f32(rng.uniform(15, 22)), f32(rng.uniform(10, 20))]
+        qa = [f32(rng.uniform(-2, 2)) for _ in range(n)]
+        qm = [f32(rng.uniform(-2, 2)) for _ in range(n)]
+        mca, mcm, mgao, mgam, mgmo = mpl(net)
+        mat = mp.matrix([[-(mgao + mgam) / mca, mgam / mca], [mgam / mcm, -(mgam + mgmo) / mcm]])
+        prop = mp.expm(mat * mp.mpf(d2))
+        x = mp.matrix(mpl(st))
+        scale = abs(x[0]) + abs(x[1])
+        for k in range(n):
+            b = mp.matrix([(mgao * mp.mpf(to[k]) + mp.mpf(qa[k])) / mca,
+                           (mgmo * mp.mpf(to[k]) + mp.mpf(qm[k])) / mcm])
+            ss = -(mp.inverse(mat) * b)
+            x = ss + prop * (x - ss)
+            scale += abs(ss[0]) + abs(ss[1]) + abs(x[0]) + abs(x[1])
+        out += [line("two_node_simulate", v, [*net, d2, *st], [to, qa, qm], x[j], scale, 1024)
+                for j, v in enumerate(("air", "mass"))]
+    return out
+
+
 def all_families(seen: set[tuple]) -> list[str]:
     """Return the fresh rows of the families that have their own oracle module."""
     frng = np.random.default_rng(20261209)
     out: list[str] = []
     for fam in ("triangle", "sine_cutoff", "hitchin", "wind_profile"):
         out += family_rows(fam, seen, frng)
+    setattr(mp.mp, PREC_ATTR, 60)
+    for maker in (bins_rows, tracer_rows, stack_rows, fit_rows, series_rows):
+        out += maker(frng)
     return out
 
 
