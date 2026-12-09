@@ -126,7 +126,16 @@ pub fn error_for_core(py: Python<'_>, e: &Error) -> PyResult<PyErr> {
 /// Returns the Python error if a class or an attribute cannot be made.
 pub fn error_at(py: Python<'_>, e: &Error, parameters: &[&str]) -> PyResult<PyErr> {
     let (status, field, reason) = core_status(e);
-    let position = parameters.iter().position(|p| *p == field);
+    // A field of a grouped argument (a network or a day pair) points at that argument.
+    let alias = match field {
+        "c_air" | "c_mass" | "g_air_out" | "g_air_mass" | "g_mass_out" => "net",
+        "t_min" | "t_max" => "days",
+        _ => field,
+    };
+    let position = parameters
+        .iter()
+        .position(|p| *p == field)
+        .or_else(|| parameters.iter().position(|p| *p == alias));
     let code = position.map_or(status, |i| {
         status | i32::try_from(i + 1).map_or(0, |n| n << 8)
     });
