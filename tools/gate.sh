@@ -320,6 +320,10 @@ else
   echo "SKIPPED: setuptools or wheel is not installed"
 fi
 
+step "Python: pyo3 module build, clippy and tests (python/pyo3)"
+cargo clippy --offline --locked --quiet --all-targets --manifest-path python/pyo3/Cargo.toml -- -D warnings
+python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
+
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 mkdir -p target/go-cache target/xdg-cache
 export GOCACHE="$PWD/target/go-cache"

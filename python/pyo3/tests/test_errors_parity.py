@@ -82,7 +82,7 @@ def test_error_classes_match_ctypes(built: dict) -> None:
     """Each pyo3 class has the name, base chain, fields and status number of the ctypes class."""
     layer = ctypes_layer()
     seen = probe(built["site"], [1, 2, 0x201])
-    # InvalidInputError(EnergyBasicError, ValueError), NoValueError(EnergyBasicError, ArithmeticError)
+    # Both subclasses have the base class and one builtin class, as in the ctypes layer.
     assert seen["classes"]["InvalidInputError"] == layer_bases(layer, "InvalidInputError")
     assert seen["classes"]["NoValueError"] == layer_bases(layer, "NoValueError")
     assert seen["classes"]["EnergyBasicError"] == layer_bases(layer, "EnergyBasicError")
