@@ -14,6 +14,18 @@ use ricemath_energy_basic::{
     ua_from_energy, wind_pressure,
 };
 
+use ricemath_energy_basic::daily::{
+    cdd_double_triangle, cdd_single_triangle, hdd_double_triangle, hdd_single_triangle,
+};
+use ricemath_energy_basic::monthly::{cdd_monthly_hitchin, hdd_monthly_hitchin};
+use ricemath_energy_basic::power_law::{
+    wind_pressure_at_height, wind_speed_log_law, wind_speed_power_law, wind_speed_site,
+};
+use ricemath_energy_basic::sine::{
+    cdd_double_sine_horizontal, cdd_double_sine_vertical, cdd_single_sine_horizontal,
+    cdd_single_sine_vertical,
+};
+
 fn node<T: Float>(a: &[T]) -> TwoNode<T> {
     TwoNode {
         c_air: a[0],
@@ -83,6 +95,20 @@ fn call<T: Float>(name: &str, v: &str, a: &[T], l: &[Vec<T>]) -> Result<T, Error
         "two_node_step" => {
             Ok(two_node_step(&node(a), a[5], [a[6], a[7]], a[8], a[9], a[10])?[pick(v)])
         }
+        "hdd_single_triangle" => hdd_single_triangle(a[0], a[1], a[2]),
+        "cdd_single_triangle" => cdd_single_triangle(a[0], a[1], a[2]),
+        "hdd_double_triangle" => hdd_double_triangle(a[0], a[1], a[2], a[3]),
+        "cdd_double_triangle" => cdd_double_triangle(a[0], a[1], a[2], a[3]),
+        "cdd_single_sine_horizontal" => cdd_single_sine_horizontal(a[0], a[1], a[2], a[3]),
+        "cdd_single_sine_vertical" => cdd_single_sine_vertical(a[0], a[1], a[2], a[3]),
+        "cdd_double_sine_horizontal" => cdd_double_sine_horizontal(a[0], a[1], a[2], a[3], a[4]),
+        "cdd_double_sine_vertical" => cdd_double_sine_vertical(a[0], a[1], a[2], a[3], a[4]),
+        "hdd_monthly_hitchin" => hdd_monthly_hitchin(a[0], a[1], a[2], a[3]),
+        "cdd_monthly_hitchin" => cdd_monthly_hitchin(a[0], a[1], a[2], a[3]),
+        "wind_speed_power_law" => wind_speed_power_law(a[0], a[1], a[2], a[3]),
+        "wind_speed_log_law" => wind_speed_log_law(a[0], a[1], a[2], a[3]),
+        "wind_speed_site" => wind_speed_site(a[0], a[1], a[2], a[3], a[4], a[5], a[6]),
+        "wind_pressure_at_height" => wind_pressure_at_height(a[0], a[1], a[2], a[3], a[4], a[5]),
         other => panic!("no call for {other}"),
     }
 }
@@ -114,7 +140,8 @@ fn fresh<T: Float>() -> usize {
         let f: Vec<&str> = line.split('\t').collect();
         let (a, l) = (common::args::<T>(f[2]), common::lists::<T>(f[3]));
         let (o, scale) = (common::num(f[4]), common::num(f[5]));
-        let bound = k_of::<T>(f[0], f[1]) * T::EPSILON.to_f64() * scale;
+        let k = f.get(7).map_or_else(|| k_of::<T>(f[0], f[1]), |k| common::num(k));
+        let bound = k * T::EPSILON.to_f64() * scale;
         n += 1;
         match call(f[0], f[1], &a, &l) {
             Ok(y) => {
@@ -326,7 +353,7 @@ fn every_oracle_function_has_three_to_six_fresh_sets_per_variant() {
     }
     let names: std::collections::BTreeSet<&str> = counts.keys().map(|k| k.0.as_str()).collect();
     assert!(
-        names.len() >= 32,
+        names.len() >= 46,
         "only {} functions have fresh points",
         names.len()
     );
