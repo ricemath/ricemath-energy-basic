@@ -1,13 +1,13 @@
 """Names that vulture reports as unused but that a runtime reads.
 
 Dataclass fields and enum members are public API. `argtypes` and `restype` are read by ctypes.
-The `_f32` functions are exported through `globals()` in `pyrmenergybasic/__init__.py`.
+The `_f32` functions are exported through `globals()` in `pyrmathenergybasic/__init__.py`.
 `has_ext_modules` is a setuptools Distribution override that bdist_wheel calls.
 """
 
 from setuptools.dist import Distribution
 
-from pyrmenergybasic import _general, _native
+from pyrmathenergybasic import _general, _native
 
 
 def names_read_at_run_time(node: _general.TwoNode) -> tuple[object, ...]:

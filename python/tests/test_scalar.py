@@ -9,7 +9,7 @@ import pytest
 
 # isort: split
 
-import pyrmenergybasic as energy
+import pyrmathenergybasic as energy
 
 ROOT = Path(__file__).resolve().parents[2]
 

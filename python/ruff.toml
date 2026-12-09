@@ -1,11 +1,11 @@
 extend = "../tools/lint/ruff.toml"
 
 [lint.isort]
-known-first-party = ["pyrmenergybasic"]
+known-first-party = ["pyrmathenergybasic"]
 
 [lint.per-file-ignores]
-"**/pyrmenergybasic/__init__.pyi" = ["PLR0913", "PLR0917"]
+"**/pyrmathenergybasic/__init__.pyi" = ["PLR0913", "PLR0917"]
 # These public signatures mirror the six-input Rust and C two-node step.
-"**/pyrmenergybasic/_general.py" = ["PLR0913", "PLR0917"]
+"**/pyrmathenergybasic/_general.py" = ["PLR0913", "PLR0917"]
 # setup.py runs the cargo found on PATH with a fixed argument list to build the C library.
 "setup.py" = ["S603"]

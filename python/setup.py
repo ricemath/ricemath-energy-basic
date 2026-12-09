@@ -1,4 +1,4 @@
-"""Build the C library with cargo and put it inside the pyrmenergybasic wheel."""
+"""Build the C library with cargo and put it inside the pyrmathenergybasic wheel."""
 
 import os
 import shutil
@@ -35,7 +35,7 @@ class BuildWithLibrary(build_py):
         # rustup installs cargo in ~/.cargo/bin, which a build PATH may leave out.
         cargo = shutil.which("cargo") or shutil.which("cargo", path=Path.home() / ".cargo/bin")
         if cargo is None:
-            message = "cargo is required to build the pyrmenergybasic wheel"
+            message = "cargo is required to build the pyrmathenergybasic wheel"
             raise RuntimeError(message)
         command = [cargo, "build", "--release", "--locked", "-p", "ricemath-energy-basic-capi"]
         subprocess.run(command, cwd=ROOT, check=True)
@@ -45,7 +45,7 @@ class BuildWithLibrary(build_py):
         if not library.is_file():
             message = f"C library missing after cargo build: {library}"
             raise FileNotFoundError(message)
-        destination = Path(self.build_lib) / "pyrmenergybasic" / "_lib"
+        destination = Path(self.build_lib) / "pyrmathenergybasic" / "_lib"
         destination.mkdir(parents=True, exist_ok=True)
         shutil.copy2(library, destination / LIBRARY)
 

@@ -3,19 +3,19 @@
 ## Status
 
 Parts 1 to 5 are done: the package, scalar and structured calls, fixture replay,
-thread checks, and this checked example. The package `python/pyrmenergybasic`
-is built as platform wheels named `pyrmenergybasic` with the C library inside
+thread checks, and this checked example. The package `python/pyrmathenergybasic`
+is built as platform wheels named `pyrmathenergybasic` with the C library inside
 (`.github/workflows/wheels.yml`); the gate builds, installs and replays the wheel
 of the host.
 
 ## Install
 
 ```sh
-pip install pyrmenergybasic
+pip install pyrmathenergybasic
 ```
 
 ```python
-import pyrmenergybasic
+import pyrmathenergybasic
 ```
 
 The wheel is `py3-none-<platform>` and has no runtime dependency. The package
