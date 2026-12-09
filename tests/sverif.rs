@@ -262,10 +262,21 @@ fn degree_day_energy_and_ua_round_trip() {
                 let e = degree_day_energy(ua, dd, eff).unwrap();
                 let back = ua_from_energy(e, dd, eff).unwrap();
                 assert!((back - ua).abs() <= 1e-12 * ua, "f64 {ua} {dd} {eff}");
-                let ef = degree_day_energy(ua as f32, dd as f32, eff as f32).unwrap();
-                let bf = ua_from_energy(ef, dd as f32, eff as f32).unwrap();
+                let ef = degree_day_energy(
+                    <f32 as Float>::from_f64(ua),
+                    <f32 as Float>::from_f64(dd),
+                    <f32 as Float>::from_f64(eff),
+                )
+                .unwrap();
+                let bf = ua_from_energy(
+                    ef,
+                    <f32 as Float>::from_f64(dd),
+                    <f32 as Float>::from_f64(eff),
+                )
+                .unwrap();
                 assert!(
-                    (bf - ua as f32).abs() <= 1e-5 * ua as f32,
+                    (bf - <f32 as Float>::from_f64(ua)).abs()
+                        <= 1e-5 * <f32 as Float>::from_f64(ua),
                     "f32 {ua} {dd} {eff}"
                 );
             }
