@@ -18,7 +18,7 @@ pip install pyrmathenergybasic
 import pyrmathenergybasic
 ```
 
-The wheel is built by maturin (`cp311-abi3-<platform>`) and has no runtime dependency. It
+The PyPI page of the package shows [python/README.md](../python/README.md). The wheel is built by maturin (`cp311-abi3-<platform>`) and has no runtime dependency. It
 uses the compiled pyo3 module `pyrmathenergybasic._native_pyo3` and also holds the ctypes
 layer and the C library. `import pyrmathenergybasic` takes the compiled module when it
 imports, and the ctypes layer otherwise (a checkout without a wheel build);
