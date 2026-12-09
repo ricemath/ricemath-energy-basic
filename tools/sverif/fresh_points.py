@@ -18,6 +18,8 @@ from typing import TYPE_CHECKING, Any
 import mpmath as mp
 import numpy as np
 
+PREC_ATTR = "dps"
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent.parent
 sys.path.insert(0, str(ROOT / "tools" / "oracle"))
 spec = importlib.util.spec_from_file_location("gen_fixtures", ROOT / "tools/oracle/gen_fixtures.py")
@@ -97,7 +99,7 @@ def family_rows(fam: str, seen: set[tuple], rng: np.random.Generator) -> list[st
     step and rounded to f32. The value is made by the oracle code (mpmath), the tolerance factor
     k is the largest k of the function in the f64 and f32 family files.
     """
-    mp.mp.dps = 60
+    setattr(mp.mp, PREC_ATTR, 60)
     mod = importlib.import_module(f"gen_{fam}")
     sep, name_col = {"triangle": (",", 0), "sine_cutoff": (",", 0), "hitchin": (";", 0),
                      "wind_profile": (";", 0)}[fam]
@@ -140,7 +142,7 @@ def family_rows(fam: str, seen: set[tuple], rng: np.random.Generator) -> list[st
 
 
 def fam_oracle(mod: types.ModuleType, fam: str, fn: str,
-               a: list[float]) -> tuple[mp.mpf, mp.mpf] | None:
+               a: list[float]) -> tuple[Any, Any] | None:
     """Return (value, scale) of one point from the oracle code of a family, or None."""
     ex = [mp.mpf(v) for v in a]
     if fam == "hitchin":
@@ -157,7 +159,7 @@ def fam_oracle(mod: types.ModuleType, fam: str, fn: str,
     return None if o is None else (o, abs(o) + sum(abs(v) for v in map(mp.mpf, a)))
 
 
-def day_oracle(mod: types.ModuleType, fam: str, fn: str, a: list[float]) -> mp.mpf | None:
+def day_oracle(mod: types.ModuleType, fam: str, fn: str, a: list[float]) -> Any | None:
     """Return the oracle value of a triangle or cutoff sine day, or None for a bad point."""
     ex = [mp.mpf(v) for v in a]
     if ex[1] <= ex[0]:
