@@ -1,0 +1,1 @@
+Plan: extend tools/sverif/fresh_points.py with 6 families (bins, tracer_gas, neutral_level, variable_base, rc1_series, rc2_series) using tools/oracle gen_* oracle code; add call arms in tests/sverif.rs; regenerate tsv; run gate.
