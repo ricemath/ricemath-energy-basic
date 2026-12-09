@@ -92,4 +92,5 @@ export interface EnergyBasic {
   f64: Functions;
   f32: Functions;
 }
-export function load(source: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<EnergyBasic>;
+/** With no argument, loads energy-basic.wasm packaged next to the .js file. */
+export function load(source?: ArrayBuffer | ArrayBufferView | WebAssembly.Module): Promise<EnergyBasic>;

@@ -24,11 +24,13 @@ jobs:
           registry-url: https://registry.npmjs.org
       # npm trusted publishing needs npm 11.5.1 or later.
       - run: npm install -g npm@11.5.1
+      - run: bash wasm/build-npm.sh --locked
       - name: Replay the recorded results through the wrapper
         run: |
           mkdir -p target/wasm
           cargo run --locked --quiet -p ricemath-energy-basic-wasm --example fixture_results > target/wasm/fixture_results.tsv
           node wasm/tests/replay.mjs wasm/js/energy-basic.wasm < target/wasm/fixture_results.tsv
+      - run: node --test wasm/tests/package.mjs
       - name: Check the tag matches the package version
         if: github.ref_type == 'tag'
         env:
@@ -59,6 +61,12 @@ jobs:
           node-version: 22
           registry-url: https://registry.npmjs.org
       - run: npm install -g npm@11.5.1
+      - name: Install Rust with the wasm32-unknown-unknown target
+        run: |
+          rustup toolchain install 1.100.1 --profile minimal --target wasm32-unknown-unknown
+          rustup default 1.100.1
+          rustup override set 1.100.1
+      - run: bash wasm/build-npm.sh --locked
       - name: Check the tag matches the package version
         env:
           REF_NAME: ${{ github.ref_name }}

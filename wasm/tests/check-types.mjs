@@ -25,7 +25,7 @@ assert.deepEqual([...new Set(functions)], Object.keys(m.f64).sort(), 'Functions 
 assert.deepEqual([...new Set(functions)], Object.keys(m.f32).sort(), 'Functions / f32');
 assert.deepEqual(members('EnergyBasic'), Object.keys(m).sort(), 'EnergyBasic');
 const pkg = JSON.parse(packageText);
-assert.equal(pkg.private, true);
+assert.equal(Object.hasOwn(pkg, 'private'), false, 'the npm package is publishable');
 assert.equal(pkg.name, '@ricemath/energy-basic');
 assert.equal(pkg.type, 'module');
 assert.equal(Object.hasOwn(pkg, 'dependencies'), false);
