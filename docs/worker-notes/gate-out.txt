@@ -1598,3 +1598,42 @@ all doctests ran in 0.59s; merged doctests compilation took 0.57s
 == WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)
     Finished `release` profile [optimized] target(s) in 0.03s
 types check: 3 exports, 3 declarations, 67 members match
+wasm replay: 13524 fixture rows with equal bits (f64 6766, f32 6758), 3 wrapper checks
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: ruff check and ruff format --check (python/)
+I001 [*] Import block is un-sorted or un-formatted
+  --> python/tests/test_readme.py:3:1
+   |
+ 1 |   """Check the PyPI long description: example output, sections, links and the readme key."""
+ 2 |
+ 3 | / import contextlib
+ 4 | | import io
+ 5 | | import re
+ 6 | | import runpy
+ 7 | | import tempfile
+ 8 | | from pathlib import Path
+ 9 | |
+10 | | import tomllib
+   | |______________^
+11 |
+12 |   ROOT = Path(__file__).resolve().parents[2]
+   |
+help: Organize imports
+   |
+7  | import tempfile
+   - from pathlib import Path
+   -
+8  | import tomllib
+9  + from pathlib import Path
+10 |
+   |
+
+Found 1 error.
+[*] 1 fixable with `--fix`.
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [ 23%]
+...........................................................EEEEEE....... [ 46%]
+............
