@@ -369,6 +369,394 @@ fn every_oracle_function_has_three_to_six_fresh_sets_per_variant() {
     }
 }
 
+// ---------------------------------------------------------------------------------------------
+// F2 of docs/sverif/report.md: argument-table edge tests (D3) and property sweeps (D4).
+// Inputs are built by the tests from the formulas of the specs, never typed from a fixture.
+
+/// Domain of an argument as the `range_note` says: `P` positive, `N` non-negative, `F` finite, `U` for `n` in (0, 1].
+#[derive(Clone, Copy, PartialEq)]
+enum R {
+    P,
+    N,
+    F,
+    U,
+}
+
+type Func = fn(&[f64]) -> Result<f64, Error>;
+type Args = Vec<(&'static str, R, f64)>;
+
+#[rustfmt::skip]
+fn table() -> Vec<(&'static str, Func, Args)> {
+    use R::{F, N, P, U};
+    let day: Args = vec![("t_min", F, 5.0), ("t_max", F, 15.0), ("base", F, 10.0)];
+    let day2: Args = vec![("t_min", F, 5.0), ("t_max", F, 15.0), ("t_min_next", F, 6.0), ("base", F, 10.0)];
+    let net = |extra: Args| {
+        let mut v: Args = vec![("c_air", P, 1e5), ("c_mass", P, 1e7), ("g_air_out", N, 20.0), ("g_air_mass", N, 50.0), ("g_mass_out", N, 5.0)];
+        v.extend(extra);
+        v
+    };
+    vec![
+        ("hdd_mean", |a| hdd_mean(a[0], a[1], a[2]), day.clone()),
+        ("cdd_mean", |a| cdd_mean(a[0], a[1], a[2]), day.clone()),
+        ("hdd_met_office", |a| hdd_met_office(a[0], a[1], a[2]), day.clone()),
+        ("cdd_met_office", |a| cdd_met_office(a[0], a[1], a[2]), day.clone()),
+        ("hdd_single_sine", |a| hdd_single_sine(a[0], a[1], a[2]), day.clone()),
+        ("cdd_single_sine", |a| cdd_single_sine(a[0], a[1], a[2]), day.clone()),
+        ("hdd_single_triangle", |a| hdd_single_triangle(a[0], a[1], a[2]), day.clone()),
+        ("cdd_single_triangle", |a| cdd_single_triangle(a[0], a[1], a[2]), day.clone()),
+        ("hdd_double_sine", |a| hdd_double_sine(a[0], a[1], a[2], a[3]), day2.clone()),
+        ("cdd_double_sine", |a| cdd_double_sine(a[0], a[1], a[2], a[3]), day2.clone()),
+        ("hdd_double_triangle", |a| hdd_double_triangle(a[0], a[1], a[2], a[3]), day2.clone()),
+        ("cdd_double_triangle", |a| cdd_double_triangle(a[0], a[1], a[2], a[3]), day2.clone()),
+        ("hdd_monthly_erbs", |a| hdd_monthly_erbs(a[0], a[1], a[2], a[3]), vec![("t_mean", F, 8.0), ("sigma", P, 3.0), ("base", F, 15.0), ("days", P, 31.0)]),
+        ("cdd_monthly_erbs", |a| cdd_monthly_erbs(a[0], a[1], a[2], a[3]), vec![("t_mean", F, 18.0), ("sigma", P, 3.0), ("base", F, 15.0), ("days", P, 31.0)]),
+        ("balance_point", |a| balance_point(a[0], a[1], a[2]), vec![("t_set", F, 20.0), ("gains", F, 500.0), ("ua", P, 200.0)]),
+        ("degree_day_energy", |a| degree_day_energy(a[0], a[1], a[2]), vec![("ua", N, 200.0), ("degree_days", N, 2000.0), ("efficiency", P, 0.9)]),
+        ("ua_from_energy", |a| ua_from_energy(a[0], a[1], a[2]), vec![("energy", N, 1e6), ("degree_days", P, 2000.0), ("efficiency", P, 0.9)]),
+        ("sherman_grimsrud_flow", |a| sherman_grimsrud_flow(a[0], a[1], a[2], a[3], a[4]), vec![("ela", N, 500.0), ("dt", F, 10.0), ("wind", N, 4.0), ("c_stack", N, 7e-5), ("c_wind", N, 3e-4)]),
+        ("enhanced_flow", |a| enhanced_flow(a[0], a[1], a[2], a[3], a[4], a[5], a[6]), vec![("c", N, 0.3), ("n", U, 0.65), ("dt", F, 10.0), ("wind", N, 4.0), ("c_stack", N, 0.1), ("c_wind", N, 0.2), ("shelter", N, 0.8)]),
+        ("air_changes_per_hour", |a| air_changes_per_hour(a[0], a[1]), vec![("flow", N, 0.05), ("volume", P, 300.0)]),
+        ("stack_pressure", |a| stack_pressure(a[0], a[1], a[2], a[3], a[4]), vec![("rho_out", P, 1.2), ("g", P, 9.8), ("height", F, 5.0), ("t_in", P, 293.0), ("t_out", P, 273.0)]),
+        ("wind_pressure", |a| wind_pressure(a[0], a[1], a[2]), vec![("rho", P, 1.2), ("cp", F, 0.6), ("speed", N, 5.0)]),
+        ("power_law_flow", |a| power_law_flow(a[0], a[1], a[2]), vec![("c", N, 0.3), ("n", U, 0.65), ("dp", F, 4.0)]),
+        ("leakage_area", |a| leakage_area(a[0], a[1], a[2], a[3], a[4]), vec![("c", N, 0.3), ("n", U, 0.65), ("dp_ref", P, 4.0), ("rho", P, 1.2), ("cd", P, 0.6)]),
+        ("superpose_flows", |a| superpose_flows(a[0], a[1], a[2], a[3]), vec![("q_stack", N, 0.2), ("q_wind", N, 0.3), ("n", U, 0.65), ("b", F, 0.1)]),
+        ("wind_speed_power_law", |a| wind_speed_power_law(a[0], a[1], a[2], a[3]), vec![("speed_ref", N, 5.0), ("z_ref", P, 10.0), ("z", P, 30.0), ("alpha", N, 0.2)]),
+        ("wind_speed_log_law", |a| wind_speed_log_law(a[0], a[1], a[2], a[3]), vec![("speed_ref", N, 5.0), ("z_ref", P, 10.0), ("z", P, 30.0), ("z0", P, 0.1)]),
+        ("rc1_time_constant", |a| rc1_time_constant(a[0], a[1]), vec![("r", P, 0.01), ("c", P, 1e6)]),
+        ("rc1_steady", |a| rc1_steady(a[0], a[1], a[2]), vec![("r", P, 0.01), ("t_out", F, 5.0), ("q", F, 300.0)]),
+        ("rc1_step", |a| rc1_step(a[0], a[1], a[2], a[3], a[4], a[5]), vec![("r", P, 0.01), ("c", P, 1e6), ("dt", N, 3600.0), ("t0", F, 18.0), ("t_out", F, 5.0), ("q", F, 300.0)]),
+        ("rc1_heat_for_setpoint", |a| rc1_heat_for_setpoint(a[0], a[1], a[2], a[3], a[4], a[5]), vec![("r", P, 0.01), ("c", P, 1e6), ("dt", P, 3600.0), ("t0", F, 18.0), ("t_out", F, 5.0), ("t_set", F, 21.0)]),
+        ("two_node_time_constants", |a| Ok(two_node_time_constants(&node(a))?[0]), net(vec![])),
+        ("two_node_steady", |a| Ok(two_node_steady(&node(a), a[5], a[6], a[7])?[0]), net(vec![("t_out", F, 5.0), ("q_air", F, 100.0), ("q_mass", F, 50.0)])),
+        ("two_node_step", |a| Ok(two_node_step(&node(a), a[5], [a[6], a[7]], a[8], a[9], a[10])?[0]), net(vec![("dt", N, 3600.0), ("state", F, 18.0), ("state", F, 17.0), ("t_out", F, 5.0), ("q_air", F, 100.0), ("q_mass", F, 50.0)])),
+    ]
+}
+
+fn expect_invalid(rule: R, v: f64) -> bool {
+    if !v.is_finite() {
+        return true;
+    }
+    match rule {
+        R::P => v <= 0.0,
+        R::N => v < 0.0,
+        R::U => v <= 0.0 || v > 1.0,
+        R::F => false,
+    }
+}
+
+#[test]
+fn every_float_argument_edge_values_follow_the_range_note() {
+    let edge = [
+        f64::NAN,
+        f64::INFINITY,
+        f64::NEG_INFINITY,
+        0.0,
+        -1.0,
+        f64::MIN_POSITIVE / 4.0,
+        f64::MAX,
+        -f64::MAX,
+        1.0,
+    ];
+    for (name, f, args) in table() {
+        let base: Vec<f64> = args.iter().map(|x| x.2).collect();
+        assert!(f(&base).is_ok(), "{name}: base point must be valid");
+        for (i, &(arg, rule, _)) in args.iter().enumerate() {
+            for &v in &edge {
+                let mut a = base.clone();
+                a[i] = v;
+                let r = f(&a);
+                // Never inf or NaN as a value (D3.22).
+                if let Ok(y) = r {
+                    assert!(y.is_finite(), "{name}.{arg}={v:e} returned {y}");
+                }
+                if expect_invalid(rule, v) {
+                    match r {
+                        Err(Error::InvalidInput { name: n, .. }) => {
+                            assert_eq!(n, arg, "{name}.{arg}={v:e} named {n}");
+                        }
+                        other => panic!("{name}.{arg}={v:e}: expected InvalidInput, got {other:?}"),
+                    }
+                } else if let (Err(Error::InvalidInput { name: n, .. }), false) = (
+                    r,
+                    matches!(arg, "t_min" | "t_max" | "t_min_next" | "z" | "z_ref" | "z0"),
+                ) {
+                    // A cross check (for example t_max >= t_min) may name another input,
+                    // but a valid value of this domain must not be named.
+                    assert_ne!(n, arg, "{name}.{arg}={v:e} rejected but valid");
+                }
+            }
+        }
+    }
+}
+
+#[test]
+fn both_error_variants_are_reachable_with_text() {
+    let a = hdd_mean(f64::NAN, 1.0, 1.0).unwrap_err();
+    let b = degree_day_energy(f64::MAX, f64::MAX, 1.0).unwrap_err();
+    assert!(matches!(a, Error::InvalidInput { .. }) && matches!(b, Error::NoValue { .. }));
+    for e in [a, b] {
+        assert!(e.to_string().len() > 10);
+        match e {
+            Error::InvalidInput { name, reason } => assert!(!name.is_empty() && !reason.is_empty()),
+            Error::NoValue { reason } => assert_ne!(reason, ""),
+            _ => panic!("new variant"),
+        }
+    }
+}
+
+#[test]
+fn n_range_ends_in_power_law_and_infiltration() {
+    let fs: [fn(f64) -> Result<f64, Error>; 4] = [
+        |n| power_law_flow(0.3, n, 4.0),
+        |n| leakage_area(0.3, n, 4.0, 1.2, 0.6),
+        |n| superpose_flows(0.2, 0.3, n, 0.0),
+        |n| enhanced_flow(0.3, n, 10.0, 4.0, 0.1, 0.2, 0.8),
+    ];
+    for f in fs {
+        assert_eq!(bad_name(f(0.0)), "n");
+        assert!(f(1.0).is_ok());
+        assert_eq!(bad_name(f(1.0 + f64::EPSILON)), "n");
+    }
+}
+
+#[test]
+fn wind_profile_roughness_and_overflow_errors() {
+    use wind_speed_log_law as log_law;
+    assert_eq!(bad_name(log_law(5.0, 10.0, 30.0, 30.0)), "z0");
+    assert_eq!(bad_name(log_law(5.0, 10.0, 30.0, 10.0)), "z0");
+    assert_eq!(bad_name(log_law(5.0, 10.0, 30.0, 40.0)), "z0");
+    assert!(matches!(
+        wind_speed_power_law(f64::MAX, 1.0, 1e10, 1.0),
+        Err(Error::NoValue { .. })
+    ));
+}
+
+struct Lcg(u64);
+impl Lcg {
+    fn next(&mut self, lo: f64, hi: f64) -> f64 {
+        self.0 = self
+            .0
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        lo + (hi - lo) * (f64::from(u32::try_from(self.0 >> 32).unwrap()) / 4_294_967_296.0)
+    }
+}
+
+type Day = fn(f64, f64, f64) -> Result<f64, Error>;
+
+#[rustfmt::skip]
+fn daily_pairs() -> Vec<(&'static str, Day, Day)> {
+    vec![
+        ("mean", hdd_mean, cdd_mean),
+        ("met_office", hdd_met_office, cdd_met_office),
+        ("sine", hdd_single_sine, cdd_single_sine),
+        ("triangle", hdd_single_triangle, cdd_single_triangle),
+        ("double_sine", |a, b, c| hdd_double_sine(a, b, a, c), |a, b, c| cdd_double_sine(a, b, a, c)),
+        ("double_triangle", |a, b, c| hdd_double_triangle(a, b, a, c), |a, b, c| cdd_double_triangle(a, b, a, c)),
+    ]
+}
+
+#[test]
+fn daily_methods_are_non_negative_and_hdd_minus_cdd_is_base_minus_mean() {
+    let mut g = Lcg(12345);
+    for _ in 0..1000 {
+        let lo = g.next(-30.0, 40.0);
+        let hi = lo + g.next(0.0, 25.0);
+        let base = g.next(-35.0, 45.0);
+        for (name, h, c) in daily_pairs() {
+            let (hd, cd) = (h(lo, hi, base).unwrap(), c(lo, hi, base).unwrap());
+            assert!(hd >= 0.0 && cd >= 0.0, "{name} {lo} {hi} {base}: {hd} {cd}");
+            let want = base - f64::midpoint(lo, hi);
+            assert!(
+                (hd - cd - want).abs() <= 1e-9,
+                "{name} {lo} {hi} {base}: {} vs {want}",
+                hd - cd
+            );
+        }
+    }
+}
+
+#[test]
+fn constant_day_gives_the_positive_part_for_every_method() {
+    let mut g = Lcg(777);
+    for _ in 0..1000 {
+        let t = g.next(-30.0, 40.0);
+        let base = g.next(-35.0, 45.0);
+        for (name, h, c) in daily_pairs() {
+            let (hd, cd) = (h(t, t, base).unwrap(), c(t, t, base).unwrap());
+            assert!(
+                (hd - (base - t).max(0.0)).abs() <= 1e-12,
+                "{name} hdd {t} {base}: {hd}"
+            );
+            assert!(
+                (cd - (t - base).max(0.0)).abs() <= 1e-12,
+                "{name} cdd {t} {base}: {cd}"
+            );
+        }
+    }
+}
+
+#[test]
+fn daily_methods_are_monotone_in_base() {
+    let mut g = Lcg(99);
+    for _ in 0..200 {
+        let lo = g.next(-20.0, 30.0);
+        let hi = lo + g.next(0.0, 20.0);
+        for (name, h, c) in daily_pairs() {
+            let (mut ph, mut pc) = (0.0, f64::INFINITY);
+            for k in 0..60 {
+                let base = -30.0 + f64::from(k);
+                let (hd, cd) = (h(lo, hi, base).unwrap(), c(lo, hi, base).unwrap());
+                assert!(
+                    hd >= ph - 1e-12 && cd <= pc + 1e-12,
+                    "{name} {lo} {hi} {base}"
+                );
+                (ph, pc) = (hd, cd);
+            }
+        }
+    }
+}
+
+#[test]
+fn met_office_has_no_jump_beside_each_case_switch() {
+    let (lo, hi) = (5.0_f64, 15.0_f64);
+    for base in [lo, hi, f64::midpoint(lo, hi)] {
+        for step in [1_i64, -1] {
+            let b = f64::from_bits(base.to_bits().wrapping_add_signed(step));
+            for f in [hdd_met_office::<f64>, cdd_met_office::<f64>] {
+                let (x, y) = (f(lo, hi, base).unwrap(), f(lo, hi, b).unwrap());
+                assert!((x - y).abs() <= 1e-14, "base {base} ulp: {x} {y}");
+            }
+        }
+    }
+}
+
+#[test]
+fn sine_just_below_t_max_is_small_and_stable() {
+    let amp = 5.0;
+    let cdd = cdd_single_sine(0.0, 10.0, 10.0 - 1e-7 * amp).unwrap();
+    assert!((0.0..1e-9).contains(&cdd), "{cdd}");
+    let hdd = hdd_single_sine(0.0, 10.0, 1e-7 * amp).unwrap();
+    assert!((0.0..1e-9).contains(&hdd), "{hdd}");
+}
+
+#[test]
+fn erbs_is_continuous_in_h_and_hdd_minus_cdd_is_exact() {
+    let (sigma, days, base) = (3.0_f64, 31.0_f64, 15.0_f64);
+    let scale = sigma * days.sqrt();
+    let mut prev = f64::INFINITY;
+    for h in [-20.0, -5.0, -1.0, -1e-9, 0.0, 1e-9, 1.0, 5.0, 20.0] {
+        let t = base - h * scale;
+        let hd = hdd_monthly_erbs(t, sigma, base, days).unwrap();
+        let cd = cdd_monthly_erbs(t, sigma, base, days).unwrap();
+        assert!(hd >= 0.0 && cd >= 0.0);
+        assert!(
+            (hd - cd - days * (base - t)).abs() <= 1e-9 * (1.0 + hd + cd),
+            "h={h}"
+        );
+        assert!(
+            hd >= 0.0 && (prev == f64::INFINITY || hd >= prev - 1e-9),
+            "h={h}"
+        );
+        prev = hd;
+    }
+    let a = hdd_monthly_erbs(base - 1e-9 * scale, sigma, base, days).unwrap();
+    let b = hdd_monthly_erbs(base + 1e-9 * scale, sigma, base, days).unwrap();
+    assert!((a - b).abs() < 1e-6);
+}
+
+#[test]
+fn power_law_and_leakage_area_are_inverse_at_the_reference_pressure() {
+    let mut g = Lcg(5);
+    for _ in 0..200 {
+        let (c, n) = (g.next(0.01, 2.0), g.next(0.3, 1.0));
+        let (dp, rho, cd) = (g.next(1.0, 100.0), g.next(1.0, 1.4), g.next(0.4, 1.0));
+        let area = leakage_area(c, n, dp, rho, cd).unwrap();
+        let q = power_law_flow(c, n, dp).unwrap();
+        let want = q * (rho / (2.0 * dp)).sqrt() / cd;
+        assert!((area - want).abs() <= 1e-12 * want, "{c} {n} {dp}");
+        let back = area * cd / (dp.powf(n) * (rho / (2.0 * dp)).sqrt());
+        assert!((back - c).abs() <= 1e-12 * c);
+    }
+}
+
+#[test]
+fn superposition_stack_and_wind_identities() {
+    let mut g = Lcg(8);
+    for _ in 0..200 {
+        let (qs, qw, n) = (g.next(0.0, 5.0), g.next(0.0, 5.0), g.next(0.3, 1.0));
+        let sum = superpose_flows(qs, qw, 1.0, 0.0).unwrap();
+        assert!((sum - (qs + qw)).abs() <= 1e-12 * (1.0 + qs + qw));
+        let only = superpose_flows(qs, 0.0, n, g.next(-1.0, 1.0)).unwrap();
+        assert!((only - qs).abs() <= 1e-9 * (1.0 + qs));
+        let (t_in, t_out) = (g.next(250.0, 320.0), g.next(250.0, 320.0));
+        let p = stack_pressure(1.2, 9.8, 5.0, t_in, t_out).unwrap();
+        let q = stack_pressure(1.2, 9.8, 5.0, t_out, t_in).unwrap();
+        assert!(p == 0.0 || q == 0.0 || (p > 0.0) != (q > 0.0));
+        assert_eq!(stack_pressure(1.2, 9.8, 5.0, t_in, t_in).unwrap(), 0.0);
+        let v = g.next(0.1, 30.0);
+        let w1 = wind_pressure(1.2, 0.6, v).unwrap();
+        let w2 = wind_pressure(1.2, 0.6, 2.0 * v).unwrap();
+        assert!((w2 - 4.0 * w1).abs() <= 1e-12 * w2);
+    }
+}
+
+#[test]
+fn infiltration_flows_are_monotone_in_wind_ela_and_temperature_difference() {
+    let mut last = [-1.0_f64; 6];
+    for k in 0..40 {
+        let x = f64::from(k) * 0.5;
+        let now = [
+            sherman_grimsrud_flow(100.0, 5.0, x, 7e-5, 3e-4).unwrap(),
+            sherman_grimsrud_flow(x * 10.0, 5.0, 3.0, 7e-5, 3e-4).unwrap(),
+            sherman_grimsrud_flow(100.0, x, 3.0, 7e-5, 3e-4).unwrap(),
+            enhanced_flow(0.3, 0.65, 5.0, x, 0.1, 0.2, 0.8).unwrap(),
+            enhanced_flow(0.3, 0.65, x, 3.0, 0.1, 0.2, 0.8).unwrap(),
+            air_changes_per_hour(x, 300.0).unwrap(),
+        ];
+        for i in 0..6 {
+            assert!(now[i] >= last[i], "series {i} at {x}");
+        }
+        last = now;
+    }
+}
+
+#[test]
+fn wind_profile_is_the_identity_at_the_reference_height() {
+    let mut g = Lcg(31);
+    for _ in 0..100 {
+        let (s, z) = (g.next(0.0, 30.0), g.next(2.0, 100.0));
+        let (a, z0) = (g.next(0.0, 0.5), g.next(0.001, 1.0));
+        assert_eq!(wind_speed_power_law(s, z, z, a).unwrap(), s);
+        let l = wind_speed_log_law(s, z, z, z0).unwrap();
+        assert!((l - s).abs() <= 1e-12 * s.max(1.0));
+    }
+}
+
+#[test]
+fn series_functions_match_the_daily_methods() {
+    let mut g = Lcg(2);
+    for _ in 0..100 {
+        let (t, base) = (g.next(-20.0, 35.0), g.next(-20.0, 35.0));
+        let hours = vec![t; 24];
+        assert!((hdd_hourly(&hours, base).unwrap() - (base - t).max(0.0)).abs() <= 1e-12);
+        assert!((cdd_hourly(&hours, base).unwrap() - (t - base).max(0.0)).abs() <= 1e-12);
+        let (lo, hi) = (t, t + g.next(0.0, 15.0));
+        let methods: [(DailyMethod, Day, Day); 3] = [
+            (DailyMethod::Mean, hdd_mean, cdd_mean),
+            (DailyMethod::MetOffice, hdd_met_office, cdd_met_office),
+            (DailyMethod::SingleSine, hdd_single_sine, cdd_single_sine),
+        ];
+        for (m, h, c) in methods {
+            let a = degree_day_sum(&[[lo, hi]], base, DegreeDayKind::Heating, m).unwrap();
+            let b = degree_day_sum(&[[lo, hi]], base, DegreeDayKind::Cooling, m).unwrap();
+            assert_eq!(a, h(lo, hi, base).unwrap());
+            assert_eq!(b, c(lo, hi, base).unwrap());
+        }
+    }
+}
+
 fn spec_functions() -> Vec<String> {
     let mut out = Vec::new();
     for e in fs::read_dir("spec").unwrap() {
