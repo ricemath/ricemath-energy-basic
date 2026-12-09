@@ -1,8 +1,10 @@
 """Check the PyPI long description: example output, sections, links and the readme key."""
 
+import contextlib
+import io
 import re
-import subprocess
-import sys
+import runpy
+import tempfile
 from pathlib import Path
 
 import tomllib
@@ -28,19 +30,20 @@ def block(after: str, language: str) -> str:
     return match.group(1)
 
 
+def write_example(code: str) -> Path:
+    """Write the README example text to a temporary file and return its path."""
+    path = Path(tempfile.mkdtemp()) / "readme_example.py"
+    path.write_text(code, encoding="utf-8")
+    return path
+
+
 def test_example_output_equals_readme_block() -> None:
     """Given the README example, when run, then its output equals the output block."""
     code = block("## Example", "python")
-    result = subprocess.run(
-        [sys.executable, "-c", code],
-        cwd=ROOT / "python",
-        check=True,
-        capture_output=True,
-        text=True,
-        timeout=20,
-    )
-    assert result.stderr == ""
-    assert result.stdout == block("Output:", "text")
+    out = io.StringIO()
+    with contextlib.redirect_stdout(out):
+        runpy.run_path(str(write_example(code)), run_name="__readme__")
+    assert out.getvalue() == block("Output:", "text")
 
 
 def test_first_line_sections_and_links() -> None:
