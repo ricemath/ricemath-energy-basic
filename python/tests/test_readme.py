@@ -31,7 +31,7 @@ def block(after: str, language: str) -> str:
 def test_example_output_equals_readme_block() -> None:
     """Given the README example, when run, then its output equals the output block."""
     code = block("## Example", "python")
-    result = subprocess.run(  # noqa: S603
+    result = subprocess.run(
         [sys.executable, "-c", code],
         cwd=ROOT / "python",
         check=True,
