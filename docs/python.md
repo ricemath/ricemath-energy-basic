@@ -18,7 +18,8 @@ pip install pyrmathenergybasic
 import pyrmathenergybasic
 ```
 
-The wheel is `py3-none-<platform>` and has no runtime dependency. The package
+The PyPI page of the package shows [python/README.md](../python/README.md). The wheel is
+`py3-none-<platform>` and has no runtime dependency. The package
 loads the C library from `RICEMATH_ENERGY_BASIC_LIB` when it is set, else from
 `_lib/` next to `_native.py` (the installed wheel), else from `target/release/`
 of the checkout. To build a wheel from the checkout (needs Rust):

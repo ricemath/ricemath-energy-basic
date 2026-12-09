@@ -32,6 +32,7 @@ def test_example_output_equals_readme_block() -> None:
     code = block("## Example", "python")
     result = subprocess.run(
         [sys.executable, "-c", code],
+        cwd=ROOT / "python",
         check=True,
         capture_output=True,
         text=True,

@@ -31,7 +31,7 @@ Output:
 ```text
 hdd_met_office 4.125
 balance_point 18.0
-two_node_step 18.525565036340161 18.986967529512924
+two_node_step 18.52556503634016 18.986967529512924
 hdd_single_sine_f32 4.080987930297852
 error t_max must be at least t_min
 ```
