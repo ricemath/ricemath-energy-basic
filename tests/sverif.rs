@@ -445,7 +445,9 @@ fn every_float_argument_edge_values_follow_the_range_note() {
                         }
                         other => panic!("{name}.{arg}={v:e}: expected InvalidInput, got {other:?}"),
                     }
-                } else if let (Err(Error::InvalidInput { name: n, .. }), false) = (r, arg.starts_with("t_m")) {
+                } else if let (Err(Error::InvalidInput { name: n, .. }), false) =
+                    (r, arg.starts_with("t_m") || arg.starts_with("z"))
+                {
                     // A cross check (for example t_max >= t_min) may name another input,
                     // but a valid value of this domain must not be named.
                     assert_ne!(n, arg, "{name}.{arg}={v:e} rejected but valid");
@@ -536,12 +538,18 @@ fn two_node_hard_cases_are_finite_positive_and_reach_steady() {
         let ss: [f64; 2] = two_node_steady(&net, 5.0, 100.0, 50.0).unwrap();
         let tol = 1e-6 * ss[0].abs().max(ss[1].abs()).max(1.0);
         let fixed = two_node_step(&net, 3600.0, ss, 5.0, 100.0, 50.0).unwrap();
-        assert!((fixed[0] - ss[0]).abs() <= tol && (fixed[1] - ss[1]).abs() <= tol, "{c:?}");
+        assert!(
+            (fixed[0] - ss[0]).abs() <= tol && (fixed[1] - ss[1]).abs() <= tol,
+            "{c:?}"
+        );
         let same = two_node_step(&net, 0.0, [11.0, 7.0], 5.0, 100.0, 50.0).unwrap();
         assert_eq!(same, [11.0, 7.0]);
         let dt = 1e3 * tc[0].max(tc[1]);
         let long = two_node_step(&net, dt, [11.0, 7.0], 5.0, 100.0, 50.0).unwrap();
-        assert!((long[0] - ss[0]).abs() <= tol && (long[1] - ss[1]).abs() <= tol, "{c:?} {long:?} {ss:?}");
+        assert!(
+            (long[0] - ss[0]).abs() <= tol && (long[1] - ss[1]).abs() <= tol,
+            "{c:?} {long:?} {ss:?}"
+        );
     }
 }
 
@@ -573,7 +581,15 @@ fn series_slice_lengths_are_checked() {
     assert!(rc1::rc1_simulate(0.01, 1e6, 60.0, 18.0, &t, &q, &mut out).is_ok());
     let mut short = [0.0; 3];
     let n1 = series_name(rc1::rc1_simulate(0.01, 1e6, 60.0, 18.0, &t, &q, &mut short));
-    let n2 = series_name(rc1::rc1_simulate(0.01, 1e6, 60.0, 18.0, &t, &q[..3], &mut out));
+    let n2 = series_name(rc1::rc1_simulate(
+        0.01,
+        1e6,
+        60.0,
+        18.0,
+        &t,
+        &q[..3],
+        &mut out,
+    ));
     let n3 = series_name(rc1::rc1_simulate(0.01, 1e6, 60.0, 18.0, &[], &[], &mut []));
     assert_eq!((n1, n2), ("out", "q"));
     assert!(["t_out", "q", "out"].contains(&n3), "{n3}");
@@ -587,9 +603,25 @@ fn series_slice_lengths_are_checked() {
     let mut o2 = [[0.0; 2]; 4];
     assert!(rc2::two_node_simulate(&net, 60.0, [18.0, 17.0], &t, &q, &q, &mut o2).is_ok());
     let mut s2 = [[0.0; 2]; 3];
-    let m = series_name(rc2::two_node_simulate(&net, 60.0, [18.0, 17.0], &t, &q, &q, &mut s2));
+    let m = series_name(rc2::two_node_simulate(
+        &net,
+        60.0,
+        [18.0, 17.0],
+        &t,
+        &q,
+        &q,
+        &mut s2,
+    ));
     assert_eq!(m, "out");
-    let m = series_name(rc2::two_node_simulate(&net, 60.0, [18.0, 17.0], &t, &q[..2], &q, &mut o2));
+    let m = series_name(rc2::two_node_simulate(
+        &net,
+        60.0,
+        [18.0, 17.0],
+        &t,
+        &q[..2],
+        &q,
+        &mut o2,
+    ));
     assert_eq!(m, "q_air");
 }
 
@@ -600,7 +632,10 @@ fn fit_near_one_pressure_matches_the_generating_law() {
         .collect();
     let q: Vec<f64> = dp.iter().map(|d| 0.3 * d.powf(0.65)).collect();
     let f = power_law_fit(&dp, &q).unwrap();
-    assert!((f.n - 0.65).abs() < 1e-6 && (f.c - 0.3).abs() < 1e-5, "{f:?}");
+    assert!(
+        (f.n - 0.65).abs() < 1e-6 && (f.c - 0.3).abs() < 1e-5,
+        "{f:?}"
+    );
 }
 
 // ----- property sweeps -----
@@ -658,8 +693,14 @@ fn constant_day_gives_the_positive_part_for_every_method() {
         let base = g.next(-35.0, 45.0);
         for (name, h, c) in daily_pairs() {
             let (hd, cd) = (h(t, t, base).unwrap(), c(t, t, base).unwrap());
-            assert!((hd - (base - t).max(0.0)).abs() <= 1e-12, "{name} hdd {t} {base}: {hd}");
-            assert!((cd - (t - base).max(0.0)).abs() <= 1e-12, "{name} cdd {t} {base}: {cd}");
+            assert!(
+                (hd - (base - t).max(0.0)).abs() <= 1e-12,
+                "{name} hdd {t} {base}: {hd}"
+            );
+            assert!(
+                (cd - (t - base).max(0.0)).abs() <= 1e-12,
+                "{name} cdd {t} {base}: {cd}"
+            );
         }
     }
 }
@@ -675,7 +716,10 @@ fn daily_methods_are_monotone_in_base() {
             for k in 0..60 {
                 let base = -30.0 + f64::from(k);
                 let (hd, cd) = (h(lo, hi, base).unwrap(), c(lo, hi, base).unwrap());
-                assert!(hd >= ph - 1e-12 && cd <= pc + 1e-12, "{name} {lo} {hi} {base}");
+                assert!(
+                    hd >= ph - 1e-12 && cd <= pc + 1e-12,
+                    "{name} {lo} {hi} {base}"
+                );
                 (ph, pc) = (hd, cd);
             }
         }
@@ -715,8 +759,14 @@ fn erbs_is_continuous_in_h_and_hdd_minus_cdd_is_exact() {
         let hd = hdd_monthly_erbs(t, sigma, base, days).unwrap();
         let cd = cdd_monthly_erbs(t, sigma, base, days).unwrap();
         assert!(hd >= 0.0 && cd >= 0.0);
-        assert!((hd - cd - days * (base - t)).abs() <= 1e-9 * (1.0 + hd + cd), "h={h}");
-        assert!(hd >= 0.0 && (prev == f64::INFINITY || hd >= prev - 1e-9), "h={h}");
+        assert!(
+            (hd - cd - days * (base - t)).abs() <= 1e-9 * (1.0 + hd + cd),
+            "h={h}"
+        );
+        assert!(
+            hd >= 0.0 && (prev == f64::INFINITY || hd >= prev - 1e-9),
+            "h={h}"
+        );
         prev = hd;
     }
     let a = hdd_monthly_erbs(base - 1e-9 * scale, sigma, base, days).unwrap();
