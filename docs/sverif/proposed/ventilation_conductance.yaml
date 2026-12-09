@@ -1,0 +1,26 @@
+name: ventilation_conductance
+module: infiltration
+status: proposed
+row: EXPANSION-VENTILATION-CONDUCTANCE
+functions: [ventilation_conductance]
+signatures: |
+  pub fn ventilation_conductance<T: Float>(flow: T, rho: T, cp: T) -> Result<T, Error>
+summary: "sensible heat-loss conductance from volume flow, density and specific heat supplied by the caller"
+fixture: "proposed: tests/data/ventilation_conductance.tsv and ventilation_conductance_f32.tsv; generate before implementation"
+formula: "Check inputs in signature order; compute (flow * rho) * cp in T; reject non-finite intermediate or result; return conductance. Heat loss is conductance times inside-minus-outside temperature. No temperature or material constants are embedded."
+range_note: "flow finite and nonnegative; rho and cp finite and positive; InvalidInput names flow, rho, cp in that order. Zero flow returns zero. Consistent volume/mass/energy/time units required; no automatic hourly conversion. Rounded underflow is accepted. NoValue on numerical overflow, even if a different operation order could avoid it. No allocation or property database."
+citations:
+  - source: "sensible energy conservation, bridging spec/infiltration.yaml volume flow and spec/rc1.yaml conductance; mathematics only"
+    locator: missing
+    read: none
+validation:
+  - route: O
+    what: "Planned: independent 70-digit mpmath (1.4.1, BSD-3-Clause) product on rounded inputs and float mirror-derived C8 bounds, including zero, subnormal and overflow rows."
+    test: tests/ventilation_conductance.rs
+  - route: X
+    what: "Planned: numpy (2.5.5, BSD-3-Clause) float64 product with alternate grouping; coarse arithmetic check, no claim of independent physical validation."
+    test: tests/ventilation_conductance.rs
+  - route: P
+    what: "Given moderate inputs, when flow is scaled, then conductance scales by the same factor (flow_scaling). Given zero flow, when evaluated, then conductance is zero (zero_flow). Given bad inputs or overflow, when called, then InvalidInput names the first argument or NoValue reports numerical failure (input_contract). Given f32 inputs, when compared to f64 at the same rounded inputs, then measured bounds hold (float_agreement). All scenarios under one minute."
+    test: tests/ventilation_conductance.rs
+types: [f32, f64]
