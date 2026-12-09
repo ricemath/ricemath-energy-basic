@@ -275,7 +275,7 @@ macro_rules! general {
                 g_mass_out: obj.getattr("g_mass_out")?.extract()?,
             })
         }
-        /// Reads a sequence of (t_min, t_max) pairs.
+        /// Reads a sequence of `(t_min, t_max)` pairs.
         fn $days_of(obj: &Bound<'_, PyAny>) -> PyResult<Vec<[$t; 2]>> {
             obj.try_iter()?
                 .map(|day| match $reals(&day?)?.as_slice() {
@@ -357,7 +357,7 @@ macro_rules! general {
                 Err(e) => Err(error_at(py, &e, &["temps", "n", "base"])?),
             }
         }
-        /// Return the sum of daily degree days for (t_min, t_max) pairs.
+        /// Return the sum of daily degree days for `(t_min, t_max)` pairs.
         #[pyfunction]
         #[pyo3(signature = (days, base, kind, method))]
         fn $sum(py: Python<'_>, days: &Bound<'_, PyAny>, base: $t, kind: i32, method: i32) -> PyResult<$t> {
@@ -405,6 +405,25 @@ fn make_enum<'py>(py: Python<'py>, name: &str, members: &[(&str, i32)]) -> PyRes
     let class = py.import("enum")?.getattr("IntEnum")?.call1((name, members.to_vec()))?;
     class.setattr("__module__", "pyrmathenergybasic._native_pyo3")?;
     Ok(class)
+}
+
+/// Adds the general functions.
+fn add_general(module: &Bound<'_, PyModule>) -> PyResult<()> {
+    module.add_function(wrap_pyfunction!(two_node_steady, module)?)?;
+    module.add_function(wrap_pyfunction!(two_node_steady_f32, module)?)?;
+    module.add_function(wrap_pyfunction!(two_node_time_constants, module)?)?;
+    module.add_function(wrap_pyfunction!(two_node_time_constants_f32, module)?)?;
+    module.add_function(wrap_pyfunction!(two_node_step, module)?)?;
+    module.add_function(wrap_pyfunction!(two_node_step_f32, module)?)?;
+    module.add_function(wrap_pyfunction!(power_law_fit, module)?)?;
+    module.add_function(wrap_pyfunction!(power_law_fit_f32, module)?)?;
+    module.add_function(wrap_pyfunction!(hdd_hourly, module)?)?;
+    module.add_function(wrap_pyfunction!(hdd_hourly_f32, module)?)?;
+    module.add_function(wrap_pyfunction!(cdd_hourly, module)?)?;
+    module.add_function(wrap_pyfunction!(cdd_hourly_f32, module)?)?;
+    module.add_function(wrap_pyfunction!(degree_day_sum, module)?)?;
+    module.add_function(wrap_pyfunction!(degree_day_sum_f32, module)?)?;
+    Ok(())
 }
 
 /// The module `pyrmathenergybasic._native_pyo3`.
@@ -475,20 +494,7 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(leakage_area_f32, module)?)?;
     module.add_function(wrap_pyfunction!(superpose_flows, module)?)?;
     module.add_function(wrap_pyfunction!(superpose_flows_f32, module)?)?;
-    module.add_function(wrap_pyfunction!(two_node_steady, module)?)?;
-    module.add_function(wrap_pyfunction!(two_node_steady_f32, module)?)?;
-    module.add_function(wrap_pyfunction!(two_node_time_constants, module)?)?;
-    module.add_function(wrap_pyfunction!(two_node_time_constants_f32, module)?)?;
-    module.add_function(wrap_pyfunction!(two_node_step, module)?)?;
-    module.add_function(wrap_pyfunction!(two_node_step_f32, module)?)?;
-    module.add_function(wrap_pyfunction!(power_law_fit, module)?)?;
-    module.add_function(wrap_pyfunction!(power_law_fit_f32, module)?)?;
-    module.add_function(wrap_pyfunction!(hdd_hourly, module)?)?;
-    module.add_function(wrap_pyfunction!(hdd_hourly_f32, module)?)?;
-    module.add_function(wrap_pyfunction!(cdd_hourly, module)?)?;
-    module.add_function(wrap_pyfunction!(cdd_hourly_f32, module)?)?;
-    module.add_function(wrap_pyfunction!(degree_day_sum, module)?)?;
-    module.add_function(wrap_pyfunction!(degree_day_sum_f32, module)?)?;
+    add_general(module)?;
     module.add_class::<TwoNode>()?;
     module.add_class::<PowerLawFit>()?;
     module.add("DegreeDayKind", make_enum(py, "DegreeDayKind", &[("HEATING", 0), ("COOLING", 1)])?)?;
