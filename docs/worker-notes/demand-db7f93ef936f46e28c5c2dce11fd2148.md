@@ -1,0 +1,11 @@
+- Plan: run the owner's rename script, add gate step, resolve README.md conflict, run tools/gate.sh.
+- Files: AGENTS.md, tools/gate.sh, README.md, python/.
+- 2026-12-09T15:53:42Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: README.md, docs/sverif/followups.md, docs/sverif/report.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
+- 2026-12-09T15:54:42Z launcher: no commit for 60 s; 150 s elapsed. Files changed so far: README.md, docs/sverif/followups.md, docs/sverif/report.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
+- 2026-12-09T15:55:42Z launcher: no commit for 60 s; 210 s elapsed. Files changed so far: README.md, docs/sverif/followups.md, docs/sverif/report.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
+- 2026-12-09T15:56:42Z launcher: no commit for 60 s; 270 s elapsed. Files changed so far: README.md, docs/sverif/followups.md, docs/sverif/report.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
+- 2026-12-09T15:57:42Z launcher: no commit for 60 s; 330 s elapsed. Files changed so far: README.md, docs/sverif/followups.md, docs/sverif/report.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
+- 2026-12-09T15:58:42Z launcher: no commit for 60 s; 390 s elapsed. Files changed so far: README.md, docs/sverif/followups.md, docs/sverif/report.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
+- Gate GREEN; wheel step ran (9 passed); README has no conflict markers. Done; launcher commits.
+- 2026-12-09T15:59:43Z launcher: no commit for 60 s; 450 s elapsed. Files changed so far: README.md, docs/sverif/followups.md, docs/sverif/report.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
+- 16:00 py_compile OK; refurb not installed here, not verified by tool. Committing.

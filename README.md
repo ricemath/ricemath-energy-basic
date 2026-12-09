@@ -146,7 +146,7 @@ The documents of the Excel add-ins:
 
 ### Python
 
-The repository of this crate also contains a binding over the C library for Python (`python/`, package `pyrmathenergybasic`, PyPI name `pyrmathenergybasic`, ctypes, standard library only).
+The repository of this crate also contains a binding over the C library for Python (`python/`, package `pyrmathenergybasic`, PyPI name `pyrmathenergybasic`, ctypes, standard library only). Every function in f64 and f32 is replayed bit for bit against the fixtures.
 Status: complete, not yet published. See [docs/python.md](docs/python.md).
 
 ### C
