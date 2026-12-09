@@ -13,6 +13,14 @@ One instance is for one thread; it allocates argument and result lists, and a Ru
 | 4 | Gate step: build, types check, fixture replay under Node with equal bits | done |
 | 5 | Document, Node example, README | done |
 
+## Install from npm
+
+```sh
+npm install @ricemath/energy-basic
+```
+
+The package needs Node 22 or later. The npm page is https://www.npmjs.com/package/@ricemath/energy-basic.
+
 ## Build
 
 From the repository root, build with Rust and the `wasm32-unknown-unknown` target.
@@ -206,7 +214,7 @@ Use `m.f64` for double precision and `m.f32` for single precision. Catch
   and time for RC models, and matching infiltration coefficients. Stack temperatures
   must be absolute. No unit is checked or converted.
 - A Rust panic is a `WebAssembly.RuntimeError` trap.
-- `@ricemath/energy-basic` is private and not published. Use the wrapper from this checkout.
+- Install `@ricemath/energy-basic` from npm, or use the wrapper from this checkout.
 - There is no browser page yet.
 
 ## Tests and proof of equal bits

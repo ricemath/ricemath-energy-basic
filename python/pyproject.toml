@@ -5,7 +5,7 @@ build-backend = "maturin"
 [project]
 name = "pyrmathenergybasic"
 version = "0.1.1"
-description = "Building energy basics (degree days, RC models, air leakage) over the ricemath C library."
+description = "Building energy basics: degree days, RC models and air leakage, over the ricemath C library."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
