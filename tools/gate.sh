@@ -120,6 +120,10 @@ if text.count("id-token: write") != 1:
     fail("id-token: write must appear exactly once, in publish")
 PYWHEELS
 
+step "workflows name no retired macOS runner (macos-13, macos-14)"
+python3 -I tools/check_runners.py --self-test
+python3 -I tools/check_runners.py .github/workflows
+
 step "npm workflow: publish only on a tag, dry run otherwise"
 python3 -I tools/check_python_version.py --self-test
 python3 -I tools/check_python_version.py
@@ -369,6 +373,10 @@ if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
 else
   echo "SKIPPED: setuptools or wheel is not installed"
 fi
+
+step "Python: pyo3 module build, clippy and tests (python/pyo3)"
+cargo clippy --offline --locked --quiet --all-targets --manifest-path python/pyo3/Cargo.toml -- -D warnings
+python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 mkdir -p target/go-cache target/xdg-cache
