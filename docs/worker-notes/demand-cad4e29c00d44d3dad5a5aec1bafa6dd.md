@@ -1,0 +1,3 @@
+- Run 119541: the rename is already on the branch; the old-prefix grep is clean.
+- The post-check flagged refurb "Structured report unavailable"; refurb run directly in python/ exits 0 with no output.
+- Next: run tools/gate.sh as one plain command, fix only what it names, and end with GATE GREEN.
