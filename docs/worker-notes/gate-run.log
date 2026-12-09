@@ -1631,3 +1631,17 @@ Found 1 error.
 == Python: package tests under pytest (ctypes over the C library)
 ........................................................................ [ 24%]
 ........................................................................ [ 48%]
+........................................................................ [ 72%]
+........................................................................ [ 96%]
+............                                                             [100%]
+300 passed in 7.18s
+
+== Python: wheel build, install and replay
+.........                                                                [100%]
+9 passed in 5.23s
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
