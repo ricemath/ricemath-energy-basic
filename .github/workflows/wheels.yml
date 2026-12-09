@@ -61,7 +61,7 @@ jobs:
           path: wheelhouse/*.whl
           if-no-files-found: error
   publish:
-    # Runs only for a py-v* tag, after all build jobs. The only job with id-token: write.
+    # Runs only for a py-v* tag, after all build jobs. The only job that requests the OIDC token.
     needs: wheels
     if: startsWith(github.ref, 'refs/tags/py-v')
     runs-on: ubuntu-24.04
