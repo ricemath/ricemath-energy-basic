@@ -36,8 +36,14 @@ def job_span(lines: list[str], job_starts: list[int], i: int) -> tuple[int, int]
 
 def step_text(lines: list[str], i: int, span: tuple[int, int] | None) -> str:
     """Return the text of the step that holds line i, or an empty string."""
-    step_line = next((j for j in range(i, -1, -1) if STEP_RE.match(lines[j])), None)
-    if step_line is None or (span is not None and step_line <= span[0]):
+    step_line: int | None = None
+    step_match = None
+    for j in range(i, -1, -1):
+        step_match = STEP_RE.match(lines[j])
+        if step_match is not None:
+            step_line = j
+            break
+    if step_match is None or step_line is None or (span is not None and step_line <= span[0]):
         return ""
     marker = STEP_RE.match(lines[step_line])
     if marker is None:

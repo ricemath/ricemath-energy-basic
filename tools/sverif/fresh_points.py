@@ -113,10 +113,12 @@ def main() -> None:
                 seen.add(k)
                 made += 1
                 x = row.x if args.upstream_src else None
-                fields: list[str] = [str(fn.name), str(variant), *(str(c) for c in cols)]
-                fields.append(str(mp.nstr(row.o, 17, min_fixed=-400, max_fixed=400)))
-                fields.append(repr(row.scale))
-                fields.append("-" if x is None else repr(x))
+                fields: list[str] = [str(fn.name), str(variant), *map(str, cols)]
+                fields.extend((
+                    str(mp.nstr(row.o, 17, min_fixed=-400, max_fixed=400)),
+                    repr(row.scale),
+                    "-" if x is None else repr(x),
+                ))
                 out.append("\t".join(fields))
     head = (f"# generator: tools/sverif/fresh_points.py {args.date} mpmath {mp.__version__} "
             f"upstream {upstream}")

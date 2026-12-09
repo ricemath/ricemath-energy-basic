@@ -210,6 +210,9 @@ fi
 step "JavaScript lint v1"
 for f in $(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true); do node --check "$f"; done
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'; b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -298,18 +301,18 @@ step "Python: wheel build, install and replay"
 if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
   rm -rf target/wheels target/wheel-venv target/wheel-run
   python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
-  WHEELS=$(find target/wheels -name 'pyrmenergybasic-0.1.0-py3-none-*.whl')
-  [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmenergybasic-0.1.0-py3-none-*.whl in target/wheels"
+  WHEELS=$(find target/wheels -name 'pyrmathenergybasic-0.1.0-py3-none-*.whl')
+  [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathenergybasic-0.1.0-py3-none-*.whl in target/wheels"
   [ "$(find target/wheels -name '*.whl' | wc -l)" = 1 ] || fail "target/wheels holds more than one wheel"
   case "$WHEELS" in *-any.whl) fail "the wheel must be platform specific, not -any" ;; esac
-  python3 -I -m zipfile -l "$WHEELS" | grep -q 'pyrmenergybasic/_lib/' || fail "the wheel does not hold pyrmenergybasic/_lib/"
+  python3 -I -m zipfile -l "$WHEELS" | grep -q 'pyrmathenergybasic/_lib/' || fail "the wheel does not hold pyrmathenergybasic/_lib/"
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEELS"
   mkdir -p target/wheel-run
   ROOT_DIR="$PWD"
   (cd target/wheel-run && env -u RICEMATH_ENERGY_BASIC_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
     RICEMATH_ENERGY_BASIC_RESULTS="$ROOT_DIR/target/python/fixture_results.tsv" \
-    "$ROOT_DIR/target/wheel-venv/bin/python" -c 'import pathlib, sys, pyrmenergybasic._native as n; p = pathlib.Path(n.LIB._name); sys.exit(0 if p.parent.name == "_lib" and pathlib.Path(sys.prefix) in p.parents else f"library not from the wheel: {p}")' && \
+    "$ROOT_DIR/target/wheel-venv/bin/python" -c 'import pathlib, sys, pyrmathenergybasic._native as n; p = pathlib.Path(n.LIB._name); sys.exit(0 if p.parent.name == "_lib" and pathlib.Path(sys.prefix) in p.parents else f"library not from the wheel: {p}")' && \
    env -u RICEMATH_ENERGY_BASIC_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
     RICEMATH_ENERGY_BASIC_RESULTS="$ROOT_DIR/target/python/fixture_results.tsv" \
     "$ROOT_DIR/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider "$ROOT_DIR/python/tests/test_replay.py")

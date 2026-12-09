@@ -4,7 +4,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pyrmenergybasic as energy
+import pyrmathenergybasic as energy
 
 ROOT = Path(__file__).resolve().parents[2]
 

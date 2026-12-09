@@ -1,5 +1,5 @@
 name: wheels
-# Builds the pyrmenergybasic platform wheels (C library inside) and keeps them as an
+# Builds the pyrmathenergybasic platform wheels (C library inside) and keeps them as an
 # artifact. There is no publish step and no secret: an upload to PyPI is a separate,
 # manual decision of the owner.
 on:
