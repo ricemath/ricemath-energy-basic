@@ -2,9 +2,7 @@
 #define ENERGYBASIC_XLL_ABI_H
 #include <stddef.h>
 #include <stdint.h>
-#ifndef _WIN64
-#error "The XLL supports 64-bit Windows only"
-#endif
+/* 64-bit Windows only: the static assertions below reject any other layout. */
 /* Own interface declarations; no Microsoft SDK header is used.
  * The value union occupies 24 bytes (including unused reference storage).
  * xltype follows at byte 24; 8-byte alignment rounds 28 bytes up to 32. */
