@@ -12,6 +12,7 @@ import importlib
 import importlib.util
 import pathlib
 import sys
+import types
 from itertools import chain
 from typing import Any
 
@@ -98,8 +99,7 @@ def family_rows(fam: str, seen: set[tuple], rng: np.random.Generator) -> list[st
         if len(r) > k_col and r[st_col] in ("ok", "-") and r[k_col].isdigit():
             kmax[r[name_col]] = max(kmax.get(r[name_col], 16), int(r[k_col]))
     out = []
-    for fn in sorted({r[name_col] for r in rows if r[st_col] == "ok" or fam == "wind_profile"
-                      and r[2] == "-"}):
+    for fn in sorted({r[name_col] for r in rows if r[st_col] == "ok"}):
         src = "hdd_monthly_hitchin" if fn == "degree_days_hitchin_months" else fn
         pool = [r for r in rows if r[name_col] == src and r[2] in ("ok", "-") and r[0] == fn
                 and r in rows[:len(rows) // 2]]
@@ -131,31 +131,40 @@ def family_rows(fam: str, seen: set[tuple], rng: np.random.Generator) -> list[st
     return out
 
 
-def fam_oracle(mod: Any, fam: str, fn: str, a: list[float]) -> tuple[mp.mpf, mp.mpf] | None:
+def fam_oracle(mod: types.ModuleType, fam: str, fn: str,
+               a: list[float]) -> tuple[mp.mpf, mp.mpf] | None:
     """Return (value, scale) of one point from the oracle code of a family, or None."""
     ex = [mp.mpf(v) for v in a]
-    if fam == "triangle":
-        heating = fn.startswith("hdd")
-        if ex[1] < ex[0] or (len(ex) == 4 and ex[2] > ex[1]) or ex[1] == ex[0]:
-            return None
-        o = mod.area(ex[0], ex[1], ex[-1], heating=heating)
-        if len(ex) == 4:
-            o = (o + mod.area(ex[2], ex[1], ex[-1], heating=heating)) / 2
-    elif fam == "sine_cutoff":
-        if mod.error([np.float64(v) for v in a]) is not None or ex[1] == ex[0]:
-            return None
-        o = mod.evaluate(ex, vertical=fn.endswith("vertical"))
-    elif fam == "hitchin":
+    if fam == "hitchin":
         t, b, k, d = ex
         x = (t - b) if fn.startswith("cdd") else (b - t)
         if x == 0:
             return None
         o = d * x / (1 - mp.exp(-k * x))
         return o, abs(o) + d * (abs(t) + abs(b))
-    else:
+    if fam == "wind_profile":
         o = mp.mpf(mod.evaluate(fn, ex))
         return o, abs(o) if o else mp.mpf(1)
-    return o, abs(o) + sum(abs(v) for v in ex)
+    o = day_oracle(mod, fam, fn, a)
+    return None if o is None else (o, abs(o) + sum(abs(v) for v in map(mp.mpf, a)))
+
+
+def day_oracle(mod: types.ModuleType, fam: str, fn: str, a: list[float]) -> mp.mpf | None:
+    """Return the oracle value of a triangle or cutoff sine day, or None for a bad point."""
+    ex = [mp.mpf(v) for v in a]
+    if ex[1] <= ex[0]:
+        return None
+    if fam == "sine_cutoff":
+        if mod.error([np.float64(v) for v in a]) is not None:
+            return None
+        return mod.evaluate(ex, vertical=fn.endswith("vertical"))
+    if len(ex) == 4 and ex[2] > ex[1]:
+        return None
+    heating = fn.startswith("hdd")
+    o = mod.area(ex[0], ex[1], ex[-1], heating=heating)
+    if len(ex) == 4:
+        o = (o + mod.area(ex[2], ex[1], ex[-1], heating=heating)) / 2
+    return o
 
 
 def main() -> None:
