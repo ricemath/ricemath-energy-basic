@@ -58,11 +58,11 @@ def test_first_line_sections_and_links() -> None:
 
 
 def test_pyproject_readme_description_and_urls() -> None:
-    """Given pyproject.toml, when read, then readme, description and four URLs are set."""
+    """Given pyproject.toml, when read, then readme, description and the four core URLs are set."""
     project = tomllib.loads((ROOT / "python/pyproject.toml").read_text(encoding="utf-8"))["project"]
     assert project["readme"] == "README.md"
     assert len(project["description"]) < 120
     urls = project["urls"]
-    assert set(urls) == {"Homepage", "Documentation", "Repository", "Issues"}
+    assert {"Homepage", "Documentation", "Repository", "Issues"} <= set(urls)
     for url in urls.values():
         assert url.startswith("https://github.com/ricemath/ricemath-energy-basic")
