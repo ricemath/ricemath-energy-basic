@@ -726,6 +726,27 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(hdd_monthly_erbs_f32, module)?)?;
     module.add_function(wrap_pyfunction!(cdd_monthly_erbs, module)?)?;
     module.add_function(wrap_pyfunction!(cdd_monthly_erbs_f32, module)?)?;
+    add_building(module)?;
+    add_general(module)?;
+    module.add_class::<TwoNode>()?;
+    module.add_class::<PowerLawFit>()?;
+    module.add(
+        "DegreeDayKind",
+        make_enum(py, "DegreeDayKind", &[("HEATING", 0), ("COOLING", 1)])?,
+    )?;
+    module.add(
+        "DailyMethod",
+        make_enum(
+            py,
+            "DailyMethod",
+            &[("MEAN", 0), ("MET_OFFICE", 1), ("SINGLE_SINE", 2)],
+        )?,
+    )?;
+    Ok(())
+}
+
+/// Register the building-physics functions.
+fn add_building(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(balance_point, module)?)?;
     module.add_function(wrap_pyfunction!(balance_point_f32, module)?)?;
     module.add_function(wrap_pyfunction!(degree_day_energy, module)?)?;
