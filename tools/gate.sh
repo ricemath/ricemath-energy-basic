@@ -120,6 +120,10 @@ if text.count("id-token: write") != 1:
     fail("id-token: write must appear exactly once, in publish")
 PYWHEELS
 
+step "workflows name no retired macOS runner (macos-13, macos-14)"
+python3 -I tools/check_runners.py --self-test
+python3 -I tools/check_runners.py .github/workflows
+
 step "npm workflow: publish only on a tag, dry run otherwise"
 python3 tools/check_npm_workflow.py --self-test
 python3 tools/check_npm_workflow.py .github/workflows/npm.yml

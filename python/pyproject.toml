@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "pyrmathenergybasic"
 version = "0.1.0"
-description = "Building energy basics (degree days, RC models, air leakage) over the ricemath C library."
+description = "Building energy basics: degree days, RC models and air leakage, over the ricemath C library."
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
@@ -25,7 +25,10 @@ classifiers = [
 ]
 
 [project.urls]
-Repository = "https://github.com/ricemath/ricemath-energy-basic-rust"
+Homepage = "https://github.com/ricemath/ricemath-energy-basic"
+Documentation = "https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/python.md"
+Repository = "https://github.com/ricemath/ricemath-energy-basic"
+Issues = "https://github.com/ricemath/ricemath-energy-basic/issues"
 Install = "https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/python-install.md"
 Wheels = "https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/python-wheels.md"
 "Python notes" = "https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/python-notes.md"

@@ -18,8 +18,8 @@ jobs:
         include:
           - { name: linux-x86_64, os: ubuntu-24.04, arch: x86_64 }
           - { name: linux-aarch64, os: ubuntu-24.04-arm, arch: aarch64 }
-          - { name: macos-x86_64, os: macos-13, arch: x86_64 }
-          - { name: macos-arm64, os: macos-14, arch: arm64 }
+          - { name: macos-x86_64, os: macos-15-intel, arch: x86_64 }
+          - { name: macos-arm64, os: macos-15, arch: arm64 }
           - { name: windows-amd64, os: windows-2022, arch: AMD64 }
     env:
       # One build per platform: the wheel is py3-none-<platform> (ctypes, no Python ABI).
