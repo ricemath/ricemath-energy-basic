@@ -1,6 +1,6 @@
-Mutants not caught before this row: 38; killed by this row: 13 (tests written, not confirmed by a mutation run); listed as equivalent: 19; open: 6.
+Mutants not caught before this row: 38; killed by this row: 12 (confirmed by a mutation run); listed as equivalent: 20; open: 6.
 
-The session could not run `cargo mutants` (no approval for the command), so the kills are from reading the code. Lines may differ from the list in the task.
+The counts come from a `cargo mutants` run on the head of this row (26 mutants still reported MISSED: 20 equivalent, 6 open).
 
 | Location | Mutation | Reason |
 |---|---|---|
@@ -14,6 +14,7 @@ The session could not run `cargo mutants` (no approval for the command), so the 
 | src/infiltration.rs line 321 (ach_from_decay_series) | `sum_ln + ln(..)` to `*` or `-`; `c - c_out` to `c + c_out` | Only `mean_ln` changes, and the slope uses `sum(dev_t * (ln - mean_ln))` where `sum(dev_t)` is 0, so the slope is the same up to rounding. |
 | src/infiltration.rs line 331 (ach_from_decay_series) | `ln - mean_ln` to `+` | A constant added to every `ln` term is multiplied by `sum(dev_t)`, which is 0, so the slope is the same up to rounding. |
 | src/monthly.rs line 46 (erbs) | `h > 0` to `h >= 0` | At `h == 0` the branch gives `h + x` with `h` zero, which is `x`, the value of the other branch. |
+| src/power_law.rs line 322 (power_law_flow) | `dp > 0` to `>=` | The branch is reached only when `mag > 0`, so `dp` is never 0 there. |
 | src/power_law.rs line 475 (neutral_level) | `t_in > t_out` to `>=` | The case `t_in == t_out` returns an error on the line before, so the comparison never sees equal values. |
 | src/power_law.rs line 494 (neutral_inputs) | `z < lo` to `<=` | At `z == lo` both branches give the same value. |
 | src/power_law.rs line 495 (neutral_inputs) | `z > hi` to `>=` | At `z == hi` both branches give the same value. |
@@ -22,6 +23,6 @@ The session could not run `cargo mutants` (no approval for the command), so the 
 | src/series.rs line 260 (degree_days_from_bins) | `d > 0` to `>=` | At `d == 0` the code adds `h * 0`, which is zero for a finite `h`, so the sum is unchanged. |
 | src/series.rs line 293 (bin_energy) | `balance > t` to `>=` | At equality the term is `h * ua * 0 / efficiency`, which is zero for finite inputs, so the sum is unchanged. |
 
-Killed by tests in `tests/mutants_3_fit_power_law.rs` (by reading, not by a mutation run): power_law.rs 322, 458, 464 (three), 475 (`sum > 0`), 494 (`<` to `==`); series.rs 216 (two), 217; fit.rs 352, 369, 197 (`>` to `==`).
+Killed by tests in `tests/mutants_3_fit_power_law.rs` (confirmed by a mutation run): power_law.rs 458, 464 (three), 475 (`sum > 0`), 494 (`<` to `==`); series.rs 216 (two), 217; fit.rs 352, 369, 197 (`>` to `==`).
 
-Open, no test written: fit.rs 204 (two: the score of a base with no spread, `0 - 1` to `0 + 1` and `0 / 1`), fit.rs 373 (`>` to `>=`, a tie of r squared), fit.rs 381 and 386 (the `-` and `+` of the refine window).
+Open, no test written: fit.rs 204 (two: the score of a base with no spread, `0 - 1` to `0 + 1` and `0 / 1`; a test was tried and did not kill them), fit.rs 373 (`>` to `>=`, a tie of r squared), fit.rs 381 and 386 (the `-` and `+` of the refine window: the golden search hides them).

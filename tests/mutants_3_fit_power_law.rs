@@ -113,8 +113,7 @@ fn variable_base_fit_kink_far_from_start() {
 fn variable_base_fit_avoids_no_spread_region() {
     let t = [12.0_f64, 14.0, 16.0, 18.0, 22.0, 24.0, 26.0, 28.0];
     let e: Vec<f64> = t.iter().map(|x| 2.0 * (20.0 - x).max(0.0)).collect();
-    let [base, _, _, r2] =
-        variable_base_fit(&t, &e, DegreeDayKind::Heating, 0.0, 30.0, 2).unwrap();
+    let [base, _, _, r2] = variable_base_fit(&t, &e, DegreeDayKind::Heating, 0.0, 30.0, 2).unwrap();
     assert!(base > 12.0, "base {base}");
     assert!(r2 > 0.9, "r2 {r2}");
 }
