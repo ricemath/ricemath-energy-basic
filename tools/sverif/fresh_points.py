@@ -183,9 +183,9 @@ def f32(v: float) -> float:
     return float(np.float32(v))
 
 
-def line(fn: str, variant: str, a: list[float], lists: list[list[float]], o: Mpf, scale: Mpf,
-         k: int) -> str:
-    """Return one tsv row: scalar arguments, lists joined by '|', oracle, scale and k."""
+def line(fn: str, variant: str, *rest: Any) -> str:
+    """Return one tsv row from (scalar arguments, lists, oracle, scale, k) given after the name."""
+    a, lists, o, scale, k = rest
     cols = fmt(a, lists)
     return "\t".join([fn, variant, *cols, str(mp.nstr(o, 17, min_fixed=-400, max_fixed=400)),
                       repr(float(scale)), "-", str(k)])
