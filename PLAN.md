@@ -55,12 +55,12 @@ Adjustments to the plan row (2026-12-01):
    size of its inputs (`scale = |o| + sum of |argument|`), not against the value, which is often 0.
 5. No units: the caller keeps one consistent set of units (design point C9).
 
-Later, not in 0.1: the horizontal and vertical cutoffs of the sine methods, the triangle methods,
-degree days from a bin method, variable-base degree days by regression (PRISM), the ISO 13790 /
-52016 5R1C model, networks of more than two nodes, simulation over input slices with a caller
-output buffer, the AIM-2 flow coefficients, wind speed profiles, the stack effect of multi-zone
-buildings, unit types, the Python package (its own repository), calculator pages,
+Later, not in 0.1: the ISO 13790 /
+52016 5R1C model, networks of more than two nodes, the AIM-2 flow coefficients, the stack effect of
+multi-zone buildings, unit types, the Python package (its own repository), calculator pages,
 other languages, the platform matrix of the owner decision of 2026-11-28.
+(The sine cutoffs, the triangle methods, bin-method degree days, variable-base regression,
+simulation over input slices and wind speed profiles have specs with `status: implemented`.)
 
 ## Design points
 
