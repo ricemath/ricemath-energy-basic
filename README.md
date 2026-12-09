@@ -125,7 +125,7 @@ Handbook coefficients, shelter factors and discharge coefficients are caller inp
 The sealed `Float` trait supports `f32` and `f64`. Choose the type with a suffix such as `5.0_f32`
 or `5.0_f64`; every argument in a call uses that type. There are no unit types or automatic conversions.
 For stack pressure, temperatures must be absolute (e.g. K).
-Disable default features with `ricemath-energy-basic = { version = "0.1.0", default-features = false }`
+Disable default features with `ricemath-energy-basic = { version = "0.1.1", default-features = false }`
 for `no_std`. The library allocates nothing and uses `libm` for transcendental math.
 
 ## Check accuracy and validation

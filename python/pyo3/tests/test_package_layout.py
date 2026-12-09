@@ -6,11 +6,11 @@ import shutil
 import subprocess
 import sys
 import tempfile
+import tomllib
 import zipfile
 from pathlib import Path
 
 import pytest
-import tomllib
 
 PYO3_DIR = Path(__file__).resolve().parents[1]
 ROOT = PYO3_DIR.parents[1]
@@ -85,3 +85,12 @@ def run_python(site: Path, code: str) -> subprocess.CompletedProcess:
         capture_output=True,
         text=True,
     )
+
+
+def test_no_unsafe_no_numpy_gil_released() -> None:
+    """Given the Rust source, it has no unsafe, no numpy, and every math call detaches the GIL."""
+    text = "\n".join(p.read_text(encoding="utf-8") for p in (PYO3_DIR / "src").glob("*.rs"))
+    code = "\n".join(line.split("//")[0] for line in text.splitlines())
+    assert "unsafe" not in code
+    assert "numpy" not in (PYO3_DIR / "Cargo.toml").read_text(encoding="utf-8")
+    assert code.count("py.detach(") >= 9

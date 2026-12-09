@@ -2,10 +2,10 @@
 
 import re
 import runpy
+import tomllib
 from pathlib import Path
 
 import pytest
-import tomllib
 
 ROOT = Path(__file__).resolve().parents[2]
 DOCS = ["python-install.md", "python-wheels.md", "python-notes.md"]

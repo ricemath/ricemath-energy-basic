@@ -17,14 +17,14 @@ dependencies = [
 
 [[package]]
 name = "ricemath-energy-basic-capi"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-energy-basic",
 ]
 
 [[package]]
 name = "ricemath-energy-basic-wasm"
-version = "0.1.0"
+version = "0.1.1"
 dependencies = [
  "ricemath-energy-basic",
  "ricemath-energy-basic-capi",
