@@ -183,9 +183,9 @@ def f32(v: float) -> float:
     return float(np.float32(v))
 
 
-def line(fn: str, variant: str, *rest: object) -> str:
-    """Return one tsv row from (scalar arguments, lists, oracle, scale, k) given after the name."""
-    a, lists, o, scale, k = rest
+def line(fn: str, variant: str, a: list[float], lists: list[list[float]], o: Mpf,
+         scale: Mpf | float, k: int) -> str:
+    """Return one tsv row from the name, variant, scalar arguments, lists, oracle, scale and k."""
     cols = fmt(a, lists)
     return "\t".join([fn, variant, *cols, str(mp.nstr(o, 17, min_fixed=-400, max_fixed=400)),
                       repr(float(scale)), "-", str(k)])
@@ -287,9 +287,9 @@ def stack_rows(rng: np.random.Generator) -> list[str]:
         h = (lo + hi) / 2
         q = flows(h)
         inflow = -sum(v for v in q if v < 0)
-        out.append(line("neutral_level", "-", a, [leaks], h, abs(h) + 2 * max(map(abs, zs)), 4096))
-        out.append(line("stack_flows", "-", a, [leaks], inflow, abs(inflow) + sum(map(abs, q)),
-                        4096))
+        out.extend((line("neutral_level", "-", a, [leaks], h, abs(h) + 2 * max(map(abs, zs)), 4096),
+                    line("stack_flows", "-", a, [leaks], inflow, abs(inflow) + sum(map(abs, q)),
+                         4096)))
     return out
 
 
@@ -335,7 +335,7 @@ def series_rows(rng: np.random.Generator) -> list[str]:
             scale += abs(ss - s) + md / (mr * mc)
             s = s + (ss - s) * e
         out.append(line("rc1_simulate", "-", [r, c, dt, t0], [to, q], s, scale, 256))
-        s, scale = mp.mpf(t0), abs(mp.mpf(t0))
+        s, scale, last = mp.mpf(t0), abs(mp.mpf(t0)), mp.mpf(0)
         for x, y in zip(to, ts, strict=True):
             ss = s + (mp.mpf(y) - s) / e
             last = (ss - mp.mpf(x)) / mr
