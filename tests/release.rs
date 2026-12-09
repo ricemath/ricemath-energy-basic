@@ -4,7 +4,7 @@ use std::fs;
 
 #[test]
 fn release_version_and_readme_list_all_public_functions() {
-    assert_eq!(ricemath_energy_basic::VERSION, "0.1.0");
+    assert_eq!(ricemath_energy_basic::VERSION, "0.1.1");
 
     let readme = fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/README.md"))
         .expect("README.md should be readable");
