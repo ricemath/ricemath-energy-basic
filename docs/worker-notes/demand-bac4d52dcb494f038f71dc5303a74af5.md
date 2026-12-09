@@ -5,3 +5,4 @@ families triangle/sine_cutoff/hitchin/wind done, sverif tests pass; running gate
 lint fixed; gate running; bins, tracer gas, neutral level, variable base, series still lack fresh rows
 - 2026-12-09T17:54:25Z launcher: no commit for 60 s; 422 s elapsed. Files changed so far: docs/worker-notes/demand-bac4d52dcb494f038f71dc5303a74af5.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
 - 2026-12-09T17:55:25Z launcher: no commit for 60 s; 482 s elapsed. Files changed so far: docs/worker-notes/demand-bac4d52dcb494f038f71dc5303a74af5.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
+- 2026-12-09T17:56:25Z launcher: no commit for 60 s; 543 s elapsed. Files changed so far: docs/worker-notes/demand-bac4d52dcb494f038f71dc5303a74af5.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
