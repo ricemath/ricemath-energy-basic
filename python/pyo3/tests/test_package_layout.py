@@ -17,7 +17,7 @@ def load(path: Path) -> dict:
 def test_workspace_excludes_pyo3_and_copies_lints() -> None:
     """Given the root manifest, python/pyo3 is no member and has the root lint tables."""
     metadata = json.loads(
-        subprocess.run(  # noqa: S603
+        subprocess.run(
             ["cargo", "metadata", "--no-deps", "--offline", "--format-version", "1"],  # noqa: S607
             check=True,
             capture_output=True,
