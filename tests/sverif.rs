@@ -341,7 +341,7 @@ fn every_oracle_function_has_three_to_six_fresh_sets_per_variant() {
 
 use ricemath_energy_basic::{daily, power_law, rc1, rc2};
 
-/// Domain of an argument as the range_note says: Positive, NonNegative, Finite, or `n` in (0, 1].
+/// Domain of an argument as the `range_note` says: `P` positive, `N` non-negative, `F` finite, `U` for `n` in (0, 1].
 #[derive(Clone, Copy, PartialEq)]
 enum R {
     P,
@@ -445,9 +445,10 @@ fn every_float_argument_edge_values_follow_the_range_note() {
                         }
                         other => panic!("{name}.{arg}={v:e}: expected InvalidInput, got {other:?}"),
                     }
-                } else if let (Err(Error::InvalidInput { name: n, .. }), false) =
-                    (r, arg.starts_with("t_m") || arg.starts_with("z"))
-                {
+                } else if let (Err(Error::InvalidInput { name: n, .. }), false) = (
+                    r,
+                    matches!(arg, "t_min" | "t_max" | "t_min_next" | "z" | "z_ref" | "z0"),
+                ) {
                     // A cross check (for example t_max >= t_min) may name another input,
                     // but a valid value of this domain must not be named.
                     assert_ne!(n, arg, "{name}.{arg}={v:e} rejected but valid");
@@ -466,7 +467,7 @@ fn both_error_variants_are_reachable_with_text() {
         assert!(e.to_string().len() > 10);
         match e {
             Error::InvalidInput { name, reason } => assert!(!name.is_empty() && !reason.is_empty()),
-            Error::NoValue { reason } => assert!(!reason.is_empty()),
+            Error::NoValue { reason } => assert_ne!(reason, ""),
             _ => panic!("new variant"),
         }
     }
@@ -645,9 +646,9 @@ impl Lcg {
     fn next(&mut self, lo: f64, hi: f64) -> f64 {
         self.0 = self
             .0
-            .wrapping_mul(6364136223846793005)
-            .wrapping_add(1442695040888963407);
-        lo + (hi - lo) * ((self.0 >> 11) as f64 / (1u64 << 53) as f64)
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        lo + (hi - lo) * (f64::from(u32::try_from(self.0 >> 32).unwrap()) / 4_294_967_296.0)
     }
 }
 
@@ -675,7 +676,7 @@ fn daily_methods_are_non_negative_and_hdd_minus_cdd_is_base_minus_mean() {
         for (name, h, c) in daily_pairs() {
             let (hd, cd) = (h(lo, hi, base).unwrap(), c(lo, hi, base).unwrap());
             assert!(hd >= 0.0 && cd >= 0.0, "{name} {lo} {hi} {base}: {hd} {cd}");
-            let want = base - 0.5 * (lo + hi);
+            let want = base - f64::midpoint(lo, hi);
             assert!(
                 (hd - cd - want).abs() <= 1e-9,
                 "{name} {lo} {hi} {base}: {} vs {want}",
@@ -729,7 +730,7 @@ fn daily_methods_are_monotone_in_base() {
 #[test]
 fn met_office_has_no_jump_beside_each_case_switch() {
     let (lo, hi) = (5.0_f64, 15.0_f64);
-    for base in [lo, hi, 0.5 * (lo + hi)] {
+    for base in [lo, hi, f64::midpoint(lo, hi)] {
         for step in [1_i64, -1] {
             let b = f64::from_bits(base.to_bits().wrapping_add_signed(step));
             for f in [hdd_met_office::<f64>, cdd_met_office::<f64>] {
