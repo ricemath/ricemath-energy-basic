@@ -6,18 +6,19 @@ import math
 import struct
 import sys
 from pathlib import Path
+from types import ModuleType
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pyo3" / "tests"))
-from test_package_layout import built  # noqa: E402
+from test_package_layout import built
 
-import pyrmathenergybasic as ctypes_layer  # noqa: E402
-from pyrmathenergybasic import _scalar  # noqa: E402
+import pyrmathenergybasic as ctypes_layer
+from pyrmathenergybasic import _scalar
 
 
 @pytest.fixture(scope="module")
-def native():
+def native() -> ModuleType:
     """Load the built pyo3 module next to the ctypes package."""
     path = next((built()["site"] / "pyrmathenergybasic").glob("_native_pyo3*.so"))
     spec = importlib.util.spec_from_file_location("_native_pyo3", path)
@@ -26,17 +27,17 @@ def native():
     return module
 
 
-def names():
+def names() -> list[str]:
     """Return the scalar names, f64 and f32."""
     return [n + s for n, _ in _scalar.SCALARS for s in ("", "_f32")]
 
 
-def bits(x: float, single: bool) -> bytes:
+def bits(x: float, *, single: bool) -> bytes:
     """Return the bytes of a float in the given width."""
     return struct.pack("<f" if single else "<d", x)
 
 
-def test_public_names_and_signatures_match(native) -> None:
+def test_public_names_and_signatures_match(native: ModuleType) -> None:
     """Given the scalar names, each exists in both with the same parameter names and order."""
     for name in names():
         a = inspect.signature(getattr(ctypes_layer, name))
@@ -44,7 +45,7 @@ def test_public_names_and_signatures_match(native) -> None:
         assert list(a.parameters) == list(b.parameters), name
 
 
-def test_results_equal_bits_f64_f32(native) -> None:
+def test_results_equal_bits_f64_f32(native: ModuleType) -> None:
     """Given valid inputs, ctypes and pyo3 results are equal bit for bit."""
     compared = 0
     for name in names():
@@ -57,15 +58,15 @@ def test_results_equal_bits_f64_f32(native) -> None:
             except ctypes_layer.EnergyBasicError as e:
                 with pytest.raises(native.EnergyBasicError) as got:
                     getattr(native, name)(*args)
-                assert str(got.value) == str(e)
+            assert str(got.value) == str(e)
                 continue
             have = getattr(native, name)(*args)
-            assert bits(have, single) == bits(want, single), name
+            assert bits(have, single=single) == bits(want, single=single), name
             compared += 1
     assert compared > 50
 
 
-def test_error_paths_match_ctypes(native) -> None:
+def test_error_paths_match_ctypes(native: ModuleType) -> None:
     """Given NaN for each scalar, pyo3 raises the same class, message and fields as ctypes."""
     for name in names():
         count = len(inspect.signature(getattr(ctypes_layer, name)).parameters)
