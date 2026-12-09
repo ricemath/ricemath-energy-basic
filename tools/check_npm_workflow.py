@@ -39,7 +39,10 @@ def step_text(lines: list[str], i: int, span: tuple[int, int] | None) -> str:
     step_line = next((j for j in range(i, -1, -1) if STEP_RE.match(lines[j])), None)
     if step_line is None or (span is not None and step_line <= span[0]):
         return ""
-    indent = len(STEP_RE.match(lines[step_line]).group(1))
+    marker = STEP_RE.match(lines[step_line])
+    if marker is None:
+        return ""
+    indent = len(marker.group(1))
     # The step ends at the next line that is not indented past the step's "- " marker.
     end = next((k for k in range(step_line + 1, len(lines))
                 if lines[k].strip() and len(lines[k]) - len(lines[k].lstrip()) <= indent),

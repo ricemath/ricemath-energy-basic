@@ -1,11 +1,14 @@
 {
   "name": "@ricemath/energy-basic",
   "version": "0.1.0",
-  "private": true,
-  "description": "JavaScript wrapper of the ricemath-energy-basic WebAssembly module. Not published.",
+  "description": "JavaScript wrapper of the ricemath-energy-basic WebAssembly module: basic building energy methods.",
   "license": "MIT OR Apache-2.0",
+  "repository": { "type": "git", "url": "git+https://github.com/ricemath/ricemath-energy-basic-rust.git", "directory": "wasm/js" },
   "type": "module",
   "main": "./energy-basic.js",
   "types": "./energy-basic.d.ts",
-  "exports": { ".": { "types": "./energy-basic.d.ts", "default": "./energy-basic.js" } }
+  "exports": { ".": { "types": "./energy-basic.d.ts", "default": "./energy-basic.js" } },
+  "files": ["energy-basic.js", "energy-basic.d.ts", "energy-basic.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
+  "engines": { "node": ">=22" },
+  "publishConfig": { "access": "public" }
 }
