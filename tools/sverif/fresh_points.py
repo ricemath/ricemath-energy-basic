@@ -100,7 +100,8 @@ def family_rows(fam: str, seen: set[tuple], rng: np.random.Generator) -> list[st
     out = []
     for fn in sorted({r[name_col] for r in rows if r[st_col] == "ok" or fam == "wind_profile"
                       and r[2] == "-"}):
-        pool = [r for r in rows if r[name_col] == fn and r[2] in ("ok", "-") and r[0] == fn
+        src = "hdd_monthly_hitchin" if fn == "degree_days_hitchin_months" else fn
+        pool = [r for r in rows if r[name_col] == src and r[2] in ("ok", "-") and r[0] == fn
                 and r in rows[:len(rows) // 2]]
         made = 0
         rng.shuffle(pool)
