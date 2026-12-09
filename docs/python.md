@@ -18,14 +18,29 @@ pip install pyrmathenergybasic
 import pyrmathenergybasic
 ```
 
-The wheel is `py3-none-<platform>` and has no runtime dependency. The package
+The wheel is built by maturin (`cp311-abi3-<platform>`) and has no runtime dependency. It
+uses the compiled pyo3 module `pyrmathenergybasic._native_pyo3` and also holds the ctypes
+layer and the C library. `import pyrmathenergybasic` takes the compiled module when it
+imports, and the ctypes layer otherwise (a checkout without a wheel build);
+`pyrmathenergybasic.BACKEND` is `"pyo3"` or `"ctypes"`. The package
 loads the C library from `RICEMATH_ENERGY_BASIC_LIB` when it is set, else from
 `_lib/` next to `_native.py` (the installed wheel), else from `target/release/`
 of the checkout. To build a wheel from the checkout (needs Rust):
 
 ```sh
-python3 -m pip wheel --no-deps -w target/wheels ./python
+cargo build --release -p ricemath-energy-basic-capi
+mkdir -p python/pyrmathenergybasic/_lib
+cp target/release/libricemath_energy_basic_capi.so python/pyrmathenergybasic/_lib/
+cp LICENSE-MIT LICENSE-APACHE python/
+(cd python && maturin build --release -o ../target/wheels)
 ```
+
+## ctypes vs pyo3 call overhead
+
+A ctypes call converts each argument in Python and crosses the C ABI through libffi. The
+pyo3 module reads the arguments in Rust and calls the Rust core directly, so a scalar
+call costs less. Both release the GIL during the calculation. Measured numbers are in the
+commit message of the row that added the module.
 
 ## Why ctypes
 

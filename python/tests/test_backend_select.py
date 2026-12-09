@@ -7,6 +7,8 @@ from pathlib import Path
 
 import pytest
 
+import pyrmathenergybasic as energy
+
 PACKAGE = Path(__file__).resolve().parents[1]
 WHEEL_ENV = "RICEMATH_WHEEL_INSTALLED"
 
@@ -14,8 +16,7 @@ WHEEL_ENV = "RICEMATH_WHEEL_INSTALLED"
 @pytest.mark.skipif(WHEEL_ENV not in os.environ, reason="runs in the gate wheel step only")
 def test_installed_wheel_uses_native_pyo3() -> None:
     """Given the installed wheel, when the package imports, then the pyo3 module is in use."""
-    import pyrmathenergybasic as energy
-    from pyrmathenergybasic import _native_pyo3
+    from pyrmathenergybasic import _native_pyo3  # noqa: PLC0415 (the module exists only in a wheel)
 
     assert energy.BACKEND == "pyo3"
     assert energy.hdd_mean is _native_pyo3.hdd_mean
