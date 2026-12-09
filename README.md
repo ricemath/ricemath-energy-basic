@@ -140,6 +140,7 @@ The routes check algebra and implementation; they do not establish agreement wit
 
 The documents of the Excel add-ins:
 
+- Perl binding `Math::RiceMath::EnergyBasic` uses FFI::Platypus over the C library; see [docs/perl.md](docs/perl.md).
 - [Excel add-in](docs/excel.md)
 - [Excel XLL](docs/excel-xll.md)
 
