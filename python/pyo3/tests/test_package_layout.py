@@ -1,10 +1,16 @@
 """The package layout: workspace exclusion, copied lint tables, and the pinned pyo3 manifest."""
 
+import functools
 import json
+import shutil
 import subprocess
+import sys
+import tempfile
+import tomllib
+import zipfile
 from pathlib import Path
 
-import tomllib
+import pytest
 
 PYO3_DIR = Path(__file__).resolve().parents[1]
 ROOT = PYO3_DIR.parents[1]
@@ -42,3 +48,40 @@ def test_cargo_manifest_pins_pyo3_abi3() -> None:
     assert pyo3["version"].startswith("=")
     assert set(pyo3["features"]) == {"abi3-py311", "extension-module"}
     assert not any("numpy" in name for name in manifest["dependencies"])
+
+
+@functools.cache
+def built() -> dict:
+    """Build the module once with maturin, unpack the wheel, and return its paths."""
+    maturin = shutil.which("maturin")
+    if maturin is None:
+        pytest.fail("maturin is not installed")
+    out = Path(tempfile.mkdtemp(prefix="pyo3-wheel-"))
+    manifest = str(PYO3_DIR / "Cargo.toml")
+    subprocess.run(  # noqa: S603
+        [maturin, "build", "--offline", "--locked", "-m", manifest, "-o", str(out)],
+        check=True,
+        capture_output=True,
+        cwd=PYO3_DIR,
+    )
+    wheel = next(out.glob("*.whl"))
+    site = out / "site"
+    package = site / "pyrmathenergybasic"
+    package.mkdir(parents=True)
+    # Only the native library and an empty package file: the ctypes layer needs the C library.
+    (package / "__init__.py").write_text("", encoding="utf-8")
+    with zipfile.ZipFile(wheel) as archive:
+        for name in archive.namelist():
+            if name.startswith("pyrmathenergybasic/_native_pyo3") and name.endswith(".so"):
+                (package / Path(name).name).write_bytes(archive.read(name))
+    return {"wheel": wheel, "site": site}
+
+
+def run_python(site: Path, code: str) -> subprocess.CompletedProcess:
+    """Run code in a fresh isolated interpreter that sees only the unpacked wheel."""
+    return subprocess.run(  # noqa: S603
+        [sys.executable, "-I", "-c", f"import sys; sys.path.insert(0, {str(site)!r})\n{code}"],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
