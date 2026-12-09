@@ -240,7 +240,11 @@ def rule_r1(root: pathlib.Path) -> list[str]:
         if path.name != "Cargo.toml":
             continue
         data = tomllib.loads(path.read_text(encoding="utf-8"))
-        if "package" in data and data.get("lints") != {"workspace": True}:
+        if path.relative_to(root).as_posix() == "python/pyo3/Cargo.toml":
+            # Excluded from the workspace, so it cannot inherit: it must copy the root tables.
+            if data.get("lints") != {"rust": RUST_LINTS, "clippy": CLIPPY_LINTS}:
+                faults.append(f"{path.relative_to(root)}: lint tables differ from the root")
+        elif "package" in data and data.get("lints") != {"workspace": True}:
             faults.append(
                 f"{path.relative_to(root)}: needs [lints] workspace = true and no [lints.*]"
             )
