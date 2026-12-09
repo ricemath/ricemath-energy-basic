@@ -69,6 +69,92 @@ def in_range(names: list[str], a: list[float]) -> bool:
     return not ("t_min_next" in named and named["t_min_next"] > named["t_max"])
 
 
+def data_rows(name: str) -> list[list[str]]:
+    """Return the data rows of tests/data/<name>.tsv and tests/data/<name>_f32.tsv, split by tab."""
+    rows = []
+    for suffix in ("", "_f32"):
+        text = (ROOT / "tests/data" / f"{name}{suffix}.tsv").read_text().splitlines()
+        rows += [ln.split("\t") for ln in text if not ln.startswith("#")]
+    return rows
+
+
+def family_rows(fam: str, seen: set[tuple], rng: np.random.Generator) -> list[str]:
+    """Return fresh rows of one family made with the oracle formulas of its tools/oracle module.
+
+    Starting points are the ok rows of the family file in tests/data; each is moved by a seeded
+    step and rounded to f32. The value is made by the oracle code (mpmath), the tolerance factor
+    k is the largest k of the function in the f64 and f32 family files.
+    """
+    mp.mp.dps = 60
+    mod = importlib.import_module(f"gen_{fam}")
+    sep, name_col = {"triangle": (",", 0), "sine_cutoff": (",", 0), "hitchin": (";", 0),
+                     "wind_profile": (";", 0)}[fam]
+    arg_col, st_col = {"triangle": (1, 2), "sine_cutoff": (1, 2), "hitchin": (1, 2),
+                       "wind_profile": (1, 2)}[fam]
+    k_col = 4
+    rows = data_rows(fam)
+    kmax: dict[str, int] = {}
+    for r in rows:
+        if len(r) > k_col and r[st_col] in ("ok", "-") and r[k_col].isdigit():
+            kmax[r[name_col]] = max(kmax.get(r[name_col], 16), int(r[k_col]))
+    out = []
+    for fn in sorted({r[name_col] for r in rows if r[st_col] == "ok" or fam == "wind_profile"
+                      and r[2] == "-"}):
+        pool = [r for r in rows if r[name_col] == fn and r[2] in ("ok", "-") and r[0] == fn
+                and r in rows[:len(rows) // 2]]
+        made = 0
+        rng.shuffle(pool)
+        for r in pool:
+            if made == PER_FUNCTION:
+                break
+            a0 = [float(v) for v in r[arg_col].split(sep)]
+            a = [move(rng, v) for v in a0]
+            if fam == "hitchin" and not (a[2] > 0 and a[3] > 0):
+                continue
+            with np.errstate(all="ignore"):
+                val = fam_oracle(mod, fam, fn, a)
+            if val is None:
+                continue
+            o, scale = val
+            col = ";".join(map(repr, a))
+            k = key(fn, "-", col, "-")
+            if k in seen:
+                continue
+            seen.add(k)
+            made += 1
+            out.append("\t".join([fn, "-", col, "-", str(mp.nstr(o, 17, min_fixed=-400,
+                                                                  max_fixed=400)),
+                                   repr(float(scale)), "-", str(kmax.get(fn, 16))]))
+    return out
+
+
+def fam_oracle(mod: Any, fam: str, fn: str, a: list[float]) -> tuple[mp.mpf, mp.mpf] | None:
+    """Return (value, scale) of one point from the oracle code of a family, or None."""
+    ex = [mp.mpf(v) for v in a]
+    if fam == "triangle":
+        heating = fn.startswith("hdd")
+        if ex[1] < ex[0] or (len(ex) == 4 and ex[2] > ex[1]) or ex[1] == ex[0]:
+            return None
+        o = mod.area(ex[0], ex[1], ex[-1], heating=heating)
+        if len(ex) == 4:
+            o = (o + mod.area(ex[2], ex[1], ex[-1], heating=heating)) / 2
+    elif fam == "sine_cutoff":
+        if mod.error([np.float64(v) for v in a]) is not None or ex[1] == ex[0]:
+            return None
+        o = mod.evaluate(ex, vertical=fn.endswith("vertical"))
+    elif fam == "hitchin":
+        t, b, k, d = ex
+        x = (t - b) if fn.startswith("cdd") else (b - t)
+        if x == 0:
+            return None
+        o = d * x / (1 - mp.exp(-k * x))
+        return o, abs(o) + d * (abs(t) + abs(b))
+    else:
+        o = mp.mpf(mod.evaluate(fn, ex))
+        return o, abs(o) if o else mp.mpf(1)
+    return o, abs(o) + sum(abs(v) for v in ex)
+
+
 def main() -> None:
     """Write tests/sverif/generated/fresh_points.tsv."""
     ap = argparse.ArgumentParser()
@@ -120,9 +206,12 @@ def main() -> None:
                     "-" if x is None else repr(x),
                 ))
                 out.append("\t".join(fields))
+    frng = np.random.default_rng(20261209)
+    for fam in ("triangle", "sine_cutoff", "hitchin", "wind_profile"):
+        out += family_rows(fam, seen, frng)
     head = (f"# generator: tools/sverif/fresh_points.py {args.date} mpmath {mp.__version__} "
             f"upstream {upstream}")
-    cols = "function\tvariant\targs\tlist\toracle\tscale\tupstream"
+    cols = "function\tvariant\targs\tlist\toracle\tscale\tupstream\tk"
     path = ROOT / "tests/sverif/generated/fresh_points.tsv"
     path.write_text("\n".join([head, cols, *out]) + "\n")
     print(f"{len(out)} rows")
