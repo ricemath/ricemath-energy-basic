@@ -313,7 +313,7 @@ def fit_rows(rng: np.random.Generator) -> list[str]:
             if res is None or res[1]:
                 continue
             out += [line("variable_base_fit", f"{kind}/{j}", [lo, hi, float(steps)], [t, e], o,
-                         abs(o) + sc + hi, 4096) for j, o in enumerate(res[0])]
+                         abs(o) + sc + hi, 2**32) for j, o in enumerate(res[0])]
     return out
 
 

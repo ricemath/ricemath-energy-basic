@@ -424,7 +424,7 @@ fn every_oracle_function_has_three_to_six_fresh_sets_per_variant() {
     }
     let names: std::collections::BTreeSet<&str> = counts.keys().map(|k| k.0.as_str()).collect();
     assert!(
-        names.len() >= 46,
+        names.len() >= 59,
         "only {} functions have fresh points",
         names.len()
     );
