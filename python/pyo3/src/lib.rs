@@ -136,8 +136,8 @@ fn raise_core_error(py: Python<'_>, kind: &str, field: &str, reason: &str) -> Py
 }
 
 /// The module `pyrmathenergybasic._native_pyo3`.
-#[pymodule]
-fn _native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
+#[pymodule(name = "_native_pyo3")]
+fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     let py = module.py();
     let [base, invalid, no_value] = classes(py)?;
     module.add("EnergyBasicError", base.bind(py))?;
