@@ -72,6 +72,54 @@ if (existsSync(folder)) {
 }
 JSWORKFLOWS
 
+step "wheels workflow: py-v tag trigger, pinned publish job, id-token only in publish"
+python3 -I - <<'PYWHEELS'
+import pathlib
+import re
+import sys
+
+name = ".github/workflows/wheels.yml"
+text = pathlib.Path(name).read_text(encoding="utf-8")
+
+
+def fail(message):
+    sys.exit("gate: ERROR: " + name + ": " + message)
+
+
+if not re.search(r"^on:\n  push:\n    tags: \['py-v\*'\]\n  workflow_dispatch:\n", text, re.M):
+    fail("trigger must be push tags py-v* and workflow_dispatch only")
+if re.search(r"'v\*'|\"v\*\"", text):
+    fail("a v* tag trigger must not start the wheels workflow")
+starts = [(m.group(1), m.start()) for m in re.finditer(r"^  ([A-Za-z_][\w-]*):\n", text, re.M)]
+names = [job for job, _ in starts]
+if "publish" not in names:
+    fail("missing job publish")
+body = dict()
+for index, (job, start) in enumerate(starts):
+    end = starts[index + 1][1] if index + 1 < len(starts) else len(text)
+    body[job] = text[start:end]
+publish = body["publish"]
+if not re.search(r"^    needs: wheels$", publish, re.M):
+    fail("publish must need the build job wheels")
+if not re.search(r"^    environment:\n      name: pypi\n      url: https://pypi\.org/p/pyrmathenergybasic$", publish, re.M):
+    fail("publish must use environment pypi with url https://pypi.org/p/pyrmathenergybasic")
+if "startswith(github.ref, 'refs/tags/py-v')" not in publish:
+    fail("publish must run only when github.ref starts with refs/tags/py-v")
+if "pypa/gh-action-pypi-publish@" not in publish:
+    fail("publish must use pypa/gh-action-pypi-publish")
+if "packages-dir: dist" not in publish or "pattern: wheels-*" not in publish:
+    fail("publish must download wheels-* artifacts and publish from dist")
+if "python/pyproject.toml" not in publish or "GITHUB_REF_NAME" not in publish:
+    fail("publish must check the version against the tag")
+if "pyrmathenergybasic-" not in publish:
+    fail("publish must check the dist file names")
+for job in names:
+    if "id-token: write" in body[job] and job != "publish":
+        fail("only publish may have id-token: write (found in " + job + ")")
+if text.count("id-token: write") != 1:
+    fail("id-token: write must appear exactly once, in publish")
+PYWHEELS
+
 step "npm workflow: publish only on a tag, dry run otherwise"
 python3 tools/check_npm_workflow.py --self-test
 python3 tools/check_npm_workflow.py .github/workflows/npm.yml
