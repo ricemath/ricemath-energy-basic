@@ -2,8 +2,9 @@
 
 import json
 import subprocess
-import tomllib
 from pathlib import Path
+
+import tomllib
 
 PYO3_DIR = Path(__file__).resolve().parents[1]
 ROOT = PYO3_DIR.parents[1]

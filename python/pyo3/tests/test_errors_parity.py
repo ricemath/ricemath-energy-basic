@@ -36,16 +36,20 @@ def ctypes_layer() -> dict:
                 "fields": fields,
             }
     check = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == "check")
-    call = next(
-        n
+    call, mapping = next(
+        (n, n.func.value)
         for n in ast.walk(check)
         if isinstance(n, ast.Call) and isinstance(n.func, ast.Attribute) and n.func.attr == "get"
     )
+    fallback = call.args[1]
+    assert isinstance(mapping, ast.Dict)
+    assert isinstance(fallback, ast.Name)
     table = {
         ast.literal_eval(k): v.id
-        for k, v in zip(call.func.value.keys, call.func.value.values, strict=True)
+        for k, v in zip(mapping.keys, mapping.values, strict=True)
+        if k is not None and isinstance(v, ast.Name)
     }
-    return {"classes": classes, "table": table, "fallback": call.args[1].id}
+    return {"classes": classes, "table": table, "fallback": fallback.id}
 
 
 PROBE = """
