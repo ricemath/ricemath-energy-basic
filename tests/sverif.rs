@@ -213,6 +213,94 @@ fn fit_of_equal_pressures_is_no_value_and_exact_data_is_exact() {
 }
 
 #[test]
+fn balance_range_ends_match_the_range_note() {
+    assert_eq!(degree_day_energy(0.0_f64, 100.0, 0.8).unwrap(), 0.0);
+    assert_eq!(bad_name(degree_day_energy(-1e-300_f64, 100.0, 0.8)), "ua");
+    assert_eq!(bad_name(balance_point(20.0_f64, 100.0, 0.0)), "ua");
+    assert_eq!(degree_day_energy(200.0_f64, 0.0, 0.8).unwrap(), 0.0);
+    assert_eq!(
+        bad_name(degree_day_energy(200.0_f64, -1.0, 0.8)),
+        "degree_days"
+    );
+    assert_eq!(bad_name(ua_from_energy(1.0_f64, 0.0, 0.8)), "degree_days");
+    assert_eq!(ua_from_energy(0.0_f64, 10.0, 0.8).unwrap(), 0.0);
+    assert_eq!(bad_name(ua_from_energy(-1.0_f64, 10.0, 0.8)), "energy");
+    assert_eq!(bad_name(degree_day_energy(1.0_f64, 1.0, 0.0)), "efficiency");
+    assert_eq!(bad_name(ua_from_energy(1.0_f64, 1.0, -0.5)), "efficiency");
+    assert!(ua_from_energy(1.0_f64, 1.0, 3.0).is_ok());
+    for bad in [f64::NAN, f64::INFINITY] {
+        assert_eq!(bad_name(degree_day_energy(bad, 1.0, 1.0)), "ua");
+        assert_eq!(bad_name(degree_day_energy(1.0, bad, 1.0)), "degree_days");
+        assert_eq!(bad_name(ua_from_energy(bad, 1.0, 1.0)), "energy");
+        assert_eq!(bad_name(ua_from_energy(1.0, 1.0, bad)), "efficiency");
+        assert_eq!(bad_name(balance_point(bad, 1.0, 1.0)), "t_set");
+        assert_eq!(bad_name(balance_point(1.0, bad, 1.0)), "gains");
+    }
+}
+
+#[test]
+fn balance_overflow_is_no_value() {
+    assert!(matches!(
+        degree_day_energy(3.0e38_f32, 3.0e38, 1.0),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        degree_day_energy(f64::MAX, f64::MAX, 1.0),
+        Err(Error::NoValue { .. })
+    ));
+    assert!(matches!(
+        ua_from_energy(f32::MAX, 1e-30, 1.0),
+        Err(Error::NoValue { .. })
+    ));
+}
+
+#[test]
+fn degree_day_energy_and_ua_round_trip() {
+    for &ua in &[0.0_f64, 1e-6, 0.37, 200.0, 5.5e4] {
+        for &dd in &[1e-3_f64, 1.0, 2000.0, 3.3e5] {
+            for &eff in &[0.2_f64, 0.8, 1.0, 3.5] {
+                let e = degree_day_energy(ua, dd, eff).unwrap();
+                let back = ua_from_energy(e, dd, eff).unwrap();
+                assert!((back - ua).abs() <= 1e-12 * ua, "f64 {ua} {dd} {eff}");
+                let ef = degree_day_energy(
+                    <f32 as Float>::from_f64(ua),
+                    <f32 as Float>::from_f64(dd),
+                    <f32 as Float>::from_f64(eff),
+                )
+                .unwrap();
+                let bf = ua_from_energy(
+                    ef,
+                    <f32 as Float>::from_f64(dd),
+                    <f32 as Float>::from_f64(eff),
+                )
+                .unwrap();
+                assert!(
+                    (bf - <f32 as Float>::from_f64(ua)).abs()
+                        <= 1e-5 * <f32 as Float>::from_f64(ua),
+                    "f32 {ua} {dd} {eff}"
+                );
+            }
+        }
+    }
+}
+
+#[test]
+fn degree_day_energy_is_monotone() {
+    let mut last = -1.0_f64;
+    for k in 0..50 {
+        let e = degree_day_energy(100.0, f64::from(k) * 40.0, 0.9).unwrap();
+        assert!(e > last);
+        last = e;
+    }
+    let mut last = f64::INFINITY;
+    for k in 1..50 {
+        let e = degree_day_energy(100.0, 500.0, f64::from(k) * 0.1).unwrap();
+        assert!(e < last);
+        last = e;
+    }
+}
+
+#[test]
 fn fixture_replay_helper_accepts_the_mean_method() {
     let r = common::replay::<f64, _>("hdd_mean", |_, a, _| hdd_mean(a[0], a[1], a[2]));
     assert!(r.rows > 0 && r.error_rows <= r.rows && r.worst >= 0.0);
