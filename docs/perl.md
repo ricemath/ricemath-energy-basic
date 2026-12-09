@@ -2,7 +2,7 @@
 
 ## Status
 
-`Math::RiceMath::EnergyBasic` version 0.1.0 is in `perl/` and is not on CPAN.
+`Math::RiceMath::EnergyBasic` version 0.1.1 is in `perl/` and is not on CPAN.
 It exposes 60 calculations in f64 and f32, with fixture replay through the public
 Perl API. The example below and the distribution tarball are checked by tests.
 

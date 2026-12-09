@@ -5,9 +5,9 @@ The wheels workflow (`.github/workflows/wheels.yml`) builds the platform wheels 
 
 ## Steps
 
-1. Bump `version` in `python/pyproject.toml` (the tag must match it exactly).
+1. The Python version follows the crate version: `version` in `python/pyproject.toml` must equal `version` in the root `Cargo.toml` (the gate checks this), and the tag must match it exactly. The first PyPI release is 0.1.1 and its tag is `py-v0.1.1`.
 2. Merge the change to `main`.
-3. Push the tag `py-v<version>` on `main`, for example `py-v0.1.0`.
+3. Push the tag `py-v<version>` on `main`, for example `py-v0.1.1`.
 4. The `publish` job checks the version against the tag, then uploads the wheels.
 
 ## PyPI trusted publisher (set up once, before the first tag)

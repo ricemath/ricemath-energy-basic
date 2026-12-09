@@ -11,7 +11,7 @@ function test_pkg(folder)
     assert(exist(archive, 'file'), 2);
     members = untar(archive, fullfile(folder, 'inspect'));
     assert(~isempty(members));
-    package = fullfile(folder, 'inspect', 'ricemath-energybasic-0.1.0');
+    package = fullfile(folder, 'inspect', 'ricemath-energybasic-0.1.1');
     for name = {'LICENSE-MIT', 'LICENSE-APACHE'}
         assert(fileread(fullfile(package, name{1})), fileread(fullfile(root, name{1})));
     end

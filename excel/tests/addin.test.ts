@@ -67,7 +67,7 @@ await test("Given a manifest, when validated, then wrong namespace and missing r
     original.replaceAll("ENERGYBASIC", "WRONG"),
     original.replace("functions.html", "missing.html"),
     original.replace("</OfficeApp>", "</Broken>"),
-    original.replace("0.1.0.0", "9.0.0.0"),
+    original.replace("0.1.1.0", "9.0.0.0"),
   ]) {
     writeFileSync(path, source);
     assert.notEqual(run(dir, "check-manifest").status, 0);

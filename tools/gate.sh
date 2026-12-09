@@ -121,6 +121,8 @@ if text.count("id-token: write") != 1:
 PYWHEELS
 
 step "npm workflow: publish only on a tag, dry run otherwise"
+python3 -I tools/check_python_version.py --self-test
+python3 -I tools/check_python_version.py
 python3 tools/check_npm_workflow.py --self-test
 python3 tools/check_npm_workflow.py .github/workflows/npm.yml
 
@@ -349,8 +351,8 @@ step "Python: wheel build, install and replay"
 if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
   rm -rf target/wheels target/wheel-venv target/wheel-run
   python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
-  WHEELS=$(find target/wheels -name 'pyrmathenergybasic-0.1.0-py3-none-*.whl')
-  [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathenergybasic-0.1.0-py3-none-*.whl in target/wheels"
+  WHEELS=$(find target/wheels -name 'pyrmathenergybasic-0.1.1-py3-none-*.whl')
+  [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathenergybasic-0.1.1-py3-none-*.whl in target/wheels"
   [ "$(find target/wheels -name '*.whl' | wc -l)" = 1 ] || fail "target/wheels holds more than one wheel"
   case "$WHEELS" in *-any.whl) fail "the wheel must be platform specific, not -any" ;; esac
   python3 -I -m zipfile -l "$WHEELS" | grep -q 'pyrmathenergybasic/_lib/' || fail "the wheel does not hold pyrmathenergybasic/_lib/"
