@@ -1,0 +1,2 @@
+- Plan: fix refurb findings in tools/check_runners.py (list comprehension, truthiness asserts) and cut its function count from 4 to 3 (fold check_folder into main).
+- Runner names in wheels.yml already checked by grep; no retired names left outside the check.
