@@ -12,7 +12,7 @@ from test_general import flatten
 
 # isort: split
 
-import ricemath_energy_basic as energy
+import pyrmenergybasic as energy
 
 
 def scalar_args(values: list[float]) -> tuple:

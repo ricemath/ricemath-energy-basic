@@ -68,5 +68,5 @@ def make(name: str, parameters: str, *, single: bool) -> Callable[..., float]:
 
 
 for _name, _parameters in SCALARS:
-    for _suffix in ["", "_f32"]:
+    for _suffix in ("", "_f32"):
         globals()[_name + _suffix] = make(_name + _suffix, _parameters, single=bool(_suffix))

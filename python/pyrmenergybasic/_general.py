@@ -5,6 +5,7 @@ import enum
 from collections.abc import Callable, Sequence
 from dataclasses import astuple, dataclass
 from inspect import Parameter, Signature
+from itertools import chain
 
 from ._native import LIB, STRUCTS, ErrorDetail, check
 
@@ -117,7 +118,7 @@ def _hourly(name: str, temps: Sequence[float], base: float, *, single: bool) -> 
 def _sum(
     days: Sequence[Sequence[float]], base: float, kind: int, method: int, *, single: bool
 ) -> float:
-    flat = [x for pair in days for x in pair]
+    flat = list(chain.from_iterable(days))
     return _scalar_out(
         "degree_day_sum",
         lambda r, _suffix: [

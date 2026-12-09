@@ -1,0 +1,62 @@
+name: wheels
+# Builds the pyrmenergybasic platform wheels (C library inside) and keeps them as an
+# artifact. There is no publish step and no secret: an upload to PyPI is a separate,
+# manual decision of the owner.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  wheels:
+    name: wheels ${{ matrix.name }}
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: linux-x86_64, os: ubuntu-24.04, arch: x86_64 }
+          - { name: linux-aarch64, os: ubuntu-24.04-arm, arch: aarch64 }
+          - { name: macos-x86_64, os: macos-13, arch: x86_64 }
+          - { name: macos-arm64, os: macos-14, arch: arm64 }
+          - { name: windows-amd64, os: windows-2022, arch: AMD64 }
+    env:
+      # One build per platform: the wheel is py3-none-<platform> (ctypes, no Python ABI).
+      CIBW_BUILD: 'cp312-*'
+      CIBW_ARCHS: ${{ matrix.arch }}
+      CIBW_BUILD_FRONTEND: 'pip'
+      # Rust and the native fixture results for the replay test.
+      CIBW_BEFORE_ALL_LINUX: >-
+        curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal &&
+        cd {project} && mkdir -p target/python &&
+        $HOME/.cargo/bin/cargo run --locked --quiet -p ricemath-energy-basic-wasm --example fixture_results
+        > target/python/fixture_results.tsv
+      CIBW_BEFORE_ALL_MACOS: >-
+        cd {project} && mkdir -p target/python &&
+        cargo run --locked --quiet -p ricemath-energy-basic-wasm --example fixture_results
+        > target/python/fixture_results.tsv
+      CIBW_BEFORE_ALL_WINDOWS: >-
+        cd {project} && mkdir target\python &&
+        cargo run --locked --quiet -p ricemath-energy-basic-wasm --example fixture_results
+        > target\python\fixture_results.tsv
+      CIBW_ENVIRONMENT_LINUX: >-
+        PATH="$HOME/.cargo/bin:$PATH"
+        RICEMATH_ENERGY_BASIC_RESULTS=/project/target/python/fixture_results.tsv
+      # macOS and Windows build on the runner, so the job variable below reaches the test.
+      RICEMATH_ENERGY_BASIC_RESULTS: ${{ github.workspace }}/target/python/fixture_results.tsv
+      # The replay test runs against the installed wheel, outside the checkout, with
+      # RICEMATH_ENERGY_BASIC_LIB unset: equal bits with the native build.
+      CIBW_TEST_REQUIRES: pytest
+      CIBW_TEST_COMMAND: python -m pytest -q -p no:cacheprovider {project}/python/tests/test_replay.py
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+      - uses: pypa/cibuildwheel@8d2b08b68458a16aeb24b64e68a09ab1c8e82084 # v3.4.1
+        with:
+          package-dir: python
+          output-dir: wheelhouse
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: wheels-${{ matrix.name }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error

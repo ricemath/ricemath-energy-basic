@@ -118,9 +118,9 @@ test('all prerequisites present allows the first build check', () => {
 });
 test('only repository-file guards may skip a check', () => {
   const skips = gate.split('\n').filter((line) => line.includes('SKIPPED:'));
-  assert.equal(skips.length, 4);
+  assert.equal(skips.length, 5);
   for (const line of skips) {
-    assert.match(line, /SKIPPED: (?:no C files|excel\/(?:tools\/addin\.mjs|manifest\.xml) is missing)/);
+    assert.match(line, /SKIPPED: (?:no C files|excel\/(?:tools\/addin\.mjs|manifest\.xml) is missing|setuptools or wheel is not installed)/);
   }
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|\bxll_ready\b/);
 });

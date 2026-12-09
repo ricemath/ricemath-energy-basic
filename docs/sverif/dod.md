@@ -98,8 +98,8 @@ route X where PLAN.md says it exists; "read" = read the named text.
 | D5.11 | Go pure replays the fixtures within tolerance | go/replay_test.go (name only) | `go test` replay target, exit 0 |
 | D5.12 | Go cgo (go/cgo/): exposes every C function through a Go wrapper and maps every C error code 1-5 | go/cgo | grep; call per code |
 | D5.13 | Go cgo and Go pure agree on 100 random points per function within tolerance | go, go/cgo | script |
-| D5.14 | Python ctypes (python/ricemath_energy_basic/): `__all__` has every function and its `_f32` variant, `EnergyBasicError`, `DailyMethod`, `DegreeDayKind` | `__init__.py`, `__init__.pyi` | import and compare `__all__` with D1.2 |
-| D5.15 | Python maps error codes 1-5 to `EnergyBasicError` with kind and name; the `.pyi` stub matches the functions | python/ricemath_energy_basic | call; compare stub names |
+| D5.14 | Python ctypes (python/pyrmenergybasic/): `__all__` has every function and its `_f32` variant, `EnergyBasicError`, `DailyMethod`, `DegreeDayKind` | `__init__.py`, `__init__.pyi` | import and compare `__all__` with D1.2 |
+| D5.15 | Python maps error codes 1-5 to `EnergyBasicError` with kind and name; the `.pyi` stub matches the functions | python/pyrmenergybasic | call; compare stub names |
 | D5.16 | Python replays the fixtures within tolerance | tests/fixtures | replay script |
 | D5.17 | Binding surfaces absent from the base (pyo3, SIMD if absent) are not findings; a function an open row will add is not a finding | task text D5 | list the surfaces present |
 | D5.18 | All bindings return the same value (bit equal for f64 at the same call) as Rust for 20 shared points per function | all | script |

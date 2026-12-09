@@ -11,7 +11,7 @@ import pytest
 
 # isort: split
 
-import ricemath_energy_basic as energy
+import pyrmenergybasic as energy
 
 ROOT = Path(__file__).resolve().parents[2]
 NET = energy.TwoNode(1e6, 2e7, 100, 500, 20)
@@ -146,7 +146,7 @@ def test_step_signature_and_keywords(suffix: str) -> None:
         assert signature.parameters[name].annotation is float
     assert signature.return_annotation == tuple[float, float]
     assert function.__name__ == function.__qualname__ == "two_node_step" + suffix
-    assert function.__module__ == "ricemath_energy_basic._general"
+    assert function.__module__ == "pyrmenergybasic._general"
     assert function.__annotations__ == {
         **{name: parameter.annotation for name, parameter in signature.parameters.items()},
         "return": signature.return_annotation,

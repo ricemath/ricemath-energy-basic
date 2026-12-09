@@ -5,6 +5,7 @@
 - C library `capi/` (stateless, error details, static and shared library, `no_std` static library, generated header `capi/include/ricemath_energybasic.h`, the functions listed in `docs/c-api.md` in f64 and f32, not published).
 - WebAssembly module `wasm/` and JavaScript wrapper `wasm/js/` (`@ricemath/energy-basic`, private, not published) over the C library; every fixture row replays under Node with the bits of the native build.
 - Python package `python/ricemath_energy_basic` (ctypes over the C library, standard library only, not published); every fixture row replays with the bits of the native build.
+- Python package renamed to `python/pyrmenergybasic`; platform wheels `pyrmenergybasic` (`py3-none-<platform>`) hold the C library under `_lib/`; `python/setup.py` builds it with cargo; the gate builds, installs and replays the wheel; `.github/workflows/wheels.yml` builds Linux, macOS and Windows wheels as an artifact (not published).
 
 ## 0.1.0 (not published)
 

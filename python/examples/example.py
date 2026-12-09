@@ -2,7 +2,7 @@
 
 import sys
 
-import ricemath_energy_basic as energy
+import pyrmenergybasic as energy
 
 
 def main() -> None:
