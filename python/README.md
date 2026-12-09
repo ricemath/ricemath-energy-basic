@@ -9,6 +9,8 @@ that is inside the wheel.
 pip install pyrmathenergybasic
 ```
 
+Read the [install guide](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/python-install.md), the [wheel notes](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/python-wheels.md) and the [Python notes](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/python-notes.md).
+
 ## Example
 
 ```python
