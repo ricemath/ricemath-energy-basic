@@ -339,7 +339,7 @@ fn every_oracle_function_has_three_to_six_fresh_sets_per_variant() {
 // F2 of docs/sverif/report.md: argument-table edge tests (D3) and property sweeps (D4).
 // Inputs are built by the tests from the formulas of the specs, never typed from a fixture.
 
-use ricemath_energy_basic::{daily, power_law, rc1, rc2};
+use ricemath_energy_basic::{daily, power_law};
 
 /// Domain of an argument as the `range_note` says: `P` positive, `N` non-negative, `F` finite, `U` for `n` in (0, 1].
 #[derive(Clone, Copy, PartialEq)]
@@ -499,6 +499,19 @@ fn wind_profile_roughness_and_overflow_errors() {
         Err(Error::NoValue { .. })
     ));
 }
+
+struct Lcg(u64);
+impl Lcg {
+    fn next(&mut self, lo: f64, hi: f64) -> f64 {
+        self.0 = self
+            .0
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1_442_695_040_888_963_407);
+        lo + (hi - lo) * (f64::from(u32::try_from(self.0 >> 32).unwrap()) / 4_294_967_296.0)
+    }
+}
+
+type Day = fn(f64, f64, f64) -> Result<f64, Error>;
 
 #[rustfmt::skip]
 fn daily_pairs() -> Vec<(&'static str, Day, Day)> {
