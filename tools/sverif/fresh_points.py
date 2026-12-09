@@ -54,14 +54,14 @@ def fmt(a: list[float], lst: list[list[float]]) -> tuple[str, str]:
             "|".join(";".join(map(repr, x)) or "()" for x in lst) or "-")
 
 
-def move(rng: Any, v: float) -> float:
+def move(rng: np.random.Generator, v: float) -> float:
     """Return v moved by a seeded relative step of at most 4 percent, rounded to f32."""
     return float(np.float32(v * (1.0 + rng.uniform(-0.04, 0.04)))) if v != 0.0 else v
 
 
-def in_range(fn: Any, a: list[float]) -> bool:
+def in_range(names: list[str], a: list[float]) -> bool:
     """Return False when a moved point leaves the range of the function."""
-    named = dict(zip([n for n, _ in fn.args], a, strict=False))
+    named = dict(zip(names, a, strict=False))
     if "n" in named and not 0.0 < named["n"] <= 1.0:
         return False
     if "t_max" in named and named["t_max"] < named["t_min"]:
@@ -84,6 +84,7 @@ def main() -> None:
     rng = np.random.default_rng(20261206)
     out = []
     for fn in G.functions(1):
+        names = [n for n, _ in fn.args]
         for variant in fn.variants:
             pts = list(fn.points)
             rng.shuffle(pts)
@@ -93,7 +94,8 @@ def main() -> None:
                     break
                 ra = [move(rng, v) for v in a]
                 rl = [[move(rng, v) for v in s] for s in lst]
-                if not all(np.isfinite([*ra, *chain.from_iterable(rl)])) or not in_range(fn, ra):
+                flat = [*ra, *chain.from_iterable(rl)]
+                if not all(np.isfinite(flat)) or not in_range(names, ra):
                     continue
                 cols = fmt(ra, rl)
                 k = key(fn.name, variant, *cols)

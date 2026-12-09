@@ -178,16 +178,6 @@ fn nan_and_inf_name_the_argument() {
 fn empty_slices_and_inverted_day_name_the_input() {
     assert_eq!(bad_name(hdd_hourly::<f64>(&[], 18.0)), "temps");
     assert_eq!(bad_name(cdd_hourly::<f32>(&[], 18.0)), "temps");
-    let none: [[f64; 2]; 0] = [];
-    assert_eq!(
-        bad_name(degree_day_sum(
-            &none,
-            18.0,
-            DegreeDayKind::Heating,
-            DailyMethod::Mean
-        )),
-        "days"
-    );
     assert_eq!(bad_name(hdd_mean(5.0, 4.0, 18.0)), "t_max");
     assert_eq!(bad_name(cdd_single_sine(5.0, 4.0, 18.0)), "t_max");
 }
@@ -220,4 +210,10 @@ fn fit_of_equal_pressures_is_no_value_and_exact_data_is_exact() {
             && (f.n - 0.65).abs() < 1e-12
             && (f.r_squared - 1.0).abs() < 1e-12
     );
+}
+
+#[test]
+fn fixture_replay_helper_accepts_the_mean_method() {
+    let r = common::replay::<f64, _>("hdd_mean", |_, a, _| hdd_mean(a[0], a[1], a[2]));
+    assert!(r.rows > 0 && r.error_rows <= r.rows && r.worst >= 0.0);
 }

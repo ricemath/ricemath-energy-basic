@@ -1,8 +1,7 @@
 SVERIF 2 report: release 0.1 checked against docs/sverif/dod.md
 
-Evidence: tests/sverif.rs (6 tests, all pass, 2.3 s) and tests/sverif/generated/fresh_points.tsv
-(tools/sverif/fresh_points.py, mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 as route X), `grep` over src/
-and spec/, `python3 -I tools/lint/check_fn_docs.py` ("public function rustdoc sections: ok").
+Evidence: tests/sverif.rs (7 tests, all pass, 2.3 s) and tests/sverif/generated/fresh_points.tsv
+(tools/sverif/fresh_points.py, mpmath 1.4.1, numpy 2.5.5, scipy 1.18.1 as route X), `grep` over src/ and spec/, `check_fn_docs.py`.
 
 | ids | result | evidence |
 |---|---|---|
@@ -30,23 +29,12 @@ and spec/, `python3 -I tools/lint/check_fn_docs.py` ("public function rustdoc se
 | D7.6 | SKIPPED | see Gate |
 
 ## Findings
-
 - F1, grade B, D1.3: PLAN.md later list names items that specs mark `implemented`.
 - F2, grade B, every SKIPPED statement above: not checked in this early run; SKIPPED is not a pass.
 - No fresh row (f64 and f32) is outside its route tolerance; no fresh input equals a fixture input.
 
-## Ignored tests
-
-`cargo test --offline --test sverif -- --ignored` -> `running 0 tests`: no finding of grade C, D or F.
-
-## Tools missing
-
-`cargo public-api` not installed (SKIPPED). Coverage SKIPPED (not correctness evidence).
-No network was used; the tsv header records the original generation.
-
-## Gate
-
-fmt, clippy and the Python lint run in the gate. Earlier gate runs stopped at the Wine harness
-(read-only runtime directory), an environment fault.
+Ignored tests: `cargo test --offline --test sverif -- --ignored` -> `running 0 tests` (no grade C, D or F).
+Tools missing: `cargo public-api`, coverage (SKIPPED); no network. Earlier gate runs stopped at the
+Wine harness (read-only runtime directory), an environment fault.
 
 SVERIF: B 2026-12-06 7783bc449b0cc1a0f74cbda3c129d2cf8ce45dd0
