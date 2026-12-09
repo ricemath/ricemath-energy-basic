@@ -117,6 +117,20 @@ pub fn error_for_core(py: Python<'_>, e: &Error) -> PyResult<PyErr> {
     error_for_status(py, code, field, reason)
 }
 
+/// Makes the exception for a core error, with the position of the argument that has its name.
+///
+/// # Errors
+///
+/// Returns the Python error if a class or an attribute cannot be made.
+pub fn error_at(py: Python<'_>, e: &Error, parameters: &[&str]) -> PyResult<PyErr> {
+    let (status, field, reason) = core_status(e);
+    let position = parameters.iter().position(|p| *p == field);
+    let code = position.map_or(status, |i| {
+        status | i32::try_from(i + 1).map_or(0, |n| n << 8)
+    });
+    error_for_status(py, code, field, reason)
+}
+
 /// Raises the exception that the ctypes layer raises for a status code.
 #[pyfunction]
 fn raise_for_status(py: Python<'_>, code: i32, field: &str, reason: &str) -> PyResult<()> {
@@ -146,7 +160,7 @@ macro_rules! scalar {
         fn $f64(py: Python<'_>, $($p: f64),+) -> PyResult<f64> {
             match py.detach(|| $path($($p),+)) {
                 Ok(value) => Ok(value),
-                Err(e) => Err(error_for_core(py, &e)?),
+                Err(e) => Err(error_at(py, &e, &[$(stringify!($p)),+])?),
             }
         }
         #[doc = $doc]
@@ -155,7 +169,7 @@ macro_rules! scalar {
         fn $f32(py: Python<'_>, $($p: f32),+) -> PyResult<f32> {
             match py.detach(|| $path($($p),+)) {
                 Ok(value) => Ok(value),
-                Err(e) => Err(error_for_core(py, &e)?),
+                Err(e) => Err(error_at(py, &e, &[$(stringify!($p)),+])?),
             }
         }
     };
