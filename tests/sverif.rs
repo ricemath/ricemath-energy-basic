@@ -373,7 +373,7 @@ fn every_oracle_function_has_three_to_six_fresh_sets_per_variant() {
 // F2 of docs/sverif/report.md: argument-table edge tests (D3) and property sweeps (D4).
 // Inputs are built by the tests from the formulas of the specs, never typed from a fixture.
 
-use ricemath_energy_basic::{daily, power_law};
+use ricemath_energy_basic::power_law;
 
 /// Domain of an argument as the `range_note` says: `P` positive, `N` non-negative, `F` finite, `U` for `n` in (0, 1].
 #[derive(Clone, Copy, PartialEq)]
@@ -404,12 +404,12 @@ fn table() -> Vec<(&'static str, Func, Args)> {
         ("cdd_met_office", |a| cdd_met_office(a[0], a[1], a[2]), day.clone()),
         ("hdd_single_sine", |a| hdd_single_sine(a[0], a[1], a[2]), day.clone()),
         ("cdd_single_sine", |a| cdd_single_sine(a[0], a[1], a[2]), day.clone()),
-        ("hdd_single_triangle", |a| daily::hdd_single_triangle(a[0], a[1], a[2]), day.clone()),
-        ("cdd_single_triangle", |a| daily::cdd_single_triangle(a[0], a[1], a[2]), day.clone()),
+        ("hdd_single_triangle", |a| hdd_single_triangle(a[0], a[1], a[2]), day.clone()),
+        ("cdd_single_triangle", |a| cdd_single_triangle(a[0], a[1], a[2]), day.clone()),
         ("hdd_double_sine", |a| hdd_double_sine(a[0], a[1], a[2], a[3]), day2.clone()),
         ("cdd_double_sine", |a| cdd_double_sine(a[0], a[1], a[2], a[3]), day2.clone()),
-        ("hdd_double_triangle", |a| daily::hdd_double_triangle(a[0], a[1], a[2], a[3]), day2.clone()),
-        ("cdd_double_triangle", |a| daily::cdd_double_triangle(a[0], a[1], a[2], a[3]), day2.clone()),
+        ("hdd_double_triangle", |a| hdd_double_triangle(a[0], a[1], a[2], a[3]), day2.clone()),
+        ("cdd_double_triangle", |a| cdd_double_triangle(a[0], a[1], a[2], a[3]), day2.clone()),
         ("hdd_monthly_erbs", |a| hdd_monthly_erbs(a[0], a[1], a[2], a[3]), vec![("t_mean", F, 8.0), ("sigma", P, 3.0), ("base", F, 15.0), ("days", P, 31.0)]),
         ("cdd_monthly_erbs", |a| cdd_monthly_erbs(a[0], a[1], a[2], a[3]), vec![("t_mean", F, 18.0), ("sigma", P, 3.0), ("base", F, 15.0), ("days", P, 31.0)]),
         ("balance_point", |a| balance_point(a[0], a[1], a[2]), vec![("t_set", F, 20.0), ("gains", F, 500.0), ("ua", P, 200.0)]),
@@ -423,8 +423,8 @@ fn table() -> Vec<(&'static str, Func, Args)> {
         ("power_law_flow", |a| power_law_flow(a[0], a[1], a[2]), vec![("c", N, 0.3), ("n", U, 0.65), ("dp", F, 4.0)]),
         ("leakage_area", |a| leakage_area(a[0], a[1], a[2], a[3], a[4]), vec![("c", N, 0.3), ("n", U, 0.65), ("dp_ref", P, 4.0), ("rho", P, 1.2), ("cd", P, 0.6)]),
         ("superpose_flows", |a| superpose_flows(a[0], a[1], a[2], a[3]), vec![("q_stack", N, 0.2), ("q_wind", N, 0.3), ("n", U, 0.65), ("b", F, 0.1)]),
-        ("wind_speed_power_law", |a| power_law::wind_speed_power_law(a[0], a[1], a[2], a[3]), vec![("speed_ref", N, 5.0), ("z_ref", P, 10.0), ("z", P, 30.0), ("alpha", N, 0.2)]),
-        ("wind_speed_log_law", |a| power_law::wind_speed_log_law(a[0], a[1], a[2], a[3]), vec![("speed_ref", N, 5.0), ("z_ref", P, 10.0), ("z", P, 30.0), ("z0", P, 0.1)]),
+        ("wind_speed_power_law", |a| wind_speed_power_law(a[0], a[1], a[2], a[3]), vec![("speed_ref", N, 5.0), ("z_ref", P, 10.0), ("z", P, 30.0), ("alpha", N, 0.2)]),
+        ("wind_speed_log_law", |a| wind_speed_log_law(a[0], a[1], a[2], a[3]), vec![("speed_ref", N, 5.0), ("z_ref", P, 10.0), ("z", P, 30.0), ("z0", P, 0.1)]),
         ("rc1_time_constant", |a| rc1_time_constant(a[0], a[1]), vec![("r", P, 0.01), ("c", P, 1e6)]),
         ("rc1_steady", |a| rc1_steady(a[0], a[1], a[2]), vec![("r", P, 0.01), ("t_out", F, 5.0), ("q", F, 300.0)]),
         ("rc1_step", |a| rc1_step(a[0], a[1], a[2], a[3], a[4], a[5]), vec![("r", P, 0.01), ("c", P, 1e6), ("dt", N, 3600.0), ("t0", F, 18.0), ("t_out", F, 5.0), ("q", F, 300.0)]),
@@ -529,7 +529,7 @@ fn wind_profile_roughness_and_overflow_errors() {
     assert_eq!(bad_name(log_law(5.0, 10.0, 30.0, 10.0)), "z0");
     assert_eq!(bad_name(log_law(5.0, 10.0, 30.0, 40.0)), "z0");
     assert!(matches!(
-        power_law::wind_speed_power_law(f64::MAX, 1.0, 1e10, 1.0),
+        wind_speed_power_law(f64::MAX, 1.0, 1e10, 1.0),
         Err(Error::NoValue { .. })
     ));
 }
@@ -553,9 +553,9 @@ fn daily_pairs() -> Vec<(&'static str, Day, Day)> {
         ("mean", hdd_mean, cdd_mean),
         ("met_office", hdd_met_office, cdd_met_office),
         ("sine", hdd_single_sine, cdd_single_sine),
-        ("triangle", daily::hdd_single_triangle, daily::cdd_single_triangle),
+        ("triangle", hdd_single_triangle, cdd_single_triangle),
         ("double_sine", |a, b, c| hdd_double_sine(a, b, a, c), |a, b, c| cdd_double_sine(a, b, a, c)),
-        ("double_triangle", |a, b, c| daily::hdd_double_triangle(a, b, a, c), |a, b, c| daily::cdd_double_triangle(a, b, a, c)),
+        ("double_triangle", |a, b, c| hdd_double_triangle(a, b, a, c), |a, b, c| cdd_double_triangle(a, b, a, c)),
     ]
 }
 
@@ -730,8 +730,8 @@ fn wind_profile_is_the_identity_at_the_reference_height() {
     for _ in 0..100 {
         let (s, z) = (g.next(0.0, 30.0), g.next(2.0, 100.0));
         let (a, z0) = (g.next(0.0, 0.5), g.next(0.001, 1.0));
-        assert_eq!(power_law::wind_speed_power_law(s, z, z, a).unwrap(), s);
-        let l = power_law::wind_speed_log_law(s, z, z, z0).unwrap();
+        assert_eq!(wind_speed_power_law(s, z, z, a).unwrap(), s);
+        let l = wind_speed_log_law(s, z, z, z0).unwrap();
         assert!((l - s).abs() <= 1e-12 * s.max(1.0));
     }
 }
