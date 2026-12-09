@@ -9,3 +9,5 @@ known-first-party = ["pyrmathenergybasic"]
 "**/pyrmathenergybasic/_general.py" = ["PLR0913", "PLR0917"]
 # setup.py runs the cargo found on PATH with a fixed argument list to build the C library.
 "setup.py" = ["S603"]
+# The pyo3 layout tests run cargo, maturin and the current interpreter with fixed argument lists.
+"**/pyo3/tests/test_package_layout.py" = ["S603", "S607"]
