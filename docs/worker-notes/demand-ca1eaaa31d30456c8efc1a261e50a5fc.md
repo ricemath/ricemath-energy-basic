@@ -4,3 +4,4 @@ Fix gate: removed noqa in test_package_layout; check_lints accepts copied tables
 - 2026-12-09T18:20:18Z launcher: no commit for 60 s; 211 s elapsed. Files changed so far: docs/worker-notes/demand-ca1eaaa31d30456c8efc1a261e50a5fc.md, python/pyo3/tests/test_package_layout.py, tools/lint/check_lints.py.
 - 2026-12-09T18:21:19Z launcher: no commit for 60 s; 271 s elapsed. Files changed so far: docs/worker-notes/demand-ca1eaaa31d30456c8efc1a261e50a5fc.md, python/pyo3/tests/test_package_layout.py, tools/lint/check_lints.py.
 - 2026-12-09T18:22:19Z launcher: no commit for 60 s; 331 s elapsed. Files changed so far: docs/worker-notes/demand-ca1eaaa31d30456c8efc1a261e50a5fc.md, python/pyo3/tests/test_package_layout.py, tools/lint/check_lints.py.
+- 2026-12-09T18:23:19Z launcher: no commit for 60 s; 392 s elapsed. Files changed so far: docs/worker-notes/demand-ca1eaaa31d30456c8efc1a261e50a5fc.md, python/pyo3/tests/test_package_layout.py, tools/lint/check_lints.py.
