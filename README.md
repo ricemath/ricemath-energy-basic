@@ -159,7 +159,7 @@ Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 ### WebAssembly and JavaScript
 
 The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript (`wasm/`, with TypeScript declarations).
-Install with `npm install @ricemath/energy-basic`. See [docs/wasm.md](docs/wasm.md).
+Status: complete, not yet published. Install with `npm install @ricemath/energy-basic`. See [docs/wasm.md](docs/wasm.md).
 
 ### Go
 
