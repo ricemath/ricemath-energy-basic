@@ -36,4 +36,6 @@ Evidence: `cargo test --offline --test sverif` (12 tests, 12 pass, 0 ignored, 1.
 
 Ignored tests: none (`0 ignored`). Tools missing: `cargo public-api`, coverage (SKIPPED); no network.
 
-SVERIF: B 2026-12-09 d227cf59
+Recheck 1 (this row): the fix rows changed no test and no fresh point. `cargo test --offline --test sverif` gives 12 passed, 0 failed, 0 ignored. The tsv still has no rows for the cutoff sine, triangle, bins, hitchin, tracer gas, neutral level, wind profile, variable base and series functions, and no test covers the SKIPPED statements. Retry of tools: `python3 -I -c 'import mpmath'` works, but the statements need new tests, not a tool. F2 stays open, grade B, and each SKIPPED statement keeps its reason. No code was found wrong.
+
+SVERIF: B 2026-12-09 540ede03
