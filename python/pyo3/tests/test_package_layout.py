@@ -6,11 +6,11 @@ import shutil
 import subprocess
 import sys
 import tempfile
-import tomllib
 import zipfile
 from pathlib import Path
 
 import pytest
+import tomllib
 
 PYO3_DIR = Path(__file__).resolve().parents[1]
 ROOT = PYO3_DIR.parents[1]
