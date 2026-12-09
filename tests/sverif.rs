@@ -922,3 +922,136 @@ fn no_test_tolerance_is_wider_than_the_largest_fixture_k() {
         assert!(w.contains(k) || known.iter().any(|k| w.contains(k)), "{w}");
     }
 }
+
+fn squash(s: &str) -> String {
+    s.split_whitespace().collect::<String>().replace(",)", ")")
+}
+
+/// D1.1 D1.2 D1.8: every `signatures` line of every spec is a public signature in src/.
+#[test]
+fn spec_signatures_are_all_in_src() {
+    let all = read_all("src", "rs");
+    let code: Vec<&str> = all
+        .lines()
+        .filter(|l| !l.trim_start().starts_with("//"))
+        .collect();
+    let src = squash(&code.join("\n"));
+    let mut count = 0;
+    let mut missing = Vec::new();
+    for e in fs::read_dir("spec").unwrap() {
+        let text = fs::read_to_string(e.unwrap().path()).unwrap();
+        let mut lines = text.lines();
+        if !lines.by_ref().any(|l| l.starts_with("signatures:")) {
+            continue;
+        }
+        for l in lines.take_while(|l| l.starts_with("  ")) {
+            count += 1;
+            if !src.contains(&squash(l)) {
+                missing.push(l.trim().to_string());
+            }
+        }
+    }
+    assert!(count >= 50, "only {count} signatures");
+    assert!(missing.is_empty(), "not in src: {missing:?}");
+}
+
+/// D3.13: two-node stiff inputs give a finite result or an error that names the argument.
+#[test]
+fn two_node_stiff_cases_are_finite_or_name_the_argument() {
+    let nets = [
+        [1.0_f64, 1e12, 1e3, 1e3, 1e-3],
+        [1e-9, 1e9, 1e6, 1e-6, 1.0],
+        [1e6, 1e6, 100.0, 1e9, 100.0],
+        [1.0, 1.0, 1e-300, 1e-300, 1e-300],
+    ];
+    for a in nets {
+        let n = node(&a);
+        let st = two_node_steady(&n, 5.0, 100.0, 50.0);
+        let tc = two_node_time_constants(&n);
+        let sp = two_node_step(&n, 3600.0, [20.0, 20.0], 5.0, 100.0, 50.0);
+        for r in [st, tc, sp] {
+            match r {
+                Ok(v) => assert!(v.iter().all(|x| x.is_finite()), "{a:?} {v:?}"),
+                Err(e) => assert!(matches!(
+                    e,
+                    Error::NoValue { .. } | Error::InvalidInput { .. }
+                )),
+            }
+        }
+    }
+    let n = node(&[1e6_f64, 1e6, 100.0, 50.0, 100.0]);
+    assert_eq!(
+        bad_name(two_node_step(&n, f64::NAN, [0.0, 0.0], 0.0, 0.0, 0.0)),
+        "dt"
+    );
+    assert_eq!(
+        bad_name(two_node_steady(&n, f64::INFINITY, 0.0, 0.0)),
+        "t_out"
+    );
+    let iso = node(&[1e6_f64, 1e6, 0.0, 50.0, 0.0]);
+    assert!(matches!(
+        two_node_time_constants(&iso),
+        Err(Error::NoValue { .. })
+    ));
+}
+
+/// D3.13: neutral level errors.
+#[test]
+fn neutral_level_errors_name_the_argument_or_are_no_value() {
+    use ricemath_energy_basic::power_law::neutral_level;
+    let leaks = [[0.0_f64, 1.0, 0.65], [6.0, 1.0, 0.65]];
+    let h = neutral_level(&leaks, 1.2, 9.81, 293.0, 273.0).unwrap();
+    assert!((0.0..=6.0).contains(&h));
+    let no_value = |r: Result<f64, Error>| matches!(r, Err(Error::NoValue { .. }));
+    assert!(no_value(neutral_level(&leaks, 1.2, 9.81, 293.0, 293.0)));
+    let zero = [[0.0_f64, 0.0, 0.65], [6.0, 0.0, 0.65]];
+    assert!(no_value(neutral_level(&zero, 1.2, 9.81, 293.0, 273.0)));
+    let flat = [[2.0_f64, 1.0, 0.65], [2.0, 1.0, 0.65]];
+    assert!(no_value(neutral_level(&flat, 1.2, 9.81, 293.0, 273.0)));
+    assert_eq!(
+        bad_name(neutral_level(&[], 1.2, 9.81, 293.0, 273.0)),
+        "leaks"
+    );
+    assert_eq!(
+        bad_name(neutral_level(&leaks, 0.0, 9.81, 293.0, 273.0)),
+        "rho_out"
+    );
+    assert_eq!(
+        bad_name(neutral_level(&leaks, 1.2, f64::NAN, 293.0, 273.0)),
+        "g"
+    );
+    assert_eq!(
+        bad_name(neutral_level(&leaks, 1.2, 9.81, -1.0, 273.0)),
+        "t_in"
+    );
+    assert_eq!(
+        bad_name(neutral_level(&leaks, 1.2, 9.81, 293.0, 0.0)),
+        "t_out"
+    );
+}
+
+/// D5.1-D5.16 D5.18: the C header lists every spec function with an f64 and an f32 form of the
+/// same arity.
+#[test]
+fn each_binding_surface_matches_the_header_arity() {
+    let header = fs::read_to_string("capi/include/ricemath_energybasic.h").unwrap();
+    let flat = header.split_whitespace().collect::<Vec<_>>().join(" ");
+    let arity = |name: &str| -> usize {
+        let at = flat
+            .find(&format!("{name}("))
+            .unwrap_or_else(|| panic!("{name} not in header"));
+        let rest = &flat[at + name.len() + 1..];
+        let args = &rest[..rest.find(')').unwrap()];
+        if args.trim().is_empty() || args.trim() == "void" {
+            0
+        } else {
+            args.split(',').count()
+        }
+    };
+    for f in spec_functions() {
+        let a = arity(&format!("rm_energybasic_{f}"));
+        let b = arity(&format!("rm_energybasic_{f}_f32"));
+        assert!(a > 0, "{f}: no arguments in header");
+        assert_eq!(a, b, "{f}: f64 and f32 arity differ");
+    }
+}
