@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check .github/workflows/npm.yml against the npm publish rules.
 
 Usage:
@@ -9,8 +8,11 @@ Standard library only. The file is read line by line: the rules need only the jo
 keys, the step keys and the `uses:` and `tags:` lines, so no YAML parser is used.
 Each failure prints file:line and the rule that failed. Exit status 1 means a failure.
 """
+
 import re
 import sys
+from collections.abc import Callable
+from pathlib import Path
 
 DEFAULT = ".github/workflows/npm.yml"
 TAG_GATE = "github.ref_type == 'tag'"
@@ -19,48 +21,51 @@ STEP_RE = re.compile(r"^( *)- ")
 PUBLISH = "npm publish"
 PIN_RE = re.compile(r"^\s*(?:-\s+)?uses:\s*(\S+)")
 SHA_RE = re.compile(r"[0-9a-fA-F]{40}")
+ENV_RE = re.compile(r"^    environment:\s*npm\s*$", re.MULTILINE)
 
 
-def check(text, name):
-    """Return a list of failure strings, each naming the file and line."""
-    lines = text.splitlines()
-    failures = []
+def job_span(lines: list[str], job_starts: list[int], i: int) -> tuple[int, int] | None:
+    """Return the (start, end) line indexes of the job that holds line i."""
+    before = [j for j in job_starts if j <= i]
+    if not before:
+        return None
+    start = before[-1]
+    after = [j for j in job_starts if j > start]
+    return start, (after[0] if after else len(lines))
 
-    def fail(number, rule):
-        failures.append(f"{name}:{number}: {rule}")
 
+def step_text(lines: list[str], i: int, span: tuple[int, int] | None) -> str:
+    """Return the text of the step that holds line i, or an empty string."""
+    step_line = next((j for j in range(i, -1, -1) if STEP_RE.match(lines[j])), None)
+    if step_line is None or (span is not None and step_line <= span[0]):
+        return ""
+    indent = len(STEP_RE.match(lines[step_line]).group(1))
+    # The step ends at the next line that is not indented past the step's "- " marker.
+    end = next((k for k in range(step_line + 1, len(lines))
+                if lines[k].strip() and len(lines[k]) - len(lines[k].lstrip()) <= indent),
+               len(lines))
+    return "\n".join(lines[step_line:end])
+
+
+def check_publish_lines(lines: list[str], fail: Callable[[int, str], None]) -> None:
+    """Check each npm publish line: it needs the tag gate, and its job needs environment npm."""
     job_starts = [i for i, line in enumerate(lines) if JOB_RE.match(line)]
-
-    def job_span(i):
-        before = [j for j in job_starts if j <= i]
-        if not before:
-            return None
-        start = before[-1]
-        after = [j for j in job_starts if j > start]
-        return start, (after[0] if after else len(lines))
-
     for i, line in enumerate(lines):
         if PUBLISH not in line or "--dry-run" in line:
             continue
-        span = job_span(i)
-        # The step is the nearest step line above the publish line.
-        step_line = next((j for j in range(i, -1, -1) if STEP_RE.match(lines[j])), None)
-        step_if = ""
-        if step_line is not None and (span is None or step_line > span[0]):
-            indent = len(STEP_RE.match(lines[step_line]).group(1))
-            # The step ends at the next line that is not indented past the step's "- " marker.
-            end = next((k for k in range(step_line + 1, len(lines))
-                        if lines[k].strip() and len(lines[k]) - len(lines[k].lstrip()) <= indent),
-                       len(lines))
-            step_if = "\n".join(lines[step_line:end])
+        span = job_span(lines, job_starts, i)
+        step_if = step_text(lines, i, span)
         job_block = "\n".join(lines[span[0]:span[1]]) if span else ""
         job_if = next((ln for ln in job_block.splitlines() if re.match(r"^    if:", ln)), "")
         if TAG_GATE not in step_if and TAG_GATE not in job_if:
             fail(i + 1, "npm publish without --dry-run can run on workflow_dispatch; "
                         "guard it with github.ref_type == 'tag'")
-        if span is not None and not re.search(r"^    environment:\s*npm\s*$", job_block, re.M):
+        if span is not None and not ENV_RE.search(job_block):
             fail(i + 1, "the publish job has no environment: npm")
 
+
+def check_tags(lines: list[str], fail: Callable[[int, str], None]) -> None:
+    """Check the tag trigger pattern is npm-v*."""
     tag_lines = [i for i, line in enumerate(lines) if re.match(r"^\s*tags:", line)]
     if not tag_lines:
         fail(1, "no tag trigger; the tag pattern must be npm-v*")
@@ -68,9 +73,9 @@ def check(text, name):
         if "npm-v*" not in lines[i]:
             fail(i + 1, "tag pattern is not npm-v*")
 
-    if not re.search(r"npm-v\$version", text) or "package.json" not in text:
-        fail(1, "tag/version check is missing: the tag must equal npm-v + the package.json version")
 
+def check_pins(lines: list[str], fail: Callable[[int, str], None]) -> None:
+    """Check every uses: line pins its action by a 40-character commit sha."""
     for i, line in enumerate(lines):
         match = PIN_RE.match(line)
         if not match:
@@ -79,6 +84,21 @@ def check(text, name):
         action, _, sha = ref.partition("@")
         if not action or not SHA_RE.fullmatch(sha or ""):
             fail(i + 1, f"action {ref} is not pinned by a 40-character sha")
+
+
+def check(text: str, name: str) -> list[str]:
+    """Return a list of failure strings, each naming the file and line."""
+    lines = text.splitlines()
+    failures: list[str] = []
+
+    def fail(number: int, rule: str) -> None:
+        failures.append(f"{name}:{number}: {rule}")
+
+    check_publish_lines(lines, fail)
+    check_tags(lines, fail)
+    if "npm-v$version" not in text or "package.json" not in text:
+        fail(1, "tag/version check is missing: the tag must equal npm-v + the package.json version")
+    check_pins(lines, fail)
     return failures
 
 
@@ -121,7 +141,8 @@ jobs:
 """
 
 
-def self_test():
+def self_test() -> int:
+    """Run the built-in cases: one good file and one case per failure rule."""
     cases = [
         ("the good file", GOOD, None),
         ("publish runs on dispatch",
@@ -153,12 +174,12 @@ def self_test():
     return 0
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the self-test, or check the file named in argv (default the npm workflow)."""
     if argv and argv[0] == "--self-test":
         return self_test()
     path = argv[0] if argv else DEFAULT
-    with open(path, encoding="utf-8") as handle:
-        failures = check(handle.read(), path)
+    failures = check(Path(path).read_text(encoding="utf-8"), path)
     for failure in failures:
         print(failure, file=sys.stderr)
     return 1 if failures else 0
