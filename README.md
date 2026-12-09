@@ -29,6 +29,8 @@ For `no_std`, use `ricemath-energy-basic = { version = "0.1", default-features =
 The package name is `ricemath-energy-basic`. The Rust import name is `ricemath_energy_basic`.
 The minimum Rust version is 1.85.
 
+For JavaScript, use `npm install @ricemath/energy-basic`. See [docs/wasm.md](docs/wasm.md).
+
 ## Example
 
 This example calculates heating degree days by the UK Met Office method.
@@ -157,7 +159,7 @@ Status: complete, not yet published. See [docs/c-api.md](docs/c-api.md).
 ### WebAssembly and JavaScript
 
 The repository of this crate also contains a binding over the C library for WebAssembly and JavaScript (`wasm/`, with TypeScript declarations).
-Status: complete, not yet published. See [docs/wasm.md](docs/wasm.md).
+Status: complete, not yet published. Install with `npm install @ricemath/energy-basic`. See [docs/wasm.md](docs/wasm.md).
 
 ### Go
 
