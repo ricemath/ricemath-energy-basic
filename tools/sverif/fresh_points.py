@@ -183,7 +183,7 @@ def f32(v: float) -> float:
     return float(np.float32(v))
 
 
-def line(fn: str, variant: str, *rest: Any) -> str:
+def line(fn: str, variant: str, *rest: object) -> str:
     """Return one tsv row from (scalar arguments, lists, oracle, scale, k) given after the name."""
     a, lists, o, scale, k = rest
     cols = fmt(a, lists)
