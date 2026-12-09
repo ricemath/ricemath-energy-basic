@@ -104,7 +104,9 @@ def family_rows(fam: str, seen: set[tuple], rng: np.random.Generator) -> list[st
         pool = [r for r in rows if r[name_col] == src and r[2] in ("ok", "-") and r[0] == fn
                 and r in rows[:len(rows) // 2]]
         made = 0
+        pool = [r for r in pool if max(abs(float(v)) for v in r[arg_col].split(sep)) < 1e6]
         rng.shuffle(pool)
+        pool = pool * 4
         for r in pool:
             if made == PER_FUNCTION:
                 break
