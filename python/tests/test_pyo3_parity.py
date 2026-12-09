@@ -56,13 +56,15 @@ def test_results_equal_bits_f64_f32(native: ModuleType) -> None:
             try:
                 want = getattr(ctypes_layer, name)(*args)
             except ctypes_layer.EnergyBasicError as e:
-                with pytest.raises(native.EnergyBasicError) as got:
-                    getattr(native, name)(*args)
-            assert str(got.value) == str(e)
+                message = str(e)
+            else:
+                have = getattr(native, name)(*args)
+                assert bits(have, single=single) == bits(want, single=single), name
+                compared += 1
                 continue
-            have = getattr(native, name)(*args)
-            assert bits(have, single=single) == bits(want, single=single), name
-            compared += 1
+            with pytest.raises(native.EnergyBasicError) as got:
+                getattr(native, name)(*args)
+            assert str(got.value) == message
     assert compared > 50
 
 
