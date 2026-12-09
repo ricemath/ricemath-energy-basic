@@ -2073,3 +2073,9 @@ ok 48 - Given absent bit fields and malformed streams, When decoded, Then none s
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-119786-2bfbf120da75440cbcd91e6b4052a4f0/demand-37aec2a9f4ef4786950a57690da251cb-20261209-141008/work/excel-xll/src/xll.c.
 71651 warnings generated.
 [2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-119786-2bfbf120da75440cbcd91e6b4052a4f0/demand-37aec2a9f4ef4786950a57690da251cb-20261209-141008/work/excel-xll/tests/harness.c.
+146384 warnings generated.
+
+== XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-119786-2bfbf120da75440cbcd91e6b4052a4f0/demand-37aec2a9f4ef4786950a57690da251cb-20261209-141008/work/target/xll/wine'
+error: socket path "/home/kevin/.cache/skybuild-keeper-runs/run-119786-2bfbf120da75440cbcd91e6b4052a4f0/demand-37aec2a9f4ef4786950a57690da251cb-20261209-141008/work/target/xll/runtime/wayland-0" plus null terminator exceeds 108 bytes
+error: socket path "/home/kevin/.cache/skybuild-keeper-runs/run-119786-2bfbf120da75440cbcd91e6b4052a4f0/demand-37aec2a9f4ef4786950a57690da251cb-20261209-141008/work/target/xll/runtime/wayland-0" plus null terminator exceeds 108 bytes
