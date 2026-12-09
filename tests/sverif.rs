@@ -14,6 +14,15 @@ use ricemath_energy_basic::{
     ua_from_energy, wind_pressure,
 };
 
+use ricemath_energy_basic::fit::{degree_day_regression, variable_base_fit};
+use ricemath_energy_basic::infiltration::{
+    ach_from_constant_injection, ach_from_decay, ach_from_decay_series,
+};
+use ricemath_energy_basic::power_law::{neutral_level, stack_flows};
+use ricemath_energy_basic::rc1::{rc1_heat_for_setpoints, rc1_simulate};
+use ricemath_energy_basic::rc2::two_node_simulate;
+use ricemath_energy_basic::series::{bin_energy, degree_days_from_bins, temperature_bins};
+
 use ricemath_energy_basic::daily::{
     cdd_double_triangle, cdd_single_triangle, hdd_double_triangle, hdd_single_triangle,
 };
