@@ -8,3 +8,4 @@ Edited wheels.yml runners, added tools/check_runners.py and gate.sh step. Next: 
 - 2026-12-09T18:39:51Z launcher: no commit for 60 s; 422 s elapsed. Files changed so far: .github/workflows/wheels.yml, docs/worker-notes/demand-4aff7a56f8b644a6a053decded87c0ed.md, tools/check_runners.py, tools/gate.sh.
 - 2026-12-09T18:40:52Z launcher: no commit for 60 s; 482 s elapsed. Files changed so far: .github/workflows/wheels.yml, docs/worker-notes/demand-4aff7a56f8b644a6a053decded87c0ed.md, tools/check_runners.py, tools/gate.sh.
 - 2026-12-09T18:41:52Z launcher: no commit for 60 s; 543 s elapsed. Files changed so far: .github/workflows/wheels.yml, docs/worker-notes/demand-4aff7a56f8b644a6a053decded87c0ed.md, tools/check_runners.py, tools/gate.sh.
+Gate: my steps pass (runners check, lint after annotations); long XLL/Excel steps running. Committed.
