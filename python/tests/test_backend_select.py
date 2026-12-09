@@ -1,0 +1,46 @@
+"""Backend selection: the compiled pyo3 module when present, else the ctypes layer."""
+
+import importlib
+import os
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+
+import pyrmathenergybasic as energy
+
+PACKAGE = Path(__file__).resolve().parents[1]
+WHEEL_ENV = "RICEMATH_WHEEL_INSTALLED"
+
+
+@pytest.mark.skipif(WHEEL_ENV not in os.environ, reason="runs in the gate wheel step only")
+def test_installed_wheel_uses_native_pyo3() -> None:
+    """Given the installed wheel, when the package imports, then the pyo3 module is in use."""
+    _native_pyo3 = importlib.import_module("pyrmathenergybasic._native_pyo3")
+
+    assert energy.BACKEND == "pyo3"
+    assert energy.hdd_mean is _native_pyo3.hdd_mean
+    assert energy.TwoNode is _native_pyo3.TwoNode
+    assert energy.EnergyBasicError is _native_pyo3.EnergyBasicError
+
+
+def test_falls_back_to_ctypes_without_native() -> None:
+    """Given no importable pyo3 module, when the package imports, then ctypes serves every name."""
+    code = (
+        "import sys\n"
+        "sys.modules['pyrmathenergybasic._native_pyo3'] = None\n"
+        "import pyrmathenergybasic as e\n"
+        "assert e.BACKEND == 'ctypes'\n"
+        "assert all(hasattr(e, name) for name in e.__all__)\n"
+        "assert e.hdd_mean.__module__.endswith('_scalar')\n"
+    )
+    result = subprocess.run(
+        [sys.executable, "-I", "-c", f"import sys; sys.path.insert(0, {str(PACKAGE)!r})\n{code}"],
+        check=False,
+        capture_output=True,
+        text=True,
+        env={k: v for k, v in os.environ.items() if k != "PYTHONPATH"},
+        timeout=30,
+    )
+    assert result.returncode == 0, result.stderr

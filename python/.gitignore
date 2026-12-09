@@ -3,3 +3,4 @@
 /LICENSE-APACHE
 /build/
 /*.egg-info/
+_lib/

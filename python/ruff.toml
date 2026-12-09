@@ -11,3 +11,5 @@ known-first-party = ["pyrmathenergybasic"]
 "setup.py" = ["S603"]
 # The pyo3 layout tests run cargo, maturin and the current interpreter with fixed argument lists.
 "**/pyo3/tests/test_package_layout.py" = ["S603", "S607"]
+# The backend test starts the current interpreter with a fixed script.
+"**/tests/test_backend_select.py" = ["S603"]

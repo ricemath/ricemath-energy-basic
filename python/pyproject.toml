@@ -1,6 +1,6 @@
 [build-system]
-requires = ["setuptools>=77", "wheel"]
-build-backend = "setuptools.build_meta"
+requires = ["maturin>=1.5,<2"]
+build-backend = "maturin"
 
 [project]
 name = "pyrmathenergybasic"
@@ -9,7 +9,7 @@ description = "Building energy basics (degree days, RC models, air leakage) over
 readme = "README.md"
 license = "MIT OR Apache-2.0"
 license-files = ["LICENSE-MIT", "LICENSE-APACHE"]
-requires-python = ">=3.10"
+requires-python = ">=3.11"
 dependencies = []
 classifiers = [
     "Development Status :: 3 - Alpha",
@@ -34,8 +34,15 @@ Wheels = "https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pytho
 "Python notes" = "https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/python-notes.md"
 Changelog = "https://github.com/ricemath/ricemath-energy-basic/blob/main/CHANGELOG.md"
 
-[tool.setuptools]
-packages = ["pyrmathenergybasic"]
-
-[tool.setuptools.package-data]
-pyrmathenergybasic = ["_lib/*", "py.typed", "*.pyi"]
+[tool.maturin]
+bindings = "pyo3"
+module-name = "pyrmathenergybasic._native_pyo3"
+manifest-path = "pyo3/Cargo.toml"
+python-source = "."
+features = ["pyo3/extension-module"]
+# The ctypes layer needs the C library: the gate and wheels.yml build it into _lib/ first.
+include = [
+    { path = "pyrmathenergybasic/_lib/*", format = "wheel" },
+    { path = "LICENSE-MIT", format = "sdist" },
+    { path = "LICENSE-APACHE", format = "sdist" },
+]
