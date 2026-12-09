@@ -94,3 +94,27 @@ fn decay_series_with_outdoor_level() {
     let a = ach_from_decay_series(&times, &conc, 400.0).unwrap();
     assert!((a - 0.25).abs() < 1e-12);
 }
+
+/// The grid base is `base_lo + index * width`: a kink far from the lowest grid points is found.
+#[test]
+fn variable_base_fit_kink_far_from_start() {
+    let t = [5.0_f64, 10.0, 15.0, 20.0, 24.0, 28.0, 32.0, 36.0, 40.0];
+    let e: Vec<f64> = t.iter().map(|x| 2.0 * (25.0 - x).max(0.0)).collect();
+    let [base, _, slope, r2] =
+        variable_base_fit(&t, &e, DegreeDayKind::Heating, 0.0, 40.0, 8).unwrap();
+    assert!((base - 25.0).abs() < 1e-6, "base {base}");
+    assert!((slope - 2.0).abs() < 1e-6);
+    assert!(r2 > 1.0 - 1e-9);
+}
+
+/// A base with no degree spread scores below every real fit, so the refinement keeps away
+/// from the region where all points lie on the uncounted side.
+#[test]
+fn variable_base_fit_avoids_no_spread_region() {
+    let t = [12.0_f64, 14.0, 16.0, 18.0, 22.0, 24.0, 26.0, 28.0];
+    let e: Vec<f64> = t.iter().map(|x| 2.0 * (20.0 - x).max(0.0)).collect();
+    let [base, _, _, r2] =
+        variable_base_fit(&t, &e, DegreeDayKind::Heating, 0.0, 30.0, 2).unwrap();
+    assert!(base > 12.0, "base {base}");
+    assert!(r2 > 0.9, "r2 {r2}");
+}
