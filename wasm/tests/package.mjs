@@ -46,6 +46,47 @@ function hex(values) {
 }
 
 const versionOf = (text) => /^version\s*=\s*"([^"]+)"/m.exec(text)?.[1];
+const repositoryOf = (text) => /^repository\s*=\s*"([^"]+)"/m.exec(text)?.[1];
+const oldName = 'ricemath-energy-basic-rust';
+
+// Returns one message per metadata problem. Each message names the field that is wrong.
+function metadataProblems(meta, cargoText) {
+  const problems = [];
+  const repository = repositoryOf(cargoText);
+  if (!repository) problems.push('Cargo.toml "repository" is missing');
+  if (meta.repository?.url !== `git+${repository}.git`) {
+    problems.push(`package.json "repository.url" must be "git+" + Cargo.toml repository + ".git"`);
+  }
+  if (!String(meta.homepage ?? '').startsWith(repository)) {
+    problems.push('package.json "homepage" must start with the Cargo.toml repository');
+  }
+  if (!String(meta.bugs?.url ?? '').startsWith(repository)) {
+    problems.push('package.json "bugs.url" must start with the Cargo.toml repository');
+  }
+  if (!Array.isArray(meta.keywords) || meta.keywords.length === 0) {
+    problems.push('package.json "keywords" must be a non-empty list');
+  }
+  if (meta.version !== versionOf(cargoText)) {
+    problems.push('package.json "version" must equal the Cargo.toml version');
+  }
+  return problems;
+}
+
+test('package.json metadata names the repository in Cargo.toml', () => {
+  const cargoText = readFileSync(join(root, 'Cargo.toml'), 'utf8');
+  assert.deepEqual(metadataProblems(pkg, cargoText), []);
+  assert.equal(pkg.repository.url, `git+${repositoryOf(cargoText)}.git`, 'package.json "repository.url"');
+  assert.equal(pkg.repository.url, 'git+https://github.com/ricemath/ricemath-energy-basic.git');
+  assert.equal(pkg.repository.directory, 'wasm/js');
+});
+
+test('a package.json with the old repository name fails and names the field', () => {
+  const cargoText = readFileSync(join(root, 'Cargo.toml'), 'utf8');
+  const bad = structuredClone(pkg);
+  bad.repository.url = `git+https://github.com/ricemath/${oldName}.git`;
+  const problems = metadataProblems(bad, cargoText);
+  assert.ok(problems.some((p) => p.includes('"repository.url"')), problems.join('; '));
+});
 
 test('package.json is publishable and matches the crate version', () => {
   assert.equal(Object.hasOwn(pkg, 'private'), false);
@@ -63,6 +104,14 @@ test('npm pack tarball installs offline and load() works with and without bytes'
     const listed = packed.files.map((file) => file.path).sort();
     assert.deepEqual(listed, [...pkg.files, 'package.json'].sort(), 'tarball holds exactly the files list');
     assert.ok(listed.includes('energy-basic.wasm'), 'tarball lists the .wasm file');
+
+    const unpacked = join(dir, 'unpacked');
+    mkdirSync(unpacked);
+    run('tar', ['-xzf', join(dir, packed.filename), '-C', unpacked], dir);
+    for (const file of listed) {
+      const text = readFileSync(join(unpacked, 'package', file), 'latin1');
+      assert.ok(!text.includes(oldName), `tarball file "${file}" contains "${oldName}"`);
+    }
 
     const app = join(dir, 'app');
     mkdirSync(app);
