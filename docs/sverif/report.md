@@ -43,4 +43,6 @@ Recheck 1 (this row): the fix rows changed no test and no fresh point. `cargo te
 
 Recheck 2 (this row): `cargo test --offline --test sverif` gives 29 passed, 0 failed, 0 ignored. The head had 13 `unnecessary qualification` lint errors in tests/sverif.rs; they are removed (tests only). Statements closed by the new tests are marked yes above. Still SKIPPED: D1.1 D1.2 D1.8, D2.8 D2.13 D2.15 D2.18 D2.20 D2.22-D2.24, D3.13, D5.1-D5.16 D5.18, D6.2 D6.4 D6.5, D7.6 D7.7. F2 stays open, grade B. No code was found wrong. `tools/gate.sh` ends with GATE GREEN.
 
-SVERIF: B 2026-12-09 9ecc954b
+Recheck 3 (this row): the fix rows ENERGY-SVERIF-FIX-R2-1 and -R2-3 are in the base; FIX-R2-2 is not merged. `cargo test --offline --test sverif` gives 29 passed, 0 failed, 0 ignored. tests/sverif/generated/fresh_points.tsv has no rows for bins, tracer gas, neutral level, variable base, rc1 series and rc2 series functions, and no test has been added for the signature, stiff-case or binding behaviour statements. No ignored test exists, so no finding closes. Retry of tools: `python3 -I -c 'import mpmath'` works; the missing parts need new tests, not a tool. F2 stays open, grade B, and every SKIPPED statement keeps its reason. No code was found wrong.
+
+SVERIF: B 2026-12-09 39e21398
