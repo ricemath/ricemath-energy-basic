@@ -1675,3 +1675,10 @@ ok  	github.com/ricemath/ricemath-energy-basic-rust/go/cgo	0.026s
 ?   	github.com/ricemath/ricemath-energy-basic-rust/go/internal/fixture	[no test files]
 
 == Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Perl: perl -c and podchecker (perl/)
+perl/examples/example.pl syntax OK
+perl/lib/Math/RiceMath/EnergyBasic/Error.pm syntax OK
+perl/lib/Math/RiceMath/EnergyBasic/FFI.pm syntax OK
+perl/lib/Math/RiceMath/EnergyBasic.pm syntax OK
+perl/Makefile.PL syntax OK
