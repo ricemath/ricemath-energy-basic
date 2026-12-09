@@ -1,5 +1,6 @@
 """Backend selection: the compiled pyo3 module when present, else the ctypes layer."""
 
+import importlib
 import os
 import subprocess
 import sys
@@ -16,7 +17,7 @@ WHEEL_ENV = "RICEMATH_WHEEL_INSTALLED"
 @pytest.mark.skipif(WHEEL_ENV not in os.environ, reason="runs in the gate wheel step only")
 def test_installed_wheel_uses_native_pyo3() -> None:
     """Given the installed wheel, when the package imports, then the pyo3 module is in use."""
-    from pyrmathenergybasic import _native_pyo3  # noqa: PLC0415 (the module exists only in a wheel)
+    _native_pyo3 = importlib.import_module("pyrmathenergybasic._native_pyo3")
 
     assert energy.BACKEND == "pyo3"
     assert energy.hdd_mean is _native_pyo3.hdd_mean
