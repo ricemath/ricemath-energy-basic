@@ -4,6 +4,12 @@ from . import _general, _scalar
 from ._general import DailyMethod, DegreeDayKind, PowerLawFit, TwoNode
 from ._native import LIB, EnergyBasicError, InvalidInputError, LibraryNotFoundError, NoValueError
 
+try:
+    from . import _native_pyo3 as _pyo3
+except ImportError:
+    _pyo3 = None
+BACKEND = "ctypes" if _pyo3 is None else "pyo3"
+
 GENERAL = [
     "two_node_steady",
     "two_node_time_constants",
