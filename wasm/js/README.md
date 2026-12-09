@@ -27,7 +27,7 @@ console.log(hdd);
 In a browser, `load()` fetches `energy-basic.wasm` next to `energy-basic.js`.
 
 The full interface, the error codes and the f32 functions are in
-[docs/wasm.md](https://github.com/ricemath/ricemath-energy-basic-rust/blob/main/docs/wasm.md).
+[docs/wasm.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/wasm.md).
 
 ## Licence
 
