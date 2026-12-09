@@ -87,7 +87,10 @@ fn regression_r_squared_not_above_one() {
 #[test]
 fn decay_series_with_outdoor_level() {
     let times = [0.0_f64, 1.0, 2.0, 3.0];
-    let conc: Vec<f64> = times.iter().map(|t| 400.0 + 1000.0 * (-0.25 * t).exp()).collect();
+    let conc: Vec<f64> = times
+        .iter()
+        .map(|t| 400.0 + 1000.0 * (-0.25 * t).exp())
+        .collect();
     let a = ach_from_decay_series(&times, &conc, 400.0).unwrap();
     assert!((a - 0.25).abs() < 1e-12);
 }
