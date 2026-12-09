@@ -25,7 +25,7 @@ def test_workspace_excludes_pyo3_and_copies_lints() -> None:
     """Given the root manifest, python/pyo3 is no member and has the root lint tables."""
     metadata = json.loads(
         subprocess.run(
-            ["cargo", "metadata", "--no-deps", "--offline", "--format-version", "1"],  # noqa: S607
+            ["cargo", "metadata", "--no-deps", "--offline", "--format-version", "1"],
             check=True,
             capture_output=True,
             text=True,
@@ -58,7 +58,7 @@ def built() -> dict:
         pytest.fail("maturin is not installed")
     out = Path(tempfile.mkdtemp(prefix="pyo3-wheel-"))
     manifest = str(PYO3_DIR / "Cargo.toml")
-    subprocess.run(  # noqa: S603
+    subprocess.run(
         [maturin, "build", "--offline", "--locked", "-m", manifest, "-o", str(out)],
         check=True,
         capture_output=True,
@@ -79,7 +79,7 @@ def built() -> dict:
 
 def run_python(site: Path, code: str) -> subprocess.CompletedProcess:
     """Run code in a fresh isolated interpreter that sees only the unpacked wheel."""
-    return subprocess.run(  # noqa: S603
+    return subprocess.run(
         [sys.executable, "-I", "-c", f"import sys; sys.path.insert(0, {str(site)!r})\n{code}"],
         check=False,
         capture_output=True,
