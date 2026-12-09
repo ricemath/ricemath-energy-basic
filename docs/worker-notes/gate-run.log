@@ -2067,3 +2067,14 @@ ok 48 - Given absent bit fields and malformed streams, When decoded, Then none s
 146384 warnings generated.
 
 == XLL: UDF harness under wine
+wine: created the configuration directory '/home/kevin/.cache/skybuild-keeper-runs/run-119665-c742b7caeaec47c89691347b2655342c/demand-49c921729b1846479959d03a606024eb-20261209-125727/work/target/xll/wine'
+error: socket path "/home/kevin/.cache/skybuild-keeper-runs/run-119665-c742b7caeaec47c89691347b2655342c/demand-49c921729b1846479959d03a606024eb-20261209-125727/work/target/xll/runtime/wayland-0" plus null terminator exceeds 108 bytes
+error: socket path "/home/kevin/.cache/skybuild-keeper-runs/run-119665-c742b7caeaec47c89691347b2655342c/demand-49c921729b1846479959d03a606024eb-20261209-125727/work/target/xll/runtime/wayland-0" plus null terminator exceeds 108 bytes
+XLL replay: 2526 f64 lines, 4240 unregistered, 0 differences
+ENERGYBASIC.HDD_MET_OFFICE(5,20,15.5) = 4.125
+ENERGYBASIC.BALANCE_POINT(20,300,100) = 17
+ENERGYBASIC.WIND_PRESSURE(1.2,0.6,5) = 9
+ENERGYBASIC.HDD_MET_OFFICE(20,5,15.5) = #NUM!
+XLL: 36 UDFs checked, 0 failures
+
+GATE GREEN
