@@ -1,5 +1,4 @@
-"""Stub of the pyo3 module `pyrmathenergybasic._native_pyo3`; same public names as the ctypes layer."""
-
+# Stub of the pyo3 module; same public names as the ctypes layer.
 from collections.abc import Sequence
 from enum import IntEnum
 

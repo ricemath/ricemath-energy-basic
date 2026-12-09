@@ -12,4 +12,5 @@ def test_no_unsafe_no_numpy_gil_released() -> None:
     assert not re.search(r"\bunsafe\b", code)
     assert "numpy" not in (PYO3_DIR / "Cargo.toml").read_text(encoding="utf-8")
     # pyo3 0.30 names `allow_threads` as `detach`; both release the GIL.
-    assert code.count("py.detach(") >= 2
+    assert code.count("py.detach(") >= 9
+    assert "PyBuffer" in code
