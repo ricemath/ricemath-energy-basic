@@ -373,8 +373,6 @@ fn every_oracle_function_has_three_to_six_fresh_sets_per_variant() {
 // F2 of docs/sverif/report.md: argument-table edge tests (D3) and property sweeps (D4).
 // Inputs are built by the tests from the formulas of the specs, never typed from a fixture.
 
-
-
 /// Domain of an argument as the `range_note` says: `P` positive, `N` non-negative, `F` finite, `U` for `n` in (0, 1].
 #[derive(Clone, Copy, PartialEq)]
 enum R {
