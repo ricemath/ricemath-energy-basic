@@ -13,7 +13,7 @@ import importlib.util
 import pathlib
 import sys
 from itertools import chain
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, cast
 
 import mpmath as mp
 import numpy as np
@@ -183,9 +183,9 @@ def f32(v: float) -> float:
     return float(np.float32(v))
 
 
-def line(fn: str, variant: str, a: list[float], lists: list[list[float]], o: Mpf,
-         scale: Mpf | float, k: int) -> str:
-    """Return one tsv row from the name, variant, scalar arguments, lists, oracle, scale and k."""
+def line(fn: str, variant: str, *rest: object) -> str:
+    """Return one tsv row from (scalar arguments, lists, oracle, scale, k) given after the name."""
+    a, lists, o, scale, k = cast("tuple[list[float], list[list[float]], Mpf, Mpf, int]", rest)
     cols = fmt(a, lists)
     return "\t".join([fn, variant, *cols, str(mp.nstr(o, 17, min_fixed=-400, max_fixed=400)),
                       repr(float(scale)), "-", str(k)])
