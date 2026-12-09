@@ -72,6 +72,10 @@ if (existsSync(folder)) {
 }
 JSWORKFLOWS
 
+step "npm workflow: publish only on a tag, dry run otherwise"
+python3 tools/check_npm_workflow.py --self-test
+python3 tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PYRELEASE'
 import json
