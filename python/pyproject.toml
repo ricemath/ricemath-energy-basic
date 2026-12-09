@@ -26,6 +26,10 @@ classifiers = [
 
 [project.urls]
 Repository = "https://github.com/ricemath/ricemath-energy-basic-rust"
+Install = "https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/python-install.md"
+Wheels = "https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/python-wheels.md"
+"Python notes" = "https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/python-notes.md"
+Changelog = "https://github.com/ricemath/ricemath-energy-basic/blob/main/CHANGELOG.md"
 
 [tool.setuptools]
 packages = ["pyrmathenergybasic"]
