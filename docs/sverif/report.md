@@ -29,8 +29,7 @@ Evidence: tests/sverif.rs (7 tests, all pass, 2.3 s) and tests/sverif/generated/
 - F2, grade B, every SKIPPED statement above: not checked in this early run; SKIPPED is not a pass.
 - No fresh row is outside its route tolerance; none equals a fixture input.
 
-Ignored tests: `cargo test --offline --test sverif -- --ignored` -> `running 0 tests` (no grade C, D or F).
-Tools missing: `cargo public-api`, coverage (SKIPPED); no network. Earlier gate runs stopped at the
+Ignored tests: `cargo test --offline --test sverif -- --ignored` -> `running 0 tests` (no grade C, D or F). Tools missing: `cargo public-api`, coverage (SKIPPED); no network. Earlier gate runs stopped at the
 Wine harness (read-only runtime directory), an environment fault.
 
 SVERIF: B 2026-12-06 7783bc449b0cc1a0f74cbda3c129d2cf8ce45dd0
