@@ -3,8 +3,9 @@
 import re
 import subprocess
 import sys
-import tomllib
 from pathlib import Path
+
+import tomllib
 
 ROOT = Path(__file__).resolve().parents[2]
 README = (ROOT / "python/README.md").read_text(encoding="utf-8")
@@ -22,7 +23,7 @@ SECTIONS = (
 def block(after: str, language: str) -> str:
     """Return the first fenced block of the language after the marker text."""
     start = README.index(after)
-    match = re.search(rf"```{language}\n(.*?)```", README[start:], re.S)
+    match = re.search(rf"```{language}\n(.*?)```", README[start:], re.DOTALL)
     assert match, after
     return match.group(1)
 
@@ -30,7 +31,7 @@ def block(after: str, language: str) -> str:
 def test_example_output_equals_readme_block() -> None:
     """Given the README example, when run, then its output equals the output block."""
     code = block("## Example", "python")
-    result = subprocess.run(
+    result = subprocess.run(  # noqa: S603
         [sys.executable, "-c", code],
         cwd=ROOT / "python",
         check=True,
@@ -45,7 +46,7 @@ def test_example_output_equals_readme_block() -> None:
 def test_first_line_sections_and_links() -> None:
     """Given the README, when read, then title, seven sections and absolute links hold."""
     assert README.splitlines()[0] == "# pyrmathenergybasic"
-    headings = re.findall(r"^## (.*)$", README, re.M)
+    headings = re.findall(r"^## (.*)$", README, re.MULTILINE)
     assert tuple(headings) == SECTIONS
     for target in re.findall(r"\]\(([^)]*)\)", README):
         assert target.startswith("https://"), target
