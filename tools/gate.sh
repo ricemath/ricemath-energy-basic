@@ -115,7 +115,7 @@ if "pyrmathenergybasic-" not in publish:
     fail("publish must check the dist file names")
 for job in names:
     if "id-token: write" in body[job] and job != "publish":
-        fail("only publish may have id-token: write (found in " + job + ")")
+        fail("only publish may carry id-token: write (found in " + job + ")")
 if text.count("id-token: write") != 1:
     fail("id-token: write must appear exactly once, in publish")
 PYWHEELS
