@@ -2,3 +2,4 @@ Plan: extend tools/sverif/fresh_points.py with 6 families (bins, tracer_gas, neu
 - 2026-12-09T21:48:55Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-a60a31a8e1b54ebfb53e76e6d28acc94.md.
 tsv regenerated, sverif passes; running gate
 - 2026-12-09T21:53:27Z launcher: no commit for 60 s; 362 s elapsed. Files changed so far: docs/worker-notes/demand-a60a31a8e1b54ebfb53e76e6d28acc94.md, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv, tools/sverif/fresh_points.py.
+lint fixes done; full gate running
