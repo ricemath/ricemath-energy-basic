@@ -86,21 +86,13 @@ def test_error_classes_match_ctypes() -> None:
     """Each pyo3 class has the name, base chain, fields and status number of the ctypes class."""
     layer = ctypes_layer()
     seen = probe(built()["site"], [1, 2, 0x201])
-    # Both subclasses have the base class and one builtin class, as in the ctypes layer.
-    assert seen["classes"]["InvalidInputError"] == layer_bases(layer, "InvalidInputError")
-    assert seen["classes"]["NoValueError"] == layer_bases(layer, "NoValueError")
-    assert seen["classes"]["EnergyBasicError"] == layer_bases(layer, "EnergyBasicError")
+    for name in ERROR_NAMES:
+        assert seen["classes"][name] == layer["classes"][name]["bases"]
     ctypes_fields = layer["classes"]["EnergyBasicError"]["fields"]
     for code in ("1", "2"):
         assert seen["raised"][code]["fields"] == ctypes_fields
     assert layer["table"] == {1: "InvalidInputError", 2: "NoValueError"}
-    assert seen["raised"]["1"]["status"] == 1
-    assert seen["raised"]["2"]["status"] == 2
-
-
-def layer_bases(layer: dict, name: str) -> list[str]:
-    """Return the base class names of a ctypes class."""
-    return layer["classes"][name]["bases"]
+    assert [seen["raised"][c]["status"] for c in ("1", "2")] == [1, 2]
 
 
 def test_each_status_maps_to_same_class() -> None:
