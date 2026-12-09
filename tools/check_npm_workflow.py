@@ -48,8 +48,9 @@ def check(text, name):
         step_if = ""
         if step_line is not None and (span is None or step_line > span[0]):
             indent = len(STEP_RE.match(lines[step_line]).group(1))
+            # The step ends at the next line that is not indented past the step's "- " marker.
             end = next((k for k in range(step_line + 1, len(lines))
-                        if STEP_RE.match(lines[k]) and len(STEP_RE.match(lines[k]).group(1)) == indent),
+                        if lines[k].strip() and len(lines[k]) - len(lines[k].lstrip()) <= indent),
                        len(lines))
             step_if = "\n".join(lines[step_line:end])
         job_block = "\n".join(lines[span[0]:span[1]]) if span else ""
