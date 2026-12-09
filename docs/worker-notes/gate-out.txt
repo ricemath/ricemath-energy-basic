@@ -1751,3 +1751,288 @@ Octave replay: 13524 rows (f64 6766, f32 6758), 0 differences
 == Excel: functions.json matches the JSDoc
 
 == Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
+Checking formatting...
+All matched files use Prettier code style!
+
+== Excel: manifest check
+
+== Excel: custom functions under Node over the wasm module
+TAP version 13
+# Subtest: Given metadata, when checked, then all 60 ids match registration
+ok 1 - Given metadata, when checked, then all 60 ids match registration
+  ---
+  duration_ms: 69.65343
+  type: 'test'
+  ...
+# Subtest: Given changed or missing docs, when checked, then the function is named
+ok 2 - Given changed or missing docs, when checked, then the function is named
+  ---
+  duration_ms: 187.729771
+  type: 'test'
+  ...
+# Subtest: Given a manifest, when validated, then wrong namespace and missing resources fail
+ok 3 - Given a manifest, when validated, then wrong namespace and missing resources fail
+  ---
+  duration_ms: 315.051732
+  type: 'test'
+  ...
+# Subtest: Given tsc, when built, then layout and resources are preserved
+ok 4 - Given tsc, when built, then layout and resources are preserved
+  ---
+  duration_ms: 4122.825927
+  type: 'test'
+  ...
+# Subtest: engine requires initialization
+ok 5 - engine requires initialization
+  ---
+  duration_ms: 1.914275
+  type: 'test'
+  ...
+# Subtest: custom functions equal f64 wrapper results bit for bit
+ok 6 - custom functions equal f64 wrapper results bit for bit
+  ---
+  duration_ms: 2.49128
+  type: 'test'
+  ...
+# Subtest: invalid inputs and overflow map to NUM with details
+ok 7 - invalid inputs and overflow map to NUM with details
+  ---
+  duration_ms: 1.275118
+  type: 'test'
+  ...
+# Subtest: error factory receives mapped kinds; unrelated errors pass through
+ok 8 - error factory receives mapped kinds; unrelated errors pass through
+  ---
+  duration_ms: 0.901566
+  type: 'test'
+  ...
+# Subtest: Excel gate requires tools and preserves Excel files
+ok 9 - Excel gate requires tools and preserves Excel files
+  ---
+  duration_ms: 32.424366
+  type: 'test'
+  ...
+# Subtest: gate rejects lint exceptions missing a rule or reason with file and line
+ok 10 - gate rejects lint exceptions missing a rule or reason with file and line
+  ---
+  duration_ms: 190.912019
+  type: 'test'
+  ...
+# Subtest: Given the document, when the example runs, then its output and source match
+ok 11 - Given the document, when the example runs, then its output and source match
+  ---
+  duration_ms: 202.094614
+  type: 'test'
+  ...
+# Subtest: Given a changed output line, when compared, then it fails and names the line
+ok 12 - Given a changed output line, when compared, then it fails and names the line
+  ---
+  duration_ms: 11.290585
+  type: 'test'
+  ...
+# Subtest: Given metadata, when the document is read, then every Excel id has a table row
+ok 13 - Given metadata, when the document is read, then every Excel id has a table row
+  ---
+  duration_ms: 10.183487
+  type: 'test'
+  ...
+# Subtest: Given the guide, when read, then required sections and owner steps are present
+ok 14 - Given the guide, when read, then required sections and owner steps are present
+  ---
+  duration_ms: 1.256472
+  type: 'test'
+  ...
+# Subtest: Given the README, when read, then the Excel bullet is beside the other binding
+ok 15 - Given the README, when read, then the Excel bullet is beside the other binding
+  ---
+  duration_ms: 5.234621
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When leakageArea runs, Then wrapper bits match
+ok 16 - Given two valid inputs, When leakageArea runs, Then wrapper bits match
+  ---
+  duration_ms: 8.338117
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When superposeFlows runs, Then wrapper bits match
+ok 17 - Given two valid inputs, When superposeFlows runs, Then wrapper bits match
+  ---
+  duration_ms: 0.912262
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When neutralLevel runs, Then wrapper bits match
+ok 18 - Given two valid inputs, When neutralLevel runs, Then wrapper bits match
+  ---
+  duration_ms: 3.650021
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When stackFlows runs, Then wrapper bits match
+ok 19 - Given two valid inputs, When stackFlows runs, Then wrapper bits match
+  ---
+  duration_ms: 2.374985
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When rc1TimeConstant runs, Then wrapper bits match
+ok 20 - Given two valid inputs, When rc1TimeConstant runs, Then wrapper bits match
+  ---
+  duration_ms: 1.1949
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When rc1Steady runs, Then wrapper bits match
+ok 21 - Given two valid inputs, When rc1Steady runs, Then wrapper bits match
+  ---
+  duration_ms: 0.831937
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When rc1Step runs, Then wrapper bits match
+ok 22 - Given two valid inputs, When rc1Step runs, Then wrapper bits match
+  ---
+  duration_ms: 0.679824
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When rc1HeatForSetpoint runs, Then wrapper bits match
+ok 23 - Given two valid inputs, When rc1HeatForSetpoint runs, Then wrapper bits match
+  ---
+  duration_ms: 0.432519
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When rc1Simulate runs, Then wrapper bits match
+ok 24 - Given two valid inputs, When rc1Simulate runs, Then wrapper bits match
+  ---
+  duration_ms: 0.968039
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When rc1HeatForSetpoints runs, Then wrapper bits match
+ok 25 - Given two valid inputs, When rc1HeatForSetpoints runs, Then wrapper bits match
+  ---
+  duration_ms: 0.819316
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When twoNodeSteady runs, Then wrapper bits match
+ok 26 - Given two valid inputs, When twoNodeSteady runs, Then wrapper bits match
+  ---
+  duration_ms: 0.656882
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When twoNodeTimeConstants runs, Then wrapper bits match
+ok 27 - Given two valid inputs, When twoNodeTimeConstants runs, Then wrapper bits match
+  ---
+  duration_ms: 0.705896
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When twoNodeStep runs, Then wrapper bits match
+ok 28 - Given two valid inputs, When twoNodeStep runs, Then wrapper bits match
+  ---
+  duration_ms: 0.937356
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When twoNodeSimulate runs, Then wrapper bits match
+ok 29 - Given two valid inputs, When twoNodeSimulate runs, Then wrapper bits match
+  ---
+  duration_ms: 1.154883
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When hddSingleSine runs, Then wrapper bits match
+ok 30 - Given two valid inputs, When hddSingleSine runs, Then wrapper bits match
+  ---
+  duration_ms: 0.435575
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When cddSingleSine runs, Then wrapper bits match
+ok 31 - Given two valid inputs, When cddSingleSine runs, Then wrapper bits match
+  ---
+  duration_ms: 1.342519
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When hddDoubleSine runs, Then wrapper bits match
+ok 32 - Given two valid inputs, When hddDoubleSine runs, Then wrapper bits match
+  ---
+  duration_ms: 0.382907
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When cddDoubleSine runs, Then wrapper bits match
+ok 33 - Given two valid inputs, When cddDoubleSine runs, Then wrapper bits match
+  ---
+  duration_ms: 0.375495
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When cddSingleSineHorizontal runs, Then wrapper bits match
+ok 34 - Given two valid inputs, When cddSingleSineHorizontal runs, Then wrapper bits match
+  ---
+  duration_ms: 0.338007
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When cddSingleSineVertical runs, Then wrapper bits match
+ok 35 - Given two valid inputs, When cddSingleSineVertical runs, Then wrapper bits match
+  ---
+  duration_ms: 0.33312
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When cddDoubleSineHorizontal runs, Then wrapper bits match
+ok 36 - Given two valid inputs, When cddDoubleSineHorizontal runs, Then wrapper bits match
+  ---
+  duration_ms: 0.315455
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When cddDoubleSineVertical runs, Then wrapper bits match
+ok 37 - Given two valid inputs, When cddDoubleSineVertical runs, Then wrapper bits match
+  ---
+  duration_ms: 0.314461
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When hddHourly runs, Then wrapper bits match
+ok 38 - Given two valid inputs, When hddHourly runs, Then wrapper bits match
+  ---
+  duration_ms: 0.402103
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When cddHourly runs, Then wrapper bits match
+ok 39 - Given two valid inputs, When cddHourly runs, Then wrapper bits match
+  ---
+  duration_ms: 0.375899
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When degreeDaySum runs, Then wrapper bits match
+ok 40 - Given two valid inputs, When degreeDaySum runs, Then wrapper bits match
+  ---
+  duration_ms: 0.75203
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When temperatureBins runs, Then wrapper bits match
+ok 41 - Given two valid inputs, When temperatureBins runs, Then wrapper bits match
+  ---
+  duration_ms: 0.777597
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When degreeDaysFromBins runs, Then wrapper bits match
+ok 42 - Given two valid inputs, When degreeDaysFromBins runs, Then wrapper bits match
+  ---
+  duration_ms: 0.555388
+  type: 'test'
+  ...
+# Subtest: Given two valid inputs, When binEnergy runs, Then wrapper bits match
+ok 43 - Given two valid inputs, When binEnergy runs, Then wrapper bits match
+  ---
+  duration_ms: 0.478507
+  type: 'test'
+  ...
+# Subtest: Given invalid inputs in each module, When called, Then Excel NUM errors retain fields
+ok 44 - Given invalid inputs in each module, When called, Then Excel NUM errors retain fields
+  ---
+  duration_ms: 1.756143
+  type: 'test'
+  ...
+# Subtest: Given malformed ranges and selectors, When called, Then Excel VALUE errors identify invalid call shapes
+ok 45 - Given malformed ranges and selectors, When called, Then Excel VALUE errors identify invalid call shapes
+  ---
+  duration_ms: 0.696298
+  type: 'test'
+  ...
+# Subtest: Given every f64 member, When coverage runs, Then missing bindings fail with their member name
+ok 46 - Given every f64 member, When coverage runs, Then missing bindings fail with their member name
+  ---
+  duration_ms: 32.518894
+  type: 'test'
+  ...
