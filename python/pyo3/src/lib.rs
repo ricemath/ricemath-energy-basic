@@ -4,10 +4,12 @@
 //! gives `InvalidInputError`, status 2 gives `NoValueError`, and any other status gives
 //! `EnergyBasicError`. The public functions come in a later part.
 
+use pyo3::buffer::PyBuffer;
+use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
 use pyo3::sync::PyOnceLock;
 use pyo3::types::{PyDict, PyTuple, PyType};
-use ricemath_energy_basic::Error;
+use ricemath_energy_basic::{DailyMethod, DegreeDayKind, Error, TwoNode as CoreNet};
 
 /// Status of an invalid input.
 const INVALID_INPUT: i32 = 1;
@@ -204,6 +206,207 @@ scalar!(ricemath_energy_basic::power_law::power_law_flow, "Return the result of 
 scalar!(ricemath_energy_basic::power_law::leakage_area, "Return the result of `leakage_area`.", leakage_area, leakage_area_f32, (c,n,dp_ref,rho,cd));
 scalar!(ricemath_energy_basic::power_law::superpose_flows, "Return the result of `superpose_flows`.", superpose_flows, superpose_flows_f32, (q_stack,q_wind,n,b));
 
+/// A two-node network: capacities, then conductances.
+#[pyclass(frozen, eq, get_all, module = "pyrmathenergybasic._native_pyo3")]
+#[derive(Debug, PartialEq)]
+struct TwoNode {
+    /// The heat capacity of the air node.
+    c_air: f64,
+    /// The heat capacity of the mass node.
+    c_mass: f64,
+    /// The conductance between the air node and the outside.
+    g_air_out: f64,
+    /// The conductance between the air node and the mass node.
+    g_air_mass: f64,
+    /// The conductance between the mass node and the outside.
+    g_mass_out: f64,
+}
+
+#[pymethods]
+impl TwoNode {
+    #[new]
+    #[pyo3(signature = (c_air, c_mass, g_air_out, g_air_mass, g_mass_out))]
+    const fn new(c_air: f64, c_mass: f64, g_air_out: f64, g_air_mass: f64, g_mass_out: f64) -> Self {
+        Self { c_air, c_mass, g_air_out, g_air_mass, g_mass_out }
+    }
+}
+
+/// The fitted coefficient, exponent and R squared of a power-law fit.
+#[pyclass(frozen, eq, get_all, module = "pyrmathenergybasic._native_pyo3")]
+#[derive(Debug, PartialEq)]
+struct PowerLawFit {
+    /// The flow coefficient.
+    c: f64,
+    /// The flow exponent.
+    n: f64,
+    /// The coefficient of determination in log space.
+    r_squared: f64,
+}
+
+#[pymethods]
+impl PowerLawFit {
+    #[new]
+    #[pyo3(signature = (c, n, r_squared))]
+    const fn new(c: f64, n: f64, r_squared: f64) -> Self {
+        Self { c, n, r_squared }
+    }
+}
+
+/// Makes the helpers and the general functions of one float width.
+macro_rules! general {
+    ($t:ty, $reals:ident, $net_of:ident, $days_of:ident, $steady:ident, $tau:ident, $step:ident,
+     $fit:ident, $hdd:ident, $cdd:ident, $sum:ident) => {
+        /// Reads a slice input: a buffer of the right format, or else any iterable of numbers.
+        fn $reals(obj: &Bound<'_, PyAny>) -> PyResult<Vec<$t>> {
+            if let Ok(buffer) = PyBuffer::<$t>::get(obj) {
+                if let Ok(values) = buffer.to_vec(obj.py()) {
+                    return Ok(values);
+                }
+            }
+            obj.try_iter()?.map(|item| item?.extract::<$t>()).collect()
+        }
+        /// Reads the five fields of a network object.
+        fn $net_of(obj: &Bound<'_, PyAny>) -> PyResult<CoreNet<$t>> {
+            Ok(CoreNet {
+                c_air: obj.getattr("c_air")?.extract()?,
+                c_mass: obj.getattr("c_mass")?.extract()?,
+                g_air_out: obj.getattr("g_air_out")?.extract()?,
+                g_air_mass: obj.getattr("g_air_mass")?.extract()?,
+                g_mass_out: obj.getattr("g_mass_out")?.extract()?,
+            })
+        }
+        /// Reads a sequence of (t_min, t_max) pairs.
+        fn $days_of(obj: &Bound<'_, PyAny>) -> PyResult<Vec<[$t; 2]>> {
+            obj.try_iter()?
+                .map(|day| match $reals(&day?)?.as_slice() {
+                    [a, b] => Ok([*a, *b]),
+                    _ => Err(PyValueError::new_err("each day must have two values")),
+                })
+                .collect()
+        }
+        /// Return the steady (air, mass) temperatures.
+        #[pyfunction]
+        #[pyo3(signature = (net, t_out, q_air, q_mass))]
+        fn $steady(py: Python<'_>, net: &Bound<'_, PyAny>, t_out: $t, q_air: $t, q_mass: $t) -> PyResult<($t, $t)> {
+            let net = $net_of(net)?;
+            match py.detach(|| ricemath_energy_basic::two_node_steady(&net, t_out, q_air, q_mass)) {
+                Ok([a, b]) => Ok((a, b)),
+                Err(e) => Err(error_at(py, &e, &["net", "t_out", "q_air", "q_mass"])?),
+            }
+        }
+        /// Return the (long, short) time constants.
+        #[pyfunction]
+        #[pyo3(signature = (net))]
+        fn $tau(py: Python<'_>, net: &Bound<'_, PyAny>) -> PyResult<($t, $t)> {
+            let net = $net_of(net)?;
+            match py.detach(|| ricemath_energy_basic::two_node_time_constants(&net)) {
+                Ok([a, b]) => Ok((a, b)),
+                Err(e) => Err(error_at(py, &e, &["net"])?),
+            }
+        }
+        /// Return the (air, mass) temperatures after one exact step.
+        #[pyfunction]
+        #[pyo3(signature = (net, dt, state, t_out, q_air, q_mass))]
+        fn $step(
+            py: Python<'_>,
+            net: &Bound<'_, PyAny>,
+            dt: $t,
+            state: &Bound<'_, PyAny>,
+            t_out: $t,
+            q_air: $t,
+            q_mass: $t,
+        ) -> PyResult<($t, $t)> {
+            let net = $net_of(net)?;
+            let names = ["net", "dt", "state", "t_out", "q_air", "q_mass"];
+            let pair = match $reals(state)?.as_slice() {
+                [a, b] => [*a, *b],
+                _ => return Err(PyValueError::new_err("state must have two values")),
+            };
+            match py.detach(|| ricemath_energy_basic::two_node_step(&net, dt, pair, t_out, q_air, q_mass)) {
+                Ok([a, b]) => Ok((a, b)),
+                Err(e) => Err(error_at(py, &e, &names)?),
+            }
+        }
+        /// Fit a power law to pressures and flows.
+        #[pyfunction]
+        #[pyo3(signature = (dp, q))]
+        fn $fit(py: Python<'_>, dp: &Bound<'_, PyAny>, q: &Bound<'_, PyAny>) -> PyResult<PowerLawFit> {
+            let (dp, q) = ($reals(dp)?, $reals(q)?);
+            match py.detach(|| ricemath_energy_basic::power_law_fit(&dp, &q)) {
+                Ok(f) => Ok(PowerLawFit { c: f64::from(f.c), n: f64::from(f.n), r_squared: f64::from(f.r_squared) }),
+                Err(e) => Err(error_at(py, &e, &["dp", "dp_len", "q", "q_len"])?),
+            }
+        }
+        /// Return heating degree days from hourly temperatures.
+        #[pyfunction]
+        #[pyo3(signature = (temps, base))]
+        fn $hdd(py: Python<'_>, temps: &Bound<'_, PyAny>, base: $t) -> PyResult<$t> {
+            let temps = $reals(temps)?;
+            match py.detach(|| ricemath_energy_basic::hdd_hourly(&temps, base)) {
+                Ok(v) => Ok(v),
+                Err(e) => Err(error_at(py, &e, &["temps", "n", "base"])?),
+            }
+        }
+        /// Return cooling degree days from hourly temperatures.
+        #[pyfunction]
+        #[pyo3(signature = (temps, base))]
+        fn $cdd(py: Python<'_>, temps: &Bound<'_, PyAny>, base: $t) -> PyResult<$t> {
+            let temps = $reals(temps)?;
+            match py.detach(|| ricemath_energy_basic::cdd_hourly(&temps, base)) {
+                Ok(v) => Ok(v),
+                Err(e) => Err(error_at(py, &e, &["temps", "n", "base"])?),
+            }
+        }
+        /// Return the sum of daily degree days for (t_min, t_max) pairs.
+        #[pyfunction]
+        #[pyo3(signature = (days, base, kind, method))]
+        fn $sum(py: Python<'_>, days: &Bound<'_, PyAny>, base: $t, kind: i32, method: i32) -> PyResult<$t> {
+            let days = $days_of(days)?;
+            let names = ["days", "n", "base", "kind", "method"];
+            let selectors = kind_of(kind).and_then(|k| method_of(method).map(|m| (k, m)));
+            let (kind, method) = match selectors {
+                Ok(pair) => pair,
+                Err(e) => return Err(error_at(py, &e, &names)?),
+            };
+            match py.detach(|| ricemath_energy_basic::degree_day_sum(&days, base, kind, method)) {
+                Ok(v) => Ok(v),
+                Err(e) => Err(error_at(py, &e, &names)?),
+            }
+        }
+    };
+}
+
+/// Converts a degree-day kind code.
+fn kind_of(code: i32) -> Result<DegreeDayKind, Error> {
+    match code {
+        0 => Ok(DegreeDayKind::Heating),
+        1 => Ok(DegreeDayKind::Cooling),
+        _ => Err(Error::InvalidInput { name: "kind", reason: "the code is not 0 or 1" }),
+    }
+}
+
+/// Converts a daily method code.
+fn method_of(code: i32) -> Result<DailyMethod, Error> {
+    match code {
+        0 => Ok(DailyMethod::Mean),
+        1 => Ok(DailyMethod::MetOffice),
+        2 => Ok(DailyMethod::SingleSine),
+        _ => Err(Error::InvalidInput { name: "method", reason: "the code is not 0, 1 or 2" }),
+    }
+}
+
+general!(f64, reals_f64, net_f64, days_f64, two_node_steady, two_node_time_constants, two_node_step,
+    power_law_fit, hdd_hourly, cdd_hourly, degree_day_sum);
+general!(f32, reals_f32, net_f32, days_f32, two_node_steady_f32, two_node_time_constants_f32,
+    two_node_step_f32, power_law_fit_f32, hdd_hourly_f32, cdd_hourly_f32, degree_day_sum_f32);
+
+/// Makes an `IntEnum` class with the given members.
+fn make_enum<'py>(py: Python<'py>, name: &str, members: &[(&str, i32)]) -> PyResult<Bound<'py, PyAny>> {
+    let class = py.import("enum")?.getattr("IntEnum")?.call1((name, members.to_vec()))?;
+    class.setattr("__module__", "pyrmathenergybasic._native_pyo3")?;
+    Ok(class)
+}
+
 /// The module `pyrmathenergybasic._native_pyo3`.
 #[pymodule(name = "_native_pyo3")]
 fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
@@ -272,5 +475,23 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(leakage_area_f32, module)?)?;
     module.add_function(wrap_pyfunction!(superpose_flows, module)?)?;
     module.add_function(wrap_pyfunction!(superpose_flows_f32, module)?)?;
+    module.add_function(wrap_pyfunction!(two_node_steady, module)?)?;
+    module.add_function(wrap_pyfunction!(two_node_steady_f32, module)?)?;
+    module.add_function(wrap_pyfunction!(two_node_time_constants, module)?)?;
+    module.add_function(wrap_pyfunction!(two_node_time_constants_f32, module)?)?;
+    module.add_function(wrap_pyfunction!(two_node_step, module)?)?;
+    module.add_function(wrap_pyfunction!(two_node_step_f32, module)?)?;
+    module.add_function(wrap_pyfunction!(power_law_fit, module)?)?;
+    module.add_function(wrap_pyfunction!(power_law_fit_f32, module)?)?;
+    module.add_function(wrap_pyfunction!(hdd_hourly, module)?)?;
+    module.add_function(wrap_pyfunction!(hdd_hourly_f32, module)?)?;
+    module.add_function(wrap_pyfunction!(cdd_hourly, module)?)?;
+    module.add_function(wrap_pyfunction!(cdd_hourly_f32, module)?)?;
+    module.add_function(wrap_pyfunction!(degree_day_sum, module)?)?;
+    module.add_function(wrap_pyfunction!(degree_day_sum_f32, module)?)?;
+    module.add_class::<TwoNode>()?;
+    module.add_class::<PowerLawFit>()?;
+    module.add("DegreeDayKind", make_enum(py, "DegreeDayKind", &[("HEATING", 0), ("COOLING", 1)])?)?;
+    module.add("DailyMethod", make_enum(py, "DailyMethod", &[("MEAN", 0), ("MET_OFFICE", 1), ("SINGLE_SINE", 2)])?)?;
     Ok(())
 }
