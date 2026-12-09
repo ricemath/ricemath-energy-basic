@@ -123,6 +123,13 @@ fn call<T: Float>(name: &str, v: &str, a: &[T], l: &[Vec<T>]) -> Result<T, Error
         "wind_speed_log_law" => wind_speed_log_law(a[0], a[1], a[2], a[3]),
         "wind_speed_site" => wind_speed_site(a[0], a[1], a[2], a[3], a[4], a[5], a[6]),
         "wind_pressure_at_height" => wind_pressure_at_height(a[0], a[1], a[2], a[3], a[4], a[5]),
+        other => call_more(other, v, a, l),
+    }
+}
+
+/// Calls the bins, tracer gas, neutral level, variable base and series functions by name.
+fn call_more<T: Float>(name: &str, v: &str, a: &[T], l: &[Vec<T>]) -> Result<T, Error> {
+    match name {
         "temperature_bins" => {
             let mut hours = l[1].clone();
             temperature_bins(&l[0], a[0], a[1], &mut hours)?;
@@ -170,7 +177,11 @@ fn call<T: Float>(name: &str, v: &str, a: &[T], l: &[Vec<T>]) -> Result<T, Error
             if name == "degree_day_regression" {
                 Ok(degree_day_regression(&l[0], &l[1], a[0], kind)?[i])
             } else {
-                let steps = a[2].to_f64() as usize;
+                let (mut steps, mut count) = (0_usize, T::ZERO);
+                while count < a[2] {
+                    count = count + T::ONE;
+                    steps += 1;
+                }
                 Ok(variable_base_fit(&l[0], &l[1], kind, a[0], a[1], steps)?[i])
             }
         }
