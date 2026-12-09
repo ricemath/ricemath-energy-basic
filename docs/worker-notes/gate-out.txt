@@ -1642,3 +1642,11 @@ Found 1 error.
 309 passed in 32.98s
 
 == Python: wheel build, install and replay
+.........                                                                [100%]
+9 passed in 5.89s
+
+== Python: pyo3 module build, clippy and tests (python/pyo3)
+.......                                                                  [100%]
+7 passed in 6.56s
+
+== Go: build, vet, standard library only (go/)
