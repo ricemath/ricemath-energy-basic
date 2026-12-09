@@ -125,6 +125,8 @@ python3 -I tools/check_runners.py --self-test
 python3 -I tools/check_runners.py .github/workflows
 
 step "npm workflow: publish only on a tag, dry run otherwise"
+python3 -I tools/check_python_version.py --self-test
+python3 -I tools/check_python_version.py
 python3 tools/check_npm_workflow.py --self-test
 python3 tools/check_npm_workflow.py .github/workflows/npm.yml
 
@@ -357,8 +359,8 @@ if command -v maturin >/dev/null 2>&1; then
   cp LICENSE-MIT LICENSE-APACHE python/
   (cd python && maturin build --release --offline --locked -q -o ../target/wheels)
   [ "$(find target/wheels -name '*.whl' | wc -l)" = 1 ] || fail "expected exactly one wheel in target/wheels"
-  WHEELS=$(find target/wheels -name 'pyrmathenergybasic-0.1.0-*abi3*.whl')
-  [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected one pyrmathenergybasic-0.1.0 abi3 wheel"
+  WHEELS=$(find target/wheels -name 'pyrmathenergybasic-0.1.1-*abi3*.whl')
+  [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected one pyrmathenergybasic-0.1.1 abi3 wheel"
   case "$WHEELS" in *-any.whl) fail "the wheel must be platform specific, not -any" ;; esac
   python3 -I -m zipfile -l "$WHEELS" | grep -q 'pyrmathenergybasic/_lib/' || fail "the wheel does not hold pyrmathenergybasic/_lib/"
   python3 -I -m zipfile -l "$WHEELS" | grep -q 'pyrmathenergybasic/_native_pyo3' || fail "the wheel does not hold the pyo3 module"
