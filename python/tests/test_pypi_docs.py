@@ -1,6 +1,7 @@
 """Check the PyPI documents: files, links, project URLs, banned words and code blocks."""
 
 import re
+import runpy
 import tomllib
 from pathlib import Path
 
@@ -61,9 +62,12 @@ def test_banned_strings_absent(name: str) -> None:
 
 
 @pytest.mark.parametrize("name", ["python-install.md", "python-notes.md"])
-def test_python_blocks_run(name: str) -> None:
+def test_python_blocks_run(name: str, tmp_path: Path) -> None:
     """Given a python block, when run, then it raises no error."""
-    for block in re.findall(r"```python\n(.*?)```", text(name), re.DOTALL):
+    blocks = re.findall(r"```python\n(.*?)```", text(name), re.DOTALL)
+    for number, block in enumerate(blocks):
         if block.startswith("# not run"):
             continue
-        exec(compile(block, name, "exec"), {"__name__": "__docs__"})  # noqa: S102
+        script = tmp_path / f"block_{number}.py"
+        script.write_text(block, encoding="utf-8")
+        runpy.run_path(str(script))
