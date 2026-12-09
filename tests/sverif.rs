@@ -334,3 +334,116 @@ fn every_oracle_function_has_three_to_six_fresh_sets_per_variant() {
         assert!((3..=6).contains(n), "{} {}: {n} fresh sets", k.0, k.1);
     }
 }
+
+fn spec_functions() -> Vec<String> {
+    let mut out = Vec::new();
+    for e in fs::read_dir("spec").unwrap() {
+        let p = e.unwrap().path();
+        let text = fs::read_to_string(&p).unwrap();
+        let l = text
+            .lines()
+            .find(|l| l.starts_with("functions:"))
+            .unwrap_or_else(|| panic!("{} has no functions field", p.display()));
+        let inner = l.trim_start_matches("functions:").trim().trim_matches(['[', ']']);
+        out.extend(inner.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()));
+    }
+    out.sort();
+    out
+}
+
+fn camel(n: &str) -> String {
+    n.split('_')
+        .map(|w| {
+            let mut c = w.chars();
+            c.next().map(|f| f.to_uppercase().collect::<String>() + c.as_str()).unwrap_or_default()
+        })
+        .collect()
+}
+
+fn read_all(dir: &str, ext: &str) -> String {
+    let mut s = String::new();
+    for e in fs::read_dir(dir).unwrap() {
+        let p = e.unwrap().path();
+        if p.extension().is_some_and(|x| x == ext) {
+            s += &fs::read_to_string(p).unwrap();
+        }
+    }
+    s
+}
+
+#[test]
+fn every_spec_function_exists_in_src_and_in_each_binding() {
+    let fns = spec_functions();
+    assert!(fns.len() >= 50, "only {} spec functions", fns.len());
+    let src = read_all("src", "rs");
+    let header = fs::read_to_string("capi/include/ricemath_energybasic.h").unwrap();
+    let capi = fs::read_to_string("capi/src/lib.rs").unwrap();
+    let wasm = fs::read_to_string("wasm/src/lib.rs").unwrap();
+    let go = read_all("go", "go");
+    let gocgo = read_all("go/cgo", "go");
+    let pyi = fs::read_to_string("python/pyrmathenergybasic/__init__.pyi").unwrap();
+    let mut missing = Vec::new();
+    for f in &fns {
+        let g = camel(f);
+        let checks = [
+            ("src", src.contains(&format!("pub fn {f}<")) || src.contains(&format!("pub fn {f}("))),
+            ("header", header.contains(&format!("rm_energybasic_{f}("))),
+            ("header_f32", header.contains(&format!("rm_energybasic_{f}_f32("))),
+            ("capi", capi.contains(&format!("rm_energybasic_{f}"))),
+            ("wasm", wasm.contains(&format!("c\"{f}\""))),
+            ("go", go.contains(&format!("func {g}["))),
+            ("gocgo", gocgo.contains(&format!("func {g}(")) && gocgo.contains(&format!("func {g}F32("))),
+            ("python", pyi.contains(&format!("\"{f}\"")) && pyi.contains(&format!("def {f}("))),
+        ];
+        for (s, ok) in checks {
+            if !ok {
+                missing.push(format!("{f}@{s}"));
+            }
+        }
+    }
+    assert!(missing.is_empty(), "missing: {missing:?}");
+}
+
+#[test]
+fn no_test_tolerance_is_wider_than_the_largest_fixture_k() {
+    let t = common::Table::read::<f64>();
+    let ck = t.col("k");
+    let kmax = t
+        .rows
+        .iter()
+        .filter(|r| r[ck] != "-")
+        .map(|r| common::num(&r[ck]))
+        .fold(16.0, f64::max);
+    let mut wide = Vec::new();
+    let mut seen = 0;
+    for e in fs::read_dir("tests").unwrap() {
+        let p = e.unwrap().path();
+        if p.extension().is_none_or(|x| x != "rs") {
+            continue;
+        }
+        let text = fs::read_to_string(&p).unwrap();
+        for (i, l) in text.lines().enumerate() {
+            for pat in ["* f64::EPSILON", "* f64::from(f32::EPSILON)", "* T::EPSILON"] {
+                if let Some(pos) = l.find(pat) {
+                    let num: String = l[..pos]
+                        .trim_end()
+                        .chars()
+                        .rev()
+                        .take_while(|c| c.is_ascii_digit() || *c == '.')
+                        .collect::<Vec<_>>()
+                        .into_iter()
+                        .rev()
+                        .collect();
+                    if let Ok(k) = num.parse::<f64>() {
+                        seen += 1;
+                        if k > kmax {
+                            wide.push(format!("{}:{}: {k}", p.display(), i + 1));
+                        }
+                    }
+                }
+            }
+        }
+    }
+    assert!(seen > 10, "only {seen} tolerances found");
+    assert!(wide.is_empty(), "wider than k {kmax}: {wide:?}");
+}
