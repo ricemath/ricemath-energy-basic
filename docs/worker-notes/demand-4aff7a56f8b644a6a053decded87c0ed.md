@@ -1,2 +1,3 @@
 - Plan: fix refurb findings in tools/check_runners.py (list comprehension, truthiness asserts) and cut its function count from 4 to 3 (fold check_folder into main).
 - Runner names in wheels.yml already checked by grep; no retired names left outside the check.
+- 2026-12-09T18:45:58Z launcher: no commit for 60 s; 120 s elapsed. Files changed so far: .github/workflows/wheels.yml, docs/worker-notes/demand-4aff7a56f8b644a6a053decded87c0ed.md, tools/check_runners.py, tools/gate.sh.
