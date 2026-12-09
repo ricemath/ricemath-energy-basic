@@ -1589,3 +1589,45 @@ all doctests ran in 0.51s; merged doctests compilation took 0.49s
 
 == WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)
    Compiling libm v0.2.16
+   Compiling ricemath-energy-basic v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-119665-c742b7caeaec47c89691347b2655342c/demand-49c921729b1846479959d03a606024eb-20261209-125727/work)
+   Compiling ricemath-energy-basic-capi v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-119665-c742b7caeaec47c89691347b2655342c/demand-49c921729b1846479959d03a606024eb-20261209-125727/work/capi)
+   Compiling ricemath-energy-basic-wasm v0.1.0 (/home/kevin/.cache/skybuild-keeper-runs/run-119665-c742b7caeaec47c89691347b2655342c/demand-49c921729b1846479959d03a606024eb-20261209-125727/work/wasm)
+    Finished `release` profile [optimized] target(s) in 4.54s
+types check: 3 exports, 3 declarations, 67 members match
+wasm replay: 13524 fixture rows with equal bits (f64 6766, f32 6758), 3 wrapper checks
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+
+== Python: ruff check and ruff format --check (python/)
+I001 [*] Import block is un-sorted or un-formatted
+  --> python/tests/test_pypi_docs.py:3:1
+   |
+ 1 |   """Check the PyPI documents: files, links, project URLs, banned words and code blocks."""
+ 2 |
+ 3 | / import re
+ 4 | | import runpy
+ 5 | | from pathlib import Path
+ 6 | |
+ 7 | | import pytest
+ 8 | | import tomllib
+   | |______________^
+ 9 |
+10 |   ROOT = Path(__file__).resolve().parents[2]
+   |
+help: Organize imports
+  |
+4 | import runpy
+5 + import tomllib
+6 | from pathlib import Path
+7 |
+8 | import pytest
+  - import tomllib
+9 |
+  |
+
+Found 1 error.
+[*] 1 fixable with `--fix`.
+
+== Python: package tests under pytest (ctypes over the C library)
+........................................................................ [ 24%]
+........................................................................ [ 48%]
