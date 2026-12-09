@@ -1,9 +1,13 @@
 extend = "../tools/lint/ruff.toml"
 
 [lint.isort]
-known-first-party = ["ricemath_energy_basic"]
+known-first-party = ["pyrmathenergybasic"]
 
 [lint.per-file-ignores]
-"**/ricemath_energy_basic/__init__.pyi" = ["PLR0913", "PLR0917"]
+"**/pyrmathenergybasic/__init__.pyi" = ["PLR0913", "PLR0917"]
 # These public signatures mirror the six-input Rust and C two-node step.
-"**/ricemath_energy_basic/_general.py" = ["PLR0913", "PLR0917"]
+"**/pyrmathenergybasic/_general.py" = ["PLR0913", "PLR0917"]
+# setup.py runs the cargo found on PATH with a fixed argument list to build the C library.
+"setup.py" = ["S603"]
+# The pyo3 layout tests run cargo, maturin and the current interpreter with fixed argument lists.
+"**/pyo3/tests/test_package_layout.py" = ["S603", "S607"]

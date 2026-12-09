@@ -55,12 +55,12 @@ Adjustments to the plan row (2026-12-01):
    size of its inputs (`scale = |o| + sum of |argument|`), not against the value, which is often 0.
 5. No units: the caller keeps one consistent set of units (design point C9).
 
-Later, not in 0.1: the horizontal and vertical cutoffs of the sine methods, the triangle methods,
-degree days from a bin method, variable-base degree days by regression (PRISM), the ISO 13790 /
-52016 5R1C model, networks of more than two nodes, simulation over input slices with a caller
-output buffer, the AIM-2 flow coefficients, wind speed profiles, the stack effect of multi-zone
-buildings, unit types, the Python package (its own repository), calculator pages,
+Later, not in 0.1: the ISO 13790 /
+52016 5R1C model, networks of more than two nodes, the AIM-2 flow coefficients, the stack effect of
+multi-zone buildings, unit types, the Python package (its own repository), calculator pages,
 other languages, the platform matrix of the owner decision of 2026-11-28.
+(The sine cutoffs, the triangle methods, bin-method degree days, variable-base regression,
+simulation over input slices and wind speed profiles have specs with `status: implemented`.)
 
 ## Design points
 
@@ -124,7 +124,7 @@ generator run.
 | RELEASE-0-1-DRY-RUN | README table, CHANGELOG, PLAN status, version 0.1.0, `docs/release-checklist-0.1.md` (the owner publishes) | report row |
 | C-LIBRARY-1 to -7 | C library `capi/` (stateless): C functions for the 36 functions named in the rows in f64 and f32, error details, generated header, C test, fixture replay through C, thread test, docs/c-api.md | RELEASE-0-1-DRY-RUN |
 | WASM-1 to -5 | WebAssembly module `wasm/` over the C library, JavaScript wrapper `wasm/js/` with `.d.ts`, types check, fixture replay under Node with equal bits, docs/wasm.md | C-LIBRARY-1 to -7 |
-| PYTHON-1 to -5 | Python package `python/ricemath_energy_basic` (ctypes over the C library), fixture replay with equal bits, thread test, docs/python.md | WASM-1 to -5 |
+| PYTHON-1 to -5 | Python package `python/pyrmathenergybasic` (ctypes over the C library), fixture replay with equal bits, thread test, docs/python.md | WASM-1 to -5 |
 
 Each function row edits only its own module file and spec file and creates its own test file, so
 the seven parallel rows run without file overlap.

@@ -3,8 +3,30 @@
 ## Status
 
 Parts 1 to 5 are done: the package, scalar and structured calls, fixture replay,
-thread checks, and this checked example. `python/ricemath_energy_basic` is not
-published, and no wheel is provided.
+thread checks, and this checked example. The package `python/pyrmathenergybasic`
+is built as platform wheels named `pyrmathenergybasic` with the C library inside
+(`.github/workflows/wheels.yml`); the gate builds, installs and replays the wheel
+of the host.
+
+## Install
+
+```sh
+pip install pyrmathenergybasic
+```
+
+```python
+import pyrmathenergybasic
+```
+
+The PyPI page of the package shows [python/README.md](../python/README.md). The wheel is
+`py3-none-<platform>` and has no runtime dependency. The package
+loads the C library from `RICEMATH_ENERGY_BASIC_LIB` when it is set, else from
+`_lib/` next to `_native.py` (the installed wheel), else from `target/release/`
+of the checkout. To build a wheel from the checkout (needs Rust):
+
+```sh
+python3 -m pip wheel --no-deps -w target/wheels ./python
+```
 
 ## Why ctypes
 

@@ -72,6 +72,58 @@ if (existsSync(folder)) {
 }
 JSWORKFLOWS
 
+step "wheels workflow: py-v tag trigger, pinned publish job, id-token only in publish"
+python3 -I - <<'PYWHEELS'
+import pathlib
+import re
+import sys
+
+name = ".github/workflows/wheels.yml"
+text = pathlib.Path(name).read_text(encoding="utf-8")
+
+
+def fail(message):
+    sys.exit("gate: ERROR: " + name + ": " + message)
+
+
+if not re.search(r"^on:\n  push:\n    tags: \['py-v\*'\]\n  workflow_dispatch:\n", text, re.M):
+    fail("trigger must be push tags py-v* and workflow_dispatch only")
+if re.search(r"'v\*'|\"v\*\"", text):
+    fail("a v* tag trigger must not start the wheels workflow")
+starts = [(m.group(1), m.start()) for m in re.finditer(r"^  ([A-Za-z_][\w-]*):\n", text, re.M)]
+names = [job for job, _ in starts]
+if "publish" not in names:
+    fail("missing job publish")
+body = dict()
+for index, (job, start) in enumerate(starts):
+    end = starts[index + 1][1] if index + 1 < len(starts) else len(text)
+    body[job] = text[start:end]
+publish = body["publish"]
+if not re.search(r"^    needs: wheels$", publish, re.M):
+    fail("publish must need the build job wheels")
+if not re.search(r"^    environment:\n      name: pypi\n      url: https://pypi\.org/p/pyrmathenergybasic$", publish, re.M):
+    fail("publish must use environment pypi with url https://pypi.org/p/pyrmathenergybasic")
+if not re.search(r"if: startsWith\(github\.ref, 'refs/tags/py-v'\)", publish):
+    fail("publish must run only when github.ref starts with refs/tags/py-v")
+if "pypa/gh-action-pypi-publish@" not in publish:
+    fail("publish must use pypa/gh-action-pypi-publish")
+if "packages-dir: dist" not in publish or "pattern: wheels-*" not in publish:
+    fail("publish must download wheels-* artifacts and publish from dist")
+if "python/pyproject.toml" not in publish or "GITHUB_REF_NAME" not in publish:
+    fail("publish must check the version against the tag")
+if "pyrmathenergybasic-" not in publish:
+    fail("publish must check the dist file names")
+for job in names:
+    if "id-token: write" in body[job] and job != "publish":
+        fail("only publish may carry id-token: write (found in " + job + ")")
+if text.count("id-token: write") != 1:
+    fail("id-token: write must appear exactly once, in publish")
+PYWHEELS
+
+step "npm workflow: publish only on a tag, dry run otherwise"
+python3 tools/check_npm_workflow.py --self-test
+python3 tools/check_npm_workflow.py .github/workflows/npm.yml
+
 step "release files: CITATION.cff and .zenodo.json"
 python3 -I - <<'PYRELEASE'
 import json
@@ -117,6 +169,62 @@ except (OSError, ValueError, KeyError, TypeError) as error:
     sys.exit(f"gate: ERROR: release files: {error}")
 PYRELEASE
 
+step "crates.io package: file list and size"
+python3 -I - <<'PYPACKAGE'
+import os
+import pathlib
+import subprocess
+import sys
+import tarfile
+import tempfile
+
+# Files outside src/, tests/ and examples/ that a packed test reads (the include list of Cargo.toml).
+# A path that ends in "/" allows each file below it. Empty: the packed tests read no such file.
+EXTRA = ()
+FILES = {
+    "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md", "LICENSE-MIT",
+    "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
+}
+FOLDERS = ("src/", "tests/", "examples/") + tuple(path for path in EXTRA if path.endswith("/"))
+REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
+LIMIT = 5_000_000
+
+
+def fail(message):
+    sys.exit(f"gate: ERROR: crates.io package: {message}")
+
+
+try:
+    run = subprocess.run(
+        ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+        capture_output=True, text=True, check=False,
+    )
+except OSError as error:
+    fail(f"cargo package --list cannot start: {error}")
+if run.returncode != 0:
+    fail(f"cargo package --list failed (exit {run.returncode}): {run.stderr.strip()}")
+listed = [line.strip() for line in run.stdout.splitlines() if line.strip()]
+for path in listed:
+    if path not in FILES and path not in EXTRA and not path.startswith(FOLDERS):
+        fail(f"path not allowed in the package: {path}")
+for path in REQUIRED:
+    if path not in listed:
+        fail(f"required file missing from the package: {path}")
+handle, archive = tempfile.mkstemp(suffix=".tar.gz")
+os.close(handle)
+try:
+    with tarfile.open(archive, "w:gz") as tar:
+        for path in listed:
+            if pathlib.Path(path).is_file():
+                tar.add(path)
+    size = os.path.getsize(archive)
+finally:
+    os.remove(archive)
+if size > LIMIT:
+    fail(f"archive is {size} bytes, more than {LIMIT}")
+print(f"crates.io package: {len(listed)} files, archive {size} bytes")
+PYPACKAGE
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 
@@ -150,6 +258,9 @@ fi
 step "JavaScript lint v1"
 for f in $(find wasm js tools \( -name '*.js' -o -name '*.mjs' \) 2>/dev/null | sort || true); do node --check "$f"; done
 if [ -n "$(find wasm/js -name '*.js' 2>/dev/null)" ]; then tsc -p tools/lint/tsconfig.lint.json; fi
+step "Python: package name prefix is pyrmath"
+a='py''rm'; b='PY''RM'
+if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg'; then fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
 step "shell lint v1"
@@ -234,6 +345,33 @@ mkdir -p target/python
 cargo run --offline --locked $J --quiet -p ricemath-energy-basic-wasm --example fixture_results > target/python/fixture_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ENERGY_BASIC_LIB="$PWD/target/release/libricemath_energy_basic_capi.so" RICEMATH_ENERGY_BASIC_RESULTS="$PWD/target/python/fixture_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "Python: wheel build, install and replay"
+if python3 -c 'import setuptools, wheel' >/dev/null 2>&1; then
+  rm -rf target/wheels target/wheel-venv target/wheel-run
+  python3 -m pip wheel -q --no-deps --no-build-isolation --no-index -w target/wheels ./python
+  WHEELS=$(find target/wheels -name 'pyrmathenergybasic-0.1.0-py3-none-*.whl')
+  [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected exactly one pyrmathenergybasic-0.1.0-py3-none-*.whl in target/wheels"
+  [ "$(find target/wheels -name '*.whl' | wc -l)" = 1 ] || fail "target/wheels holds more than one wheel"
+  case "$WHEELS" in *-any.whl) fail "the wheel must be platform specific, not -any" ;; esac
+  python3 -I -m zipfile -l "$WHEELS" | grep -q 'pyrmathenergybasic/_lib/' || fail "the wheel does not hold pyrmathenergybasic/_lib/"
+  python3 -m venv --system-site-packages target/wheel-venv
+  target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEELS"
+  mkdir -p target/wheel-run
+  ROOT_DIR="$PWD"
+  (cd target/wheel-run && env -u RICEMATH_ENERGY_BASIC_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+    RICEMATH_ENERGY_BASIC_RESULTS="$ROOT_DIR/target/python/fixture_results.tsv" \
+    "$ROOT_DIR/target/wheel-venv/bin/python" -c 'import pathlib, sys, pyrmathenergybasic._native as n; p = pathlib.Path(n.LIB._name); sys.exit(0 if p.parent.name == "_lib" and pathlib.Path(sys.prefix) in p.parents else f"library not from the wheel: {p}")' && \
+   env -u RICEMATH_ENERGY_BASIC_LIB -u PYTHONPATH PYTHONDONTWRITEBYTECODE=1 \
+    RICEMATH_ENERGY_BASIC_RESULTS="$ROOT_DIR/target/python/fixture_results.tsv" \
+    "$ROOT_DIR/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider "$ROOT_DIR/python/tests/test_replay.py")
+else
+  echo "SKIPPED: setuptools or wheel is not installed"
+fi
+
+step "Python: pyo3 module build, clippy and tests (python/pyo3)"
+cargo clippy --offline --locked --quiet --all-targets --manifest-path python/pyo3/Cargo.toml -- -D warnings
+python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
+
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=
 mkdir -p target/go-cache target/xdg-cache
 export GOCACHE="$PWD/target/go-cache"
@@ -252,7 +390,8 @@ done
 
 step "Go: staticcheck and golangci-lint"
 (cd go && staticcheck ./...)
-(cd go && golangci-lint run ./...)
+# Wait for a golangci-lint of another check on the same box instead of failing.
+(cd go && golangci-lint run --allow-serial-runners ./...)
 
 step "Go: tests with the race detector, benchmarks once"
 (cd go && CGO_ENABLED=1 go test -race -count=1 ./... && CGO_ENABLED=1 go test -run '^$' -bench . -benchtime 1x ./...)
