@@ -12,9 +12,8 @@ import importlib
 import importlib.util
 import pathlib
 import sys
-import types
 from itertools import chain
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import mpmath as mp
 import numpy as np
@@ -27,6 +26,9 @@ if spec is None or spec.loader is None:
 G: Any = importlib.util.module_from_spec(spec)
 sys.modules["gen_fixtures"] = G
 spec.loader.exec_module(G)
+
+if TYPE_CHECKING:
+    import types
 
 PER_FUNCTION = 5
 
@@ -79,6 +81,15 @@ def data_rows(name: str) -> list[list[str]]:
     return rows
 
 
+def max_k(rows: list[list[str]], name_col: int, st_col: int, k_col: int) -> dict[str, int]:
+    """Return the largest tolerance factor k of each function in the rows."""
+    kmax: dict[str, int] = {}
+    for r in rows:
+        if len(r) > k_col and r[st_col] in ("ok", "-") and r[k_col].isdigit():
+            kmax[r[name_col]] = max(kmax.get(r[name_col], 16), int(r[k_col]))
+    return kmax
+
+
 def family_rows(fam: str, seen: set[tuple], rng: np.random.Generator) -> list[str]:
     """Return fresh rows of one family made with the oracle formulas of its tools/oracle module.
 
@@ -94,10 +105,7 @@ def family_rows(fam: str, seen: set[tuple], rng: np.random.Generator) -> list[st
                        "wind_profile": (1, 2)}[fam]
     k_col = 4
     rows = data_rows(fam)
-    kmax: dict[str, int] = {}
-    for r in rows:
-        if len(r) > k_col and r[st_col] in ("ok", "-") and r[k_col].isdigit():
-            kmax[r[name_col]] = max(kmax.get(r[name_col], 16), int(r[k_col]))
+    kmax = max_k(rows, name_col, st_col, k_col)
     out = []
     for fn in sorted({r[name_col] for r in rows if r[st_col] == "ok"}):
         src = "hdd_monthly_hitchin" if fn == "degree_days_hitchin_months" else fn
@@ -167,6 +175,15 @@ def day_oracle(mod: types.ModuleType, fam: str, fn: str, a: list[float]) -> mp.m
     return o
 
 
+def all_families(seen: set[tuple]) -> list[str]:
+    """Return the fresh rows of the families that have their own oracle module."""
+    frng = np.random.default_rng(20261209)
+    out: list[str] = []
+    for fam in ("triangle", "sine_cutoff", "hitchin", "wind_profile"):
+        out += family_rows(fam, seen, frng)
+    return out
+
+
 def main() -> None:
     """Write tests/sverif/generated/fresh_points.tsv."""
     ap = argparse.ArgumentParser()
@@ -218,9 +235,7 @@ def main() -> None:
                     "-" if x is None else repr(x),
                 ))
                 out.append("\t".join(fields))
-    frng = np.random.default_rng(20261209)
-    for fam in ("triangle", "sine_cutoff", "hitchin", "wind_profile"):
-        out += family_rows(fam, seen, frng)
+    out += all_families(seen)
     head = (f"# generator: tools/sverif/fresh_points.py {args.date} mpmath {mp.__version__} "
             f"upstream {upstream}")
     cols = "function\tvariant\targs\tlist\toracle\tscale\tupstream\tk"
