@@ -220,15 +220,28 @@ fn fixture_replay_helper_accepts_the_mean_method() {
 
 #[test]
 fn every_oracle_function_has_three_to_six_fresh_sets_per_variant() {
-    let path = concat!(env!("CARGO_MANIFEST_DIR"), "/tests/sverif/generated/fresh_points.tsv");
+    let path = concat!(
+        env!("CARGO_MANIFEST_DIR"),
+        "/tests/sverif/generated/fresh_points.tsv"
+    );
     let text = fs::read_to_string(path).expect("fresh_points.tsv");
-    let mut counts: std::collections::BTreeMap<(String, String), usize> = Default::default();
-    for l in text.lines().filter(|l| !l.starts_with('#') && !l.starts_with("function\t")) {
+    let mut counts: std::collections::BTreeMap<(String, String), usize> =
+        std::collections::BTreeMap::new();
+    for l in text
+        .lines()
+        .filter(|l| !l.starts_with('#') && !l.starts_with("function\t"))
+    {
         let f: Vec<&str> = l.split('\t').collect();
-        *counts.entry((f[0].to_string(), f[1].to_string())).or_default() += 1;
+        *counts
+            .entry((f[0].to_string(), f[1].to_string()))
+            .or_default() += 1;
     }
     let names: std::collections::BTreeSet<&str> = counts.keys().map(|k| k.0.as_str()).collect();
-    assert!(names.len() >= 32, "only {} functions have fresh points", names.len());
+    assert!(
+        names.len() >= 32,
+        "only {} functions have fresh points",
+        names.len()
+    );
     for (k, n) in &counts {
         assert!((3..=6).contains(n), "{} {}: {n} fresh sets", k.0, k.1);
     }
