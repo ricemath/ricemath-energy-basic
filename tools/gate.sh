@@ -103,7 +103,7 @@ if not re.search(r"^    needs: wheels$", publish, re.M):
     fail("publish must need the build job wheels")
 if not re.search(r"^    environment:\n      name: pypi\n      url: https://pypi\.org/p/pyrmathenergybasic$", publish, re.M):
     fail("publish must use environment pypi with url https://pypi.org/p/pyrmathenergybasic")
-if "startswith(github.ref, 'refs/tags/py-v')" not in publish:
+if not re.search(r"if: startsWith\(github\.ref, 'refs/tags/py-v'\)", publish):
     fail("publish must run only when github.ref starts with refs/tags/py-v")
 if "pypa/gh-action-pypi-publish@" not in publish:
     fail("publish must use pypa/gh-action-pypi-publish")
