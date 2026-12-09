@@ -33,6 +33,7 @@ if TYPE_CHECKING:
     import types
 
 PER_FUNCTION = 5
+Mpf = Any  # mpmath has no type stubs; mp.mpf is a factory, not a type
 
 
 def key(fn: str, variant: str, args: str, lst: str) -> tuple:
@@ -142,7 +143,7 @@ def family_rows(fam: str, seen: set[tuple], rng: np.random.Generator) -> list[st
 
 
 def fam_oracle(mod: types.ModuleType, fam: str, fn: str,
-               a: list[float]) -> tuple[mp.mpf, mp.mpf] | None:
+               a: list[float]) -> tuple[Mpf, Mpf] | None:
     """Return (value, scale) of one point from the oracle code of a family, or None."""
     ex = [mp.mpf(v) for v in a]
     if fam == "hitchin":
@@ -159,7 +160,7 @@ def fam_oracle(mod: types.ModuleType, fam: str, fn: str,
     return None if o is None else (o, abs(o) + sum(abs(v) for v in map(mp.mpf, a)))
 
 
-def day_oracle(mod: types.ModuleType, fam: str, fn: str, a: list[float]) -> mp.mpf | None:
+def day_oracle(mod: types.ModuleType, fam: str, fn: str, a: list[float]) -> Mpf | None:
     """Return the oracle value of a triangle or cutoff sine day, or None for a bad point."""
     ex = [mp.mpf(v) for v in a]
     if ex[1] <= ex[0]:
