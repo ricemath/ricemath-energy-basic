@@ -777,20 +777,5 @@ fn add_building(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(leakage_area_f32, module)?)?;
     module.add_function(wrap_pyfunction!(superpose_flows, module)?)?;
     module.add_function(wrap_pyfunction!(superpose_flows_f32, module)?)?;
-    add_general(module)?;
-    module.add_class::<TwoNode>()?;
-    module.add_class::<PowerLawFit>()?;
-    module.add(
-        "DegreeDayKind",
-        make_enum(py, "DegreeDayKind", &[("HEATING", 0), ("COOLING", 1)])?,
-    )?;
-    module.add(
-        "DailyMethod",
-        make_enum(
-            py,
-            "DailyMethod",
-            &[("MEAN", 0), ("MET_OFFICE", 1), ("SINGLE_SINE", 2)],
-        )?,
-    )?;
     Ok(())
 }
