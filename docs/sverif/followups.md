@@ -1,19 +1,18 @@
-KEY_TAIL: SVERIF-FIX-R3-1-FRESH-POINTS-REST
-TITLE: Energybasic SVERIF recheck 3 fix 1: fresh points for bins, tracer, neutral level, variable base, series
+KEY_TAIL: SVERIF-FIX-R4-1-BINDING-BEHAVIOUR
+TITLE: Energybasic SVERIF recheck 4 fix 1: binding behaviour by value
 SIZE: m
 DEPENDS_ON: none
-TEXT: Finding F2 of docs/sverif/report.md (D2.8 D2.13 D2.15 D2.18 D2.20 D2.22-D2.24). No test is ignored for it. Extend the fresh-point generator and replay to the bins, tracer gas, neutral level, variable base, rc1 series and two-node series functions, and to the f32 comparison. Files it may change: tools/sverif/fresh_points.py, tests/sverif.rs, tests/sverif/generated/fresh_points.tsv. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+TEXT: Finding F2 of docs/sverif/report.md (D5.1-D5.16 D5.18). No test is ignored for it. Test that go/cgo, python and wasm return the same value as the Rust function for one fixed input per spec function, where the toolchain is on the box; name each binding that cannot be run. Files it may change: tests/sverif.rs, docs/sverif/report.md. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given the spec function list of these modules, when fresh points replay, then every function has 3 to 6 sets per variant inside its route tolerance.
-2. Given a function that fails its tolerance, when the replay runs, then the test names the function.
-3. Given the same points in f32 and f64, when compared, then f32 equals f64 rounded within the f32 spec tolerance.
+1. Given each binding that the base has, when one input per spec function is called, then the value equals the Rust value within the spec tolerance.
+2. Given a binding whose toolchain is missing, when the test runs, then it names the binding and the reason and does not pass silently.
 
-KEY_TAIL: SVERIF-FIX-R3-2-AUDIT-AND-EDGE
-TITLE: Energybasic SVERIF recheck 3 fix 2: signature, binding and stiff-case audit
+KEY_TAIL: SVERIF-FIX-R4-2-DOCS-AND-NAMES
+TITLE: Energybasic SVERIF recheck 4 fix 2: f32 rule, citations, module docs, test names
 SIZE: m
 DEPENDS_ON: none
-TEXT: Finding F2 of docs/sverif/report.md (D1.1 D1.2 D1.8, D3.13, D5.1-D5.16 D5.18, D6.2 D6.4 D6.5, D7.6 D7.7). No test is ignored for it. Compare signatures of src/ against the spec `signatures`, test the two-node stiff cases and neutral level errors, audit each binding, and list the test names. Files it may change: tests/sverif.rs, docs/sverif/report.md. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
+TEXT: Finding F2 of docs/sverif/report.md (D6.2 D6.4 D6.5 D7.6 D7.7). No test is ignored for it. Add tests that check the f32 rule, that every citation locator in module docs has a source file in docs/, that each module has module docs, and list the test names and the gate result in the report. Files it may change: tests/sverif.rs, docs/sverif/report.md. Limits: tests only. Pass when: `tools/gate.sh` exits 0 and its last line is `GATE GREEN`.
 CRITERIA:
-1. Given the spec `signatures`, when compared with src/, then the set difference is empty.
-2. Given the two-node stiff inputs, when the step runs, then the result is finite and inside tolerance or the error names the argument.
-3. Given each binding that the base has, when its surface is listed, then each spec function behaves as D5 states.
+1. Given each src/ module, when its docs are read by the test, then module docs exist.
+2. Given each citation in src/, when the test looks for its source, then a source note exists or the test names the citation.
+3. Given the report, when read, then it lists the sverif test names and the gate result.
