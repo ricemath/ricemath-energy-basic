@@ -127,7 +127,10 @@ fn call<T: Float>(name: &str, v: &str, a: &[T], l: &[Vec<T>]) -> Result<T, Error
             let mut hours = l[1].clone();
             temperature_bins(&l[0], a[0], a[1], &mut hours)?;
             let weights = (1..).map(|j| T::from_f64(f64::from(j)));
-            Ok(hours.iter().zip(weights).fold(T::ZERO, |s, (&h, w)| s + h * w))
+            Ok(hours
+                .iter()
+                .zip(weights)
+                .fold(T::ZERO, |s, (&h, w)| s + h * w))
         }
         "degree_days_from_bins" => {
             let kind = if v == "cooling" {
@@ -146,7 +149,14 @@ fn call<T: Float>(name: &str, v: &str, a: &[T], l: &[Vec<T>]) -> Result<T, Error
             if name == "neutral_level" {
                 neutral_level(&leaks, a[0], a[1], a[2], a[3])
             } else {
-                stack_flows(&leaks, a[0], a[1], a[2], a[3], &mut vec![T::ZERO; leaks.len()])
+                stack_flows(
+                    &leaks,
+                    a[0],
+                    a[1],
+                    a[2],
+                    a[3],
+                    &mut vec![T::ZERO; leaks.len()],
+                )
             }
         }
         "degree_day_regression" | "variable_base_fit" => {
