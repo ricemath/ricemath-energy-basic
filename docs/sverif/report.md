@@ -47,6 +47,6 @@ Recheck 3 (this row): the fix rows ENERGY-SVERIF-FIX-R2-1 and -R2-3 are in the b
 
 Recheck 4 (this row): both fix rows of recheck 3 are in the base. `cargo test --offline --test sverif` gives 33 passed, 0 failed, 0 ignored; no `#[ignore]` exists, so no test is turned on. The fresh-point tsv now covers bins, tracer gas, neutral level, variable base and both series, so D2.8 D2.13 D2.15 D2.18 D2.20 D2.22-D2.24 close; D1.1 D1.2 D1.8 and D3.13 close with the new tests. Still SKIPPED with reason: D5.1-D5.16 D5.18 (binding behaviour by value not tested), D6.2 D6.4 D6.5 (f32 rule, citations and module docs not read by a test), D7.6 (gate result not stored in a file), D7.7 (test names not listed). F2 stays open, grade B. No code was found wrong.
 
-SVERIF: B 2026-12-09 99cf049a
-
 Recheck 3 fix 2 (this row): tests added in tests/sverif.rs: spec_signatures_are_all_in_src (D1.1 D1.2 D1.8: every spec `signatures` line is in src/, set difference empty), two_node_stiff_cases_are_finite_or_name_the_argument and neutral_level_errors_name_the_argument_or_are_no_value (D3.13), each_binding_surface_matches_the_header_arity (D5.1-D5.16 D5.18: C header f64 and f32 arity per spec function; name presence stays in every_spec_function_exists_in_src_and_in_each_binding). `cargo test --offline --test sverif` gives 33 passed, 0 failed, 0 ignored. D6.2 D6.4 D6.5 D7.6 D7.7 stay SKIPPED here. The per-binding behaviour of go/cgo, python, wasm is checked by name only, not by value. F2 stays open, grade B. No code was found wrong.
+
+SVERIF: B 2026-12-09 99cf049a
