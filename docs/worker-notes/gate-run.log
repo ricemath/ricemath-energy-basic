@@ -1822,3 +1822,10 @@ warning: called from
     pkg at line 692 column 9
     test_pkg at line 27 column 5
 
+Octave replay: 13524 rows (f64 6766, f32 6758), 0 differences
+
+== Excel: functions.json matches the JSDoc
+
+== Excel: tsc --strict --noEmit
+
+== Excel: eslint (typescript-eslint strict) and prettier --check
