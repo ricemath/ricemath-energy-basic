@@ -118,6 +118,18 @@ for job in names:
         fail("only publish may carry id-token: write (found in " + job + ")")
 if text.count("id-token: write") != 1:
     fail("id-token: write must appear exactly once, in publish")
+if re.search(r"manylinux:\s*['\"]?off['\"]?\s*$", text, re.M):
+    fail("manylinux must not be off: PyPI refuses linux_* tags")
+if not re.search(r"^\s+manylinux: auto$", text, re.M):
+    fail("the maturin step must set manylinux: auto")
+if "pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 " not in publish:
+    fail("publish action must be pinned at commit 7245906fb61fa33a13554f9d5fb856fe61758086")
+before = re.search(r"^\s+before-script-linux: \|\n((?:\s{12,}.*\n)+)", text, re.M)
+if not before:
+    fail("the maturin step needs a before-script-linux value")
+for line in before.group(1).splitlines():
+    if re.match(r"\s*cd\s", line):
+        fail("before-script-linux must not use cd outside a subshell")
 PYWHEELS
 
 step "workflows name no retired macOS runner (macos-13, macos-14)"
