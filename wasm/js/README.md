@@ -79,7 +79,7 @@ Both precisions accept JavaScript numbers. `f32` rounds each real input to f32 a
 It widens each result to a JavaScript number. Lengths and selectors stay integers.
 The package checks and converts no unit. Use one consistent set of units.
 Stack temperatures must be absolute.
-The gate of the repository replays native results through the module and compares the bits.
+The repository tests run the native Rust results through the module and compare the bits.
 
 ## Documentation
 
