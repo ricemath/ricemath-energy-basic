@@ -2147,3 +2147,8 @@ ok 48 - Given absent bit fields and malformed streams, When decoded, Then none s
 
 == XLL: clang-tidy and cppcheck
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-120213-2de8369f364e4f748dc2b3b130cf3ffe/demand-b0ebf520b0db4425be5d02447225a7c1-20261209-220449/work/excel-xll/src/xll.c.
+71651 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-120213-2de8369f364e4f748dc2b3b130cf3ffe/demand-b0ebf520b0db4425be5d02447225a7c1-20261209-220449/work/excel-xll/tests/harness.c.
+146384 warnings generated.
+
+== XLL: UDF harness under wine
