@@ -165,6 +165,7 @@ Status: complete, not yet published. Install with `npm install @ricemath/energy-
 
 The repository of this crate also contains a complete port for Go (`go/`, package `energybasic`, standard library only).
 Status: complete, not yet published. See [docs/go.md](docs/go.md).
+Install it with `go get ricemath.com/energy-basic@latest`. Documentation: https://pkg.go.dev/ricemath.com/energy-basic.
 
 ### Perl
 

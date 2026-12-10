@@ -1,8 +1,3 @@
-// Package energybasic provides basic building energy methods for float32 and
-// float64. It ports the Rust crate ricemath-energy-basic in this repository.
-// Inputs use one consistent set of units: temperatures share a unit, degree days
-// follow it, RC models share energy, temperature and time units, and infiltration
-// uses the units of the caller's coefficients.
 package energybasic
 
 // Version is the library version, matching the Rust crate.
