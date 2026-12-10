@@ -1,8 +1,8 @@
 # pyrmathenergybasic wheels
 
 The workflow `.github/workflows/wheels.yml` builds one wheel for each platform below.
-It runs on a `v*` tag or by hand. It uses cibuildwheel and builds only for `cp312`.
-The wheel tag is `py3-none-<platform>`, because the package uses `ctypes` and no Python ABI.
+It runs on a `py-v*` tag or by hand. It uses maturin-action (`manylinux: auto`).
+On Linux a `before-script-linux` step builds the C library inside the manylinux container (target folder `target/wheel-linux`), so the wheel carries a manylinux library. PyPI refuses `linux_*` tags.
 
 | Operating system | CPU | Runner | Wheel platform tag |
 | --- | --- | --- | --- |
@@ -12,7 +12,7 @@ The wheel tag is `py3-none-<platform>`, because the package uses `ctypes` and no
 | macOS | arm64 | macos-15 | `macosx_*_arm64` |
 | Windows | AMD64 | windows-2022 | `win_amd64` |
 
-cibuildwheel selects the exact tag (the glibc or macOS version) at build time. The repository sets no minimum version.
+maturin selects the exact tag (the glibc or macOS version) at build time. The repository sets no minimum version.
 The workflow builds no musllinux wheel and no source distribution.
 
 ## Inside a wheel
