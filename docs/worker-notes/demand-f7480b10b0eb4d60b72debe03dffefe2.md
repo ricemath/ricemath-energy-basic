@@ -1,2 +1,3 @@
 Plan: add go/doc.go, README, INSTALL, CHANGELOG, CONTRIBUTING, docs tests, update docs/go.md and README.md. Then run go tests and gate.
 - 2026-12-10T08:08:05Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: README.md, docs/go.md, docs/worker-notes/demand-f7480b10b0eb4d60b72debe03dffefe2.md, go/CHANGELOG.md, go/CONTRIBUTING.md, go/INSTALL.md, go/README.md, go/doc.go, go/docs_test.go, go/energybasic.go.
+- 2026-12-10T08:10:06Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: README.md, docs/go.md, docs/worker-notes/demand-f7480b10b0eb4d60b72debe03dffefe2.md, go/CHANGELOG.md, go/CONTRIBUTING.md, go/INSTALL.md, go/README.md, go/doc.go, go/docs_test.go, go/energybasic.go.
