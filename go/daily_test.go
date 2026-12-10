@@ -14,7 +14,7 @@ func scalarResult[T Float](v T, err error) ([]T, error)  { return []T{v}, err }
 func lineResult[T Float](v [3]T, err error) ([]T, error) { return v[:], err }
 func baseResult[T Float](v [4]T, err error) ([]T, error) { return v[:], err }
 func replayData[T Float](t *testing.T, name string, want int) {
-	data, err := fs.ReadFile(os.DirFS("../tests/data"), name+map[bool]string{true: "_f32"}[is32[T]()]+".tsv")
+	data, err := fs.ReadFile(repoDir(t, "tests/data"), name+map[bool]string{true: "_f32"}[is32[T]()]+".tsv")
 	require(t, err == nil, "%v", err)
 	r := replayReport{}
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n")[3:] {

@@ -38,7 +38,7 @@ func powerReplay[T Float](t *testing.T) {
 }
 
 func powerData[T Float](t *testing.T, name string) []string {
-	b, err := fs.ReadFile(os.DirFS("../tests/data"), name+map[bool]string{true: "_f32"}[is32[T]()]+".tsv")
+	b, err := fs.ReadFile(repoDir(t, "tests/data"), name+map[bool]string{true: "_f32"}[is32[T]()]+".tsv")
 	require(t, err == nil, "read data: %v", err)
 	return strings.Split(strings.TrimSpace(string(b)), "\n")
 }

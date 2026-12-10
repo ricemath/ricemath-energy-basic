@@ -7,7 +7,7 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/ricemath/ricemath-energy-basic-rust/go/internal/fixture"
+	"ricemath.com/energy-basic/internal/fixture"
 )
 
 // num accepts nan, inf, -inf and round-trip decimal text; opt treats '-' as absent.
@@ -62,7 +62,7 @@ func replay[T Float](t replayTester, function string, f func(string, []T, [][]T)
 	if is32[T]() {
 		name = "values_f32.tsv"
 	}
-	table, err := fixture.Read("../tests/fixtures/" + name)
+	table, err := fixture.Read("testdata/fixtures/" + name)
 	if err != nil {
 		panic(err)
 	}

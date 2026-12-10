@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package energybasiccgo
 
@@ -63,7 +63,7 @@ import "C"
 import (
 	"fmt"
 
-	energybasic "github.com/ricemath/ricemath-energy-basic-rust/go"
+	energybasic "ricemath.com/energy-basic"
 )
 
 // status reads only this call's caller-owned detail, never thread-local state.
