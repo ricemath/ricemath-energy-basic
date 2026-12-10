@@ -4,7 +4,6 @@ import (
 	"errors"
 	"io/fs"
 	"math"
-	"os"
 	"strings"
 	"testing"
 )
@@ -36,7 +35,7 @@ func infiltrationReplay[T Float](t *testing.T) {
 }
 
 func dataReplay[T Float](t *testing.T, name string, f func(string, [][]T) (T, error)) {
-	b, err := fs.ReadFile(os.DirFS("../tests/data"), name+map[bool]string{true: "_f32"}[is32[T]()]+".tsv")
+	b, err := fs.ReadFile(repoDir(t, "tests/data"), name+map[bool]string{true: "_f32"}[is32[T]()]+".tsv")
 	require(t, err == nil, "read references: %v", err)
 	reports := make(map[string]replayReport)
 	for _, line := range strings.Split(strings.TrimSpace(string(b)), "\n") {

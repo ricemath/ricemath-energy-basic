@@ -5,7 +5,7 @@ import (
 	"fmt"
 	"math"
 
-	energybasic "github.com/ricemath/ricemath-energy-basic-rust/go"
+	energybasic "ricemath.com/energy-basic"
 )
 
 func ExampleBalancePoint() {

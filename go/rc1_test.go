@@ -5,7 +5,7 @@ import (
 	"math"
 	"testing"
 
-	"github.com/ricemath/ricemath-energy-basic-rust/go/internal/fixture"
+	"ricemath.com/energy-basic/internal/fixture"
 )
 
 func TestRc1StepReplay(t *testing.T) { rc1Replay[float64](t); rc1Replay[float32](t) }
@@ -40,7 +40,7 @@ func rcSeriesReplay[T Float](t *testing.T, model string, rows int, f func(func(s
 	if is32[T]() {
 		path += "_f32"
 	}
-	table, err := fixture.Read("../tests/data/" + path + ".tsv")
+	table, err := fixture.Parse(repoFile(t, "tests/data/"+path+".tsv"))
 	require(t, err == nil, "%v", err)
 	report := replayReport{}
 	for _, row := range table.Rows {

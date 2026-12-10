@@ -1,4 +1,4 @@
-//go:build cgo
+//go:build cgo && ricemath_capi
 
 package energybasiccgo
 
@@ -6,14 +6,14 @@ import (
 	"errors"
 	"fmt"
 	"math"
-	"os"
 	"reflect"
 	"strings"
 	"sync"
 	"testing"
 
-	energybasic "github.com/ricemath/ricemath-energy-basic-rust/go"
-	"github.com/ricemath/ricemath-energy-basic-rust/go/internal/fixture"
+	energybasic "ricemath.com/energy-basic"
+	"ricemath.com/energy-basic/internal/fixture"
+	"ricemath.com/energy-basic/internal/repotest"
 )
 
 type agreement struct {
@@ -89,7 +89,7 @@ func rows(t testing.TB, f32 bool) []row {
 	if f32 {
 		suffix = "_f32"
 	}
-	table, err := fixture.Read("../../tests/fixtures/values" + suffix + ".tsv")
+	table, err := fixture.Read("../testdata/fixtures/values" + suffix + ".tsv")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -98,10 +98,7 @@ func rows(t testing.TB, f32 bool) []row {
 		col := func(s string) string { return r[table.Col(s)] }
 		out = append(out, row{col("function"), col("variant"), col("args"), col("list"), col("error"), col("o"), col("scale"), col("k")})
 	}
-	data, err := os.ReadFile("../../tests/data/sine_cutoff" + suffix + ".tsv")
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repotest.File(t, "tests/data/sine_cutoff"+suffix+".tsv")
 	for _, line := range strings.Split(strings.TrimSpace(string(data)), "\n") {
 		if strings.HasPrefix(line, "#") {
 			continue
