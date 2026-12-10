@@ -5,8 +5,6 @@ import (
 	"go/doc"
 	"go/parser"
 	"go/token"
-	"io/fs"
-	"os"
 	"strconv"
 	"strings"
 	"testing"
@@ -14,10 +12,7 @@ import (
 
 func readGoDocFile(t *testing.T, path string) string {
 	t.Helper()
-	data, err := fs.ReadFile(os.DirFS(".."), path)
-	if err != nil {
-		t.Fatal(err)
-	}
+	data := repoFile(t, path)
 	return string(data)
 }
 

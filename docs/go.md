@@ -18,15 +18,15 @@ The package `energybasic` in `go/` ports every public Rust calculation function 
 
 ## Use
 
-Go 1.24 or newer is required. The module path is `github.com/ricemath/ricemath-energy-basic-rust/go`; its package name is `energybasic`. The package is not published. Clone this repository and add a local replacement to your application's `go.mod`, adjusting the relative path to the clone:
+Go 1.24 or newer is required. The module path is `ricemath.com/energy-basic`; its package name is `energybasic`. The package is not published. Clone this repository and add a local replacement to your application's `go.mod`, adjusting the relative path to the clone:
 
 ```gomod
-require github.com/ricemath/ricemath-energy-basic-rust/go v0.0.0
+require ricemath.com/energy-basic v0.0.0
 
-replace github.com/ricemath/ricemath-energy-basic-rust/go => ../ricemath-energy-basic-rust/go
+replace ricemath.com/energy-basic => ../ricemath-energy-basic-rust/go
 ```
 
-Import `github.com/ricemath/ricemath-energy-basic-rust/go` as `energybasic`.
+Import `ricemath.com/energy-basic` as `energybasic`.
 
 ## API
 
@@ -194,7 +194,7 @@ invalid input t_min: must be finite
 
 ## cgo package
 
-Import `github.com/ricemath/ricemath-energy-basic-rust/go/cgo` as `energybasiccgo` to obtain the Rust results through the C library. Build the static archive from the repository root before building the Go package:
+Import `ricemath.com/energy-basic/cgo` as `energybasiccgo` to obtain the Rust results through the C library. Build the static archive from the repository root before building the Go package:
 
 ```sh
 cargo build --release -p ricemath-energy-basic-capi

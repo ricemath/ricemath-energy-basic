@@ -1,3 +1,3 @@
-module github.com/ricemath/ricemath-energy-basic-rust/go
+module ricemath.com/energy-basic
 
 go 1.24

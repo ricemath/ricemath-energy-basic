@@ -7,4 +7,8 @@
 // DegreeDaysHitchinMonths, HddDoubleTriangle, HddMonthlyHitchin, HddSingleTriangle, NeutralLevel, Rc1HeatForSetpoints,
 // Rc1Simulate, StackFlows, TemperatureBins, TwoNodeSimulate, VariableBaseFit, WindPressureAtHeight,
 // WindSpeedLogLaw, WindSpeedPowerLaw, WindSpeedSite.
+//
+// This package is for tests in a clone of this repository. It does not build from the module cache.
+// Build the C library first with cargo build --release of the capi crate, as tools/gate.sh does.
+// Then run go test -tags ricemath_capi ./cgo/... in go/. Without the ricemath_capi tag the package is empty.
 package energybasiccgo
