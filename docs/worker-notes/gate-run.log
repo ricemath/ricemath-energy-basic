@@ -2112,3 +2112,38 @@ ok 46 - Given every f64 member, When coverage runs, Then missing bindings fail w
   duration_ms: 37.957295
   type: 'test'
   ...
+# Excel replay: 6766 f64 rows, all 60 custom functions
+# Subtest: Given native fixture results, When every R line runs, Then bits and Excel errors match
+ok 47 - Given native fixture results, When every R line runs, Then bits and Excel errors match
+  ---
+  duration_ms: 33524.222898
+  type: 'test'
+  ...
+# Subtest: Given absent bit fields and malformed streams, When decoded, Then none stays empty and corruption fails
+ok 48 - Given absent bit fields and malformed streams, When decoded, Then none stays empty and corruption fails
+  ---
+  duration_ms: 2.200279
+  type: 'test'
+  ...
+1..48
+# tests 48
+# suites 0
+# pass 48
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 34015.536056
+
+== Excel: add-in build
+
+== XLL: capi static library (windows-gnu)
+   Compiling libm v0.2.16
+   Compiling ricemath-energy-basic v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120213-2de8369f364e4f748dc2b3b130cf3ffe/demand-b0ebf520b0db4425be5d02447225a7c1-20261209-220449/work)
+   Compiling ricemath-energy-basic-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120213-2de8369f364e4f748dc2b3b130cf3ffe/demand-b0ebf520b0db4425be5d02447225a7c1-20261209-220449/work/capi)
+    Finished `release` profile [optimized] target(s) in 7.40s
+
+== XLL: cross build with -Werror
+
+== XLL: clang-tidy and cppcheck
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-120213-2de8369f364e4f748dc2b3b130cf3ffe/demand-b0ebf520b0db4425be5d02447225a7c1-20261209-220449/work/excel-xll/src/xll.c.
