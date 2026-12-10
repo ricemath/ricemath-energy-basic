@@ -14,6 +14,15 @@ use ricemath_energy_basic::{
     ua_from_energy, wind_pressure,
 };
 
+use ricemath_energy_basic::fit::{degree_day_regression, variable_base_fit};
+use ricemath_energy_basic::infiltration::{
+    ach_from_constant_injection, ach_from_decay, ach_from_decay_series,
+};
+use ricemath_energy_basic::power_law::{neutral_level, stack_flows};
+use ricemath_energy_basic::rc1::{rc1_heat_for_setpoints, rc1_simulate};
+use ricemath_energy_basic::rc2::two_node_simulate;
+use ricemath_energy_basic::series::{bin_energy, degree_days_from_bins, temperature_bins};
+
 use ricemath_energy_basic::daily::{
     cdd_double_triangle, cdd_single_triangle, hdd_double_triangle, hdd_single_triangle,
 };
@@ -114,6 +123,82 @@ fn call<T: Float>(name: &str, v: &str, a: &[T], l: &[Vec<T>]) -> Result<T, Error
         "wind_speed_log_law" => wind_speed_log_law(a[0], a[1], a[2], a[3]),
         "wind_speed_site" => wind_speed_site(a[0], a[1], a[2], a[3], a[4], a[5], a[6]),
         "wind_pressure_at_height" => wind_pressure_at_height(a[0], a[1], a[2], a[3], a[4], a[5]),
+        other => call_more(other, v, a, l),
+    }
+}
+
+/// Calls the bins, tracer gas, neutral level, variable base and series functions by name.
+fn call_more<T: Float>(name: &str, v: &str, a: &[T], l: &[Vec<T>]) -> Result<T, Error> {
+    match name {
+        "temperature_bins" => {
+            let mut hours = l[1].clone();
+            temperature_bins(&l[0], a[0], a[1], &mut hours)?;
+            let weights = (1..).map(|j| T::from_f64(f64::from(j)));
+            Ok(hours
+                .iter()
+                .zip(weights)
+                .fold(T::ZERO, |s, (&h, w)| s + h * w))
+        }
+        "degree_days_from_bins" => {
+            let kind = if v == "cooling" {
+                DegreeDayKind::Cooling
+            } else {
+                DegreeDayKind::Heating
+            };
+            degree_days_from_bins(&l[0], &l[1], a[0], kind)
+        }
+        "bin_energy" => bin_energy(&l[0], &l[1], a[0], a[1], a[2]),
+        "ach_from_decay" => ach_from_decay(a[0], a[1], a[2], a[3]),
+        "ach_from_constant_injection" => ach_from_constant_injection(a[0], a[1], a[2], a[3]),
+        "ach_from_decay_series" => ach_from_decay_series(&l[0], &l[1], a[0]),
+        "neutral_level" | "stack_flows" => {
+            let leaks: Vec<[T; 3]> = l[0].chunks_exact(3).map(|p| [p[0], p[1], p[2]]).collect();
+            if name == "neutral_level" {
+                neutral_level(&leaks, a[0], a[1], a[2], a[3])
+            } else {
+                stack_flows(
+                    &leaks,
+                    a[0],
+                    a[1],
+                    a[2],
+                    a[3],
+                    &mut vec![T::ZERO; leaks.len()],
+                )
+            }
+        }
+        "degree_day_regression" | "variable_base_fit" => {
+            let (k, i) = v.split_once('/').expect("kind/index");
+            let kind = if k == "heating" {
+                DegreeDayKind::Heating
+            } else {
+                DegreeDayKind::Cooling
+            };
+            let i: usize = i.parse().expect("index");
+            if name == "degree_day_regression" {
+                Ok(degree_day_regression(&l[0], &l[1], a[0], kind)?[i])
+            } else {
+                let (mut steps, mut count) = (0_usize, T::ZERO);
+                while count < a[2] {
+                    count = count + T::ONE;
+                    steps += 1;
+                }
+                Ok(variable_base_fit(&l[0], &l[1], kind, a[0], a[1], steps)?[i])
+            }
+        }
+        "rc1_simulate" | "rc1_heat_for_setpoints" => {
+            let mut out = vec![T::ZERO; l[0].len()];
+            if name == "rc1_simulate" {
+                rc1_simulate(a[0], a[1], a[2], a[3], &l[0], &l[1], &mut out)?;
+            } else {
+                rc1_heat_for_setpoints(a[0], a[1], a[2], a[3], &l[0], &l[1], &mut out)?;
+            }
+            Ok(out[out.len() - 1])
+        }
+        "two_node_simulate" => {
+            let mut out = vec![[T::ZERO; 2]; l[0].len()];
+            two_node_simulate(&node(a), a[5], [a[6], a[7]], &l[0], &l[1], &l[2], &mut out)?;
+            Ok(out[out.len() - 1][pick(v)])
+        }
         other => panic!("no call for {other}"),
     }
 }
@@ -360,7 +445,7 @@ fn every_oracle_function_has_three_to_six_fresh_sets_per_variant() {
     }
     let names: std::collections::BTreeSet<&str> = counts.keys().map(|k| k.0.as_str()).collect();
     assert!(
-        names.len() >= 46,
+        names.len() >= 59,
         "only {} functions have fresh points",
         names.len()
     );
@@ -920,5 +1005,138 @@ fn no_test_tolerance_is_wider_than_the_largest_fixture_k() {
     assert_eq!(wide.len(), known.len(), "wider than k {kmax}: {wide:?}");
     for (w, k) in wide.iter().zip(known) {
         assert!(w.contains(k) || known.iter().any(|k| w.contains(k)), "{w}");
+    }
+}
+
+fn squash(s: &str) -> String {
+    s.split_whitespace().collect::<String>().replace(",)", ")")
+}
+
+/// D1.1 D1.2 D1.8: every `signatures` line of every spec is a public signature in src/.
+#[test]
+fn spec_signatures_are_all_in_src() {
+    let all = read_all("src", "rs");
+    let code: Vec<&str> = all
+        .lines()
+        .filter(|l| !l.trim_start().starts_with("//"))
+        .collect();
+    let src = squash(&code.join("\n"));
+    let mut count = 0;
+    let mut missing = Vec::new();
+    for e in fs::read_dir("spec").unwrap() {
+        let text = fs::read_to_string(e.unwrap().path()).unwrap();
+        let mut lines = text.lines();
+        if !lines.by_ref().any(|l| l.starts_with("signatures:")) {
+            continue;
+        }
+        for l in lines.take_while(|l| l.starts_with("  ")) {
+            count += 1;
+            if !src.contains(&squash(l)) {
+                missing.push(l.trim().to_string());
+            }
+        }
+    }
+    assert!(count >= 50, "only {count} signatures");
+    assert!(missing.is_empty(), "not in src: {missing:?}");
+}
+
+/// D3.13: two-node stiff inputs give a finite result or an error that names the argument.
+#[test]
+fn two_node_stiff_cases_are_finite_or_name_the_argument() {
+    let nets = [
+        [1.0_f64, 1e12, 1e3, 1e3, 1e-3],
+        [1e-9, 1e9, 1e6, 1e-6, 1.0],
+        [1e6, 1e6, 100.0, 1e9, 100.0],
+        [1.0, 1.0, 1e-300, 1e-300, 1e-300],
+    ];
+    for a in nets {
+        let n = node(&a);
+        let st = two_node_steady(&n, 5.0, 100.0, 50.0);
+        let tc = two_node_time_constants(&n);
+        let sp = two_node_step(&n, 3600.0, [20.0, 20.0], 5.0, 100.0, 50.0);
+        for r in [st, tc, sp] {
+            match r {
+                Ok(v) => assert!(v.iter().all(|x| x.is_finite()), "{a:?} {v:?}"),
+                Err(e) => assert!(matches!(
+                    e,
+                    Error::NoValue { .. } | Error::InvalidInput { .. }
+                )),
+            }
+        }
+    }
+    let n = node(&[1e6_f64, 1e6, 100.0, 50.0, 100.0]);
+    assert_eq!(
+        bad_name(two_node_step(&n, f64::NAN, [0.0, 0.0], 0.0, 0.0, 0.0)),
+        "dt"
+    );
+    assert_eq!(
+        bad_name(two_node_steady(&n, f64::INFINITY, 0.0, 0.0)),
+        "t_out"
+    );
+    let iso = node(&[1e6_f64, 1e6, 0.0, 50.0, 0.0]);
+    assert!(matches!(
+        two_node_time_constants(&iso),
+        Err(Error::NoValue { .. })
+    ));
+}
+
+/// D3.13: neutral level errors.
+#[test]
+fn neutral_level_errors_name_the_argument_or_are_no_value() {
+    use ricemath_energy_basic::power_law::neutral_level;
+    let leaks = [[0.0_f64, 1.0, 0.65], [6.0, 1.0, 0.65]];
+    let h = neutral_level(&leaks, 1.2, 9.81, 293.0, 273.0).unwrap();
+    assert!((0.0..=6.0).contains(&h));
+    let no_value = |r: Result<f64, Error>| matches!(r, Err(Error::NoValue { .. }));
+    assert!(no_value(neutral_level(&leaks, 1.2, 9.81, 293.0, 293.0)));
+    let zero = [[0.0_f64, 0.0, 0.65], [6.0, 0.0, 0.65]];
+    assert!(no_value(neutral_level(&zero, 1.2, 9.81, 293.0, 273.0)));
+    let flat = [[2.0_f64, 1.0, 0.65], [2.0, 1.0, 0.65]];
+    assert!(no_value(neutral_level(&flat, 1.2, 9.81, 293.0, 273.0)));
+    assert_eq!(
+        bad_name(neutral_level(&[], 1.2, 9.81, 293.0, 273.0)),
+        "leaks"
+    );
+    assert_eq!(
+        bad_name(neutral_level(&leaks, 0.0, 9.81, 293.0, 273.0)),
+        "rho_out"
+    );
+    assert_eq!(
+        bad_name(neutral_level(&leaks, 1.2, f64::NAN, 293.0, 273.0)),
+        "g"
+    );
+    assert_eq!(
+        bad_name(neutral_level(&leaks, 1.2, 9.81, -1.0, 273.0)),
+        "t_in"
+    );
+    assert_eq!(
+        bad_name(neutral_level(&leaks, 1.2, 9.81, 293.0, 0.0)),
+        "t_out"
+    );
+}
+
+/// D5.1-D5.16 D5.18: the C header lists every spec function with an f64 and an f32 form of the
+/// same arity.
+#[test]
+fn each_binding_surface_matches_the_header_arity() {
+    let header = fs::read_to_string("capi/include/ricemath_energybasic.h").unwrap();
+    let flat = header.split_whitespace().collect::<Vec<_>>().join(" ");
+    let arity = |name: &str| -> usize {
+        let at = flat
+            .find(&format!("{name}("))
+            .unwrap_or_else(|| panic!("{name} not in header"));
+        let rest = &flat[at + name.len() + 1..];
+        let args = &rest[..rest.find(')').unwrap()];
+        if args.trim().is_empty() || args.trim() == "void" {
+            0
+        } else {
+            args.split(',').count()
+        }
+    };
+    for f in spec_functions() {
+        let a = arity(&format!("rm_energybasic_{f}"));
+        let b = arity(&format!("rm_energybasic_{f}_f32"));
+        assert!(a > 0, "{f}: no arguments in header");
+        assert_eq!(a, b, "{f}: f64 and f32 arity differ");
     }
 }

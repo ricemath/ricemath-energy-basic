@@ -2,10 +2,7 @@
 
 Dataclass fields and enum members are public API. `argtypes` and `restype` are read by ctypes.
 The `_f32` functions are exported through `globals()` in `pyrmathenergybasic/__init__.py`.
-`has_ext_modules` is a setuptools Distribution override that bdist_wheel calls.
 """
-
-from setuptools.dist import Distribution
 
 from pyrmathenergybasic import _general, _native
 
@@ -30,6 +27,5 @@ def names_read_at_run_time(node: _general.TwoNode) -> tuple[object, ...]:
         _general.degree_day_sum_f32,
         function.argtypes,
         function.restype,
-        Distribution.has_ext_modules,
         names_read_at_run_time,
     )
