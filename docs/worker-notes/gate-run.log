@@ -1736,3 +1736,18 @@ s....................................................................... [ 22%]
 ok  	github.com/ricemath/ricemath-energy-basic-rust/go	5.959s
 ok  	github.com/ricemath/ricemath-energy-basic-rust/go/cgo	1.463s
 ?   	github.com/ricemath/ricemath-energy-basic-rust/go/internal/fixture	[no test files]
+PASS
+ok  	github.com/ricemath/ricemath-energy-basic-rust/go	0.007s
+goos: linux
+goarch: amd64
+pkg: github.com/ricemath/ricemath-energy-basic-rust/go/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkHddSingleSineGo-88     	       1	     10751 ns/op
+BenchmarkHddSingleSineCgo-88    	       1	     31445 ns/op
+BenchmarkBalancePointGo-88      	       1	      1853 ns/op
+BenchmarkBalancePointCgo-88     	       1	     14804 ns/op
+PASS
+ok  	github.com/ricemath/ricemath-energy-basic-rust/go/cgo	0.024s
+?   	github.com/ricemath/ricemath-energy-basic-rust/go/internal/fixture	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
