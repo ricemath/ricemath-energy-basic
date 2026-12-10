@@ -2,6 +2,7 @@ package energybasic
 
 import (
 	"bytes"
+	"io/fs"
 	"os"
 	"testing"
 )
@@ -26,7 +27,7 @@ func TestLicenceFilesPresent(t *testing.T) {
 func TestLicenceFilesEqualRoot(t *testing.T) {
 	for _, name := range licenceNames {
 		root := repoFile(t, name)
-		b, err := os.ReadFile(name)
+		b, err := fs.ReadFile(os.DirFS("."), name)
 		if err != nil {
 			t.Errorf("%s: %v", name, err)
 			continue
