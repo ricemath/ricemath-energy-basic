@@ -18,15 +18,13 @@ The package `energybasic` in `go/` ports every public Rust calculation function 
 
 ## Use
 
-Go 1.24 or newer is required. The module path is `ricemath.com/energy-basic`; its package name is `energybasic`. The package is not published. Clone this repository and add a local replacement to your application's `go.mod`, adjusting the relative path to the clone:
+Go 1.24 or newer is required. The module path is `ricemath.com/energy-basic`; its package name is `energybasic`. Install the module from the module proxy:
 
-```gomod
-require ricemath.com/energy-basic v0.0.0
-
-replace ricemath.com/energy-basic => ../ricemath-energy-basic-rust/go
+```sh
+go get ricemath.com/energy-basic@latest
 ```
 
-Import `ricemath.com/energy-basic` as `energybasic`.
+See [go/README.md](../go/README.md) and [go/INSTALL.md](../go/INSTALL.md) for more. Import `ricemath.com/energy-basic` as `energybasic`.
 
 ## API
 
