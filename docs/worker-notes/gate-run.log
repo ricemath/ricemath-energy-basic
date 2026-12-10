@@ -1632,3 +1632,75 @@ all doctests ran in 0.80s; merged doctests compilation took 0.75s
    Compiling ricemath-energy-basic-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-120213-2de8369f364e4f748dc2b3b130cf3ffe/demand-b0ebf520b0db4425be5d02447225a7c1-20261209-220449/work/wasm)
     Finished `release` profile [optimized] target(s) in 7.99s
 types check: 3 exports, 3 declarations, 67 members match
+wasm replay: 13524 fixture rows with equal bits (f64 6766, f32 6758), 3 wrapper checks
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+TAP version 13
+#     Finished `release` profile [optimized] target(s) in 0.02s
+# build-npm: wasm/js/energy-basic.wasm and licence files are ready
+# Subtest: first Node example prints the output in its comments
+ok 1 - first Node example prints the output in its comments
+  ---
+  duration_ms: 217.76996
+  type: 'test'
+  ...
+# Subtest: sections are in order and every link starts with https://
+ok 2 - sections are in order and every link starts with https://
+  ---
+  duration_ms: 0.862449
+  type: 'test'
+  ...
+# Subtest: no line names the old repository
+ok 3 - no line names the old repository
+  ---
+  duration_ms: 0.486487
+  type: 'test'
+  ...
+# Subtest: the checks fail and name the line for bad text
+ok 4 - the checks fail and name the line for bad text
+  ---
+  duration_ms: 0.473006
+  type: 'test'
+  ...
+1..4
+# tests 4
+# suites 0
+# pass 4
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 375.723242
+
+== Python: ruff check and ruff format --check (python/)
+I001 [*] Import block is un-sorted or un-formatted
+  --> python/tests/test_readme.py:3:1
+   |
+ 1 |   """Check the PyPI long description: example output, sections, links and the readme key."""
+ 2 |
+ 3 | / import contextlib
+ 4 | | import io
+ 5 | | import re
+ 6 | | import runpy
+ 7 | | import tempfile
+ 8 | | from pathlib import Path
+ 9 | |
+10 | | import tomllib
+   | |______________^
+11 |
+12 |   ROOT = Path(__file__).resolve().parents[2]
+   |
+help: Organize imports
+   |
+7  | import tempfile
+   - from pathlib import Path
+   -
+8  | import tomllib
+9  + from pathlib import Path
+10 |
+   |
+
+Found 1 error.
+[*] 1 fixable with `--fix`.
+
+== Python: package tests under pytest (ctypes over the C library)
