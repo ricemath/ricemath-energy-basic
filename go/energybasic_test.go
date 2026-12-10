@@ -61,7 +61,7 @@ func TestFixtureTables(t *testing.T) {
 	columns := strings.Split("function\tvariant\targs\tlist\terror\to\tscale\tk\tx", "\t")
 	for _, name := range []string{"values.tsv", "values_f32.tsv"} {
 		t.Run(name, func(t *testing.T) {
-			table, err := fixture.Read(filepath.Join("..", "tests", "fixtures", name))
+			table, err := fixture.Read(filepath.Join("testdata", "fixtures", name))
 			if err != nil {
 				t.Fatal(err)
 			}
