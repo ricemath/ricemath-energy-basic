@@ -44,7 +44,15 @@ jobs:
           command: build
           working-directory: python
           args: --release --locked --out ../wheelhouse
-          manylinux: 'off'
+          manylinux: auto
+          # Linux: build the C library inside the manylinux container (own target folder, so
+          # the runner build in target/release is not reused) and replace the runner library.
+          before-script-linux: |
+            command -v cargo || curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh -s -- -y --profile minimal
+            export PATH="$HOME/.cargo/bin:$PATH"
+            cargo build --release --locked -p ricemath-energy-basic-capi --manifest-path ../Cargo.toml --target-dir ../target/wheel-linux
+            mkdir -p pyrmathenergybasic/_lib
+            cp ../target/wheel-linux/release/libricemath_energy_basic_capi.so pyrmathenergybasic/_lib/
       # The replay runs against the installed wheel, outside the checkout.
       - name: Replay the fixtures through the installed wheel
         shell: bash
@@ -96,6 +104,6 @@ jobs:
             esac
           done
           if [ "$count" -eq 0 ]; then echo "no files in dist" >&2; exit 1; fi
-      - uses: pypa/gh-action-pypi-publish@aef6c9b6e301dc803e1bc9133e9ce67ae9b0906b # v1.14.3
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
         with:
           packages-dir: dist
