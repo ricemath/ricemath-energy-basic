@@ -13,13 +13,6 @@ import pytest
 
 PYO3_DIR = Path(__file__).resolve().parents[1]
 ROOT = PYO3_DIR.parents[1]
-# The build runs in a child interpreter that resolves the maturin executable on PATH and runs it
-# in the current directory (the pyo3 crate), offline and locked.
-MATURIN_BUILD = (
-    "import shutil, subprocess, sys\n"
-    "maturin = shutil.which('maturin')\n"
-    "sys.exit(subprocess.run([maturin, 'build', '--offline', '--locked'], check=False).returncode)\n"
-)
 
 
 def load(path: Path) -> dict:
@@ -53,7 +46,15 @@ def built() -> dict:
     if shutil.which("maturin") is None:
         pytest.fail("maturin is not installed")
     subprocess.run(
-        [sys.executable, "-I", "-c", MATURIN_BUILD],
+        # A child interpreter resolves the maturin executable on PATH; the build is offline.
+        [
+            sys.executable,
+            "-I",
+            "-c",
+            "import shutil, subprocess, sys\n"
+            "args = [shutil.which('maturin'), 'build', '--offline', '--locked']\n"
+            "sys.exit(subprocess.run(args, check=False).returncode)\n",
+        ],
         check=True,
         capture_output=True,
         cwd=PYO3_DIR,
