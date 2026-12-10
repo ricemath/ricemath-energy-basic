@@ -51,9 +51,11 @@ def built() -> dict:
             sys.executable,
             "-I",
             "-c",
-            "import shutil, subprocess, sys\n"
-            "args = [shutil.which('maturin'), 'build', '--offline', '--locked']\n"
-            "sys.exit(subprocess.run(args, check=False).returncode)\n",
+            (
+                "import shutil, subprocess, sys\n"
+                "args = [shutil.which('maturin'), 'build', '--offline', '--locked']\n"
+                "sys.exit(subprocess.run(args, check=False).returncode)\n"
+            ),
         ],
         check=True,
         capture_output=True,
