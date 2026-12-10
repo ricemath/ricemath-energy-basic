@@ -1705,4 +1705,14 @@ Found 1 error.
 
 == Python: package tests under pytest (ctypes over the C library)
 s....................................................................... [ 22%]
-................................................................
+........................................................................ [ 45%]
+........................................................................ [ 68%]
+........................................................................ [ 91%]
+..........................                                               [100%]
+313 passed, 1 skipped in 35.80s
+
+== Python: maturin wheel build, install and replay through pyo3
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
