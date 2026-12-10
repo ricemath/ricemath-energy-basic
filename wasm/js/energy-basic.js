@@ -178,7 +178,9 @@ export async function load(source) {
   const input = ArrayBuffer.isView(source)
     ? new Uint8Array(source.buffer, source.byteOffset, source.byteLength) : source;
   const instantiated = await WebAssembly.instantiate(input, {});
-  const instance = instantiated instanceof WebAssembly.Instance ? instantiated : instantiated.instance;
+  const instance = instantiated instanceof WebAssembly.Instance
+    ? instantiated
+    : /** @type {WebAssembly.WebAssemblyInstantiatedSource} */ (instantiated).instance;
   const exports = /** @type {ABI} */ (/** @type {unknown} */ (instance.exports));
   const decoder = new TextDecoder();
   /** @param {number} address @param {number} [limit] @returns {string} */
