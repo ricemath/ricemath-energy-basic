@@ -6,9 +6,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
-
 import pyrmathenergybasic as energy
+import pytest
 
 PACKAGE = Path(__file__).resolve().parents[1]
 WHEEL_ENV = "RICEMATH_WHEEL_INSTALLED"
@@ -36,7 +35,8 @@ def test_falls_back_to_ctypes_without_native() -> None:
         "assert e.hdd_mean.__module__.endswith('_scalar')\n"
     )
     result = subprocess.run(
-        [sys.executable, "-I", "-c", f"import sys; sys.path.insert(0, {str(PACKAGE)!r})\n{code}"],
+        [sys.executable, "-I", "-"],
+        input=f"import sys; sys.path.insert(0, {str(PACKAGE)!r})\n{code}",
         check=False,
         capture_output=True,
         text=True,
