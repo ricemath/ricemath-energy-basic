@@ -1,2 +1,3 @@
 Plan: run cargo mutants on 6 files, write tests in tests/mutants_4_fit_power_law.rs, doc equivalents in docs/mutants/4-fit-power-law.md.
 Wrote tests (3 kill 373, 386+, 204+) and doc; running gate.
+- 2026-12-11T01:50:42Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/mutants/4-fit-power-law.md, docs/worker-notes/demand-d46542f6c4b74956935afdad976edcee.md, tests/mutants_4_fit_power_law.rs.
