@@ -1,5 +1,7 @@
 # Excel XLL
 
+This page keeps the install and technical text of the XLL. The main page, with every function, is [Excel](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/excel.md).
+
 ## Status
 
 The XLL supports **64-bit Excel for Windows desktop only**. It is not published.
