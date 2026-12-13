@@ -66,7 +66,8 @@ end
 %!test
 %! % Given an edited function example output, the checker fails and names the example.
 %! document = fileread('docs/matlab.md');
-%! document = strrep(document, ['```text', char(10), '8', char(10)], ['```text', char(10), '9', char(10)]);
+%! mark = ['```text', char(10)];
+%! document = strrep(document, [mark, '8', char(10)], [mark, '9', char(10)]);
 %! try
 %!     test_docs(document);
 %!     error('test:missing', 'Expected changed output failure');
