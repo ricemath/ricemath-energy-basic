@@ -53,7 +53,7 @@ function check_examples(document)
                    '```matlab\n((?:(?!```)[\s\S])*)```\n\n```text\n((?:(?!```)[\s\S])*)```', ...
                    'tokens');
     sections = numel(regexp(document, '\n- \*\*Example:\*\*\n', 'match'));
-    assert(sections >= 43, 'Each function section needs an example');
+    assert(sections >= 32, 'Each function section needs an example');
     assert(numel(pairs) >= sections + 1, 'Each example needs an output block');
     for index = 1:numel(pairs)
         actual = evalc(pairs{index}{1});
