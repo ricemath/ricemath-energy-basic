@@ -24,11 +24,7 @@ go test ./...
 
 To use the package, put your program in a new folder inside `go/`, for example `go/demo/main.go`. Then run `go run ./demo` from `go/`.
 
-The import line is:
-
-```go
-import energybasic "ricemath.com/energy-basic"
-```
+The import line is `import energybasic "ricemath.com/energy-basic"`.
 
 ## Quick start
 
@@ -92,7 +88,6 @@ Each name in the first column links to its section when it has one. The other fu
 
 | Name | Use |
 |---|---|
-| `HddSingleTriangle`, `CddSingleTriangle`, `HddDoubleTriangle`, `CddDoubleTriangle` | Triangle degree days. |
 | [`HddMean`](#hddmean), [`CddMean`](#cddmean), [`HddMetOffice`](#hddmetoffice), [`CddMetOffice`](#cddmetoffice) | Daily degree days. |
 | [`HddMonthlyErbs`](#hddmonthlyerbs), [`CddMonthlyErbs`](#cddmonthlyerbs), `HddMonthlyHitchin`, `CddMonthlyHitchin`, `DegreeDaysHitchinMonths` | Monthly degree days. |
 | [`HddSingleSine`](#hddsinglesine), [`CddSingleSine`](#cddsinglesine), [`HddDoubleSine`](#hdddoublesine), `CddDoubleSine` and the horizontal and vertical cutoff forms | Sine degree days. |

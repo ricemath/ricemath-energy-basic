@@ -226,12 +226,28 @@ func TestFirstDifferenceNamesTheLine(t *testing.T) {
 	}
 }
 
+// headingAnchors returns the anchors that GitHub makes from the headings of a document.
+func headingAnchors(document string) map[string]bool {
+	anchors := map[string]bool{}
+	for _, match := range regexp.MustCompile(`(?m)^#{1,6} (.+)$`).FindAllStringSubmatch(document, -1) {
+		slug := regexp.MustCompile(`[^a-z0-9 _-]`).ReplaceAllString(strings.ToLower(match[1]), "")
+		anchors[strings.ReplaceAll(slug, " ", "-")] = true
+	}
+	return anchors
+}
+
 func TestGoDocumentLinksResolve(t *testing.T) {
 	links := regexp.MustCompile(`\]\(([^)\s]+)\)`)
 	for _, name := range []string{"README.md", "INSTALL.md", "CONTRIBUTING.md"} {
 		for _, match := range links.FindAllStringSubmatch(readModuleFile(t, name), -1) {
 			target := match[1]
 			if strings.HasPrefix(target, "https://") {
+				continue
+			}
+			if anchor, ok := strings.CutPrefix(target, "#"); ok {
+				if !headingAnchors(readModuleFile(t, name))[anchor] {
+					t.Errorf("%s: no heading for link %q", name, target)
+				}
 				continue
 			}
 			if strings.Contains(target, "://") || strings.HasPrefix(target, "/") || strings.HasPrefix(target, "..") {
