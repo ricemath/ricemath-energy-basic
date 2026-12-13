@@ -84,8 +84,8 @@ fn page_has_a_section_with_an_example_for_each_public_function() {
     let lib = fs::read_to_string(root.join("src/lib.rs")).unwrap();
     let mut count = 0;
     for line in lib.lines().filter(|l| l.starts_with("pub use ")) {
-        let Some((_, names)) = line.split_once('{') else { continue };
-        for name in names.trim_end_matches("};").split(',').map(str::trim) {
+        let names = line.split_once("::").map_or("", |(_, names)| names);
+        for name in names.trim_matches(|c| c == '{' || c == '}' || c == ';').split(',').map(str::trim) {
             if name.is_empty() || !name.starts_with(|c: char| c.is_ascii_lowercase()) {
                 continue;
             }
