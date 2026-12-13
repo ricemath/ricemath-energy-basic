@@ -33,7 +33,7 @@ ricemath-energy-basic = "0.1"
 - The package name is `ricemath-energy-basic`. The Rust import name is `ricemath_energy_basic`.
 - The import line for one function is `use ricemath_energy_basic::hdd_mean;`.
 
-### Other languages
+### Use in another language
 
 The same library is in other languages. The Languages line at the top of this page links to each page.
 
@@ -43,11 +43,6 @@ The same library is in other languages. The Languages line at the top of this pa
 - C, Perl, MATLAB and Octave, and Excel: they are in this repository and in no package registry. Build each from a checkout, as [docs/c-api.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/c-api.md), [docs/perl.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/perl.md), [docs/matlab.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/matlab.md), [docs/excel.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/excel.md) and [docs/excel-xll.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/excel-xll.md) show.
 
 ## Quick start
-
-This program calculates heating degree days by the UK Met Office method.
-Then it estimates the heating energy.
-Temperatures are in °C. The heat loss coefficient is in W/K. The energy is in Wh.
-The example body runs in a function that returns `Result<(), Error>`.
 
 This example calculates heating degree days by the UK Met Office method.
 Then it estimates the heating energy.
