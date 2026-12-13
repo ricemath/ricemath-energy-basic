@@ -27,7 +27,10 @@ fn readme_has_ordered_sections_and_complete_root_function_index() {
             continue;
         }
         for name in names.trim_end_matches("};").split(", ") {
-            assert!(readme.contains(&format!("| [`{name}`](#{name}) |")), "{name}");
+            assert!(
+                readme.contains(&format!("| [`{name}`](#{name}) |")),
+                "{name}"
+            );
         }
     }
 }

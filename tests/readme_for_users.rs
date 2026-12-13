@@ -155,7 +155,10 @@ fn each_example_runs_and_prints_the_text_block() {
     let binary = dir.join("main_bin");
     let build = Command::new(std::env::var("RUSTC").unwrap_or_else(|_| "rustc".into()))
         .args(["--edition", "2024", "-A", "warnings", "-L"])
-        .arg(format!("dependency={}", libm.parent().expect("folder").display()))
+        .arg(format!(
+            "dependency={}",
+            libm.parent().expect("folder").display()
+        ))
         .arg("--extern")
         .arg(format!("ricemath_energy_basic={}", rlib.display()))
         .arg("-o")
@@ -163,7 +166,11 @@ fn each_example_runs_and_prints_the_text_block() {
         .arg(&source)
         .output()
         .expect("rustc");
-    assert!(build.status.success(), "{}", String::from_utf8_lossy(&build.stderr));
+    assert!(
+        build.status.success(),
+        "{}",
+        String::from_utf8_lossy(&build.stderr)
+    );
     let run = Command::new(&binary).output().expect("run examples");
     assert!(run.status.success());
     let out = String::from_utf8(run.stdout).expect("utf8");
