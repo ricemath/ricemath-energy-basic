@@ -5,6 +5,7 @@ use Carp qw(croak);
 use Test2::V0;
 use FindBin qw($Bin);
 use File::Spec;
+use File::Temp ();
 use Math::RiceMath::EnergyBasic ();
 
 sub read_text {
@@ -21,7 +22,7 @@ my $script = "$root/perl/examples/example.pl";
 my $source = read_text($script);
 
 # Given the documented example, when read, then its Perl block equals the runnable script.
-my ($code) = $doc =~ m{^```perl\n(.*?)^```$}xmsg;
+my ($code) = $doc =~ m{^[#][#][ ]Quick[ ]start\n.*?^```perl\n(.*?)^```$}xms;
 ok( defined $code, 'document has a Perl example block' );
 is( $code, $source, 'document Perl block equals example.pl' );
 
@@ -48,5 +49,22 @@ for my $i ( 0 .. $#want ) {
     is( $got[$i], $want[$i],
         'example output line ' . ( $i + 1 ) . ' (docs/perl.md line ' . ( $first + $i ) . ')' );
 }
+# Given each example block of the page, when its program runs, then its output equals the block after it.
+my $count = 0;
+while ( $doc =~ m{<!--[ ]example:[ ](\w+)[ ]-->\s*```perl\n(.*?)```\s*```text\n(.*?)```}xmsg ) {
+    my ( $label, $program, $want_text ) = ( $1, $2, $3 );
+    $program   =~ s{^[ ]{2}}{}xmsg;
+    $want_text =~ s{^[ ]{2}}{}xmsg;
+    my ( $fh, $file ) = File::Temp::tempfile( SUFFIX => '.pl', UNLINK => 1 );
+    print {$fh} $program or croak "Cannot write $file: $!";
+    close $fh or croak "Cannot close $file: $!";
+    open my $run, '-|', $^X, "-I$root/perl/lib", $file or croak "Cannot run $label: $!";
+    my $out = do { local $/ = undef; <$run> };
+    close $run;
+    is( $?, 0, "page example $label exits successfully" );
+    is( $out, $want_text, "page example $label output equals the page" );
+    $count++;
+}
+cmp_ok( $count, '>=', 33, 'page has an example for each documented function and one error example' );
 done_testing;
 1;
