@@ -121,7 +121,7 @@ for h in order:
     assert r.returncode == 0, (h, r.stderr)
     outs[h] = r.stdout
 catch_src = "try\n    ricemath.energybasic.hdd_mean(10, 5, 18);\ncatch err\n    fprintf('%s\\n', err.identifier);\nend\n"
-r = run_octave(catch_src.replace("\n", " "))
+r = run_octave(catch_src.replace("\n", "; "))
 assert r.returncode == 0, r.stderr
 catch_out = r.stdout
 
