@@ -133,7 +133,7 @@ To choose a function for a task, use the [guide index and “Which function do I
 
 ### `hdd_mean`
 
-- Tells you how many heating degree days one day gives, when you know the lowest and the highest temperature of the day. It is the simplest way to count them. Use it when the day does not cross the base temperature.
+- **In plain words:** Tells you how many heating degree days one day gives, when you know the lowest and the highest temperature of the day. It is the simplest way to count them. Use it when the day does not cross the base temperature.
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
@@ -170,7 +170,7 @@ Ok(3.0)
 
 ### `cdd_mean`
 
-- Tells you how many cooling degree days one day gives, when you know the lowest and the highest temperature of the day. It is the simplest way to count them. Use it when the day does not cross the base temperature.
+- **In plain words:** Tells you how many cooling degree days one day gives, when you know the lowest and the highest temperature of the day. It is the simplest way to count them. Use it when the day does not cross the base temperature.
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
@@ -207,7 +207,7 @@ Ok(0.5)
 
 ### `hdd_met_office`
 
-- Tells you how many heating degree days one day gives, also when the temperature crosses the base during the day. It uses the rule of the UK Met Office. Use it when the mean method is too rough.
+- **In plain words:** Tells you how many heating degree days one day gives, also when the temperature crosses the base during the day. It uses the rule of the UK Met Office. Use it when the mean method is too rough.
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
@@ -244,7 +244,7 @@ Ok(4.125)
 
 ### `cdd_met_office`
 
-- Tells you how many cooling degree days one day gives, also when the temperature crosses the base during the day. It uses the rule of the UK Met Office. Use it when the mean method is too rough.
+- **In plain words:** Tells you how many cooling degree days one day gives, also when the temperature crosses the base during the day. It uses the rule of the UK Met Office. Use it when the mean method is too rough.
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
@@ -281,7 +281,7 @@ Ok(2.25)
 
 ### `hdd_single_sine`
 
-- Tells you how many heating degree days one day gives, when you assume that the temperature moves up and down like a smooth wave. Use it when you have only the lowest and the highest temperature of the day, and you want a better value than the mean method.
+- **In plain words:** Tells you how many heating degree days one day gives, when you assume that the temperature moves up and down like a smooth wave. Use it when you have only the lowest and the highest temperature of the day, and you want a better value than the mean method.
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
@@ -318,7 +318,7 @@ Ok(4.0809883631383626)
 
 ### `cdd_single_sine`
 
-- Tells you how many cooling degree days one day gives, when you assume that the temperature moves up and down like a smooth wave. Use it when you have only the lowest and the highest temperature of the day, and you want a better value than the mean method.
+- **In plain words:** Tells you how many cooling degree days one day gives, when you assume that the temperature moves up and down like a smooth wave. Use it when you have only the lowest and the highest temperature of the day, and you want a better value than the mean method.
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
@@ -355,7 +355,7 @@ Ok(2.642631278649046)
 
 ### `hdd_double_sine`
 
-- Tells you how many heating degree days one day gives, when you also know the lowest temperature of the next day. The night then has a better shape than in the single sine method. Use it when you have a series of daily values.
+- **In plain words:** Tells you how many heating degree days one day gives, when you also know the lowest temperature of the next day. The night then has a better shape than in the single sine method. Use it when you have a series of daily values.
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
@@ -393,7 +393,7 @@ Ok(3.6243698830430504)
 
 ### `cdd_double_sine`
 
-- Tells you how many cooling degree days one day gives, when you also know the lowest temperature of the next day. The night then has a better shape than in the single sine method. Use it when you have a series of daily values.
+- **In plain words:** Tells you how many cooling degree days one day gives, when you also know the lowest temperature of the next day. The night then has a better shape than in the single sine method. Use it when you have a series of daily values.
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
@@ -431,7 +431,7 @@ Ok(2.7584930639021312)
 
 ### `hdd_hourly`
 
-- Tells you how many heating degree days a list of hourly temperatures gives. Use it when you have measured the temperature every hour. The list can be any length.
+- **In plain words:** Tells you how many heating degree days a list of hourly temperatures gives. Use it when you have measured the temperature every hour. The list can be any length.
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
@@ -468,7 +468,7 @@ Ok(2.5)
 
 ### `cdd_hourly`
 
-- Tells you how many cooling degree days a list of hourly temperatures gives. Use it when you have measured the temperature every hour. The list can be any length.
+- **In plain words:** Tells you how many cooling degree days a list of hourly temperatures gives. Use it when you have measured the temperature every hour. The list can be any length.
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
@@ -505,7 +505,7 @@ Ok(0.5625)
 
 ### `degree_day_sum`
 
-- Tells you the total degree days of many days, when you know the lowest and the highest temperature of each day. You choose heating or cooling, and you choose the method for one day. Use it for a month or a year of daily data.
+- **In plain words:** Tells you the total degree days of many days, when you know the lowest and the highest temperature of each day. You choose heating or cooling, and you choose the method for one day. Use it for a month or a year of daily data.
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
@@ -521,10 +521,10 @@ pub fn degree_day_sum<T: Float>(
 
 | Name | Type | Unit | Meaning | Limits |
 |---|---|---|---|---|
-| `days` | `&[[T; 2]]` | temperature unit, for example °C | A list of pairs `[t_min | t_max]`, at least one pair, `t_max` not below `t_min` |
+| `days` | `&[[T; 2]]` | temperature unit, for example °C | A list of pairs `[t_min, t_max]` | at least one pair, `t_max` not below `t_min` |
 | `base` | `T` | temperature unit, for example °C | Base temperature | finite |
-| `kind` | `DegreeDayKind` | none | `Heating` or `Cooling` | finite |
-| `method` | `DailyMethod` | none | `Mean` | `MetOffice` or `SingleSine` |
+| `kind` | `DegreeDayKind` | none | Heating or cooling | `Heating` or `Cooling` |
+| `method` | `DailyMethod` | none | The daily method | `Mean`, `MetOffice` or `SingleSine` |
 
 `DegreeDayKind` and `DailyMethod` are enums. They are non-exhaustive: a later release can add a value.
 
@@ -535,7 +535,7 @@ pub fn degree_day_sum<T: Float>(
 
 - **Errors:**
 
-- `Error::InvalidInput { name, reason }`: an input is out of range. The list is empty. Correct the input that the error names.
+- `Error::InvalidInput { name, reason }`: an input is out of range. The list is empty. It also fails with the error of the daily function for the first day that is not valid. It fails when a sum is too large to hold. Correct the input that the error names.
 - `Error::NoValue { reason }`: the inputs are valid but the result cannot be held or is not finite. Use smaller or more moderate values.
 
 - **Example:**
@@ -554,7 +554,7 @@ Ok(21.5)
 
 ### `hdd_monthly_erbs`
 
-- Tells you how many heating degree days a month gives, when you know only the mean temperature of the month and how much the daily means vary. Use it when you have no daily data.
+- **In plain words:** Tells you how many heating degree days a month gives, when you know only the mean temperature of the month and how much the daily means vary. Use it when you have no daily data.
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
@@ -592,7 +592,7 @@ Ok(370.54789887309977)
 
 ### `cdd_monthly_erbs`
 
-- Tells you how many cooling degree days a month gives, when you know only the mean temperature of the month and how much the daily means vary. Use it when you have no daily data.
+- **In plain words:** Tells you how many cooling degree days a month gives, when you know only the mean temperature of the month and how much the daily means vary. Use it when you have no daily data.
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
@@ -630,7 +630,7 @@ Ok(122.81719505791885)
 
 ### `balance_point`
 
-- Tells you the outside temperature below which a building needs heat. Use it to choose the base temperature for degree days. You need the wanted indoor temperature, the free heat and the heat loss coefficient.
+- **In plain words:** Tells you the outside temperature below which a building needs heat. Use it to choose the base temperature for degree days. You need the wanted indoor temperature, the free heat and the heat loss coefficient.
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
@@ -667,7 +667,7 @@ Ok(14.0)
 
 ### `degree_day_energy`
 
-- Tells you how much energy a building needs over a period, when you know its heat loss coefficient and the degree days of the period. Use it to estimate a heating bill.
+- **In plain words:** Tells you how much energy a building needs over a period, when you know its heat loss coefficient and the degree days of the period. Use it to estimate a heating bill.
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
@@ -704,7 +704,7 @@ Ok(16000000.0)
 
 ### `ua_from_energy`
 
-- Tells you the heat loss coefficient of a building, when you know the energy that it used and the degree days of the same period. Use it to learn about a building from its energy meter.
+- **In plain words:** Tells you the heat loss coefficient of a building, when you know the energy that it used and the degree days of the same period. Use it to learn about a building from its energy meter.
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
@@ -741,7 +741,7 @@ Ok(250.0)
 
 ### `stack_pressure`
 
-- Tells you the pressure that warm air makes when it rises in a building. Use it when you want to know what pushes air through the gaps on a cold day.
+- **In plain words:** Tells you the pressure that warm air makes when it rises in a building. Use it when you want to know what pushes air through the gaps on a cold day.
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
@@ -780,7 +780,7 @@ Ok(4.316868497356302)
 
 ### `wind_pressure`
 
-- Tells you the pressure that wind puts on a wall. Use it when you want to know what pushes air through the gaps on a windy day.
+- **In plain words:** Tells you the pressure that wind puts on a wall. Use it when you want to know what pushes air through the gaps on a windy day.
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
@@ -817,7 +817,7 @@ Ok(9.0)
 
 ### `power_law_flow`
 
-- Tells you how much air flows through the leaks of a building at a given pressure difference. You need the coefficient and the exponent of the building. Use it after a blower-door fit.
+- **In plain words:** Tells you how much air flows through the leaks of a building at a given pressure difference. You need the coefficient and the exponent of the building. Use it after a blower-door fit.
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
@@ -854,7 +854,7 @@ Ok(0.12311444133449163)
 
 ### `leakage_area`
 
-- Tells you the size of one hole that leaks as much air as all the gaps of a building, when you know the coefficient and exponent of the building. Use it to state the leakage of a building as one area.
+- **In plain words:** Tells you the size of one hole that leaks as much air as all the gaps of a building, when you know the coefficient and exponent of the building. Use it to state the leakage of a building as one area.
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
@@ -893,7 +893,7 @@ Ok(0.047682018096611614)
 
 ### `superpose_flows`
 
-- Tells you the total air flow when the stack effect and the wind work together. Use it when you know the flow that each one makes alone.
+- **In plain words:** Tells you the total air flow when the stack effect and the wind work together. Use it when you know the flow that each one makes alone.
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
@@ -931,7 +931,7 @@ Ok(0.055222552445532695)
 
 ### `sherman_grimsrud_flow`
 
-- Tells you the air flow that leaks into a building, when you know its effective leakage area, the indoor-outdoor temperature difference and the wind speed. Use it when you have no blower-door fit.
+- **In plain words:** Tells you the air flow that leaks into a building, when you know its effective leakage area, the indoor-outdoor temperature difference and the wind speed. Use it when you have no blower-door fit.
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
@@ -976,7 +976,7 @@ Ok(37.080992435478315)
 
 ### `enhanced_flow`
 
-- Tells you the air flow that leaks into a building, when you know its flow coefficient and exponent. It counts both the temperature difference and the wind. Use it after a blower-door fit.
+- **In plain words:** Tells you the air flow that leaks into a building, when you know its flow coefficient and exponent. It counts both the temperature difference and the wind. Use it after a blower-door fit.
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
@@ -1025,7 +1025,7 @@ Ok(4.633774606207578e-5)
 
 ### `air_changes_per_hour`
 
-- Tells you how many times the air of a building is replaced in one hour, when you know the air flow and the volume. Use it to compare leaks of buildings of different size.
+- **In plain words:** Tells you how many times the air of a building is replaced in one hour, when you know the air flow and the volume. Use it to compare leaks of buildings of different size.
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
@@ -1061,7 +1061,7 @@ Ok(0.6)
 
 ### `power_law_fit`
 
-- Finds the flow coefficient and the exponent of a building from blower-door measurements. Use it when you have pairs of pressure difference and air flow. The result also says how well the line fits.
+- **In plain words:** Finds the flow coefficient and the exponent of a building from blower-door measurements. Use it when you have pairs of pressure difference and air flow. The result also says how well the line fits.
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
@@ -1105,7 +1105,7 @@ Ok(PowerLawFit { c: 0.010066359333593514, n: 0.6492754925433093, r_squared: 0.99
 
 ### `rc1_time_constant`
 
-- Tells you how fast a room or a wall reacts to a change in outside temperature. A large value means a slow reaction. Use it to judge how fast a simple building part warms or cools.
+- **In plain words:** Tells you how fast a room or a wall reacts to a change in outside temperature. A large value means a slow reaction. Use it to judge how fast a simple building part warms or cools.
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
@@ -1141,7 +1141,7 @@ Ok(100000.0)
 
 ### `rc1_steady`
 
-- Tells you the temperature that a room reaches in the end, when the outside temperature and the heat input stay the same. Use it to see where a simple model settles.
+- **In plain words:** Tells you the temperature that a room reaches in the end, when the outside temperature and the heat input stay the same. Use it to see where a simple model settles.
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
@@ -1178,7 +1178,7 @@ Ok(10.0)
 
 ### `rc1_step`
 
-- Tells you the temperature of a room after some time, when the outside temperature and the heat input stay the same. Use it to step a simple model forward in time.
+- **In plain words:** Tells you the temperature of a room after some time, when the outside temperature and the heat input stay the same. Use it to step a simple model forward in time.
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
@@ -1218,7 +1218,7 @@ Ok(5.176798532584385)
 
 ### `rc1_heat_for_setpoint`
 
-- Tells you how much heat you must add during one step to bring a room to a wanted temperature at the end of the step. Use it to size a heater for a simple model.
+- **In plain words:** Tells you how much heat you must add during one step to bring a room to a wanted temperature at the end of the step. Use it to size a heater for a simple model.
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
@@ -1265,7 +1265,7 @@ Ok(58561.55542595956)
 
 ### `two_node_steady`
 
-- Tells you the final temperatures of the air and of the mass in a room, when the outside temperature and the heat inputs stay the same. Use it to see where a two-node model settles.
+- **In plain words:** Tells you the final temperatures of the air and of the mass in a room, when the outside temperature and the heat inputs stay the same. Use it to see where a two-node model settles.
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
@@ -1319,7 +1319,7 @@ Ok([12.368421052631579, 13.157894736842104])
 
 ### `two_node_time_constants`
 
-- Tells you how fast a two-node model reacts. It gives one slow time and one fast time. Use it to see how long the air and the mass need to settle.
+- **In plain words:** Tells you how fast a two-node model reacts. It gives one slow time and one fast time. Use it to see how long the air and the mass need to settle.
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
@@ -1355,7 +1355,7 @@ Ok([213504.2771268082, 1232.5649784549407])
 
 ### `two_node_step`
 
-- Tells you the temperatures of the air and of the mass after some time, when the outside temperature and the heat inputs stay the same. Use it to step a two-node model forward in time.
+- **In plain words:** Tells you the temperatures of the air and of the mass after some time, when the outside temperature and the heat inputs stay the same. Use it to step a two-node model forward in time.
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
@@ -1375,7 +1375,7 @@ pub fn two_node_step<T: Float>(
 |---|---|---|---|---|
 | `net` | `&TwoNode<T>` | see TwoNode | The model, a `TwoNode` value | see TwoNode |
 | `dt` | `T` | s | Length of the step | at least 0, for example in s |
-| `state` | `[T; 2]` | temperature unit, for example °C | The start temperatures `[air | mass]` |
+| `state` | `[T; 2]` | temperature unit, for example °C | The start temperatures `[air, mass]` | finite |
 | `t_out` | `T` | temperature unit, for example °C | Outside temperature | finite |
 | `q_air` | `T` | W | Heat inputs | for example in W |
 | `q_mass` | `T` | W | Heat inputs | for example in W |
