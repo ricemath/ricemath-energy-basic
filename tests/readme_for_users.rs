@@ -14,6 +14,27 @@ fn heading_offset(heading: &str) -> Option<usize> {
     None
 }
 
+/// Returns the newest rlib file under `root` whose name starts with `prefix`.
+fn newest_rlib(root: &std::path::Path, prefix: &str) -> Option<std::path::PathBuf> {
+    let mut best: Option<(std::time::SystemTime, std::path::PathBuf)> = None;
+    let mut todo = vec![root.to_path_buf()];
+    while let Some(dir) = todo.pop() {
+        for entry in std::fs::read_dir(&dir).ok()?.filter_map(Result::ok) {
+            let path = entry.path();
+            let name = entry.file_name().to_string_lossy().into_owned();
+            if path.is_dir() {
+                todo.push(path);
+            } else if name.starts_with(prefix) && name.ends_with(".rlib") {
+                let time = entry.metadata().and_then(|m| m.modified()).ok()?;
+                if best.as_ref().is_none_or(|(t, _)| time > *t) {
+                    best = Some((time, path));
+                }
+            }
+        }
+    }
+    best.map(|(_, path)| path)
+}
+
 #[test]
 fn first_line_is_the_crate_name() {
     // Given the README, when its first line is read, then it is the crate name heading.
@@ -120,17 +141,13 @@ fn each_example_runs_and_prints_the_text_block() {
     }
     program.push_str(&format!("fn main() {{\n{main}}}\n"));
     let exe = std::env::current_exe().expect("test exe");
-    let deps = exe.parent().expect("deps folder");
-    let rlib = std::fs::read_dir(deps)
-        .expect("deps")
-        .filter_map(Result::ok)
-        .filter(|e| {
-            let n = e.file_name().to_string_lossy().into_owned();
-            n.starts_with("libricemath_energy_basic-") && n.ends_with(".rlib")
-        })
-        .max_by_key(|e| e.metadata().and_then(|m| m.modified()).ok())
-        .expect("library rlib")
-        .path();
+    let root = exe
+        .ancestors()
+        .find(|p| p.file_name().is_some_and(|n| n == "build" || n == "deps"))
+        .and_then(|p| p.parent())
+        .expect("target folder");
+    let rlib = newest_rlib(root, "libricemath_energy_basic-").expect("library rlib");
+    let libm = newest_rlib(root, "liblibm-").expect("libm rlib");
     let dir = std::env::temp_dir().join(format!("readme_examples_{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("temp folder");
     let source = dir.join("main.rs");
@@ -138,7 +155,7 @@ fn each_example_runs_and_prints_the_text_block() {
     let binary = dir.join("main_bin");
     let build = Command::new(std::env::var("RUSTC").unwrap_or_else(|_| "rustc".into()))
         .args(["--edition", "2024", "-A", "warnings", "-L"])
-        .arg(format!("dependency={}", deps.display()))
+        .arg(format!("dependency={}", libm.parent().expect("folder").display()))
         .arg("--extern")
         .arg(format!("ricemath_energy_basic={}", rlib.display()))
         .arg("-o")
