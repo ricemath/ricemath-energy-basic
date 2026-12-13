@@ -24,7 +24,11 @@ fn newest_rlib(root: &std::path::Path, prefix: &str) -> Option<std::path::PathBu
             let name = entry.file_name().to_string_lossy().into_owned();
             if path.is_dir() {
                 todo.push(path);
-            } else if name.starts_with(prefix) && name.ends_with(".rlib") {
+            } else if name.starts_with(prefix)
+                && std::path::Path::new(&name)
+                    .extension()
+                    .is_some_and(|ext| ext.eq_ignore_ascii_case("rlib"))
+            {
                 let time = entry.metadata().and_then(|m| m.modified()).ok()?;
                 if best.as_ref().is_none_or(|(t, _)| time > *t) {
                     best = Some((time, path));
@@ -123,7 +127,7 @@ fn each_function_section_has_all_parts() {
 #[test]
 fn each_example_runs_and_prints_the_text_block() {
     // Given each README example, when it is compiled and run, then its output equals the next block.
-    use std::fmt::Write;
+    use core::fmt::Write;
     use std::process::Command;
     let mut examples = Vec::new();
     for part in README.split("```rust\n").skip(1) {
@@ -137,10 +141,10 @@ fn each_example_runs_and_prints_the_text_block() {
     let mut program = String::new();
     let mut main = String::new();
     for (i, (code, _)) in examples.iter().enumerate() {
-        let _ = write!(program, "mod e{i} {{ pub fn run() {{\n{code}\n}} }}\n");
-        let _ = write!(main, "e{i}::run(); println!(\"---\");\n");
+        let _ = writeln!(program, "mod e{i} {{ pub fn run() {{\n{code}\n}} }}");
+        let _ = writeln!(main, "e{i}::run(); println!(\"---\");");
     }
-    let _ = write!(program, "fn main() {{\n{main}}}\n");
+    let _ = writeln!(program, "fn main() {{\n{main}}}");
     let exe = std::env::current_exe().expect("test exe");
     let root = exe
         .ancestors()
