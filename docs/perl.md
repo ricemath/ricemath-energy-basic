@@ -211,7 +211,6 @@ that you choose.
 ### `hdd_mean`
 
 - **In plain words:** Tells you how many heating degree days one day gives, when you know the lowest and the highest temperature of the day. It is the simplest way to count them. Use it when the day does not cross the base temperature.
-
 - **Call:** `my $result = hdd_mean( $t_min, $t_max, $base );` The single-precision twin is `hdd_mean_f32`. It takes the same arguments in the same order, rounds each number to single precision and returns the single-precision result as a Perl number.
 - **Inputs:**
 
@@ -221,10 +220,10 @@ that you choose.
   | `t_max` | number | temperature; one unit for all temperatures | highest temperature of the day | not below `t_min` |
   | `base` | number | temperature; one unit for all temperatures | base temperature | finite |
 
-  . All three are in the same temperature unit and must be finite numbers.
+  All three are in the same temperature unit and must be finite numbers.
 
 - **Result:** A number (a Perl scalar). Degree days, in the unit of the inputs. It is 0 when the day is warmer than the base.
-- **Errors:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input to correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller or more plausible inputs.
+- **Errors:** Causes: An input is not finite, or `t_max` is below `t_min`. It also fails when the result is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input that you must correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller inputs or inputs that are more plausible.
 - **Example:**
 
   <!-- example: hdd_mean -->
@@ -244,7 +243,6 @@ that you choose.
 ### `cdd_mean`
 
 - **In plain words:** Tells you how many cooling degree days one day gives, when you know the lowest and the highest temperature of the day. It is the simplest way to count them. Use it when the day does not cross the base temperature.
-
 - **Call:** `my $result = cdd_mean( $t_min, $t_max, $base );` The single-precision twin is `cdd_mean_f32`. It takes the same arguments in the same order, rounds each number to single precision and returns the single-precision result as a Perl number.
 - **Inputs:**
 
@@ -254,10 +252,10 @@ that you choose.
   | `t_max` | number | temperature; one unit for all temperatures | highest temperature of the day | not below `t_min` |
   | `base` | number | temperature; one unit for all temperatures | base temperature | finite |
 
-  . All three are in the same temperature unit and must be finite numbers.
+  All three are in the same temperature unit and must be finite numbers.
 
 - **Result:** A number (a Perl scalar). Degree days, in the unit of the inputs. It is 0 when the day is colder than the base.
-- **Errors:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input to correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller or more plausible inputs.
+- **Errors:** Causes: An input is not finite, or `t_max` is below `t_min`. It also fails when the result is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input that you must correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller inputs or inputs that are more plausible.
 - **Example:**
 
   <!-- example: cdd_mean -->
@@ -277,7 +275,6 @@ that you choose.
 ### `hdd_met_office`
 
 - **In plain words:** Tells you how many heating degree days one day gives, also when the temperature crosses the base during the day. It uses the rule of the UK Met Office. Use it when the mean method is too rough.
-
 - **Call:** `my $result = hdd_met_office( $t_min, $t_max, $base );` The single-precision twin is `hdd_met_office_f32`. It takes the same arguments in the same order, rounds each number to single precision and returns the single-precision result as a Perl number.
 - **Inputs:**
 
@@ -287,10 +284,10 @@ that you choose.
   | `t_max` | number | temperature; one unit for all temperatures | highest temperature of the day | not below `t_min` |
   | `base` | number | temperature; one unit for all temperatures | base temperature | finite |
 
-  . All three are in the same temperature unit and must be finite numbers.
+  All three are in the same temperature unit and must be finite numbers.
 
 - **Result:** A number (a Perl scalar). Degree days, in the unit of the inputs. It is 0 when the whole day is at or above the base.
-- **Errors:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input to correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller or more plausible inputs.
+- **Errors:** Causes: An input is not finite, or `t_max` is below `t_min`. It also fails when the result is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input that you must correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller inputs or inputs that are more plausible.
 - **Example:**
 
   <!-- example: hdd_met_office -->
@@ -310,7 +307,6 @@ that you choose.
 ### `cdd_met_office`
 
 - **In plain words:** Tells you how many cooling degree days one day gives, also when the temperature crosses the base during the day. It uses the rule of the UK Met Office. Use it when the mean method is too rough.
-
 - **Call:** `my $result = cdd_met_office( $t_min, $t_max, $base );` The single-precision twin is `cdd_met_office_f32`. It takes the same arguments in the same order, rounds each number to single precision and returns the single-precision result as a Perl number.
 - **Inputs:**
 
@@ -320,10 +316,10 @@ that you choose.
   | `t_max` | number | temperature; one unit for all temperatures | highest temperature of the day | not below `t_min` |
   | `base` | number | temperature; one unit for all temperatures | base temperature | finite |
 
-  . All three are in the same temperature unit and must be finite numbers.
+  All three are in the same temperature unit and must be finite numbers.
 
 - **Result:** A number (a Perl scalar). Degree days, in the unit of the inputs. It is 0 when the whole day is at or below the base.
-- **Errors:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input to correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller or more plausible inputs.
+- **Errors:** Causes: An input is not finite, or `t_max` is below `t_min`. It also fails when the result is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input that you must correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller inputs or inputs that are more plausible.
 - **Example:**
 
   <!-- example: cdd_met_office -->
@@ -343,7 +339,6 @@ that you choose.
 ### `hdd_single_sine`
 
 - **In plain words:** Tells you how many heating degree days one day gives, when you assume that the temperature moves up and down like a smooth wave. Use it when you have only the lowest and the highest temperature of the day, and you want a better value than the mean method.
-
 - **Call:** `my $result = hdd_single_sine( $t_min, $t_max, $base );` The single-precision twin is `hdd_single_sine_f32`. It takes the same arguments in the same order, rounds each number to single precision and returns the single-precision result as a Perl number.
 - **Inputs:**
 
@@ -353,10 +348,10 @@ that you choose.
   | `t_max` | number | temperature; one unit for all temperatures | highest temperature of the day | not below `t_min` |
   | `base` | number | temperature; one unit for all temperatures | base temperature | finite |
 
-  . All three are in the same temperature unit and must be finite numbers.
+  All three are in the same temperature unit and must be finite numbers.
 
 - **Result:** A number (a Perl scalar). Degree days, in the unit of the inputs. It is 0 when the base is at or below `t_min`.
-- **Errors:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is not finite. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input to correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller or more plausible inputs.
+- **Errors:** Causes: An input is not finite, or `t_max` is below `t_min`. It also fails when the result is not finite. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input that you must correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller inputs or inputs that are more plausible.
 - **Example:**
 
   <!-- example: hdd_single_sine -->
@@ -376,7 +371,6 @@ that you choose.
 ### `cdd_single_sine`
 
 - **In plain words:** Tells you how many cooling degree days one day gives, when you assume that the temperature moves up and down like a smooth wave. Use it when you have only the lowest and the highest temperature of the day, and you want a better value than the mean method.
-
 - **Call:** `my $result = cdd_single_sine( $t_min, $t_max, $base );` The single-precision twin is `cdd_single_sine_f32`. It takes the same arguments in the same order, rounds each number to single precision and returns the single-precision result as a Perl number.
 - **Inputs:**
 
@@ -386,10 +380,10 @@ that you choose.
   | `t_max` | number | temperature; one unit for all temperatures | highest temperature of the day | not below `t_min` |
   | `base` | number | temperature; one unit for all temperatures | base temperature | finite |
 
-  . All three are in the same temperature unit and must be finite numbers.
+  All three are in the same temperature unit and must be finite numbers.
 
 - **Result:** A number (a Perl scalar). Degree days, in the unit of the inputs. It is 0 when the base is at or above `t_max`.
-- **Errors:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is not finite. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input to correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller or more plausible inputs.
+- **Errors:** Causes: An input is not finite, or `t_max` is below `t_min`. It also fails when the result is not finite. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input that you must correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller inputs or inputs that are more plausible.
 - **Example:**
 
   <!-- example: cdd_single_sine -->
@@ -409,7 +403,6 @@ that you choose.
 ### `hdd_double_sine`
 
 - **In plain words:** Tells you how many heating degree days one day gives, when you also know the lowest temperature of the next day. The night then has a better shape than in the single sine method. Use it when you have a series of daily values.
-
 - **Call:** `my $result = hdd_double_sine( $t_min, $t_max, $t_min_next, $base );` The single-precision twin is `hdd_double_sine_f32`. It takes the same arguments in the same order, rounds each number to single precision and returns the single-precision result as a Perl number.
 - **Inputs:**
 
@@ -420,10 +413,10 @@ that you choose.
   | `t_min_next` | number | temperature; one unit for all temperatures | lowest temperature of the next day | finite |
   | `base` | number | temperature; one unit for all temperatures | base temperature | finite |
 
-  . Both minimums must not be above `t_max`. All are in the same temperature unit and must be finite numbers.
+  Both minimums must not be above `t_max`. All are in the same temperature unit and must be finite numbers.
 
 - **Result:** A number (a Perl scalar). Degree days, in the unit of the inputs.
-- **Errors:** An input is not finite, `t_max` is below `t_min`, or `t_min_next` is above `t_max`. It also fails when the result is not finite. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input to correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller or more plausible inputs.
+- **Errors:** Causes: An input is not finite, `t_max` is below `t_min`, or `t_min_next` is above `t_max`. It also fails when the result is not finite. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input that you must correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller inputs or inputs that are more plausible.
 - **Example:**
 
   <!-- example: hdd_double_sine -->
@@ -443,7 +436,6 @@ that you choose.
 ### `cdd_double_sine`
 
 - **In plain words:** Tells you how many cooling degree days one day gives, when you also know the lowest temperature of the next day. The night then has a better shape than in the single sine method. Use it when you have a series of daily values.
-
 - **Call:** `my $result = cdd_double_sine( $t_min, $t_max, $t_min_next, $base );` The single-precision twin is `cdd_double_sine_f32`. It takes the same arguments in the same order, rounds each number to single precision and returns the single-precision result as a Perl number.
 - **Inputs:**
 
@@ -454,10 +446,10 @@ that you choose.
   | `t_min_next` | number | temperature; one unit for all temperatures | lowest temperature of the next day | finite |
   | `base` | number | temperature; one unit for all temperatures | base temperature | finite |
 
-  . Both minimums must not be above `t_max`. All are in the same temperature unit and must be finite numbers.
+  Both minimums must not be above `t_max`. All are in the same temperature unit and must be finite numbers.
 
 - **Result:** A number (a Perl scalar). Degree days, in the unit of the inputs.
-- **Errors:** An input is not finite, `t_max` is below `t_min`, or `t_min_next` is above `t_max`. It also fails when the result is not finite. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input to correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller or more plausible inputs.
+- **Errors:** Causes: An input is not finite, `t_max` is below `t_min`, or `t_min_next` is above `t_max`. It also fails when the result is not finite. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input that you must correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller inputs or inputs that are more plausible.
 - **Example:**
 
   <!-- example: cdd_double_sine -->
@@ -477,7 +469,6 @@ that you choose.
 ### `hdd_hourly`
 
 - **In plain words:** Tells you how many heating degree days a list of hourly temperatures gives. Use it when you have measured the temperature every hour. The list can be any length.
-
 - **Call:** `my $result = hdd_hourly( $temps, $base );` The single-precision twin is `hdd_hourly_f32`. It takes the same arguments in the same order, rounds each number to single precision and returns the single-precision result as a Perl number.
 - **Inputs:**
 
@@ -486,10 +477,10 @@ that you choose.
   | `temps` | array reference of numbers | temperature; one unit for all temperatures | hourly temperatures | at least one, all finite |
   | `base` | number | temperature; one unit for all temperatures | base temperature | finite |
 
-  . Both are in the same temperature unit.
+  Both are in the same temperature unit.
 
 - **Result:** A number (a Perl scalar). Degree days, in the unit of the inputs. It is the sum of the hourly shortfalls divided by 24.
-- **Errors:** The list is empty, or a temperature or the base is not finite. It also fails when the sum is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input to correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller or more plausible inputs.
+- **Errors:** Causes: The list is empty, or a temperature or the base is not finite. It also fails when the sum is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input that you must correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller inputs or inputs that are more plausible.
 - **Example:**
 
   <!-- example: hdd_hourly -->
@@ -509,7 +500,6 @@ that you choose.
 ### `cdd_hourly`
 
 - **In plain words:** Tells you how many cooling degree days a list of hourly temperatures gives. Use it when you have measured the temperature every hour. The list can be any length.
-
 - **Call:** `my $result = cdd_hourly( $temps, $base );` The single-precision twin is `cdd_hourly_f32`. It takes the same arguments in the same order, rounds each number to single precision and returns the single-precision result as a Perl number.
 - **Inputs:**
 
@@ -518,10 +508,10 @@ that you choose.
   | `temps` | array reference of numbers | temperature; one unit for all temperatures | hourly temperatures | at least one, all finite |
   | `base` | number | temperature; one unit for all temperatures | base temperature | finite |
 
-  . Both are in the same temperature unit.
+  Both are in the same temperature unit.
 
 - **Result:** A number (a Perl scalar). Degree days, in the unit of the inputs. It is the sum of the hourly excesses divided by 24.
-- **Errors:** The list is empty, or a temperature or the base is not finite. It also fails when the sum is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input to correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller or more plausible inputs.
+- **Errors:** Causes: The list is empty, or a temperature or the base is not finite. It also fails when the sum is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input that you must correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller inputs or inputs that are more plausible.
 - **Example:**
 
   <!-- example: cdd_hourly -->
@@ -541,21 +531,20 @@ that you choose.
 ### `degree_day_sum`
 
 - **In plain words:** Tells you the total degree days of many days, when you know the lowest and the highest temperature of each day. You choose heating or cooling, and you choose the method for one day. Use it for a month or a year of daily data.
-
 - **Call:** `my $result = degree_day_sum( $days, $base, $kind, $method );` The single-precision twin is `degree_day_sum_f32`. It takes the same arguments in the same order, rounds each number to single precision and returns the single-precision result as a Perl number.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `days` | array reference of `[min, max]` pairs | the unit that your other inputs use | a list of pairs `[t_min | t_max]`, at least one pair, `t_max` not below `t_min` |
+  | `days` | array reference of `[min, max]` pairs | temperature; one unit for all temperatures | a list of pairs `[t_min, t_max]` | at least one pair, `t_max` not below `t_min` |
   | `base` | number | temperature; one unit for all temperatures | base temperature | finite |
   | `kind` | integer | none | kind of degree days | `0` for heating, `1` for cooling |
   | `method` | integer | none | daily method | `0` mean, `1` Met Office, `2` single sine |
 
-  . The temperatures are finite and in one unit.
+  The temperatures are finite and in one unit.
 
 - **Result:** A number (a Perl scalar). The sum of the degree days of all days, in the unit of the inputs.
-- **Errors:** The list is empty. It also fails with the error of the daily function for the first day that is not valid. It fails when a sum is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input to correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller or more plausible inputs.
+- **Errors:** Causes: The list is empty. It also fails with the error of the daily function for the first day that is not valid. It fails when a sum is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input that you must correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller inputs or inputs that are more plausible.
 - **Example:**
 
   <!-- example: degree_day_sum -->
@@ -575,7 +564,6 @@ that you choose.
 ### `hdd_monthly_erbs`
 
 - **In plain words:** Tells you how many heating degree days a month gives, when you know only the mean temperature of the month and how much the daily means vary. Use it when you have no daily data.
-
 - **Call:** `my $result = hdd_monthly_erbs( $t_mean, $sigma, $base, $days );` The single-precision twin is `hdd_monthly_erbs_f32`. It takes the same arguments in the same order, rounds each number to single precision and returns the single-precision result as a Perl number.
 - **Inputs:**
 
@@ -584,12 +572,12 @@ that you choose.
   | `t_mean` | number | temperature; one unit for all temperatures | mean temperature of the month | finite |
   | `sigma` | number | temperature; one unit for all temperatures | standard deviation of the daily mean temperatures | greater than 0 |
   | `base` | number | temperature; one unit for all temperatures | base temperature | finite |
-  | `days` | array reference of `[min, max]` pairs | the unit that your other inputs use | number of days in the month | greater than 0 |
+  | `days` | array reference of `[min, max]` pairs | temperature; one unit for all temperatures | number of days in the month | greater than 0 |
 
-  . The temperatures are in one unit.
+  The temperatures are in one unit.
 
 - **Result:** A number (a Perl scalar). Degree days for the whole month, in the unit of the temperatures.
-- **Errors:** `sigma` or `days` is not finite or not greater than 0, or `t_mean` or `base` is not finite. It also fails when the result is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input to correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller or more plausible inputs.
+- **Errors:** Causes: `sigma` or `days` is not finite or not greater than 0, or `t_mean` or `base` is not finite. It also fails when the result is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input that you must correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller inputs or inputs that are more plausible.
 - **Example:**
 
   <!-- example: hdd_monthly_erbs -->
@@ -609,7 +597,6 @@ that you choose.
 ### `cdd_monthly_erbs`
 
 - **In plain words:** Tells you how many cooling degree days a month gives, when you know only the mean temperature of the month and how much the daily means vary. Use it when you have no daily data.
-
 - **Call:** `my $result = cdd_monthly_erbs( $t_mean, $sigma, $base, $days );` The single-precision twin is `cdd_monthly_erbs_f32`. It takes the same arguments in the same order, rounds each number to single precision and returns the single-precision result as a Perl number.
 - **Inputs:**
 
@@ -618,12 +605,12 @@ that you choose.
   | `t_mean` | number | temperature; one unit for all temperatures | mean temperature of the month | finite |
   | `sigma` | number | temperature; one unit for all temperatures | standard deviation of the daily mean temperatures | greater than 0 |
   | `base` | number | temperature; one unit for all temperatures | base temperature | finite |
-  | `days` | array reference of `[min, max]` pairs | the unit that your other inputs use | number of days in the month | greater than 0 |
+  | `days` | array reference of `[min, max]` pairs | temperature; one unit for all temperatures | number of days in the month | greater than 0 |
 
-  . The temperatures are in one unit.
+  The temperatures are in one unit.
 
 - **Result:** A number (a Perl scalar). Degree days for the whole month, in the unit of the temperatures.
-- **Errors:** `sigma` or `days` is not finite or not greater than 0, or `t_mean` or `base` is not finite. It also fails when the result is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input to correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller or more plausible inputs.
+- **Errors:** Causes: `sigma` or `days` is not finite or not greater than 0, or `t_mean` or `base` is not finite. It also fails when the result is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input that you must correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller inputs or inputs that are more plausible.
 - **Example:**
 
   <!-- example: cdd_monthly_erbs -->
@@ -643,7 +630,6 @@ that you choose.
 ### `balance_point`
 
 - **In plain words:** Tells you the outside temperature below which a building needs heat. Use it to choose the base temperature for degree days. You need the wanted indoor temperature, the free heat and the heat loss coefficient.
-
 - **Call:** `my $result = balance_point( $t_set, $gains, $ua );` The single-precision twin is `balance_point_f32`. It takes the same arguments in the same order, rounds each number to single precision and returns the single-precision result as a Perl number.
 - **Inputs:**
 
@@ -653,10 +639,8 @@ that you choose.
   | `gains` | number | W | mean free heat from people | lights and sun, finite, for example in W |
   | `ua` | number | W/K | heat loss coefficient | greater than 0, for example in W/K |
 
-  .
-
 - **Result:** A number (a Perl scalar). The balance point, in the temperature unit of `t_set`.
-- **Errors:** `t_set` or `gains` is not finite, or `ua` is not finite or not greater than 0. It also fails when the result is not finite. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input to correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller or more plausible inputs.
+- **Errors:** Causes: `t_set` or `gains` is not finite, or `ua` is not finite or not greater than 0. It also fails when the result is not finite. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input that you must correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller inputs or inputs that are more plausible.
 - **Example:**
 
   <!-- example: balance_point -->
@@ -676,7 +660,6 @@ that you choose.
 ### `degree_day_energy`
 
 - **In plain words:** Tells you how much energy a building needs over a period, when you know its heat loss coefficient and the degree days of the period. Use it to estimate a heating bill.
-
 - **Call:** `my $result = degree_day_energy( $ua, $degree_days, $efficiency );` The single-precision twin is `degree_day_energy_f32`. It takes the same arguments in the same order, rounds each number to single precision and returns the single-precision result as a Perl number.
 - **Inputs:**
 
@@ -686,10 +669,8 @@ that you choose.
   | `degree_days` | number | the unit that your other inputs use | degree days of the period | at least 0 |
   | `efficiency` | number | 0.9 | a plain number greater than 0 | for example 0.9; it can be above 1 |
 
-  .
-
 - **Result:** A number (a Perl scalar). Energy, in the power unit of `ua` times hours (watt hours for W/K and degree days in kelvin).
-- **Errors:** An input is not finite, `ua` or `degree_days` is below 0, or `efficiency` is not greater than 0. It also fails when the result is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input to correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller or more plausible inputs.
+- **Errors:** Causes: An input is not finite, `ua` or `degree_days` is below 0, or `efficiency` is not greater than 0. It also fails when the result is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input that you must correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller inputs or inputs that are more plausible.
 - **Example:**
 
   <!-- example: degree_day_energy -->
@@ -709,7 +690,6 @@ that you choose.
 ### `ua_from_energy`
 
 - **In plain words:** Tells you the heat loss coefficient of a building, when you know the energy that it used and the degree days of the same period. Use it to learn about a building from its energy meter.
-
 - **Call:** `my $result = ua_from_energy( $energy, $degree_days, $efficiency );` The single-precision twin is `ua_from_energy_f32`. It takes the same arguments in the same order, rounds each number to single precision and returns the single-precision result as a Perl number.
 - **Inputs:**
 
@@ -719,10 +699,8 @@ that you choose.
   | `degree_days` | number | the unit that your other inputs use | degree days of the same period | greater than 0 |
   | `efficiency` | number | none | a plain number greater than 0; it can be above 1 | finite |
 
-  .
-
 - **Result:** A number (a Perl scalar). The heat loss coefficient. Wh and kelvin days give W/K.
-- **Errors:** An input is not finite, `energy` is below 0, or `degree_days` or `efficiency` is not greater than 0. It also fails when the result is not finite. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input to correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller or more plausible inputs.
+- **Errors:** Causes: An input is not finite, `energy` is below 0, or `degree_days` or `efficiency` is not greater than 0. It also fails when the result is not finite. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input that you must correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller inputs or inputs that are more plausible.
 - **Example:**
 
   <!-- example: ua_from_energy -->
@@ -742,7 +720,6 @@ that you choose.
 ### `stack_pressure`
 
 - **In plain words:** Tells you the pressure that warm air makes when it rises in a building. Use it when you want to know what pushes air through the gaps on a cold day.
-
 - **Call:** `my $result = stack_pressure( $rho_out, $g, $height, $t_in, $t_out );` The single-precision twin is `stack_pressure_f32`. It takes the same arguments in the same order, rounds each number to single precision and returns the single-precision result as a Perl number.
 - **Inputs:**
 
@@ -754,10 +731,8 @@ that you choose.
   | `t_in` | number | kelvin | inside and outside absolute temperatures | greater than 0, for example in kelvin |
   | `t_out` | number | kelvin | inside and outside absolute temperatures | greater than 0, for example in kelvin |
 
-  .
-
 - **Result:** A number (a Perl scalar). A pressure difference, in pascals when you use the units above.
-- **Errors:** An input is not finite, or `rho_out`, `g`, `t_in` or `t_out` is not greater than 0. It also fails when the result is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input to correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller or more plausible inputs.
+- **Errors:** Causes: An input is not finite, or `rho_out`, `g`, `t_in` or `t_out` is not greater than 0. It also fails when the result is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input that you must correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller inputs or inputs that are more plausible.
 - **Example:**
 
   <!-- example: stack_pressure -->
@@ -777,7 +752,6 @@ that you choose.
 ### `wind_pressure`
 
 - **In plain words:** Tells you the pressure that wind puts on a wall. Use it when you want to know what pushes air through the gaps on a windy day.
-
 - **Call:** `my $result = wind_pressure( $rho, $cp, $speed );` The single-precision twin is `wind_pressure_f32`. It takes the same arguments in the same order, rounds each number to single precision and returns the single-precision result as a Perl number.
 - **Inputs:**
 
@@ -787,10 +761,8 @@ that you choose.
   | `cp` | number | none | wind pressure coefficient | a plain number that you choose; it can be negative |
   | `speed` | number | m/s | wind speed | at least 0, for example in m/s |
 
-  .
-
 - **Result:** A number (a Perl scalar). A pressure difference, in pascals when you use the units above.
-- **Errors:** An input is not finite, `rho` is not greater than 0, or `speed` is below 0. It also fails when the result is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input to correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller or more plausible inputs.
+- **Errors:** Causes: An input is not finite, `rho` is not greater than 0, or `speed` is below 0. It also fails when the result is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input that you must correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller inputs or inputs that are more plausible.
 - **Example:**
 
   <!-- example: wind_pressure -->
@@ -810,7 +782,6 @@ that you choose.
 ### `power_law_flow`
 
 - **In plain words:** Tells you how much air flows through the leaks of a building at a given pressure difference. You need the coefficient and the exponent of the building. Use it after a blower-door fit.
-
 - **Call:** `my $result = power_law_flow( $c, $n, $dp );` The single-precision twin is `power_law_flow_f32`. It takes the same arguments in the same order, rounds each number to single precision and returns the single-precision result as a Perl number.
 - **Inputs:**
 
@@ -820,10 +791,8 @@ that you choose.
   | `n` | number | the unit that your other inputs use | exponent | greater than 0 and at most 1 |
   | `dp` | number | Pa | pressure difference | finite, can be negative, for example in Pa |
 
-  .
-
 - **Result:** A number (a Perl scalar). The air flow. It has the sign of `dp` and it is 0 when `dp` is 0.
-- **Errors:** An input is not finite, `c` is below 0, or `n` is not in the range 0 to 1 (0 excluded). It also fails when the flow is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input to correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller or more plausible inputs.
+- **Errors:** Causes: An input is not finite, `c` is below 0, or `n` is not in the range 0 to 1 (0 excluded). It also fails when the flow is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input that you must correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller inputs or inputs that are more plausible.
 - **Example:**
 
   <!-- example: power_law_flow -->
@@ -843,7 +812,6 @@ that you choose.
 ### `leakage_area`
 
 - **In plain words:** Tells you the size of one hole that leaks as much air as all the gaps of a building, when you know the coefficient and exponent of the building. Use it to state the leakage of a building as one area.
-
 - **Call:** `my $result = leakage_area( $c, $n, $dp_ref, $rho, $cd );` The single-precision twin is `leakage_area_f32`. It takes the same arguments in the same order, rounds each number to single precision and returns the single-precision result as a Perl number.
 - **Inputs:**
 
@@ -855,10 +823,8 @@ that you choose.
   | `rho` | number | the unit that your other inputs use | air density | greater than 0 |
   | `cd` | number | the unit that your other inputs use | discharge coefficient | greater than 0; use 1 for an effective leakage area |
 
-  .
-
 - **Result:** A number (a Perl scalar). An area, in square metres when flows are in m^3/s, pressures in Pa and density in kg/m^3.
-- **Errors:** An input is not finite, `c` is below 0, `n` is not in the range 0 to 1 (0 excluded), or `dp_ref`, `rho` or `cd` is not greater than 0. It also fails when the area is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input to correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller or more plausible inputs.
+- **Errors:** Causes: An input is not finite, `c` is below 0, `n` is not in the range 0 to 1 (0 excluded), or `dp_ref`, `rho` or `cd` is not greater than 0. It also fails when the area is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input that you must correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller inputs or inputs that are more plausible.
 - **Example:**
 
   <!-- example: leakage_area -->
@@ -878,7 +844,6 @@ that you choose.
 ### `superpose_flows`
 
 - **In plain words:** Tells you the total air flow when the stack effect and the wind work together. Use it when you know the flow that each one makes alone.
-
 - **Call:** `my $result = superpose_flows( $q_stack, $q_wind, $n, $b );` The single-precision twin is `superpose_flows_f32`. It takes the same arguments in the same order, rounds each number to single precision and returns the single-precision result as a Perl number.
 - **Inputs:**
 
@@ -889,10 +854,8 @@ that you choose.
   | `n` | number | the unit that your other inputs use | flow exponent | greater than 0 and at most 1 |
   | `b` | number | the unit that your other inputs use | interaction factor | finite, your own choice |
 
-  .
-
 - **Result:** A number (a Perl scalar). The combined flow, in the unit of the inputs. With no wind it equals `q_stack`.
-- **Errors:** An input is not finite, a flow is below 0, or `n` is not in the range 0 to 1 (0 excluded). It also fails when the sum inside the power is negative or the result is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input to correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller or more plausible inputs.
+- **Errors:** Causes: An input is not finite, a flow is below 0, or `n` is not in the range 0 to 1 (0 excluded). It also fails when the sum inside the power is negative or the result is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input that you must correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller inputs or inputs that are more plausible.
 - **Example:**
 
   <!-- example: superpose_flows -->
@@ -912,7 +875,6 @@ that you choose.
 ### `sherman_grimsrud_flow`
 
 - **In plain words:** Tells you the air flow that leaks into a building, when you know its effective leakage area, the indoor-outdoor temperature difference and the wind speed. Use it when you have no blower-door fit.
-
 - **Call:** `my $result = sherman_grimsrud_flow( $ela, $dt, $wind, $c_stack, $c_wind );` The single-precision twin is `sherman_grimsrud_flow_f32`. It takes the same arguments in the same order, rounds each number to single precision and returns the single-precision result as a Perl number.
 - **Inputs:**
 
@@ -924,10 +886,10 @@ that you choose.
   | `c_stack` | number | the unit that your other inputs use | your coefficients for the stack and the wind effect | at least 0 |
   | `c_wind` | number | the unit that your other inputs use | your coefficients for the stack and the wind effect | at least 0 |
 
-  . All are finite and in units that agree with your coefficients.
+  All are finite and in units that agree with your coefficients.
 
 - **Result:** A number (a Perl scalar). An air flow, in the flow unit of your coefficients.
-- **Errors:** An input is not finite, or `ela`, `wind`, `c_stack` or `c_wind` is below 0. It also fails when the result is not finite. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input to correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller or more plausible inputs.
+- **Errors:** Causes: An input is not finite, or `ela`, `wind`, `c_stack` or `c_wind` is below 0. It also fails when the result is not finite. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input that you must correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller inputs or inputs that are more plausible.
 - **Example:**
 
   <!-- example: sherman_grimsrud_flow -->
@@ -947,7 +909,6 @@ that you choose.
 ### `enhanced_flow`
 
 - **In plain words:** Tells you the air flow that leaks into a building, when you know its flow coefficient and exponent. It counts both the temperature difference and the wind. Use it after a blower-door fit.
-
 - **Call:** `my $result = enhanced_flow( $c, $n, $dt, $wind, $c_stack, $c_wind, $shelter );` The single-precision twin is `enhanced_flow_f32`. It takes the same arguments in the same order, rounds each number to single precision and returns the single-precision result as a Perl number.
 - **Inputs:**
 
@@ -961,10 +922,10 @@ that you choose.
   | `c_wind` | number | the unit that your other inputs use | your coefficients | at least 0 |
   | `shelter` | number | the unit that your other inputs use | how much nearby objects slow the wind | at least 0 |
 
-  . All are finite.
+  All are finite.
 
 - **Result:** A number (a Perl scalar). An air flow, in the flow unit of `c`.
-- **Errors:** An input is not finite, `n` is not in the range 0 to 1 (0 excluded), or `c`, `wind`, `c_stack`, `c_wind` or `shelter` is below 0. It also fails when the result is not finite. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input to correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller or more plausible inputs.
+- **Errors:** Causes: An input is not finite, `n` is not in the range 0 to 1 (0 excluded), or `c`, `wind`, `c_stack`, `c_wind` or `shelter` is below 0. It also fails when the result is not finite. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input that you must correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller inputs or inputs that are more plausible.
 - **Example:**
 
   <!-- example: enhanced_flow -->
@@ -984,7 +945,6 @@ that you choose.
 ### `air_changes_per_hour`
 
 - **In plain words:** Tells you how many times the air of a building is replaced in one hour, when you know the air flow and the volume. Use it to compare leaks of buildings of different size.
-
 - **Call:** `my $result = air_changes_per_hour( $flow, $volume );` The single-precision twin is `air_changes_per_hour_f32`. It takes the same arguments in the same order, rounds each number to single precision and returns the single-precision result as a Perl number.
 - **Inputs:**
 
@@ -993,10 +953,8 @@ that you choose.
   | `flow` | number | m^3/s | air flow per second | at least 0, for example in m^3/s |
   | `volume` | number | m^3 | volume of the building | greater than 0, same volume unit, for example in m^3 |
 
-  .
-
 - **Result:** A number (a Perl scalar). Air changes per hour.
-- **Errors:** `flow` or `volume` is not finite, `flow` is below 0, or `volume` is not greater than 0. It also fails when the result is not finite. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input to correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller or more plausible inputs.
+- **Errors:** Causes: `flow` or `volume` is not finite, `flow` is below 0, or `volume` is not greater than 0. It also fails when the result is not finite. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input that you must correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller inputs or inputs that are more plausible.
 - **Example:**
 
   <!-- example: air_changes_per_hour -->
@@ -1016,19 +974,16 @@ that you choose.
 ### `power_law_fit`
 
 - **In plain words:** Finds the flow coefficient and the exponent of a building from blower-door measurements. Use it when you have pairs of pressure difference and air flow. The result also says how well the line fits.
-
 - **Call:** `my $result = power_law_fit( $dp, $q );` The single-precision twin is `power_law_fit_f32`. It takes the same arguments in the same order, rounds each number to single precision and returns the single-precision result as a Perl number.
 - **Inputs:**
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `dp` | array reference of numbers | none | measured pressure differences | at least 2, all finite and greater than 0, not all equal |
-  | `q` | array reference of numbers | none | measured flows in the same order | same length, all finite and greater than 0 |
-
-  .
+  | `dp` | array reference of numbers | a pressure unit that you choose, for example Pa | measured pressure differences | at least 2, all finite and greater than 0, not all equal |
+  | `q` | array reference of numbers | a flow unit that you choose | measured flows in the same order | same length, all finite and greater than 0 |
 
 - **Result:** A hash reference with the keys `c` (flow at a pressure difference of 1), `n` (exponent) and `r_squared` (a number from 0 to 1; 1 is a perfect fit).
-- **Errors:** There are fewer than 2 points, the lists differ in length, a value is not finite or not greater than 0, or all pressures are equal. It also fails when a result is not finite. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input to correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller or more plausible inputs.
+- **Errors:** Causes: There are fewer than 2 points, the lists differ in length, a value is not finite or not greater than 0, or all pressures are equal. It also fails when a result is not finite. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input that you must correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller inputs or inputs that are more plausible.
 - **Example:**
 
   <!-- example: power_law_fit -->
@@ -1049,7 +1004,6 @@ that you choose.
 ### `rc1_time_constant`
 
 - **In plain words:** Tells you how fast a room or a wall reacts to a change in outside temperature. A large value means a slow reaction. Use it to judge how fast a simple building part warms or cools.
-
 - **Call:** `my $result = rc1_time_constant( $r, $c );` The single-precision twin is `rc1_time_constant_f32`. It takes the same arguments in the same order, rounds each number to single precision and returns the single-precision result as a Perl number.
 - **Inputs:**
 
@@ -1058,10 +1012,8 @@ that you choose.
   | `r` | number | K/W | thermal resistance | greater than 0, for example in K/W |
   | `c` | number | J/K | heat capacity | greater than 0, for example in J/K |
 
-  .
-
 - **Result:** A number (a Perl scalar). A time, in seconds when you use the units above.
-- **Errors:** `r` or `c` is not finite or not greater than 0. It also fails when the product is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input to correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller or more plausible inputs.
+- **Errors:** Causes: `r` or `c` is not finite or not greater than 0. It also fails when the product is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input that you must correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller inputs or inputs that are more plausible.
 - **Example:**
 
   <!-- example: rc1_time_constant -->
@@ -1081,7 +1033,6 @@ that you choose.
 ### `rc1_steady`
 
 - **In plain words:** Tells you the temperature that a room reaches in the end, when the outside temperature and the heat input stay the same. Use it to see where a simple model settles.
-
 - **Call:** `my $result = rc1_steady( $r, $t_out, $q );` The single-precision twin is `rc1_steady_f32`. It takes the same arguments in the same order, rounds each number to single precision and returns the single-precision result as a Perl number.
 - **Inputs:**
 
@@ -1091,10 +1042,8 @@ that you choose.
   | `t_out` | number | temperature; one unit for all temperatures | outside temperature | finite |
   | `q` | number | W | heat input | finite, for example in W; negative means cooling |
 
-  .
-
 - **Result:** A number (a Perl scalar). A temperature, in the unit of `t_out`.
-- **Errors:** `r` is not finite or not greater than 0, or `t_out` or `q` is not finite. It also fails when the result is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input to correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller or more plausible inputs.
+- **Errors:** Causes: `r` is not finite or not greater than 0, or `t_out` or `q` is not finite. It also fails when the result is too large to hold. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input that you must correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller inputs or inputs that are more plausible.
 - **Example:**
 
   <!-- example: rc1_steady -->
@@ -1114,7 +1063,6 @@ that you choose.
 ### `rc1_step`
 
 - **In plain words:** Tells you the temperature of a room after some time, when the outside temperature and the heat input stay the same. Use it to step a simple model forward in time.
-
 - **Call:** `my $result = rc1_step( $r, $c, $dt, $t0, $t_out, $q );` The single-precision twin is `rc1_step_f32`. It takes the same arguments in the same order, rounds each number to single precision and returns the single-precision result as a Perl number.
 - **Inputs:**
 
@@ -1127,10 +1075,10 @@ that you choose.
   | `t_out` | number | temperature; one unit for all temperatures | outside temperature | finite |
   | `q` | number | W | heat input | for example in W |
 
-  . All are finite.
+  All are finite.
 
 - **Result:** A number (a Perl scalar). The temperature at the end of the step, in the unit of `t0`.
-- **Errors:** An input is not finite, `r` or `c` is not greater than 0, or `dt` is below 0. It also fails when the result is not finite. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input to correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller or more plausible inputs.
+- **Errors:** Causes: An input is not finite, `r` or `c` is not greater than 0, or `dt` is below 0. It also fails when the result is not finite. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input that you must correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller inputs or inputs that are more plausible.
 - **Example:**
 
   <!-- example: rc1_step -->
@@ -1150,7 +1098,6 @@ that you choose.
 ### `rc1_heat_for_setpoint`
 
 - **In plain words:** Tells you how much heat you must add during one step to bring a room to a wanted temperature at the end of the step. Use it to size a heater for a simple model.
-
 - **Call:** `my $result = rc1_heat_for_setpoint( $r, $c, $dt, $t0, $t_out, $t_set );` The single-precision twin is `rc1_heat_for_setpoint_f32`. It takes the same arguments in the same order, rounds each number to single precision and returns the single-precision result as a Perl number.
 - **Inputs:**
 
@@ -1163,10 +1110,10 @@ that you choose.
   | `t_out` | number | temperature; one unit for all temperatures | outside temperature | finite |
   | `t_set` | number | temperature; one unit for all temperatures | wanted temperature at the end | finite |
 
-  . All are finite.
+  All are finite.
 
 - **Result:** A number (a Perl scalar). A constant heat input, for example in W. A negative value means cooling.
-- **Errors:** An input is not finite, or `r`, `c` or `dt` is not greater than 0. It also fails when the heat is too large to hold, for example when `dt` is very small. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input to correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller or more plausible inputs.
+- **Errors:** Causes: An input is not finite, or `r`, `c` or `dt` is not greater than 0. It also fails when the heat is too large to hold, for example when `dt` is very small. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input that you must correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller inputs or inputs that are more plausible.
 - **Example:**
 
   <!-- example: rc1_heat_for_setpoint -->
@@ -1186,7 +1133,6 @@ that you choose.
 ### `two_node_steady`
 
 - **In plain words:** Tells you the final temperatures of the air and of the mass in a room, when the outside temperature and the heat inputs stay the same. Use it to see where a two-node model settles.
-
 - **Call:** `my $result = two_node_steady( $net, $t_out, $q_air, $q_mass );` The single-precision twin is `two_node_steady_f32`. It takes the same arguments in the same order, rounds each number to single precision and returns the single-precision result as a Perl number.
 - **Inputs:**
 
@@ -1197,10 +1143,10 @@ that you choose.
   | `q_air` | number | W | heat input to the air | for example in W |
   | `q_mass` | number | W | heat input to the mass | for example in W |
 
-  . All are finite.
+  All are finite.
 
 - **Result:** An array reference with two numbers. It holds `[air, mass]` of temperatures, in the unit of `t_out`.
-- **Errors:** An input is not finite, a capacity is not greater than 0, or a conductance is below 0. It also fails when a node has no path to the outside, or a result is not finite. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input to correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller or more plausible inputs.
+- **Errors:** Causes: An input is not finite, a capacity is not greater than 0, or a conductance is below 0. It also fails when a node has no path to the outside, or a result is not finite. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input that you must correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller inputs or inputs that are more plausible.
 - **Example:**
 
   <!-- example: two_node_steady -->
@@ -1221,7 +1167,6 @@ that you choose.
 ### `two_node_time_constants`
 
 - **In plain words:** Tells you how fast a two-node model reacts. It gives one slow time and one fast time. Use it to see how long the air and the mass need to settle.
-
 - **Call:** `my $result = two_node_time_constants( $net );` The single-precision twin is `two_node_time_constants_f32`. It takes the same arguments in the same order, rounds each number to single precision and returns the single-precision result as a Perl number.
 - **Inputs:**
 
@@ -1229,10 +1174,8 @@ that you choose.
   |---|---|---|---|---|
   | `net` | hash reference | none | the two-node model | hash reference with the keys `c_air`, `c_mass`, `g_air_out`, `g_air_mass`, `g_mass_out`; capacities greater than 0, conductances at least 0, each node has a path to the outside |
 
-  .
-
 - **Result:** An array reference with two numbers. It holds `[long, short]` of times, in seconds when you use J/K and W/K.
-- **Errors:** A field is not finite, a capacity is not greater than 0, or a conductance is below 0. It also fails when a node has no path to the outside, or a result is not finite. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input to correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller or more plausible inputs.
+- **Errors:** Causes: A field is not finite, a capacity is not greater than 0, or a conductance is below 0. It also fails when a node has no path to the outside, or a result is not finite. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input that you must correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller inputs or inputs that are more plausible.
 - **Example:**
 
   <!-- example: two_node_time_constants -->
@@ -1253,7 +1196,6 @@ that you choose.
 ### `two_node_step`
 
 - **In plain words:** Tells you the temperatures of the air and of the mass after some time, when the outside temperature and the heat inputs stay the same. Use it to step a two-node model forward in time.
-
 - **Call:** `my $result = two_node_step( $net, $dt, $state, $t_out, $q_air, $q_mass );` The single-precision twin is `two_node_step_f32`. It takes the same arguments in the same order, rounds each number to single precision and returns the single-precision result as a Perl number.
 - **Inputs:**
 
@@ -1261,15 +1203,15 @@ that you choose.
   |---|---|---|---|---|
   | `net` | hash reference | none | the two-node model | hash reference with the keys `c_air`, `c_mass`, `g_air_out`, `g_air_mass`, `g_mass_out`; capacities greater than 0, conductances at least 0, each node has a path to the outside |
   | `dt` | number | s | length of the step | at least 0, for example in s |
-  | `state` | array reference `[air, mass]` | temperature; one unit for all temperatures | the start temperatures `[air | mass]` |
+  | `state` | array reference `[air, mass]` | temperature; one unit for all temperatures | the start temperatures `[air, mass]` | finite |
   | `t_out` | number | temperature; one unit for all temperatures | outside temperature | finite |
   | `q_air` | number | W | heat inputs | for example in W |
   | `q_mass` | number | W | heat inputs | for example in W |
 
-  . All are finite.
+  All are finite.
 
 - **Result:** An array reference with two numbers. It holds `[air, mass]` of temperatures at the end of the step.
-- **Errors:** An input is not finite, a capacity is not greater than 0, a conductance is below 0, or `dt` is below 0. It also fails when a node has no path to the outside, or a result is not finite. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input to correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller or more plausible inputs.
+- **Errors:** Causes: An input is not finite, a capacity is not greater than 0, a conductance is below 0, or `dt` is below 0. It also fails when a node has no path to the outside, or a result is not finite. The call throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a bad input. Read its `field` to find the input that you must correct. It throws `Math::RiceMath::EnergyBasic::Error::NoValue` when the result is too large or not finite. Then use smaller inputs or inputs that are more plausible.
 - **Example:**
 
   <!-- example: two_node_step -->
