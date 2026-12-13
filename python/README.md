@@ -16,7 +16,12 @@ pip install pyrmathenergybasic
 - Platforms: Linux, macOS and Windows. The wheel for each platform holds the compiled library.
 - Import line: `import pyrmathenergybasic as energy`
 
-The [Python notes](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/python.md) have the details of the package, for people who build it from a checkout.
+More help:
+
+- The [install guide](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/python-install.md) has the steps for each platform.
+- The [wheel notes](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/python-wheels.md) say what each wheel holds.
+- The [Python notes](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/python-notes.md) have more details.
+- The [package page](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/python.md) has the details for people who build the package from a checkout.
 
 ## Quick start
 
