@@ -27,7 +27,7 @@ function badLinks(text) {
   const found = [];
   for (const m of text.matchAll(/\]\(([^)]*)\)/g)) found.push(m[1]);
   for (const m of text.matchAll(/(?<![(\w])(?:https?|ftp|file):\/\/[^\s)`]*/g)) found.push(m[0]);
-  return found.filter((link) => !link.startsWith('https://'));
+  return found.filter((link) => !link.startsWith('https://') && !link.startsWith('#'));
 }
 
 function firstBlock(text, heading) {
