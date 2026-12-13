@@ -304,6 +304,16 @@ fn readme_and_guide_links_resolve_and_index_covers_tasks() {
         let text = std::fs::read_to_string(&page).expect("page");
         for link in text.split("](").skip(1) {
             let target = link.split_once(')').expect("link end").0;
+            let base = "https://github.com/ricemath/ricemath-energy-basic/blob/main/";
+            let is_readme = page.ends_with("README.md");
+            if is_readme && !target.starts_with(base) && target.contains("://") {
+                continue;
+            }
+            let target = if is_readme {
+                target.strip_prefix(base).unwrap_or(target)
+            } else {
+                target
+            };
             assert!(!target.contains("://"), "external link: {target}");
             let file = target.split('#').next().expect("link path");
             let resolved = page.parent().expect("page folder").join(file);

@@ -26,10 +26,10 @@ fn introduction_comes_before_install() {
     let after_title = README.split_once('\n').expect("title line").1;
     let first = after_title
         .lines()
-        .find(|line| !line.trim().is_empty())
+        .find(|line| !line.trim().is_empty() && !line.starts_with("**Languages:**"))
         .expect("introduction");
     assert!(!first.starts_with('#'), "{first}");
-    assert!(first.contains("calculates"), "{first}");
+    assert!(first.contains("small sums"), "{first}");
 }
 
 #[test]
@@ -106,7 +106,7 @@ fn each_example_runs_and_prints_the_text_block() {
     let mut examples = Vec::new();
     for part in README.split("```rust\n").skip(1) {
         let (code, rest) = part.split_once("```").expect("closed fence");
-        if let Some(text) = rest.strip_prefix("\n```text\n") {
+        if let Some(text) = rest.strip_prefix("\n\n```text\n") {
             let expected = text.split_once("```").expect("closed text").0;
             examples.push((code, expected));
         }
