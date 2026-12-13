@@ -20,8 +20,9 @@ type readmeExample struct {
 func readmeExamples(t *testing.T) []readmeExample {
 	t.Helper()
 	pattern := regexp.MustCompile("(?m)^( *)```go\n((?s:.*?))^ *```\n\n *```text\n((?s:.*?))^ *```\n")
-	var found []readmeExample
-	for _, match := range pattern.FindAllStringSubmatch(readModuleFile(t, "README.md"), -1) {
+	matches := pattern.FindAllStringSubmatch(readModuleFile(t, "README.md"), -1)
+	found := make([]readmeExample, 0, len(matches))
+	for _, match := range matches {
 		indent := match[1]
 		undent := func(block string) string {
 			lines := strings.Split(strings.TrimRight(block, "\n"), "\n")
@@ -43,11 +44,16 @@ func runGoMain(t *testing.T, source string) string {
 	if err != nil {
 		t.Fatal(err)
 	}
-	defer os.RemoveAll(dir)
+	t.Cleanup(func() {
+		if err := os.RemoveAll(dir); err != nil {
+			t.Error(err)
+		}
+	})
 	if err := os.WriteFile(filepath.Join(dir, "main.go"), []byte(source), 0o600); err != nil {
 		t.Fatal(err)
 	}
-	command := exec.Command("go", "run", "./"+dir)
+	command := exec.Command("go", "run", ".")
+	command.Dir = dir
 	command.Env = append(os.Environ(), "GOFLAGS=-mod=mod", "GOWORK=off", "GOPROXY=off", "CGO_ENABLED=0")
 	output, err := command.CombinedOutput()
 	if err != nil {
