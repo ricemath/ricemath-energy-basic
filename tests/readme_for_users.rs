@@ -123,6 +123,7 @@ fn each_function_section_has_all_parts() {
 #[test]
 fn each_example_runs_and_prints_the_text_block() {
     // Given each README example, when it is compiled and run, then its output equals the next block.
+    use std::fmt::Write;
     use std::process::Command;
     let mut examples = Vec::new();
     for part in README.split("```rust\n").skip(1) {
@@ -136,10 +137,10 @@ fn each_example_runs_and_prints_the_text_block() {
     let mut program = String::new();
     let mut main = String::new();
     for (i, (code, _)) in examples.iter().enumerate() {
-        program.push_str(&format!("mod e{i} {{ pub fn run() {{\n{code}\n}} }}\n"));
-        main.push_str(&format!("e{i}::run(); println!(\"---\");\n"));
+        let _ = write!(program, "mod e{i} {{ pub fn run() {{\n{code}\n}} }}\n");
+        let _ = write!(main, "e{i}::run(); println!(\"---\");\n");
     }
-    program.push_str(&format!("fn main() {{\n{main}}}\n"));
+    let _ = write!(program, "fn main() {{\n{main}}}\n");
     let exe = std::env::current_exe().expect("test exe");
     let root = exe
         .ancestors()
