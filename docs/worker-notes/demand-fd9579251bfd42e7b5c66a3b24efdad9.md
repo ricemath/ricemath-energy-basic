@@ -1,2 +1,3 @@
 Plan: rewrite docs/matlab.md with a generator (outside repo) from functions.md; examples run in Octave; extend matlab/tests/test_docs.m to run each function example.
 - gen script + templates in docs/worker-notes; test_docs.m extended with check_examples; gate running to build mex (mkoctfile blocked in my shell)
+- 2026-12-13T23:28:57Z launcher: no commit for 60 s; 241 s elapsed. Files changed so far: docs/worker-notes/demand-fd9579251bfd42e7b5c66a3b24efdad9.md, docs/worker-notes/gen_matlab_page.py, docs/worker-notes/matlab_page_head.md, docs/worker-notes/matlab_page_tail.md, matlab/tests/test_docs.m.
