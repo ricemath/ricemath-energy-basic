@@ -1,7 +1,0 @@
-Clear 2 of 3 Go lint findings in docs_test.go and licence_test.go
-
-Fixed: docs_test.go weakCond (len(top) < 2), licence_test.go:12 misspell.
-Left: docs_test.go:135 misspell. "## Licence" is the README heading string
-the test must match; changing it needs a README edit outside scope.
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
