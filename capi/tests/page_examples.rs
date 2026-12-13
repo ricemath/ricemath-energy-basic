@@ -14,7 +14,10 @@ const CLOSE: &str = "```\n";
 const PRELUDE: &str = "#include \"ricemath_energybasic.h\"\n#include <inttypes.h>\n#include <stdio.h>\n\nint main(void)\n{\n";
 
 fn root() -> PathBuf {
-    Path::new(env!("CARGO_MANIFEST_DIR")).parent().unwrap().to_path_buf()
+    Path::new(env!("CARGO_MANIFEST_DIR"))
+        .parent()
+        .unwrap()
+        .to_path_buf()
 }
 
 /// Return each pair (C source, expected output): a `c` block directly followed by a `text` block.
@@ -26,7 +29,11 @@ fn pairs(page: &str) -> Vec<(String, String)> {
         let Some(end) = after.find(CLOSE) else { break };
         let source = &after[..end];
         let tail = &after[end + CLOSE.len()..];
-        if let Some(text) = tail.strip_prefix('\n').unwrap_or(tail).strip_prefix(OPEN_TEXT) {
+        if let Some(text) = tail
+            .strip_prefix('\n')
+            .unwrap_or(tail)
+            .strip_prefix(OPEN_TEXT)
+        {
             let stop = text.find(CLOSE).expect("a text block is not closed");
             found.push((source.to_string(), text[..stop].to_string()));
         }
@@ -42,7 +49,14 @@ fn each_c_example_of_the_page_prints_the_block_after_it() {
     let cargo = std::env::var("CARGO").unwrap_or_else(|_| "cargo".to_string());
     let built = Command::new(cargo)
         .current_dir(&root)
-        .args(["build", "--release", "--offline", "--locked", "-p", "ricemath-energy-basic-capi"])
+        .args([
+            "build",
+            "--release",
+            "--offline",
+            "--locked",
+            "-p",
+            "ricemath-energy-basic-capi",
+        ])
         .status()
         .unwrap();
     assert!(built.success(), "the C library does not build");
@@ -70,10 +84,18 @@ fn each_c_example_of_the_page_prints_the_block_after_it() {
             .arg(&exe)
             .output()
             .unwrap();
-        assert!(compiled.status.success(), "example {index} does not compile:\n{source}\n{}", String::from_utf8_lossy(&compiled.stderr));
+        assert!(
+            compiled.status.success(),
+            "example {index} does not compile:\n{source}\n{}",
+            String::from_utf8_lossy(&compiled.stderr)
+        );
         let run = Command::new(&exe).output().unwrap();
         assert!(run.status.success(), "example {index} fails:\n{source}");
-        assert_eq!(&String::from_utf8_lossy(&run.stdout), expected, "example {index}:\n{source}");
+        assert_eq!(
+            &String::from_utf8_lossy(&run.stdout),
+            expected,
+            "example {index}:\n{source}"
+        );
     }
 }
 
@@ -85,19 +107,38 @@ fn page_has_a_section_with_an_example_for_each_public_function() {
     let mut count = 0;
     for line in lib.lines().filter(|l| l.starts_with("pub use ")) {
         let names = line.split_once("::").map_or("", |(_, names)| names);
-        for name in names.trim_matches(|c| c == '{' || c == '}' || c == ';').split(',').map(str::trim) {
+        for name in names
+            .trim_matches(|c| c == '{' || c == '}' || c == ';')
+            .split(',')
+            .map(str::trim)
+        {
             if name.is_empty() || !name.starts_with(|c: char| c.is_ascii_lowercase()) {
                 continue;
             }
             count += 1;
             let head = format!("### `{name}`\n");
-            let at = page.find(&head).unwrap_or_else(|| panic!("no section for {name}"));
+            let at = page
+                .find(&head)
+                .unwrap_or_else(|| panic!("no section for {name}"));
             let section = &page[at..];
-            let section = &section[..section[head.len()..].find("\n### ").map_or(section.len(), |n| n + head.len())];
-            for label in ["**In plain words:**", "**Call:**", "**Inputs:**", "**Result:**", "**Errors:**", "**Example:**", "**Method:**"] {
+            let section = &section[..section[head.len()..]
+                .find("\n### ")
+                .map_or(section.len(), |n| n + head.len())];
+            for label in [
+                "**In plain words:**",
+                "**Call:**",
+                "**Inputs:**",
+                "**Result:**",
+                "**Errors:**",
+                "**Example:**",
+                "**Method:**",
+            ] {
                 assert!(section.contains(label), "{name} has no {label}");
             }
-            assert!(section.contains(&format!("rm_energybasic_{name}(")), "{name}: no call");
+            assert!(
+                section.contains(&format!("rm_energybasic_{name}(")),
+                "{name}: no call"
+            );
         }
     }
     assert!(count == 32, "found only {count} function names");
