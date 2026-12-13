@@ -21,6 +21,7 @@ function test_docs(document)
                sprintf('Example output line %d: expected "%s", got "%s"', ...
                        index, want{index}, got{index}));
     end
+    check_examples(document);
     [status, output] = system('python3 -I tools/matlab/gen_mex.py --list');
     assert(status, 0);
     for name = strsplit(strtrim(output), '\n')
@@ -44,4 +45,31 @@ end
 %!     error('test:missing', 'Expected changed output failure');
 %! catch fault
 %!     assert(~isempty(strfind(fault.message, 'Example output line 1')));
+%! end
+
+function check_examples(document)
+    % CHECK_EXAMPLES Run each matlab block that a text block follows and compare the output.
+    pairs = regexp(document, ...
+                   '```matlab\n((?:(?!```)[\s\S])*)```\n\n```text\n((?:(?!```)[\s\S])*)```', ...
+                   'tokens');
+    sections = numel(regexp(document, '\n- \*\*Example:\*\*\n', 'match'));
+    assert(sections >= 43, 'Each function section needs an example');
+    assert(numel(pairs) >= sections + 1, 'Each example needs an output block');
+    for index = 1:numel(pairs)
+        actual = evalc(pairs{index}{1});
+        assert(strcmp(actual, pairs{index}{2}), ...
+               sprintf('Page example %d: expected "%s", got "%s"', index, ...
+                       strtrim(pairs{index}{2}), strtrim(actual)));
+    end
+end
+
+%!test
+%! % Given an edited function example output, the checker fails and names the example.
+%! document = fileread('docs/matlab.md');
+%! document = strrep(document, ['```text', char(10), '8', char(10)], ['```text', char(10), '9', char(10)]);
+%! try
+%!     test_docs(document);
+%!     error('test:missing', 'Expected changed output failure');
+%! catch fault
+%!     assert(~isempty(strfind(fault.message, 'Page example')));
 %! end
