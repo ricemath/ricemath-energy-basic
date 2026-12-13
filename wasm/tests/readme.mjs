@@ -14,8 +14,8 @@ const js = join(root, 'wasm', 'js');
 const readmePath = join(js, 'README.md');
 const oldName = 'ricemath-energy-basic-rust';
 const marker = '// prints: ';
-const sections = ['# @ricemath/energy-basic', '## Install', '## Example (Node)', '## Example (browser)',
-  '## Functions', '## Errors', '## Numbers and accuracy', '## Documentation', '## Licence'];
+const sections = ['## Install', '## Quick start', '## Functions', '## Errors', '## Number types', '## Accuracy',
+  '## Release notes', '## Help', '## Technical notes'];
 
 // Returns the lines that name the old repository, as "line N: text".
 function oldNameLines(text) {
@@ -42,7 +42,7 @@ function firstBlock(text, heading) {
 
 test('first Node example prints the output in its comments', () => {
   if (!existsSync(join(js, 'energy-basic.wasm'))) execFileSync('bash', [join(root, 'wasm', 'build-npm.sh')], { cwd: root, stdio: 'inherit' });
-  const body = firstBlock(readFileSync(readmePath, 'utf8'), '## Example (Node)');
+  const body = firstBlock(readFileSync(readmePath, 'utf8'), '### Node: get a result');
   const expected = body.flatMap((line) => {
     const at = line.indexOf(marker);
     return at >= 0 ? [line.slice(at + marker.length)] : [];
@@ -60,12 +60,35 @@ test('first Node example prints the output in its comments', () => {
   }
 });
 
+// Runs each js block that has a "// prints:" comment and compares its output with the comments.
+test('every js example of the page prints the output in its comments', () => {
+  if (!existsSync(join(js, 'energy-basic.wasm'))) execFileSync('bash', [join(root, 'wasm', 'build-npm.sh')], { cwd: root, stdio: 'inherit' });
+  const blocks = [...readFileSync(readmePath, 'utf8').matchAll(/^( *)```js\n([\s\S]*?)\n\1```$/gm)]
+    .map((m) => m[2].split('\n').map((l) => l.slice(m[1].length)))
+    .filter((body) => body.some((l) => l.includes(marker)));
+  assert.ok(blocks.length >= 30, `only ${blocks.length} runnable examples`);
+  const dir = mkdtempSync(join(tmpdir(), 'readme-all-'));
+  try {
+    mkdirSync(join(dir, 'node_modules', '@ricemath'), { recursive: true });
+    symlinkSync(js, join(dir, 'node_modules', '@ricemath', 'energy-basic'), 'dir');
+    blocks.forEach((body, i) => {
+      const expected = body.flatMap((l) => (l.includes(marker) ? [l.slice(l.indexOf(marker) + marker.length)] : []));
+      writeFileSync(join(dir, `example${i}.mjs`), body.join('\n'));
+      const out = execFileSync(process.execPath, [`example${i}.mjs`], { cwd: dir, encoding: 'utf8' });
+      assert.deepEqual(out.trimEnd().split('\n'), expected, `example ${i}`);
+    });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test('sections are in order and every link starts with https://', () => {
   const text = readFileSync(readmePath, 'utf8');
   const found = text.split('\n').filter((line) => sections.includes(line));
   assert.deepEqual(found, sections);
+  assert.ok(text.startsWith('# @ricemath/energy-basic, for JavaScript and TypeScript\n'));
   assert.deepEqual(badLinks(text), []);
-  assert.ok(text.includes('https://github.com/ricemath/ricemath-energy-basic/blob/HEAD/docs/wasm.md'));
+  assert.ok(text.includes('https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/wasm.md'));
 });
 
 test('no line names the old repository', () => {
