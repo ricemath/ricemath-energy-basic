@@ -33,61 +33,128 @@ fn introduction_comes_before_install() {
 }
 
 #[test]
-fn install_example_and_citations_are_in_order() {
-    // Given the README, when its headings are found, then Install, Example and Citations are in order.
-    let install = heading_offset("## Install").expect("## Install");
-    let example = heading_offset("## Example").expect("## Example");
-    let citations = heading_offset("## Citations and licence").expect("## Citations and licence");
-    assert!(install < example, "Install must come before Example");
-    assert!(example < citations, "Example must come before Citations");
-    let install_text = &README[install..example];
-    assert!(install_text.contains("cargo add ricemath-energy-basic"));
-}
-
-#[test]
-fn other_languages_come_after_example() {
-    // Given the README, when Other languages exists, then it comes after Example.
-    let example = heading_offset("## Example").expect("## Example");
-    if let Some(other) = heading_offset("## Other languages") {
-        assert!(example < other, "Other languages must come after Example");
-    }
-}
-
-#[test]
-fn each_language_has_a_header_status_and_link() {
-    // Given the README, when Other languages is read, then each language has a header, a status and a link.
-    let other = heading_offset("## Other languages").expect("## Other languages");
-    let citations = heading_offset("## Citations and licence").expect("citations");
-    let languages = [
-        ("### Python", "(docs/python.md)"),
-        ("### C", "(docs/c-api.md)"),
-        ("### WebAssembly and JavaScript", "(docs/wasm.md)"),
-        ("### Go", "(docs/go.md)"),
-        ("### Perl", "(perl/)"),
-        ("### Excel (Office add-in)", "(docs/excel.md)"),
-        ("### Excel (XLL add-in)", "(docs/excel-xll.md)"),
-        ("### MATLAB and Octave", "(docs/matlab.md)"),
-    ];
+fn sections_are_in_order() {
+    // Given the README, when its headings are found, then they are in the order of the page plan.
     let mut last = 0;
-    for (header, link) in languages {
-        let start = heading_offset(header).unwrap_or_else(|| panic!("missing {header}"));
-        assert!(
-            other < start && start < citations,
-            "{header} is outside the section"
-        );
-        assert!(start >= last, "{header} is out of order");
-        last = start;
-        let body = README[start + header.len()..citations]
-            .split("\n### ")
-            .next()
-            .expect("body");
-        assert!(body.contains(link), "{header}: no link {link}");
-        assert!(
-            body.contains("Status: complete, not yet published.")
-                || body.contains("Status: partial."),
-            "{header}: no status"
-        );
+    for heading in [
+        "## Install",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
+    ] {
+        let at = heading_offset(heading).unwrap_or_else(|| panic!("missing {heading}"));
+        assert!(at > last, "{heading} is out of order");
+        last = at;
     }
+    let install = heading_offset("## Install").expect("install");
+    let quick = heading_offset("## Quick start").expect("quick start");
+    assert!(README[install..quick].contains("cargo add ricemath-energy-basic"));
+}
+
+#[test]
+fn languages_line_and_description_come_before_install() {
+    // Given the README, when its start is read, then the Languages line comes before Install.
+    let install = heading_offset("## Install").expect("install");
+    assert!(README[..install].contains("**Languages:**"));
+    assert!(heading_offset("## Other languages").is_none());
+}
+
+#[test]
+fn footer_and_release_notes_are_present() {
+    // Given the README, when it is searched, then the footer and dated release notes exist.
+    assert!(README.contains("[justanyone.com](https://justanyone.com)"));
+    assert!(README.contains("Copyright (c) 2026"));
+    assert!(README.contains("MIT licence"));
+    assert!(README.trim_end().ends_with("<!-- user-page -->"));
+    assert!(README.contains("### Rust 0.1.1 (2026-12-08)"));
+    assert!(README.contains("### Rust 0.1.0 (2026-12-07)"));
+}
+
+#[test]
+fn each_function_section_has_all_parts() {
+    // Given the README, when each function section is read, then it has every part.
+    let start = heading_offset("## Functions").expect("functions");
+    let end = heading_offset("## Errors").expect("errors");
+    let mut count = 0;
+    for section in README[start..end].split("\n### `").skip(1) {
+        count += 1;
+        for part in [
+            "- **In plain words:**",
+            "- **Call:**",
+            "- **Inputs:**",
+            "- **Result:**",
+            "- **Errors:**",
+            "- **Example:**",
+            "- **Method:**",
+        ] {
+            let name = section.lines().next().unwrap_or("");
+            assert!(section.contains(part), "{name}: no {part}");
+        }
+    }
+    assert_eq!(count, 32);
+}
+
+#[test]
+fn each_example_runs_and_prints_the_text_block() {
+    // Given each README example, when it is compiled and run, then its output equals the next block.
+    use std::process::Command;
+    let mut examples = Vec::new();
+    for part in README.split("```rust\n").skip(1) {
+        let (code, rest) = part.split_once("```").expect("closed fence");
+        if let Some(text) = rest.strip_prefix("\n```text\n") {
+            let expected = text.split_once("```").expect("closed text").0;
+            examples.push((code, expected));
+        }
+    }
+    assert!(examples.len() >= 32, "{}", examples.len());
+    let mut program = String::new();
+    let mut main = String::new();
+    for (i, (code, _)) in examples.iter().enumerate() {
+        program.push_str(&format!("mod e{i} {{ pub fn run() {{\n{code}\n}} }}\n"));
+        main.push_str(&format!("e{i}::run(); println!(\"---\");\n"));
+    }
+    program.push_str(&format!("fn main() {{\n{main}}}\n"));
+    let exe = std::env::current_exe().expect("test exe");
+    let deps = exe.parent().expect("deps folder");
+    let rlib = std::fs::read_dir(deps)
+        .expect("deps")
+        .filter_map(Result::ok)
+        .filter(|e| {
+            let n = e.file_name().to_string_lossy().into_owned();
+            n.starts_with("libricemath_energy_basic-") && n.ends_with(".rlib")
+        })
+        .max_by_key(|e| e.metadata().and_then(|m| m.modified()).ok())
+        .expect("library rlib")
+        .path();
+    let dir = std::env::temp_dir().join(format!("readme_examples_{}", std::process::id()));
+    std::fs::create_dir_all(&dir).expect("temp folder");
+    let source = dir.join("main.rs");
+    std::fs::write(&source, program).expect("write source");
+    let binary = dir.join("main_bin");
+    let build = Command::new(std::env::var("RUSTC").unwrap_or_else(|_| "rustc".into()))
+        .args(["--edition", "2024", "-A", "warnings", "-L"])
+        .arg(format!("dependency={}", deps.display()))
+        .arg("--extern")
+        .arg(format!("ricemath_energy_basic={}", rlib.display()))
+        .arg("-o")
+        .arg(&binary)
+        .arg(&source)
+        .output()
+        .expect("rustc");
+    assert!(build.status.success(), "{}", String::from_utf8_lossy(&build.stderr));
+    let run = Command::new(&binary).output().expect("run examples");
+    assert!(run.status.success());
+    let out = String::from_utf8(run.stdout).expect("utf8");
+    let outputs: Vec<&str> = out.split("---\n").collect();
+    for (i, (_, expected)) in examples.iter().enumerate() {
+        assert_eq!(outputs[i], *expected, "example {i}");
+    }
+    let _ = std::fs::remove_dir_all(&dir);
 }
 
 #[test]

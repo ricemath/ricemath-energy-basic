@@ -7,13 +7,14 @@ fn readme_has_ordered_sections_and_complete_root_function_index() {
     let mut remaining = readme;
     for heading in [
         "## Install",
-        "## Example",
-        "## What you can calculate",
-        "## Find a function",
-        "## Handle errors and choose units",
-        "## Check accuracy and validation",
-        "## Other languages",
-        "## Citations and licence",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
     ] {
         remaining = remaining.split_once(heading).expect("ordered section").1;
     }
@@ -26,7 +27,7 @@ fn readme_has_ordered_sections_and_complete_root_function_index() {
             continue;
         }
         for name in names.trim_end_matches("};").split(", ") {
-            assert!(readme.contains(&format!("| `{name}` |")), "{name}");
+            assert!(readme.contains(&format!("| [`{name}`](#{name}) |")), "{name}");
         }
     }
 }
@@ -54,7 +55,6 @@ fn readme_rust_blocks_match_runnable_examples() {
         .split("```rust\n")
         .skip(1)
         .collect();
-    assert_eq!(blocks.len(), 1);
     let block = blocks
         .first()
         .expect("quick start")
