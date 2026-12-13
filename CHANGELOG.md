@@ -14,7 +14,7 @@ Changes after the last release. These parts are in this repository only. They ar
 
 Package `@ricemath/energy-basic` on npm.
 
-- New: the library as a WebAssembly module with a JavaScript wrapper. It works in Node and in the browser.
+- New: the library as a WebAssembly module with a JavaScript wrapper.
 - The results have the same bits as the Rust library.
 
 ## Python 0.1.1 (2026-12-11)
