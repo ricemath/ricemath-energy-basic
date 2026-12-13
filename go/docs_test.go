@@ -129,10 +129,11 @@ func readModuleFile(t *testing.T, name string) string {
 func TestReadmeHasTheSectionsInOrder(t *testing.T) {
 	readme := readModuleFile(t, "README.md")
 	headings := []string{
-		"# energybasic\n",
+		"# energybasic, for Go\n",
 		"[![Go Reference](https://pkg.go.dev/badge/ricemath.com/energy-basic.svg)](https://pkg.go.dev/ricemath.com/energy-basic)",
-		"\n## Install\n", "\n## Example\n", "\n## Functions\n", "\n## Errors\n",
-		"\n## Accuracy\n", "\n## Versions\n", "\n## Documentation\n", "\n## Licence\n",
+		"\n## Install\n", "\n## Quick start\n", "\n## Functions\n", "\n## Errors\n",
+		"\n## Number types\n", "\n## Accuracy\n", "\n## Release notes\n", "\n## Help\n",
+		"\n## Technical notes\n", "<!-- user-page -->",
 	}
 	position := 0
 	for _, heading := range headings {
