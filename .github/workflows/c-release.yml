@@ -94,7 +94,7 @@ jobs:
           $vcvars = Join-Path $installation 'VC\Auxiliary\Build\vcvars64.bat'
           $stage = (Resolve-Path $env:ARCHIVE_ROOT).Path
           $env:PATH = "$stage\lib;$env:PATH"
-          cmd /c "`"$vcvars`" && cl /nologo /std:c11 /W4 /WX /I `"$stage\include`" capi\tests\smoke.c `"$stage\lib\ricemath_energy_basic_capi.dll.lib`" /Fe:target\c-smoke.exe /Fo:target\c-smoke.obj && target\c-smoke.exe"
+          cmd /c "call `"$vcvars`" && cl /nologo /std:c11 /W4 /WX /I `"$stage\include`" capi\tests\smoke.c `"$stage\lib\ricemath_energy_basic_capi.dll.lib`" /Fe:target\c-smoke.exe /Fo:target\c-smoke.obj && target\c-smoke.exe"
           if ($LASTEXITCODE -ne 0) { throw 'C smoke check failed' }
       - name: Pack deterministic archives
         run: |
