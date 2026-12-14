@@ -92,7 +92,7 @@ my $bad_length = dies { Math::RiceMath::EnergyBasic::power_law_fit( [ 1, 2 ], [1
 is( $bad_length->field, 'q', 'independent slice lengths preserved' );
 {
     local $ENV{RICEMATH_ENERGYBASIC_LIB} = '/missing/ricemath-energy-basic-library';
-    local $ENV{PERL5LIB}                  = join ':', @INC;
+    local $ENV{PERL5LIB}                 = join ':', @INC;
     my $program
         = 'eval { Math::RiceMath::EnergyBasic::balance_point(20, 0, 1) }; print ref($@), q{:}, $@;';
     open my $child, '-|', $^X, '-MMath::RiceMath::EnergyBasic', '-e', $program

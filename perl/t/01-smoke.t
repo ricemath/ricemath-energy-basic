@@ -2,8 +2,8 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
-use version ();
-use Math::RiceMath::EnergyBasic qw(balance_point degree_day_energy);
+use version                          ();
+use Math::RiceMath::EnergyBasic      qw(balance_point degree_day_energy);
 use Math::RiceMath::EnergyBasic::FFI ();
 
 # Given each platform, when file names are asked, then the names follow the platform.
