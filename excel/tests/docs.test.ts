@@ -123,4 +123,12 @@ await test("Given the README, when read, then it links to both Excel documents o
   const base = "https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/";
   assert.equal(readme.split(`[docs/excel.md](${base}excel.md)`).length, 2);
   assert.equal(readme.split(`[docs/excel-xll.md](${base}excel-xll.md)`).length, 2);
+  const buildLine = readme
+    .split("\n")
+    .find((line): boolean => line.startsWith("- ") && line.includes(`[docs/excel.md](${base}excel.md)`));
+  assert.ok(buildLine, "Excel build instructions must be in a README bullet");
+  assert.ok(
+    buildLine.includes(`[docs/excel-xll.md](${base}excel-xll.md)`),
+    "both Excel guides must be beside the other bindings in the same build bullet",
+  );
 });
