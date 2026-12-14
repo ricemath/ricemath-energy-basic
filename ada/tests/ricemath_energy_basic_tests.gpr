@@ -3,7 +3,7 @@ with "../ricemath_energy_basic.gpr";
 
 project Ricemath_Energy_Basic_Tests is
 
-   Obj : constant String := external ("RICEMATH_ADA_OBJ", "obj");
+   Obj := external ("RICEMATH_ADA_OBJ", "obj");
 
    for Source_Dirs use (".");
    for Object_Dir use Obj & "/tests";
