@@ -10,7 +10,7 @@ use Math::RiceMath::EnergyBasic ();
 
 # Given each example block of docs/perl.md, when the program runs, then its output equals the text block after it.
 my $root = File::Spec->rel2abs("$Bin/../..");
-plan( skip_all => "repository checkout required" ) if !-d "$root/.git" || !-d "$root/docs";
+plan( skip_all => "repository checkout required" ) if !-e "$root/.git" || !-d "$root/docs";
 open my $fh, '<', "$root/docs/perl.md" or croak "Cannot read docs/perl.md: $!";
 my $doc = do { local $/ = undef; <$fh> };
 close $fh or croak 'Cannot close docs/perl.md';

@@ -17,7 +17,7 @@ sub read_text {
 
 my $root = File::Spec->rel2abs("$Bin/../..");
 plan( skip_all => 'repository checkout required' )
-    if !-d "$root/.git" || !-f "$root/docs/perl.md";
+    if !-e "$root/.git" || !-f "$root/docs/perl.md";
 my $doc    = read_text("$root/docs/perl.md");
 my $script = "$root/perl/examples/example.pl";
 my $source = read_text($script);

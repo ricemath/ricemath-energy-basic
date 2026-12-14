@@ -3,6 +3,7 @@ use strict;
 use warnings;
 use Carp qw(croak);
 use Test2::V0;
+use FindBin                     qw($Bin);
 use JSON::PP                    qw(decode_json);
 use Math::RiceMath::EnergyBasic ();
 
@@ -105,7 +106,8 @@ is( $bad_length->field, 'q', 'independent slice lengths preserved' );
         'missing library names the variable and the release page'
     );
 }
-{
+SKIP: {
+    skip 'repository checkout required', 1 if !-e "$Bin/../../.git";
     local $ENV{RICEMATH_ENERGY_BASIC_LIB} = undef;
     local $ENV{RICEMATH_ENERGYBASIC_LIB}  = undef;
     delete $ENV{RICEMATH_ENERGY_BASIC_LIB};

@@ -7,7 +7,7 @@ use lib "$Bin/lib";
 use Replay;
 
 # Given no results variable outside a git clone, when this test starts, then it skips.
-my $in_clone = -d "$Bin/../../.git";
+my $in_clone = -e "$Bin/../../.git";
 plan( skip_all => 'repository checkout required: RICEMATH_ENERGY_BASIC_RESULTS is not set' )
     if !$in_clone && !$ENV{RICEMATH_ENERGY_BASIC_RESULTS};
 

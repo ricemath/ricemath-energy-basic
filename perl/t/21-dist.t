@@ -20,7 +20,7 @@ plan skip_all => 'make is not available; distribution targets require make' if !
 
 my $source = File::Spec->rel2abs("$Bin/..");
 plan( skip_all => 'repository checkout required' )
-    if !-d File::Spec->catdir( $source, File::Spec->updir, '.git' );
+    if !-e File::Spec->catdir( $source, File::Spec->updir, '.git' );
 open my $fh, '<', "$source/MANIFEST" or croak "Cannot read MANIFEST: $!";
 my @manifest = <$fh>;
 chomp @manifest;
