@@ -23,3 +23,4 @@ Python package tests passed (315 passed, 1 skipped). The maturin offline wheel b
 All 7 pyo3 package tests passed. Go build, vet, formatting, staticcheck and golangci-lint passed; race tests and benchmarks are running.
 Go race tests and benchmarks passed. Cross builds are running. The only reported findings so far are the existing Python lint findings recorded above.
 The first gate run exited 2 at the existing Go standalone archive pipeline: tar rejected the git archive stream. A direct archive immediately afterward produced a valid 972800-byte tar. Check the pipeline and rerun the gate; no workflow install fault has appeared.
+Reproduced the archive fault: the execution wrapper truncates git archive output sent to a pipe to 12288 bytes. Direct /usr/bin/git produces a complete archive with 56 paths. Use the system git for validation; leave the correct repository archive pipeline unchanged.
