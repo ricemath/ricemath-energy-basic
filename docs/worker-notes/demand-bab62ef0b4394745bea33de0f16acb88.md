@@ -24,3 +24,5 @@ Continue the full gate: focused checkout and standalone Perl tests remain green;
 Continue the full gate: focused checkout and standalone Perl tests remain green; inspect the next gate output for completion or failures.
 The full gate passed C smoke and WebAssembly replay (13,524 rows). Its Python lint command reported existing import-order and exec warnings outside this task's scope, then continued to Python tests; do not edit those files.
 Continue the full gate: focused checkout and standalone Perl tests remain green; inspect the next gate output for completion or failures.
+Continue the full gate: focused checkout and standalone Perl tests remain green; inspect the next gate output for completion or failures.
+Full-gate Python ctypes tests passed (315 passed, 1 skipped). The gate is building the offline pyo3 wheel; no changes outside the Perl task paths were made.
