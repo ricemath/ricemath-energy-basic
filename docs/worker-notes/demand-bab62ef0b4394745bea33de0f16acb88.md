@@ -86,3 +86,4 @@ Continue verification with system git and physical PWD. The Perl checks and stan
 Continue verification with system git and physical PWD. The Perl checks and standalone tarball remain green; wait for the direct full gate and remaining binding checks.
 Continue verification with system git and physical PWD. The Perl checks and standalone tarball remain green; wait for the direct full gate and remaining binding checks.
 Continue verification with system git and physical PWD. The Perl checks and standalone tarball remain green; wait for the direct full gate and remaining binding checks.
+The authoritative full gate passes Perl, Octave replay, and all 49 Excel tests. It has reached XLL static checks; the earlier direct Wine harness remains blocked by /run/user/1000 being read-only. All implementation changes and task-specific tests are complete.
