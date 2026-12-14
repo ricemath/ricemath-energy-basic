@@ -16,11 +16,9 @@ close $fh or croak 'Cannot close docs/perl.md';
 
 # An example is a perl block and a text block after it, each indented by two spaces or not.
 my @pairs;
-while (
-    $doc =~ m{^([ ]*)```perl\n((?:(?!^\1```).)*?)^\1```\n\n
-        (?:<!--[^\n]*-->\n)?\1```text\n(.*?)^\1```$}xmsg
-    )
-{
+my $program = qr{^([ ]*)```perl\n((?:(?!^\1```).)*?)^\1```\n\n}xms;
+my $output  = qr{(?:<!--[^\n]*-->\n)?[ ]*```text\n(.*?)^[ ]*```$}xms;
+while ( $doc =~ m{$program$output}xmsg ) {
     my ( $indent, $code, $want ) = ( $1, $2, $3 );
     if ( length $indent ) { s{^\Q$indent\E}{}xmsg for $code, $want; }
     push @pairs, [ $code, $want ];
