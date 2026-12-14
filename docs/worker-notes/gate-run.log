@@ -1964,3 +1964,19 @@ all doctests ran in 1.46s; merged doctests compilation took 1.20s
 
 == C library: no_std static library (thumbv7em-none-eabihf)
    Compiling libm v0.2.16
+   Compiling ricemath-energy-basic v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-127237-fed8fe2c26fa44c5b90fbf7d26978c7d/demand-dcc25d9f87694d71a6b8b1f9841d00ad-20261214-165916/work)
+   Compiling ricemath-energy-basic-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-127237-fed8fe2c26fa44c5b90fbf7d26978c7d/demand-dcc25d9f87694d71a6b8b1f9841d00ad-20261214-165916/work/capi)
+    Finished `release` profile [optimized] target(s) in 8.63s
+
+== C library: C99 smoke test
+291 checks
+
+== C library: example of docs/c-api.md, static and shared library, output as in the document
+
+== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)
+   Compiling libm v0.2.16
+   Compiling ricemath-energy-basic v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-127237-fed8fe2c26fa44c5b90fbf7d26978c7d/demand-dcc25d9f87694d71a6b8b1f9841d00ad-20261214-165916/work)
+   Compiling ricemath-energy-basic-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-127237-fed8fe2c26fa44c5b90fbf7d26978c7d/demand-dcc25d9f87694d71a6b8b1f9841d00ad-20261214-165916/work/capi)
+   Compiling ricemath-energy-basic-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-127237-fed8fe2c26fa44c5b90fbf7d26978c7d/demand-dcc25d9f87694d71a6b8b1f9841d00ad-20261214-165916/work/wasm)
+    Finished `release` profile [optimized] target(s) in 11.04s
+types check: 3 exports, 3 declarations, 67 members match
