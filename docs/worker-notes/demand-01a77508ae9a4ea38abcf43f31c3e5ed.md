@@ -26,3 +26,4 @@ The first gate run exited 2 at the existing Go standalone archive pipeline: tar 
 Reproduced the archive fault: the execution wrapper truncates git archive output sent to a pipe to 12288 bytes. Direct /usr/bin/git produces a complete archive with 56 paths. Use the system git for validation; leave the correct repository archive pipeline unchanged.
 The cached gate rerun is finishing earlier stages. Final validation will resolve system tools before the output-limiting wrapper so the binary archive stream remains intact.
 The cached rerun reached Python package checks after all Rust and C stages passed again. The known Python lint findings are unchanged.
+The cached rerun reproduced only the wrapper archive truncation. Started the full gate with the wrapper directory removed from PATH; Git resolves to /usr/bin/git. No repository gate step was changed.
