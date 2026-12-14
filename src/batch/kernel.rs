@@ -7,7 +7,21 @@ use crate::float::Float;
 /// The most lanes one kernel call handles.
 pub(crate) const CHUNK: usize = 64;
 
-/// The kernel that runs: always `"scalar"` in this part.
+/// Returns the name of the kernel that the batch functions run.
+///
+/// # Usage
+///
+/// Use it to log or test which kernel runs. In this version it is always `"scalar"`.
+///
+/// # Examples
+///
+/// ```
+/// assert_eq!(ricemath_energy_basic::batch_kernel(), "scalar");
+/// ```
+///
+/// # See also
+///
+/// - [`balance_point_batch`](crate::balance_point_batch): a batch function.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     "scalar"
