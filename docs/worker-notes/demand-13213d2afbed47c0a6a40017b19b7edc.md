@@ -15,3 +15,4 @@ Checking running process activity while the no_std build is quiet, then continui
 The no_std unit, integration and documentation tests passed. The gate has advanced to cargo documentation and subsequent binding checks; a Cargo cache lock warning appeared but no test failed.
 Cargo is documenting the core, C API and WebAssembly packages. No further changes are needed; awaiting completion of the remaining gate stages.
 Documentation generation, the microcontroller core build, and C header checks passed. The gate is building the microcontroller C library before reaching WebAssembly and Excel tests.
+C smoke tests passed all 291 checks, and the C documentation example passed. The gate is compiling the WebAssembly binding needed to replay the Excel examples.
