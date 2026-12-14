@@ -302,3 +302,107 @@ test('setup fetches every gate Cargo lockfile', () => {
     assert.ok(setup.split('\n').includes(command), `${manifest} needs ${command}`);
   }
 });
+
+// These commands come with ubuntu-24.04. Other commands need an install below.
+const imageTools = 'awk bash basename cat chmod cmp cp cut diff dirname env find git grep head mkdir mktemp nice npm podchecker printf python3 sed sh sort tail tar test timeout tr uname uniq wc'.split(' ');
+const providers = {
+  binutils: ['nm'],
+  'build-essential': ['c++', 'cc', 'g++', 'gcc'],
+  'clang-tidy': ['clang-tidy'],
+  cppcheck: ['cppcheck'],
+  'gcc-mingw-w64-x86-64': ['x86_64-w64-mingw32-gcc'],
+  'libffi-platypus-perl': ['FFI::Platypus'],
+  'libperl-critic-perl': ['perlcritic'],
+  'libtest2-suite-perl': ['Test2::V0'],
+  'octave-dev': ['mkoctfile'],
+  octave: ['octave'],
+  perltidy: ['perltidy'],
+  'python3-venv': ['venv', 'ensurepip'],
+  wine: ['wine'],
+  wine64: [],
+};
+
+function setupFailures(content, workflow, gateText = gate) {
+  // Read command words, not comments. Match the install commands the setup executes.
+  const commands = content.replace(/\\\n/g, ' ').split('\n')
+    .filter((line) => !line.trimStart().startsWith('#'));
+  const words = (pattern) => commands.filter((line) => pattern.test(line))
+    .flatMap((line) => line.trim().split(/\s+/));
+  const apt = words(/^sudo apt-get .* install -y /);
+  const pip = words(/^python3 -m pip install /);
+  const npm = words(/^(sudo )?npm install /);
+  const go = words(/^go install /);
+  const failures = [];
+  const supplied = new Set([...imageTools, 'perl', 'prove', 'rustup']);
+  for (const [name, names] of Object.entries(providers)) {
+    if (apt.includes(name)) for (const tool of names) supplied.add(tool);
+    else failures.push(name);
+  }
+  for (const [name, names] of [
+    ['ruff', ['ruff']], ['pytest', ['pytest']], ['miss_hit', ['mh_lint', 'mh_metric', 'mh_style']],
+    ['maturin', ['maturin']], ['pip', ['pip']], ['setuptools', ['setuptools']], ['wheel', ['wheel']],
+  ]) {
+    if (pip.some((word) => new RegExp(`^${name}==\\d+\\.\\d+\\.\\d+$`).test(word))) {
+      for (const tool of names) supplied.add(tool);
+    } else failures.push(name);
+  }
+  for (const name of ['typescript', 'eslint', 'prettier', '@types/node', 'typescript-eslint']) {
+    if (npm.some((word) => word.startsWith(`${name}@`) && /@\d+\.\d+\.\d+$/.test(word))) {
+      supplied.add(name === 'typescript' ? 'tsc' : name);
+    } else failures.push(name);
+  }
+  for (const [path, name] of [
+    ['mvdan.cc/gofumpt', 'gofumpt'], ['golang.org/x/tools/cmd/goimports', 'goimports'],
+    ['honnef.co/go/tools/cmd/staticcheck', 'staticcheck'],
+    ['github.com/golangci/golangci-lint/v2/cmd/golangci-lint', 'golangci-lint'],
+  ]) {
+    if (go.some((word) => word.startsWith(`${path}@v`) && /@v\d+\.\d+\.\d+$/.test(word))) supplied.add(name);
+    else failures.push(name);
+  }
+  if (/node-version: \d+\.\d+\.\d+\b/.test(workflow)) supplied.add('node');
+  if (/go-version: '\d+\.\d+\.\d+'/.test(workflow)) supplied.add('go');
+  if (/rustup toolchain install \d+\.\d+\.\d+ --profile minimal --component clippy,rustfmt/.test(workflow)) {
+    for (const name of ['cargo', 'clippy', 'rustfmt', 'rustc', 'rustdoc']) supplied.add(name);
+  }
+  const required = gateText.match(/for tool in ([\s\S]*?); do\n  require_tool/);
+  assert.ok(required, 'gate tool checks must remain visible');
+  for (const name of [...required[1].replace(/\\\n/g, ' ').trim().split(/\s+/),
+    'maturin', 'venv', 'ensurepip', 'pip', 'setuptools', 'wheel', 'pytest', 'FFI::Platypus', 'Test2::V0']) {
+    if (!supplied.has(name)) failures.push(name);
+  }
+  for (const name of targets) {
+    if (!commands.some((line) => line.startsWith('rustup target add ') && line.split(' ').includes(name))) failures.push(name);
+  }
+  // Each lockfile has a separate fetch. capi shares the root workspace lockfile.
+  for (const manifest of ['Cargo.toml', 'capi/Cargo.toml', 'python/pyo3/Cargo.toml']) {
+    const command = manifest === 'Cargo.toml' ? 'cargo fetch --locked' : `cargo fetch --locked --manifest-path ${manifest}`;
+    if (!commands.includes(command)) failures.push(manifest);
+  }
+  return [...new Set(failures)];
+}
+
+for (const file of ['ci.yml', 'release.yml']) {
+  const workflow = readFileSync(new URL(`./${file}`, import.meta.url), 'utf8');
+  test(`${file} supplies every gate prerequisite with fixed package versions`, () => {
+    assert.deepEqual(setupFailures(setup, workflow), []);
+    assert.match(setup, /https:\/\/snapshot\.ubuntu\.com\/ubuntu\/\d{8}T\d{6}Z/);
+    assert.match(setup, /signed-by=\/usr\/share\/keyrings\/ubuntu-archive-keyring\.gpg/);
+    assert.match(setup, /for suite in noble noble-updates noble-security; do/);
+  });
+}
+
+const ci = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+// Given a removed install, the same setup check must fail and name its prerequisite.
+for (const name of [...Object.keys(providers), 'ruff', 'pytest', 'miss_hit', 'maturin', 'pip', 'setuptools', 'wheel',
+  'typescript', 'eslint', 'prettier', '@types/node', 'typescript-eslint',
+  'gofumpt', 'goimports', 'staticcheck', 'golangci-lint', ...targets]) {
+  test(`setup check names removed prerequisite ${name}`, () => {
+    const changed = setup.split(/(\s+)/).filter((word) => word !== name && !word.startsWith(`${name}==`)
+      && !word.startsWith(`${name}@`) && !word.includes(`/${name}@`)).join('');
+    assert.notEqual(changed, setup, `${name} must have an install`);
+    assert.ok(setupFailures(changed, ci).some((failure) => failure === name || failure.includes(name)), name);
+  });
+}
+test('setup check rejects a new gate tool without a provider', () => {
+  assert.ok(setupFailures(setup, ci, gate.replace('for tool in c++', 'for tool in missing-gate-tool c++')).includes('missing-gate-tool'));
+});
