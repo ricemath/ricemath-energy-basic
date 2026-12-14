@@ -33,13 +33,8 @@ pub enum BatchError {
 
 impl fmt::Display for BatchError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        match self {
-            Self::LengthMismatch {
-                name,
-                expected,
-                got,
-            } => write!(f, "slice {name} has length {got}, expected {expected}"),
-        }
+        let Self::LengthMismatch { name, expected, got } = self;
+        write!(f, "slice {name} has length {got}, expected {expected}")
     }
 }
 

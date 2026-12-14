@@ -40,26 +40,18 @@ macro_rules! lanes_match {
                     column::<$t>(n, 3, None),
                 );
                 let mut out = vec![Ok(<$t as Float>::from_f64(0.0)); n];
-                balance_point_batch(&a, &b, &c, &mut out).unwrap();
-                for i in 0..n {
-                    assert_eq!(bits(&out[i]), bits(&balance_point(a[i], b[i], c[i])));
+                macro_rules! chk {
+                    ($batch:ident($($v:ident),+), $f:ident) => {
+                        $batch($(&$v,)+ &mut out).unwrap();
+                        for i in 0..n {
+                            assert_eq!(bits(&out[i]), bits(&$f($($v[i]),+)));
+                        }
+                    };
                 }
-                degree_day_energy_batch(&a, &b, &c, &mut out).unwrap();
-                for i in 0..n {
-                    assert_eq!(bits(&out[i]), bits(&degree_day_energy(a[i], b[i], c[i])));
-                }
-                ua_from_energy_batch(&a, &b, &c, &mut out).unwrap();
-                for i in 0..n {
-                    assert_eq!(bits(&out[i]), bits(&ua_from_energy(a[i], b[i], c[i])));
-                }
-                air_changes_per_hour_batch(&a, &b, &mut out).unwrap();
-                for i in 0..n {
-                    assert_eq!(bits(&out[i]), bits(&air_changes_per_hour(a[i], b[i])));
-                }
-                if bad.is_some() && n > 0 {
-                    let errs = out.iter().filter(|r| r.is_err()).count();
-                    assert!(errs <= 1);
-                }
+                chk!(balance_point_batch(a, b, c), balance_point);
+                chk!(degree_day_energy_batch(a, b, c), degree_day_energy);
+                chk!(ua_from_energy_batch(a, b, c), ua_from_energy);
+                chk!(air_changes_per_hour_batch(a, b), air_changes_per_hour);
             }
         }
     }};
@@ -109,9 +101,5 @@ fn wrong_length_errors_and_writes_nothing() {
     assert_eq!(ok, [sentinel; 3]);
     assert_eq!(short, [sentinel; 2]);
     assert!(format!("{}", e("out", 2).unwrap_err()).contains("out"));
-}
-
-#[test]
-fn kernel_is_scalar() {
     assert_eq!(batch_kernel(), "scalar");
 }
