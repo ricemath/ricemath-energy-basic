@@ -38,3 +38,4 @@ Octave package tests are still running. They emitted a help-cache warning; waiti
 Confirmed the Octave runner uses quiet per-file tests, so silence alone is not a failure. Continue waiting for its exit status without changing repository files beyond these required notes.
 Octave quiet tests have not returned yet and produced no new output. The 117 new prerequisite tests are already verified under 10 seconds; leave the full gate intact.
 The quiet Octave fixture replay covers 13524 native-result rows and prints only on completion. Continue the authorized gate run within the session budget.
+Still waiting for the existing Octave stage to return. No additional error output appeared; no gate step was skipped or changed.
