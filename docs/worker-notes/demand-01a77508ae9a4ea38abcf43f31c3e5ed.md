@@ -5,3 +5,9 @@ Run focused checks and the project gate; record any limits.
 Confirmed missing maturin and the separate pyo3 lockfile fetch; found floating JS versions and missing venv setup. Add setup regression checks before the fix.
 New regression tests failed on missing maturin and pyo3 fetch as expected. Setup now pins wheel tools, JS packages, Node, and a signed Ubuntu archive date; add full install coverage next.
 Added install coverage and removal tests for all system, Python, JS, Go and target prerequisites. Bash syntax and Node syntax pass; focused tests and the full gate are running offline.
+All 110 focused tests pass in 13 seconds. The full gate has passed workflow, package, fixture and spec checks and is running Rust checks.
+Installed versions: Rust 1.100.1 (clippy, rustfmt; thumbv7em-none-eabihf, wasm32-unknown-unknown, x86_64-pc-windows-gnu), Node 22.22.1, Go 1.26.11.
+Installed Python versions: ruff 0.17.6, pytest 9.2.0, miss_hit 0.9.44, maturin 1.16.0, pip 25.1.1, setuptools 78.1.1, wheel 0.46.3.
+Installed JS versions: typescript 5.9.3, eslint 9.39.5, prettier 3.10.1, @types/node 22.20.7, typescript-eslint 8.74.0.
+Installed Go tools: gofumpt 0.8.0, goimports 0.31.0, staticcheck 0.8.2, golangci-lint 2.15.0.
+System packages use signed Ubuntu noble/noble-updates/noble-security snapshot 20261201T000000Z: binutils, build-essential, clang-tidy, cppcheck, gcc-mingw-w64-x86-64, libffi-platypus-perl, octave-dev, libperl-critic-perl, libtest2-suite-perl, octave, perltidy, python3-venv, wine, wine64. Fetches cover the workspace lockfile and python/pyo3/Cargo.lock.
