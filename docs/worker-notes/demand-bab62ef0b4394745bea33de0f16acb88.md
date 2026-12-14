@@ -40,3 +40,5 @@ The full gate retry uses system git to avoid the launcher archive corruption. Pe
 All eight Perl test files pass (1,301 assertions), and the gate standalone tarball test passes (1,054 assertions). The separate tail invocation hit a shell parsing error at MATLAB; verify the gate text and retry status before editing.
 The full gate retry uses system git to avoid the launcher archive corruption. Perl syntax, POD, critic, and formatting checks pass; continue watching the full retry and remaining binding phases.
 The full gate retry uses system git to avoid the launcher archive corruption. Perl syntax, POD, critic, and formatting checks pass; continue watching the full retry and remaining binding phases.
+Verified tools/gate.sh passes bash -n. The separate tail command was truncated by the sed wrapper inside command substitution; it did not reveal a source defect. The direct full-gate retry is authoritative and still running.
+The full gate retry uses system git to avoid the launcher archive corruption. Perl syntax, POD, critic, and formatting checks pass; continue watching the full retry and remaining binding phases.
