@@ -11,3 +11,4 @@ The unpacked archive passes metadata validation and live FFI tests. Its MANIFEST
 The exact standalone gate commands are rerunning with the corrected manifest parser. Full-gate Rust test compilation is still active; no further source changes are planned unless a check fails.
 Standalone pack/unpack make test passes: 8 files and 1,054 assertions, with repository-only tests skipped as intended. Focused checkout tests now exercise documentation and packaging with .git file detection enabled.
 Focused checkout tests pass: 7 files and 1,288 assertions, including documentation examples and distribution creation. Full-gate core and C tests are passing; wait for remaining platform and binding checks.
+Core, C, WebAssembly, and doctests passed in the full gate. The gate is compiling the no_std host tests; the final Perl formatting scan and remaining binding checks are pending.
