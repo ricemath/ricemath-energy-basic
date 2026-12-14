@@ -1,0 +1,19 @@
+with "aunit";
+with "../ricemath_energy_basic.gpr";
+
+project Ricemath_Energy_Basic_Tests is
+
+   Obj : constant String := external ("RICEMATH_ADA_OBJ", "obj");
+
+   for Source_Dirs use (".");
+   for Object_Dir use Obj & "/tests";
+   for Exec_Dir use Obj & "/bin";
+   for Main use ("run_tests.adb");
+
+   package Compiler is
+      for Default_Switches ("Ada") use
+        ("-gnat2022", "-gnatwa", "-gnatwe", "-gnata", "-gnatVa", "-gnatVF",
+         "-ffp-contract=off", "-O1");
+   end Compiler;
+
+end Ricemath_Energy_Basic_Tests;
