@@ -456,7 +456,7 @@ ada_have() { command -v "$1" >/dev/null 2>&1; }
 
 step "Ada: build with warnings as errors (ada/)"
 if ada_have gprbuild; then
-  gprbuild -q -P ada/ricemath_energy_basic.gpr
+  gprbuild -p -q -P ada/ricemath_energy_basic.gpr
 else
   echo "SKIPPED: gprbuild is missing; Ada build"
 fi
@@ -484,7 +484,7 @@ fi
 
 step "Ada: AUnit tests for Float and Long_Float"
 if ada_have gprbuild && gprls -P aunit >/dev/null 2>&1; then
-  gprbuild -q -P ada/tests/ricemath_energy_basic_tests.gpr
+  gprbuild -p -q -P ada/tests/ricemath_energy_basic_tests.gpr
   out=$(target/ada/bin/run_tests)
   printf '%s\n' "$out"
   printf '%s\n' "$out" | grep -q 'OK' || fail "Ada tests did not pass"
