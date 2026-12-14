@@ -16,3 +16,4 @@ Core, C, WebAssembly, and doctests passed in the full gate. The gate is compilin
 All Perl formatting checks pass. Continue waiting for the single full-gate run; no test failure has required another source change.
 Continue the full gate: focused checkout and standalone Perl tests remain green; inspect the next gate output for completion or failures.
 Continue the full gate: focused checkout and standalone Perl tests remain green; inspect the next gate output for completion or failures.
+Continue the full gate: focused checkout and standalone Perl tests remain green; inspect the next gate output for completion or failures.
