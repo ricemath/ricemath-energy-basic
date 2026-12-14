@@ -125,7 +125,9 @@ await test("Given the README, when read, then it links to both Excel documents o
   assert.equal(readme.split(`[docs/excel-xll.md](${base}excel-xll.md)`).length, 2);
   const buildLine = readme
     .split("\n")
-    .find((line): boolean => line.startsWith("- ") && line.includes(`[docs/excel.md](${base}excel.md)`));
+    .find(
+      (line): boolean => line.startsWith("- ") && line.includes(`[docs/excel.md](${base}excel.md)`),
+    );
   assert.ok(buildLine, "Excel build instructions must be in a README bullet");
   assert.ok(
     buildLine.includes(`[docs/excel-xll.md](${base}excel-xll.md)`),
