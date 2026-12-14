@@ -20,3 +20,4 @@ WebAssembly release build and declaration checks passed. A shared Cargo cache lo
 WebAssembly replay passed 13,524 rows with equal bits and its documentation tests passed. The gate printed three existing Python Ruff findings and continued to Python package tests; leaving those out-of-scope files unchanged.
 Running the focused Excel documentation test now that the WebAssembly artifact is available, while the full gate continues its Python checks.
 All six focused Excel documentation tests passed in 0.54 seconds, including every function example replay. Python ctypes tests also passed (315 passed, one skipped); the gate has built the pyo3 wheel and continues.
+Installed-wheel Python tests passed (11 tests). The full gate is now checking the pyo3 module build, clippy and tests; Excel focused validation remains green.
