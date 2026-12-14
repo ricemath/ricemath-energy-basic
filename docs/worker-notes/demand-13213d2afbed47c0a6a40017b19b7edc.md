@@ -18,3 +18,4 @@ Documentation generation, the microcontroller core build, and C header checks pa
 C smoke tests passed all 291 checks, and the C documentation example passed. The gate is compiling the WebAssembly binding needed to replay the Excel examples.
 WebAssembly release build and declaration checks passed. A shared Cargo cache lock diagnostic appeared again; the gate is still running and has not returned a failure.
 WebAssembly replay passed 13,524 rows with equal bits and its documentation tests passed. The gate printed three existing Python Ruff findings and continued to Python package tests; leaving those out-of-scope files unchanged.
+Running the focused Excel documentation test now that the WebAssembly artifact is available, while the full gate continues its Python checks.
