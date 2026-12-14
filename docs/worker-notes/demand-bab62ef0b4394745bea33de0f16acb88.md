@@ -73,3 +73,6 @@ Continue verification with system git and physical PWD. The Perl checks and stan
 Continue verification with system git and physical PWD. The Perl checks and standalone tarball remain green; wait for the direct full gate and remaining binding checks.
 The separate XLL harness failed because Wine's runtime directory under /run/user/1000 is read-only. Retry Wine with XDG_RUNTIME_DIR in a writable temporary directory; this is an environment limitation, not a Perl failure.
 Continue verification with system git and physical PWD. The Perl checks and standalone tarball remain green; wait for the direct full gate and remaining binding checks.
+Continue verification with system git and physical PWD. The Perl checks and standalone tarball remain green; wait for the direct full gate and remaining binding checks.
+Wine still tries to create /run/user/1000/wine even with a writable runtime directory, and the sandbox rejects that write. All Perl acceptance checks pass; the final Wine harness cannot be validated in this environment. No project code was changed to weaken checks.
+Continue verification with system git and physical PWD. The Perl checks and standalone tarball remain green; wait for the direct full gate and remaining binding checks.
