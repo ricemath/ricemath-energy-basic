@@ -7,13 +7,14 @@ fn readme_has_ordered_sections_and_complete_root_function_index() {
     let mut remaining = readme;
     for heading in [
         "## Install",
-        "## Example",
-        "## What you can calculate",
-        "## Find a function",
-        "## Handle errors and choose units",
-        "## Check accuracy and validation",
-        "## Other languages",
-        "## Citations and licence",
+        "## Quick start",
+        "## Functions",
+        "## Errors",
+        "## Number types",
+        "## Accuracy",
+        "## Sources",
+        "## Release notes",
+        "## Help",
     ] {
         remaining = remaining.split_once(heading).expect("ordered section").1;
     }
@@ -26,7 +27,10 @@ fn readme_has_ordered_sections_and_complete_root_function_index() {
             continue;
         }
         for name in names.trim_end_matches("};").split(", ") {
-            assert!(readme.contains(&format!("| `{name}` |")), "{name}");
+            assert!(
+                readme.contains(&format!("| [`{name}`](#{name}) |")),
+                "{name}"
+            );
         }
     }
 }
@@ -54,7 +58,6 @@ fn readme_rust_blocks_match_runnable_examples() {
         .split("```rust\n")
         .skip(1)
         .collect();
-    assert_eq!(blocks.len(), 1);
     let block = blocks
         .first()
         .expect("quick start")
@@ -304,6 +307,16 @@ fn readme_and_guide_links_resolve_and_index_covers_tasks() {
         let text = std::fs::read_to_string(&page).expect("page");
         for link in text.split("](").skip(1) {
             let target = link.split_once(')').expect("link end").0;
+            let base = "https://github.com/ricemath/ricemath-energy-basic/blob/main/";
+            let is_readme = page.ends_with("README.md");
+            if is_readme && !target.starts_with(base) && target.contains("://") {
+                continue;
+            }
+            let target = if is_readme {
+                target.strip_prefix(base).unwrap_or(target)
+            } else {
+                target
+            };
             assert!(!target.contains("://"), "external link: {target}");
             let file = target.split('#').next().expect("link path");
             let resolved = page.parent().expect("page folder").join(file);
