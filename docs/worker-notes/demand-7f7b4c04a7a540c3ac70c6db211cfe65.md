@@ -2,3 +2,4 @@ Resolve the merge conflict in excel/tests/docs.test.ts while preserving both sid
 Read repository scope and the conflicted test before making the smallest compatible edit.
 Run focused documentation tests and the repository gate, recording any environmental limitations.
 Leave the resolved tree for the launcher to commit; perform no git writes.
+Resolved the conflict by retaining the function-example replay test and the precise README link test name; gate and focused wasm build started.

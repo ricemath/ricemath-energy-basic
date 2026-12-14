@@ -98,9 +98,6 @@ await test("Given the guide, when read, then required sections and owner steps a
   assert.doesNotMatch(document, /\bTODO\b/);
 });
 
-<<<<<<< HEAD
-await test("Given the README, when read, then it links to both Excel documents once in the build text", async (): Promise<void> => {
-=======
 await test("Given each function section, when its example is replayed, then the shown result is equal", async (): Promise<void> => {
   const path = process.env.RICEMATH_ENERGY_BASIC_WASM;
   assert.ok(path, "RICEMATH_ENERGY_BASIC_WASM must name the wasm module");
@@ -121,8 +118,7 @@ await test("Given each function section, when its example is replayed, then the 
   }
 });
 
-await test("Given the README, when read, then the Excel bullet is beside the other binding", async (): Promise<void> => {
->>>>>>> origin/dev-003
+await test("Given the README, when read, then it links to both Excel documents once in the build text", async (): Promise<void> => {
   const readme = await readFile(new URL("README.md", root), "utf8");
   const base = "https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/";
   assert.equal(readme.split(`[docs/excel.md](${base}excel.md)`).length, 2);
