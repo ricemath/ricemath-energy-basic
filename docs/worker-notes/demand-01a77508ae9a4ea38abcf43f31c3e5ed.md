@@ -40,3 +40,4 @@ Octave quiet tests have not returned yet and produced no new output. The 117 new
 The quiet Octave fixture replay covers 13524 native-result rows and prints only on completion. Continue the authorized gate run within the session budget.
 Still waiting for the existing Octave stage to return. No additional error output appeared; no gate step was skipped or changed.
 Octave validation completed successfully. The gate has advanced to Excel Node tests; only Excel build and Windows XLL validation remain.
+Excel Node tests and add-in build passed. Windows Rust and XLL C cross-builds passed; XLL static analysis and Wine harness are the final checks.
