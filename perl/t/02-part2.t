@@ -91,7 +91,7 @@ like( $bad_shape, qr/pair/xms, 'malformed pairs rejected before FFI' );
 my $bad_length = dies { Math::RiceMath::EnergyBasic::power_law_fit( [ 1, 2 ], [1] ); };
 is( $bad_length->field, 'q', 'independent slice lengths preserved' );
 {
-    local $ENV{RICEMATH_ENERGY_BASIC_LIB} = '/missing/ricemath-energy-basic-library';
+    local $ENV{RICEMATH_ENERGYBASIC_LIB} = '/missing/ricemath-energy-basic-library';
     local $ENV{PERL5LIB}                  = join ':', @INC;
     my $program
         = 'eval { Math::RiceMath::EnergyBasic::balance_point(20, 0, 1) }; print ref($@), q{:}, $@;';
@@ -101,13 +101,15 @@ is( $bad_length->field, 'q', 'independent slice lengths preserved' );
     close $child;
     like(
         $message,
-        qr/LibraryNotFound.*repository/xms,
-        'missing library names both search locations'
+        qr/LibraryNotFound.*RICEMATH_ENERGYBASIC_LIB.*releases/xms,
+        'missing library names the variable and the release page'
     );
 }
 {
     local $ENV{RICEMATH_ENERGY_BASIC_LIB} = undef;
+    local $ENV{RICEMATH_ENERGYBASIC_LIB}  = undef;
     delete $ENV{RICEMATH_ENERGY_BASIC_LIB};
+    delete $ENV{RICEMATH_ENERGYBASIC_LIB};
     local $ENV{PERL5LIB} = join ':', @INC;
     my $program = 'chdir File::Spec->tmpdir or die $!; '
         . 'print Math::RiceMath::EnergyBasic::balance_point(20, 200, 100);';

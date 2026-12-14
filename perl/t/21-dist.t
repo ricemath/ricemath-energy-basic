@@ -19,6 +19,8 @@ my ($make_path) = grep { -f $_ && -x _ }
 plan skip_all => 'make is not available; distribution targets require make' if !$make_path;
 
 my $source = File::Spec->rel2abs("$Bin/..");
+plan( skip_all => 'repository checkout required' )
+    if !-d File::Spec->catdir( $source, File::Spec->updir, '.git' );
 open my $fh, '<', "$source/MANIFEST" or croak "Cannot read MANIFEST: $!";
 my @manifest = <$fh>;
 chomp @manifest;
@@ -52,7 +54,7 @@ for my $command (
     unlike( $output, qr/(?:not[ ]found|Not[ ]in[ ]MANIFEST)/xms, 'no missing distribution files' );
 }
 my @archives = glob 'Math-RiceMath-EnergyBasic-*.tar.gz';
-is( scalar @archives, 1, 'one distribution tarball built' );
+is( \@archives, ['Math-RiceMath-EnergyBasic-v0.1.1.tar.gz'], 'the v0.1.1 tarball is built' );
 if (@archives) {
     my $tar = Archive::Tar->new;
     ok( $tar->read( $archives[0], 1 ), 'distribution tarball can be read' );
