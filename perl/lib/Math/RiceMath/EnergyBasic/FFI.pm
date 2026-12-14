@@ -94,7 +94,8 @@ sub find_library {
     $env = $ENV{RICEMATH_ENERGY_BASIC_LIB} if !defined $env || $env eq q{};
     if ( defined $env && $env ne q{} ) {
         return $env if -f $env;
-        croak bless { message => "Library not found: RICEMATH_ENERGYBASIC_LIB=$env; "
+        croak
+            bless { message => "Library not found: RICEMATH_ENERGYBASIC_LIB=$env; "
                 . "platform file=$names[0]; prebuilt archives: $releases" },
             'Math::RiceMath::EnergyBasic::Error::LibraryNotFound';
     }
@@ -118,7 +119,8 @@ sub find_library {
     return $found if $found;
     $found = first_in_dirs( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names );
     return $found if $found;
-    croak bless { message => "Library not found: set RICEMATH_ENERGYBASIC_LIB to the "
+    croak
+        bless { message => "Library not found: set RICEMATH_ENERGYBASIC_LIB to the "
             . "full path of $names[0]; prebuilt archives: $releases" },
         'Math::RiceMath::EnergyBasic::Error::LibraryNotFound';
 }
