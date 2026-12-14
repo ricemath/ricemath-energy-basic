@@ -50,3 +50,4 @@ The complete retry passes all earlier tests and the archive step, but Go standal
 The remaining gate phases pass MATLAB generation, style, lint, metrics, and C lint so far. Reproduce Go standalone with an updated PWD to test whether the inherited checkout directory caused VCS discovery failure.
 Go standalone succeeds with PWD set to the physical temporary directory. Retry the full gate using a shell cd function that exports physical PWD plus system git; this changes only the verification environment.
 Continue verification with system git and physical PWD. The Perl checks and standalone tarball remain green; wait for the direct full gate and remaining binding checks.
+Continue verification with system git and physical PWD. The Perl checks and standalone tarball remain green; wait for the direct full gate and remaining binding checks.
