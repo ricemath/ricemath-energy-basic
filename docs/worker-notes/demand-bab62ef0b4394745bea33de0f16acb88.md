@@ -64,3 +64,4 @@ Continue verification with system git and physical PWD. The Perl checks and stan
 The full retry now passes Go standalone with system git and physical PWD. It has reached Perl and passed syntax, POD, critic, and formatting checks; wait for replay, tarball, and final binding checks.
 Continue verification with system git and physical PWD. The Perl checks and standalone tarball remain green; wait for the direct full gate and remaining binding checks.
 The separate Octave phase completed: 13,524 rows, zero differences. Its Excel continuation lacked the gate's JS_TOOLS variable; resume that phase with the correct environment while the authoritative full gate continues through Perl.
+Continue verification with system git and physical PWD. The Perl checks and standalone tarball remain green; wait for the direct full gate and remaining binding checks.
