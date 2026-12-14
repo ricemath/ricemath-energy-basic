@@ -28,3 +28,4 @@ Continue the full gate: focused checkout and standalone Perl tests remain green;
 Full-gate Python ctypes tests passed (315 passed, 1 skipped). The gate is building the offline pyo3 wheel; no changes outside the Perl task paths were made.
 Continue the full gate: focused checkout and standalone Perl tests remain green; inspect the next gate output for completion or failures.
 Continue the full gate: focused checkout and standalone Perl tests remain green; inspect the next gate output for completion or failures.
+Continue the full gate: focused checkout and standalone Perl tests remain green; inspect the next gate output for completion or failures.
