@@ -92,10 +92,6 @@ fn run3<T: Float>(
 
 /// Batch of [`balance_point`]: `out[i]` is `balance_point(t_set[i], gains[i], ua[i])`.
 ///
-/// # Usage
-///
-/// Use it to run the scalar function over many inputs. Chosen: three inputs, a divide and a subtract, no search and no transcendental call.
-///
 /// # Errors
 ///
 /// [`BatchError`] when a length differs from `t_set.len()`; nothing is written then. A lane
@@ -109,10 +105,6 @@ fn run3<T: Float>(
 /// balance_point_batch(&[21.0], &[600.0], &[200.0], &mut out).unwrap();
 /// assert_eq!(out[0], Ok(18.0));
 /// ```
-///
-/// # See also
-///
-/// - [`balance_point`]: the scalar function.
 pub fn balance_point_batch<T: Float>(
     t_set: &[T],
     gains: &[T],
@@ -130,10 +122,6 @@ pub fn balance_point_batch<T: Float>(
 /// Batch of [`degree_day_energy`]: `out[i]` is
 /// `degree_day_energy(ua[i], degree_days[i], efficiency[i])`.
 ///
-/// # Usage
-///
-/// Use it to run the scalar function over many inputs. Chosen: a fixed product and a divide.
-///
 /// # Errors
 ///
 /// [`BatchError`] when a length differs from `ua.len()`; nothing is written then. A lane that
@@ -147,10 +135,6 @@ pub fn balance_point_batch<T: Float>(
 /// degree_day_energy_batch(&[200.0], &[2000.0], &[0.8], &mut out).unwrap();
 /// assert!((out[0].unwrap() - 12.0e6).abs() < 1e-3);
 /// ```
-///
-/// # See also
-///
-/// - [`degree_day_energy`]: the scalar function.
 pub fn degree_day_energy_batch<T: Float>(
     ua: &[T],
     degree_days: &[T],
@@ -168,10 +152,6 @@ pub fn degree_day_energy_batch<T: Float>(
 /// Batch of [`ua_from_energy`]: `out[i]` is
 /// `ua_from_energy(energy[i], degree_days[i], efficiency[i])`.
 ///
-/// # Usage
-///
-/// Use it to run the scalar function over many inputs. Chosen: a fixed product and a divide.
-///
 /// # Errors
 ///
 /// [`BatchError`] when a length differs from `energy.len()`; nothing is written then. A lane
@@ -185,10 +165,6 @@ pub fn degree_day_energy_batch<T: Float>(
 /// ua_from_energy_batch(&[12.0e6], &[2000.0], &[0.8], &mut out).unwrap();
 /// assert!(out[0].is_ok());
 /// ```
-///
-/// # See also
-///
-/// - [`ua_from_energy`]: the scalar function.
 pub fn ua_from_energy_batch<T: Float>(
     energy: &[T],
     degree_days: &[T],
@@ -205,10 +181,6 @@ pub fn ua_from_energy_batch<T: Float>(
 
 /// Batch of [`air_changes_per_hour`]: `out[i]` is `air_changes_per_hour(flow[i], volume[i])`.
 ///
-/// # Usage
-///
-/// Use it to run the scalar function over many inputs. Chosen: one multiply and one divide.
-///
 /// # Errors
 ///
 /// [`BatchError`] when a length differs from `flow.len()`; nothing is written then. A lane
@@ -222,10 +194,6 @@ pub fn ua_from_energy_batch<T: Float>(
 /// air_changes_per_hour_batch(&[0.05], &[180.0], &mut out).unwrap();
 /// assert_eq!(out[0], Ok(1.0));
 /// ```
-///
-/// # See also
-///
-/// - [`air_changes_per_hour`]: the scalar function.
 pub fn air_changes_per_hour_batch<T: Float>(
     flow: &[T],
     volume: &[T],
