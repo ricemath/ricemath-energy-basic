@@ -3,3 +3,4 @@ Add a failing prerequisite check for the missing gate dependency.
 Update fixed setup versions and verify all gate prerequisites.
 Run focused checks and the project gate; record any limits.
 Confirmed missing maturin and the separate pyo3 lockfile fetch; found floating JS versions and missing venv setup. Add setup regression checks before the fix.
+New regression tests failed on missing maturin and pyo3 fetch as expected. Setup now pins wheel tools, JS packages, Node, and a signed Ubuntu archive date; add full install coverage next.
