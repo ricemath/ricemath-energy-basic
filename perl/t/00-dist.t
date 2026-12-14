@@ -60,9 +60,10 @@ if ( defined $cargo_version ) {
 ok( Math::RiceMath::EnergyBasic->can('import'), 'the module loads' );
 
 # Repository only: the publish workflow is not in the tarball.
-my $workflow_root = -f '.github/workflows/cpan.yml' ? '.'
-    : -f '../.github/workflows/cpan.yml'            ? '..'
-    :                                                 undef;
+my $workflow_root
+    = -f '.github/workflows/cpan.yml'    ? '.'
+    : -f '../.github/workflows/cpan.yml' ? '..'
+    :                                      undef;
 if ( defined $workflow_root ) {
     check_workflow($workflow_root);
 }
@@ -80,13 +81,19 @@ sub check_workflow {
     open my $wfh, '<', $wf_path or croak "cannot open $wf_path: $!";
     my $wf = do { local $/ = undef; <$wfh> };
     close $wfh or croak "cannot close $wf_path: $!";
-    like( $wf, qr{tags:\s*\[\s*'v\*',\s*'perl-v\*'\s*\]}xms, 'the workflow triggers on v* and perl-v* tags' );
+    like(
+        $wf,
+        qr{tags:\s*\[\s*'v\*',\s*'perl-v\*'\s*\]}xms,
+        'the workflow triggers on v* and perl-v* tags'
+    );
     like( $wf, qr{^\s*workflow_dispatch:}xms, 'the workflow has a workflow_dispatch trigger' );
-    like( $wf, qr{environment:\s*cpan\b}xms, 'the publish job uses environment cpan' );
-    like( $wf, qr{fastapi[.]metacpan[.]org/v1/release/Math-RiceMath-EnergyBasic-}xms,
-        'the publish job checks MetaCPAN for a duplicate release' );
+    like( $wf, qr{environment:\s*cpan\b}xms,  'the publish job uses environment cpan' );
+    my $metacpan_host = qr{fastapi[.]metacpan[.]org}xms;
+    my $metacpan_path = qr{v1/release/Math-RiceMath-EnergyBasic-}xms;
+    like( $wf, $metacpan_host, 'the publish job checks MetaCPAN' );
+    like( $wf, $metacpan_path, 'the publish job checks MetaCPAN for a duplicate release' );
     like( $wf, qr{ricemath-energy-basic-capi}xms, 'the workflow builds the C library' );
-    like( $wf, qr{make\s+test}xms, 'the workflow tests the unpacked tarball' );
+    like( $wf, qr{make\s+test}xms,                'the workflow tests the unpacked tarball' );
     my ($test_job)    = $wf =~ m{^[ ]{2}test:\n(.*?)^[ ]{2}publish:}xms;
     my ($publish_job) = $wf =~ m{^[ ]{2}publish:\n(.*)\z}xms;
     $publish_job //= q{};
