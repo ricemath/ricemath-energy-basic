@@ -2088,3 +2088,5 @@ Found 3 errors.
 [*] 2 fixable with `--fix`.
 
 == Python: package tests under pytest (ctypes over the C library)
+s....................................................................... [ 22%]
+................................................................
