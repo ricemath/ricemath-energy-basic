@@ -16,9 +16,11 @@ is
       case Kind is
          when Ok =>
             null;
+
          when Invalid_Input =>
             Name   : Text;
             Reason : Text;
+
          when No_Value =>
             No_Value_Reason : Text;
       end case;
@@ -34,6 +36,7 @@ is
       case Kind is
          when Batch_Ok =>
             null;
+
          when Length_Mismatch =>
             Slice_Name : Text;
             Expected   : Natural;

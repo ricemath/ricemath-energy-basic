@@ -13,11 +13,13 @@ is
    function Message (E : Error) return String is
    begin
       case E.Kind is
-         when Ok =>
+         when Ok            =>
             return "";
+
          when Invalid_Input =>
             return "invalid input " & E.Name.all & ": " & E.Reason.all;
-         when No_Value =>
+
+         when No_Value      =>
             return "no value: " & E.No_Value_Reason.all;
       end case;
    end Message;
@@ -25,11 +27,17 @@ is
    function Message (E : Batch_Error) return String is
    begin
       case E.Kind is
-         when Batch_Ok =>
+         when Batch_Ok        =>
             return "";
+
          when Length_Mismatch =>
-            return "slice " & E.Slice_Name.all & " has length "
-              & Image (E.Got) & ", expected " & Image (E.Expected);
+            return
+              "slice "
+              & E.Slice_Name.all
+              & " has length "
+              & Image (E.Got)
+              & ", expected "
+              & Image (E.Expected);
       end case;
    end Message;
 
