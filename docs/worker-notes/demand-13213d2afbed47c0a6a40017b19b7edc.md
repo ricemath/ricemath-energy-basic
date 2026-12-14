@@ -33,3 +33,4 @@ The rerun passed Rust, C and WebAssembly checks again and is progressing through
 Python ctypes tests passed again (315 passed, one skipped). The wheel build also passed, and the full gate continues with the installed package checks.
 Python installed-wheel and pyo3 tests passed again, followed by Go lint with zero issues. Continuing the unchanged gate through Go tests and isolated module validation.
 The second run hit the same archive error. Diagnosed that cat is also a worker shim and corrupts binary streams; Python binary output reads the generated archive correctly. Starting the unchanged gate again with Python byte streaming instead of cat.
+The third gate run uses a verified binary-preserving archive stream. Also running Excel TypeScript, ESLint and full-folder Prettier checks directly to verify the retained review failure independently.
