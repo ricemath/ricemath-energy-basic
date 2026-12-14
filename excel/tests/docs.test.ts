@@ -2,6 +2,10 @@ import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { readFile } from "node:fs/promises";
 import { test } from "node:test";
+import { load } from "../../wasm/js/energy-basic.js";
+import { setEngine } from "../src/engine.ts";
+import * as fns from "../src/functions.ts";
+import { evalFormula } from "./lib/formula.ts";
 
 const root = new URL("../../", import.meta.url);
 const marker = "<!-- expected output of excel/examples/example.ts -->";
@@ -65,7 +69,7 @@ await test("Given metadata, when the document is read, then every Excel id has a
     await readFile(new URL("excel/generated/functions.json", root), "utf8"),
   ) as { functions: { id: string }[] };
   const names = Array.from(
-    document.matchAll(/^\| `ENERGYBASIC\.([A-Z_0-9]+)` \|/gm),
+    document.matchAll(/^\| \[`ENERGYBASIC\.([A-Z_0-9]+)`\]\(#/gm),
     (match): string => match[1] ?? "",
   );
   assert.deepEqual(names.sort(), metadata.functions.map((fn): string => fn.id).sort());
@@ -73,20 +77,45 @@ await test("Given metadata, when the document is read, then every Excel id has a
 
 await test("Given the guide, when read, then required sections and owner steps are present", (): void => {
   for (const heading of [
-    "Status",
+    "Install",
+    "Quick start",
     "Functions",
     "Errors",
-    "How it works",
-    "Build and sideload",
-    "Lint and tests",
-    "Example",
+    "Number types",
+    "Accuracy",
+    "Release notes",
+    "Help",
+    "Technical notes",
   ]) {
     assert.ok(document.includes(`## ${heading}\n`), `missing section: ${heading}`);
+  }
+  for (const heading of ["How it works", "Build and sideload", "Lint and tests", "Example"]) {
+    assert.ok(document.includes(`### ${heading}\n`), `missing technical section: ${heading}`);
   }
   assert.match(document, /owner steps[^\n]*not run by the gate/i);
   assert.match(document, /Insert > Add-ins > Upload My Add-in/);
   assert.match(document, /office-addin-manifest validate/);
   assert.doesNotMatch(document, /\bTODO\b/);
+});
+
+await test("Given each function section, when its example is replayed, then the shown result is equal", async (): Promise<void> => {
+  const path = process.env.RICEMATH_ENERGY_BASIC_WASM;
+  assert.ok(path, "RICEMATH_ENERGY_BASIC_WASM must name the wasm module");
+  setEngine(await load(await readFile(path)));
+  const functions: Record<string, unknown> = { ...fns };
+  const body = document.split("\n## Technical notes")[0] ?? "";
+  const blocks = Array.from(
+    body.matchAll(/^ *```text\n *(=ENERGYBASIC\.[^\n]*)\n *([^\n]*)\n *```$/gm),
+  );
+  const sections = body.split(/^### `/m).length - 1;
+  assert.equal(blocks.length, sections + 2, "one example per function and two in Quick start");
+  for (const [, formula, shown] of blocks) {
+    assert.equal(
+      await evalFormula(functions, formula ?? ""),
+      shown,
+      `docs/excel.md: ${formula ?? ""}`,
+    );
+  }
 });
 
 await test("Given the README, when read, then the Excel bullet is beside the other binding", async (): Promise<void> => {
