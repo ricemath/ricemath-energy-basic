@@ -39,3 +39,4 @@ Confirmed direct Excel tsc, ESLint and full-folder Prettier checks all exit zero
 The third run has again passed Python and Go lint and race-detector tests. Awaiting the isolated Go module check with binary-preserving transport, then the later Perl, MATLAB, Excel and XLL checks.
 The isolated Go module check passed with the Python byte-stream workaround. Perl syntax, POD, lint and formatting checks passed, and its test suite is now running. No project gate change was needed.
 All 1,216 Perl tests passed. MATLAB generated-file and MISS_HIT checks passed; the gate is building the MEX gateway and running Octave tests next.
+Octave package tests are still running. The gate printed help-cache and shutdown diagnostics but has not exited; continue to await its explicit result.
