@@ -89,9 +89,9 @@ await test("Given the guide, when read, then required sections and owner steps a
   assert.doesNotMatch(document, /\bTODO\b/);
 });
 
-await test("Given the README, when read, then the Excel bullet is beside the other binding", async (): Promise<void> => {
+await test("Given the README, when read, then it links to both Excel documents once in the build text", async (): Promise<void> => {
   const readme = await readFile(new URL("README.md", root), "utf8");
-  const bullet = "- [Excel add-in](docs/excel.md)";
-  assert.equal(readme.split(bullet).length, 2);
-  assert.ok(readme.includes(`${bullet}\n- [Excel XLL](docs/excel-xll.md)`));
+  const base = "https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/";
+  assert.equal(readme.split(`[docs/excel.md](${base}excel.md)`).length, 2);
+  assert.equal(readme.split(`[docs/excel-xll.md](${base}excel-xll.md)`).length, 2);
 });
