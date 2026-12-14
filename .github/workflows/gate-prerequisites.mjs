@@ -304,7 +304,7 @@ test('setup fetches every gate Cargo lockfile', () => {
 });
 
 // These commands come with ubuntu-24.04. Other commands need an install below.
-const imageTools = 'awk bash basename cat chmod cmp cp cut diff dirname env find git grep head mkdir mktemp nice npm podchecker printf python3 sed sh sort tail tar test timeout tr uname uniq wc'.split(' ');
+const imageTools = 'awk bash basename cat chmod cmp cp cut diff dirname env find git grep head mkdir mktemp nice npm podchecker printf python3 rm sed sh sort tail tar test timeout tr uname uniq unlink wc'.split(' ');
 const providers = {
   binutils: ['nm'],
   'build-essential': ['c++', 'cc', 'g++', 'gcc'],
@@ -370,7 +370,9 @@ function setupFailures(content, workflow, gateText = gate) {
     'maturin', 'venv', 'ensurepip', 'pip', 'setuptools', 'wheel', 'pytest', 'FFI::Platypus', 'Test2::V0']) {
     if (!supplied.has(name)) failures.push(name);
   }
-  for (const name of targets) {
+  const targetLoop = gateText.match(/for target in ([^;]+); do\n  require_target/);
+  assert.ok(targetLoop, 'gate target checks must remain visible');
+  for (const name of targetLoop[1].trim().split(/\s+/)) {
     if (!commands.some((line) => line.startsWith('rustup target add ') && line.split(' ').includes(name))) failures.push(name);
   }
   // Each lockfile has a separate fetch. capi shares the root workspace lockfile.
@@ -405,4 +407,24 @@ for (const name of [...Object.keys(providers), 'ruff', 'pytest', 'miss_hit', 'ma
 }
 test('setup check rejects a new gate tool without a provider', () => {
   assert.ok(setupFailures(setup, ci, gate.replace('for tool in c++', 'for tool in missing-gate-tool c++')).includes('missing-gate-tool'));
+});
+
+for (const [name, pattern] of [
+  ['node', /node-version: \S+/], ['go', /go-version: \S+/],
+  ['cargo', /rustup toolchain install [^\n]+/],
+]) {
+  test(`setup check names missing workflow tool ${name}`, () => {
+    assert.ok(setupFailures(setup, ci.replace(pattern, '')).includes(name));
+  });
+}
+for (const command of ['cargo fetch --locked', 'cargo fetch --locked --manifest-path capi/Cargo.toml',
+  'cargo fetch --locked --manifest-path python/pyo3/Cargo.toml']) {
+  test(`setup check rejects removed ${command}`, () => {
+    assert.ok(setupFailures(setup.split('\n').filter((line) => line !== command).join('\n'), ci)
+      .some((failure) => failure.endsWith('Cargo.toml')));
+  });
+}
+test('setup check rejects a new Rust target without an install', () => {
+  assert.ok(setupFailures(setup, ci, gate.replace('for target in thumbv7em-none-eabihf',
+    'for target in missing-rust-target thumbv7em-none-eabihf')).includes('missing-rust-target'));
 });

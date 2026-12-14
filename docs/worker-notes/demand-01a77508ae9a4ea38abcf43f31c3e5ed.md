@@ -11,3 +11,4 @@ Installed Python versions: ruff 0.17.6, pytest 9.2.0, miss_hit 0.9.44, maturin 1
 Installed JS versions: typescript 5.9.3, eslint 9.39.5, prettier 3.10.1, @types/node 22.20.7, typescript-eslint 8.74.0.
 Installed Go tools: gofumpt 0.8.0, goimports 0.31.0, staticcheck 0.8.2, golangci-lint 2.15.0.
 System packages use signed Ubuntu noble/noble-updates/noble-security snapshot 20261201T000000Z: binutils, build-essential, clang-tidy, cppcheck, gcc-mingw-w64-x86-64, libffi-platypus-perl, octave-dev, libperl-critic-perl, libtest2-suite-perl, octave, perltidy, python3-venv, wine, wine64. Fetches cover the workspace lockfile and python/pyo3/Cargo.lock.
+Extended removal tests to workflow language tools, each Cargo fetch, and newly required Rust targets. Rust clippy and lint standard pass; the gate has reached C lint. Setup installation cannot run offline here; no remote requests were made.
