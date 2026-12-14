@@ -32,3 +32,4 @@ Continue the full gate: focused checkout and standalone Perl tests remain green;
 Continue the full gate: focused checkout and standalone Perl tests remain green; inspect the next gate output for completion or failures.
 Continue the full gate: focused checkout and standalone Perl tests remain green; inspect the next gate output for completion or failures.
 Continue the full gate: focused checkout and standalone Perl tests remain green; inspect the next gate output for completion or failures.
+The full gate stopped before Perl: the existing Go standalone step received invalid tar output from git archive. Investigate whether the checkout tool wrapper caused this before considering any gate change.
