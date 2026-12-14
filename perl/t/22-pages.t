@@ -5,7 +5,7 @@ use Carp qw(croak);
 use Test2::V0;
 use FindBin qw($Bin);
 use File::Spec;
-use File::Temp qw(tempfile);
+use File::Temp                  qw(tempfile);
 use Math::RiceMath::EnergyBasic ();
 
 # Given each example block of docs/perl.md, when the program runs, then its output equals the text block after it.
@@ -29,7 +29,7 @@ for my $pair (@pairs) {
     $n++;
     my ( $tmp, $name ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
     print {$tmp} $code or croak 'Cannot write example';
-    close $tmp or croak 'Cannot close example';
+    close $tmp         or croak 'Cannot close example';
     open my $pipe, '-|', $^X, "-I$root/perl/lib", $name or croak "Cannot run example: $!";
     my $got = do { local $/ = undef; <$pipe> };
     close $pipe;
