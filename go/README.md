@@ -1130,6 +1130,10 @@ Ask a question or report a problem on the issues page: https://github.com/ricema
 - A test checks each example block of this page: it runs the program and compares the output with the block after it.
 - More about the binding and its checks: https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/go.md
 
+The batch functions are in the Rust library only.
+
+Not in this language: balance_point_batch, degree_day_energy_batch, ua_from_energy_batch, air_changes_per_hour_batch, batch_kernel
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
