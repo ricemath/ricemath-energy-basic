@@ -284,3 +284,21 @@ test('release workflow publishes only from a version tag with trusted publishing
   }
   assert.match(workflow, /^# This file has never run\./);
 });
+
+const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+
+// Given the gate's Python wheel checks, setup must supply their build and install tools.
+test('setup installs pinned Python wheel prerequisites', () => {
+  for (const name of ['maturin', 'pip', 'setuptools', 'wheel']) {
+    assert.match(setup, new RegExp(`\\b${name}==[0-9]+\\.[0-9]+\\.[0-9]+\\b`), `${name} needs a fixed setup version`);
+  }
+  assert.match(setup, /\bpython3-venv\b/, 'python3-venv must support wheel installation');
+});
+
+// Given an excluded Cargo workspace, fetch its own lockfile before the offline gate.
+test('setup fetches every gate Cargo lockfile', () => {
+  for (const manifest of ['Cargo.toml', 'capi/Cargo.toml', 'python/pyo3/Cargo.toml']) {
+    const command = manifest === 'Cargo.toml' ? 'cargo fetch --locked' : `cargo fetch --locked --manifest-path ${manifest}`;
+    assert.ok(setup.split('\n').includes(command), `${manifest} needs ${command}`);
+  }
+});
