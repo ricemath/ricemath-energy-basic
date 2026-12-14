@@ -45,3 +45,5 @@ The full gate retry uses system git to avoid the launcher archive corruption. Pe
 The full gate retry uses system git to avoid the launcher archive corruption. Perl syntax, POD, critic, and formatting checks pass; continue watching the full retry and remaining binding phases.
 The full gate retry uses system git to avoid the launcher archive corruption. Perl syntax, POD, critic, and formatting checks pass; continue watching the full retry and remaining binding phases.
 The full gate retry uses system git to avoid the launcher archive corruption. Perl syntax, POD, critic, and formatting checks pass; continue watching the full retry and remaining binding phases.
+The full gate retry uses system git to avoid the launcher archive corruption. Perl syntax, POD, critic, and formatting checks pass; continue watching the full retry and remaining binding phases.
+The complete retry passes all earlier tests and the archive step, but Go standalone fails to obtain VCS status in the temporary directory. Investigate environment handling; no Go source change is authorized.
