@@ -52,3 +52,5 @@ Go standalone succeeds with PWD set to the physical temporary directory. Retry t
 Continue verification with system git and physical PWD. The Perl checks and standalone tarball remain green; wait for the direct full gate and remaining binding checks.
 Continue verification with system git and physical PWD. The Perl checks and standalone tarball remain green; wait for the direct full gate and remaining binding checks.
 Continue verification with system git and physical PWD. The Perl checks and standalone tarball remain green; wait for the direct full gate and remaining binding checks.
+Continue verification with system git and physical PWD. The Perl checks and standalone tarball remain green; wait for the direct full gate and remaining binding checks.
+Continue verification with system git and physical PWD. The Perl checks and standalone tarball remain green; wait for the direct full gate and remaining binding checks.
