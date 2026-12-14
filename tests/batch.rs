@@ -82,14 +82,29 @@ fn wrong_length_errors_and_writes_nothing() {
     let mut short = [sentinel; 2];
     let mut ok = [sentinel; 3];
     let two = [1.0_f64; 2];
-    let e = |name, got| Err(BatchError::LengthMismatch { name, expected: 3, got });
+    let e = |name, got| {
+        Err(BatchError::LengthMismatch {
+            name,
+            expected: 3,
+            got,
+        })
+    };
     assert_eq!(balance_point_batch(&a, &two, &a, &mut ok), e("gains", 2));
     assert_eq!(balance_point_batch(&a, &a, &two, &mut ok), e("ua", 2));
     assert_eq!(balance_point_batch(&a, &a, &a, &mut short), e("out", 2));
-    assert_eq!(degree_day_energy_batch(&a, &two, &a, &mut ok), e("degree_days", 2));
+    assert_eq!(
+        degree_day_energy_batch(&a, &two, &a, &mut ok),
+        e("degree_days", 2)
+    );
     assert_eq!(degree_day_energy_batch(&a, &a, &a, &mut short), e("out", 2));
-    assert_eq!(ua_from_energy_batch(&a, &a, &two, &mut ok), e("efficiency", 2));
-    assert_eq!(air_changes_per_hour_batch(&a, &two, &mut ok), e("volume", 2));
+    assert_eq!(
+        ua_from_energy_batch(&a, &a, &two, &mut ok),
+        e("efficiency", 2)
+    );
+    assert_eq!(
+        air_changes_per_hour_batch(&a, &two, &mut ok),
+        e("volume", 2)
+    );
     assert_eq!(air_changes_per_hour_batch(&a, &a, &mut short), e("out", 2));
     assert_eq!(ok, [sentinel; 3]);
     assert_eq!(short, [sentinel; 2]);
