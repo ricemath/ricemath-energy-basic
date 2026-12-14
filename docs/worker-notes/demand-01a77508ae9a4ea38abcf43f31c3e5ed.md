@@ -36,3 +36,4 @@ Perl tests passed. MATLAB generated-file, style, lint, metric and MEX C lint che
 Octave package tests are still running. They emitted a help-cache warning; waiting for their actual exit status before drawing a conclusion.
 - 2026-12-14T19:13:15Z launcher: no commit for 62 s; 1402 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .github/workflows/release.yml, docs/worker-notes/demand-01a77508ae9a4ea38abcf43f31c3e5ed.md.
 Confirmed the Octave runner uses quiet per-file tests, so silence alone is not a failure. Continue waiting for its exit status without changing repository files beyond these required notes.
+Octave quiet tests have not returned yet and produced no new output. The 117 new prerequisite tests are already verified under 10 seconds; leave the full gate intact.
