@@ -29,3 +29,4 @@ Full gate stopped with exit 2 at the isolated Go module check: git archive piped
 Confirmed the worker git shim creates a valid tar with --output, while its binary stdout pipeline fails. Rerunning the unchanged gate with an in-memory shell function that routes git archive through a temporary tar file and copies its exact bytes to stdout; other git commands delegate unchanged.
 The second full gate run is underway with the archive stdout transport workaround only. Build artifacts from the first run are available; no gate checks or source files were changed.
 The rerun has passed the early validation and lint stages and is replaying the cached Rust test suites successfully. The archive transport fix is confined to the gate process environment.
+The rerun passed Rust, C and WebAssembly checks again and is progressing through Python toward the previously blocked Go archive step. No repository workaround has been added.
