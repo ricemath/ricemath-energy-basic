@@ -451,6 +451,47 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
 )
 rm -rf "$tmp"
 
+export RICEMATH_ADA_OBJ="$PWD/target/ada"
+ada_have() { command -v "$1" >/dev/null 2>&1; }
+
+step "Ada: build with warnings as errors (ada/)"
+if ada_have gprbuild; then
+  gprbuild -q -P ada/ricemath_energy_basic.gpr
+else
+  echo "SKIPPED: gprbuild is missing; Ada build"
+fi
+
+step "Ada: gnatformat --check"
+if ada_have gnatformat; then
+  gnatformat --check -P ada/ricemath_energy_basic.gpr
+else
+  echo "SKIPPED: gnatformat is missing; Ada format check"
+fi
+
+step "Ada: gnatcheck with ada/gnatcheck.rules"
+if ada_have gnatcheck; then
+  gnatcheck -q -P ada/ricemath_energy_basic.gpr -rules -from=ada/gnatcheck.rules
+else
+  echo "SKIPPED: gnatcheck is missing; Ada rule check"
+fi
+
+step "Ada: gnatprove level 2 on the SPARK units"
+if ada_have gnatprove; then
+  gnatprove -P ada/ricemath_energy_basic.gpr --level=2 --warnings=error -q
+else
+  echo "SKIPPED: gnatprove is missing; Ada proof"
+fi
+
+step "Ada: AUnit tests for Float and Long_Float"
+if ada_have gprbuild && gprls -P aunit >/dev/null 2>&1; then
+  gprbuild -q -P ada/tests/ricemath_energy_basic_tests.gpr
+  out=$(target/ada/bin/run_tests)
+  printf '%s\n' "$out"
+  printf '%s\n' "$out" | grep -q 'OK' || fail "Ada tests did not pass"
+else
+  echo "SKIPPED: gprbuild or AUnit is missing; Ada tests"
+fi
+
 perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort; }
 
 step "Perl: perl -c and podchecker (perl/)"
