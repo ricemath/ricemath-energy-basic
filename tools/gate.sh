@@ -522,6 +522,17 @@ mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-energy-basic-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_ENERGY_BASIC_LIB="$PWD/target/release/libricemath_energy_basic_capi.so" RICEMATH_ENERGY_BASIC_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
+step "Perl: standalone CPAN tarball test outside the repository"
+perl_src="$PWD/perl"
+perl_lib="$PWD/target/release/libricemath_energy_basic_capi.so"
+perl_build=$(mktemp -d)
+perl_unpack=$(mktemp -d)
+cp -r "$perl_src/." "$perl_build/"
+(cd "$perl_build" && perl Makefile.PL && make distcheck && make dist)
+tar -xzf "$perl_build/Math-RiceMath-EnergyBasic-v0.1.1.tar.gz" -C "$perl_unpack"
+(cd "$perl_unpack/Math-RiceMath-EnergyBasic-v0.1.1" && perl Makefile.PL && RICEMATH_ENERGYBASIC_LIB="$perl_lib" make test)
+rm -rf "$perl_build" "$perl_unpack"
+
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check
 

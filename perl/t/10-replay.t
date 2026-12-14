@@ -6,6 +6,11 @@ use FindBin qw($Bin);
 use lib "$Bin/lib";
 use Replay;
 
+# Given no results variable outside a git clone, when this test starts, then it skips.
+my $in_clone = -e "$Bin/../../.git";
+plan( skip_all => 'repository checkout required: RICEMATH_ENERGY_BASIC_RESULTS is not set' )
+    if !$in_clone && !$ENV{RICEMATH_ENERGY_BASIC_RESULTS};
+
 # Given no results variable, when this test starts, then it fails and names the variable.
 my $lines = Replay::fixture_lines();
 is( Replay::bits( Replay::decode('8000000000000000,3ff0000000000000') ),
