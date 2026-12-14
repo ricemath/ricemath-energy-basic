@@ -40,3 +40,4 @@ The third run has again passed Python and Go lint and race-detector tests. Await
 The isolated Go module check passed with the Python byte-stream workaround. Perl syntax, POD, lint and formatting checks passed, and its test suite is now running. No project gate change was needed.
 All 1,216 Perl tests passed. MATLAB generated-file and MISS_HIT checks passed; the gate is building the MEX gateway and running Octave tests next.
 Octave package tests are still running. The gate printed help-cache and shutdown diagnostics but has not exited; continue to await its explicit result.
+The Octave stage remains active without a new failure or final result. Excel focused tests, type checks and formatting are already green; waiting for the full gate's required final line.
