@@ -8,7 +8,7 @@ The C library is a thin layer over the Rust crate. It has no formula of its own.
 
 ## Install
 
-The C library is in this repository. It is in no package registry, so you build it from a checkout. You need a Rust toolchain (1.85 or newer) and a C compiler. The library supports Linux, and the build for a microcontroller is in the technical notes. Build the static and shared libraries from the repository root:
+The C library is in this repository. It is in no package registry. You can build it from a checkout or download a prebuilt archive. You need a Rust toolchain (1.85 or newer) and a C compiler. The library supports Linux, and the build for a microcontroller is in the technical notes. Build the static and shared libraries from the repository root:
 
 ```sh
 cargo build --release -p ricemath-energy-basic-capi
