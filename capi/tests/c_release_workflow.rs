@@ -36,7 +36,10 @@ fn tag_only(text: &str) -> bool {
         return false;
     };
     let job_fields = release.split("    steps:\n").next().unwrap_or_default();
-    job_fields.lines().filter(|line| line.starts_with("    if:")).eq([RELEASE_IF])
+    job_fields
+        .lines()
+        .filter(|line| line.starts_with("    if:"))
+        .eq([RELEASE_IF])
         && job_fields.contains("    needs: build\n")
         && job_fields.contains("    permissions:\n      contents: write\n")
         && !build.contains("gh release")
@@ -59,15 +62,24 @@ fn workflow_builds_five_targets_and_releases_only_tag_pushes() {
         "cargo build --offline --locked --release",
         "-p ricemath-energy-basic-capi",
         "capi/include/ricemath_energybasic.h",
-        "LICENSE-MIT", "LICENSE-APACHE", "NOTICE",
-        "libricemath_energy_basic_capi.so", "libricemath_energy_basic_capi.a",
-        "libricemath_energy_basic_capi.dylib", "ricemath_energy_basic_capi.dll",
-        "ricemath_energy_basic_capi.dll.lib", "ricemath_energy_basic_capi.lib",
+        "LICENSE-MIT",
+        "LICENSE-APACHE",
+        "NOTICE",
+        "libricemath_energy_basic_capi.so",
+        "libricemath_energy_basic_capi.a",
+        "libricemath_energy_basic_capi.dylib",
+        "ricemath_energy_basic_capi.dll",
+        "ricemath_energy_basic_capi.dll.lib",
+        "ricemath_energy_basic_capi.lib",
         "sha256sum -- *.tar.gz *.zip > SHA256SUMS.txt",
         "sha256sum -c SHA256SUMS.txt",
-        "gh release view", "gh release create", "gh release upload",
-        "--clobber", "${{ secrets.GITHUB_TOKEN }}",
-        "Cargo.toml", "${GITHUB_REF_NAME#c-}",
+        "gh release view",
+        "gh release create",
+        "gh release upload",
+        "--clobber",
+        "${{ secrets.GITHUB_TOKEN }}",
+        "Cargo.toml",
+        "${GITHUB_REF_NAME#c-}",
     ] {
         assert!(text.contains(required), "missing {required}");
     }
@@ -101,8 +113,13 @@ fn page_describes_prebuilt_archives_and_checksum_verification() {
         "## Prebuilt archives",
         "https://github.com/ricemath/ricemath-energy-basic/releases",
         "ricemath-energy-basic-capi-<version>-<target>",
-        ".tar.gz", ".zip", "sha256sum -c SHA256SUMS.txt",
-    ].into_iter().chain(TARGETS) {
+        ".tar.gz",
+        ".zip",
+        "sha256sum -c SHA256SUMS.txt",
+    ]
+    .into_iter()
+    .chain(TARGETS)
+    {
         assert!(text.contains(required), "missing {required}");
     }
 }

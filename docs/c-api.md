@@ -36,6 +36,44 @@ The include line is:
 
 The header is generated. Do not edit it by hand.
 
+## Prebuilt archives
+
+Download the archives from [GitHub Releases](https://github.com/ricemath/ricemath-energy-basic/releases).
+Each archive contains the C99 header in `include/` and the libraries in `lib/`.
+It also contains `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
+
+The archive name is `ricemath-energy-basic-capi-<version>-<target>.tar.gz`.
+Windows archives use `ricemath-energy-basic-capi-<version>-<target>.zip`.
+
+| Target | System | Libraries |
+|---|---|---|
+| `x86_64-unknown-linux-gnu` | Linux, x86-64 | Shared `.so` and static `.a` |
+| `aarch64-unknown-linux-gnu` | Linux, ARM64 | Shared `.so` and static `.a` |
+| `x86_64-apple-darwin` | macOS, Intel | Shared `.dylib` and static `.a` |
+| `aarch64-apple-darwin` | macOS, Apple silicon | Shared `.dylib` and static `.a` |
+| `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC | Shared `.dll`, import `.dll.lib`, and static `.lib` when built |
+
+Download `SHA256SUMS.txt` and all five archives from the same release.
+Put these files in one folder.
+Run this command in that folder before you extract an archive:
+
+```sh
+sha256sum -c SHA256SUMS.txt
+```
+
+Each archive must show `OK`.
+Use the header and libraries from the same archive.
+The link commands above also apply to Linux archives.
+Set the include path to the archive's `include/` folder.
+Set the library path to its `lib/` folder.
+
+Tag pushes with names `v<version>` or `c-v<version>` attach these files to a release.
+The tag version must equal the version in `Cargo.toml`.
+A manual workflow run builds archives for inspection.
+It does not upload files to a release.
+The workflow fixes archive entry order, times, and permissions.
+It uses a fixed Rust version and locked dependencies.
+
 ## Quick start
 
 This program gets a result. It computes the heating degree days of one day with the lowest temperature 5, the highest 20 and the base 15.5:
