@@ -24,3 +24,5 @@ Installed-wheel Python tests passed (11 tests). The full gate is now checking th
 pyo3 module tests passed (7 tests). Go build, vet and formatting checks passed, and Go lint checks are now running. No new edit is required.
 Go lint reports zero issues. The gate is running Go race-detector tests and benchmarks before the remaining binding checks.
 Go race-detector tests and benchmark checks passed. The gate is running the required Go cross-platform builds; no failure has stopped the gate.
+Required Go cross-platform builds are still running. Continue the authorized gate run and preserve the already passing minimal Excel formatting fix.
+Full gate stopped with exit 2 at the isolated Go module check: git archive piped to tar was not a valid archive. All earlier tests, including focused Excel replay, passed. Investigating the local archive transport without changing out-of-scope source files.
