@@ -14,3 +14,4 @@ Focused checkout tests pass: 7 files and 1,288 assertions, including documentati
 Core, C, WebAssembly, and doctests passed in the full gate. The gate is compiling the no_std host tests; the final Perl formatting scan and remaining binding checks are pending.
 - 2026-12-14T21:01:43Z launcher: no commit for 61 s; 446 s elapsed. Files changed so far: docs/worker-notes/demand-bab62ef0b4394745bea33de0f16acb88.md, perl/Makefile.PL, perl/t/00-dist.t, perl/t/01-smoke.t, perl/t/02-part2.t, perl/t/10-replay.t, perl/t/20-docs.t, perl/t/21-dist.t, perl/t/22-pages.t.
 All Perl formatting checks pass. Continue waiting for the single full-gate run; no test failure has required another source change.
+Continue the full gate: focused checkout and standalone Perl tests remain green; inspect the next gate output for completion or failures.
