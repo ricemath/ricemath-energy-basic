@@ -28,6 +28,7 @@ my %listed;
 open my $fh, '<', "$perl_dir/MANIFEST" or croak "cannot open MANIFEST: $!";
 while ( my $line = <$fh> ) {
     chomp $line;
+    $line =~ s{\s+.*\z}{}xms;
     next if $line eq q{};
     $listed{$line} = 1;
 }

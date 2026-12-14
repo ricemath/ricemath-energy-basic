@@ -6,3 +6,5 @@ Confirmed the retained Makefile.PL formatting mismatch; applied the configured f
 Focused Perl lint and distribution/smoke tests pass. The full offline gate is running. Repository detection currently assumes .git is a directory, so verify standalone and checkout test behavior before completion.
 A standalone MakeMaker build exposes generated Makefile/blib artifacts to t/00-dist.t. Exclude those artifacts, skip the checkout-only fallback assertion outside the repository, and recognize .git files as checkout markers.
 The full gate has passed prerequisites, lint, and the release C build. Run an independent pack/unpack make-test check now that the native library exists, including CPAN metadata validation.
+Focused lint passes after all edits, and the generated-build manifest regression now passes. The first metadata probe looked in the build directory after make dist removed it; corrected the probe to inspect META.json in the unpacked archive.
+The unpacked archive passes metadata validation and live FFI tests. Its MANIFEST adds comments after metadata filenames; fix t/00-dist.t to parse those entries correctly instead of treating comments as part of the path.
