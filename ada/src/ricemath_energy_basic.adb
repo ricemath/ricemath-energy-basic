@@ -2,6 +2,8 @@ package body Ricemath_Energy_Basic
   with SPARK_Mode => Off  --  Text building uses unconstrained strings.
 is
 
+   function Image (N : Natural) return String;
+
    function Image (N : Natural) return String is
       Raw : constant String := Natural'Image (N);
    begin

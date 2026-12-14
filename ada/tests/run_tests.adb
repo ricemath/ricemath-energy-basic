@@ -3,6 +3,7 @@ with AUnit.Reporter.Text;
 with AUnit.Run;
 with AUnit.Test_Caller;
 with AUnit.Test_Fixtures;
+with AUnit.Test_Suites;
 with Ricemath_Energy_Basic;
 
 procedure Run_Tests is
@@ -25,7 +26,7 @@ procedure Run_Tests is
    procedure Test_Invalid_Input_Text (F : in out Fixture) is
       pragma Unreferenced (F);
       E : constant Error :=
-        (Kind => Invalid_Input, Name => Name_T_Max'Access,
+        (Kind => Invalid_Input, Name => Name_T_Max'Unrestricted_Access,
          Reason => Why'Unrestricted_Access);
    begin
       Assert (Message (E) = "invalid input t_max: must be at least t_min",
@@ -44,7 +45,7 @@ procedure Run_Tests is
    procedure Test_Batch_Text (F : in out Fixture) is
       pragma Unreferenced (F);
       E : constant Batch_Error :=
-        (Kind => Length_Mismatch, Slice_Name => Slice'Access,
+        (Kind => Length_Mismatch, Slice_Name => Slice'Unrestricted_Access,
          Expected => 3, Got => 2);
    begin
       Assert (Message (E) = "slice out has length 2, expected 3",
@@ -77,4 +78,8 @@ procedure Run_Tests is
       return S;
    end Suite;
 
-end Basic_Suite;
+   procedure Run is new AUnit.Run.Test_Runner (Suite);
+   Reporter : AUnit.Reporter.Text.Text_Reporter;
+begin
+   Run (Reporter);
+end Run_Tests;
