@@ -31,3 +31,4 @@ Final full-gate validation is running with system Git. Focused regression tests 
 The final gate passed Rust, C and WebAssembly build/type stages again. Cached validation is progressing to Python and Go with the archive wrapper excluded.
 The final run passed Python package tests and built the wheel again. Waiting for Go, Perl, Octave and Excel validation to finish.
 Go standalone-module validation passed with system Git, confirming the prior archive fault was in the execution wrapper. Perl syntax, documentation and critic checks passed; remaining binding checks continue.
+Perl syntax, POD, critic and tidy checks passed. The Perl test suite is progressing without failure; Octave and Excel are next.
