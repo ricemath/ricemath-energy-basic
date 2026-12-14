@@ -1156,6 +1156,10 @@ use `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_styl
 directories, loads the installed package with checkout bindings removed from the path, checks both precisions, uninstalls it, and uses `onCleanup` to remove the temporary directories. The tests finish in under one minute. Run the full project gate before handing in a change; its final line must be
 `GATE GREEN`.
 
+The batch functions are in the Rust library only.
+
+Not in this language: balance_point_batch, degree_day_energy_batch, ua_from_energy_batch, air_changes_per_hour_batch, batch_kernel
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

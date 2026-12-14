@@ -98,6 +98,12 @@ Flow coefficients must match the chosen pressure, temperature, area and flow uni
 | [`balance_point`](#balance_point) | Balance temperature (°C) | Setpoint (°C), gains (W), heat loss coefficient (W/K) | Setpoint minus gains / heat loss coefficient. |
 | [`degree_day_energy`](#degree_day_energy) | Input energy (Wh) | Heat loss coefficient (W/K), DD, efficiency (dimensionless) | Converts days to hours; divides by efficiency. |
 | [`ua_from_energy`](#ua_from_energy) | Heat loss coefficient (W/K) | Input energy (Wh), DD, efficiency (dimensionless) | Inverse of degree-day energy. |
+| [`balance_point_batch`](#balance_point_batch) | One result per lane | Slices of the inputs of `balance_point`, an output slice | Same bits or error as the scalar function. |
+| [`degree_day_energy_batch`](#degree_day_energy_batch) | One result per lane | Slices of the inputs of `degree_day_energy`, an output slice | Same bits or error as the scalar function. |
+| [`ua_from_energy_batch`](#ua_from_energy_batch) | One result per lane | Slices of the inputs of `ua_from_energy`, an output slice | Same bits or error as the scalar function. |
+| [`air_changes_per_hour_batch`](#air_changes_per_hour_batch) | One result per lane | Slices of the inputs of `air_changes_per_hour`, an output slice | Same bits or error as the scalar function. |
+| [`batch_kernel`](#batch_kernel) | Kernel name | None | Returns `"scalar"`. |
+| [`BatchError`](#BatchError) | Length error | None | A slice has the wrong length; nothing is written. |
 | [`stack_pressure`](#stack_pressure) | Signed pressure difference (Pa) | Density (kg/m³), gravity (m/s²), height (m), absolute temperatures (K) | Height is relative to the neutral pressure plane. |
 | [`wind_pressure`](#wind_pressure) | Signed pressure difference (Pa) | Density (kg/m³), pressure coefficient (dimensionless), speed (m/s) | Pressure coefficient may be negative. |
 | [`power_law_flow`](#power_law_flow) | Signed flow (m³/s) | c (m³/s/Paⁿ), n (dimensionless), signed pressure difference (Pa) | Flow has the sign of pressure difference. |
@@ -1473,6 +1479,10 @@ The first release.
 ## Help
 
 To report a problem or ask a question, open an issue on the [issues page](https://github.com/ricemath/ricemath-energy-basic/issues).
+
+The batch functions are in the Rust library only.
+
+Not in this language: balance_point_batch, degree_day_energy_batch, ua_from_energy_batch, air_changes_per_hour_batch, batch_kernel
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

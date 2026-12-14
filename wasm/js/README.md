@@ -1093,6 +1093,10 @@ These notes are for people who build or check the package.
 - The repository checks run the native results through the module (`wasm/tests/replay.mjs`), compare the types (`wasm/tests/check-types.mjs`) and run the examples of this page (`wasm/tests/readme.mjs`).
 - Licence: MIT OR Apache-2.0, at your option. See LICENSE-MIT, LICENSE-APACHE and NOTICE in the package.
 
+The batch functions are in the Rust library only.
+
+Not in this language: balance_point_batch, degree_day_energy_batch, ua_from_energy_batch, air_changes_per_hour_batch, batch_kernel
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

@@ -210,6 +210,45 @@ Every function works in one consistent set of units. The library does not conver
 **It fails when:** `flow` or `volume` is not finite, `flow` is below 0, or `volume` is not greater than 0. It also fails when the result is not finite.
 **Method:** It multiplies the flow by 3600 seconds and divides by the volume.
 
+## Batch functions
+
+The batch functions are in the Rust library only. Each takes slices and writes one result for each lane. Each lane has the bits or the error of the scalar function. A slice of the wrong length gives a length error and nothing is written.
+
+### balance_point_batch
+**In plain words:** Runs `balance_point` over many inputs in one call.
+**Inputs:** `t_set`, `gains` and `ua` (slices of the same length) and `out` (a slice of results, same length).
+**Result:** Each lane of `out` holds the result or the error of `balance_point`.
+**It fails when:** A slice has the wrong length. A lane fails when the scalar function fails.
+**Method:** Each lane calls `balance_point` in order, in chunks of at most 64 lanes.
+
+### degree_day_energy_batch
+**In plain words:** Runs `degree_day_energy` over many inputs in one call.
+**Inputs:** `ua`, `degree_days` and `efficiency` (slices of the same length) and `out` (a slice of results, same length).
+**Result:** Each lane of `out` holds the result or the error of `degree_day_energy`.
+**It fails when:** A slice has the wrong length. A lane fails when the scalar function fails.
+**Method:** Each lane calls `degree_day_energy` in order, in chunks of at most 64 lanes.
+
+### ua_from_energy_batch
+**In plain words:** Runs `ua_from_energy` over many inputs in one call.
+**Inputs:** `energy`, `degree_days` and `efficiency` (slices of the same length) and `out` (a slice of results, same length).
+**Result:** Each lane of `out` holds the result or the error of `ua_from_energy`.
+**It fails when:** A slice has the wrong length. A lane fails when the scalar function fails.
+**Method:** Each lane calls `ua_from_energy` in order, in chunks of at most 64 lanes.
+
+### air_changes_per_hour_batch
+**In plain words:** Runs `air_changes_per_hour` over many inputs in one call.
+**Inputs:** `flow` and `volume` (slices of the same length) and `out` (a slice of results, same length).
+**Result:** Each lane of `out` holds the result or the error of `air_changes_per_hour`.
+**It fails when:** A slice has the wrong length. A lane fails when the scalar function fails.
+**Method:** Each lane calls `air_changes_per_hour` in order, in chunks of at most 64 lanes.
+
+### batch_kernel
+**In plain words:** Tells you which kernel the batch functions run.
+**Inputs:** None.
+**Result:** The text `scalar` in this version.
+**It fails when:** It does not fail.
+**Method:** It returns a fixed name.
+
 ## Blower-door fit
 
 ### power_law_fit
