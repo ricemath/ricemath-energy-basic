@@ -28,3 +28,4 @@ The cached gate rerun is finishing earlier stages. Final validation will resolve
 The cached rerun reached Python package checks after all Rust and C stages passed again. The known Python lint findings are unchanged.
 The cached rerun reproduced only the wrapper archive truncation. Started the full gate with the wrapper directory removed from PATH; Git resolves to /usr/bin/git. No repository gate step was changed.
 Final full-gate validation is running with system Git. Focused regression tests remain green (117 tests), and Bash/Node syntax checks passed.
+The final gate passed Rust, C and WebAssembly build/type stages again. Cached validation is progressing to Python and Go with the archive wrapper excluded.
