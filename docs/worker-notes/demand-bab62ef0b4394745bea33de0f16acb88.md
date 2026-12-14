@@ -36,3 +36,5 @@ The full gate stopped before Perl: the existing Go standalone step received inva
 Confirmed the launcher git shim returns an archive with a bad checksum. Run the remaining gate phases directly, then retry the complete gate with the system git selected for its read-only archive operation.
 The full gate retry uses system git to avoid the launcher archive corruption. Perl syntax, POD, critic, and formatting checks pass; continue watching the full retry and remaining binding phases.
 The full gate retry uses system git to avoid the launcher archive corruption. Perl syntax, POD, critic, and formatting checks pass; continue watching the full retry and remaining binding phases.
+The full gate retry uses system git to avoid the launcher archive corruption. Perl syntax, POD, critic, and formatting checks pass; continue watching the full retry and remaining binding phases.
+All eight Perl test files pass (1,301 assertions), and the gate standalone tarball test passes (1,054 assertions). The separate tail invocation hit a shell parsing error at MATLAB; verify the gate text and retry status before editing.
