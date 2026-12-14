@@ -23,3 +23,4 @@ All six focused Excel documentation tests passed in 0.54 seconds, including ever
 Installed-wheel Python tests passed (11 tests). The full gate is now checking the pyo3 module build, clippy and tests; Excel focused validation remains green.
 pyo3 module tests passed (7 tests). Go build, vet and formatting checks passed, and Go lint checks are now running. No new edit is required.
 Go lint reports zero issues. The gate is running Go race-detector tests and benchmarks before the remaining binding checks.
+Go race-detector tests and benchmark checks passed. The gate is running the required Go cross-platform builds; no failure has stopped the gate.
