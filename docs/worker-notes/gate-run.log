@@ -755,3 +755,30 @@ public function rustdoc sections: ok
    Compiling libm v0.2.16
     Checking ricemath-energy-basic v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-127237-fed8fe2c26fa44c5b90fbf7d26978c7d/demand-dcc25d9f87694d71a6b8b1f9841d00ad-20261214-165916/work)
     Checking ricemath-energy-basic-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-127237-fed8fe2c26fa44c5b90fbf7d26978c7d/demand-dcc25d9f87694d71a6b8b1f9841d00ad-20261214-165916/work/capi)
+    Checking ricemath-energy-basic-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-127237-fed8fe2c26fa44c5b90fbf7d26978c7d/demand-dcc25d9f87694d71a6b8b1f9841d00ad-20261214-165916/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 11.82s
+
+== lint standard v1
+lint standard v1: ok, 4 baseline exceptions
+lint standard v1: self-test ok (a clean copy passes; 8 mutations fail)
+
+== C lint v1
+   Compiling libm v0.2.16
+   Compiling ricemath-energy-basic v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-127237-fed8fe2c26fa44c5b90fbf7d26978c7d/demand-dcc25d9f87694d71a6b8b1f9841d00ad-20261214-165916/work)
+   Compiling ricemath-energy-basic-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-127237-fed8fe2c26fa44c5b90fbf7d26978c7d/demand-dcc25d9f87694d71a6b8b1f9841d00ad-20261214-165916/work/capi)
+    Finished `release` profile [optimized] target(s) in 7.61s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-127237-fed8fe2c26fa44c5b90fbf7d26978c7d/demand-dcc25d9f87694d71a6b8b1f9841d00ad-20261214-165916/work/capi/examples/example.c.
+1512 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-127237-fed8fe2c26fa44c5b90fbf7d26978c7d/demand-dcc25d9f87694d71a6b8b1f9841d00ad-20261214-165916/work/capi/tests/smoke.c.
+5633 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
