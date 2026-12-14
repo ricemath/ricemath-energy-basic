@@ -782,3 +782,7 @@ All checks passed!
 == shell lint v1
 
 == cargo test
+   Compiling libm v0.2.16
+   Compiling ricemath-energy-basic v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-127237-fed8fe2c26fa44c5b90fbf7d26978c7d/demand-dcc25d9f87694d71a6b8b1f9841d00ad-20261214-165916/work)
+   Compiling ricemath-energy-basic-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-127237-fed8fe2c26fa44c5b90fbf7d26978c7d/demand-dcc25d9f87694d71a6b8b1f9841d00ad-20261214-165916/work/capi)
+   Compiling ricemath-energy-basic-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-127237-fed8fe2c26fa44c5b90fbf7d26978c7d/demand-dcc25d9f87694d71a6b8b1f9841d00ad-20261214-165916/work/wasm)
