@@ -44,3 +44,4 @@ The Octave stage remains active without a new failure or final result. Excel foc
 Continuing to wait for the quiet Octave stage. No source changes have been made since the formatter fix, and no project checks have been weakened or skipped.
 About five minutes remain in the session budget. The minimal fix and focused Excel checks are complete; the full gate remains in Octave. Final diff whitespace checks pass, and no unrelated tracked source change is present.
 Running the unchanged Excel and XLL gate stages separately, without the final GATE GREEN marker, because the full gate is still in Octave. This gives direct binding evidence without claiming a complete gate prematurely.
+Focused Excel/XLL gate stages are running alongside the still-pending full gate. Keeping final status dependent on observed process exits and explicit results.
