@@ -32,6 +32,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 #![forbid(unsafe_code)]
 
+mod batch;
 mod error;
 mod float;
 mod kinds;
@@ -47,6 +48,10 @@ pub mod rc2;
 pub mod series;
 pub mod sine;
 
+pub use batch::{
+    BatchError, air_changes_per_hour_batch, balance_point_batch, batch_kernel,
+    degree_day_energy_batch, ua_from_energy_batch,
+};
 pub use error::Error;
 pub use float::Float;
 pub use kinds::{DailyMethod, DegreeDayKind, PowerLawFit, TwoNode};
