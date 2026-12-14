@@ -71,35 +71,18 @@ fn lanes_equal_scalar_f32() {
 fn wrong_length_errors_and_writes_nothing() {
     let a = [1.0_f64; 3];
     let sentinel = Ok(-5.0_f64);
-    let mut short = [sentinel; 2];
-    let mut ok = [sentinel; 3];
-    let two = [1.0_f64; 2];
-    let e = |name, got| {
-        Err(BatchError::LengthMismatch {
-            name,
-            expected: 3,
-            got,
-        })
-    };
-    assert_eq!(balance_point_batch(&a, &two, &a, &mut ok), e("gains", 2));
-    assert_eq!(balance_point_batch(&a, &a, &two, &mut ok), e("ua", 2));
-    assert_eq!(balance_point_batch(&a, &a, &a, &mut short), e("out", 2));
-    assert_eq!(
-        degree_day_energy_batch(&a, &two, &a, &mut ok),
-        e("degree_days", 2)
-    );
-    assert_eq!(degree_day_energy_batch(&a, &a, &a, &mut short), e("out", 2));
-    assert_eq!(
-        ua_from_energy_batch(&a, &a, &two, &mut ok),
-        e("efficiency", 2)
-    );
-    assert_eq!(
-        air_changes_per_hour_batch(&a, &two, &mut ok),
-        e("volume", 2)
-    );
-    assert_eq!(air_changes_per_hour_batch(&a, &a, &mut short), e("out", 2));
-    assert_eq!(ok, [sentinel; 3]);
-    assert_eq!(short, [sentinel; 2]);
+    let (mut s, mut o) = ([sentinel; 2], [sentinel; 3]);
+    let t = [1.0_f64; 2];
+    let e = |name, got| Err(BatchError::LengthMismatch { name, expected: 3, got });
+    assert_eq!(balance_point_batch(&a, &t, &a, &mut o), e("gains", 2));
+    assert_eq!(balance_point_batch(&a, &a, &t, &mut o), e("ua", 2));
+    assert_eq!(balance_point_batch(&a, &a, &a, &mut s), e("out", 2));
+    assert_eq!(degree_day_energy_batch(&a, &t, &a, &mut o), e("degree_days", 2));
+    assert_eq!(degree_day_energy_batch(&a, &a, &a, &mut s), e("out", 2));
+    assert_eq!(ua_from_energy_batch(&a, &a, &t, &mut o), e("efficiency", 2));
+    assert_eq!(air_changes_per_hour_batch(&a, &t, &mut o), e("volume", 2));
+    assert_eq!(air_changes_per_hour_batch(&a, &a, &mut s), e("out", 2));
+    assert_eq!((o, s), ([sentinel; 3], [sentinel; 2]));
     assert!(format!("{}", e("out", 2).unwrap_err()).contains("out"));
     assert_eq!(batch_kernel(), "scalar");
 }

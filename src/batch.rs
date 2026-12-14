@@ -1,9 +1,6 @@
 //! Batch functions: slices in, a slice out, one result for each lane.
-//!
-//! A lane has the same bits, or the same [`Error`], as the scalar function for that element.
-//! The input slices and the output slice must have the same length; if not, the function
-//! returns [`BatchError`] and writes nothing. The work runs in chunks of at most 64 lanes. No
-//! function here allocates.
+//! A lane has the bits, or the [`Error`], of the scalar function. All slices must have one
+//! length; if not, [`BatchError`] is returned and nothing is written. Chunks have at most 64 lanes.
 
 mod kernel;
 
@@ -33,7 +30,11 @@ pub enum BatchError {
 
 impl fmt::Display for BatchError {
     fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        let Self::LengthMismatch { name, expected, got } = self;
+        let Self::LengthMismatch {
+            name,
+            expected,
+            got,
+        } = self;
         write!(f, "slice {name} has length {got}, expected {expected}")
     }
 }
