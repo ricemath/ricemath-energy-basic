@@ -37,3 +37,4 @@ The third gate run uses a verified binary-preserving archive stream. Also runnin
 Direct Excel type, lint and formatting checks have completed; the full gate rerun is progressing through the already passing WebAssembly and Python stages. The only lasting implementation edit remains assertion formatting.
 Confirmed direct Excel tsc, ESLint and full-folder Prettier checks all exit zero. Waiting for the full gate to reach and finish its remaining bindings.
 The third run has again passed Python and Go lint and race-detector tests. Awaiting the isolated Go module check with binary-preserving transport, then the later Perl, MATLAB, Excel and XLL checks.
+The isolated Go module check passed with the Python byte-stream workaround. Perl syntax, POD, lint and formatting checks passed, and its test suite is now running. No project gate change was needed.
