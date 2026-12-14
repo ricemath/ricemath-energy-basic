@@ -21,6 +21,15 @@ function test_docs(document)
                sprintf('Example output line %d: expected "%s", got "%s"', ...
                        index, want{index}, got{index}));
     end
+    % Each function section and the error program has a code block that a text block follows.
+    pairs = regexp(document, '```matlab\n([^`]*?)```\n```text\n([\s\S]*?)```', 'tokens');
+    assert(numel(pairs) >= 33, 'Missing function example blocks');
+    for index = 1:numel(pairs)
+        actual = evalc(pairs{index}{1});
+        assert(strcmp(actual, pairs{index}{2}), ...
+               sprintf('Page example %d: expected "%s", got "%s"', ...
+                       index, pairs{index}{2}, actual));
+    end
     [status, output] = system('python3 -I tools/matlab/gen_mex.py --list');
     assert(status, 0);
     for name = strsplit(strtrim(output), '\n')
