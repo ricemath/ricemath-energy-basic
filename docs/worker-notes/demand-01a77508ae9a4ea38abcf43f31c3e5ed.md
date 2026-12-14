@@ -20,3 +20,5 @@ Documentation, microcontroller, C smoke tests and examples passed. WebAssembly c
 - 2026-12-14T18:59:30Z launcher: no commit for 60 s; 578 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .github/workflows/release.yml, docs/worker-notes/demand-01a77508ae9a4ea38abcf43f31c3e5ed.md.
 The unchanged Python lint step reports existing I001 findings in test_backend_select.py and test_pyo3_parity.py, plus S102 in test_readme.py. Its existing shell && list permits the gate to continue. Those test files are outside the task edit scope; no lint was weakened.
 Python package tests passed (315 passed, 1 skipped). The maturin offline wheel build and installed-wheel replay passed (11 tests). Separate pyo3 checks are running.
+All 7 pyo3 package tests passed. Go build, vet, formatting, staticcheck and golangci-lint passed; race tests and benchmarks are running.
+Go race tests and benchmarks passed. Cross builds are running. The only reported findings so far are the existing Python lint findings recorded above.
