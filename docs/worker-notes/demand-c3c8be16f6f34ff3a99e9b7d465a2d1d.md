@@ -1,3 +1,3 @@
-# Worker notes: demand-c3c8be16f6f34ff3a99e9b7d465a2d1d
-
-- 2026-12-14T22:39:32Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: none.
+Plan: make the ada/ crate (alire.toml, gpr, gnatcheck.rules), a package with Version, error records, Message and kinds; AUnit tests; Ada gate steps in tools/gate.sh with SKIPPED lines; one AGENTS.md item.
+Why: owner decision D49, Ada port part 1.
+- Read src/error.rs, kinds.rs, batch.rs. The gate ends after the XLL steps; the Ada steps go after the Go steps.
