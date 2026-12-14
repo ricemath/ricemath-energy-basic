@@ -88,9 +88,9 @@ sub optional_path {
 
 sub find_library {
     my (%option) = @_;
-    my $os    = $option{os} // $^O;
-    my @names = library_names($os);
-    my $env   = $ENV{RICEMATH_ENERGYBASIC_LIB};
+    my $os       = $option{os} // $^O;
+    my @names    = library_names($os);
+    my $env      = $ENV{RICEMATH_ENERGYBASIC_LIB};
     $env = $ENV{RICEMATH_ENERGY_BASIC_LIB} if !defined $env || $env eq q{};
     if ( defined $env && $env ne q{} ) {
         return $env if -f $env;
