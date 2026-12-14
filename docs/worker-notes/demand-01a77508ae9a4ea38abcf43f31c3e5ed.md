@@ -27,3 +27,4 @@ Reproduced the archive fault: the execution wrapper truncates git archive output
 The cached gate rerun is finishing earlier stages. Final validation will resolve system tools before the output-limiting wrapper so the binary archive stream remains intact.
 The cached rerun reached Python package checks after all Rust and C stages passed again. The known Python lint findings are unchanged.
 The cached rerun reproduced only the wrapper archive truncation. Started the full gate with the wrapper directory removed from PATH; Git resolves to /usr/bin/git. No repository gate step was changed.
+Final full-gate validation is running with system Git. Focused regression tests remain green (117 tests), and Bash/Node syntax checks passed.
