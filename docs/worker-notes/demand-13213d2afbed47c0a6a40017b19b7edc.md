@@ -26,3 +26,4 @@ Go lint reports zero issues. The gate is running Go race-detector tests and benc
 Go race-detector tests and benchmark checks passed. The gate is running the required Go cross-platform builds; no failure has stopped the gate.
 Required Go cross-platform builds are still running. Continue the authorized gate run and preserve the already passing minimal Excel formatting fix.
 Full gate stopped with exit 2 at the isolated Go module check: git archive piped to tar was not a valid archive. All earlier tests, including focused Excel replay, passed. Investigating the local archive transport without changing out-of-scope source files.
+Confirmed the worker git shim creates a valid tar with --output, while its binary stdout pipeline fails. Rerunning the unchanged gate with an in-memory shell function that routes git archive through a temporary tar file and copies its exact bytes to stdout; other git commands delegate unchanged.
