@@ -31,3 +31,4 @@ The second full gate run is underway with the archive stdout transport workaroun
 The rerun has passed the early validation and lint stages and is replaying the cached Rust test suites successfully. The archive transport fix is confined to the gate process environment.
 The rerun passed Rust, C and WebAssembly checks again and is progressing through Python toward the previously blocked Go archive step. No repository workaround has been added.
 Python ctypes tests passed again (315 passed, one skipped). The wheel build also passed, and the full gate continues with the installed package checks.
+Python installed-wheel and pyo3 tests passed again, followed by Go lint with zero issues. Continuing the unchanged gate through Go tests and isolated module validation.
