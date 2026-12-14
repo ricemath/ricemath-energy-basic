@@ -66,11 +66,9 @@ fn run2<T: Float>(
 ) -> Result<(), BatchError> {
     same(names[1], a.len(), b.len())?;
     same(names[2], a.len(), out.len())?;
-    let mut i = 0;
-    for o in out.chunks_mut(kernel::CHUNK) {
-        let n = o.len();
-        kernel::lanes2(f, &a[i..i + n], &b[i..i + n], o);
-        i += n;
+    let chunks = a.chunks(kernel::CHUNK).zip(b.chunks(kernel::CHUNK));
+    for ((ca, cb), o) in chunks.zip(out.chunks_mut(kernel::CHUNK)) {
+        kernel::lanes2(f, ca, cb, o);
     }
     Ok(())
 }
@@ -85,17 +83,13 @@ fn run3<T: Float>(
     same(names[1], n0, ins[1].len())?;
     same(names[2], n0, ins[2].len())?;
     same(names[3], n0, out.len())?;
-    let mut i = 0;
-    for o in out.chunks_mut(kernel::CHUNK) {
-        let n = o.len();
-        kernel::lanes3(
-            f,
-            &ins[0][i..i + n],
-            &ins[1][i..i + n],
-            &ins[2][i..i + n],
-            o,
-        );
-        i += n;
+    let [a, b, c] = ins;
+    let chunks = a
+        .chunks(kernel::CHUNK)
+        .zip(b.chunks(kernel::CHUNK))
+        .zip(c.chunks(kernel::CHUNK));
+    for (((ca, cb), cc), o) in chunks.zip(out.chunks_mut(kernel::CHUNK)) {
+        kernel::lanes3(f, ca, cb, cc, o);
     }
     Ok(())
 }

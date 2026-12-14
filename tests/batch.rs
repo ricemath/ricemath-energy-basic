@@ -18,7 +18,7 @@ fn column<T: Float>(n: usize, seed: usize, bad: Option<(usize, f64)>) -> Vec<T> 
         .map(|i| {
             let v = match bad {
                 Some((at, x)) if at == i => x,
-                _ => 1.0 + ((i * 7 + seed * 13) % 29) as f64 * 0.37,
+                _ => 1.0 + f64::from(u32::try_from((i * 7 + seed * 13) % 29).unwrap_or(0)) * 0.37,
             };
             T::from_f64(v)
         })
