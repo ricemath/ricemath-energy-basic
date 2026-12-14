@@ -22,3 +22,4 @@ The unchanged Python lint step reports existing I001 findings in test_backend_se
 Python package tests passed (315 passed, 1 skipped). The maturin offline wheel build and installed-wheel replay passed (11 tests). Separate pyo3 checks are running.
 All 7 pyo3 package tests passed. Go build, vet, formatting, staticcheck and golangci-lint passed; race tests and benchmarks are running.
 Go race tests and benchmarks passed. Cross builds are running. The only reported findings so far are the existing Python lint findings recorded above.
+The first gate run exited 2 at the existing Go standalone archive pipeline: tar rejected the git archive stream. A direct archive immediately afterward produced a valid 972800-byte tar. Check the pipeline and rerun the gate; no workflow install fault has appeared.
