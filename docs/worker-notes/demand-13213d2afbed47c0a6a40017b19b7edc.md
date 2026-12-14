@@ -43,3 +43,4 @@ Octave package tests are still running. The gate printed help-cache and shutdown
 The Octave stage remains active without a new failure or final result. Excel focused tests, type checks and formatting are already green; waiting for the full gate's required final line.
 Continuing to wait for the quiet Octave stage. No source changes have been made since the formatter fix, and no project checks have been weakened or skipped.
 About five minutes remain in the session budget. The minimal fix and focused Excel checks are complete; the full gate remains in Octave. Final diff whitespace checks pass, and no unrelated tracked source change is present.
+Running the unchanged Excel and XLL gate stages separately, without the final GATE GREEN marker, because the full gate is still in Octave. This gives direct binding evidence without claiming a complete gate prematurely.
