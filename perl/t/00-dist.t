@@ -64,7 +64,18 @@ my $workflow_root = -f '.github/workflows/cpan.yml' ? '.'
     : -f '../.github/workflows/cpan.yml'            ? '..'
     :                                                 undef;
 if ( defined $workflow_root ) {
-    my $wf_path = "$workflow_root/.github/workflows/cpan.yml";
+    check_workflow($workflow_root);
+}
+else {
+    ok( 1, 'no repository checkout: the workflow checks are skipped' );
+}
+
+done_testing;
+
+# Repository only: checks the publish workflow text.
+sub check_workflow {
+    my ($root) = @_;
+    my $wf_path = "$root/.github/workflows/cpan.yml";
     ok( -f $wf_path, 'the CPAN publish workflow exists' );
     open my $wfh, '<', $wf_path or croak "cannot open $wf_path: $!";
     my $wf = do { local $/ = undef; <$wfh> };
@@ -78,15 +89,14 @@ if ( defined $workflow_root ) {
     like( $wf, qr{make\s+test}xms, 'the workflow tests the unpacked tarball' );
     my ($test_job)    = $wf =~ m{^[ ]{2}test:\n(.*?)^[ ]{2}publish:}xms;
     my ($publish_job) = $wf =~ m{^[ ]{2}publish:\n(.*)\z}xms;
+    $publish_job //= q{};
     ok( defined $test_job && $test_job !~ m{cpan-upload}xms, 'the test job never uploads' );
-    like( $publish_job // q{}, qr{cpan-upload}xms, 'the publish job runs cpan-upload' );
-    like( $wf,
-        qr{if:\s*github[.]event_name\s*==\s*'push'\s*&&\s*\(startsWith\(github[.]ref,\s*'refs/tags/v'\)\s*\|\|\s*startsWith\(github[.]ref,\s*'refs/tags/perl-v'\)\)}xms,
+    like( $publish_job, qr{cpan-upload}xms, 'the publish job runs cpan-upload' );
+    my $push_only = qr{if:\s*github[.]event_name\s*==\s*'push'}xms;
+    my $tag_v     = qr{startsWith\(github[.]ref,\s*'refs/tags/v'\)}xms;
+    my $tag_perl  = qr{startsWith\(github[.]ref,\s*'refs/tags/perl-v'\)}xms;
+    ok( $publish_job =~ $push_only && $publish_job =~ $tag_v && $publish_job =~ $tag_perl,
         'the publish job runs only on v* and perl-v* tag pushes' );
+    return;
 }
-else {
-    ok( 1, 'no repository checkout: the workflow checks are skipped' );
-}
-
-done_testing;
 1;
