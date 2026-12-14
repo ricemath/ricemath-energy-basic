@@ -2703,6 +2703,10 @@ Newest first. The full list is in https://github.com/ricemath/ricemath-energy-ba
 
 Report a fault or ask a question on the issues page: https://github.com/ricemath/ricemath-energy-basic/issues
 
+The batch functions are in the Rust library only.
+
+Not in this language: balance_point_batch, degree_day_energy_batch, ua_from_energy_batch, air_changes_per_hour_batch, batch_kernel
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

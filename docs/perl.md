@@ -1780,6 +1780,10 @@ there. The full gate must end with `GATE GREEN`.
 
 The functions that the library root does not export (the triangle and bin methods, the regression and series helpers, the simulations and the wind and flow helpers) have a section with the call, the argument names and the result, taken from the API table of the binding.
 
+The batch functions are in the Rust library only.
+
+Not in this language: balance_point_batch, degree_day_energy_batch, ua_from_energy_batch, air_changes_per_hour_batch, batch_kernel
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
