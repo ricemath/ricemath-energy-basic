@@ -13,3 +13,4 @@ No new failures have appeared during the no_std compilation. The page checker an
 The gate is still building the no_std test targets with no error output. Continue waiting for the required complete gate result.
 Checking running process activity while the no_std build is quiet, then continuing to wait for gate results. No additional edits are indicated by the checks so far.
 The no_std unit, integration and documentation tests passed. The gate has advanced to cargo documentation and subsequent binding checks; a Cargo cache lock warning appeared but no test failed.
+Cargo is documenting the core, C API and WebAssembly packages. No further changes are needed; awaiting completion of the remaining gate stages.
