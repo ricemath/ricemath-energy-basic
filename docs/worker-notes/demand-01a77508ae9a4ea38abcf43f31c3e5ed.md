@@ -18,3 +18,4 @@ The gate continues through the existing Rust tests with no reported failure. No 
 Rust workspace tests, no_std host tests, and doctests passed. The gate is running documentation and cross-target checks before bindings.
 Documentation, microcontroller, C smoke tests and examples passed. WebAssembly compilation and type checks passed; binding validation continues.
 - 2026-12-14T18:59:30Z launcher: no commit for 60 s; 578 s elapsed. Files changed so far: .github/workflows/ci.yml, .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .github/workflows/release.yml, docs/worker-notes/demand-01a77508ae9a4ea38abcf43f31c3e5ed.md.
+The unchanged Python lint step reports existing I001 findings in test_backend_select.py and test_pyo3_parity.py, plus S102 in test_readme.py. Its existing shell && list permits the gate to continue. Those test files are outside the task edit scope; no lint was weakened.
