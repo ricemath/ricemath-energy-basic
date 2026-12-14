@@ -6,12 +6,33 @@ This library does the small sums that a building energy study needs. You give it
 
 ## Install
 
-`Math::RiceMath::EnergyBasic` version 0.1.1 is in the `perl/` folder of this repository. It is not on CPAN. Build it from a checkout.
+`Math::RiceMath::EnergyBasic` version 0.1.1 is in the `perl/` folder of this repository. The CPAN release is published from a release tag. Install it with `cpanm` as shown below, or build it from a checkout.
 
 - **Perl:** version 5.20 or later.
 - **Platforms:** Linux (shared library `.so`) and macOS (`.dylib`). The loader uses Unix shared library names. Windows is not supported.
 - **Perl module needed:** `FFI::Platypus` version 2.00 or later. The tests also need `Test2::V0`.
-- **Rust:** needed only to build the C library once. A built library needs no Rust.
+- **C library needed:** `libricemath_energy_basic_capi.so` (or `.dylib` on macOS). Use a prebuilt file from the releases page, or build it once with Rust.
+
+### Install from CPAN
+
+Install the module with `cpanm`. The module page is on MetaCPAN: [https://metacpan.org/pod/Math::RiceMath::EnergyBasic](https://metacpan.org/pod/Math::RiceMath::EnergyBasic).
+
+```sh
+cpanm Math::RiceMath::EnergyBasic
+```
+
+The CPAN tarball does not contain the C library. Get the library first, then set its path:
+
+1. Download the prebuilt C library for your platform from [https://github.com/ricemath/ricemath-energy-basic/releases](https://github.com/ricemath/ricemath-energy-basic/releases).
+2. Either install the library in a system directory, or set `RICEMATH_ENERGYBASIC_LIB` to its absolute path:
+
+```sh
+export RICEMATH_ENERGYBASIC_LIB=/absolute/path/to/libricemath_energy_basic_capi.so
+```
+
+### Build from source
+
+Rust is needed only to build the C library once. A built library needs no Rust.
 
 From the repository root, build the C library and run the example:
 
