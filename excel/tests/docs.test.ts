@@ -110,7 +110,11 @@ await test("Given each function section, when its example is replayed, then the 
   const sections = body.split(/^### `/m).length - 1;
   assert.equal(blocks.length, sections + 2, "one example per function and two in Quick start");
   for (const [, formula, shown] of blocks) {
-    assert.equal(await evalFormula(functions, formula ?? ""), shown, `docs/excel.md: ${formula ?? ""}`);
+    assert.equal(
+      await evalFormula(functions, formula ?? ""),
+      shown,
+      `docs/excel.md: ${formula ?? ""}`,
+    );
   }
 });
 

@@ -2,3 +2,4 @@ Continue the existing Excel documentation implementation and preserve its accept
 Inspect the project rules and the retained Prettier finding in excel/tests/docs.test.ts.
 Apply the smallest necessary correction, run focused checks, then run tools/gate.sh.
 Record results and any remaining limits here before handing the work back.
+Reproduced the retained Prettier failure using the gate's installed formatter; formatted the one assertion without changing behavior. tools/check_pages.py passes. Starting the full gate to build the binding and replay examples.
