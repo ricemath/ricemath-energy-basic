@@ -32,3 +32,4 @@ The final gate passed Rust, C and WebAssembly build/type stages again. Cached va
 The final run passed Python package tests and built the wheel again. Waiting for Go, Perl, Octave and Excel validation to finish.
 Go standalone-module validation passed with system Git, confirming the prior archive fault was in the execution wrapper. Perl syntax, documentation and critic checks passed; remaining binding checks continue.
 Perl syntax, POD, critic and tidy checks passed. The Perl test suite is progressing without failure; Octave and Excel are next.
+Perl tests passed. MATLAB generated-file, style, lint, metric and MEX C lint checks passed. Octave gateway tests are running.
