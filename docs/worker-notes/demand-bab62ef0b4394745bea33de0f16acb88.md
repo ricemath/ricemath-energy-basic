@@ -9,3 +9,4 @@ The full gate has passed prerequisites, lint, and the release C build. Run an in
 Focused lint passes after all edits, and the generated-build manifest regression now passes. The first metadata probe looked in the build directory after make dist removed it; corrected the probe to inspect META.json in the unpacked archive.
 The unpacked archive passes metadata validation and live FFI tests. Its MANIFEST adds comments after metadata filenames; fix t/00-dist.t to parse those entries correctly instead of treating comments as part of the path.
 The exact standalone gate commands are rerunning with the corrected manifest parser. Full-gate Rust test compilation is still active; no further source changes are planned unless a check fails.
+Standalone pack/unpack make test passes: 8 files and 1,054 assertions, with repository-only tests skipped as intended. Focused checkout tests now exercise documentation and packaging with .git file detection enabled.
