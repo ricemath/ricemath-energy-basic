@@ -1,0 +1,40 @@
+package main;
+use strict;
+use warnings;
+use Carp qw(croak);
+use Test2::V0;
+use FindBin qw($Bin);
+use File::Spec;
+use File::Temp qw(tempfile);
+use Math::RiceMath::EnergyBasic ();
+
+# Given each example block of docs/perl.md, when the program runs, then its output equals the text block after it.
+my $root = File::Spec->rel2abs("$Bin/../..");
+open my $fh, '<', "$root/docs/perl.md" or croak "Cannot read docs/perl.md: $!";
+my $doc = do { local $/ = undef; <$fh> };
+close $fh or croak 'Cannot close docs/perl.md';
+
+# An example is a perl block and a text block after it, each indented by two spaces or not.
+my @pairs;
+while ( $doc =~ m{^([ ]*)```perl\n(.*?)^\1```\n\n\1```text\n(.*?)^\1```$}xmsg ) {
+    my ( $indent, $code, $want ) = ( $1, $2, $3 );
+    if ( length $indent ) { s{^\Q$indent\E}{}xmsg for $code, $want; }
+    push @pairs, [ $code, $want ];
+}
+ok( scalar(@pairs) >= 30, 'the page has the example blocks (' . scalar(@pairs) . ')' );
+
+my $n = 0;
+for my $pair (@pairs) {
+    my ( $code, $want ) = @{$pair};
+    $n++;
+    my ( $tmp, $name ) = tempfile( SUFFIX => '.pl', UNLINK => 1 );
+    print {$tmp} $code or croak 'Cannot write example';
+    close $tmp or croak 'Cannot close example';
+    open my $pipe, '-|', $^X, "-I$root/perl/lib", $name or croak "Cannot run example: $!";
+    my $got = do { local $/ = undef; <$pipe> };
+    close $pipe;
+    is( $?,   0,     "example $n exits successfully" );
+    is( $got, $want, "example $n output equals the page" );
+}
+done_testing;
+1;

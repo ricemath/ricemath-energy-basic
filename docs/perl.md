@@ -1605,7 +1605,7 @@ Arrays are array references, without a length argument. `kind` is `0` (heating) 
 
   | Name | Type | Unit | Meaning | Limits |
   |---|---|---|---|---|
-  | `days` | array reference | same unit as the other inputs | a list of pairs `[t_min | t_max]`; at least one pair; `t_max` not below `t_min` |
+  | `days` | array reference | same unit as `base` | list of pairs `[t_min, t_max]` | at least one pair; `t_max` not below `t_min` |
   | `base` | number | same unit as the other inputs | base temperature | finite number |
   | `kind` | integer | none | `0` heating or `1` cooling | `0` or `1` |
   | `method` | integer | none | `0` mean, `1` Met Office, `2` single sine | `0`, `1` or `2` |
