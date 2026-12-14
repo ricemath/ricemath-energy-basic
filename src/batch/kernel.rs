@@ -4,7 +4,6 @@
 use crate::error::Error;
 use crate::float::Float;
 
-/// The most lanes one kernel call handles.
 pub(crate) const CHUNK: usize = 64;
 
 /// Returns the name of the kernel that the batch functions run.
@@ -27,7 +26,6 @@ pub fn batch_kernel() -> &'static str {
     "scalar"
 }
 
-/// One chunk of a function of two inputs.
 pub(crate) fn lanes2<T: Float>(
     f: fn(T, T) -> Result<T, Error>,
     a: &[T],
@@ -39,7 +37,6 @@ pub(crate) fn lanes2<T: Float>(
     }
 }
 
-/// One chunk of a function of three inputs.
 pub(crate) fn lanes3<T: Float>(
     f: fn(T, T, T) -> Result<T, Error>,
     a: &[T],

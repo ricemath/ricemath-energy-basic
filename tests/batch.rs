@@ -25,6 +25,12 @@ fn column<T: Float>(n: usize, seed: usize, bad: Option<(usize, f64)>) -> Vec<T> 
         .collect()
 }
 
+fn chk<T: Float>(out: &[Result<T, Error>], scalar: impl Fn(usize) -> Result<T, Error>) {
+    for (i, r) in out.iter().enumerate() {
+        assert_eq!(bits(r), bits(&scalar(i)));
+    }
+}
+
 macro_rules! lanes_match {
     ($t:ty) => {{
         for &n in &COUNTS {
@@ -40,18 +46,14 @@ macro_rules! lanes_match {
                     column::<$t>(n, 3, None),
                 );
                 let mut out = vec![Ok(<$t as Float>::from_f64(0.0)); n];
-                macro_rules! chk {
-                    ($batch:ident($($v:ident),+), $f:ident) => {
-                        $batch($(&$v,)+ &mut out).unwrap();
-                        for i in 0..n {
-                            assert_eq!(bits(&out[i]), bits(&$f($($v[i]),+)));
-                        }
-                    };
-                }
-                chk!(balance_point_batch(a, b, c), balance_point);
-                chk!(degree_day_energy_batch(a, b, c), degree_day_energy);
-                chk!(ua_from_energy_batch(a, b, c), ua_from_energy);
-                chk!(air_changes_per_hour_batch(a, b), air_changes_per_hour);
+                balance_point_batch(&a, &b, &c, &mut out).unwrap();
+                chk(&out, |i| balance_point(a[i], b[i], c[i]));
+                degree_day_energy_batch(&a, &b, &c, &mut out).unwrap();
+                chk(&out, |i| degree_day_energy(a[i], b[i], c[i]));
+                ua_from_energy_batch(&a, &b, &c, &mut out).unwrap();
+                chk(&out, |i| ua_from_energy(a[i], b[i], c[i]));
+                air_changes_per_hour_batch(&a, &b, &mut out).unwrap();
+                chk(&out, |i| air_changes_per_hour(a[i], b[i]));
             }
         }
     }};
@@ -73,16 +75,25 @@ fn wrong_length_errors_and_writes_nothing() {
     let sentinel = Ok(-5.0_f64);
     let (mut s, mut o) = ([sentinel; 2], [sentinel; 3]);
     let t = [1.0_f64; 2];
-    let e = |name, got| Err(BatchError::LengthMismatch { name, expected: 3, got });
+    let e = |name, got| {
+        Err(BatchError::LengthMismatch {
+            name,
+            expected: 3,
+            got,
+        })
+    };
     assert_eq!(balance_point_batch(&a, &t, &a, &mut o), e("gains", 2));
     assert_eq!(balance_point_batch(&a, &a, &t, &mut o), e("ua", 2));
     assert_eq!(balance_point_batch(&a, &a, &a, &mut s), e("out", 2));
-    assert_eq!(degree_day_energy_batch(&a, &t, &a, &mut o), e("degree_days", 2));
+    assert_eq!(
+        degree_day_energy_batch(&a, &t, &a, &mut o),
+        e("degree_days", 2)
+    );
     assert_eq!(degree_day_energy_batch(&a, &a, &a, &mut s), e("out", 2));
     assert_eq!(ua_from_energy_batch(&a, &a, &t, &mut o), e("efficiency", 2));
     assert_eq!(air_changes_per_hour_batch(&a, &t, &mut o), e("volume", 2));
     assert_eq!(air_changes_per_hour_batch(&a, &a, &mut s), e("out", 2));
     assert_eq!((o, s), ([sentinel; 3], [sentinel; 2]));
-    assert!(format!("{}", e("out", 2).unwrap_err()).contains("out"));
+    assert!(e("out", 2).unwrap_err().to_string().contains("out"));
     assert_eq!(batch_kernel(), "scalar");
 }
