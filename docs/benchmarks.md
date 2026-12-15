@@ -1,0 +1,56 @@
+# Benchmarks of the batch functions
+
+Part 1 chose four batch functions. This document gives the time of each one for 64, 1,000 and
+100,000 elements.
+
+## Method
+
+- The unit is nanoseconds for each element. Less is better.
+- Each value is the best of five timed runs.
+- Column `loop`: a loop over the scalar function.
+- Column `batch scalar`: the batch function, built without the feature `simd`.
+- Column `batch avx2`: the batch function, built with the feature `simd`.
+- The batch results have the same bits as the scalar functions. Speed is the only difference.
+
+## Setup
+
+- Processor family: x86-64, Intel 11th generation Core, with AVX2. Two threads were available.
+- Compiler: rustc 1.100.0, release profile.
+- The machine was not quiet. Runs vary by about 30 percent.
+
+## Command to repeat
+
+```sh
+cargo bench --offline --locked --bench batch
+cargo bench --offline --locked --features simd --bench batch
+```
+
+The first run gives the columns `loop` and `batch scalar`. The second run gives the column
+`batch avx2`. Each output line is: function, elements, method, nanoseconds for each element.
+
+## Table
+
+| function | elements | loop | batch scalar | batch avx2 |
+|---|---|---|---|---|
+| balance_point | 64 | 4.066 | 3.131 | 5.405 |
+| balance_point | 1000 | 3.948 | 3.667 | 5.715 |
+| balance_point | 100000 | 4.191 | 3.463 | 5.769 |
+| degree_day_energy | 64 | 6.971 | 5.688 | 6.020 |
+| degree_day_energy | 1000 | 7.909 | 6.449 | 5.713 |
+| degree_day_energy | 100000 | 9.556 | 6.334 | 6.178 |
+| ua_from_energy | 64 | 6.083 | 5.335 | 6.198 |
+| ua_from_energy | 1000 | 5.705 | 5.026 | 9.386 |
+| ua_from_energy | 100000 | 6.090 | 5.532 | 9.121 |
+| air_changes_per_hour | 64 | 4.409 | 4.050 | 5.714 |
+| air_changes_per_hour | 1000 | 4.307 | 3.769 | 7.144 |
+| air_changes_per_hour | 100000 | 5.224 | 4.688 | 5.886 |
+
+## Reading the table
+
+- The gain is smaller than expected. The batch with the scalar kernel is about 10 to 35 percent
+  faster than the loop.
+- The AVX2 kernel is not faster than the scalar kernel in this run. Only `degree_day_energy`
+  shows a small gain, and the noise is of the same size.
+- The kernels keep the operations and the order of the scalar code, with no fused multiply-add.
+  Each lane also checks its input and builds a `Result`. This work limits the gain.
+- Use the feature `simd` only after you measure your own data.

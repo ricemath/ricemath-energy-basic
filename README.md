@@ -30,6 +30,7 @@ ricemath-energy-basic = "0.1"
 - Supported Rust version: 1.85 or newer.
 - Supported platforms: every platform that Rust supports, with or without the standard library. The results have the same bits on every platform.
 - For `no_std`, use `ricemath-energy-basic = { version = "0.1", default-features = false }`.
+- Feature `simd` (off by default): `ricemath-energy-basic = { version = "0.1", features = ["simd"] }`. It turns on AVX2 (x86-64) and NEON (ARM64) kernels for the batch functions. It needs `unsafe` code inside the crate; without the feature, no `unsafe` code is compiled. Results have the same bits with and without it. The gain can be small: see `docs/benchmarks.md`.
 - The package name is `ricemath-energy-basic`. The Rust import name is `ricemath_energy_basic`.
 - The import line for one function is `use ricemath_energy_basic::hdd_mean;`.
 
