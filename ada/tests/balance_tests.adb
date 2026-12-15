@@ -1,9 +1,9 @@
 with AUnit.Assertions;
 with Fixture_Support;
 with Ricemath_Energy_Basic;
-with Ricemath_Energy_Basic.Float_Balance;
+with Ricemath_Energy_Basic.F32_Balance;
 with Ricemath_Energy_Basic.Generic_Balance;
-with Ricemath_Energy_Basic.Long_Float_Balance;
+with Ricemath_Energy_Basic.F64_Balance;
 
 package body Balance_Tests with SPARK_Mode => Off is  --  Test code uses floats.
 
@@ -50,8 +50,8 @@ package body Balance_Tests with SPARK_Mode => Off is  --  Test code uses floats.
    end Run_Replay;
 
    procedure Replay is
-      procedure Run_Float is new Run_Replay (Float, Float_Balance);
-      procedure Run_Long is new Run_Replay (Long_Float, Long_Float_Balance);
+      procedure Run_Float is new Run_Replay (Float, F32_Balance);
+      procedure Run_Long is new Run_Replay (Long_Float, F64_Balance);
    begin
       Run_Float;
       Run_Long;
@@ -96,8 +96,8 @@ package body Balance_Tests with SPARK_Mode => Off is  --  Test code uses floats.
    end Run_Properties;
 
    procedure Properties is
-      procedure Run_Float is new Run_Properties (Float, Float_Balance);
-      procedure Run_Long is new Run_Properties (Long_Float, Long_Float_Balance);
+      procedure Run_Float is new Run_Properties (Float, F32_Balance);
+      procedure Run_Long is new Run_Properties (Long_Float, F64_Balance);
    begin
       Run_Float;
       Run_Long;
@@ -124,12 +124,12 @@ package body Balance_Tests with SPARK_Mode => Off is  --  Test code uses floats.
             BB : constant Long_Float := Long_Float (B);
             DD : constant Long_Float := Long_Float (D);
          begin
-            Close (Float_Balance.Balance_Point (A, B, D).Value,
-                   Long_Float_Balance.Balance_Point (AA, BB, DD).Value);
-            Close (Float_Balance.Degree_Day_Energy (A, B, D).Value,
-                   Long_Float_Balance.Degree_Day_Energy (AA, BB, DD).Value);
-            Close (Float_Balance.Ua_From_Energy (A, B, D).Value,
-                   Long_Float_Balance.Ua_From_Energy (AA, BB, DD).Value);
+            Close (F32_Balance.Balance_Point (A, B, D).Value,
+                   F64_Balance.Balance_Point (AA, BB, DD).Value);
+            Close (F32_Balance.Degree_Day_Energy (A, B, D).Value,
+                   F64_Balance.Degree_Day_Energy (AA, BB, DD).Value);
+            Close (F32_Balance.Ua_From_Energy (A, B, D).Value,
+                   F64_Balance.Ua_From_Energy (AA, BB, DD).Value);
          end;
       end loop;
    end Float_Agrees_With_Long_Float;
@@ -173,8 +173,8 @@ package body Balance_Tests with SPARK_Mode => Off is  --  Test code uses floats.
    end Run_Invalid;
 
    procedure Invalid_Inputs is
-      procedure Run_Float is new Run_Invalid (Float, Float_Balance);
-      procedure Run_Long is new Run_Invalid (Long_Float, Long_Float_Balance);
+      procedure Run_Float is new Run_Invalid (Float, F32_Balance);
+      procedure Run_Long is new Run_Invalid (Long_Float, F64_Balance);
    begin
       Run_Float;
       Run_Long;
