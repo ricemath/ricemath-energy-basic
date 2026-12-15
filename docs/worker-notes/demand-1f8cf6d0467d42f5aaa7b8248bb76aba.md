@@ -7,3 +7,4 @@ Regression proof: the new POD test rejects the original task-base documentation 
 Full gate has passed Rust and C checks and reached WebAssembly. The Perl replay suite is still running; no new failure has been reported.
 All 1,449 Perl checks passed in 27 seconds, including replay, examples and POD coverage; podchecker and perltidy passed. Waiting for full gate and tarball stage.
 Budget recheck: 360 net added lines versus 400 allowed. All 60 paired entries retain both examples; executable code is unchanged. Gate is in Python tests.
+Gate has reached the offline Python wheel checks; the Perl-only checks remain green. No additional code changes are needed.
