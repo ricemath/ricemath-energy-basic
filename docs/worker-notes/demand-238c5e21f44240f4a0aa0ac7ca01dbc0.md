@@ -17,3 +17,4 @@ The full std SIMD suite and its doctests passed. The gate is compiling the no_st
 No failure has been reported while the no_std SIMD configuration compiles. Continuing the required full gate run.
 Still waiting for the no_std SIMD build; all completed checks are green. No files beyond the required CI lists, installs, target declaration and worker notes were changed.
 The no_std SIMD compilation remains in progress without errors. Waiting for ARM64 Clippy and QEMU gate steps rather than starting duplicate builds.
+The no_std SIMD build completed after five minutes. Its tests are passing; the gate will next lint host SIMD and run the ARM64 checks.
