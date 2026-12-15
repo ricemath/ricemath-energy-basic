@@ -51,10 +51,9 @@ package body Infil_Monthly_Tests with SPARK_Mode => Off is
       is (E.Kind = Invalid_Input and then E.Name.all = Name);
       procedure Properties is
          Tol : constant Real := 8.0 * H.Epsilon;
-         Big : Real := H.Max;
-         Nan : Real;
+         Nan : Real := H.Max;
       begin
-         Nan := Big * 2.0;
+         Nan := Nan * Nan;
          for Dt of Vals'[0.0, 0.125, 3.5, 17.0, 144.0] loop
             declare
                Q : constant I.Result := I.Sherman_Grimsrud_Flow (1.25, Dt, 2.5, 0.375, 0.625);
