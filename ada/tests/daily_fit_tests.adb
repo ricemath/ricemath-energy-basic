@@ -262,7 +262,7 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
    begin
       Assert (abs (Long_Float (D32.Hdd_Met_Office (-3.5, 9.25, 15.5).Value) -
         D64.Hdd_Met_Office (-3.5, 9.25, 15.5).Value) <= 0.0001, "daily precision agreement");
-      Assert (A.Error.Kind = Ok and B.Error.Kind = Ok and then
+      Assert (A.Error.Kind = Ok and then B.Error.Kind = Ok and then
         abs (Long_Float (A.Value.C) - B.Value.C) <= 0.0001 * abs B.Value.C and then
         abs (Long_Float (A.Value.N) - B.Value.N) <= 0.0001 * abs B.Value.N and then
         abs (Long_Float (A.Value.R_Squared) - B.Value.R_Squared) <= 0.0001, "fit precision agreement");
