@@ -35,3 +35,4 @@ Repeat Rust, ARM64, C and WebAssembly checks passed; Python tests are running ag
 The standalone Go module check passed with system git, confirming a launcher shim issue. The repeat gate reached Ada checks after Python and Go checks passed.
 Perl lint and 1,449 checkout tests passed. Existing Ada tool-dependent checks were skipped by unchanged gate rules; standalone Perl checks are running.
 Standalone Perl tests passed (1,191 tests). MATLAB generated-file and style/lint checks passed; the gate is in Octave package and MEX tests.
+The Octave package/MEX step is still running with no new output. No additional repository changes have been made during validation.
