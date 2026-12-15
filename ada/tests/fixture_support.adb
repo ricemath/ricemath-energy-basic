@@ -118,12 +118,41 @@ package body Fixture_Support is
       package Helpers is new Ricemath_Energy_Basic.Generic_Float_Helpers (Real);
       use Ricemath_Energy_Basic;
 
+      function Convert (Text : String) return Real is
+         V : constant Long_Float := Number (Text);
+      begin
+         if Long_Float_Helpers.Is_Finite (V) then
+            return Real (V);
+         elsif Real'Size = 32 then
+            declare
+               function Decode is new Ada.Unchecked_Conversion
+                 (Interfaces.Unsigned_32, Real);
+            begin
+               if Text = "nan" then
+                  return Decode (16#7FC0_0000#);
+               elsif Text = "inf" then
+                  return Decode (16#7F80_0000#);
+               end if;
+               return Decode (16#FF80_0000#);
+            end;
+         else
+            declare
+               function Decode is new Ada.Unchecked_Conversion
+                 (Interfaces.Unsigned_64, Real);
+               function Encode is new Ada.Unchecked_Conversion
+                 (Long_Float, Interfaces.Unsigned_64);
+            begin
+               return Decode (Encode (V));
+            end;
+         end if;
+      end Convert;
+
       function Args (Text : String) return Numbers.Vector is
          Values : Numbers.Vector;
       begin
          if Text /= "-" then
             for Part of Split (Text, ';') loop
-               Values.Append (Real (Number (Part)));
+               Values.Append (Convert (Part));
             end loop;
          end if;
          return Values;
