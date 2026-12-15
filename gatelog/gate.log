@@ -3250,4 +3250,11 @@ s....................................................................... [ 22%]
 📡 Using build options features, bindings from pyproject.toml
 📦 Including files matching "pyrmathenergybasic/_lib/*"
 📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathenergybasic-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
-...
+...........                                                              [100%]
+11 passed in 6.61s
+
+== Python: pyo3 module build, clippy and tests (python/pyo3)
+.......                                                                  [100%]
+7 passed in 9.44s
+
+== Go: build, vet, standard library only (go/)
