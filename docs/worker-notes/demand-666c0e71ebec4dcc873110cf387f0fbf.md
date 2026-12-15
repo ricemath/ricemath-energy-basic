@@ -16,3 +16,4 @@ The gate passed Rust no_std builds and entered the C and WebAssembly binding che
 C and WebAssembly checks passed. The gate reported pre-existing Python lint findings in three out-of-scope test files and continued; I have not edited those files. Awaiting its final result.
 The Python package and wheel tests passed (315 and 11 tests). The gate continues through the remaining bindings; Ada code and its focused replay remain complete.
 The additional Python checks and Go static checks passed. The gate is running Go race tests; the only reported lint findings remain in existing Python tests outside this row.
+The full gate exited 2 at the Go standalone-module archive extraction: tar rejected git archive output. No GATE GREEN was reached. Running the declared Ada build, format, lint, proof, and AUnit steps directly to isolate this row's verification.
