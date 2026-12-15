@@ -2509,3 +2509,83 @@ all doctests ran in 0.81s; merged doctests compilation took 0.78s
 
 == ARM64 NEON: clippy and batch tests under QEMU
    Compiling libm v0.2.16
+    Checking ricemath-energy-basic v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-131992-0ed1d145578a4fd088f166244a506bf4/demand-9659355f34a6438aa4b84db5c287dcff-20261215-075549/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.23s
+   Compiling libm v0.2.16
+   Compiling ricemath-energy-basic v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-131992-0ed1d145578a4fd088f166244a506bf4/demand-9659355f34a6438aa4b84db5c287dcff-20261215-075549/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 2.94s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-energy-basic/31607e34f2b02abf/out/batch-31607e34f2b02abf)
+
+running 4 tests
+test dispatch_matches_processor_and_feature ... ok
+test wrong_length_errors_and_writes_nothing ... ok
+test lanes_equal_scalar_f32 ... ok
+test lanes_equal_scalar_f64 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.19s
+
+   Compiling ricemath-energy-basic v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-131992-0ed1d145578a4fd088f166244a506bf4/demand-9659355f34a6438aa4b84db5c287dcff-20261215-075549/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.73s
+     Running unittests src/lib.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-energy-basic/dc4f7ccded7f4ee2/out/ricemath_energy_basic-dc4f7ccded7f4ee2)
+
+running 19 tests
+test daily::tests::cases_of_the_met_office_method ... ok
+test daily::tests::errors ... ok
+test daily::tests::heating_minus_cooling_is_base_minus_mean ... ok
+test error::tests::checks ... ok
+test error::tests::days_and_values ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test error::tests::errors_display ... ok
+test float::tests::libm_functions_are_used ... ok
+test rc1::tests::step_limits ... ok
+test rc1::tests::errors ... ok
+test simd::batch_cases::dispatch_matches_processor_and_feature ... ok
+test rc2::mutant_tests::diff_exp_at_delta_one_uses_the_difference_of_exponentials ... ok
+test tests::version_is_set ... ok
+test simd::aarch64::tests::complete_vectors_leave_tail_for_scalar ... ok
+test simd::batch_cases::wrong_length_errors_and_writes_nothing ... ok
+test float::tests::from_f64_f32_matches_the_hardware_rounding ... ok
+test simd::batch_cases::lanes_equal_scalar_f32 ... ok
+test simd::batch_cases::lanes_equal_scalar_f64 ... ok
+test simd::tests::forced_scalar_matches_all_batch_lanes ... ok
+
+test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.68s
+
+    Checking ricemath-energy-basic v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-131992-0ed1d145578a4fd088f166244a506bf4/demand-9659355f34a6438aa4b84db5c287dcff-20261215-075549/work)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 3.75s
+   Compiling ricemath-energy-basic v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-131992-0ed1d145578a4fd088f166244a506bf4/demand-9659355f34a6438aa4b84db5c287dcff-20261215-075549/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.66s
+     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-energy-basic/f0269110a39c1242/out/batch-f0269110a39c1242)
+
+running 4 tests
+test dispatch_matches_processor_and_feature ... ok
+test wrong_length_errors_and_writes_nothing ... ok
+test lanes_equal_scalar_f64 ... ok
+test lanes_equal_scalar_f32 ... ok
+
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.36s
+
+   Compiling ricemath-energy-basic v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-131992-0ed1d145578a4fd088f166244a506bf4/demand-9659355f34a6438aa4b84db5c287dcff-20261215-075549/work)
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.34s
+     Running unittests src/lib.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-energy-basic/99cd00daee6b0bae/out/ricemath_energy_basic-99cd00daee6b0bae)
+
+running 13 tests
+test error::tests::checks ... ok
+test daily::tests::errors ... ok
+test error::tests::days_and_values ... ok
+test daily::tests::cases_of_the_met_office_method ... ok
+test daily::tests::heating_minus_cooling_is_base_minus_mean ... ok
+test float::tests::conversions_constants_and_flags ... ok
+test float::tests::libm_functions_are_used ... ok
+test rc1::tests::errors ... ok
+test rc1::tests::step_limits ... ok
+test rc2::mutant_tests::diff_exp_at_delta_one_uses_the_difference_of_exponentials ... ok
+test tests::version_is_set ... ok
+test simd::aarch64::tests::complete_vectors_leave_tail_for_scalar ... ok
+test float::tests::from_f64_f32_matches_the_hardware_rounding ... ok
+
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+
+
+== cargo test --no-default-features (no_std mode on the host)
+   Compiling ricemath-energy-basic v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-131992-0ed1d145578a4fd088f166244a506bf4/demand-9659355f34a6438aa4b84db5c287dcff-20261215-075549/work)
