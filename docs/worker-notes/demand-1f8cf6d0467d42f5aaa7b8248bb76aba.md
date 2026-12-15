@@ -8,3 +8,5 @@ The new POD test fails on the original module (124 failed assertions). It works 
 - 2026-12-15T00:15:46Z launcher: no commit for 60 s; 213 s elapsed. Files changed so far: docs/worker-notes/demand-1f8cf6d0467d42f5aaa7b8248bb76aba.md, perl/MANIFEST, perl/t/22-pod.t.
 Expanded all 120 export entries and the 13 standard sections. The focused POD test and perlcritic pass; I will now verify native examples, unchanged executable code and the complete gate.
 All 120 documented example calls succeed against the release C library. The SYNOPSIS passes with the explicit library override, and executable module bytes match the original exactly. The full gate is running.
+Pod::Checker reports no errors or warnings, and perlcritic remains clean. I also made module discovery ignore directories named with a .pm suffix. A standalone tarball build and make test are running outside the checkout.
+The unpacked CPAN tarball passes perl Makefile.PL and make test outside the checkout: 9 files and 1,191 assertions, including t/22-pod.t. No library or source code changes were needed.
