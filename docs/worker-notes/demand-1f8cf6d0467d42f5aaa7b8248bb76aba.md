@@ -16,3 +16,5 @@ The gate has advanced through native and WebAssembly builds without a reported f
 - 2026-12-15T00:21:20Z launcher: no commit for 60 s; 547 s elapsed. Files changed so far: docs/worker-notes/demand-1f8cf6d0467d42f5aaa7b8248bb76aba.md, perl/MANIFEST, perl/lib/Math/RiceMath/EnergyBasic.pm, perl/t/22-pod.t.
 The full gate is running Python package checks after the native and WebAssembly checks. The standalone Perl distribution and POD checks remain green.
 Python checks passed, including the pyo3 checks. The gate is now running the Go checks; no fixes have been needed outside the assigned Perl files.
+The full gate exited with status 2 during the Go race-test stage. I am checking the failure output before deciding whether the environment permits a rerun.
+The failure is the command shim on PATH: system git produces a valid archive for the unchanged gate command. I will rerun the gate with a shell function selecting /usr/bin/git; all git operations remain read-only.
