@@ -31,7 +31,12 @@ pub fn batch_kernel() -> &'static str {
 }
 
 #[derive(Clone, Copy)]
-pub(crate) enum Operation { Balance, Energy, Ua, Ach }
+pub(crate) enum Operation {
+    Balance,
+    Energy,
+    Ua,
+    Ach,
+}
 
 pub(crate) fn lanes2<T: Float>(
     op: Operation,
@@ -43,7 +48,10 @@ pub(crate) fn lanes2<T: Float>(
     #[cfg(feature = "simd")]
     let n = crate::simd::lanes(op, a, b, b, out);
     #[cfg(not(feature = "simd"))]
-    let n = { let _ = op; 0 };
+    let n = {
+        let _ = op;
+        0
+    };
     for ((o, &x), &y) in out.iter_mut().zip(a).zip(b).skip(n) {
         *o = f(x, y);
     }
@@ -60,7 +68,10 @@ pub(crate) fn lanes3<T: Float>(
     #[cfg(feature = "simd")]
     let n = crate::simd::lanes(op, a, b, c, out);
     #[cfg(not(feature = "simd"))]
-    let n = { let _ = op; 0 };
+    let n = {
+        let _ = op;
+        0
+    };
     for (((o, &x), &y), &z) in out.iter_mut().zip(a).zip(b).skip(n).zip(c) {
         *o = f(x, y, z);
     }

@@ -4,7 +4,7 @@ Run: python3 -I tools/lint/check_lints.py [--self-test].
 
 The rules R1 to R6 of the ricemath lint standard v1 (ricemathplan file 29, section 1.9):
 R1 the root Cargo.toml holds the two [workspace.lints.*] tables exactly; every Cargo.toml has
-   [lints] workspace = true and no [lints.*] table; src/lib.rs has #![forbid(unsafe_code)].
+   [lints] workspace = true and no [lints.*] table; src/lib.rs has the feature-gated SIMD unsafe policy.
 R2 tools/lint/clippy.toml, ruff.toml, clang-tidy.yaml and .cargo/config.toml equal the texts
    here (blank and # lines ignored); tsconfig.lint.json has the compilerOptions here;
    tools/lint/golangci.yml equals its text when the crate has Go.
@@ -181,6 +181,11 @@ TSCONFIG = {
     "moduleResolution": "nodenext",
     "types": [],
 }
+UNSAFE_POLICY = '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]\n#![cfg_attr(feature = "simd", deny(unsafe_code))]'
+SIMD_MODULE = ('#[cfg(feature = "simd")]\n'
+    '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
+    'expect(unsafe_code, reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"))]\n'
+    'mod simd;')
 MARKERS = re.compile(r"NOLINTNEXTLINE|NOLINT|cppcheck-suppress|//nolint:")
 
 
@@ -249,8 +254,15 @@ def rule_r1(root: pathlib.Path) -> list[str]:
                 f"{path.relative_to(root)}: needs [lints] workspace = true and no [lints.*]"
             )
     lib = root / "src" / "lib.rs"
-    if not lib.is_file() or "#![forbid(unsafe_code)]" not in lib.read_text(encoding="utf-8"):
-        faults.append("src/lib.rs: needs #![forbid(unsafe_code)]")
+    text = lib.read_text(encoding="utf-8") if lib.is_file() else ""
+    if UNSAFE_POLICY not in text or SIMD_MODULE not in text:
+        faults.append("src/lib.rs: needs the exact feature-gated SIMD unsafe policy and module")
+    for path in files(root / "src", (".rs",)):
+        content = path.read_text(encoding="utf-8")
+        if path == lib:
+            content = content.replace(UNSAFE_POLICY, "", 1).replace(SIMD_MODULE, "", 1)
+        if any("unsafe_code" in attr for attr in attributes(content)):
+            faults.append(f"{path.relative_to(root)}: unsafe policy outside the SIMD exception")
     return faults
 
 
@@ -436,11 +448,15 @@ def self_test(root: pathlib.Path) -> list[str]:
             "tools/lint/ruff.toml",
             lambda t: t + '\n[lint.per-file-ignores]\n"example.py" = ["ALL"]\n',
         ),
-        ("tools/lint/baseline.txt", lambda t: t + "src/lib.rs 1\n"),
+        ("tools/lint/baseline.txt", lambda t: t + "src/batch.rs 1\n"),
         (
             "tools/lint/ruff-baseline.toml",
             lambda t: t + '\n[format]\nquote-style = "single"\n',
         ),
+        ("src/batch.rs", lambda t: t + '\n#[expect(unsafe_code, reason = "x")]\nmod probe {}\n'),
+        ("src/lib.rs", lambda t: t.replace(UNSAFE_POLICY, "#![deny(unsafe_code)]")),
+        ("src/lib.rs", lambda t: t.replace('#[cfg(feature = "simd")]\n', "")),
+        ("src/lib.rs", lambda t: t.replace('#![cfg_attr(feature = "simd", deny(unsafe_code))]', "")),
     ]
     with tempfile.TemporaryDirectory() as tmp:
         for i, (rel, change) in enumerate([("", None), *mutations]):
@@ -466,7 +482,7 @@ def main() -> None:
             print(f"check_lints: {f}")
         if faults:
             sys.exit(1)
-        print("lint standard v1: self-test ok (a clean copy passes; 8 mutations fail)")
+        print("lint standard v1: self-test ok (a clean copy passes; 12 mutations fail)")
         return
     faults, n = check(root)
     for f in faults:

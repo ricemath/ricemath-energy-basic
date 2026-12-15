@@ -95,15 +95,16 @@ fn wrong_length_errors_and_writes_nothing() {
     assert_eq!(air_changes_per_hour_batch(&a, &a, &mut s), e("out", 2));
     assert_eq!((o, s), ([sentinel; 3], [sentinel; 2]));
     assert!(e("out", 2).unwrap_err().to_string().contains("out"));
-    assert_eq!(batch_kernel(), "scalar");
 }
 
 #[test]
 fn dispatch_matches_processor_and_feature() {
-    let mut expected = "scalar";
+    let expected = "scalar";
     #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
-    if std::is_x86_feature_detected!("avx2") {
-        expected = "avx2";
-    }
+    let expected = if std::is_x86_feature_detected!("avx2") {
+        "avx2"
+    } else {
+        expected
+    };
     assert_eq!(batch_kernel(), expected);
 }
