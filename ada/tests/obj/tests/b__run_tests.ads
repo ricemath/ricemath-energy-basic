@@ -40,7 +40,7 @@ package ada_main is
    pragma Export (C, main, "main");
 
    type Version_32 is mod 2 ** 32;
-   u00001 : constant Version_32 := 16#a930201f#;
+   u00001 : constant Version_32 := 16#779e9b93#;
    pragma Export (C, u00001, "run_testsB");
    u00002 : constant Version_32 := 16#30305195#;
    pragma Export (C, u00002, "system__standard_libraryB");
@@ -570,6 +570,62 @@ package ada_main is
    pragma Export (C, u00264, "system__img_lfltS");
    u00265 : constant Version_32 := 16#8438771b#;
    pragma Export (C, u00265, "system__img_lluS");
+   u00266 : constant Version_32 := 16#2dc950dd#;
+   pragma Export (C, u00266, "daily_fit_testsB");
+   u00267 : constant Version_32 := 16#d0319669#;
+   pragma Export (C, u00267, "daily_fit_testsS");
+   u00268 : constant Version_32 := 16#a46e1174#;
+   pragma Export (C, u00268, "ricemath_energy_basic__f32_daily_fitS");
+   u00269 : constant Version_32 := 16#eea5ee38#;
+   pragma Export (C, u00269, "ricemath_energy_basic__generic_dailyB");
+   u00270 : constant Version_32 := 16#10f3bfb2#;
+   pragma Export (C, u00270, "ricemath_energy_basic__generic_dailyS");
+   u00271 : constant Version_32 := 16#4f9fcc40#;
+   pragma Export (C, u00271, "ricemath_energy_basic__generic_fitB");
+   u00272 : constant Version_32 := 16#da879bc8#;
+   pragma Export (C, u00272, "ricemath_energy_basic__generic_fitS");
+   u00273 : constant Version_32 := 16#674e192d#;
+   pragma Export (C, u00273, "ricemath_energy_basic__f64_daily_fitS");
+   u00274 : constant Version_32 := 16#8d54e779#;
+   pragma Export (C, u00274, "infil_monthly_testsB");
+   u00275 : constant Version_32 := 16#5d05fe8e#;
+   pragma Export (C, u00275, "infil_monthly_testsS");
+   u00276 : constant Version_32 := 16#14080163#;
+   pragma Export (C, u00276, "ricemath_energy_basic__f32_infil_monthlyS");
+   u00277 : constant Version_32 := 16#3a502480#;
+   pragma Export (C, u00277, "ricemath_energy_basic__generic_infiltrationB");
+   u00278 : constant Version_32 := 16#c31b920f#;
+   pragma Export (C, u00278, "ricemath_energy_basic__generic_infiltrationS");
+   u00279 : constant Version_32 := 16#7af8d3d3#;
+   pragma Export (C, u00279, "ricemath_energy_basic__generic_monthlyB");
+   u00280 : constant Version_32 := 16#de59eb61#;
+   pragma Export (C, u00280, "ricemath_energy_basic__generic_monthlyS");
+   u00281 : constant Version_32 := 16#9b8e02b9#;
+   pragma Export (C, u00281, "ricemath_energy_basic__f64_infil_monthlyS");
+   u00282 : constant Version_32 := 16#8ba4d6a1#;
+   pragma Export (C, u00282, "power_law_testsB");
+   u00283 : constant Version_32 := 16#24894332#;
+   pragma Export (C, u00283, "power_law_testsS");
+   u00284 : constant Version_32 := 16#eff57cdd#;
+   pragma Export (C, u00284, "ricemath_energy_basic__f32_power_lawS");
+   u00285 : constant Version_32 := 16#51cd5608#;
+   pragma Export (C, u00285, "ricemath_energy_basic__generic_power_lawB");
+   u00286 : constant Version_32 := 16#f531b8a5#;
+   pragma Export (C, u00286, "ricemath_energy_basic__generic_power_lawS");
+   u00287 : constant Version_32 := 16#b940fbd1#;
+   pragma Export (C, u00287, "ricemath_energy_basic__f64_power_lawS");
+   u00288 : constant Version_32 := 16#1f26f324#;
+   pragma Export (C, u00288, "rc_testsB");
+   u00289 : constant Version_32 := 16#0130c411#;
+   pragma Export (C, u00289, "rc_testsS");
+   u00290 : constant Version_32 := 16#cf7f395b#;
+   pragma Export (C, u00290, "ricemath_energy_basic__generic_rc1B");
+   u00291 : constant Version_32 := 16#8daef533#;
+   pragma Export (C, u00291, "ricemath_energy_basic__generic_rc1S");
+   u00292 : constant Version_32 := 16#17971b1e#;
+   pragma Export (C, u00292, "ricemath_energy_basic__generic_rc2B");
+   u00293 : constant Version_32 := 16#b6a9e942#;
+   pragma Export (C, u00293, "ricemath_energy_basic__generic_rc2S");
 
    --  BEGIN ELABORATION ORDER
    --  ada%s
@@ -836,6 +892,34 @@ package ada_main is
    --  ricemath_energy_basic.f64_balance%b
    --  balance_tests%s
    --  balance_tests%b
+   --  ricemath_energy_basic.generic_daily%s
+   --  ricemath_energy_basic.generic_daily%b
+   --  ricemath_energy_basic.generic_fit%s
+   --  ricemath_energy_basic.generic_fit%b
+   --  ricemath_energy_basic.f32_daily_fit%s
+   --  ricemath_energy_basic.f64_daily_fit%s
+   --  daily_fit_tests%s
+   --  daily_fit_tests%b
+   --  ricemath_energy_basic.generic_infiltration%s
+   --  ricemath_energy_basic.generic_infiltration%b
+   --  ricemath_energy_basic.generic_monthly%s
+   --  ricemath_energy_basic.generic_monthly%b
+   --  ricemath_energy_basic.f32_infil_monthly%s
+   --  ricemath_energy_basic.f64_infil_monthly%s
+   --  infil_monthly_tests%s
+   --  infil_monthly_tests%b
+   --  ricemath_energy_basic.generic_power_law%s
+   --  ricemath_energy_basic.generic_power_law%b
+   --  ricemath_energy_basic.f32_power_law%s
+   --  ricemath_energy_basic.f64_power_law%s
+   --  power_law_tests%s
+   --  power_law_tests%b
+   --  ricemath_energy_basic.generic_rc1%s
+   --  ricemath_energy_basic.generic_rc1%b
+   --  ricemath_energy_basic.generic_rc2%s
+   --  ricemath_energy_basic.generic_rc2%b
+   --  rc_tests%s
+   --  rc_tests%b
    --  run_tests%b
    --  END ELABORATION ORDER
 

@@ -2,6 +2,7 @@ V "GNAT Lib v14"
 A -O1
 A -gnatA
 A -gnat2022
+A -gnat2022
 A -gnatwa
 A -gnatwe
 A -gnata
@@ -56,12 +57,12 @@ D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
 D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
 D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
 D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
-D ricemath_energy_basic.ads  20261215050154 a57c97da ricemath_energy_basic%s
-D ricemath_energy_basic.adb  20261215050154 fb5293b8 ricemath_energy_basic%b
-D ricemath_energy_basic-f64_balance.ads  20261215050154 e4fb28af ricemath_energy_basic.f64_balance%s
-D ricemath_energy_basic-f64_balance.ads  20261215050154 e4fb28af ricemath_energy_basic.f64_balance%b
-D ricemath_energy_basic-generic_balance.ads  20261215050154 9f6988d6 ricemath_energy_basic.generic_balance%s
-D ricemath_energy_basic-generic_balance.adb  20261215050154 5329ec0e ricemath_energy_basic.generic_balance%b
+D ricemath_energy_basic.ads  20261215153554 a57c97da ricemath_energy_basic%s
+D ricemath_energy_basic.adb  20261215153554 fb5293b8 ricemath_energy_basic%b
+D ricemath_energy_basic-f64_balance.ads  20261215153554 e4fb28af ricemath_energy_basic.f64_balance%s
+D ricemath_energy_basic-f64_balance.ads  20261215153554 e4fb28af ricemath_energy_basic.f64_balance%b
+D ricemath_energy_basic-generic_balance.ads  20261215153554 9f6988d6 ricemath_energy_basic.generic_balance%s
+D ricemath_energy_basic-generic_balance.adb  20261215153554 5329ec0e ricemath_energy_basic.generic_balance%b
 D system.ads		20250523110204 14286b0f system%s
 D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
 D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
