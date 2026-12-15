@@ -4,7 +4,7 @@ with Ada.Numerics.Generic_Elementary_Functions;
 --  An error is a value, not an exception.
 
 package Ricemath_Energy_Basic
-  with SPARK_Mode => Off  --  Text building and rounded arithmetic are outside SPARK.
+  with SPARK_Mode => Off  --  Text and float arithmetic are outside SPARK.
 is
 
    Version : constant String := "0.1.1";
@@ -53,6 +53,7 @@ is
    type Daily_Method is (Mean, Met_Office, Single_Sine);
 
    --  Elementary functions use the Ada runtime. Arithmetic stays in Real.
+   --  The abs operator is built in. Constants are rounded from Long_Float.
    generic
       type Real is digits <>;
    package Generic_Float_Helpers with
