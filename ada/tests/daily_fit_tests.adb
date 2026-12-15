@@ -24,7 +24,7 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
       package R is new Fixture_Support.Reals (Real);
       Current : Natural := 1;
       Names : constant Fixture_Support.Strings.Vector := Fixture_Support.Split
-        ("hdd_mean;cdd_mean;hdd_met_office;cdd_met_office;power_law_fit", ';');
+        ("hdd_mean;cdd_mean;hdd_met_office;cdd_met_office;power_law_fit;hdd_single_triangle;cdd_single_triangle;hdd_double_triangle;cdd_double_triangle;degree_day_regression;variable_base_fit", ';');
       T : constant Fixture_Support.Table := Fixture_Support.Read
         ("tests/fixtures/values" &
          (if Real'Size = 32 then "_f32" else "") & ".tsv");
@@ -50,53 +50,35 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
                         else Fit.Value.R_Squared), Fit.Error);
             end;
          end if;
+         if Current >= 10 then
+            declare
+               Kind : constant Degree_Day_Kind := (if Variant (1) = 'h' then Heating else Cooling);
+               Fit : constant F.Vector_Result := (if Current = 10 then
+                 F.Degree_Day_Regression (Arr (L (1)), Arr (L (2)), A (1), Kind) else
+                 F.Variable_Base_Fit (Arr (L (1)), Arr (L (2)), Kind, A (1), A (2), Natural (Real'(A (3)))));
+            begin
+               return (Fit.Value (Integer'Value (Variant (Variant'Last .. Variant'Last))), Fit.Error);
+            end;
+         end if;
          V := (case Current is
            when 1 => D.Hdd_Mean (A (1), A (2), A (3)),
            when 2 => D.Cdd_Mean (A (1), A (2), A (3)),
            when 3 => D.Hdd_Met_Office (A (1), A (2), A (3)),
-           when others => D.Cdd_Met_Office (A (1), A (2), A (3)));
+           when 4 => D.Cdd_Met_Office (A (1), A (2), A (3)),
+           when 6 => D.Hdd_Single_Triangle (A (1), A (2), A (3)),
+           when 7 => D.Cdd_Single_Triangle (A (1), A (2), A (3)),
+           when 8 => D.Hdd_Double_Triangle (A (1), A (2), A (3), A (4)),
+           when others => D.Cdd_Double_Triangle (A (1), A (2), A (3), A (4)));
          return (V.Value, V.Error);
       end Evaluate;
-      procedure Check_Value (P : Fixture_Support.Strings.Vector;
-        Status : Positive; Got : F.Vector_Result; Line, Stem : String) is
-         use Fixture_Support;
-         function Nums (S : String) return R.Numbers.Vector is
-           (R.Args (Ada.Strings.Fixed.Translate (S,
-             Ada.Strings.Maps.To_Mapping (",", ";"))));
-      begin
-                  if P (Status) = "ok" then
-                     declare
-                        O : constant R.Numbers.Vector := Nums (P (Status + 1));
-                        K : constant Long_Float := Number (P (Status + 2));
-                     begin
-                        Assert (Got.Error.Kind = Ok, Line);
-                        for I in 1 .. Natural (O.Length) loop
-                           declare
-                              Y : constant Long_Float := Long_Float (Got.Value (I));
-                              Oracle : constant Long_Float := Number
-                                (Split (P (Status + 1), ',') (I));
-                              Scale : constant Long_Float := Number (Split (P (Status + 3), ',') (I));
-                              Bound : constant Long_Float := K * Long_Float (Real'Model_Epsilon) * Scale;
-                           begin
-                              Assert (abs (Y - Oracle) <= Bound, Line & " value" & I'Image);
-                              Assert (abs (Y - Number (Split (P (Status + 4), ',') (I))) <= Bound +
-                                (if Stem = "triangle" then 1.0E-7 else 1.0E-6) * Scale,
-                                Line & " route X");
-                           end;
-                        end loop;
-                     end;
-                  elsif P (Status) = "NoValue" then
-                     Assert (Got.Error.Kind = No_Value, Line);
-                  else
-                     Assert (Got.Error.Kind = Invalid_Input and then
-                       Got.Error.Name.all = P (Status), Line);
-                  end if;
-      end Check_Value;
-      --  Supplementary fixtures have no header and use vector-valued oracles.
+      --  Adapt headerless vector rows to the shared scalar replay in memory.
       procedure Extra (Stem : String) is
          use Fixture_Support;
          File : Ada.Text_IO.File_Type;
+         Rows : Table := (Columns => T.Columns, Rows => <>);
          Count : Natural := 0;
+         function Semis (S : String) return String is
+           (Ada.Strings.Fixed.Translate (S, Ada.Strings.Maps.To_Mapping (",", ";")));
       begin
          Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "tests/data/" & Stem &
            (if Real'Size = 32 then "_f32" else "") & ".tsv");
@@ -104,51 +86,46 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
             declare
                Line : constant String := Ada.Text_IO.Get_Line (File);
                P : constant Strings.Vector := Split (Line, Ada.Characters.Latin_1.HT);
-               function Nums (S : String) return R.Numbers.Vector is
-                 (R.Args (Ada.Strings.Fixed.Translate (S,
-                   Ada.Strings.Maps.To_Mapping (",", ";"))));
-               Got : F.Vector_Result;
-               V : D.Result;
-               Status : Natural;
+               Status : constant Positive := (if Stem = "triangle" then 3 else 6);
             begin
                if Line'Length > 0 and then Line (Line'First) /= '#' then
                   Count := Count + 1;
-                  if Stem = "triangle" then
+                  for I in 1 .. (if P (Status) /= "ok" or Stem = "triangle" then 1
+                    elsif P (1) = "degree_day_regression" then 3 else 4) loop
                      declare
-                        A : constant R.Numbers.Vector := Nums (P (2));
+                        Item : Row;
+                        function Component (Offset : Positive) return String is
+                          (if P (Status) = "ok" then Split (P (Status + Offset), ',') (I) else "-");
                      begin
-                        if P (1) = "hdd_single_triangle" then
-                           V := D.Hdd_Single_Triangle (A (1), A (2), A (3));
-                        elsif P (1) = "cdd_single_triangle" then
-                           V := D.Cdd_Single_Triangle (A (1), A (2), A (3));
-                        elsif P (1) = "hdd_double_triangle" then
-                           V := D.Hdd_Double_Triangle (A (1), A (2), A (3), A (4));
-                        else
-                           V := D.Cdd_Double_Triangle (A (1), A (2), A (3), A (4));
-                        end if;
-                        Got := (Value => [V.Value, 0.0, 0.0, 0.0], Error => V.Error);
+                        for C of T.Columns loop
+                           Item.Fields.Append
+                             (if C = "function" then P (1)
+                              elsif C = "variant" then (if Stem = "triangle" then "-" else P (2) & I'Image)
+                              elsif C = "args" then Semis (P (if Stem = "triangle" then 2 else 3))
+                              elsif C = "list" then (if Stem = "triangle" then "-" else
+                                (if P (4) = "" then "()" else Semis (P (4))) & "|" &
+                                (if P (5) = "" then "()" else Semis (P (5))))
+                              elsif C = "error" then (if P (Status) = "ok" then "-"
+                                elsif P (Status) = "NoValue" then "NoValue" else "InvalidInput:" & P (Status))
+                              elsif C = "o" then Component (1)
+                              elsif C = "k" then P (Status + 2)
+                              elsif C = "scale" then Component (3) else Component (4));
+                        end loop;
+                        Item.Line := Count;
+                        Rows.Rows.Append (Item);
                      end;
-                     Status := 3;
-                  else
-                     declare
-                        A : constant R.Numbers.Vector := Nums (P (3));
-                        X : constant F.Real_Array := Arr (Nums (P (4)));
-                        Y : constant F.Real_Array := Arr (Nums (P (5)));
-                        K : constant Degree_Day_Kind :=
-                          (if P (2) = "heating" then Heating else Cooling);
-                     begin
-                        Got := (if P (1) = "degree_day_regression" then
-                          F.Degree_Day_Regression (X, Y, A (1), K) else
-                          F.Variable_Base_Fit (X, Y, K, A (1), A (2), Natural (Real'(A (3)))));
-                     end;
-                     Status := 6;
-                  end if;
-                  Check_Value (P, Status, Got, Line, Stem);
+                  end loop;
                end if;
             end;
          end loop;
          Ada.Text_IO.Close (File);
-         Assert (Count = (if Stem = "triangle" then 232 elsif Real'Size = 32 then 66 else 74), Stem & " extra row count" & Count'Image);
+         for Name of Split ((if Stem = "triangle" then
+           "hdd_single_triangle;cdd_single_triangle;hdd_double_triangle;cdd_double_triangle"
+           else "degree_day_regression;variable_base_fit"), ';') loop
+            Current := Names.Find_Index (Name);
+            Assert (R.Replay (Rows, Name, Evaluate'Access) > 0, Name);
+         end loop;
+         Assert (Count = (if Stem = "triangle" then 232 elsif Real'Size = 32 then 66 else 74), "extra row count");
       end Extra;
       procedure Replay is
       begin
