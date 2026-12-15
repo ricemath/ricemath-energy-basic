@@ -50,6 +50,40 @@ is
 
    type Daily_Method is (Mean, Met_Office, Single_Sine);
 
+   --  Elementary functions use the Ada runtime. Arithmetic stays in Real.
+   generic
+      type Real is digits <>;
+   package Generic_Float_Helpers is
+      Zero : constant Real := 0.0;
+      One : constant Real := 1.0;
+      Two : constant Real := 2.0;
+      Half : constant Real := 0.5;
+      Epsilon : constant Real := Real'Model_Epsilon;
+      Max : constant Real := Real'Last;
+      Min_Positive : constant Real := Real'Model_Small;
+      Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
+      Pi_64 : constant Long_Float := 3.141592653589793;
+      Pi : constant Real := Real (Pi_64);
+      function From_F64 (V : Long_Float) return Real is (Real (V));
+      function To_F64 (V : Real) return Long_Float is (Long_Float (V));
+      function Is_Nan (V : Real) return Boolean is (V /= V);
+      function Is_Finite (V : Real) return Boolean is
+        (V >= Real'First and then V <= Real'Last);
+      function Sqrt (V : Real) return Real;
+      function Cbrt (V : Real) return Real;
+      function Powf (V, P : Real) return Real;
+      function Exp (V : Real) return Real;
+      function Exp_M1 (V : Real) return Real;
+      function Ln (V : Real) return Real;
+      function Ln_1p (V : Real) return Real;
+      function Sin (V : Real) return Real;
+      function Cos (V : Real) return Real;
+      function Asin (V : Real) return Real;
+   end Generic_Float_Helpers;
+
+   package Float_Helpers is new Generic_Float_Helpers (Float);
+   package Long_Float_Helpers is new Generic_Float_Helpers (Long_Float);
+
    --  The shared structs of the crate, generic over the float type.
    generic
       type Real is digits <>;
