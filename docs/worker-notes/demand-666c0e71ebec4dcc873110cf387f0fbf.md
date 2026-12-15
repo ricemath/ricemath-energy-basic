@@ -2,3 +2,4 @@ Review the existing Ada daily and fit port and the repository rules.
 Reduce the task change to the requested 400-line budget through existing helpers and concise tests.
 Preserve fixture replay, error checks, formulas, and Rust operation order.
 Run focused Ada tests and the declared project gate.
+Review consolidation and compile the existing AUnit coverage next.

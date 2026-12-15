@@ -25,8 +25,7 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
       Current : Natural := 1;
       Names : constant Fixture_Support.Strings.Vector := Fixture_Support.Split
         ("hdd_mean;cdd_mean;hdd_met_office;cdd_met_office;power_law_fit;hdd_single_triangle;cdd_single_triangle;hdd_double_triangle;cdd_double_triangle;degree_day_regression;variable_base_fit", ';');
-      T : constant Fixture_Support.Table := Fixture_Support.Read
-        ("tests/fixtures/values" &
+      T : constant Fixture_Support.Table := Fixture_Support.Read ("tests/fixtures/values" &
          (if Real'Size = 32 then "_f32" else "") & ".tsv");
       function Arr (V : R.Numbers.Vector) return F.Real_Array is
          A : F.Real_Array (1 .. Natural (V.Length));
@@ -38,19 +37,13 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
       Methods : constant array (1 .. 7) of Method :=
         [D.Hdd_Mean'Access, D.Cdd_Mean'Access, D.Hdd_Met_Office'Access,
          D.Cdd_Met_Office'Access, null, D.Hdd_Single_Triangle'Access, D.Cdd_Single_Triangle'Access];
-      function Evaluate
-        (Variant : String; A : R.Numbers.Vector; L : R.Lists.Vector)
-         return R.Result
-      is
+      function Evaluate (Variant : String; A : R.Numbers.Vector; L : R.Lists.Vector) return R.Result is
          V : D.Result;
       begin
          if Current = 5 then
-            declare
-               Fit : constant F.Fit_Result := F.Power_Law_Fit
-                 (Arr (L (1)), Arr (L (2)));
+            declare Fit : constant F.Fit_Result := F.Power_Law_Fit (Arr (L (1)), Arr (L (2)));
             begin
-               return ((if Variant = "c" then Fit.Value.C
-                        elsif Variant = "n" then Fit.Value.N
+               return ((if Variant = "c" then Fit.Value.C elsif Variant = "n" then Fit.Value.N
                         else Fit.Value.R_Squared), Fit.Error);
             end;
          end if;
@@ -81,8 +74,7 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
          Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "tests/data/" & Stem &
            (if Real'Size = 32 then "_f32" else "") & ".tsv");
          while not Ada.Text_IO.End_Of_File (File) loop
-            declare
-               Line : constant String := Ada.Text_IO.Get_Line (File);
+            declare Line : constant String := Ada.Text_IO.Get_Line (File);
                P : constant Strings.Vector := Split (Line, Ada.Characters.Latin_1.HT);
                Status : constant Positive := (if Stem = "triangle" then 3 else 6);
             begin
@@ -90,8 +82,7 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
                   Count := Count + 1;
                   for I in 1 .. (if P (Status) /= "ok" or Stem = "triangle" then 1
                     elsif P (1) = "degree_day_regression" then 3 else 4) loop
-                     declare
-                        Item : Row;
+                     declare Item : Row;
                         function Component (Offset : Positive) return String is
                           (if P (Status) = "ok" then Split (P (Status + Offset), ',') (I) else "-");
                      begin
@@ -125,8 +116,7 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
       begin
       for I in 1 .. 5 loop
          Current := I;
-         Assert (R.Replay (T, Names (I), Evaluate'Access) =
-           (if I = 5 then 27 else 78), "main fixture count");
+         Assert (R.Replay (T, Names (I), Evaluate'Access) = (if I = 5 then 27 else 78), "main fixture count");
       end loop;
       Extra ("triangle");
       Extra ("variable_base");
@@ -136,8 +126,7 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
          Eps : constant Real := H.Epsilon;
          Nan : constant Real := R.Args ("nan") (1);
          type Triple is array (1 .. 3) of Real;
-         Days : constant array (1 .. 6) of Triple :=
-           [[-12.0, -1.0, -3.0], [2.0, 21.0, 1.0], [12.0, 19.0, 11.0],
+         Days : constant array (1 .. 6) of Triple := [[-12.0, -1.0, -3.0], [2.0, 21.0, 1.0], [12.0, 19.0, 11.0],
             [15.0, 29.0, 14.0], [10.0, 10.0, 10.0], [17.0, 40.0, 15.0]];
          X : F.Real_Array (7 .. 11) := [10.0, 20.0, 30.0, 40.0, 50.0];
          Y, Doubled, Reversed : F.Real_Array (-3 .. 1);
@@ -157,8 +146,7 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
          end loop;
          for Day of Days loop
             for Base of F.Real_Array'([0.0, 15.5, 18.0, 23.0, 40.0]) loop
-               declare
-                  Lo : constant Real := Day (1); Hi : constant Real := Day (2);
+               declare Lo : constant Real := Day (1); Hi : constant Real := Day (2);
                   Next : constant Real := Day (3); Mean : constant Real := 0.5 * Lo + 0.5 * Hi;
                   Scale : constant Real := (abs Lo + abs Hi + abs Base + abs Next) / 4.0;
                begin
