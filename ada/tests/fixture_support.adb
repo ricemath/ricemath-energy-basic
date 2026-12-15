@@ -101,9 +101,6 @@ package body Fixture_Support is
             then (I - 1) * 8 else (Data'Last - I) * 8)) and 16#FF#);
       end loop;
       return Decode (Data);
-   exception
-      when Constraint_Error =>
-         raise Fixture_Error with "bad number " & Text;
    end Scalar;
    function Read_Number is new Scalar (Long_Float);
    function Number (Text : String) return Long_Float renames Read_Number;

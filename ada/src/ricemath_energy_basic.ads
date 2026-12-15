@@ -1,5 +1,4 @@
 with Ada.Numerics.Generic_Elementary_Functions;
-
 --  Basic building energy functions. Part 1: the version, the error values
 --  and the shared kinds. An error is a value, not an exception.
 
@@ -103,10 +102,8 @@ is
       function Cos (V : Real) return Real renames Math.Cos;
       function Asin (V : Real) return Real renames Math.Arcsin;
    end Generic_Float_Helpers;
-
    package Float_Helpers is new Generic_Float_Helpers (Float);
    package Long_Float_Helpers is new Generic_Float_Helpers (Long_Float);
-
    --  The shared structs of the crate, generic over the float type.
    generic
       type Real is digits <>;
