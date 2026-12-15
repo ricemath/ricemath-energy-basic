@@ -4,3 +4,5 @@ I will reduce redundant documentation and test code, then run focused Perl tests
 Reduced 60 repeated precision entries to paired headings and kept separate usage examples. Next: verify POD coverage and lints.
 Focused POD test passes (136 checks); perlcritic and perltidy pass. Full gate started; executable library code matches the task base byte for byte.
 Regression proof: the new POD test rejects the original task-base documentation in an isolated copy. Current net diff is below 400 lines.
+Full gate has passed Rust and C checks and reached WebAssembly. The Perl replay suite is still running; no new failure has been reported.
+All 1,449 Perl checks passed in 27 seconds, including replay, examples and POD coverage; podchecker and perltidy passed. Waiting for full gate and tarball stage.
