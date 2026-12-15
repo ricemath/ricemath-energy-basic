@@ -23,3 +23,4 @@ All required ARM64 checks passed in both modes: Clippy, batch bit equality and u
 The general host no_std suite is compiling without errors. Task-specific ARM64 validation is complete; waiting for the full project gate.
 General no_std tests, docs, microcontroller builds and the 291-check C smoke test passed. The gate is now validating WebAssembly and language bindings.
 WebAssembly replay passed all 13,524 rows with equal bits. The gate reported existing Python import/exec lint findings outside task scope but continued into Python tests; waiting for its final exit status.
+Python ctypes tests passed (315 tests) and wheel replay passed (11 tests). The gate continues with compiled Python extension checks; no task code changes are pending.
