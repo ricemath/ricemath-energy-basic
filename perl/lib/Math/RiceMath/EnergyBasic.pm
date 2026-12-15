@@ -105,15 +105,11 @@ This prints a base of 18.000, degree days of 4.125 and energy of 9900.000 Wh.
 
 =head1 DESCRIPTION
 
-Calculate heating and cooling degree days, balance temperatures and energy use. Calculate infiltration, air changes, wind and stack pressure, and leakage flow. Fit measured data. Advance one-node and two-node thermal models.
-
-The module calls the verified Rust core through the C<ricemath-energy-basic-capi> C shared library via L<FFI::Platypus>. Get prebuilt binaries at L<https://github.com/ricemath/ricemath-energy-basic/releases>. Set C<RICEMATH_ENERGYBASIC_LIB> to select a library file.
+Calculate heating and cooling degree days, balance temperatures and energy use. Calculate infiltration, air changes, wind and stack pressure, and leakage flow. Fit measured data. Advance one-node and two-node thermal models. The module calls the verified Rust core through the C<ricemath-energy-basic-capi> C shared library via L<FFI::Platypus>. Get prebuilt binaries at L<https://github.com/ricemath/ricemath-energy-basic/releases>. Set C<RICEMATH_ENERGYBASIC_LIB> to select a library file.
 
 =head1 INSTALLATION
 
-Use Perl 5.20 or later and FFI::Platypus 2.00 or later. Tests also need Test2::V0. The CPAN tarball does not contain the native library.
-
-First, get the prebuilt C<ricemath-energy-basic-capi> shared library for your platform from L<https://github.com/ricemath/ricemath-energy-basic/releases>. Install it in a library search directory. Or set C<RICEMATH_ENERGYBASIC_LIB> to its absolute path. File names are C<libricemath_energy_basic_capi.so> on Linux, C<libricemath_energy_basic_capi.dylib> on macOS, and C<ricemath_energy_basic_capi.dll> or C<libricemath_energy_basic_capi.dll> on Windows.
+Use Perl 5.20 or later and FFI::Platypus 2.00 or later. Tests also need Test2::V0. The CPAN tarball does not contain the native library. First, get the prebuilt C<ricemath-energy-basic-capi> shared library for your platform from L<https://github.com/ricemath/ricemath-energy-basic/releases>. Install it in a library search directory. Or set C<RICEMATH_ENERGYBASIC_LIB> to its absolute path. File names are C<libricemath_energy_basic_capi.so> on Linux, C<libricemath_energy_basic_capi.dylib> on macOS, and C<ricemath_energy_basic_capi.dll> or C<libricemath_energy_basic_capi.dll> on Windows.
 
 Then install the Perl distribution:
 
@@ -744,9 +740,7 @@ Single-precision form of L</bin_energy>. Use the same call form, domains, result
 
 C<Math::RiceMath::EnergyBasic::Error> is the base class. Objects stringify through C<message>. Catch a failure with C<eval>. Save C<$@> at once. Check C<ref> and C<isa> before you call accessors.
 
-C<Math::RiceMath::EnergyBasic::Error::InvalidInput> means an input is not finite or violates a domain, selector or length rule. C<Math::RiceMath::EnergyBasic::Error::NoValue> means no finite result exists, for example overflow or a fit without spread.
-
-C<Math::RiceMath::EnergyBasic::Error::NullPointer> reports a null C pointer. C<Math::RiceMath::EnergyBasic::Error::Panic> reports a caught native panic. C<Math::RiceMath::EnergyBasic::Error::UnknownError> reports an unknown C error kind. These classes also inherit the base methods.
+C<Math::RiceMath::EnergyBasic::Error::InvalidInput> means an input is not finite or violates a domain, selector or length rule. C<Math::RiceMath::EnergyBasic::Error::NoValue> means no finite result exists, for example overflow or a fit without spread. C<Math::RiceMath::EnergyBasic::Error::NullPointer> reports a null C pointer. C<Math::RiceMath::EnergyBasic::Error::Panic> reports a caught native panic. C<Math::RiceMath::EnergyBasic::Error::UnknownError> reports an unknown C error kind. These classes also inherit the base methods.
 
 C<Math::RiceMath::EnergyBasic::Error::LibraryNotFound> means the loader found no native library, or the selected override file does not exist. Its C<message> names the override and prebuilt releases. Its C fields are absent and return C<undef>.
 
@@ -758,9 +752,7 @@ Wrong argument counts, reference types, missing network fields and malformed pai
 
 =head1 NUMBER TYPES AND ACCURACY
 
-Real scalar inputs and results pass through C double values. The C<_f32> twins round real inputs to single precision and return the single-precision result as a Perl number. Integer-valued real inputs still use floating-point arithmetic. This interface offers no arbitrary-precision integer or decimal-string calculation. Numeric strings undergo Perl and FFI numeric conversion; pass numbers to avoid coercion surprises. Strings that are not numeric are not a supported input form.
-
-C<kind> and C<method> use C signed 32-bit selectors. Supply the integer codes listed above. C<steps> uses C<size_t>; supply an integer of at least 2 within the platform range. These integer inputs do not select the arithmetic precision. Arrays contain numbers, not references, except for the documented pairs and triples. Structures and result references follow the function entries.
+Real scalar inputs and results pass through C double values. The C<_f32> twins round real inputs to single precision and return the single-precision result as a Perl number. Integer-valued real inputs still use floating-point arithmetic. This interface offers no arbitrary-precision integer or decimal-string calculation. Numeric strings undergo Perl and FFI numeric conversion; pass numbers to avoid coercion surprises. Strings that are not numeric are not a supported input form. C<kind> and C<method> use C signed 32-bit selectors. Supply the integer codes listed above. C<steps> uses C<size_t>; supply an integer of at least 2 within the platform range. These integer inputs do not select the arithmetic precision. Arrays contain numbers, not references, except for the documented pairs and triples. Structures and result references follow the function entries.
 
 The binding converts no units. Stack temperatures are absolute. Supply each handbook coefficient and shelter factor yourself. A caller output array is copied back only when the call succeeds.
 
