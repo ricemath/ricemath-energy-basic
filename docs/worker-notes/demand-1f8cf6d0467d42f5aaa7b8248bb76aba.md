@@ -13,3 +13,4 @@ Full gate stopped at unchanged Go isolation: git archive output was not a tar ar
 Standalone distcheck and tarball build succeeded. A direct retry of git archive produced a valid tar archive, so the full gate is being retried unchanged.
 Unpacked CPAN tarball passed all 1,191 applicable checks, including t/22-pod.t. The full gate retry is running.
 Gate retry has passed Rust tests and is continuing; no changes to the library implementation, fixtures or gate.
+Gate retry is in Python checks after Rust, C and WebAssembly checks. The task remains under the 400-line net budget.
