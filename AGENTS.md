@@ -68,6 +68,8 @@
    `pragma Annotate (GNATcheck, Exempt_On, "<rule>", "<why>");`, and its reason is never empty.
    Units with float arithmetic use `SPARK_Mode => Off` with a one-line reason.
 
+SIMD exception (D58): feature `simd` permits unsafe intrinsics only in `src/simd/`, under the one `expect(unsafe_code)` on `mod simd;`.
+
 ## 4. Lint standard v1
 
 This crate follows lint standard v1 (`tools/lint/`). New code passes it, and no row weakens
