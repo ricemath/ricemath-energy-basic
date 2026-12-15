@@ -67,6 +67,8 @@ package body Balance_Tests with SPARK_Mode => Off is  --  Test code uses floats.
       Cases : constant array (1 .. 4) of Triple :=
         [[0.0, 1.0, 1.0], [125.0, 1800.0, 0.85], [0.125, 0.75, 1.25],
          [10000.0, 0.001, 0.3]];
+      Temps : constant array (1 .. 4) of Long_Float :=
+        [-40.0, 0.0, 21.5, 100.0];
       Eps   : constant Real := Real'Model_Epsilon;
    begin
       for C of Cases loop
@@ -83,7 +85,7 @@ package body Balance_Tests with SPARK_Mode => Off is  --  Test code uses floats.
                     "zero days");
          end;
       end loop;
-      for T of [-40.0, 0.0, 21.5, 100.0] loop
+      for T of Temps loop
          declare
             V : constant Real := Real (T);
             G : constant B.Result := B.Balance_Point (V, 0.0, 125.0);

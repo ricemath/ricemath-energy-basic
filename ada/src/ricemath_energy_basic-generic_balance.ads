@@ -23,13 +23,15 @@ is
    --  Errors: Invalid_Input "ua" or "degree_days" (not finite and at least
    --  0), "efficiency" (not finite and greater than 0), in argument order;
    --  No_Value when the result is not finite.
-   function Degree_Day_Energy (Ua, Degree_Days, Efficiency : Real) return Result;
+   function Degree_Day_Energy
+     (Ua, Degree_Days, Efficiency : Real) return Result;
 
    --  Formula: energy * efficiency / (24 * degree_days). Units: energy in
    --  Wh, degree_days in kelvin days, the result in W/K.
    --  Errors: Invalid_Input "energy" (not finite and at least 0),
    --  "degree_days" or "efficiency" (not finite and greater than 0), in
    --  argument order; No_Value when the result is not finite.
-   function Ua_From_Energy (Energy, Degree_Days, Efficiency : Real) return Result;
+   function Ua_From_Energy
+     (Energy, Degree_Days, Efficiency : Real) return Result;
 
 end Ricemath_Energy_Basic.Generic_Balance;
