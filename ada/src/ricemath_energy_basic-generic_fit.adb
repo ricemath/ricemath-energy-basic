@@ -75,10 +75,13 @@ is
       Mx, My, Dx, Dy, Slope, R2 : Real;
       function Point (I : Integer) return Real;
       function Point (I : Integer) return Real is
-         Gap : constant Real :=
-           (if Kind = Heating then Base - X (I) else X (I) - Base);
+         Gap : Real;
       begin
-         return (if Logs then H.Ln (X (I)) elsif Gap > 0.0 then Gap else 0.0);
+         if Logs then
+            return H.Ln (X (I));
+         end if;
+         Gap := (if Kind = Heating then Base - X (I) else X (I) - Base);
+         return (if Gap > 0.0 then Gap else 0.0);
       end Point;
       function Value (I : Integer) return Real
       is (if Logs then H.Ln (Y (I)) else Y (I));

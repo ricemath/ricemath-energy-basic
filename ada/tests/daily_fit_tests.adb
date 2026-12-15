@@ -160,6 +160,17 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
       Extra ("triangle");
       Extra ("variable_base");
       end Replay;
+      procedure Joins is
+         Edges : constant array (1 .. 3) of Real := [4.0, 13.0, 22.0];
+         Step : constant Real := 8.0 * Real'Model_Epsilon * 22.0;
+      begin
+         for Base of Edges loop
+            Assert (abs (D.Hdd_Met_Office (4.0, 22.0, Base - Step).Value -
+              D.Hdd_Met_Office (4.0, 22.0, Base + Step).Value) <= 4.0 * Step, "heating join");
+            Assert (abs (D.Cdd_Met_Office (4.0, 22.0, Base - Step).Value -
+              D.Cdd_Met_Office (4.0, 22.0, Base + Step).Value) <= 4.0 * Step, "cooling join");
+         end loop;
+      end Joins;
       procedure Properties is
          package H is new Generic_Float_Helpers (Real);
          Eps : constant Real := H.Epsilon;
@@ -175,6 +186,7 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
          Line, Search : F.Vector_Result;
          Nan : constant Real := R.Args ("nan") (1);
       begin
+         Joins;
          for Day of Days loop
             for Base of Bases loop
                declare
@@ -241,7 +253,19 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
       Wide.Replay;
    end Replay;
    procedure Properties is
+      package D32 renames F32_Daily_Fit.Daily;
+      package D64 renames F64_Daily_Fit.Daily;
+      A : constant F32_Daily_Fit.Fit.Fit_Result :=
+        F32_Daily_Fit.Fit.Power_Law_Fit ([4.0, 16.0, 64.0], [4.0, 8.0, 16.0]);
+      B : constant F64_Daily_Fit.Fit.Fit_Result :=
+        F64_Daily_Fit.Fit.Power_Law_Fit ([4.0, 16.0, 64.0], [4.0, 8.0, 16.0]);
    begin
+      Assert (abs (Long_Float (D32.Hdd_Met_Office (-3.5, 9.25, 15.5).Value) -
+        D64.Hdd_Met_Office (-3.5, 9.25, 15.5).Value) <= 0.0001, "daily precision agreement");
+      Assert (A.Error.Kind = Ok and B.Error.Kind = Ok and then
+        abs (Long_Float (A.Value.C) - B.Value.C) <= 0.0001 * abs B.Value.C and then
+        abs (Long_Float (A.Value.N) - B.Value.N) <= 0.0001 * abs B.Value.N and then
+        abs (Long_Float (A.Value.R_Squared) - B.Value.R_Squared) <= 0.0001, "fit precision agreement");
       Narrow.Properties;
       Wide.Properties;
    end Properties;
