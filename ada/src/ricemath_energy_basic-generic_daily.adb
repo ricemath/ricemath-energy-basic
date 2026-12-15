@@ -66,44 +66,26 @@ is
       end if;
       Mean := 0.5 * Lo + 0.5 * Hi;
       if Method = 2 then
-         if Double then
-            V :=
-              (if Heating
-               then
-                 0.5
-                 * Triangle (-Hi, -Lo, -Base)
-                 + 0.5 * Triangle (-Hi, -Next, -Base)
-               else
-                 0.5
-                 * Triangle (Lo, Hi, Base)
-                 + 0.5 * Triangle (Next, Hi, Base));
-         else
-            V :=
-              (if Heating
-               then Triangle (-Hi, -Lo, -Base)
+         V := (if Heating then Triangle (-Hi, -Lo, -Base)
                else Triangle (Lo, Hi, Base));
+         if Double then
+            V := 0.5 * V + 0.5 *
+              (if Heating then Triangle (-Hi, -Next, -Base)
+               else Triangle (Next, Hi, Base));
          end if;
       elsif Method = 0 then
          V := (if Heating then Base - Mean else Mean - Base);
          V := (if V > 0.0 then V else 0.0);
       elsif Heating then
-         V :=
-           (if Hi <= Base
-            then Base - Mean
-            elsif Mean <= Base
-            then 0.5 * (Base - Lo) - Quarter * (Hi - Base)
-            elsif Lo < Base
-            then Quarter * (Base - Lo)
-            else 0.0);
+         V := (if Hi <= Base then Base - Mean
+               elsif Mean <= Base then
+                 0.5 * (Base - Lo) - Quarter * (Hi - Base)
+               elsif Lo < Base then Quarter * (Base - Lo) else 0.0);
       else
-         V :=
-           (if Lo >= Base
-            then Mean - Base
-            elsif Mean >= Base
-            then 0.5 * (Hi - Base) - Quarter * (Base - Lo)
-            elsif Hi > Base
-            then Quarter * (Hi - Base)
-            else 0.0);
+         V := (if Lo >= Base then Mean - Base
+               elsif Mean >= Base then
+                 0.5 * (Hi - Base) - Quarter * (Base - Lo)
+               elsif Hi > Base then Quarter * (Hi - Base) else 0.0);
       end if;
       return Finish (V);
    end Daily;
