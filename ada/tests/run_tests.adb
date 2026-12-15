@@ -8,6 +8,8 @@ with Ricemath_Energy_Basic;
 with Fixture_Support;
 with Balance_Tests;
 with Daily_Fit_Tests;
+with Doc_Tests;
+with Doc_Tests;
 with Infil_Monthly_Tests;
 with Power_Law_Tests;
 with Rc_Tests;
@@ -241,6 +243,15 @@ procedure Run_Tests is
       Sine_Series_Tests.Properties;
    end Test_Sine_Series;
 
+   procedure Test_Docs (F : in out Fixture) is
+      pragma Unreferenced (F);
+   begin
+      Doc_Tests.Example;
+      Doc_Tests.Changed_Line;
+      Doc_Tests.Functions;
+      Doc_Tests.Alire_Fields;
+   end Test_Docs;
+
    package Caller is new AUnit.Test_Caller (Fixture);
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -262,6 +273,7 @@ procedure Run_Tests is
       S.Add_Test (Caller.Create ("Power law", Test_Power_Law'Unrestricted_Access));
       S.Add_Test (Caller.Create ("Rc1 and rc2", Test_Rc'Unrestricted_Access));
       S.Add_Test (Caller.Create ("Sine and series", Test_Sine_Series'Unrestricted_Access));
+      S.Add_Test (Caller.Create ("Ada page, example and Alire fields", Test_Docs'Unrestricted_Access));
       return S;
    end Suite;
 
