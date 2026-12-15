@@ -127,26 +127,12 @@ package body Fixture_Support is
       function Convert is new Scalar (Real);
 
       function Args (Text : String) return Numbers.Vector is
-         Values : Numbers.Vector;
-      begin
-         if Text /= "-" then
-            for Part of Split (Text, ';') loop
-               Values.Append (Convert (Part));
-            end loop;
-         end if;
-         return Values;
-      end Args;
-
+        (if Text = "-" then Numbers.Empty_Vector
+         else Numbers.Vector'[for Part of Split (Text, ';') => Convert (Part)]);
       function Slices (Text : String) return Lists.Vector is
-         Values : Lists.Vector;
-      begin
-         if Text /= "-" then
-            for Part of Split (Text, '|') loop
-               Values.Append (Args ((if Part = "()" then "-" else Part)));
-            end loop;
-         end if;
-         return Values;
-      end Slices;
+        (if Text = "-" then Lists.Empty_Vector
+         else Lists.Vector'[for Part of Split (Text, '|') =>
+                 Args ((if Part = "()" then "-" else Part))]);
 
       procedure Check_Row
         (T : Table; R : Row; Got : Result; Stats : in out Report;
