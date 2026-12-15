@@ -44,3 +44,4 @@ The second gate run passed Excel (49 tests) and XLL build/lint, then Wine failed
 The third gate run uses writable temporary Wine runtime storage and system git. Repeating cached checks to obtain the required complete gate result.
 The final full run repeated ARM64 Clippy and QEMU tests successfully. The system-git and writable-Wine-runtime environment adjustments remain active.
 Final run: Rust, ARM64, docs, microcontroller and C checks passed again. WebAssembly and binding checks are underway; no source or fixture changes are needed.
+Final run: WebAssembly replay and Python ctypes tests passed again. Wheel, extension and Go validation follow; all task-specific checks remain green.
