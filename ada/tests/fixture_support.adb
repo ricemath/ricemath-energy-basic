@@ -4,6 +4,7 @@ with Ada.Text_IO;
 with Ada.Unchecked_Conversion;
 with Interfaces;
 with System;
+with Ada.Exceptions;
 
 package body Fixture_Support is
    use Ada.Strings.Unbounded;
@@ -229,9 +230,9 @@ package body Fixture_Support is
                     (Field (T, R, "variant"), Args (Field (T, R, "args")),
                      Slices (Field (T, R, "list"))), Stats, Passed);
                exception
-                  when Fixture_Error | Constraint_Error =>
+                  when E : Fixture_Error | Constraint_Error =>
                      raise Fixture_Error with "fixture line" & R.Line'Image
-                       & ": bad number or argument";
+                       & ": " & Ada.Exceptions.Exception_Message (E);
                end;
                if not Passed then
                   Append (Failures, " line" & R.Line'Image);

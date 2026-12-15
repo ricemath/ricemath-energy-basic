@@ -57,40 +57,56 @@ is
       type Real is digits <>;
    package Generic_Float_Helpers is
       package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
-      Zero : constant Real := 0.0;
-      One : constant Real := 1.0;
-      Two : constant Real := 2.0;
-      Half : constant Real := 0.5;
-      Epsilon : constant Real := Real'Model_Epsilon;
-      Max : constant Real := Real'Last;
-      Min_Positive : constant Real := Real'Model_Small;
+      Zero            : constant Real := 0.0;
+      One             : constant Real := 1.0;
+      Two             : constant Real := 2.0;
+      Half            : constant Real := 0.5;
+      Epsilon         : constant Real := Real'Model_Epsilon;
+      Max             : constant Real := Real'Last;
+      Min_Positive    : constant Real := Real'Model_Small;
       Mantissa_Digits : constant Positive := Real'Machine_Mantissa;
-      Pi_64 : constant Long_Float := 3.141592653589793;
-      Pi : constant Real := Real (Pi_64);
-      function From_F64 (V : Long_Float) return Real is (Real (V));
-      function To_F64 (V : Real) return Long_Float is (Long_Float (V));
-      function Is_Nan (V : Real) return Boolean is (V /= V);
-      function Is_Finite (V : Real) return Boolean is
-        (V >= Real'First and then V <= Real'Last);
-      function Sqrt (V : Real) return Real is (Math.Sqrt (V));
-      function Cbrt (V : Real) return Real is
-        (if V = 0.0 then V else Real'Copy_Sign
-           (Math."**" (abs V, Real (Long_Float'(1.0 / 3.0))), V));
-      function Powf (V, P : Real) return Real is (Math."**" (V, P));
-      function Exp (V : Real) return Real is (Math.Exp (V));
+      Pi_64           : constant Long_Float := 3.141592653589793;
+      Pi              : constant Real := Real (Pi_64);
+      function From_F64 (V : Long_Float) return Real
+      is (Real (V));
+      function To_F64 (V : Real) return Long_Float
+      is (Long_Float (V));
+      function Is_Nan (V : Real) return Boolean
+      is (V /= V);
+      function Is_Finite (V : Real) return Boolean
+      is (V >= Real'First and then V <= Real'Last);
+      function Sqrt (V : Real) return Real
+      is (Math.Sqrt (V));
+      function Cbrt (V : Real) return Real
+      is (if V = 0.0
+          then V
+          else
+            Real'Copy_Sign
+              (Math."**" (abs V, Real (Long_Float'(1.0 / 3.0))), V));
+      function Powf (V, P : Real) return Real
+      is (Math."**" (V, P));
+      function Exp (V : Real) return Real
+      is (Math.Exp (V));
       --  The sinh form keeps small increments without subtraction from one.
-      function Exp_M1 (V : Real) return Real is
-        (if abs V > 0.5 then Math.Exp (V) - 1.0
-         else (2.0 * Math.Sinh (V * 0.5)) * Math.Exp (V * 0.5));
-      function Ln (V : Real) return Real is (Math.Log (V));
+      function Exp_M1 (V : Real) return Real
+      is (if abs V > 0.5
+          then Math.Exp (V) - 1.0
+          else (2.0 * Math.Sinh (V * 0.5)) * Math.Exp (V * 0.5));
+      function Ln (V : Real) return Real
+      is (Math.Log (V));
       --  The ratio corrects the rounding error in the addition of one.
-      function Ln_1p (V : Real) return Real is
-        (if 1.0 + V = 1.0 then V
-         elsif abs V < 0.5 then Math.Log (1.0 + V) * (V / ((1.0 + V) - 1.0))
-         else Math.Log (1.0 + V));
-      function Sin (V : Real) return Real is (Math.Sin (V));
-      function Cos (V : Real) return Real is (Math.Cos (V));
-      function Asin (V : Real) return Real is (Math.Arcsin (V));
+      function Ln_1p (V : Real) return Real
+      is (if 1.0 + V = 1.0
+          then V
+          elsif abs V < 0.5
+          then Math.Log (1.0 + V) * (V / ((1.0 + V) - 1.0))
+          else Math.Log (1.0 + V));
+      function Sin (V : Real) return Real
+      is (Math.Sin (V));
+      function Cos (V : Real) return Real
+      is (Math.Cos (V));
+      function Asin (V : Real) return Real
+      is (Math.Arcsin (V));
    end Generic_Float_Helpers;
 
    package Float_Helpers is new Generic_Float_Helpers (Float);
