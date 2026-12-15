@@ -42,3 +42,4 @@ The final gate run has passed Go and reached Perl lint successfully. I am waitin
 - 2026-12-15T00:42:34Z launcher: no commit for 60 s; 1821 s elapsed. Files changed so far: docs/worker-notes/demand-1f8cf6d0467d42f5aaa7b8248bb76aba.md, perl/MANIFEST, perl/lib/Math/RiceMath/EnergyBasic.pm, perl/t/22-pod.t.
 The final run passed Perl and is in Octave. The complete gate result remains pending; system-git and writable Wine runtime fixes are active.
 Octave remains active this minute. No further source changes are needed; all Perl checks and the final standalone tarball test have passed.
+The gate is still in Octave. I am checking the final Wine invocation so the earlier runtime-directory failure is covered before handoff.
