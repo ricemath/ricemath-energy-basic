@@ -42,7 +42,7 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
             declare Kind : constant Degree_Day_Kind := (if Variant (Variant'First) = 'h' then Heating else Cooling);
                Fit : constant F.Vector_Result :=
                  (if Current = 10 then F.Degree_Day_Regression (Arr (L (1)), Arr (L (2)), A (1), Kind)
-                  else F.Variable_Base_Fit (Arr (L (1)), Arr (L (2)), Kind, A (1), A (2), Natural (A (3))));
+                  else F.Variable_Base_Fit (Arr (L (1)), Arr (L (2)), Kind, A (1), A (2), Natural (Real'(A (3)))));
             begin return (Fit.Value (Integer'Value (Variant (Variant'Last .. Variant'Last))), Fit.Error); end;
          end if;
          V := (if Current = 8 then D.Hdd_Double_Triangle (A (1), A (2), A (3), A (4))
