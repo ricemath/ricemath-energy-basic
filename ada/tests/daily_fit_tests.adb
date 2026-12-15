@@ -16,8 +16,11 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
       type Real is digits <>;
       with package D is new Generic_Daily (Real);
       with package F is new Generic_Fit (Real);
-   procedure Check_Replay;
-   procedure Check_Replay is
+   package Checks is
+      procedure Replay;
+      procedure Properties;
+   end Checks;
+   package body Checks is
       package R is new Fixture_Support.Reals (Real);
       Current : Natural := 1;
       Names : constant Fixture_Support.Strings.Vector := Fixture_Support.Split
@@ -54,6 +57,41 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
            when others => D.Cdd_Met_Office (A (1), A (2), A (3)));
          return (V.Value, V.Error);
       end Evaluate;
+      procedure Check_Value (P : Fixture_Support.Strings.Vector;
+        Status : Positive; Got : F.Vector_Result; Line, Stem : String) is
+         use Fixture_Support;
+         function Nums (S : String) return R.Numbers.Vector is
+           (R.Args (Ada.Strings.Fixed.Translate (S,
+             Ada.Strings.Maps.To_Mapping (",", ";"))));
+      begin
+                  if P (Status) = "ok" then
+                     declare
+                        O : constant R.Numbers.Vector := Nums (P (Status + 1));
+                        K : constant Long_Float := Number (P (Status + 2));
+                     begin
+                        Assert (Got.Error.Kind = Ok, Line);
+                        for I in 1 .. Natural (O.Length) loop
+                           declare
+                              Y : constant Long_Float := Long_Float (Got.Value (I));
+                              Oracle : constant Long_Float := Number
+                                (Split (P (Status + 1), ',') (I));
+                              Scale : constant Long_Float := Number (Split (P (Status + 3), ',') (I));
+                              Bound : constant Long_Float := K * Long_Float (Real'Model_Epsilon) * Scale;
+                           begin
+                              Assert (abs (Y - Oracle) <= Bound, Line & " value" & I'Image);
+                              Assert (abs (Y - Number (Split (P (Status + 4), ',') (I))) <= Bound +
+                                (if Stem = "triangle" then 1.0E-7 else 1.0E-6) * Scale,
+                                Line & " route X");
+                           end;
+                        end loop;
+                     end;
+                  elsif P (Status) = "NoValue" then
+                     Assert (Got.Error.Kind = No_Value, Line);
+                  else
+                     Assert (Got.Error.Kind = Invalid_Input and then
+                       Got.Error.Name.all = P (Status), Line);
+                  end if;
+      end Check_Value;
       --  Supplementary fixtures have no header and use vector-valued oracles.
       procedure Extra (Stem : String) is
          use Fixture_Support;
@@ -105,40 +143,15 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
                      end;
                      Status := 6;
                   end if;
-                  if P (Status) = "ok" then
-                     declare
-                        O : constant R.Numbers.Vector := Nums (P (Status + 1));
-                        K : constant Long_Float := Number (P (Status + 2));
-                     begin
-                        Assert (Got.Error.Kind = Ok, Line);
-                        for I in 1 .. Natural (O.Length) loop
-                           declare
-                              Y : constant Long_Float := Long_Float (Got.Value (I));
-                              Oracle : constant Long_Float := Number
-                                (Split (P (Status + 1), ',') (I));
-                              Scale : constant Long_Float := Number (Split (P (Status + 3), ',') (I));
-                              Bound : constant Long_Float := K * Long_Float (Real'Model_Epsilon) * Scale;
-                           begin
-                              Assert (abs (Y - Oracle) <= Bound, Line & " value" & I'Image);
-                              Assert (abs (Y - Number (Split (P (Status + 4), ',') (I))) <= Bound +
-                                (if Stem = "triangle" then 1.0E-7 else 1.0E-6) * Scale,
-                                Line & " route X");
-                           end;
-                        end loop;
-                     end;
-                  elsif P (Status) = "NoValue" then
-                     Assert (Got.Error.Kind = No_Value, Line);
-                  else
-                     Assert (Got.Error.Kind = Invalid_Input and then
-                       Got.Error.Name.all = P (Status), Line);
-                  end if;
+                  Check_Value (P, Status, Got, Line, Stem);
                end if;
             end;
          end loop;
          Ada.Text_IO.Close (File);
-         Assert (Count = (if Stem = "triangle" then 232 else 74), Stem & " extra row count" & Count'Image);
+         Assert (Count = (if Stem = "triangle" then 232 elsif Real'Size = 32 then 66 else 74), Stem & " extra row count" & Count'Image);
       end Extra;
-   begin
+      procedure Replay is
+      begin
       for I in 1 .. 5 loop
          Current := I;
          Assert (R.Replay (T, Names (I), Evaluate'Access) =
@@ -146,18 +159,90 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
       end loop;
       Extra ("triangle");
       Extra ("variable_base");
-   end Check_Replay;
+      end Replay;
+      procedure Properties is
+         package H is new Generic_Float_Helpers (Real);
+         Eps : constant Real := H.Epsilon;
+         type Triple is array (1 .. 3) of Real;
+         Days : constant array (1 .. 5) of Triple :=
+           [[-12.0, -1.0, -3.0], [2.0, 21.0, 1.0], [12.0, 19.0, 11.0],
+            [15.0, 29.0, 14.0], [10.0, 10.0, 10.0]];
+         Bases : constant array (1 .. 5) of Real := [0.0, 15.5, 18.0, 23.0, 40.0];
+         X : F.Real_Array (7 .. 11) := [10.0, 20.0, 30.0, 40.0, 50.0];
+         Y, Doubled, Reversed : F.Real_Array (-3 .. 1);
+         Fit, Scaled, Back : F.Fit_Result;
+         T, Energy : F.Real_Array (1 .. 41);
+         Line, Search : F.Vector_Result;
+         Nan : constant Real := R.Args ("nan") (1);
+      begin
+         for Day of Days loop
+            for Base of Bases loop
+               declare
+                  Lo : constant Real := Day (1); Hi : constant Real := Day (2);
+                  Next : constant Real := Day (3);
+                  Mean : constant Real := 0.5 * Lo + 0.5 * Hi;
+                  Bound : constant Real := 16.0 * Eps * (abs Lo + abs Hi + abs Base + abs Next);
+               begin
+                  Assert (abs (D.Hdd_Mean (Lo, Hi, Base).Value -
+                    D.Cdd_Mean (Lo, Hi, Base).Value - (Base - Mean)) <= Bound, "mean identity");
+                  Assert (abs (D.Hdd_Met_Office (Lo, Hi, Base).Value -
+                    D.Cdd_Met_Office (Lo, Hi, Base).Value - (Base - Mean)) <= Bound, "Met identity");
+                  Assert (D.Hdd_Met_Office (Lo, Hi, Base).Value >=
+                    D.Hdd_Mean (Lo, Hi, Base).Value, "Met exceeds mean");
+                  Assert (abs (D.Hdd_Single_Triangle (Lo, Hi, Base).Value -
+                    D.Cdd_Single_Triangle (Lo, Hi, Base).Value - (Base - Mean)) <= Bound, "triangle identity");
+                  Assert (abs (D.Hdd_Double_Triangle (Lo, Hi, Next, Base).Value -
+                    D.Cdd_Double_Triangle (Lo, Hi, Next, Base).Value -
+                    (Base - (0.5 * Mean + 0.5 * (0.5 * Next + 0.5 * Hi)))) <= Bound, "double identity");
+               end;
+            end loop;
+         end loop;
+         for I in X'Range loop
+            Y (I - 10) := Real (Long_Float'(0.3)) * H.Powf (X (I), Real (Long_Float'(0.6)));
+            Doubled (I - 10) := 2.0 * Y (I - 10);
+         end loop;
+         Fit := F.Power_Law_Fit (X, Y); Scaled := F.Power_Law_Fit (X, Doubled);
+         Assert (Fit.Error.Kind = Ok and Scaled.Error.Kind = Ok, "fit succeeds");
+         Assert (abs (Fit.Value.C - 0.3) <= 64.0 * Eps and
+           abs (Fit.Value.N - 0.6) <= 64.0 * Eps and
+           abs (Fit.Value.R_Squared - 1.0) <= 64.0 * Eps, "exact power law");
+         Assert (abs (Scaled.Value.C - 2.0 * Fit.Value.C) <= 64.0 * Eps and
+           abs (Scaled.Value.N - Fit.Value.N) <= 64.0 * Eps, "flow scaling");
+         for I in Reversed'Range loop Reversed (I) := Y (-2 - I); end loop;
+         X := [50.0, 40.0, 30.0, 20.0, 10.0]; Back := F.Power_Law_Fit (X, Reversed);
+         Assert (abs (Back.Value.C - Fit.Value.C) <= 64.0 * Eps and
+           abs (Back.Value.N - Fit.Value.N) <= 64.0 * Eps and
+           abs (Back.Value.R_Squared - Fit.Value.R_Squared) <= 64.0 * Eps, "reverse order");
+         for Kind in Degree_Day_Kind loop
+            for I in T'Range loop
+               T (I) := Real (I - 6);
+               Energy (I) := 3.0 + 2.0 * Real'Max (0.0,
+                 (if Kind = Heating then 15.0 - T (I) else T (I) - 15.0));
+            end loop;
+            Line := F.Degree_Day_Regression (T, Energy, 15.0, Kind);
+            Search := F.Variable_Base_Fit (T, Energy, Kind, 5.0, 25.0, 40);
+            Assert (Line.Error.Kind = Ok and Search.Error.Kind = Ok, "regression succeeds");
+            Assert (abs (Line.Value (1) - 3.0) <= 0.0001 and
+              abs (Line.Value (2) - 2.0) <= 0.0001 and abs (Line.Value (3) - 1.0) <= 0.0001, "line recovery");
+            Assert (abs (Search.Value (1) - 15.0) <= 0.5 and
+              abs (Search.Value (3) - 2.0) <= 0.1 and abs (Search.Value (4) - 1.0) <= 0.001, "base recovery");
+         end loop;
+         Assert (D.Hdd_Mean (Nan, Nan, Nan).Error.Name.all = "t_min", "first input");
+         Assert (D.Cdd_Mean (1.0, Nan, Nan).Error.Name.all = "t_max", "maximum first");
+         Assert (D.Hdd_Met_Office (3.0, 2.0, Nan).Error.Name.all = "t_max", "order first");
+         Assert (D.Hdd_Double_Triangle (0.0, 2.0, 3.0, Nan).Error.Name.all = "t_min_next", "next first");
+      end Properties;
+   end Checks;
+   package Narrow is new Checks (Float, F32_Daily_Fit.Daily, F32_Daily_Fit.Fit);
+   package Wide is new Checks (Long_Float, F64_Daily_Fit.Daily, F64_Daily_Fit.Fit);
    procedure Replay is
-      procedure Narrow is new Check_Replay
-        (Float, F32_Daily_Fit.Daily, F32_Daily_Fit.Fit);
-      procedure Wide is new Check_Replay
-        (Long_Float, F64_Daily_Fit.Daily, F64_Daily_Fit.Fit);
    begin
-      Narrow;
-      Wide;
+      Narrow.Replay;
+      Wide.Replay;
    end Replay;
    procedure Properties is
    begin
-      null;
+      Narrow.Properties;
+      Wide.Properties;
    end Properties;
 end Daily_Fit_Tests;
