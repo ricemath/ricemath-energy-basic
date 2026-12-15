@@ -45,6 +45,10 @@ is
    function Daily
      (Lo, Hi, Next, Base : Real;
       Method             : Natural;
+      Heating, Double    : Boolean := False) return Result;
+   function Daily
+     (Lo, Hi, Next, Base : Real;
+      Method             : Natural;
       Heating, Double    : Boolean := False) return Result
    is
       E       : constant Error := Inputs (Lo, Hi, Next, Base, Double);

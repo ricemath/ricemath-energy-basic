@@ -35,6 +35,7 @@ is
          Bad
            (Name,
             (if Positive then Positive_Why'Access else Finite_Why'Access)));
+   function Pair (X, Y : Real_Array; Logs : Boolean) return Error;
    function Pair (X, Y : Real_Array; Logs : Boolean) return Error is
       X_Name : constant Text :=
         (if Logs then Dp_Name'Access else T_Name'Access);
@@ -63,6 +64,9 @@ is
       end loop;
       return (Kind => Ok);
    end Pair;
+   function Centered
+     (X, Y : Real_Array; Logs : Boolean; Base : Real; Kind : Degree_Day_Kind)
+      return Vector_Result;
    function Centered
      (X, Y : Real_Array; Logs : Boolean; Base : Real; Kind : Degree_Day_Kind)
       return Vector_Result
@@ -107,6 +111,7 @@ is
       end if;
       return ([My - Slope * Mx, Slope, R2, 0.0], (Kind => Ok));
    end Centered;
+   function Finish (V : Real_Array) return Error;
    function Finish (V : Real_Array) return Error is
    begin
       for X of V loop
@@ -158,6 +163,11 @@ is
      (X, Y   : Real_Array;
       Kind   : Degree_Day_Kind;
       Lo, Hi : Real;
+      Steps  : Natural) return Vector_Result;
+   function Search
+     (X, Y   : Real_Array;
+      Kind   : Degree_Day_Kind;
+      Lo, Hi : Real;
       Steps  : Natural) return Vector_Result
    is
       Count, Index, Best      : Real := 0.0;
@@ -169,6 +179,7 @@ is
       V                       : Vector_Result;
       function At_Base (Base : Real) return Vector_Result
       is (Centered (X, Y, False, Base, Kind));
+      function Score (Base : Real) return Real;
       function Score (Base : Real) return Real is
          R : constant Vector_Result := At_Base (Base);
       begin

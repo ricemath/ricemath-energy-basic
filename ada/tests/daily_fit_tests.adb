@@ -138,49 +138,46 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
       procedure Properties is
          package H is new Generic_Float_Helpers (Real);
          Eps : constant Real := H.Epsilon;
+         Nan : constant Real := R.Args ("nan") (1);
          type Triple is array (1 .. 3) of Real;
-         Days : constant array (1 .. 5) of Triple :=
+         Days : constant array (1 .. 6) of Triple :=
            [[-12.0, -1.0, -3.0], [2.0, 21.0, 1.0], [12.0, 19.0, 11.0],
-            [15.0, 29.0, 14.0], [10.0, 10.0, 10.0]];
-         Bases : constant array (1 .. 5) of Real := [0.0, 15.5, 18.0, 23.0, 40.0];
+            [15.0, 29.0, 14.0], [10.0, 10.0, 10.0], [17.0, 40.0, 15.0]];
          X : F.Real_Array (7 .. 11) := [10.0, 20.0, 30.0, 40.0, 50.0];
          Y, Doubled, Reversed : F.Real_Array (-3 .. 1);
          Fit, Scaled, Back : F.Fit_Result;
          T, Energy : F.Real_Array (1 .. 41);
          Line, Search : F.Vector_Result;
-         Nan : constant Real := R.Args ("nan") (1);
+         procedure Near (Got, Want : Real; Scale : Real := 1.0) is
+         begin
+            Assert (abs (Got - Want) <= 64.0 * Eps * Scale, "property value");
+         end Near;
       begin
          for Base of F.Real_Array'([4.0, 13.0, 22.0]) loop
-            for Heating in Boolean loop
-               declare
-                  function At_Base (B : Real) return Real is
-                    (if Heating then D.Hdd_Met_Office (4.0, 22.0, B).Value
-                     else D.Cdd_Met_Office (4.0, 22.0, B).Value);
-                  Step : constant Real := 8.0 * Eps * 22.0;
-               begin
-                  Assert (abs (At_Base (Base - Step) - At_Base (Base + Step)) <= 4.0 * Step, "Met join");
-               end;
+            for I in 3 .. 4 loop
+               Near (Methods (I) (4.0, 22.0, Base - Eps * 176.0).Value,
+                     Methods (I) (4.0, 22.0, Base + Eps * 176.0).Value, 11.0);
             end loop;
          end loop;
          for Day of Days loop
-            for Base of Bases loop
+            for Base of F.Real_Array'([0.0, 15.5, 18.0, 23.0, 40.0]) loop
                declare
                   Lo : constant Real := Day (1); Hi : constant Real := Day (2);
-                  Next : constant Real := Day (3);
-                  Mean : constant Real := 0.5 * Lo + 0.5 * Hi;
-                  Bound : constant Real := 16.0 * Eps * (abs Lo + abs Hi + abs Base + abs Next);
+                  Next : constant Real := Day (3); Mean : constant Real := 0.5 * Lo + 0.5 * Hi;
+                  Scale : constant Real := (abs Lo + abs Hi + abs Base + abs Next) / 4.0;
                begin
-                  Assert (abs (D.Hdd_Mean (Lo, Hi, Base).Value -
-                    D.Cdd_Mean (Lo, Hi, Base).Value - (Base - Mean)) <= Bound, "mean identity");
-                  Assert (abs (D.Hdd_Met_Office (Lo, Hi, Base).Value -
-                    D.Cdd_Met_Office (Lo, Hi, Base).Value - (Base - Mean)) <= Bound, "Met identity");
-                  Assert (D.Hdd_Met_Office (Lo, Hi, Base).Value >=
-                    D.Hdd_Mean (Lo, Hi, Base).Value, "Met exceeds mean");
-                  Assert (abs (D.Hdd_Single_Triangle (Lo, Hi, Base).Value -
-                    D.Cdd_Single_Triangle (Lo, Hi, Base).Value - (Base - Mean)) <= Bound, "triangle identity");
-                  Assert (abs (D.Hdd_Double_Triangle (Lo, Hi, Next, Base).Value -
-                    D.Cdd_Double_Triangle (Lo, Hi, Next, Base).Value -
-                    (Base - (0.5 * Mean + 0.5 * (0.5 * Next + 0.5 * Hi)))) <= Bound, "double identity");
+                  for I of F.Real_Array'([1.0, 3.0, 6.0]) loop
+                     Near (Methods (Integer (I)) (Lo, Hi, Base).Value -
+                       Methods (Integer (I) + 1) (Lo, Hi, Base).Value, Base - Mean, Scale);
+                  end loop;
+                  Assert (D.Hdd_Met_Office (Lo, Hi, Base).Value >= D.Hdd_Mean (Lo, Hi, Base).Value, "Met exceeds mean");
+                  Near (D.Hdd_Double_Triangle (Lo, Hi, Next, Base).Value - D.Cdd_Double_Triangle (Lo, Hi, Next, Base).Value,
+                    Base - (0.5 * Mean + 0.5 * (0.5 * Next + 0.5 * Hi)), Scale);
+                  if Base <= Lo or Base >= Hi then
+                     for I in 1 .. 2 loop
+                        Near (Methods (I) (Lo, Hi, Base).Value, Methods (I + 2) (Lo, Hi, Base).Value, Scale);
+                     end loop;
+                  end if;
                end;
             end loop;
          end loop;
@@ -190,29 +187,22 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
          end loop;
          Fit := F.Power_Law_Fit (X, Y); Scaled := F.Power_Law_Fit (X, Doubled);
          Assert (Fit.Error.Kind = Ok and Scaled.Error.Kind = Ok, "fit succeeds");
-         Assert (abs (Fit.Value.C - 0.3) <= 64.0 * Eps and
-           abs (Fit.Value.N - 0.6) <= 64.0 * Eps and
-           abs (Fit.Value.R_Squared - 1.0) <= 64.0 * Eps, "exact power law");
-         Assert (abs (Scaled.Value.C - 2.0 * Fit.Value.C) <= 64.0 * Eps and
-           abs (Scaled.Value.N - Fit.Value.N) <= 64.0 * Eps, "flow scaling");
+         Near (Fit.Value.C, 0.3); Near (Fit.Value.N, 0.6); Near (Fit.Value.R_Squared, 1.0);
+         Near (Scaled.Value.C, 2.0 * Fit.Value.C); Near (Scaled.Value.N, Fit.Value.N);
          for I in Reversed'Range loop Reversed (I) := Y (-2 - I); end loop;
          X := [50.0, 40.0, 30.0, 20.0, 10.0]; Back := F.Power_Law_Fit (X, Reversed);
-         Assert (abs (Back.Value.C - Fit.Value.C) <= 64.0 * Eps and
-           abs (Back.Value.N - Fit.Value.N) <= 64.0 * Eps and
-           abs (Back.Value.R_Squared - Fit.Value.R_Squared) <= 64.0 * Eps, "reverse order");
+         Near (Back.Value.C, Fit.Value.C); Near (Back.Value.N, Fit.Value.N); Near (Back.Value.R_Squared, Fit.Value.R_Squared);
          for Kind in Degree_Day_Kind loop
             for I in T'Range loop
                T (I) := Real (I - 6);
-               Energy (I) := 3.0 + 2.0 * Real'Max (0.0,
-                 (if Kind = Heating then 15.0 - T (I) else T (I) - 15.0));
+               Energy (I) := 3.0 + 2.0 * Real'Max (0.0, (if Kind = Heating then 15.0 - T (I) else T (I) - 15.0));
             end loop;
             Line := F.Degree_Day_Regression (T, Energy, 15.0, Kind);
             Search := F.Variable_Base_Fit (T, Energy, Kind, 5.0, 25.0, 40);
             Assert (Line.Error.Kind = Ok and Search.Error.Kind = Ok, "regression succeeds");
-            Assert (abs (Line.Value (1) - 3.0) <= 0.0001 and
-              abs (Line.Value (2) - 2.0) <= 0.0001 and abs (Line.Value (3) - 1.0) <= 0.0001, "line recovery");
-            Assert (abs (Search.Value (1) - 15.0) <= 0.5 and
-              abs (Search.Value (3) - 2.0) <= 0.1 and abs (Search.Value (4) - 1.0) <= 0.001, "base recovery");
+            Near (Line.Value (1), 3.0); Near (Line.Value (2), 2.0); Near (Line.Value (3), 1.0);
+            Assert (abs (Search.Value (1) - 15.0) <= 0.5 and abs (Search.Value (3) - 2.0) <= 0.1 and
+              abs (Search.Value (4) - 1.0) <= 0.001, "base recovery");
          end loop;
          Assert (D.Hdd_Mean (Nan, Nan, Nan).Error.Name.all = "t_min", "first input");
          Assert (D.Cdd_Mean (1.0, Nan, Nan).Error.Name.all = "t_max", "maximum first");
