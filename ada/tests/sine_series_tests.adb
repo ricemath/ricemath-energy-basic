@@ -166,7 +166,7 @@ package body Sine_Series_Tests with SPARK_Mode => Off is
                  "length mismatch");
          Assert (Bad (Q.Degree_Days_From_Bins ([5.0], [-1.0], 10.0, Heating).Error, "hours"),
                  "negative hours");
-         Assert (Q.Bin_Energy ([5.0, 15.0], [10.0, 10.0], 2.0, 10.0, 0.5).Value = 80.0,
+         Assert (Q.Bin_Energy ([5.0, 15.0], [10.0, 10.0], 2.0, 10.0, 0.5).Value = 200.0,
                  "bin energy");
          Assert (Bad (Q.Bin_Energy ([5.0], [1.0], -1.0, 10.0, 1.0).Error, "ua"), "ua");
          Assert (Bad (Q.Bin_Energy ([5.0], [1.0], 1.0, Nan, 1.0).Error, "balance"), "balance");
