@@ -7,10 +7,9 @@ is
    type Result is record Value : Real := 0.0;
       Error : Ricemath_Energy_Basic.Error;
    end record;
-   --  All functions check finite t_min, t_max, then t_max >= t_min.
-   --  Single methods then check finite base. Double methods first check
-   --  finite t_min_next <= t_max. Invalid_Input names the first bad input.
-   --  No_Value means overflow. Checks precede all calculations. Units: degree days.
+   --  Checks: finite t_min and t_max, t_max >= t_min, then (double only)
+   --  finite t_min_next <= t_max, then finite base. Invalid_Input names the
+   --  first bad input. No_Value: overflow. Units: degree days.
    --  max(base - (0.5*t_min + 0.5*t_max), 0); degree days; errors above.
    function Hdd_Mean (T_Min, T_Max, Base : Real) return Result;
    --  max((0.5*t_min + 0.5*t_max) - base, 0); degree days; errors above.
