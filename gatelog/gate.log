@@ -3350,3 +3350,98 @@ perl/t/00-dist.t .... ok
 perl/t/01-smoke.t ... ok
 perl/t/02-part2.t ... ok
 perl/t/03-part3.t ... ok
+perl/t/10-replay.t .. ok
+perl/t/20-docs.t .... ok
+perl/t/21-dist.t .... ok
+perl/t/22-pages.t ... ok
+perl/t/22-pod.t ..... ok
+All tests successful.
+Files=9, Tests=1449, 25 wallclock secs ( 0.26 usr  0.04 sys + 23.27 cusr  1.13 csys = 24.70 CPU)
+Result: PASS
+
+== Perl: standalone CPAN tarball test outside the repository
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::EnergyBasic
+Writing MYMETA.yml and MYMETA.json
+"/usr/bin/perl" "-MExtUtils::Manifest=fullcheck" -e fullcheck
+rm -rf Math-RiceMath-EnergyBasic-v0.1.1
+"/usr/bin/perl" "-MExtUtils::Manifest=manicopy,maniread" \
+	-e "manicopy(maniread(),'Math-RiceMath-EnergyBasic-v0.1.1', 'best');"
+mkdir Math-RiceMath-EnergyBasic-v0.1.1
+mkdir Math-RiceMath-EnergyBasic-v0.1.1/t
+mkdir Math-RiceMath-EnergyBasic-v0.1.1/t/lib
+mkdir Math-RiceMath-EnergyBasic-v0.1.1/lib
+mkdir Math-RiceMath-EnergyBasic-v0.1.1/lib/Math
+mkdir Math-RiceMath-EnergyBasic-v0.1.1/lib/Math/RiceMath
+mkdir Math-RiceMath-EnergyBasic-v0.1.1/lib/Math/RiceMath/EnergyBasic
+mkdir Math-RiceMath-EnergyBasic-v0.1.1/examples
+Generating META.yml
+Generating META.json
+tar cvf Math-RiceMath-EnergyBasic-v0.1.1.tar Math-RiceMath-EnergyBasic-v0.1.1
+Math-RiceMath-EnergyBasic-v0.1.1/
+Math-RiceMath-EnergyBasic-v0.1.1/META.json
+Math-RiceMath-EnergyBasic-v0.1.1/META.yml
+Math-RiceMath-EnergyBasic-v0.1.1/README.md
+Math-RiceMath-EnergyBasic-v0.1.1/Changes
+Math-RiceMath-EnergyBasic-v0.1.1/Makefile.PL
+Math-RiceMath-EnergyBasic-v0.1.1/MANIFEST
+Math-RiceMath-EnergyBasic-v0.1.1/.perltidyrc
+Math-RiceMath-EnergyBasic-v0.1.1/examples/
+Math-RiceMath-EnergyBasic-v0.1.1/examples/example.pl
+Math-RiceMath-EnergyBasic-v0.1.1/LICENSE
+Math-RiceMath-EnergyBasic-v0.1.1/lib/
+Math-RiceMath-EnergyBasic-v0.1.1/lib/Math/
+Math-RiceMath-EnergyBasic-v0.1.1/lib/Math/RiceMath/
+Math-RiceMath-EnergyBasic-v0.1.1/lib/Math/RiceMath/EnergyBasic.pm
+Math-RiceMath-EnergyBasic-v0.1.1/lib/Math/RiceMath/EnergyBasic/
+Math-RiceMath-EnergyBasic-v0.1.1/lib/Math/RiceMath/EnergyBasic/Error.pm
+Math-RiceMath-EnergyBasic-v0.1.1/lib/Math/RiceMath/EnergyBasic/FFI.pm
+Math-RiceMath-EnergyBasic-v0.1.1/.perlcriticrc
+Math-RiceMath-EnergyBasic-v0.1.1/t/
+Math-RiceMath-EnergyBasic-v0.1.1/t/01-smoke.t
+Math-RiceMath-EnergyBasic-v0.1.1/t/20-docs.t
+Math-RiceMath-EnergyBasic-v0.1.1/t/02-part2.t
+Math-RiceMath-EnergyBasic-v0.1.1/t/00-dist.t
+Math-RiceMath-EnergyBasic-v0.1.1/t/22-pod.t
+Math-RiceMath-EnergyBasic-v0.1.1/t/03-part3.t
+Math-RiceMath-EnergyBasic-v0.1.1/t/21-dist.t
+Math-RiceMath-EnergyBasic-v0.1.1/t/10-replay.t
+Math-RiceMath-EnergyBasic-v0.1.1/t/22-pages.t
+Math-RiceMath-EnergyBasic-v0.1.1/t/lib/
+Math-RiceMath-EnergyBasic-v0.1.1/t/lib/Replay.pm
+rm -rf Math-RiceMath-EnergyBasic-v0.1.1
+gzip --best Math-RiceMath-EnergyBasic-v0.1.1.tar
+Created Math-RiceMath-EnergyBasic-v0.1.1.tar.gz
+Checking if your kit is complete...
+Looks good
+Generating a Unix-style Makefile
+Writing Makefile for Math::RiceMath::EnergyBasic
+Writing MYMETA.yml and MYMETA.json
+cp lib/Math/RiceMath/EnergyBasic/FFI.pm blib/lib/Math/RiceMath/EnergyBasic/FFI.pm
+cp lib/Math/RiceMath/EnergyBasic/Error.pm blib/lib/Math/RiceMath/EnergyBasic/Error.pm
+cp lib/Math/RiceMath/EnergyBasic.pm blib/lib/Math/RiceMath/EnergyBasic.pm
+PERL_DL_NONLAZY=1 "/usr/bin/perl" "-MExtUtils::Command::MM" "-MTest::Harness" "-e" "undef *Test::Harness::Switches; test_harness(0, 'blib/lib', 'blib/arch')" t/*.t
+t/00-dist.t .... ok
+t/01-smoke.t ... ok
+t/02-part2.t ... ok
+t/03-part3.t ... ok
+t/10-replay.t .. skipped: repository checkout required: RICEMATH_ENERGY_BASIC_RESULTS is not set
+t/20-docs.t .... skipped: repository checkout required
+t/21-dist.t .... skipped: repository checkout required
+t/22-pages.t ... skipped: repository checkout required
+t/22-pod.t ..... ok
+All tests successful.
+Files=9, Tests=1191,  3 wallclock secs ( 0.19 usr  0.02 sys +  1.99 cusr  0.29 csys =  2.49 CPU)
+Result: PASS
+
+== MATLAB: generated files match the C header
+
+== MATLAB: miss_hit mh_style, mh_lint, mh_metric --ci (matlab/)
+MISS_HIT Style Summary: 10 file(s) analysed, everything seems fine; 61 file(s) excluded from analysis
+MISS_HIT Lint Summary: 10 file(s) analysed, everything seems fine; 61 file(s) excluded from analysis
+MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 61 file(s) excluded from analysis
+
+== MATLAB: MEX gateway C lint
+2020 warnings generated.
