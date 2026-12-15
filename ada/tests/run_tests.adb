@@ -8,6 +8,7 @@ with Ricemath_Energy_Basic;
 with Fixture_Support;
 with Balance_Tests;
 with Daily_Fit_Tests;
+with Infil_Monthly_Tests;
 with Ada.Strings.Fixed;
 with Ada.Characters.Latin_1;
 with Ada.Exceptions;
@@ -209,6 +210,13 @@ procedure Run_Tests is
       Daily_Fit_Tests.Properties;
    end Test_Daily_Fit;
 
+   procedure Test_Infil_Monthly (F : in out Fixture) is
+      pragma Unreferenced (F);
+   begin
+      Infil_Monthly_Tests.Replay;
+      Infil_Monthly_Tests.Properties;
+   end Test_Infil_Monthly;
+
    package Caller is new AUnit.Test_Caller (Fixture);
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -226,6 +234,7 @@ procedure Run_Tests is
       S.Add_Test (Caller.Create ("Balance properties", Test_Balance_Properties'Unrestricted_Access));
       S.Add_Test (Caller.Create ("Balance invalid inputs", Test_Balance_Invalid'Unrestricted_Access));
       S.Add_Test (Caller.Create ("Daily and fit", Test_Daily_Fit'Unrestricted_Access));
+      S.Add_Test (Caller.Create ("Infiltration and monthly", Test_Infil_Monthly'Unrestricted_Access));
       return S;
    end Suite;
 
