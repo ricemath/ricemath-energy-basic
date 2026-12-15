@@ -1,4 +1,5 @@
 --  Fits use two passes with centred sums. Arrays may have any lower bound.
+
 generic
    type Real is digits <>;
 package Ricemath_Energy_Basic.Generic_Fit with
@@ -6,11 +7,13 @@ package Ricemath_Energy_Basic.Generic_Fit with
 is
    package Kinds is new Generic_Kinds (Real);
    type Real_Array is array (Integer range <>) of Real;
-   type Fit_Result is record Value : Kinds.Power_Law_Fit := (0.0, 0.0, 0.0);
+   type Fit_Result is record
+      Value : Kinds.Power_Law_Fit := (0.0, 0.0, 0.0);
       Error : Ricemath_Energy_Basic.Error;
    end record;
    --  Regression: [intercept, slope, r_squared, 0].
-   type Vector_Result is record Value : Real_Array (1 .. 4) := [others => 0.0];
+   type Vector_Result is record
+      Value : Real_Array (1 .. 4) := [others => 0.0];
       Error : Ricemath_Energy_Basic.Error;
    end record;
    --  q=c*dp^n: n=Sxy/Sxx, c=exp(my-n*mx), r2=min(Sxy^2/(Sxx*Syy),1).

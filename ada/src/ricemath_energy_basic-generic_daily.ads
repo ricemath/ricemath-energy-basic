@@ -1,10 +1,12 @@
 --  Daily temperatures use one unit; results use degree days of that unit.
+
 generic
    type Real is digits <>;
 package Ricemath_Energy_Basic.Generic_Daily with
     SPARK_Mode => Off --  Rounded arithmetic is outside SPARK.
 is
-   type Result is record Value : Real := 0.0;
+   type Result is record
+      Value : Real := 0.0;
       Error : Ricemath_Energy_Basic.Error;
    end record;
    --  Checks: finite t_min and t_max, t_max >= t_min, then (double only)
