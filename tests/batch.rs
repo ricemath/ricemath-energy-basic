@@ -106,14 +106,17 @@ pub(crate) fn wrong_length_errors_and_writes_nothing() {
 
 #[test]
 fn dispatch_matches_processor_and_feature() {
-    let expected = "scalar";
+    let expected = if cfg!(all(feature = "simd", target_arch = "aarch64")) {
+        "neon"
+    } else {
+        "scalar"
+    };
     #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
     let expected = if std::is_x86_feature_detected!("avx2") {
         "avx2"
     } else {
         expected
     };
-    #[cfg(all(feature = "simd", target_arch = "aarch64"))]
-    let expected = "neon";
+
     assert_eq!(batch_kernel(), expected);
 }
