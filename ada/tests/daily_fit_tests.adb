@@ -49,36 +49,44 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
                elsif Current = 9 then D.Cdd_Double_Triangle (A (1), A (2), A (3), A (4))
                else Methods (Current) (A (1), A (2), A (3))); return (V.Value, V.Error);
       end Evaluate;
-      --  Adapt headerless vector rows to the shared scalar replay in memory.
+      --  Normalize vector fixtures in memory for the shared scalar replay.
       procedure Extra (Stem : String) is
-         use Fixture_Support; File : Ada.Text_IO.File_Type; Rows : Table := (Columns => T.Columns, Rows => <>);
+         use Fixture_Support;
+         File : Ada.Text_IO.File_Type;
+         Rows : Table := (Columns => T.Columns, Rows => <>);
          Count : Natural := 0;
+         Status : constant Positive := (if Stem = "triangle" then 3 else 6);
          function Semis (S : String) return String is
            (Ada.Strings.Fixed.Translate (S, Ada.Strings.Maps.To_Mapping (",", ";")));
-      begin Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "tests/data/" & Stem &
+      begin
+         Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "tests/data/" & Stem &
            (if Real'Size = 32 then "_f32" else "") & ".tsv");
          while not Ada.Text_IO.End_Of_File (File) loop
-            declare Line : constant String := Ada.Text_IO.Get_Line (File);
+            declare
+               Line : constant String := Ada.Text_IO.Get_Line (File);
                P : constant Strings.Vector := Split (Line, Ada.Characters.Latin_1.HT);
-               Status : constant Positive := (if Stem = "triangle" then 3 else 6);
-            begin if Line'Length > 0 and then Line (Line'First) /= '#' then
+            begin
+               if Line'Length > 0 and then Line (Line'First) /= '#' then
                   Count := Count + 1;
                   for I in 1 .. (if P (Status) /= "ok" or Stem = "triangle" then 1
                     elsif P (1) = "degree_day_regression" then 3 else 4) loop
-                     declare Item : Row;
+                     declare
+                        Item : Row := (Fields => <>, Line => Count);
+                        procedure Add (S : String) is
+                        begin Item.Fields.Append (S); end Add;
                         function Component (Offset : Positive) return String is
                           (if P (Status) = "ok" then Split (P (Status + Offset), ',') (I) else "-");
-                     begin Item.Fields := Split (P (1) & Ada.Characters.Latin_1.HT &
-                          (if Stem = "triangle" then "-" else P (2) & I'Image) & Ada.Characters.Latin_1.HT &
-                          Semis (P (if Stem = "triangle" then 2 else 3)) & Ada.Characters.Latin_1.HT &
-                          (if Stem = "triangle" then "-" else
-                            (if P (4) = "" then "()" else Semis (P (4))) & "|" &
-                            (if P (5) = "" then "()" else Semis (P (5)))) & Ada.Characters.Latin_1.HT &
-                          (if P (Status) = "ok" then "-" elsif P (Status) = "NoValue" then "NoValue"
-                           else "InvalidInput:" & String'(P (Status))) & Ada.Characters.Latin_1.HT &
-                          Component (1) & Ada.Characters.Latin_1.HT & Component (3) & Ada.Characters.Latin_1.HT &
-                          P (Status + 2) & Ada.Characters.Latin_1.HT & Component (4), Ada.Characters.Latin_1.HT);
-                        Item.Line := Count; Rows.Rows.Append (Item); end;
+                        function List (J : Positive) return String is
+                          (if P (J) = "" then "()" else Semis (P (J)));
+                     begin
+                        Add (P (1)); Add ((if Stem = "triangle" then "-" else P (2) & I'Image));
+                        Add (Semis (P (if Stem = "triangle" then 2 else 3)));
+                        Add ((if Stem = "triangle" then "-" else List (4) & "|" & List (5)));
+                        Add ((if P (Status) = "ok" then "-" elsif P (Status) = "NoValue" then "NoValue"
+                              else "InvalidInput:" & String'(P (Status))));
+                        Add (Component (1)); Add (Component (3)); Add (P (Status + 2)); Add (Component (4));
+                        Rows.Rows.Append (Item);
+                     end;
                   end loop;
                end if;
             end;
@@ -87,7 +95,8 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
          for Name of Split ((if Stem = "triangle" then
            "hdd_single_triangle;cdd_single_triangle;hdd_double_triangle;cdd_double_triangle"
            else "degree_day_regression;variable_base_fit"), ';') loop
-            Current := Names.Find_Index (Name); Assert (R.Replay (Rows, Name, Evaluate'Access) > 0, Name);
+            Current := Names.Find_Index (Name);
+            Assert (R.Replay (Rows, Name, Evaluate'Access) > 0, Name);
          end loop;
          Assert (Count = (if Stem = "triangle" then 232 elsif Real'Size = 32 then 66 else 74), "extra row count");
       end Extra;
