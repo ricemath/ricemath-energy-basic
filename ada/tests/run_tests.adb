@@ -6,6 +6,7 @@ with AUnit.Test_Fixtures;
 with AUnit.Test_Suites;
 with Ricemath_Energy_Basic;
 with Fixture_Support;
+with Balance_Tests;
 with Ada.Strings.Fixed;
 with Ada.Characters.Latin_1;
 with Ada.Exceptions;
@@ -183,6 +184,23 @@ procedure Run_Tests is
       Replay_Long;
    end Test_Replay;
 
+   procedure Test_Balance_Replay (F : in out Fixture) is
+      pragma Unreferenced (F);
+   begin
+      Balance_Tests.Replay;
+   end Test_Balance_Replay;
+   procedure Test_Balance_Properties (F : in out Fixture) is
+      pragma Unreferenced (F);
+   begin
+      Balance_Tests.Properties;
+      Balance_Tests.Float_Agrees_With_Long_Float;
+   end Test_Balance_Properties;
+   procedure Test_Balance_Invalid (F : in out Fixture) is
+      pragma Unreferenced (F);
+   begin
+      Balance_Tests.Invalid_Inputs;
+   end Test_Balance_Invalid;
+
    package Caller is new AUnit.Test_Caller (Fixture);
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -196,6 +214,9 @@ procedure Run_Tests is
       S.Add_Test (Caller.Create ("Kinds", Test_Kinds'Unrestricted_Access));
       S.Add_Test (Caller.Create ("Reader errors", Test_Reader_Errors'Unrestricted_Access));
       S.Add_Test (Caller.Create ("Replay", Test_Replay'Unrestricted_Access));
+      S.Add_Test (Caller.Create ("Balance replay", Test_Balance_Replay'Unrestricted_Access));
+      S.Add_Test (Caller.Create ("Balance properties", Test_Balance_Properties'Unrestricted_Access));
+      S.Add_Test (Caller.Create ("Balance invalid inputs", Test_Balance_Invalid'Unrestricted_Access));
       return S;
    end Suite;
 
