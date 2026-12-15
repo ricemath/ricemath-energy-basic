@@ -30,4 +30,15 @@ is
    function Degree_Day_Regression
      (T_Mean, Energy : Real_Array; Base : Real; Kind : Degree_Day_Kind)
       return Vector_Result;
+   --  Maximize regression r2 over steps+1 grid bases, then 60 golden steps.
+   --  Returns base, intercept, slope, r2; units: temperature, energy,
+   --  energy/degree, 1. Checks series, finite base_lo, finite base_hi,
+   --  base_hi > base_lo, steps >= 2, in order. Invalid_Input names the
+   --  first failure. No_Value: no base has spread, no degrees spread,
+   --  or overflow. The first best grid base wins a tie.
+   function Variable_Base_Fit
+     (T_Mean, Energy   : Real_Array;
+      Kind             : Degree_Day_Kind;
+      Base_Lo, Base_Hi : Real;
+      Steps            : Natural) return Vector_Result;
 end Ricemath_Energy_Basic.Generic_Fit;

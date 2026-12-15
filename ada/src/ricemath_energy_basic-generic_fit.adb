@@ -138,4 +138,82 @@ is
       end if;
       return V;
    end Degree_Day_Regression;
+   function Variable_Base_Fit
+     (T_Mean, Energy   : Real_Array;
+      Kind             : Degree_Day_Kind;
+      Base_Lo, Base_Hi : Real;
+      Steps            : Natural) return Vector_Result
+   is
+      Lo_N                           : aliased constant String := "base_lo";
+      Hi_N                           : aliased constant String := "base_hi";
+      Steps_N                        : aliased constant String := "steps";
+      Hi_Why                         : aliased constant String :=
+        "must be greater than base_lo";
+      Steps_Why                      : aliased constant String :=
+        "needs at least 2";
+      No_Base                        : aliased constant String :=
+        "no base has spread";
+      E                              : Error := Pair (T_Mean, Energy, False);
+      Count, Index, Best             : Real := 0.0;
+      Top                            : Real := -1.0;
+      Width, Base, A, B, C, D, Ratio : Real;
+      V                              : Vec;
+      function Score (At_Base : Real) return Real is
+         Fit : constant Vec := Line (T_Mean, Energy, False, At_Base, Kind);
+      begin
+         return (if Fit.Error.Kind = Ok then Fit.Value (3) else -1.0);
+      end Score;
+   begin
+      if E.Kind = Ok then
+         E := Check (Lo_N'Access, Base_Lo);
+      end if;
+      if E.Kind = Ok then
+         E := Check (Hi_N'Access, Base_Hi);
+      end if;
+      if E.Kind = Ok and then Base_Hi <= Base_Lo then
+         E := Bad (Hi_N'Access, Hi_Why'Access);
+      end if;
+      if E.Kind = Ok and then Steps < 2 then
+         E := Bad (Steps_N'Access, Steps_Why'Access);
+      end if;
+      if E.Kind /= Ok then
+         return ([others => 0.0], E);
+      end if;
+      for J in 1 .. Steps loop
+         Count := Count + 1.0;
+      end loop;
+      Width := (Base_Hi - Base_Lo) / Count;
+      for J in 0 .. Steps loop
+         Base := (if J = Steps then Base_Hi else Base_Lo + Index * Width);
+         Index := Index + 1.0;
+         V := Line (T_Mean, Energy, False, Base, Kind);
+         if V.Error.Kind = Ok and then (Top = -1.0 or else V.Value (3) > Top)
+         then
+            Best := Base;
+            Top := V.Value (3);
+         end if;
+      end loop;
+      if Top = -1.0 then
+         return ([others => 0.0], Missing (No_Base'Access));
+      end if;
+      A := (if Best - Width > Base_Lo then Best - Width else Base_Lo);
+      B := (if Best + Width < Base_Hi then Best + Width else Base_Hi);
+      Ratio := (H.Sqrt (Real (Long_Float'(5.0))) - 1.0) * 0.5;
+      for J in 1 .. 60 loop
+         C := B - (B - A) * Ratio;
+         D := A + (B - A) * Ratio;
+         if Score (C) > Score (D) then
+            B := D;
+         else
+            A := C;
+         end if;
+      end loop;
+      Base := (A + B) * 0.5;
+      V := Line (T_Mean, Energy, False, Base, Kind);
+      if V.Error.Kind = Ok then
+         V.Value := [Base, V.Value (1), V.Value (2), V.Value (3)];
+         V.Error := Finish (V.Value);
+      end if;
+      return V;
+   end Variable_Base_Fit;
 end Ricemath_Energy_Basic.Generic_Fit;
