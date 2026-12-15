@@ -127,31 +127,21 @@ package body Fixture_Support is
       function Convert is new Scalar (Real);
 
       function Args (Text : String) return Numbers.Vector is
-         Values : Numbers.Vector;
       begin
-         if Text /= "-" then
-            for Part of Split (Text, ';') loop
-               Values.Append (Convert (Part));
-            end loop;
-         end if;
-         return Values;
+         return (if Text = "-" then Numbers.Empty_Vector else
+           Numbers.Vector'[for Part of Fixture_Support.Split (Text, ';') => Convert (Part)]);
       end Args;
       function Slices (Text : String) return Lists.Vector is
-         Values : Lists.Vector;
       begin
-         if Text /= "-" then
-            for Part of Split (Text, '|') loop
-               Values.Append (Args ((if Part = "()" then "-" else Part)));
-            end loop;
-         end if;
-         return Values;
+         return (if Text = "-" then Lists.Empty_Vector else
+           Lists.Vector'[for Part of Fixture_Support.Split (Text, '|') =>
+             Args ((if Part = "()" then "-" else Part))]);
       end Slices;
       function Check_Row (T : Table; R : Row; Got : Result) return Boolean is
          function Get (Name : String) return String is (Field (T, R, Name));
          function Num (Name : String) return Long_Float is (Number (Get (Name)));
          Want : constant String := Get ("error");
-         Y, O, Unit, Bound : Long_Float;
-         Passed : Boolean;
+         Y, O, Unit, Bound, X : Long_Float;
       begin
          if Want /= "-" then
             return (Want = "NoValue" and then Got.Error.Kind = No_Value)
@@ -165,15 +155,8 @@ package body Fixture_Support is
          O := Num ("o");
          Unit := Long_Float (Helpers.Epsilon) * Num ("scale");
          Bound := Num ("k") * Unit;
-         Passed := abs (Y - O) <= Bound;
-         if Get ("x") /= "-" then
-            declare
-               X : constant Long_Float := Num ("x");
-            begin
-               Passed := Passed and then abs (Y - X) <= Bound + abs (X - O);
-            end;
-         end if;
-         return Passed;
+         X := (if Get ("x") = "-" then O else Num ("x"));
+         return abs (Y - O) <= Bound and then abs (Y - X) <= Bound + abs (X - O);
       end Check_Row;
 
       function Replay
