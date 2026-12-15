@@ -76,10 +76,6 @@ procedure Run_Tests is
    procedure Check_Helpers;
    procedure Check_Helpers is
       package H is new Generic_Float_Helpers (Real);
-      procedure Near (Got, Want : Real) is
-      begin
-         Assert (abs (Got - Want) <= 16.0 * H.Epsilon * abs Want, "helper value");
-      end Near;
       Tiny : constant Real := H.Epsilon * H.Epsilon;
       Got : constant array (Positive range <>) of Real :=
         [abs Real'(-2.0), H.Sqrt (4.0), H.Cbrt (8.0), H.Cbrt (-8.0),
@@ -93,7 +89,8 @@ procedure Run_Tests is
          Tiny, -Tiny, Tiny, -Tiny, 0.25, -0.75, 0.5];
    begin
       for I in Got'Range loop
-         Near (Got (I), Want (I));
+         Assert (abs (Got (I) - Want (I)) <= 16.0 * H.Epsilon * abs Want (I),
+                 "float helper value");
       end loop;
       Assert (H.Is_Finite (H.Max) and not H.Is_Nan (H.Max), "finite max");
       Assert (H.Min_Positive > 0.0, "minimum normal");
