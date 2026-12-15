@@ -46,8 +46,8 @@ fn release_version_and_readme_list_all_public_functions() {
         assert!(
             readme
                 .lines()
-                .any(|line| line.starts_with('|') && line.contains(function)),
-            "README function table must include {function}"
+                .any(|line| line.starts_with("- [`") && line.contains(function)),
+            "README function list must include {function}"
         );
     }
 }

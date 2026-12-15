@@ -28,9 +28,24 @@ fn readme_has_ordered_sections_and_complete_root_function_index() {
         }
         for name in names.trim_end_matches("};").split(", ") {
             assert!(
-                readme.contains(&format!("| [`{name}`](#{name}) |")),
+                readme.contains(&format!("\n- [`{name}`](#{name}): returns ")),
                 "{name}"
             );
+        }
+    }
+}
+
+#[test]
+fn readme_fits_the_narrow_column() {
+    // Given README.md, when its tables and Rust lines are measured, then all of them fit.
+    let mut language = None;
+    for line in include_str!("../README.md").lines() {
+        if let Some(rest) = line.strip_prefix("```") {
+            language = if language.is_none() { Some(rest) } else { None };
+        } else if language == Some("rust") {
+            assert!(line.chars().count() <= 72, "long line: {line}");
+        } else if language.is_none() && line.starts_with('|') {
+            assert!(line.matches('|').count() <= 4, "wide table: {line}");
         }
     }
 }
