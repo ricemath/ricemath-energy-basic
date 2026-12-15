@@ -1,0 +1,11 @@
+rc_tests.adb:91:04: error: instantiation error at line 86
+rc_tests.adb:91:04: error: "Two_Node" is not visible
+rc_tests.adb:91:04: error: instantiation error at line 86
+rc_tests.adb:91:04: error: non-visible declaration from "K" at ricemath_energy_basic.ads:113, instance at ricemath_energy_basic-generic_rc2.ads:11
+rc_tests.adb:91:04: error: instantiation error at line 86
+rc_tests.adb:91:04: error: non-visible declaration from "Long_Float_Kinds" at ricemath_energy_basic.ads:113, instance at ricemath_energy_basic.ads:131
+rc_tests.adb:91:04: error: instantiation error at line 86
+rc_tests.adb:91:04: error: non-visible declaration from "Float_Kinds" at ricemath_energy_basic.ads:113, instance at ricemath_energy_basic.ads:130
+rc_tests.adb:91:04: warning: in instantiation at line 87 [enabled by default]
+rc_tests.adb:91:04: warning: value not in range of type "Standard.Float" [enabled by default]
+rc_tests.adb:91:04: warning: Constraint_Error will be raised at run time [enabled by default]
