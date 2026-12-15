@@ -34,12 +34,16 @@ require_target() {
   esac
 }
 
+QEMU_AARCH64=qemu-aarch64
+if ! command -v "$QEMU_AARCH64" >/dev/null 2>&1; then
+  QEMU_AARCH64=qemu-aarch64-static
+fi
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
-  python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier; do
+  python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier "$QEMU_AARCH64" aarch64-linux-gnu-gcc; do
   require_tool "$tool"
 done
-for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu; do
+for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu aarch64-unknown-linux-gnu; do
   require_target "$target"
 done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
@@ -245,6 +249,9 @@ PYPACKAGE
 
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
+step "user pages: plain words, Languages line, footer (standard-library check)"
+python3 -I tools/check_pages.py --self-test
+python3 -I tools/check_pages.py
 
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
@@ -286,6 +293,22 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
 step "cargo test"
 cargo test --offline --locked $J --workspace
+
+step "SIMD: AVX2 dispatch, scalar fallback, and lint checks"
+cargo test --offline --locked $J --features simd
+cargo test --offline --locked $J --no-default-features --features simd
+cargo clippy --offline --locked $J --all-targets --features simd -- -D warnings
+
+step "ARM64 NEON: clippy and batch tests under QEMU"
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_LINKER=aarch64-linux-gnu-gcc
+export CARGO_TARGET_AARCH64_UNKNOWN_LINUX_GNU_RUNNER="$QEMU_AARCH64 -L /usr/aarch64-linux-gnu"
+for mode in std no_std; do
+  features=(--features simd)
+  if [ "$mode" = no_std ]; then features+=(--no-default-features); fi
+  cargo clippy --offline --locked $J --target aarch64-unknown-linux-gnu --all-targets "${features[@]}" -- -D warnings
+  cargo test --offline --locked $J --target aarch64-unknown-linux-gnu "${features[@]}" --test batch
+  cargo test --offline --locked $J --target aarch64-unknown-linux-gnu "${features[@]}" --lib
+done
 
 step "cargo test --no-default-features (no_std mode on the host)"
 cargo test --offline --locked $J --no-default-features
@@ -448,6 +471,47 @@ git archive --format=tar HEAD go | tar -xf - -C "$tmp"
 )
 rm -rf "$tmp"
 
+export RICEMATH_ADA_OBJ="$PWD/target/ada"
+ada_have() { command -v "$1" >/dev/null 2>&1; }
+
+step "Ada: build with warnings as errors (ada/)"
+if ada_have gprbuild; then
+  gprbuild -p -q -P ada/ricemath_energy_basic.gpr
+else
+  echo "SKIPPED: gprbuild is missing; Ada build"
+fi
+
+step "Ada: gnatformat --check"
+if ada_have gnatformat; then
+  gnatformat --check -P ada/ricemath_energy_basic.gpr
+else
+  echo "SKIPPED: gnatformat is missing; Ada format check"
+fi
+
+step "Ada: gnatcheck with ada/gnatcheck.rules"
+if ada_have gnatcheck; then
+  gnatcheck -q -P ada/ricemath_energy_basic.gpr -rules -from=ada/gnatcheck.rules
+else
+  echo "SKIPPED: gnatcheck is missing; Ada rule check"
+fi
+
+step "Ada: gnatprove level 2 on the SPARK units"
+if ada_have gnatprove; then
+  gnatprove -P ada/ricemath_energy_basic.gpr --level=2 --warnings=error -q
+else
+  echo "SKIPPED: gnatprove is missing; Ada proof"
+fi
+
+step "Ada: AUnit tests for Float and Long_Float"
+if ada_have gprbuild && gprls -P aunit >/dev/null 2>&1; then
+  gprbuild -p -q -P ada/tests/ricemath_energy_basic_tests.gpr
+  out=$(target/ada/bin/run_tests)
+  printf '%s\n' "$out"
+  printf '%s\n' "$out" | grep -q 'OK' || fail "Ada tests did not pass"
+else
+  echo "SKIPPED: gprbuild or AUnit is missing; Ada tests"
+fi
+
 perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort; }
 
 step "Perl: perl -c and podchecker (perl/)"
@@ -477,6 +541,17 @@ cargo build --offline --locked $J --release -p ricemath-energy-basic-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-energy-basic-wasm --example fixture_results > target/perl/fixture_results.tsv
 RICEMATH_ENERGY_BASIC_LIB="$PWD/target/release/libricemath_energy_basic_capi.so" RICEMATH_ENERGY_BASIC_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+
+step "Perl: standalone CPAN tarball test outside the repository"
+perl_src="$PWD/perl"
+perl_lib="$PWD/target/release/libricemath_energy_basic_capi.so"
+perl_build=$(mktemp -d)
+perl_unpack=$(mktemp -d)
+cp -r "$perl_src/." "$perl_build/"
+(cd "$perl_build" && perl Makefile.PL && make distcheck && make dist)
+tar -xzf "$perl_build/Math-RiceMath-EnergyBasic-v0.1.1.tar.gz" -C "$perl_unpack"
+(cd "$perl_unpack/Math-RiceMath-EnergyBasic-v0.1.1" && perl Makefile.PL && RICEMATH_ENERGYBASIC_LIB="$perl_lib" make test)
+rm -rf "$perl_build" "$perl_unpack"
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check

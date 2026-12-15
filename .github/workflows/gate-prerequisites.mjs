@@ -7,11 +7,11 @@ import test, { after } from 'node:test';
 
 const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
 const tools = (
-  'c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint ' +
+  'aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint ' +
   'mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove ' +
-  'python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'
+  'python3 qemu-aarch64-static ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'
 ).split(' ');
-const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
+const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
 const temporaryRoots = [];
 after(() => {
@@ -118,9 +118,9 @@ test('all prerequisites present allows the first build check', () => {
 });
 test('only repository-file guards may skip a check', () => {
   const skips = gate.split('\n').filter((line) => line.includes('SKIPPED:'));
-  assert.equal(skips.length, 5);
+  assert.equal(skips.length, 10);
   for (const line of skips) {
-    assert.match(line, /SKIPPED: (?:no C files|excel\/(?:tools\/addin\.mjs|manifest\.xml) is missing|setuptools or wheel is not installed)/);
+    assert.match(line, /SKIPPED: (?:no C files|excel\/(?:tools\/addin\.mjs|manifest\.xml) is missing|setuptools or wheel is not installed|(?:gprbuild|gnatformat|gnatcheck|gnatprove) is missing; Ada [a-z ]+|gprbuild or AUnit is missing; Ada tests)/);
   }
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|\bxll_ready\b/);
 });
@@ -254,22 +254,36 @@ test('package check fails when cargo fails', () => {
   assert.equal(result.status, 1, result.stderr);
   assert.match(result.stderr, /cargo package --list failed \(exit 1\): stub failure/);
 });
-test('release workflow publishes only from a version tag with trusted publishing', () => {
-  const workflow = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
-  assert.equal(workflowCheck(workflow).status, 0);
+function releaseWorkflowAsserts(workflow) {
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:\n/m);
   assert.equal(workflow.match(/^on:/gm).length, 1);
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule:|branches:/);
-  assert.doesNotMatch(workflow, /secrets\./);
+  assert.doesNotMatch(workflow, /id-token/);
+  assert.doesNotMatch(workflow, /crates-io-auth-action/);
+  assert.equal(workflow.match(/secrets\./g).length, 1);
   const [check, publish] = workflow.split(/^  publish-crate:$/m);
   assert.ok(publish, 'job publish-crate must exist');
   assert.match(check, /^  check:$/m);
-  assert.doesNotMatch(check, /id-token/);
-  assert.equal(workflow.match(/id-token: write/g).length, 1);
   assert.match(publish, /^    needs: check$/m);
   assert.match(publish, /^    environment: crates-io$/m);
-  assert.match(publish, /^    permissions:\n      contents: read\n      id-token: write$/m);
+  assert.match(publish, /^    permissions:\n      contents: read\n    steps:$/m);
+  assert.match(publish, /run: cargo publish --locked\n        if: steps\.exists\.outputs\.found == 'false'\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/);
+  return { check, publish };
+}
+test('release workflow with the token at job level or in a second step fails the check', () => {
+  const workflow = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
+  const tokenLine = '          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n';
+  const jobLevel = workflow.replace('    environment: crates-io\n',
+    '    environment: crates-io\n    env:\n  ' + tokenLine);
+  assert.throws(() => releaseWorkflowAsserts(jobLevel));
+  const secondStep = `${workflow}      - run: echo second\n        env:\n  ${tokenLine}`;
+  assert.throws(() => releaseWorkflowAsserts(secondStep));
+});
+test('release workflow publishes only from a version tag with the organisation token', () => {
+  const workflow = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
+  assert.equal(workflowCheck(workflow).status, 0);
+  const { check, publish } = releaseWorkflowAsserts(workflow);
   for (const step of ['bash .github/workflows/gate-setup.sh', 'nice -n 10 tools/gate.sh',
     'test "${GITHUB_REF_NAME}" = "v${v}"', 'cargo publish --dry-run --locked']) {
     assert.ok(check.includes(step), `check must run ${step}`);
@@ -277,10 +291,154 @@ test('release workflow publishes only from a version tag with trusted publishing
   assert.ok(check.indexOf('tools/gate.sh') < check.indexOf('GITHUB_REF_NAME'));
   assert.match(publish, /id: exists/);
   assert.match(publish, /https:\/\/index\.crates\.io\/ri\/ce\/ricemath-energy-basic/);
-  assert.match(publish, /uses: rust-lang\/crates-io-auth-action@3268eb413133e2960fa4ae0e963ca76380c54cd9 # v1\.0\.6\n        id: auth\n        if: steps\.exists\.outputs\.found == 'false'/);
-  assert.match(publish, /run: cargo publish --locked\n        if: steps\.exists\.outputs\.found == 'false'\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}/);
   for (const line of workflow.split('\n').filter((text) => text.includes('uses:'))) {
     assert.match(line, /uses: [\w./-]+@[0-9a-f]{40} # v\S+$/);
   }
-  assert.match(workflow, /^# This file has never run\./);
+  assert.match(workflow, /^# Publishes to crates\.io when a v\* tag is pushed\./);
+});
+
+const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
+
+// Given the gate's Python wheel checks, setup must supply their build and install tools.
+test('setup installs pinned Python wheel prerequisites', () => {
+  for (const name of ['maturin', 'pip', 'setuptools', 'wheel']) {
+    assert.match(setup, new RegExp(`\\b${name}==[0-9]+\\.[0-9]+\\.[0-9]+\\b`), `${name} needs a fixed setup version`);
+  }
+  assert.match(setup, /\bpython3-venv\b/, 'python3-venv must support wheel installation');
+});
+
+// Given an excluded Cargo workspace, fetch its own lockfile before the offline gate.
+test('setup fetches every gate Cargo lockfile', () => {
+  for (const manifest of ['Cargo.toml', 'capi/Cargo.toml', 'python/pyo3/Cargo.toml']) {
+    const command = manifest === 'Cargo.toml' ? 'cargo fetch --locked' : `cargo fetch --locked --manifest-path ${manifest}`;
+    assert.ok(setup.split('\n').includes(command), `${manifest} needs ${command}`);
+  }
+});
+
+// These commands come with ubuntu-24.04. Other commands need an install below.
+const imageTools = 'awk bash basename cat chmod cmp cp cut diff dirname env find git grep head mkdir mktemp nice npm podchecker printf python3 rm sed sh sort tail tar test timeout tr uname uniq unlink wc'.split(' ');
+const providers = {
+  binutils: ['nm'],
+  'build-essential': ['c++', 'cc', 'g++', 'gcc'],
+  'clang-tidy': ['clang-tidy'],
+  cppcheck: ['cppcheck'],
+  'gcc-aarch64-linux-gnu': ['aarch64-linux-gnu-gcc'],
+  'qemu-user-static': ['qemu-aarch64-static', '"$QEMU_AARCH64"'],
+  'gcc-mingw-w64-x86-64': ['x86_64-w64-mingw32-gcc'],
+  'libffi-platypus-perl': ['FFI::Platypus'],
+  'libperl-critic-perl': ['perlcritic'],
+  'libtest2-suite-perl': ['Test2::V0'],
+  'octave-dev': ['mkoctfile'],
+  octave: ['octave'],
+  perltidy: ['perltidy'],
+  'python3-venv': ['venv', 'ensurepip'],
+  wine: ['wine'],
+  wine64: [],
+};
+
+function setupFailures(content, workflow, gateText = gate) {
+  // Read command words, not comments. Match the install commands the setup executes.
+  const commands = content.replace(/\\\n/g, ' ').split('\n')
+    .filter((line) => !line.trimStart().startsWith('#'));
+  const words = (pattern) => commands.filter((line) => pattern.test(line))
+    .flatMap((line) => line.trim().split(/\s+/));
+  const apt = words(/^sudo apt-get .* install -y /);
+  const pip = words(/^python3 -m pip install /);
+  const npm = words(/^(sudo )?npm install /);
+  const go = words(/^go install /);
+  const failures = [];
+  const supplied = new Set([...imageTools, 'perl', 'prove', 'rustup']);
+  for (const [name, names] of Object.entries(providers)) {
+    if (apt.includes(name)) for (const tool of names) supplied.add(tool);
+    else failures.push(name);
+  }
+  for (const [name, names] of [
+    ['ruff', ['ruff']], ['pytest', ['pytest']], ['miss_hit', ['mh_lint', 'mh_metric', 'mh_style']],
+    ['maturin', ['maturin']], ['pip', ['pip']], ['setuptools', ['setuptools']], ['wheel', ['wheel']],
+  ]) {
+    if (pip.some((word) => new RegExp(`^${name}==\\d+\\.\\d+\\.\\d+$`).test(word))) {
+      for (const tool of names) supplied.add(tool);
+    } else failures.push(name);
+  }
+  for (const name of ['typescript', 'eslint', 'prettier', '@types/node', 'typescript-eslint']) {
+    if (npm.some((word) => word.startsWith(`${name}@`) && /@\d+\.\d+\.\d+$/.test(word))) {
+      supplied.add(name === 'typescript' ? 'tsc' : name);
+    } else failures.push(name);
+  }
+  for (const [path, name] of [
+    ['mvdan.cc/gofumpt', 'gofumpt'], ['golang.org/x/tools/cmd/goimports', 'goimports'],
+    ['honnef.co/go/tools/cmd/staticcheck', 'staticcheck'],
+    ['github.com/golangci/golangci-lint/v2/cmd/golangci-lint', 'golangci-lint'],
+  ]) {
+    if (go.some((word) => word.startsWith(`${path}@v`) && /@v\d+\.\d+\.\d+$/.test(word))) supplied.add(name);
+    else failures.push(name);
+  }
+  if (/node-version: \d+\.\d+\.\d+\b/.test(workflow)) supplied.add('node');
+  if (/go-version: '\d+\.\d+\.\d+'/.test(workflow)) supplied.add('go');
+  if (/rustup toolchain install \d+\.\d+\.\d+ --profile minimal --component clippy,rustfmt/.test(workflow)) {
+    for (const name of ['cargo', 'clippy', 'rustfmt', 'rustc', 'rustdoc']) supplied.add(name);
+  }
+  const required = gateText.match(/for tool in ([\s\S]*?); do\n  require_tool/);
+  assert.ok(required, 'gate tool checks must remain visible');
+  for (const name of [...required[1].replace(/\\\n/g, ' ').trim().split(/\s+/),
+    'maturin', 'venv', 'ensurepip', 'pip', 'setuptools', 'wheel', 'pytest', 'FFI::Platypus', 'Test2::V0']) {
+    if (!supplied.has(name)) failures.push(name);
+  }
+  const targetLoop = gateText.match(/for target in ([^;]+); do\n  require_target/);
+  assert.ok(targetLoop, 'gate target checks must remain visible');
+  for (const name of targetLoop[1].trim().split(/\s+/)) {
+    if (!commands.some((line) => line.startsWith('rustup target add ') && line.split(' ').includes(name))) failures.push(name);
+  }
+  // Each lockfile has a separate fetch. capi shares the root workspace lockfile.
+  for (const manifest of ['Cargo.toml', 'capi/Cargo.toml', 'python/pyo3/Cargo.toml']) {
+    const command = manifest === 'Cargo.toml' ? 'cargo fetch --locked' : `cargo fetch --locked --manifest-path ${manifest}`;
+    if (!commands.includes(command)) failures.push(manifest);
+  }
+  return [...new Set(failures)];
+}
+
+for (const file of ['ci.yml', 'release.yml']) {
+  const workflow = readFileSync(new URL(`./${file}`, import.meta.url), 'utf8');
+  test(`${file} supplies every gate prerequisite with fixed package versions`, () => {
+    assert.deepEqual(setupFailures(setup, workflow), []);
+    assert.match(setup, /https:\/\/snapshot\.ubuntu\.com\/ubuntu\/\d{8}T\d{6}Z/);
+    assert.match(setup, /signed-by=\/usr\/share\/keyrings\/ubuntu-archive-keyring\.gpg/);
+    assert.match(setup, /for suite in noble noble-updates noble-security; do/);
+  });
+}
+
+const ci = readFileSync(new URL('./ci.yml', import.meta.url), 'utf8');
+// Given a removed install, the same setup check must fail and name its prerequisite.
+for (const name of [...Object.keys(providers), 'ruff', 'pytest', 'miss_hit', 'maturin', 'pip', 'setuptools', 'wheel',
+  'typescript', 'eslint', 'prettier', '@types/node', 'typescript-eslint',
+  'gofumpt', 'goimports', 'staticcheck', 'golangci-lint', ...targets]) {
+  test(`setup check names removed prerequisite ${name}`, () => {
+    const changed = setup.split(/(\s+)/).filter((word) => word !== name && !word.startsWith(`${name}==`)
+      && !word.startsWith(`${name}@`) && !word.includes(`/${name}@`)).join('');
+    assert.notEqual(changed, setup, `${name} must have an install`);
+    assert.ok(setupFailures(changed, ci).some((failure) => failure === name || failure.includes(name)), name);
+  });
+}
+test('setup check rejects a new gate tool without a provider', () => {
+  assert.ok(setupFailures(setup, ci, gate.replace('for tool in c++', 'for tool in missing-gate-tool c++')).includes('missing-gate-tool'));
+});
+
+for (const [name, pattern] of [
+  ['node', /node-version: \S+/], ['go', /go-version: \S+/],
+  ['cargo', /rustup toolchain install [^\n]+/],
+]) {
+  test(`setup check names missing workflow tool ${name}`, () => {
+    assert.ok(setupFailures(setup, ci.replace(pattern, '')).includes(name));
+  });
+}
+for (const command of ['cargo fetch --locked', 'cargo fetch --locked --manifest-path capi/Cargo.toml',
+  'cargo fetch --locked --manifest-path python/pyo3/Cargo.toml']) {
+  test(`setup check rejects removed ${command}`, () => {
+    assert.ok(setupFailures(setup.split('\n').filter((line) => line !== command).join('\n'), ci)
+      .some((failure) => failure.endsWith('Cargo.toml')));
+  });
+}
+test('setup check rejects a new Rust target without an install', () => {
+  assert.ok(setupFailures(setup, ci, gate.replace('for target in thumbv7em-none-eabihf',
+    'for target in missing-rust-target thumbv7em-none-eabihf')).includes('missing-rust-target'));
 });

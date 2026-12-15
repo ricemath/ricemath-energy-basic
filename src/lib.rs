@@ -30,8 +30,23 @@
 //! assert!((t - 20.0 * (-0.06_f64).exp()).abs() < 1e-12);
 //! ```
 #![cfg_attr(not(feature = "std"), no_std)]
-#![forbid(unsafe_code)]
+#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]
+#![cfg_attr(feature = "simd", deny(unsafe_code))]
 
+#[cfg(feature = "simd")]
+#[cfg_attr(
+    any(target_arch = "x86_64", target_arch = "aarch64"),
+    expect(
+        unsafe_code,
+        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"
+    )
+)]
+mod simd;
+
+#[cfg(all(test, feature = "std", feature = "simd"))]
+extern crate self as ricemath_energy_basic;
+
+mod batch;
 mod error;
 mod float;
 mod kinds;
@@ -47,6 +62,9 @@ pub mod rc2;
 pub mod series;
 pub mod sine;
 
+pub use batch::ua_from_energy_batch;
+pub use batch::{BatchError, batch_kernel};
+pub use batch::{air_changes_per_hour_batch, balance_point_batch, degree_day_energy_batch};
 pub use error::Error;
 pub use float::Float;
 pub use kinds::{DailyMethod, DegreeDayKind, PowerLawFit, TwoNode};

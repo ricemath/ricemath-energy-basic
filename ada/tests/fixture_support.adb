@@ -1,0 +1,182 @@
+with Ada.Characters.Latin_1;
+with Ada.Strings.Unbounded;
+with Ada.Text_IO;
+with Ada.Unchecked_Conversion;
+with Interfaces;
+with System;
+with Ada.Exceptions;
+package body Fixture_Support is
+   use Ada.Strings.Unbounded;
+   use Ada.Characters.Latin_1;
+   use type Ada.Containers.Count_Type;
+   function Split (Text : String; Separator : Character) return Strings.Vector is
+      Parts : Strings.Vector;
+      Start : Positive := Text'First;
+   begin
+      for I in Text'Range loop
+         if Text (I) = Separator then
+            Parts.Append (Text (Start .. I - 1));
+            Start := I + 1;
+         end if;
+      end loop;
+      Parts.Append (Text (Start .. Text'Last));
+      return Parts;
+   end Split;
+   function Parse (Text : String) return Table is
+      T : Table;
+      Line : Positive := 1;
+      Lines : Strings.Vector := Split (Text, LF);
+   begin
+      if Text'Length > 0 and then Text (Text'Last) = LF then
+         Lines.Delete_Last;
+      end if;
+      for Raw of Lines loop
+         declare
+            S : constant String := Raw (Raw'First ..
+              (if Raw'Length > 0 and then Raw (Raw'Last) = CR
+               then Raw'Last - 1 else Raw'Last));
+            Parts : constant Strings.Vector := Split (S, HT);
+         begin
+            if S'Length > 0 and then S (S'First) = '#' then
+               null;
+            elsif T.Columns.Is_Empty and then S'Length > 0 then
+               T.Columns := Parts;
+            elsif T.Columns.Is_Empty or else Parts.Length /= T.Columns.Length then
+               raise Fixture_Error with "fixture line" & Line'Image & ": bad fields";
+            else
+               T.Rows.Append (Row'(Parts, Line));
+            end if;
+         end;
+         Line := Line + 1;
+      end loop;
+      if T.Columns.Is_Empty then
+         raise Fixture_Error with "fixture line" & Line'Image & ": no header";
+      end if;
+      return T;
+   end Parse;
+   function Read (Path : String) return Table is
+      File : Ada.Text_IO.File_Type;
+      Text : Unbounded_String;
+   begin
+      Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
+      begin
+         while not Ada.Text_IO.End_Of_File (File) loop
+            Append (Text, Ada.Text_IO.Get_Line (File) & LF);
+         end loop;
+      exception
+         when others =>
+            Ada.Text_IO.Close (File);
+            raise;
+      end;
+      Ada.Text_IO.Close (File);
+      return Parse (To_String (Text));
+   end Read;
+   function Field (T : Table; R : Row; Name : String) return String is
+     (if T.Columns.Contains (Name) then R.Fields (T.Columns.Find_Index (Name))
+      else raise Fixture_Error with "no column " & Name);
+   generic
+      type Real is digits <>;
+   function Scalar (Text : String) return Real;
+   function Scalar (Text : String) return Real is
+      use type Interfaces.Unsigned_64;
+      use type System.Bit_Order;
+      type Bytes is array (1 .. Real'Size / 8) of Interfaces.Unsigned_8 with Pack;
+      function Decode is new Ada.Unchecked_Conversion (Bytes, Real);
+      Data : Bytes;
+      Bits : Interfaces.Unsigned_64;
+   begin
+      if Text /= "nan" and Text /= "inf" and Text /= "-inf" then
+         return Real (Long_Float'Value (Text));
+      end if;
+      --  Decode IEEE special values without a checked numeric conversion.
+      Bits := (if Real'Size = 32 then
+                 (if Text = "nan" then 16#7FC0_0000#
+                  elsif Text = "inf" then 16#7F80_0000# else 16#FF80_0000#)
+               else (if Text = "nan" then 16#7FF8_0000_0000_0000#
+                  elsif Text = "inf" then 16#7FF0_0000_0000_0000#
+                  else 16#FFF0_0000_0000_0000#));
+      for I in Data'Range loop
+         Data (I) := Interfaces.Unsigned_8 (Interfaces.Shift_Right (Bits,
+           (if System.Default_Bit_Order = System.Low_Order_First
+            then (I - 1) * 8 else (Data'Last - I) * 8)) and 16#FF#);
+      end loop;
+      return Decode (Data);
+   end Scalar;
+   function Read_Number is new Scalar (Long_Float);
+   function Number (Text : String) return Long_Float renames Read_Number;
+   package body Reals is
+      package Helpers is new Ricemath_Energy_Basic.Generic_Float_Helpers (Real);
+      use Ricemath_Energy_Basic;
+      function Convert is new Scalar (Real);
+      function Args (Text : String) return Numbers.Vector is
+         Values : Numbers.Vector;
+      begin
+         if Text /= "-" then
+            for Part of Split (Text, ';') loop
+               Values.Append (Convert (Part));
+            end loop;
+         end if;
+         return Values;
+      end Args;
+      function Slices (Text : String) return Lists.Vector is
+         Values : Lists.Vector;
+      begin
+         if Text /= "-" then
+            for Part of Split (Text, '|') loop
+               Values.Append (Args ((if Part = "()" then "-" else Part)));
+            end loop;
+         end if;
+         return Values;
+      end Slices;
+      function Check_Row (T : Table; R : Row; Got : Result) return Boolean is
+         function Get (Name : String) return String is (Field (T, R, Name));
+         function Num (Name : String) return Long_Float is (Number (Get (Name)));
+         Want : constant String := Get ("error");
+         Y, O, Unit, Bound, X : Long_Float;
+      begin
+         if Want /= "-" then
+            return (Want = "NoValue" and then Got.Error.Kind = No_Value)
+              or else (Got.Error.Kind = Invalid_Input and then
+                Want = "InvalidInput:" & Got.Error.Name.all);
+         end if;
+         if Got.Error.Kind /= Ok or else not Helpers.Is_Finite (Got.Value) then
+            return False;
+         end if;
+         Y := Long_Float (Got.Value);
+         O := Num ("o");
+         Unit := Long_Float (Helpers.Epsilon) * Num ("scale");
+         Bound := Num ("k") * Unit;
+         X := (if Get ("x") = "-" then O else Num ("x"));
+         return abs (Y - O) <= Bound and then abs (Y - X) <= Bound + abs (X - O);
+      end Check_Row;
+      function Replay
+        (T : Table; Name : String;
+         Evaluate : not null access function
+           (Variant : String; A : Numbers.Vector; L : Lists.Vector) return Result)
+         return Natural
+      is
+         Count : Natural := 0;
+      begin
+         for R of T.Rows loop
+            if Field (T, R, "function") = Name then
+               Count := Count + 1;
+               begin
+                  if not Check_Row (T, R, Evaluate
+                    (Field (T, R, "variant"), Args (Field (T, R, "args")),
+                     Slices (Field (T, R, "list")))) then
+                     raise Fixture_Error with "failed rows";
+                  end if;
+               exception
+                  when E : Fixture_Error | Constraint_Error =>
+                     raise Fixture_Error with "fixture line" & R.Line'Image
+                       & ": " & Ada.Exceptions.Exception_Message (E);
+               end;
+            end if;
+         end loop;
+         if Count = 0 then
+            raise Fixture_Error with "no rows of " & Name;
+         end if;
+         return Count;
+      end Replay;
+   end Reals;
+end Fixture_Support;

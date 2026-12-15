@@ -1,0 +1,981 @@
+### `HddMean`
+
+- **In plain words:** Tells you how many heating degree days one day gives, when you know the lowest and the highest temperature of the day. It is the simplest way to count them. Use it when the day does not cross the base temperature.
+- **Call:** `func HddMean[T Float](tMin T, tMax T, base T) (T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `tMin` | `T` | none | lowest temperature of the day | none |
+  | `tMax` | `T` | none | highest temperature of the day | not below `t_min` |
+  | `base` | `T` | none | base temperature | none |
+- **Result:** Type `T`. Degree days, in the unit of the inputs. It is 0 when the day is warmer than the base.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: An input is not finite, or `t_max` is below `t_min`. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: it fails when the result is too large to hold. Use smaller or more moderate inputs.
+- **Example:**
+
+  ```go
+  value, err := energybasic.HddMean(2.0, 12.0, 15.5)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g\n", value)
+  ```
+
+  ```text
+  8.5
+  ```
+- **Method:** It takes the mean of the lowest and highest temperature and counts how far it is below the base.
+
+### `CddMean`
+
+- **In plain words:** Tells you how many cooling degree days one day gives, when you know the lowest and the highest temperature of the day. It is the simplest way to count them. Use it when the day does not cross the base temperature.
+- **Call:** `func CddMean[T Float](tMin T, tMax T, base T) (T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `tMin` | `T` | none | lowest temperature of the day | none |
+  | `tMax` | `T` | none | highest temperature of the day | not below `t_min` |
+  | `base` | `T` | none | base temperature | none |
+- **Result:** Type `T`. Degree days, in the unit of the inputs. It is 0 when the day is colder than the base.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: An input is not finite, or `t_max` is below `t_min`. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: it fails when the result is too large to hold. Use smaller or more moderate inputs.
+- **Example:**
+
+  ```go
+  value, err := energybasic.CddMean(18.0, 30.0, 22.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g\n", value)
+  ```
+
+  ```text
+  2
+  ```
+- **Method:** It takes the mean of the lowest and highest temperature and counts how far it is above the base.
+
+### `HddMetOffice`
+
+- **In plain words:** Tells you how many heating degree days one day gives, also when the temperature crosses the base during the day. It uses the rule of the UK Met Office. Use it when the mean method is too rough.
+- **Call:** `func HddMetOffice[T Float](tMin T, tMax T, base T) (T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `tMin` | `T` | none | lowest temperature of the day | none |
+  | `tMax` | `T` | none | highest temperature of the day | not below `t_min` |
+  | `base` | `T` | none | base temperature | none |
+- **Result:** Type `T`. Degree days, in the unit of the inputs. It is 0 when the whole day is at or above the base.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: An input is not finite, or `t_max` is below `t_min`. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: it fails when the result is too large to hold. Use smaller or more moderate inputs.
+- **Example:**
+
+  ```go
+  value, err := energybasic.HddMetOffice(8.0, 16.0, 15.5)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g\n", value)
+  ```
+
+  ```text
+  3.625
+  ```
+- **Method:** It picks one of four cases, from the place of the base between the lowest and the highest temperature.
+
+### `CddMetOffice`
+
+- **In plain words:** Tells you how many cooling degree days one day gives, also when the temperature crosses the base during the day. It uses the rule of the UK Met Office. Use it when the mean method is too rough.
+- **Call:** `func CddMetOffice[T Float](tMin T, tMax T, base T) (T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `tMin` | `T` | none | lowest temperature of the day | none |
+  | `tMax` | `T` | none | highest temperature of the day | not below `t_min` |
+  | `base` | `T` | none | base temperature | none |
+- **Result:** Type `T`. Degree days, in the unit of the inputs. It is 0 when the whole day is at or below the base.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: An input is not finite, or `t_max` is below `t_min`. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: it fails when the result is too large to hold. Use smaller or more moderate inputs.
+- **Example:**
+
+  ```go
+  value, err := energybasic.CddMetOffice(18.0, 30.0, 22.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g\n", value)
+  ```
+
+  ```text
+  3
+  ```
+- **Method:** It picks one of four cases, from the place of the base between the lowest and the highest temperature.
+
+### `HddSingleSine`
+
+- **In plain words:** Tells you how many heating degree days one day gives, when you assume that the temperature moves up and down like a smooth wave. Use it when you have only the lowest and the highest temperature of the day, and you want a better value than the mean method.
+- **Call:** `func HddSingleSine[T Float](tMin T, tMax T, base T) (T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `tMin` | `T` | none | lowest temperature of the day | none |
+  | `tMax` | `T` | none | highest temperature of the day | not below `t_min` |
+  | `base` | `T` | none | base temperature | none |
+- **Result:** Type `T`. Degree days, in the unit of the inputs. It is 0 when the base is at or below `t_min`.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: An input is not finite, or `t_max` is below `t_min`. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: it fails when the result is not finite. Use smaller or more moderate inputs.
+- **Example:**
+
+  ```go
+  value, err := energybasic.HddSingleSine(8.0, 16.0, 15.5)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g\n", value)
+  ```
+
+  ```text
+  3.55339
+  ```
+- **Method:** It averages the part of a sine wave that is below the base over one full period.
+
+### `CddSingleSine`
+
+- **In plain words:** Tells you how many cooling degree days one day gives, when you assume that the temperature moves up and down like a smooth wave. Use it when you have only the lowest and the highest temperature of the day, and you want a better value than the mean method.
+- **Call:** `func CddSingleSine[T Float](tMin T, tMax T, base T) (T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `tMin` | `T` | none | lowest temperature of the day | none |
+  | `tMax` | `T` | none | highest temperature of the day | not below `t_min` |
+  | `base` | `T` | none | base temperature | none |
+- **Result:** Type `T`. Degree days, in the unit of the inputs. It is 0 when the base is at or above `t_max`.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: An input is not finite, or `t_max` is below `t_min`. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: it fails when the result is not finite. Use smaller or more moderate inputs.
+- **Example:**
+
+  ```go
+  value, err := energybasic.CddSingleSine(18.0, 30.0, 22.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g\n", value)
+  ```
+
+  ```text
+  3.01698
+  ```
+- **Method:** It averages the part of a sine wave that is above the base over one full period.
+
+### `HddDoubleSine`
+
+- **In plain words:** Tells you how many heating degree days one day gives, when you also know the lowest temperature of the next day. The night then has a better shape than in the single sine method. Use it when you have a series of daily values.
+- **Call:** `func HddDoubleSine[T Float](tMin T, tMax T, tMinNext T, base T) (T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `tMin` | `T` | none | lowest temperature of the day | none |
+  | `tMax` | `T` | none | highest temperature of the day | none |
+  | `tMinNext` | `T` | none | lowest temperature of the next day | none |
+  | `base` | `T` | none | base temperature | none |
+- **Result:** Type `T`. Degree days, in the unit of the inputs.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: An input is not finite, `t_max` is below `t_min`, or `t_min_next` is above `t_max`. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: it fails when the result is not finite. Use smaller or more moderate inputs.
+- **Example:**
+
+  ```go
+  value, err := energybasic.HddDoubleSine(8.0, 16.0, 9.0, 15.5)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g\n", value)
+  ```
+
+  ```text
+  3.30526
+  ```
+- **Method:** It takes half of the single sine value for the day and half of the single sine value with the next minimum.
+
+### `CddDoubleSine`
+
+- **In plain words:** Tells you how many cooling degree days one day gives, when you also know the lowest temperature of the next day. The night then has a better shape than in the single sine method. Use it when you have a series of daily values.
+- **Call:** `func CddDoubleSine[T Float](tMin T, tMax T, tMinNext T, base T) (T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `tMin` | `T` | none | lowest temperature of the day | none |
+  | `tMax` | `T` | none | highest temperature of the day | none |
+  | `tMinNext` | `T` | none | lowest temperature of the next day | none |
+  | `base` | `T` | none | base temperature | none |
+- **Result:** Type `T`. Degree days, in the unit of the inputs.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: An input is not finite, `t_max` is below `t_min`, or `t_min_next` is above `t_max`. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: it fails when the result is not finite. Use smaller or more moderate inputs.
+- **Example:**
+
+  ```go
+  value, err := energybasic.CddDoubleSine(18.0, 30.0, 19.0, 22.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g\n", value)
+  ```
+
+  ```text
+  3.10093
+  ```
+- **Method:** It takes half of the single sine value for the day and half of the single sine value with the next minimum.
+
+### `HddHourly`
+
+- **In plain words:** Tells you how many heating degree days a list of hourly temperatures gives. Use it when you have measured the temperature every hour. The list can be any length.
+- **Call:** `func HddHourly[T Float](temps []T, base T) (T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `temps` | `[]T` | none | hourly temperatures | at least one, all finite |
+  | `base` | `T` | none | base temperature | finite |
+- **Result:** Type `T`. Degree days, in the unit of the inputs. It is the sum of the hourly shortfalls divided by 24.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: The list is empty, or a temperature or the base is not finite. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: it fails when the sum is too large to hold. Use smaller or more moderate inputs.
+- **Example:**
+
+  ```go
+  value, err := energybasic.HddHourly([]float64{10, 12, 14, 13, 11, 9}, 15.5)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g\n", value)
+  ```
+
+  ```text
+  1
+  ```
+- **Method:** It adds how far each hour is below the base and divides the total by 24.
+
+### `CddHourly`
+
+- **In plain words:** Tells you how many cooling degree days a list of hourly temperatures gives. Use it when you have measured the temperature every hour. The list can be any length.
+- **Call:** `func CddHourly[T Float](temps []T, base T) (T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `temps` | `[]T` | none | hourly temperatures | at least one, all finite |
+  | `base` | `T` | none | base temperature | finite |
+- **Result:** Type `T`. Degree days, in the unit of the inputs. It is the sum of the hourly excesses divided by 24.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: The list is empty, or a temperature or the base is not finite. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: it fails when the sum is too large to hold. Use smaller or more moderate inputs.
+- **Example:**
+
+  ```go
+  value, err := energybasic.CddHourly([]float64{24, 26, 28, 27}, 22.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g\n", value)
+  ```
+
+  ```text
+  0.708333
+  ```
+- **Method:** It adds how far each hour is above the base and divides the total by 24.
+
+### `DegreeDaySum`
+
+- **In plain words:** Tells you the total degree days of many days, when you know the lowest and the highest temperature of each day. You choose heating or cooling, and you choose the method for one day. Use it for a month or a year of daily data.
+- **Call:** `func DegreeDaySum[T Float](days [][2]T, base T, kind DegreeDayKind, method DailyMethod) (T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `days` | `[][2]T` | none | a list of pairs `[t_min; t_max]` | at least one pair, `t_max` not below `t_min` |
+  | `base` | `T` | none | base temperature | none |
+  | `kind` | `DegreeDayKind` | none | `Heating` or `Cooling` | none |
+  | `method` | `DailyMethod` | none | `Mean`; `MetOffice` or `SingleSine` | none |
+- **Result:** Type `T`. The sum of the degree days of all days, in the unit of the inputs.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: The list is empty. It also fails with the error of the daily function for the first day that is not valid. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: it fails when a sum is too large to hold. Use smaller or more moderate inputs.
+- **Example:**
+
+  ```go
+  value, err := energybasic.DegreeDaySum([][2]float64{{2, 12}, {4, 10}, {6, 14}}, 15.5, energybasic.DegreeDayKindHeating, energybasic.DailyMethodMean)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g\n", value)
+  ```
+
+  ```text
+  22.5
+  ```
+- **Method:** It calls the daily function that you chose for each day and adds the results.
+
+### `HddMonthlyErbs`
+
+- **In plain words:** Tells you how many heating degree days a month gives, when you know only the mean temperature of the month and how much the daily means vary. Use it when you have no daily data.
+- **Call:** `func HddMonthlyErbs[T Float](tMean T, sigma T, base T, days T) (T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `tMean` | `T` | none | mean temperature of the month | finite |
+  | `sigma` | `T` | none | standard deviation of the daily mean temperatures | greater than 0 |
+  | `base` | `T` | none | base temperature | finite |
+  | `days` | `T` | none | number of days in the month | greater than 0 |
+- **Result:** Type `T`. Degree days for the whole month, in the unit of the temperatures.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: `sigma` or `days` is not finite or not greater than 0, or `t_mean` or `base` is not finite. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: it fails when the result is too large to hold. Use smaller or more moderate inputs.
+- **Example:**
+
+  ```go
+  value, err := energybasic.HddMonthlyErbs(5.0, 3.0, 15.5, 31.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g\n", value)
+  ```
+
+  ```text
+  342.544
+  ```
+- **Method:** It uses the closed formula of Erbs, which assumes that the daily means follow a normal spread.
+
+### `CddMonthlyErbs`
+
+- **In plain words:** Tells you how many cooling degree days a month gives, when you know only the mean temperature of the month and how much the daily means vary. Use it when you have no daily data.
+- **Call:** `func CddMonthlyErbs[T Float](tMean T, sigma T, base T, days T) (T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `tMean` | `T` | none | mean temperature of the month | finite |
+  | `sigma` | `T` | none | standard deviation of the daily mean temperatures | greater than 0 |
+  | `base` | `T` | none | base temperature | finite |
+  | `days` | `T` | none | number of days in the month | greater than 0 |
+- **Result:** Type `T`. Degree days for the whole month, in the unit of the temperatures.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: `sigma` or `days` is not finite or not greater than 0, or `t_mean` or `base` is not finite. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: it fails when the result is too large to hold. Use smaller or more moderate inputs.
+- **Example:**
+
+  ```go
+  value, err := energybasic.CddMonthlyErbs(24.0, 3.0, 22.0, 31.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g\n", value)
+  ```
+
+  ```text
+  139.817
+  ```
+- **Method:** It uses the closed formula of Erbs, with the sign of the temperature difference reversed.
+
+### `BalancePoint`
+
+- **In plain words:** Tells you the outside temperature below which a building needs heat. Use it to choose the base temperature for degree days. You need the wanted indoor temperature, the free heat and the heat loss coefficient.
+- **Call:** `func BalancePoint[T Float](tSet T, gains T, ua T) (T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `tSet` | `T` | none | wanted indoor temperature | finite |
+  | `gains` | `T` | W | mean free heat from people; lights and sun | finite |
+  | `ua` | `T` | W/K | heat loss coefficient | greater than 0 |
+- **Result:** Type `T`. The balance point, in the temperature unit of `t_set`.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: `t_set` or `gains` is not finite, or `ua` is not finite or not greater than 0. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: it fails when the result is not finite. Use smaller or more moderate inputs.
+- **Example:**
+
+  ```go
+  value, err := energybasic.BalancePoint(20.0, 500.0, 250.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g\n", value)
+  ```
+
+  ```text
+  18
+  ```
+- **Method:** It subtracts the free heat divided by the heat loss coefficient from the wanted temperature.
+
+### `DegreeDayEnergy`
+
+- **In plain words:** Tells you how much energy a building needs over a period, when you know its heat loss coefficient and the degree days of the period. Use it to estimate a heating bill.
+- **Call:** `func DegreeDayEnergy[T Float](ua T, degreeDays T, efficiency T) (T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ua` | `T` | W/K | heat loss coefficient | at least 0 |
+  | `degreeDays` | `T` | none | degree days of the period | at least 0 |
+  | `efficiency` | `T` | none | a plain number greater than 0, for example 0.9; it can be above 1 | a plain number greater than 0, for example 0.9; it can be above 1 |
+- **Result:** Type `T`. Energy, in the power unit of `ua` times hours (watt hours for W/K and degree days in kelvin).
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: An input is not finite, `ua` or `degree_days` is below 0, or `efficiency` is not greater than 0. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: it fails when the result is too large to hold. Use smaller or more moderate inputs.
+- **Example:**
+
+  ```go
+  value, err := energybasic.DegreeDayEnergy(250.0, 3000.0, 0.9)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g\n", value)
+  ```
+
+  ```text
+  2e+07
+  ```
+- **Method:** It multiplies 24 hours, the coefficient and the degree days, and divides by the efficiency.
+
+### `UaFromEnergy`
+
+- **In plain words:** Tells you the heat loss coefficient of a building, when you know the energy that it used and the degree days of the same period. Use it to learn about a building from its energy meter.
+- **Call:** `func UaFromEnergy[T Float](energy T, degreeDays T, efficiency T) (T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `energy` | `T` | Wh | energy used | at least 0 |
+  | `degreeDays` | `T` | none | degree days of the same period | greater than 0 |
+  | `efficiency` | `T` | none | a plain number greater than 0; it can be above 1 | a plain number greater than 0; it can be above 1 |
+- **Result:** Type `T`. The heat loss coefficient. Wh and kelvin days give W/K.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: An input is not finite, `energy` is below 0, or `degree_days` or `efficiency` is not greater than 0. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: it fails when the result is not finite. Use smaller or more moderate inputs.
+- **Example:**
+
+  ```go
+  value, err := energybasic.UaFromEnergy(600000.0, 3000.0, 0.8)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g\n", value)
+  ```
+
+  ```text
+  6.66667
+  ```
+- **Method:** It multiplies the energy by the efficiency and divides by 24 hours times the degree days.
+
+### `StackPressure`
+
+- **In plain words:** Tells you the pressure that warm air makes when it rises in a building. Use it when you want to know what pushes air through the gaps on a cold day.
+- **Call:** `func StackPressure[T Float](rhoOut T, g T, height T, tIn T, tOut T) (T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rhoOut` | `T` | kg/m^3 | outside air density | greater than 0 |
+  | `g` | `T` | none | gravity; for example 9.81 m/s^2 | greater than 0 |
+  | `height` | `T` | m | height above the neutral level | finite, can be negative |
+  | `tIn` | `T` | kelvin | inside and outside absolute temperatures | greater than 0 |
+  | `tOut` | `T` | kelvin | inside and outside absolute temperatures | greater than 0 |
+- **Result:** Type `T`. A pressure difference, in pascals when you use the units above.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: An input is not finite, or `rho_out`, `g`, `t_in` or `t_out` is not greater than 0. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: it fails when the result is too large to hold. Use smaller or more moderate inputs.
+- **Example:**
+
+  ```go
+  value, err := energybasic.StackPressure(1.29, 9.81, 5.0, 293.15, 273.15)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g\n", value)
+  ```
+
+  ```text
+  4.31687
+  ```
+- **Method:** It multiplies density, gravity and height by the relative temperature difference.
+
+### `WindPressure`
+
+- **In plain words:** Tells you the pressure that wind puts on a wall. Use it when you want to know what pushes air through the gaps on a windy day.
+- **Call:** `func WindPressure[T Float](rho T, cp T, speed T) (T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `rho` | `T` | kg/m^3 | air density | greater than 0 |
+  | `cp` | `T` | none | wind pressure coefficient | a plain number that you choose; it can be negative |
+  | `speed` | `T` | m/s | wind speed | at least 0 |
+- **Result:** Type `T`. A pressure difference, in pascals when you use the units above.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: An input is not finite, `rho` is not greater than 0, or `speed` is below 0. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: it fails when the result is too large to hold. Use smaller or more moderate inputs.
+- **Example:**
+
+  ```go
+  value, err := energybasic.WindPressure(1.2, 0.6, 5.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g\n", value)
+  ```
+
+  ```text
+  9
+  ```
+- **Method:** It takes half of the density times the coefficient times the square of the speed.
+
+### `PowerLawFlow`
+
+- **In plain words:** Tells you how much air flows through the leaks of a building at a given pressure difference. You need the coefficient and the exponent of the building. Use it after a blower-door fit.
+- **Call:** `func PowerLawFlow[T Float](c T, n T, dp T) (T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `c` | `T` | none | flow coefficient | at least 0 |
+  | `n` | `T` | none | exponent | greater than 0 and at most 1 |
+  | `dp` | `T` | Pa | pressure difference | finite, can be negative |
+- **Result:** Type `T`. The air flow. It has the sign of `dp` and it is 0 when `dp` is 0.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: An input is not finite, `c` is below 0, or `n` is not in the range 0 to 1 (0 excluded). Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: it fails when the flow is too large to hold. Use smaller or more moderate inputs.
+- **Example:**
+
+  ```go
+  value, err := energybasic.PowerLawFlow(0.05, 0.65, 10.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g\n", value)
+  ```
+
+  ```text
+  0.223342
+  ```
+- **Method:** It raises the size of the pressure difference to the power `n` and multiplies by `c`.
+
+### `LeakageArea`
+
+- **In plain words:** Tells you the size of one hole that leaks as much air as all the gaps of a building, when you know the coefficient and exponent of the building. Use it to state the leakage of a building as one area.
+- **Call:** `func LeakageArea[T Float](c T, n T, dpRef T, rho T, cd T) (T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `c` | `T` | none | flow coefficient | at least 0 |
+  | `n` | `T` | none | exponent | greater than 0 and at most 1 |
+  | `dpRef` | `T` | none | reference pressure difference; for example 4 Pa | greater than 0 |
+  | `rho` | `T` | none | air density | greater than 0 |
+  | `cd` | `T` | none | discharge coefficient | greater than 0; use 1 for an effective leakage area |
+- **Result:** Type `T`. An area, in square metres when flows are in m^3/s, pressures in Pa and density in kg/m^3.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: An input is not finite, `c` is below 0, `n` is not in the range 0 to 1 (0 excluded), or `dp_ref`, `rho` or `cd` is not greater than 0. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: it fails when the area is too large to hold. Use smaller or more moderate inputs.
+- **Example:**
+
+  ```go
+  value, err := energybasic.LeakageArea(0.05, 0.65, 4.0, 1.2, 1.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g\n", value)
+  ```
+
+  ```text
+  0.047682
+  ```
+- **Method:** It finds the flow at the reference pressure and divides it by the flow of an ideal hole of unit area.
+
+### `SuperposeFlows`
+
+- **In plain words:** Tells you the total air flow when the stack effect and the wind work together. Use it when you know the flow that each one makes alone.
+- **Call:** `func SuperposeFlows[T Float](qStack T, qWind T, n T, b T) (T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `qStack` | `T` | none | flow from the stack effect | at least 0 |
+  | `qWind` | `T` | same unit | flow from the wind | at least 0 |
+  | `n` | `T` | none | flow exponent | greater than 0 and at most 1 |
+  | `b` | `T` | none | interaction factor; your own choice | finite |
+- **Result:** Type `T`. The combined flow, in the unit of the inputs. With no wind it equals `q_stack`.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: An input is not finite, a flow is below 0, or `n` is not in the range 0 to 1 (0 excluded). Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: it fails when the sum inside the power is negative or the result is too large to hold. Use smaller or more moderate inputs.
+- **Example:**
+
+  ```go
+  value, err := energybasic.SuperposeFlows(0.02, 0.015, 0.65, 0.3)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g\n", value)
+  ```
+
+  ```text
+  0.0301755
+  ```
+- **Method:** It adds the two flows and an interaction term, each raised to the power 1/n, and raises the sum to the power n.
+
+### `ShermanGrimsrudFlow`
+
+- **In plain words:** Tells you the air flow that leaks into a building, when you know its effective leakage area, the indoor-outdoor temperature difference and the wind speed. Use it when you have no blower-door fit.
+- **Call:** `func ShermanGrimsrudFlow[T Float](ela T, dt T, wind T, cStack T, cWind T) (T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `ela` | `T` | none | effective leakage area | at least 0 |
+  | `dt` | `T` | none | indoor minus outdoor temperature | can be negative |
+  | `wind` | `T` | none | wind speed | at least 0 |
+  | `cStack` | `T` | none | your coefficients for the stack and the wind effect | at least 0 |
+  | `cWind` | `T` | none | your coefficients for the stack and the wind effect | at least 0 |
+- **Result:** Type `T`. An air flow, in the flow unit of your coefficients.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: An input is not finite, or `ela`, `wind`, `c_stack` or `c_wind` is below 0. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: it fails when the result is not finite. Use smaller or more moderate inputs.
+- **Example:**
+
+  ```go
+  value, err := energybasic.ShermanGrimsrudFlow(0.05, 20.0, 5.0, 0.07, 0.04)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g\n", value)
+  ```
+
+  ```text
+  0.0774597
+  ```
+- **Method:** It multiplies the leakage area by the square root of the stack term plus the wind term.
+
+### `EnhancedFlow`
+
+- **In plain words:** Tells you the air flow that leaks into a building, when you know its flow coefficient and exponent. It counts both the temperature difference and the wind. Use it after a blower-door fit.
+- **Call:** `func EnhancedFlow[T Float](c T, n T, dt T, wind T, cStack T, cWind T, shelter T) (T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `c` | `T` | none | flow coefficient | at least 0 |
+  | `n` | `T` | none | exponent | greater than 0 and at most 1 |
+  | `dt` | `T` | none | indoor minus outdoor temperature | can be negative |
+  | `wind` | `T` | none | wind speed | at least 0 |
+  | `cStack` | `T` | none | your coefficients | at least 0 |
+  | `cWind` | `T` | none | your coefficients | at least 0 |
+  | `shelter` | `T` | none | how much nearby objects slow the wind | at least 0 |
+- **Result:** Type `T`. An air flow, in the flow unit of `c`.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: An input is not finite, `n` is not in the range 0 to 1 (0 excluded), or `c`, `wind`, `c_stack`, `c_wind` or `shelter` is below 0. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: it fails when the result is not finite. Use smaller or more moderate inputs.
+- **Example:**
+
+  ```go
+  value, err := energybasic.EnhancedFlow(0.05, 0.65, 20.0, 5.0, 0.07, 0.04, 0.25)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g\n", value)
+  ```
+
+  ```text
+  0.0246775
+  ```
+- **Method:** It combines the stack flow and the wind flow as the square root of the sum of their squares.
+
+### `AirChangesPerHour`
+
+- **In plain words:** Tells you how many times the air of a building is replaced in one hour, when you know the air flow and the volume. Use it to compare leaks of buildings of different size.
+- **Call:** `func AirChangesPerHour[T Float](flow T, volume T) (T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `flow` | `T` | m^3/s | air flow per second | at least 0 |
+  | `volume` | `T` | m^3 | volume of the building | greater than 0 |
+- **Result:** Type `T`. Air changes per hour.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: `flow` or `volume` is not finite, `flow` is below 0, or `volume` is not greater than 0. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: it fails when the result is not finite. Use smaller or more moderate inputs.
+- **Example:**
+
+  ```go
+  value, err := energybasic.AirChangesPerHour(0.05, 300.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g\n", value)
+  ```
+
+  ```text
+  0.6
+  ```
+- **Method:** It multiplies the flow by 3600 seconds and divides by the volume.
+
+### `NewPowerLawFit`
+
+- **In plain words:** Finds the flow coefficient and the exponent of a building from blower-door measurements. Use it when you have pairs of pressure difference and air flow. The result also says how well the line fits.
+- **Call:** `func NewPowerLawFit[T Float](dp []T, q []T) (PowerLawFit[T], error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `dp` | `[]T` | none | measured pressure differences | at least 2, all finite and greater than 0, not all equal |
+  | `q` | `[]T` | same length | measured flows in the same order | all finite and greater than 0 |
+- **Result:** A `PowerLawFit[T]` struct. Fields: `C` (flow at a pressure difference of 1), `N` (exponent) and `RSquared` (a number from 0 to 1; 1 is a perfect fit).
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: There are fewer than 2 points, the lists differ in length, a value is not finite or not greater than 0, or all pressures are equal. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: it fails when a result is not finite. Use smaller or more moderate inputs.
+- **Example:**
+
+  ```go
+  value, err := energybasic.NewPowerLawFit([]float64{10, 20, 30, 40, 50}, []float64{0.08, 0.12, 0.16, 0.19, 0.22})
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("c=%.6g n=%.6g r_squared=%.6g\n", value.C, value.N, value.RSquared)
+  ```
+
+  ```text
+  c=0.0184783 n=0.63203 r_squared=0.998901
+  ```
+- **Method:** It fits a straight line through the logarithms of the points by least squares.
+
+### `Rc1TimeConstant`
+
+- **In plain words:** Tells you how fast a room or a wall reacts to a change in outside temperature. A large value means a slow reaction. Use it to judge how fast a simple building part warms or cools.
+- **Call:** `func Rc1TimeConstant[T Float](r T, c T) (T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `r` | `T` | K/W | thermal resistance | greater than 0 |
+  | `c` | `T` | J/K | heat capacity | greater than 0 |
+- **Result:** Type `T`. A time, in seconds when you use the units above.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: `r` or `c` is not finite or not greater than 0. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: it fails when the product is too large to hold. Use smaller or more moderate inputs.
+- **Example:**
+
+  ```go
+  value, err := energybasic.Rc1TimeConstant(0.01, 5e6)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g\n", value)
+  ```
+
+  ```text
+  50000
+  ```
+- **Method:** It multiplies the resistance by the heat capacity.
+
+### `Rc1Steady`
+
+- **In plain words:** Tells you the temperature that a room reaches in the end, when the outside temperature and the heat input stay the same. Use it to see where a simple model settles.
+- **Call:** `func Rc1Steady[T Float](r T, tOut T, q T) (T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `r` | `T` | K/W | thermal resistance | greater than 0 |
+  | `tOut` | `T` | none | outside temperature | finite |
+  | `q` | `T` | W; negative means cooling | heat input | finite |
+- **Result:** Type `T`. A temperature, in the unit of `t_out`.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: `r` is not finite or not greater than 0, or `t_out` or `q` is not finite. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: it fails when the result is too large to hold. Use smaller or more moderate inputs.
+- **Example:**
+
+  ```go
+  value, err := energybasic.Rc1Steady(0.01, 0.0, 2000.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g\n", value)
+  ```
+
+  ```text
+  20
+  ```
+- **Method:** It adds the resistance times the heat input to the outside temperature.
+
+### `Rc1Step`
+
+- **In plain words:** Tells you the temperature of a room after some time, when the outside temperature and the heat input stay the same. Use it to step a simple model forward in time.
+- **Call:** `func Rc1Step[T Float](r T, c T, dt T, t0 T, tOut T, q T) (T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `r` | `T` | K/W | thermal resistance | greater than 0 |
+  | `c` | `T` | J/K | heat capacity | greater than 0 |
+  | `dt` | `T` | s | length of the step | at least 0 |
+  | `t0` | `T` | none | start temperature | none |
+  | `tOut` | `T` | none | outside temperature | none |
+  | `q` | `T` | W | heat input | none |
+- **Result:** Type `T`. The temperature at the end of the step, in the unit of `t0`.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: An input is not finite, `r` or `c` is not greater than 0, or `dt` is below 0. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: it fails when the result is not finite. Use smaller or more moderate inputs.
+- **Example:**
+
+  ```go
+  value, err := energybasic.Rc1Step(0.01, 5e6, 3600.0, 15.0, 0.0, 2000.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g\n", value)
+  ```
+
+  ```text
+  15.3473
+  ```
+- **Method:** It moves the temperature from `t0` toward the steady temperature along an exponential curve.
+
+### `Rc1HeatForSetpoint`
+
+- **In plain words:** Tells you how much heat you must add during one step to bring a room to a wanted temperature at the end of the step. Use it to size a heater for a simple model.
+- **Call:** `func Rc1HeatForSetpoint[T Float](r T, c T, dt T, t0 T, tOut T, tSet T) (T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `r` | `T` | K/W | thermal resistance | greater than 0 |
+  | `c` | `T` | J/K | heat capacity | greater than 0 |
+  | `dt` | `T` | s | length of the step | greater than 0 |
+  | `t0` | `T` | none | start temperature | none |
+  | `tOut` | `T` | none | outside temperature | none |
+  | `tSet` | `T` | none | wanted temperature at the end | none |
+- **Result:** Type `T`. A constant heat input, for example in W. A negative value means cooling.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: An input is not finite, or `r`, `c` or `dt` is not greater than 0. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: it fails when the heat is too large to hold, for example when `dt` is very small. Use smaller or more moderate inputs.
+- **Example:**
+
+  ```go
+  value, err := energybasic.Rc1HeatForSetpoint(0.01, 5e6, 3600.0, 15.0, 0.0, 20.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g\n", value)
+  ```
+
+  ```text
+  8697.44
+  ```
+- **Method:** It reverses the step formula to solve for the heat input.
+
+### `TwoNodeSteady`
+
+- **In plain words:** Tells you the final temperatures of the air and of the mass in a room, when the outside temperature and the heat inputs stay the same. Use it to see where a two-node model settles.
+- **Call:** `func TwoNodeSteady[T Float](net *TwoNode[T], tOut T, qAir T, qMass T) ([2]T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `net` | `*TwoNode[T]` | none | the `TwoNode` value | none |
+  | `tOut` | `T` | none | outside temperature | none |
+  | `qAir` | `T` | W | heat input to the air | none |
+  | `qMass` | `T` | W | heat input to the mass | none |
+- **Result:** Type `[2]T`. A pair `[2]T{air, mass}` of temperatures, in the unit of `t_out`.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: An input is not finite, a capacity is not greater than 0, or a conductance is below 0. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: it fails when a node has no path to the outside, or a result is not finite. Use smaller or more moderate inputs.
+- **Example:**
+
+  ```go
+  net := &energybasic.TwoNode[float64]{CAir: 2e5, CMass: 5e6, GAirOut: 50, GAirMass: 200, GMassOut: 20}
+  value, err := energybasic.TwoNodeSteady(net, 0.0, 1000.0, 0.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g %.6g\n", value[0], value[1])
+  ```
+
+  ```text
+  14.6667 13.3333
+  ```
+- **Method:** It solves the two heat balance equations of the nodes for the steady state.
+
+### `TwoNodeTimeConstants`
+
+- **In plain words:** Tells you how fast a two-node model reacts. It gives one slow time and one fast time. Use it to see how long the air and the mass need to settle.
+- **Call:** `func TwoNodeTimeConstants[T Float](net *TwoNode[T]) ([2]T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `net` | `*TwoNode[T]` | none | the `TwoNode` value | all fields finite |
+- **Result:** Type `[2]T`. A pair `[2]T{long, short}` of times, in seconds when you use J/K and W/K.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: A field is not finite, a capacity is not greater than 0, or a conductance is below 0. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: it fails when a node has no path to the outside, or a result is not finite. Use smaller or more moderate inputs.
+- **Example:**
+
+  ```go
+  net := &energybasic.TwoNode[float64]{CAir: 2e5, CMass: 5e6, GAirOut: 50, GAirMass: 200, GMassOut: 20}
+  value, err := energybasic.TwoNodeTimeConstants(net)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g %.6g\n", value[0], value[1])
+  ```
+
+  ```text
+  85486.8 779.847
+  ```
+- **Method:** It finds the two eigenvalues of the model and gives the inverse of each.
+
+### `TwoNodeStep`
+
+- **In plain words:** Tells you the temperatures of the air and of the mass after some time, when the outside temperature and the heat inputs stay the same. Use it to step a two-node model forward in time.
+- **Call:** `func TwoNodeStep[T Float](net *TwoNode[T], dt T, state [2]T, tOut T, qAir T, qMass T) ([2]T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `net` | `*TwoNode[T]` | none | the `TwoNode` value | none |
+  | `dt` | `T` | s | length of the step | at least 0 |
+  | `state` | `[2]T` | none | the start temperatures `[air; mass]` | none |
+  | `tOut` | `T` | none | outside temperature | none |
+  | `qAir` | `T` | W | heat inputs | none |
+  | `qMass` | `T` | W | heat inputs | none |
+- **Result:** Type `[2]T`. A pair `[2]T{air, mass}` of temperatures at the end of the step.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: An input is not finite, a capacity is not greater than 0, a conductance is below 0, or `dt` is below 0. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: it fails when a node has no path to the outside, or a result is not finite. Use smaller or more moderate inputs.
+- **Example:**
+
+  ```go
+  net := &energybasic.TwoNode[float64]{CAir: 2e5, CMass: 5e6, GAirOut: 50, GAirMass: 200, GMassOut: 20}
+  value, err := energybasic.TwoNodeStep(net, 3600.0, [2]float64{15, 15}, 0.0, 1000.0, 0.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g %.6g\n", value[0], value[1])
+  ```
+
+  ```text
+  15.9227 14.901
+  ```
+- **Method:** It uses the exact solution of the two linked equations over the step.

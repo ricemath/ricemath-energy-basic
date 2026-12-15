@@ -45,22 +45,89 @@ use Math::RiceMath::EnergyBasic::Error;
 my $ffi;
 my $root = File::Spec->rel2abs(__FILE__);
 $root = dirname($root) for 1 .. 6;
+my $releases = 'https://github.com/ricemath/ricemath-energy-basic/releases';
+
+sub library_names {
+    my ($os) = @_;
+    $os //= $^O;
+    return qw(ricemath_energy_basic_capi.dll libricemath_energy_basic_capi.dll)
+        if $os eq 'MSWin32';
+    return ('libricemath_energy_basic_capi.dylib') if $os eq 'darwin';
+    return ('libricemath_energy_basic_capi.so');
+}
+
+sub first_in_dirs {
+    my ( $dirs, $names ) = @_;
+    for my $dir ( @{$dirs} ) {
+        next if !defined $dir || $dir eq q{};
+        for my $name ( @{$names} ) {
+            my $path = File::Spec->catfile( $dir, $name );
+            return $path if -f $path;
+        }
+    }
+    return;
+}
+
+sub env_dirs {
+    my ($os) = @_;
+    my $sep  = $os eq 'MSWin32' ? q{;} : q{:};
+    my @dirs = map { split /\Q$sep\E/xms, $ENV{$_} // q{} } qw(LD_LIBRARY_PATH DYLD_LIBRARY_PATH);
+    push @dirs, split /\Q$sep\E/xms, $ENV{PATH} // q{} if $os eq 'MSWin32';
+    return @dirs;
+}
+
+sub optional_path {
+    my ( $module, $code ) = @_;
+    my $path = eval {
+        ( my $file = "$module.pm" ) =~ s{::}{/}xmsg;
+        require $file;
+        $code->();
+    };
+    return defined $path && !ref $path && -f $path ? $path : undef;
+}
+
+sub find_library {
+    my (%option) = @_;
+    my $os       = $option{os} // $^O;
+    my @names    = library_names($os);
+    my $env      = $ENV{RICEMATH_ENERGYBASIC_LIB};
+    $env = $ENV{RICEMATH_ENERGY_BASIC_LIB} if !defined $env || $env eq q{};
+    if ( defined $env && $env ne q{} ) {
+        return $env if -f $env;
+        croak
+            bless { message => "Library not found: RICEMATH_ENERGYBASIC_LIB=$env; "
+                . "platform file=$names[0]; prebuilt archives: $releases" },
+            'Math::RiceMath::EnergyBasic::Error::LibraryNotFound';
+    }
+    my $found = optional_path(
+        'Alien::RiceMath',
+        sub {
+            my $dir = Alien::RiceMath->dist_dir;
+            return first_in_dirs( [ File::Spec->catdir( $dir, 'lib' ), $dir ], \@names );
+        }
+    );
+    return $found if $found;
+    my @share = map { File::Spec->catdir( $_, qw(auto share dist Math-RiceMath-EnergyBasic) ) }
+        grep { defined && !ref } @INC;
+    $found = first_in_dirs( \@share, \@names );
+    return $found if $found;
+    $found = optional_path( 'FFI::CheckLib',
+        sub { return FFI::CheckLib::find_lib( lib => 'ricemath_energy_basic_capi' ); } );
+    return $found if $found;
+    my @system = ( env_dirs($os), qw(/usr/local/lib /usr/lib /opt/homebrew/lib) );
+    $found = first_in_dirs( \@system, \@names );
+    return $found if $found;
+    $found = first_in_dirs( [ File::Spec->catdir( $root, 'target', 'release' ) ], \@names );
+    return $found if $found;
+    croak
+        bless { message => "Library not found: set RICEMATH_ENERGYBASIC_LIB to the "
+            . "full path of $names[0]; prebuilt archives: $releases" },
+        'Math::RiceMath::EnergyBasic::Error::LibraryNotFound';
+}
 
 sub instance {
     return $ffi if $ffi;
-    my $suffix   = $^O eq 'darwin' ? 'dylib' : 'so';
-    my $fallback = File::Spec->catfile( $root, 'target', 'release',
-        "libricemath_energy_basic_capi.$suffix" );
-    my $override = $ENV{RICEMATH_ENERGY_BASIC_LIB};
-    my $path     = defined $override ? $override : $fallback;
-    if ( !-f $path ) {
-        croak
-            bless { message => 'Library not found: RICEMATH_ENERGY_BASIC_LIB='
-                . ( $override // '(unset)' )
-                . "; repository library=$fallback" },
-            'Math::RiceMath::EnergyBasic::Error::LibraryNotFound';
-    }
-    $ffi = FFI::Platypus->new( api => 2, lib => $path );
+    $ffi = FFI::Platypus->new( api => 2, lib => find_library() );
     return $ffi;
 }
 
@@ -210,7 +277,7 @@ Math::RiceMath::EnergyBasic::FFI - Internal stateless C bindings
 
 =head1 DESCRIPTION
 
-C<instance> loads the override or repository library. C<make_function> creates wrappers. Each call owns its output and error storage. Records follow the C header.
+C<instance> loads the library. C<find_library> searches in this order: C<RICEMATH_ENERGYBASIC_LIB>, Alien::RiceMath, the share directory, FFI::CheckLib and system paths, then the repository build. C<make_function> creates wrappers. Each call owns its output and error storage. Records follow the C header.
 
 Licence: MIT OR Apache-2.0.
 
