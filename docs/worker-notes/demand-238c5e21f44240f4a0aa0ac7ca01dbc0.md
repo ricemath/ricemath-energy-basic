@@ -22,3 +22,4 @@ Host SIMD checks passed in std and no_std modes. ARM64 Clippy and std batch test
 All required ARM64 checks passed in both modes: Clippy, batch bit equality and unit tests, including vector tails and forced scalar fallback. The gate is running general no_std tests.
 The general host no_std suite is compiling without errors. Task-specific ARM64 validation is complete; waiting for the full project gate.
 General no_std tests, docs, microcontroller builds and the 291-check C smoke test passed. The gate is now validating WebAssembly and language bindings.
+WebAssembly replay passed all 13,524 rows with equal bits. The gate reported existing Python import/exec lint findings outside task scope but continued into Python tests; waiting for its final exit status.
