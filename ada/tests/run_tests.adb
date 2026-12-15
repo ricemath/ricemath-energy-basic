@@ -23,10 +23,15 @@ procedure Run_Tests is
    Why        : aliased constant String := "must be at least t_min";
    Slice      : aliased constant String := "out";
 
+   function Same_Text (Left, Right : String) return Boolean is
+   begin
+      return Left = Right;
+   end Same_Text;
+
    procedure Test_Version (F : in out Fixture) is
       pragma Unreferenced (F);
    begin
-      Assert (Ada.Strings.Fixed.Index (Version, "0.1.1") = 1, "Version is the version of Cargo.toml");
+      Assert (Same_Text (Version, "0.1.1"), "Version is the version of Cargo.toml");
    end Test_Version;
 
    procedure Test_Invalid_Input_Text (F : in out Fixture) is
