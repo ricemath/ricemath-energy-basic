@@ -43,3 +43,4 @@ The final gate run has passed Go and reached Perl lint successfully. I am waitin
 The final run passed Perl and is in Octave. The complete gate result remains pending; system-git and writable Wine runtime fixes are active.
 Octave remains active this minute. No further source changes are needed; all Perl checks and the final standalone tarball test have passed.
 The gate is still in Octave. I am checking the final Wine invocation so the earlier runtime-directory failure is covered before handoff.
+The gate overrides Wine's runtime path internally. I will verify the generated runtime directory and the exact harness call while the Octave stage continues.
