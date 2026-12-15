@@ -3,6 +3,7 @@ with Ada.Strings.Unbounded;
 with Ada.Text_IO;
 with Ada.Unchecked_Conversion;
 with Interfaces;
+with System;
 
 package body Fixture_Support is
    use Ada.Strings.Unbounded;
@@ -119,32 +120,34 @@ package body Fixture_Support is
       use Ricemath_Energy_Basic;
 
       function Convert (Text : String) return Real is
+         use type Interfaces.Unsigned_64;
+         use type System.Bit_Order;
          V : constant Long_Float := Number (Text);
+         type Bytes is array (1 .. Real'Size / 8) of Interfaces.Unsigned_8
+           with Pack;
+         function Decode is new Ada.Unchecked_Conversion (Bytes, Real);
+         Data : Bytes;
+         Bits : Interfaces.Unsigned_64;
+         Shift : Natural;
       begin
          if Long_Float_Helpers.Is_Finite (V) then
             return Real (V);
-         elsif Real'Size = 32 then
-            declare
-               function Decode is new Ada.Unchecked_Conversion
-                 (Interfaces.Unsigned_32, Real);
-            begin
-               if Text = "nan" then
-                  return Decode (16#7FC0_0000#);
-               elsif Text = "inf" then
-                  return Decode (16#7F80_0000#);
-               end if;
-               return Decode (16#FF80_0000#);
-            end;
-         else
-            declare
-               function Decode is new Ada.Unchecked_Conversion
-                 (Interfaces.Unsigned_64, Real);
-               function Encode is new Ada.Unchecked_Conversion
-                 (Long_Float, Interfaces.Unsigned_64);
-            begin
-               return Decode (Encode (V));
-            end;
          end if;
+         if Real'Size = 32 then
+            Bits := (if Text = "nan" then 16#7FC0_0000#
+                     elsif Text = "inf" then 16#7F80_0000# else 16#FF80_0000#);
+         else
+            Bits := (if Text = "nan" then 16#7FF8_0000_0000_0000#
+                     elsif Text = "inf" then 16#7FF0_0000_0000_0000#
+                     else 16#FFF0_0000_0000_0000#);
+         end if;
+         for I in Data'Range loop
+            Shift := (if System.Default_Bit_Order = System.Low_Order_First
+                      then (I - 1) * 8 else (Data'Last - I) * 8);
+            Data (I) := Interfaces.Unsigned_8
+              (Interfaces.Shift_Right (Bits, Shift) and 16#FF#);
+         end loop;
+         return Decode (Data);
       end Convert;
 
       function Args (Text : String) return Numbers.Vector is
