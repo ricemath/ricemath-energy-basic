@@ -10,6 +10,7 @@ with Balance_Tests;
 with Daily_Fit_Tests;
 with Infil_Monthly_Tests;
 with Power_Law_Tests;
+with Rc_Tests;
 with Ada.Strings.Fixed;
 with Ada.Characters.Latin_1;
 with Ada.Exceptions;
@@ -225,6 +226,13 @@ procedure Run_Tests is
       Power_Law_Tests.Properties;
    end Test_Power_Law;
 
+   procedure Test_Rc (F : in out Fixture) is
+      pragma Unreferenced (F);
+   begin
+      Rc_Tests.Replay;
+      Rc_Tests.Properties;
+   end Test_Rc;
+
    package Caller is new AUnit.Test_Caller (Fixture);
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -244,6 +252,7 @@ procedure Run_Tests is
       S.Add_Test (Caller.Create ("Daily and fit", Test_Daily_Fit'Unrestricted_Access));
       S.Add_Test (Caller.Create ("Infiltration and monthly", Test_Infil_Monthly'Unrestricted_Access));
       S.Add_Test (Caller.Create ("Power law", Test_Power_Law'Unrestricted_Access));
+      S.Add_Test (Caller.Create ("Rc1 and rc2", Test_Rc'Unrestricted_Access));
       return S;
    end Suite;
 

@@ -21,6 +21,12 @@ is
 
    type Rule is (Finite, Positive, Non_Negative);
 
+   function Check (Name : Text; V : Real; R : Rule) return Error;
+   function Finite_Result (V : Real) return Result;
+   function Check_Six
+     (R, C, Dt, T0, T_Out, X : Real; Dt_Rule : Rule; X_Name : Text)
+      return Error;
+
    --  The check of src/error.rs: Ok, or Invalid_Input with name and reason.
    function Check (Name : Text; V : Real; R : Rule) return Error is
       Good : constant Boolean :=

@@ -26,6 +26,9 @@ is
 
    type Rule is (Finite, Positive, Non_Negative);
 
+   function Check (Name : Text; V : Real; R : Rule) return Error;
+   function Finite_Pair (A, B : Real) return Pair_Result;
+
    --  The check of src/error.rs: Ok, or Invalid_Input with name and reason.
    function Check (Name : Text; V : Real; R : Rule) return Error is
       Good : constant Boolean :=
@@ -93,6 +96,9 @@ is
       Air_Self, Air_From_Mass, Mass_From_Air, Mass_Self, Gap : Real;
    end record;
 
+   function Rates_Of (Net : K.Two_Node) return Rates;
+   function Diff_Exp (Mu_Slow, Mu_Fast, Del : Real) return Real;
+
    function Rates_Of (Net : K.Two_Node) return Rates is
       Air_Self      : constant Real :=
         -(Net.G_Air_Out + Net.G_Air_Mass) / Net.C_Air;
@@ -122,15 +128,15 @@ is
           / Det]);
 
    --  (exp (mu_slow) - exp (mu_fast)) / delta without cancellation.
-   function Diff_Exp (Mu_Slow, Mu_Fast, Delta : Real) return Real is
+   function Diff_Exp (Mu_Slow, Mu_Fast, Del : Real) return Real is
    begin
-      if Delta < 1.0 then
-         if Delta > 0.0 then
-            return H.Exp (Mu_Fast) * (H.Exp_M1 (Delta) / Delta);
+      if Del < 1.0 then
+         if Del > 0.0 then
+            return H.Exp (Mu_Fast) * (H.Exp_M1 (Del) / Del);
          end if;
          return H.Exp (Mu_Fast);
       end if;
-      return (H.Exp (Mu_Slow) - H.Exp (Mu_Fast)) / Delta;
+      return (H.Exp (Mu_Slow) - H.Exp (Mu_Fast)) / Del;
    end Diff_Exp;
 
    function Steady
@@ -188,7 +194,8 @@ is
         Pick
           (Pick
              (Pick
-                (Pick (Check_Net (Net), Check (Name_Dt'Access, Dt, Non_Negative)),
+                (Pick
+                   (Check_Net (Net), Check (Name_Dt'Access, Dt, Non_Negative)),
                  Pick
                    (Check (Name_State'Access, State (1), Finite),
                     Check (Name_State'Access, State (2), Finite))),
@@ -214,9 +221,9 @@ is
             Slow    : constant Real := (Det / (Net.C_Air * Net.C_Mass)) / Fast;
             Mu_Slow : constant Real := Slow * Dt;
             Mu_Fast : constant Real := Fast * Dt;
-            Delta   : constant Real := Rt.Gap * Dt;
+            Del   : constant Real := Rt.Gap * Dt;
             E1      : constant Real := H.Exp_M1 (Mu_Slow);
-            Dd      : constant Real := Diff_Exp (Mu_Slow, Mu_Fast, Delta);
+            Dd      : constant Real := Diff_Exp (Mu_Slow, Mu_Fast, Del);
             Y_Air   : constant Real := State (1) - X (1);
             Y_Mass  : constant Real := State (2) - X (2);
             Z_Air   : constant Real :=
