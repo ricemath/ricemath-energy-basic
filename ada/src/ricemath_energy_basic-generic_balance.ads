@@ -1,4 +1,5 @@
 --  Balance-point temperature and degree-day energy (port of src/balance.rs).
+
 generic
    type Real is digits <>;
 package Ricemath_Energy_Basic.Generic_Balance with
