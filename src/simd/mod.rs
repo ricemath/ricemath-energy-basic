@@ -12,7 +12,7 @@ mod x86_64;
 std::thread_local! { static FORCE_SCALAR: core::cell::Cell<bool> = const { core::cell::Cell::new(false) }; }
 
 pub(crate) fn available() -> bool {
-    #[cfg(all(test, feature = "std"))]
+    #[cfg(all(test, feature = "std", not(target_arch = "aarch64")))]
     if FORCE_SCALAR.get() {
         return false;
     }
@@ -22,7 +22,11 @@ pub(crate) fn available() -> bool {
     }
     #[cfg(target_arch = "aarch64")]
     {
-        true
+        #[cfg(all(test, feature = "std"))]
+        let enabled = !FORCE_SCALAR.get();
+        #[cfg(not(all(test, feature = "std")))]
+        let enabled = true;
+        enabled
     }
     #[cfg(not(any(target_arch = "aarch64", all(feature = "std", target_arch = "x86_64"))))]
     {
