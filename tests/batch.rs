@@ -67,17 +67,17 @@ macro_rules! lanes_match {
 }
 
 #[test]
-fn lanes_equal_scalar_f64() {
+pub(crate) fn lanes_equal_scalar_f64() {
     lanes_match!(f64);
 }
 
 #[test]
-fn lanes_equal_scalar_f32() {
+pub(crate) fn lanes_equal_scalar_f32() {
     lanes_match!(f32);
 }
 
 #[test]
-fn wrong_length_errors_and_writes_nothing() {
+pub(crate) fn wrong_length_errors_and_writes_nothing() {
     let a = [1.0_f64; 3];
     let sentinel = Ok(-5.0_f64);
     let (mut s, mut o) = ([sentinel; 2], [sentinel; 3]);

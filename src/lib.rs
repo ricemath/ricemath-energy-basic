@@ -43,6 +43,9 @@
 )]
 mod simd;
 
+#[cfg(test)]
+extern crate self as ricemath_energy_basic;
+
 mod batch;
 mod error;
 mod float;

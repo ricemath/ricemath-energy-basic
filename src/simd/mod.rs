@@ -41,37 +41,18 @@ pub(crate) fn lanes<T: Float>(
 }
 
 #[cfg(all(test, feature = "std"))]
+#[path = "../../tests/batch.rs"]
+mod batch_cases;
+
+#[cfg(all(test, feature = "std"))]
 mod tests {
     #[test]
     fn forced_scalar_matches_all_batch_lanes() {
         super::FORCE_SCALAR.set(true);
         assert_eq!(crate::batch_kernel(), "scalar");
-        macro_rules! check {
-            ($t:ty) => {
-                let a: [$t; 65] = [1.25; 65];
-                let b: [$t; 65] = [2.75; 65];
-                let c: [$t; 65] = [0.8; 65];
-                let mut out: [Result<$t, crate::Error>; 65] = [Ok(0.0); 65];
-                crate::balance_point_batch(&a, &b, &c, &mut out).unwrap();
-                assert!(out.iter().all(|r| r.unwrap().to_bits()
-                    == crate::balance_point(a[0], b[0], c[0]).unwrap().to_bits()));
-                crate::degree_day_energy_batch(&a, &b, &c, &mut out).unwrap();
-                assert!(out.iter().all(|r| {
-                    r.unwrap().to_bits()
-                        == crate::degree_day_energy(a[0], b[0], c[0])
-                            .unwrap()
-                            .to_bits()
-                }));
-                crate::ua_from_energy_batch(&a, &b, &c, &mut out).unwrap();
-                assert!(out.iter().all(|r| r.unwrap().to_bits()
-                    == crate::ua_from_energy(a[0], b[0], c[0]).unwrap().to_bits()));
-                crate::air_changes_per_hour_batch(&a, &b, &mut out).unwrap();
-                assert!(out.iter().all(|r| r.unwrap().to_bits()
-                    == crate::air_changes_per_hour(a[0], b[0]).unwrap().to_bits()));
-            };
-        }
-        check!(f32);
-        check!(f64);
+        super::batch_cases::lanes_equal_scalar_f32();
+        super::batch_cases::lanes_equal_scalar_f64();
+        super::batch_cases::wrong_length_errors_and_writes_nothing();
         super::FORCE_SCALAR.set(false);
     }
 }
