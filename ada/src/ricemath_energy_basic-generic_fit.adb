@@ -52,15 +52,11 @@ is
       end if;
       for V of X loop
          E := Check (X_Name, V, Logs);
-         if E.Kind /= Ok then
-            return E;
-         end if;
+         if E.Kind /= Ok then return E; end if;
       end loop;
       for V of Y loop
          E := Check (Y_Name, V, Logs);
-         if E.Kind /= Ok then
-            return E;
-         end if;
+         if E.Kind /= Ok then return E; end if;
       end loop;
       return (Kind => Ok);
    end Pair;
