@@ -42,9 +42,7 @@ is
    --  0), "state" (not finite, air then mass), "t_out", "q_air", "q_mass";
    --  No_Value when det is not above 0 or a result is not finite.
    function Step
-     (Net                       : K.Two_Node;
-      Dt                        : Real;
-      State                     : Pair;
-      T_Out, Q_Air, Q_Mass      : Real) return Pair_Result;
+     (Net : K.Two_Node; Dt : Real; State : Pair; T_Out, Q_Air, Q_Mass : Real)
+      return Pair_Result;
 
 end Ricemath_Energy_Basic.Generic_Rc2;

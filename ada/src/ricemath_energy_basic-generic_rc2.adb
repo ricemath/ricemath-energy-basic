@@ -85,7 +85,8 @@ is
 
    --  Sum of the pair products of the conductances; must be above 0.
    function Det_Of (Net : K.Two_Node) return Real
-   is (Net.G_Air_Out * Net.G_Air_Mass
+   is (Net.G_Air_Out
+       * Net.G_Air_Mass
        + Net.G_Air_Out * Net.G_Mass_Out
        + Net.G_Air_Mass * Net.G_Mass_Out);
 
@@ -109,7 +110,10 @@ is
       Differ        : constant Real := Air_Self - Mass_Self;
    begin
       return
-        (Air_Self, Air_From_Mass, Mass_From_Air, Mass_Self,
+        (Air_Self,
+         Air_From_Mass,
+         Mass_From_Air,
+         Mass_Self,
          H.Sqrt (Differ * Differ + 4.0 * (Air_From_Mass * Mass_From_Air)));
    end Rates_Of;
 
@@ -119,12 +123,10 @@ is
    function Steady_Temps
      (Net : K.Two_Node; Det, T_Out, Q_Air, Q_Mass : Real) return Pair
    is ([T_Out
-        + ((Net.G_Air_Mass + Net.G_Mass_Out) * Q_Air
-           + Net.G_Air_Mass * Q_Mass)
+        + ((Net.G_Air_Mass + Net.G_Mass_Out) * Q_Air + Net.G_Air_Mass * Q_Mass)
           / Det,
         T_Out
-        + (Net.G_Air_Mass * Q_Air
-           + (Net.G_Air_Out + Net.G_Air_Mass) * Q_Mass)
+        + (Net.G_Air_Mass * Q_Air + (Net.G_Air_Out + Net.G_Air_Mass) * Q_Mass)
           / Det]);
 
    --  (exp (mu_slow) - exp (mu_fast)) / delta without cancellation.
@@ -169,7 +171,7 @@ is
          return Failed (E);
       end if;
       declare
-         Det  : constant Real := Det_Of (Net);
+         Det : constant Real := Det_Of (Net);
       begin
          if not (Det > 0.0) then
             return No_Path;
@@ -185,10 +187,8 @@ is
    end Time_Constants;
 
    function Step
-     (Net                       : K.Two_Node;
-      Dt                        : Real;
-      State                     : Pair;
-      T_Out, Q_Air, Q_Mass      : Real) return Pair_Result
+     (Net : K.Two_Node; Dt : Real; State : Pair; T_Out, Q_Air, Q_Mass : Real)
+      return Pair_Result
    is
       E : constant Error :=
         Pick
@@ -221,7 +221,7 @@ is
             Slow    : constant Real := (Det / (Net.C_Air * Net.C_Mass)) / Fast;
             Mu_Slow : constant Real := Slow * Dt;
             Mu_Fast : constant Real := Fast * Dt;
-            Del   : constant Real := Rt.Gap * Dt;
+            Del     : constant Real := Rt.Gap * Dt;
             E1      : constant Real := H.Exp_M1 (Mu_Slow);
             Dd      : constant Real := Diff_Exp (Mu_Slow, Mu_Fast, Del);
             Y_Air   : constant Real := State (1) - X (1);

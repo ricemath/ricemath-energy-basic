@@ -125,8 +125,7 @@ is
       end;
    end Step;
 
-   function Heat_For_Setpoint
-     (R, C, Dt, T0, T_Out, T_Set : Real) return Result
+   function Heat_For_Setpoint (R, C, Dt, T0, T_Out, T_Set : Real) return Result
    is
       E : constant Error :=
         Check_Six (R, C, Dt, T0, T_Out, T_Set, Positive, Name_T_Set'Access);

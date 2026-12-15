@@ -1,0 +1,4 @@
+Format the Ada rc1 and rc2 packages with gnatformat
+
+The gate stopped at gnatformat --check on these three files.
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
