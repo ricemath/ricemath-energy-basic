@@ -52,7 +52,7 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
          end if;
          if Current >= 10 then
             declare
-               Kind : constant Degree_Day_Kind := (if Variant (1) = 'h' then Heating else Cooling);
+               Kind : constant Degree_Day_Kind := (if Variant (Variant'First) = 'h' then Heating else Cooling);
                Fit : constant F.Vector_Result := (if Current = 10 then
                  F.Degree_Day_Regression (Arr (L (1)), Arr (L (2)), A (1), Kind) else
                  F.Variable_Base_Fit (Arr (L (1)), Arr (L (2)), Kind, A (1), A (2), Natural (Real'(A (3)))));
@@ -106,9 +106,9 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
                                 (if P (4) = "" then "()" else Semis (P (4))) & "|" &
                                 (if P (5) = "" then "()" else Semis (P (5))))
                               elsif C = "error" then (if P (Status) = "ok" then "-"
-                                elsif P (Status) = "NoValue" then "NoValue" else "InvalidInput:" & P (Status))
+                                elsif P (Status) = "NoValue" then "NoValue" else "InvalidInput:" & String'(P (Status)))
                               elsif C = "o" then Component (1)
-                              elsif C = "k" then P (Status + 2)
+                              elsif C = "k" then String'(P (Status + 2))
                               elsif C = "scale" then Component (3) else Component (4));
                         end loop;
                         Item.Line := Count;
