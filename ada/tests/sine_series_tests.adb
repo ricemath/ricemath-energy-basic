@@ -22,6 +22,7 @@ package body Sine_Series_Tests with SPARK_Mode => Off is
       package D is new Generic_Daily (Real);
       package R is new Fixture_Support.Reals (Real);
       package H is new Generic_Float_Helpers (Real);
+      use type Q.Real_Array;
       Current : Natural := 1;
       T : constant Fixture_Support.Table := Fixture_Support.Read
         ("tests/fixtures/values" & (if Real'Size = 32 then "_f32" else "") & ".tsv");
