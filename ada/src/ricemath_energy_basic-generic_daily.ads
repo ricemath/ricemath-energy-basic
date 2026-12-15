@@ -1,8 +1,9 @@
 --  Daily temperatures use one unit; results use degree days of that unit.
+
 generic
    type Real is digits <>;
 package Ricemath_Energy_Basic.Generic_Daily with
-  SPARK_Mode => Off --  Rounded arithmetic is outside SPARK.
+    SPARK_Mode => Off --  Rounded arithmetic is outside SPARK.
 is
    type Result is record
       Value : Real := 0.0;

@@ -2,6 +2,7 @@ with AUnit.Assertions;
 with Fixture_Support;
 with Ada.Characters.Latin_1;
 with Ada.Strings.Fixed;
+with Ada.Strings.Maps;
 with Ada.Text_IO;
 with Ricemath_Energy_Basic.Generic_Daily;
 with Ricemath_Energy_Basic.Generic_Fit;
@@ -65,7 +66,7 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
                P : constant Strings.Vector := Split (Line, Ada.Characters.Latin_1.HT);
                function Nums (S : String) return R.Numbers.Vector is
                  (R.Args (Ada.Strings.Fixed.Translate (S,
-                   Ada.Strings.Fixed.Translation_Mapping (",", ";"))));
+                   Ada.Strings.Maps.To_Mapping (",", ";"))));
                Got : F.Vector_Result;
                V : D.Result;
                Status : Natural;
@@ -105,8 +106,6 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
                   if P (Status) = "ok" then
                      declare
                         O : constant R.Numbers.Vector := Nums (P (Status + 1));
-                        S : constant R.Numbers.Vector := Nums (P (Status + 3));
-                        X : constant R.Numbers.Vector := Nums (P (Status + 4));
                         K : constant Long_Float := Number (P (Status + 2));
                      begin
                         Assert (Got.Error.Kind = Ok, Line);
@@ -115,11 +114,11 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
                               Y : constant Long_Float := Long_Float (Got.Value (I));
                               Oracle : constant Long_Float := Number
                                 (Split (P (Status + 1), ',') (I));
-                              Scale : constant Long_Float := Long_Float (S (I));
+                              Scale : constant Long_Float := Number (Split (P (Status + 3), ',') (I));
                               Bound : constant Long_Float := K * Long_Float (Real'Model_Epsilon) * Scale;
                            begin
                               Assert (abs (Y - Oracle) <= Bound, Line & " value" & I'Image);
-                              Assert (abs (Y - Long_Float (X (I))) <= Bound +
+                              Assert (abs (Y - Number (Split (P (Status + 4), ',') (I))) <= Bound +
                                 (if Stem = "triangle" then 1.0E-7 else 1.0E-6) * Scale,
                                 Line & " route X");
                            end;
@@ -135,7 +134,7 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
             end;
          end loop;
          Ada.Text_IO.Close (File);
-         Assert (Count = (if Stem = "triangle" then 232 else 70), "extra row count");
+         Assert (Count = (if Stem = "triangle" then 232 else 74), "extra row count");
       end Extra;
    begin
       for I in 1 .. 5 loop
