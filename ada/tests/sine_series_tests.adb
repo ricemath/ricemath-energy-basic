@@ -100,7 +100,7 @@ package body Sine_Series_Tests with SPARK_Mode => Off is
          Nan := Nan * Nan;
          Nan := Nan - Nan;
          --  heating_minus_cooling_is_base_minus_mean
-         for Base of [-5.0, 8.0, 10.0, 15.5, 25.0] loop
+         for Base of Q.Real_Array'(-5.0, 8.0, 10.0, 15.5, 25.0) loop
             Assert (Near (S.Hdd_Single_Sine (4.0, 16.0, Base).Value
                           - S.Cdd_Single_Sine (4.0, 16.0, Base).Value,
                           Base - 10.0, 1.0E-4), "hdd - cdd");
