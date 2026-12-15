@@ -24,7 +24,12 @@ my $lib  = "$dist/lib";
 
 # Given all modules, when POD is checked, then there are no errors or warnings.
 my @modules;
-find( { no_chdir => 1, wanted => sub { push @modules, $File::Find::name if /[.]pm\z/xms } }, $lib );
+find(
+    {   no_chdir => 1,
+        wanted   => sub { push @modules, $File::Find::name if -f $File::Find::name && /[.]pm\z/xms }
+    },
+    $lib
+);
 for my $path ( sort @modules ) {
     my $checker = Pod::Checker->new( -warnings => 2 );
     my ( $sink, $sink_path ) = tempfile( UNLINK => 1 );
