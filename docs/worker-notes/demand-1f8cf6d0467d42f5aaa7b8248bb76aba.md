@@ -24,3 +24,4 @@ C and WebAssembly checks passed on the rerun. Python and Go checks are next; the
 - 2026-12-15T00:27:24Z launcher: no commit for 60 s; 911 s elapsed. Files changed so far: docs/worker-notes/demand-1f8cf6d0467d42f5aaa7b8248bb76aba.md, perl/MANIFEST, perl/lib/Math/RiceMath/EnergyBasic.pm, perl/t/22-pod.t.
 Python checks passed again. The rerun has returned to Go, where I will verify that system git resolves the prior archive failure.
 System git resolved the standalone Go archive failure. The gate passed Perl syntax, Pod::Checker, perlcritic and perltidy, and has reached the full Perl suite.
+The full Perl suite and the gate's standalone CPAN tarball test passed, including t/22-pod.t. The gate is now completing MATLAB/Octave and later checks.
