@@ -58,7 +58,7 @@ D ricemath_energy_basic.ads  20261215153554 a57c97da ricemath_energy_basic%s
 D ricemath_energy_basic.adb  20261215153554 fb5293b8 ricemath_energy_basic%b
 D ricemath_energy_basic-f32_rc.ads  20261215153729 8005fa8f ricemath_energy_basic.f32_rc%s
 D ricemath_energy_basic-generic_rc1.ads  20261215153644 28d262e9 ricemath_energy_basic.generic_rc1%s
-D ricemath_energy_basic-generic_rc1.adb  20261215153654 49bc33b6 ricemath_energy_basic.generic_rc1%b
+D ricemath_energy_basic-generic_rc1.adb  20261215153826 e7ad5bb2 ricemath_energy_basic.generic_rc1%b
 D ricemath_energy_basic-generic_rc2.ads  20261215153704 13d57e98 ricemath_energy_basic.generic_rc2%s
 D ricemath_energy_basic-generic_rc2.adb  20261215153822 04426586 ricemath_energy_basic.generic_rc2%b
 D system.ads		20250523110204 14286b0f system%s
@@ -140,9 +140,9 @@ G c Z s s [is_finite ricemath_energy_basic__f32_rc__one__h 78 16 5_4_6_4]
 G c Z s s [cbrt ricemath_energy_basic__f32_rc__one__h 81 16 5_4_6_4]
 G c Z s s [exp_m1 ricemath_energy_basic__f32_rc__one__h 87 16 5_4_6_4]
 G c Z s s [ln_1p ricemath_energy_basic__f32_rc__one__h 95 16 5_4_6_4]
-G c Z s s [check ricemath_energy_basic__f32_rc__one 25 13 6_4]
-G c Z s s [finite_result ricemath_energy_basic__f32_rc__one 44 13 6_4]
-G c Z s s [check_six ricemath_energy_basic__f32_rc__one 55 13 6_4]
+G c Z s s [check ricemath_energy_basic__f32_rc__one 24 13 6_4]
+G c Z s s [finite_result ricemath_energy_basic__f32_rc__one 25 13 6_4]
+G c Z s s [check_six ricemath_energy_basic__f32_rc__one 26 13 6_4]
 G c Z s s [two_nodeIP ricemath_energy_basic__f32_rc__two__k 113 12 11_4_7_4]
 G c Z s s [power_law_fitIP ricemath_energy_basic__f32_rc__two__k 122 12 11_4_7_4]
 G c Z s s [steady ricemath_energy_basic__f32_rc__two 28 13 7_4]
@@ -214,8 +214,8 @@ G c Z s s [diff_exp ricemath_energy_basic__f32_rc__two 100 13 7_4]
 G c Z s s [ratesIP ricemath_energy_basic__f32_rc__two 95 9 7_4]
 G c Z s s [lam_fast ricemath_energy_basic__f32_rc__two 116 13 7_4]
 G c Z s s [steady_temps ricemath_energy_basic__f32_rc__two 119 13 7_4]
-G r i none [s ricemath_energy_basic__f32_rc 5 1 none] [generic_kinds ricemath_energy_basic 110 12 none]
 G r i none [s ricemath_energy_basic__f32_rc 5 1 none] [generic_float_helpers ricemath_energy_basic 58 12 none]
+G r i none [s ricemath_energy_basic__f32_rc 5 1 none] [generic_kinds ricemath_energy_basic 110 12 none]
 G r i none [s ricemath_energy_basic__f32_rc 5 1 none] [generic_rc1 ricemath_energy_basic 7 31 none]
 G r i none [s ricemath_energy_basic__f32_rc 5 1 none] [generic_rc2 ricemath_energy_basic 7 31 none]
 G r s error [resultIP ricemath_energy_basic__f32_rc__one 12 9 6_4] [errorIP ricemath_energy_basic 16 9 none]

@@ -1,0 +1,220 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnaty
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_DEFAULT_INITIALIZATION
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_energy_basic.generic_infiltration%b  ricemath_energy_basic-generic_infiltration.adb  3a502480 NE OO PK GE
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+W ricemath_energy_basic%s  ricemath_energy_basic.adb  ricemath_energy_basic.ali
+
+U ricemath_energy_basic.generic_infiltration%s  ricemath_energy_basic-generic_infiltration.ads  c31b920f BN EE NE OO PK GE
+W ricemath_energy_basic%s  ricemath_energy_basic.adb  ricemath_energy_basic.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_energy_basic.ads  20261215153554 a57c97da ricemath_energy_basic%s
+D ricemath_energy_basic.adb  20261215153554 fb5293b8 ricemath_energy_basic%b
+D ricemath_energy_basic-generic_infiltration.ads  20261215153554 666705d5 ricemath_energy_basic.generic_infiltration%s
+D ricemath_energy_basic-generic_infiltration.adb  20261215153554 5c372155 ricemath_energy_basic.generic_infiltration%b
+D system.ads		20250523110204 14286b0f system%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-fatflt.ads		20250523110204 11beb392 system.fat_flt%s
+D s-fatgen.ads		20250523110204 d28c6cfe system.fat_gen%s
+D s-fatlfl.ads		20250523110204 378cba9f system.fat_lflt%s
+D s-imagei.ads		20250523110204 5e131ce0 system.image_i%s
+D s-imgint.ads		20250523110204 67e4edfb system.img_int%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+D s-valspe.ads		20250523110204 b0fcd073 system.val_spec%s
+D s-vaispe.ads		20250523110204 8280550e system.value_i_spec%s
+D s-vauspe.ads		20250523110204 89269ba5 system.value_u_spec%s
+D s-vs_int.ads		20250523110204 06b6b724 system.vs_int%s
+D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
+G a e
+G c Z s b [generic_infiltration ricemath_energy_basic 6 31 none]
+X 12 ricemath_energy_basic.ads
+5K9*Ricemath_Energy_Basic 133e26 14|6r9 12r15 40r5 15|1r14 234r5
+11P9*Text(string) 15|43r27 58r30 66r37
+13n25*Ok{13E9} 15|48r22 68r44 76r61 78r56 80r66 82r72 86r20 101r57 103r56
+. 110r56 112r66 114r72 116r70 120r20 131r63 135r20 143r53 145r56 147r62 151r20
+. 175r23 181r23 186r20 219r59 221r60 223r62 227r20
+13n29*Invalid_Input{13E9} 15|50r21 60r26 107r23
+13n44*No_Value{13E9} 15|70r43
+16R9*Error 28e14 14|12r37 15|43r60 62r23 75r20 100r25 130r23 142r20 166r51
+. 218r20
+16e16*Kind{13E9} 15|48m14 50m11 60m18 68m36 70m35 76r53 78r48 80r58 82r64
+. 86r12 101r49 103r48 107m13 110r48 112r58 114r64 116r62 120r12 131r55 135r12
+. 143r45 145r48 147r54 151r12 175r15 181r15 186r12 219r51 221r52 223r54 227r12
+22p13*Name{11P9} 15|51m11 60m41 108m13
+23p13*Reason{11P9} 15|52m11 60m55 109m13
+26p13*No_Value_Reason{11P9} 15|70m53
+58k12*Generic_Float_Helpers 104e29 15|4r21
+78V16 Is_Finite{boolean} 15|45s37[4] 46s37[4] 47s37[4] 67s13[4]
+80V16 Sqrt=80:57 15|91s20[4] 125s24[4]
+84V16 Powf=84:60 15|123s29[4] 124s28[4]
+93V16 Ln=93:55 15|197s31[4] 207s19[4]
+95V16 Ln_1p{14|5F9} 15|158s24[4]
+X 14 ricemath_energy_basic-generic_infiltration.ads
+5F9 Real 9r51 11r15 18r40 24r50 27r50 30r49 35r41 39r35 15|4r44 43r37 66r25
+. 73r40 96r50 99r16 124r50 128r50 138r22 141r49 162r41 164r51 165r51 216r35
+6k31*Generic_Infiltration 12|5k9 14|5z9 40l27 40e47 15|1b36 234l27 234t47
+9A9*Real_Array(5F9)<integer> 35r21 15|162r21
+10R9*Result 13e14 18r53 24r63 27r63 30r62 35r54 39r48 15|58r43 62r37 66r50
+. 73r53 96r63 128r63 141r62 162r54 216r48
+11*7 Value{5F9} 15|59m8 63m8 68m14 70m11
+12r7 Error{12|16R9} 15|60m8 63m22 68m26 70m25
+17V13*Sherman_Grimsrud_Flow{10R9} 18>7 18>12 18>16 18>22 18>31 15|72b13 93l8
+. 93t29
+18*7 Ela{5F9} 15|73b7 76r34 77r36 91r12
+18*12 Dt{5F9} 15|73b12 78r36 79r35 91r40
+18*16 Wind{5F9} 15|73b16 80r38 81r37 91r55 91r62
+18*22 C_Stack{5F9} 15|73b22 82r41 83r40 91r26
+18*31 C_Wind{5F9} 15|73b31 84r39 91r45
+23V13*Enhanced_Flow{10R9} 24>7 24>10 24>13 24>17 24>23 24>32 24>40 15|95b13
+. 126l8 126t21
+24*7 C{5F9} 15|96b7 101r32 102r34 123r13 124r13
+24*10 N{5F9} 15|96b10 103r35 104r34 105r16 123r43 124r63
+24*13 Dt{5F9} 15|96b13 110r36 111r35 123r39
+24*17 Wind{5F9} 15|96b17 112r38 113r37 124r44
+24*23 C_Stack{5F9} 15|96b23 114r41 115r40 123r17
+24*32 C_Wind{5F9} 15|96b32 116r40 117r39 124r17
+24*40 Shelter{5F9} 15|96b40 118r40 124r34
+27V13*Air_Changes_Per_Hour{10R9} 27>35 27>41 15|128b13 139l8 139t28
+27*35 Flow{5F9} 15|128b35 131r35 132r37 138r36
+27*41 Volume{5F9} 15|128b41 133r39 138r43
+30V13*Ach_From_Decay{10R9} 30>29 30>33 30>37 30>44 15|141b13 159l8 159t22
+30*29 C0{5F9} 15|141b29 143r33 144r35 153r13 158r32
+30*33 C1{5F9} 15|141b33 145r36 146r35 155r13 158r37 158r44
+30*37 C_Out{5F9} 15|141b37 147r39 148r38 153r19 155r19 158r49
+30*44 Dt{5F9} 15|141b44 149r35 158r59
+34V13*Ach_From_Decay_Series{10R9} 35>7 35>14 35>33 15|161b13 213l8 213t29
+35a7 Times{9A9} 15|162b7 168r10 170r28 173r16 194r16 196r33 197r45 201r16
+. 202r17 207r33
+35a14 Conc{9A9} 15|162b14 170r13 179r16 189r16 197r35 197r59 207r23 207r47
+35*33 C_Out{5F9} 15|162b33 185r35 190r18 197r73 207r61
+38V13*Ach_From_Constant_Injection{10R9} 39>7 39>13 39>19 39>26 15|215b13
+. 233l8 233t35
+39*7 Rate{5F9} 15|216b7 219r35 220r37 232r22
+39*13 Conc{5F9} 15|216b13 221r38 222r37 229r13 232r31
+39*19 C_Out{5F9} 15|216b19 223r39 224r38 229r21 232r38
+39*26 Volume{5F9} 15|216b26 225r39 232r47
+X 15 ricemath_energy_basic-generic_infiltration.adb
+4K12 H[12|58] 45r35 46r35 47r35 67r11 91r18 123r27 124r26 125r22 158r22 197r29
+. 207r17
+6a4 Why_Finite{string} 54r37
+7a4 Why_Positive{string} 55r37
+9a4 Why_Non_Neg{string} 56r37
+10a4 Why_Exp{string} 109r23
+12a4 Why_Above{string} 154r35 156r35 191r40 230r37
+13a4 Why_Flow{string} 92r12
+15a4 Why_Enhanced{string} 125r50
+16a4 Why_Ach{string} 138r51
+18a4 Why_Rate{string} 158r63 212r44 232r56
+19a4 Why_Points{string} 169r38
+20a4 Why_Length{string} 171r37
+21a4 Why_Equal{string} 210r38
+23a4 N_Ela{string} 76r20 77r22
+24a4 N_Dt{string} 78r23 79r22 110r23 111r22 149r22
+25a4 N_Wind{string} 80r23 81r22 112r23 113r22
+26a4 N_C_Stack{string} 82r23 83r22 114r23 115r22
+27a4 N_C_Wind{string} 84r22 116r23 117r22
+28a4 N_C{string} 101r20 102r22
+29a4 N_N{string} 103r23 104r22 108r23
+30a4 N_Shelter{string} 118r22
+31a4 N_Flow{string} 131r20 132r22
+32a4 N_Volume{string} 133r22 225r22
+33a4 N_C0{string} 143r20 144r22 154r22
+34a4 N_C1{string} 145r23 146r22 156r22
+35a4 N_C_Out{string} 147r23 148r22 185r19 223r23 224r22
+36a4 N_Times{string} 169r22 174r22 210r22
+37a4 N_Conc{string} 171r22 180r22 191r25 221r23 222r22 230r22
+38a4 N_Rate{string} 219r20 220r22
+40E9 Rule 40e49 43r47
+40n18 Finite{40E9} 45r19 54r21 78r40 79r39 110r40 111r39 143r37 144r39 145r40
+. 146r39 147r46 148r45 174r41 180r40 185r42 221r44 222r43 223r46 224r45
+40n26 Positive{40E9} 46r19 55r21 103r38 104r37 133r47 149r39 219r41 220r43
+. 225r47
+40n36 Non_Negative{40E9} 47r19 56r21 76r39 77r41 80r44 81r43 82r50 83r49
+. 84r47 101r35 102r37 112r44 113r43 114r50 115r49 116r48 117r47 118r49 131r41
+. 132r43
+43V13 Check{12|16R9} 43>20 43>33 43>43 76s13 77s15 78s16 79s15 80s16 81s15
+. 82s16 83s15 84s15 101s13 102s15 103s16 104s15 110s16 111s15 112s16 113s15
+. 114s16 115s15 116s16 117s15 118s15 131s13 132s15 133s15 143s13 144s15 145s16
+. 146s15 147s16 148s15 149s15 174s15 180s15 185s12 219s13 220s15 221s16 222s15
+. 223s16 224s15 225s15
+43p20 Name{12|11P9} 51r21
+43*33 V{14|5F9} 45r48 46r48 46r60 47r48 47r60
+43e43 R{40E9} 44r17 53r19
+58V13 Bad{14|10R9} 58>18 58>24 154s17 156s17 169s17 171s17 191s20 210s17
+. 230s17
+58p18 Name{12|11P9} 60r49
+58p24 Why{12|11P9} 60r65
+62V13 Fail{14|10R9} 62>19 87s17 121s17 136s17 152s17 176s20 182s20 187s17
+. 228s17
+62r19 E{12|16R9} 63r31
+66V13 Finish{14|10R9} 66>21 66>31 90s9 125s14 138s14 158s14 212s14 232s14
+66*21 V{14|5F9} 67r24 68r23
+66p31 Why{12|11P9} 70r72
+75r7 E{12|16R9} 86r10 87r23
+98f7 Two{long_float} 124r56
+99*7 Qs{14|5F9} 123m7 125r30 125r35
+99*11 Qw{14|5F9} 124m7 125r40 125r45
+100r7 E{12|16R9} 120r10 121r23
+129f7 Hour{long_float} 138r28
+130r7 E{12|16R9} 135r10 136r23
+142r7 E{12|16R9} 151r10 152r23
+164*7 Count{14|5F9} 195m10 195r19 199r31 200r27
+164*14 Sum_Time{14|5F9} 196m10 196r22 199r20
+164*24 Sum_Ln{14|5F9} 197m10 197r20 200r18
+165*7 Mean_Time{14|5F9} 199m7 202r29
+165*18 Mean_Ln{14|5F9} 200m7 207r70
+165*27 Sum_Sq{14|5F9} 203m10 203r20 209r10 212r35
+165*35 Sum_Prod{14|5F9} 204m10 205r12 212r24
+165*45 Dev{14|5F9} 202m10 203r29 203r35 206r14
+166r7 E{12|16R9} 174m10 175r13 176r26 180m10 181r13 182r26 185m7 186r10 187r23
+173*11 T{14|5F9} 174r38
+179*11 C{14|5F9} 180r37
+189*11 C{14|5F9} 190r13
+194i11 I{integer} 196r40 197r41
+201i11 I{integer} 202r24 207r29
+218r7 E{12|16R9} 227r10 228r23
+
