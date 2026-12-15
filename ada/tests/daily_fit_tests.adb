@@ -10,12 +10,9 @@ with Ricemath_Energy_Basic.Generic_Daily;
 with Ricemath_Energy_Basic.Generic_Fit;
 package body Daily_Fit_Tests with SPARK_Mode => Off is
    --  Tests compare rounded floating-point values.
-   use AUnit.Assertions;
-   use Ricemath_Energy_Basic;
+   use AUnit.Assertions; use Ricemath_Energy_Basic;
    generic
-      type Real is digits <>;
-      with package D is new Generic_Daily (Real);
-      with package F is new Generic_Fit (Real);
+      type Real is digits <>; with package D is new Generic_Daily (Real); with package F is new Generic_Fit (Real);
    package Checks is
       procedure Replay;
       procedure Properties;
@@ -30,12 +27,10 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
       function Arr (V : R.Numbers.Vector) return F.Real_Array is
          A : F.Real_Array (1 .. Natural (V.Length));
       begin
-         for I in A'Range loop A (I) := V (I); end loop;
-         return A;
+         for I in A'Range loop A (I) := V (I); end loop; return A;
       end Arr;
       type Method is access function (Lo, Hi, Base : Real) return D.Result;
-      Methods : constant array (1 .. 7) of Method :=
-        [D.Hdd_Mean'Access, D.Cdd_Mean'Access, D.Hdd_Met_Office'Access,
+      Methods : constant array (1 .. 7) of Method := [D.Hdd_Mean'Access, D.Cdd_Mean'Access, D.Hdd_Met_Office'Access,
          D.Cdd_Met_Office'Access, null, D.Hdd_Single_Triangle'Access, D.Cdd_Single_Triangle'Access];
       function Evaluate (Variant : String; A : R.Numbers.Vector; L : R.Lists.Vector) return R.Result is
          V : D.Result;
@@ -44,29 +39,23 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
             declare Fit : constant F.Fit_Result := F.Power_Law_Fit (Arr (L (1)), Arr (L (2)));
             begin
                return ((if Variant = "c" then Fit.Value.C elsif Variant = "n" then Fit.Value.N
-                        else Fit.Value.R_Squared), Fit.Error);
-            end;
+                        else Fit.Value.R_Squared), Fit.Error); end;
          end if;
          if Current >= 10 then
-            declare
-               Kind : constant Degree_Day_Kind := (if Variant (Variant'First) = 'h' then Heating else Cooling);
+            declare Kind : constant Degree_Day_Kind := (if Variant (Variant'First) = 'h' then Heating else Cooling);
                Fit : constant F.Vector_Result := (if Current = 10 then
                  F.Degree_Day_Regression (Arr (L (1)), Arr (L (2)), A (1), Kind) else
                  F.Variable_Base_Fit (Arr (L (1)), Arr (L (2)), Kind, A (1), A (2), Natural (Real'(A (3)))));
             begin
-               return (Fit.Value (Integer'Value (Variant (Variant'Last .. Variant'Last))), Fit.Error);
-            end;
+               return (Fit.Value (Integer'Value (Variant (Variant'Last .. Variant'Last))), Fit.Error); end;
          end if;
          V := (if Current = 8 then D.Hdd_Double_Triangle (A (1), A (2), A (3), A (4))
                elsif Current = 9 then D.Cdd_Double_Triangle (A (1), A (2), A (3), A (4))
-               else Methods (Current) (A (1), A (2), A (3)));
-         return (V.Value, V.Error);
+               else Methods (Current) (A (1), A (2), A (3))); return (V.Value, V.Error);
       end Evaluate;
       --  Adapt headerless vector rows to the shared scalar replay in memory.
       procedure Extra (Stem : String) is
-         use Fixture_Support;
-         File : Ada.Text_IO.File_Type;
-         Rows : Table := (Columns => T.Columns, Rows => <>);
+         use Fixture_Support; File : Ada.Text_IO.File_Type; Rows : Table := (Columns => T.Columns, Rows => <>);
          Count : Natural := 0;
          function Semis (S : String) return String is
            (Ada.Strings.Fixed.Translate (S, Ada.Strings.Maps.To_Mapping (",", ";")));
@@ -96,9 +85,7 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
                            else "InvalidInput:" & String'(P (Status))) & Ada.Characters.Latin_1.HT &
                           Component (1) & Ada.Characters.Latin_1.HT & Component (3) & Ada.Characters.Latin_1.HT &
                           P (Status + 2) & Ada.Characters.Latin_1.HT & Component (4), Ada.Characters.Latin_1.HT);
-                        Item.Line := Count;
-                        Rows.Rows.Append (Item);
-                     end;
+                        Item.Line := Count; Rows.Rows.Append (Item); end;
                   end loop;
                end if;
             end;
@@ -107,8 +94,7 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
          for Name of Split ((if Stem = "triangle" then
            "hdd_single_triangle;cdd_single_triangle;hdd_double_triangle;cdd_double_triangle"
            else "degree_day_regression;variable_base_fit"), ';') loop
-            Current := Names.Find_Index (Name);
-            Assert (R.Replay (Rows, Name, Evaluate'Access) > 0, Name);
+            Current := Names.Find_Index (Name); Assert (R.Replay (Rows, Name, Evaluate'Access) > 0, Name);
          end loop;
          Assert (Count = (if Stem = "triangle" then 232 elsif Real'Size = 32 then 66 else 74), "extra row count");
       end Extra;
@@ -118,21 +104,16 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
          Current := I;
          Assert (R.Replay (T, Names (I), Evaluate'Access) = (if I = 5 then 27 else 78), "main fixture count");
       end loop;
-      Extra ("triangle");
-      Extra ("variable_base");
+      Extra ("triangle"); Extra ("variable_base");
       end Replay;
       procedure Properties is
          package H is new Generic_Float_Helpers (Real);
-         Eps : constant Real := H.Epsilon;
-         Nan : constant Real := R.Args ("nan") (1);
+         Eps : constant Real := H.Epsilon; Nan : constant Real := R.Args ("nan") (1);
          type Triple is array (1 .. 3) of Real;
          Days : constant array (1 .. 6) of Triple := [[-12.0, -1.0, -3.0], [2.0, 21.0, 1.0], [12.0, 19.0, 11.0],
             [15.0, 29.0, 14.0], [10.0, 10.0, 10.0], [17.0, 40.0, 15.0]];
-         X : F.Real_Array (7 .. 11) := [10.0, 20.0, 30.0, 40.0, 50.0];
-         Y, Doubled, Reversed : F.Real_Array (-3 .. 1);
-         Fit, Scaled, Back : F.Fit_Result;
-         T, Energy : F.Real_Array (1 .. 41);
-         Line, Search : F.Vector_Result;
+         X : F.Real_Array (7 .. 11) := [10.0, 20.0, 30.0, 40.0, 50.0]; Y, Doubled, Reversed : F.Real_Array (-3 .. 1);
+         Fit, Scaled, Back : F.Fit_Result; T, Energy : F.Real_Array (1 .. 41); Line, Search : F.Vector_Result;
          procedure Near (Got, Want : Real; Scale : Real := 1.0) is
          begin
             Assert (abs (Got - Want) <= 64.0 * Eps * Scale, "property value");
@@ -198,8 +179,7 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
    package Wide is new Checks (Long_Float, F64_Daily_Fit.Daily, F64_Daily_Fit.Fit);
    procedure Replay is
    begin
-      Narrow.Replay;
-      Wide.Replay;
+      Narrow.Replay; Wide.Replay;
    end Replay;
    procedure Properties is
       package D32 renames F32_Daily_Fit.Daily;
@@ -215,7 +195,6 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
         abs (Long_Float (A.Value.C) - B.Value.C) <= 0.0001 * abs B.Value.C and then
         abs (Long_Float (A.Value.N) - B.Value.N) <= 0.0001 * abs B.Value.N and then
         abs (Long_Float (A.Value.R_Squared) - B.Value.R_Squared) <= 0.0001, "fit precision agreement");
-      Narrow.Properties;
-      Wide.Properties;
+      Narrow.Properties; Wide.Properties;
    end Properties;
 end Daily_Fit_Tests;

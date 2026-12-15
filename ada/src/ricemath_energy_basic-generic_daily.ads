@@ -3,8 +3,7 @@ generic
    type Real is digits <>;
 package Ricemath_Energy_Basic.Generic_Daily with SPARK_Mode => Off --  Rounded arithmetic is outside SPARK.
 is
-   type Result is record Value : Real := 0.0;
-      Error : Ricemath_Energy_Basic.Error;
+   type Result is record Value : Real := 0.0; Error : Ricemath_Energy_Basic.Error;
    end record;
    --  All functions check finite t_min, t_max, then t_max >= t_min.
    --  Single methods then check finite base. Double methods first check
