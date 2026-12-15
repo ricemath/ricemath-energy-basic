@@ -42,3 +42,4 @@ The Octave step has been quiet for several minutes. Checking its existing comman
 Octave completed successfully. The gate reached Excel add-in validation, with the reported binding and error-shape tests passing.
 The second gate run passed Excel (49 tests) and XLL build/lint, then Wine failed because /run/user/1000 is read-only. Rerunning with a private writable XDG_RUNTIME_DIR and system git; no repository gate changes.
 The third gate run uses writable temporary Wine runtime storage and system git. Repeating cached checks to obtain the required complete gate result.
+The final full run repeated ARM64 Clippy and QEMU tests successfully. The system-git and writable-Wine-runtime environment adjustments remain active.
