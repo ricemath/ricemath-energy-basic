@@ -51,6 +51,14 @@ is
        then (V, (Kind => Ok))
        else (0.0, (Kind => No_Value, No_Value_Reason => Why_Overflow'Access)));
 
+   function Bin_Slice (Name : Text; V : Real_Array; R : Rule) return Error;
+   function Bin_Inputs (Bin_Temps, Hours : Real_Array) return Error;
+   function Hourly
+     (Temps : Real_Array; Base : Real; Heating : Boolean) return Result;
+   function Daily
+     (Lo, Hi, Base : Real; Kind : Degree_Day_Kind; Method : Daily_Method)
+      return Result;
+
    --  bin_slice of src/series.rs: not empty, then each value in order.
    function Bin_Slice (Name : Text; V : Real_Array; R : Rule) return Error is
       E : Error := (Kind => Ok);
