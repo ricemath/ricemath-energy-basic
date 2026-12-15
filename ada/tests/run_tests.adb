@@ -1,4 +1,3 @@
-with Ada.Containers;
 with AUnit.Assertions;
 with AUnit.Reporter.Text;
 with AUnit.Run;
@@ -15,7 +14,6 @@ procedure Run_Tests is
 
    use AUnit.Assertions;
    use Ricemath_Energy_Basic;
-   use type Ada.Containers.Count_Type;
 
    type Fixture is new AUnit.Test_Fixtures.Test_Fixture with null record;
 
