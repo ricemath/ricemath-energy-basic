@@ -172,6 +172,7 @@ procedure Run_Tests is
    --  Given fixture rows, replay accepts the oracle and rejects corrupt results.
    procedure Check_Replay is
       package R is new Fixture_Support.Reals (Real);
+      package H is new Generic_Float_Helpers (Real);
       T : constant Fixture_Support.Table := Fixture_Support.Read
         ("tests/fixtures/" &
          (if Real'Machine_Mantissa = 24 then "values_f32.tsv" else "values.tsv"));
@@ -218,6 +219,9 @@ procedure Run_Tests is
          when Fixture_Support.Fixture_Error => null;
       end Reject;
    begin
+      Assert (H.Is_Nan (R.Args ("nan") (1)), "NaN in either precision");
+      Assert (not H.Is_Finite (R.Args ("inf") (1)), "positive infinity");
+      Assert (not H.Is_Finite (R.Args ("-inf") (1)), "negative infinity");
       Assert (R.Args ("-").Is_Empty, "absent arguments");
       Assert (R.Slices ("-").Is_Empty, "absent slices");
       Assert (R.Slices ("()|()").Length = 2, "empty slices");
