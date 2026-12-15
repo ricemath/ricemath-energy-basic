@@ -14,3 +14,4 @@ The gate is still compiling the SIMD test configuration. No failure has been rep
 The SIMD build has no new output. Checking active processes while leaving the gate running; focused ARM64 validation remains green.
 The SIMD build completed; host SIMD batch equality and forced scalar fallback tests passed. The remaining feature-enabled suite is running.
 The full std SIMD suite and its doctests passed. The gate is compiling the no_std SIMD configuration next.
+No failure has been reported while the no_std SIMD configuration compiles. Continuing the required full gate run.
