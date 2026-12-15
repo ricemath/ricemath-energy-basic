@@ -322,6 +322,8 @@ const providers = {
   'build-essential': ['c++', 'cc', 'g++', 'gcc'],
   'clang-tidy': ['clang-tidy'],
   cppcheck: ['cppcheck'],
+  'gcc-aarch64-linux-gnu': ['aarch64-linux-gnu-gcc'],
+  'qemu-user-static': ['qemu-aarch64-static', '"$QEMU_AARCH64"'],
   'gcc-mingw-w64-x86-64': ['x86_64-w64-mingw32-gcc'],
   'libffi-platypus-perl': ['FFI::Platypus'],
   'libperl-critic-perl': ['perlcritic'],
