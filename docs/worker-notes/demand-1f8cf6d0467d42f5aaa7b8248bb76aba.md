@@ -14,3 +14,4 @@ The unpacked CPAN tarball passes perl Makefile.PL and make test outside the chec
 Standard Rust tests passed in the full gate; no_std checks are now running. The focused POD test still passes with all live checks enabled in under one second.
 The gate has advanced through native and WebAssembly builds without a reported failure. I am waiting for the remaining cross-language checks before handing in the change.
 - 2026-12-15T00:21:20Z launcher: no commit for 60 s; 547 s elapsed. Files changed so far: docs/worker-notes/demand-1f8cf6d0467d42f5aaa7b8248bb76aba.md, perl/MANIFEST, perl/lib/Math/RiceMath/EnergyBasic.pm, perl/t/22-pod.t.
+The full gate is running Python package checks after the native and WebAssembly checks. The standalone Perl distribution and POD checks remain green.
