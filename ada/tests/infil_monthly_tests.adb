@@ -46,26 +46,28 @@ package body Infil_Monthly_Tests with SPARK_Mode => Off is
             Assert (R.Replay (T, Names (K), Evaluate'Access) > 0, Names (K));
          end loop;
       end Replay;
+      type Vals is array (Positive range <>) of Real;
       function Bad (E : Error; Name : String) return Boolean
       is (E.Kind = Invalid_Input and then E.Name.all = Name);
       procedure Properties is
          Tol : constant Real := 8.0 * H.Epsilon;
-         Nan : constant Real := Real'Last * 2.0;
-         Gap : constant Real := 30.0;
+         Big : Real := H.Max;
+         Nan : Real;
       begin
-         for Dt of [0.0, 0.125, 3.5, 17.0, 144.0] loop
+         Nan := Big * 2.0;
+         for Dt of Vals'[0.0, 0.125, 3.5, 17.0, 144.0] loop
             declare
-               Q : constant I.Result := I.Sherman_Grimsrud_Flow (1.25, Real (Dt), 2.5, 0.375, 0.625);
-               N : constant I.Result := I.Sherman_Grimsrud_Flow (1.25, -Real (Dt), 2.5, 0.375, 0.625);
-               E : constant I.Result := I.Enhanced_Flow (1.25, 0.5, -Real (Dt), 2.5, 0.375, 0.0, 1.0);
+               Q : constant I.Result := I.Sherman_Grimsrud_Flow (1.25, Dt, 2.5, 0.375, 0.625);
+               N : constant I.Result := I.Sherman_Grimsrud_Flow (1.25, -Dt, 2.5, 0.375, 0.625);
+               E : constant I.Result := I.Enhanced_Flow (1.25, 0.5, -Dt, 2.5, 0.375, 0.0, 1.0);
             begin
                Assert (Q.Error.Kind = Ok and then Q.Value = N.Value, "sign symmetry");
-               Assert (abs (E.Value - 1.25 * 0.375 * H.Sqrt (Real (Dt))) <= 4.0 * H.Epsilon * (1.0 + E.Value),
+               Assert (abs (E.Value - 1.25 * 0.375 * H.Sqrt (Dt)) <= 4.0 * H.Epsilon * (1.0 + E.Value),
                        "enhanced stack limit");
             end;
          end loop;
-         for V of [0.125, 1.0, 375.0, 10000.0] loop
-            Assert (abs (I.Air_Changes_Per_Hour (Real (V) / 3600.0, Real (V)).Value - 1.0) <= Tol, "ach identity");
+         for V of Vals'[0.125, 1.0, 375.0, 10000.0] loop
+            Assert (abs (I.Air_Changes_Per_Hour (V / 3600.0, V).Value - 1.0) <= Tol, "ach identity");
          end loop;
          Assert (Bad (I.Enhanced_Flow (1.0, 1.5, Nan, 0.0, 1.0, 1.0, 1.0).Error, "n"), "n range");
          Assert (Bad (I.Enhanced_Flow (-1.0, 0.0, Nan, 0.0, 1.0, 1.0, 1.0).Error, "c"), "c first");
@@ -76,8 +78,8 @@ package body Infil_Monthly_Tests with SPARK_Mode => Off is
          Assert (Bad (I.Ach_From_Constant_Injection (1.0, 1.0, 2.0, 1.0).Error, "conc"), "injection conc");
          Assert (abs (I.Ach_From_Decay (6.0, 4.0, 2.0, 2.0).Value - H.Ln_1p (1.0) / 2.0) <= Tol, "decay value");
          declare
-            Times : constant I.Real_Array := [0.0, 1.0, 2.0];
-            Conc  : constant I.Real_Array := [H.Exp (0.0) + 1.0, H.Exp (-0.5) + 1.0, H.Exp (-1.0) + 1.0];
+            Times : constant I.Real_Array (0 .. 2) := [0.0, 1.0, 2.0];
+            Conc  : constant I.Real_Array (0 .. 2) := [H.Exp (0.0) + 1.0, H.Exp (-0.5) + 1.0, H.Exp (-1.0) + 1.0];
          begin
             Assert (abs (I.Ach_From_Decay_Series (Times, Conc, 1.0).Value - 0.5) <= 64.0 * H.Epsilon, "series slope");
             Assert (Bad (I.Ach_From_Decay_Series (Times (0 .. 0), Conc (0 .. 0), 1.0).Error, "times"), "series points");
@@ -91,7 +93,6 @@ package body Infil_Monthly_Tests with SPARK_Mode => Off is
          begin
             Assert (abs (Heat.Value - Cool.Value - 30.0 * 6.0) <= 64.0 * H.Epsilon * Heat.Value, "heating minus cooling");
             Assert (abs (Big.Value - 900.0) <= 1.0E-6 * 900.0, "large gap");
-            Assert (Gap = 30.0, "gap");
          end;
          Assert (Bad (M.Hdd_Monthly_Erbs (0.0, 0.0, 18.0, 30.0).Error, "sigma"), "sigma zero");
          Assert (Bad (M.Hdd_Monthly_Erbs (Nan, 0.0, 18.0, 30.0).Error, "t_mean"), "t_mean first");
