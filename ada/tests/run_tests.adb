@@ -9,7 +9,6 @@ with Fixture_Support;
 with Balance_Tests;
 with Daily_Fit_Tests;
 with Doc_Tests;
-with Doc_Tests;
 with Infil_Monthly_Tests;
 with Power_Law_Tests;
 with Rc_Tests;
