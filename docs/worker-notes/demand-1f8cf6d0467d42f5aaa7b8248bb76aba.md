@@ -33,3 +33,4 @@ No new gate output this minute; Octave remains the active stage. Documentation, 
 Octave still has no new output. I am leaving unrelated code unchanged and waiting within the session limit for the required complete gate result.
 - 2026-12-15T00:36:31Z launcher: no commit for 60 s; 1458 s elapsed. Files changed so far: docs/worker-notes/demand-1f8cf6d0467d42f5aaa7b8248bb76aba.md, perl/MANIFEST, perl/lib/Math/RiceMath/EnergyBasic.pm, perl/t/22-pod.t.
 Octave finished; the gate reached Excel. I made ten short examples inline to keep the complete row within 800 added lines including this required journal; focused POD tests and perlcritic pass after this formatting edit.
+The gate passed Excel and reached XLL, then exited with status 1. I am checking the exact XLL failure; all assigned Perl checks passed.
