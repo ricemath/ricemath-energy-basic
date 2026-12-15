@@ -1,7 +1,7 @@
 --  Fits use two passes with centred sums. Arrays may have any lower bound.
 generic
    type Real is digits <>;
-package Ricemath_Energy_Basic.Generic_Fit with SPARK_Mode => Off --  Rounded arithmetic is outside SPARK.
+package Ricemath_Energy_Basic.Generic_Fit with SPARK_Mode => Off -- Rounded arithmetic is outside SPARK.
 is
    package Kinds is new Generic_Kinds (Real);
    type Real_Array is array (Integer range <>) of Real;
@@ -28,6 +28,6 @@ is
    --  energy, energy/degree, 1. Series checks as above, then finite base_lo,
    --  finite base_hi > base_lo, then steps >= 2; Invalid_Input names input.
    --  No_Value: no base has spread, final degrees have no spread, or overflow.
-   function Variable_Base_Fit (T_Mean, Energy   : Real_Array;
-      Kind             : Degree_Day_Kind; Base_Lo, Base_Hi : Real; Steps            : Natural) return Vector_Result;
+   function Variable_Base_Fit (T_Mean, Energy : Real_Array;
+      Kind : Degree_Day_Kind; Base_Lo, Base_Hi : Real; Steps : Natural) return Vector_Result;
 end Ricemath_Energy_Basic.Generic_Fit;

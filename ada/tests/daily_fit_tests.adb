@@ -26,19 +26,16 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
          (if Real'Size = 32 then "_f32" else "") & ".tsv");
       function Arr (V : R.Numbers.Vector) return F.Real_Array is
          A : F.Real_Array (1 .. Natural (V.Length));
-      begin
-         for I in A'Range loop A (I) := V (I); end loop; return A;
+      begin for I in A'Range loop A (I) := V (I); end loop; return A;
       end Arr;
       type Method is access function (Lo, Hi, Base : Real) return D.Result;
       Methods : constant array (1 .. 7) of Method := [D.Hdd_Mean'Access, D.Cdd_Mean'Access, D.Hdd_Met_Office'Access,
          D.Cdd_Met_Office'Access, null, D.Hdd_Single_Triangle'Access, D.Cdd_Single_Triangle'Access];
       function Evaluate (Variant : String; A : R.Numbers.Vector; L : R.Lists.Vector) return R.Result is
          V : D.Result;
-      begin
-         if Current = 5 then
+      begin if Current = 5 then
             declare Fit : constant F.Fit_Result := F.Power_Law_Fit (Arr (L (1)), Arr (L (2)));
-            begin
-               return ((if Variant = "c" then Fit.Value.C elsif Variant = "n" then Fit.Value.N
+            begin return ((if Variant = "c" then Fit.Value.C elsif Variant = "n" then Fit.Value.N
                         else Fit.Value.R_Squared), Fit.Error); end;
          end if;
          if Current >= 10 then
@@ -46,8 +43,7 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
                Fit : constant F.Vector_Result := (if Current = 10 then
                  F.Degree_Day_Regression (Arr (L (1)), Arr (L (2)), A (1), Kind) else
                  F.Variable_Base_Fit (Arr (L (1)), Arr (L (2)), Kind, A (1), A (2), Natural (Real'(A (3)))));
-            begin
-               return (Fit.Value (Integer'Value (Variant (Variant'Last .. Variant'Last))), Fit.Error); end;
+            begin return (Fit.Value (Integer'Value (Variant (Variant'Last .. Variant'Last))), Fit.Error); end;
          end if;
          V := (if Current = 8 then D.Hdd_Double_Triangle (A (1), A (2), A (3), A (4))
                elsif Current = 9 then D.Cdd_Double_Triangle (A (1), A (2), A (3), A (4))
@@ -59,23 +55,20 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
          Count : Natural := 0;
          function Semis (S : String) return String is
            (Ada.Strings.Fixed.Translate (S, Ada.Strings.Maps.To_Mapping (",", ";")));
-      begin
-         Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "tests/data/" & Stem &
+      begin Ada.Text_IO.Open (File, Ada.Text_IO.In_File, "tests/data/" & Stem &
            (if Real'Size = 32 then "_f32" else "") & ".tsv");
          while not Ada.Text_IO.End_Of_File (File) loop
             declare Line : constant String := Ada.Text_IO.Get_Line (File);
                P : constant Strings.Vector := Split (Line, Ada.Characters.Latin_1.HT);
                Status : constant Positive := (if Stem = "triangle" then 3 else 6);
-            begin
-               if Line'Length > 0 and then Line (Line'First) /= '#' then
+            begin if Line'Length > 0 and then Line (Line'First) /= '#' then
                   Count := Count + 1;
                   for I in 1 .. (if P (Status) /= "ok" or Stem = "triangle" then 1
                     elsif P (1) = "degree_day_regression" then 3 else 4) loop
                      declare Item : Row;
                         function Component (Offset : Positive) return String is
                           (if P (Status) = "ok" then Split (P (Status + Offset), ',') (I) else "-");
-                     begin
-                        Item.Fields := Split (P (1) & Ada.Characters.Latin_1.HT &
+                     begin Item.Fields := Split (P (1) & Ada.Characters.Latin_1.HT &
                           (if Stem = "triangle" then "-" else P (2) & I'Image) & Ada.Characters.Latin_1.HT &
                           Semis (P (if Stem = "triangle" then 2 else 3)) & Ada.Characters.Latin_1.HT &
                           (if Stem = "triangle" then "-" else
@@ -99,8 +92,7 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
          Assert (Count = (if Stem = "triangle" then 232 elsif Real'Size = 32 then 66 else 74), "extra row count");
       end Extra;
       procedure Replay is
-      begin
-      for I in 1 .. 5 loop
+      begin for I in 1 .. 5 loop
          Current := I;
          Assert (R.Replay (T, Names (I), Evaluate'Access) = (if I = 5 then 27 else 78), "main fixture count");
       end loop;
@@ -115,11 +107,9 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
          X : F.Real_Array (7 .. 11) := [10.0, 20.0, 30.0, 40.0, 50.0]; Y, Doubled, Reversed : F.Real_Array (-3 .. 1);
          Fit, Scaled, Back : F.Fit_Result; T, Energy : F.Real_Array (1 .. 41); Line, Search : F.Vector_Result;
          procedure Near (Got, Want : Real; Scale : Real := 1.0) is
-         begin
-            Assert (abs (Got - Want) <= 64.0 * Eps * Scale, "property value");
+         begin Assert (abs (Got - Want) <= 64.0 * Eps * Scale, "property value");
          end Near;
-      begin
-         for Base of F.Real_Array'([4.0, 13.0, 22.0]) loop
+      begin for Base of F.Real_Array'([4.0, 13.0, 22.0]) loop
             for I in 3 .. 4 loop
                Near (Methods (I) (4.0, 22.0, Base - Eps * 176.0).Value,
                      Methods (I) (4.0, 22.0, Base + Eps * 176.0).Value, 11.0);
@@ -130,8 +120,7 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
                declare Lo : constant Real := Day (1); Hi : constant Real := Day (2);
                   Next : constant Real := Day (3); Mean : constant Real := 0.5 * Lo + 0.5 * Hi;
                   Scale : constant Real := (abs Lo + abs Hi + abs Base + abs Next) / 4.0;
-               begin
-                  for I of F.Real_Array'([1.0, 3.0, 6.0]) loop
+               begin for I of F.Real_Array'([1.0, 3.0, 6.0]) loop
                      Near (Methods (Integer (I)) (Lo, Hi, Base).Value -
                        Methods (Integer (I) + 1) (Lo, Hi, Base).Value, Base - Mean, Scale);
                   end loop;
@@ -178,8 +167,7 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
    package Narrow is new Checks (Float, F32_Daily_Fit.Daily, F32_Daily_Fit.Fit);
    package Wide is new Checks (Long_Float, F64_Daily_Fit.Daily, F64_Daily_Fit.Fit);
    procedure Replay is
-   begin
-      Narrow.Replay; Wide.Replay;
+   begin Narrow.Replay; Wide.Replay;
    end Replay;
    procedure Properties is
       package D32 renames F32_Daily_Fit.Daily;
@@ -188,8 +176,7 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
         F32_Daily_Fit.Fit.Power_Law_Fit ([4.0, 16.0, 64.0], [4.0, 8.0, 16.0]);
       B : constant F64_Daily_Fit.Fit.Fit_Result :=
         F64_Daily_Fit.Fit.Power_Law_Fit ([4.0, 16.0, 64.0], [4.0, 8.0, 16.0]);
-   begin
-      Assert (abs (Long_Float (D32.Hdd_Met_Office (-3.5, 9.25, 15.5).Value) -
+   begin Assert (abs (Long_Float (D32.Hdd_Met_Office (-3.5, 9.25, 15.5).Value) -
         D64.Hdd_Met_Office (-3.5, 9.25, 15.5).Value) <= 0.0001, "daily precision agreement");
       Assert (A.Error.Kind = Ok and then B.Error.Kind = Ok and then
         abs (Long_Float (A.Value.C) - B.Value.C) <= 0.0001 * abs B.Value.C and then

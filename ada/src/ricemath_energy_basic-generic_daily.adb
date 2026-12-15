@@ -1,12 +1,12 @@
-package body Ricemath_Energy_Basic.Generic_Daily with SPARK_Mode => Off --  Rounded arithmetic is outside SPARK.
+package body Ricemath_Energy_Basic.Generic_Daily with SPARK_Mode => Off -- Rounded arithmetic is outside SPARK.
 is
    package H is new Generic_Float_Helpers (Real);
-   Lo_Name    : aliased constant String := "t_min"; Hi_Name    : aliased constant String := "t_max";
-   Next_Name  : aliased constant String := "t_min_next"; Base_Name  : aliased constant String := "base";
+   Lo_Name : aliased constant String := "t_min"; Hi_Name : aliased constant String := "t_max";
+   Next_Name : aliased constant String := "t_min_next"; Base_Name : aliased constant String := "base";
    Finite_Why : aliased constant String := "must be finite";
-   Hi_Why     : aliased constant String := "must be at least t_min";
-   Next_Why   : aliased constant String := "must be at most t_max"; Overflow   : aliased constant String := "overflow";
-   Quarter_64 : constant Long_Float := 0.25; Quarter    : constant Real := Real (Quarter_64);
+   Hi_Why : aliased constant String := "must be at least t_min";
+   Next_Why : aliased constant String := "must be at most t_max"; Overflow : aliased constant String := "overflow";
+   Quarter_64 : constant Long_Float := 0.25; Quarter : constant Real := Real (Quarter_64);
    function Bad (Name, Why : Text) return Error is (Kind => Invalid_Input, Name => Name, Reason => Why);
    function Inputs (Lo, Hi, Next, Base : Real; Double : Boolean) return Error is (if not H.Is_Finite (Lo)
        then Bad (Lo_Name'Access, Finite_Why'Access) elsif not H.Is_Finite (Hi)
@@ -19,16 +19,14 @@ is
    function Triangle (Lo, Hi, Base : Real) return Real is (if Base <= Lo then 0.5 * Lo + 0.5 * Hi - Base
        elsif Base >= Hi then 0.0 else
          (declare Height : constant Real := Hi - Base;
-          begin
-            Height * Height / (2.0 * (Hi - Lo))));
+          begin Height * Height / (2.0 * (Hi - Lo))));
    function Daily (Lo, Hi, Next, Base : Real;
-      Method             : Natural; Heating, Double    : Boolean := False) return Result;
+      Method : Natural; Heating, Double : Boolean := False) return Result;
    function Daily (Lo, Hi, Next, Base : Real;
-      Method             : Natural;
-      Heating, Double    : Boolean := False) return Result is
-      E       : constant Error := Inputs (Lo, Hi, Next, Base, Double); Mean, V : Real;
-   begin
-      if E.Kind /= Ok then return (0.0, E); end if; Mean := 0.5 * Lo + 0.5 * Hi;
+      Method : Natural;
+      Heating, Double : Boolean := False) return Result is
+      E : constant Error := Inputs (Lo, Hi, Next, Base, Double); Mean, V : Real;
+   begin if E.Kind /= Ok then return (0.0, E); end if; Mean := 0.5 * Lo + 0.5 * Hi;
       if Method = 2 then
          V := (if Heating then Triangle (-Hi, -Lo, -Base) else Triangle (Lo, Hi, Base));
          if Double then

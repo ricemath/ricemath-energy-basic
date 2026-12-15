@@ -3,3 +3,4 @@ Reduce the task change to the requested 400-line budget through existing helpers
 Preserve fixture replay, error checks, formulas, and Rust operation order.
 Run focused Ada tests and the declared project gate.
 Review consolidation and compile the existing AUnit coverage next.
+Consolidation exposed a script error; restored expression functions from the fixed original revision and rebuilt.
