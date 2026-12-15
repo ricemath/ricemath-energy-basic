@@ -95,20 +95,16 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
                         function Component (Offset : Positive) return String is
                           (if P (Status) = "ok" then Split (P (Status + Offset), ',') (I) else "-");
                      begin
-                        for C of T.Columns loop
-                           Item.Fields.Append
-                             (if C = "function" then P (1)
-                              elsif C = "variant" then (if Stem = "triangle" then "-" else P (2) & I'Image)
-                              elsif C = "args" then Semis (P (if Stem = "triangle" then 2 else 3))
-                              elsif C = "list" then (if Stem = "triangle" then "-" else
-                                (if P (4) = "" then "()" else Semis (P (4))) & "|" &
-                                (if P (5) = "" then "()" else Semis (P (5))))
-                              elsif C = "error" then (if P (Status) = "ok" then "-"
-                                elsif P (Status) = "NoValue" then "NoValue" else "InvalidInput:" & String'(P (Status)))
-                              elsif C = "o" then Component (1)
-                              elsif C = "k" then String'(P (Status + 2))
-                              elsif C = "scale" then Component (3) else Component (4));
-                        end loop;
+                        Item.Fields := Split (P (1) & Ada.Characters.Latin_1.HT &
+                          (if Stem = "triangle" then "-" else P (2) & I'Image) & Ada.Characters.Latin_1.HT &
+                          Semis (P (if Stem = "triangle" then 2 else 3)) & Ada.Characters.Latin_1.HT &
+                          (if Stem = "triangle" then "-" else
+                            (if P (4) = "" then "()" else Semis (P (4))) & "|" &
+                            (if P (5) = "" then "()" else Semis (P (5)))) & Ada.Characters.Latin_1.HT &
+                          (if P (Status) = "ok" then "-" elsif P (Status) = "NoValue" then "NoValue"
+                           else "InvalidInput:" & P (Status)) & Ada.Characters.Latin_1.HT &
+                          Component (1) & Ada.Characters.Latin_1.HT & Component (3) & Ada.Characters.Latin_1.HT &
+                          P (Status + 2) & Ada.Characters.Latin_1.HT & Component (4), Ada.Characters.Latin_1.HT);
                         Item.Line := Count;
                         Rows.Rows.Append (Item);
                      end;
