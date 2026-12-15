@@ -139,6 +139,35 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
          for B of Values'[8.0, 15.0, 22.0] loop
             Assert (D.Hdd_Met_Office (5.0, 25.0, B).Value >= D.Hdd_Mean (5.0, 25.0, B).Value, "inside base");
          end loop;
+         for B of Values'[4.0, 13.0, 22.0] loop
+            for J in 3 .. 4 loop
+               declare
+                  Delta_B : constant Real := (if Real'Size = 32 then 1.0E-4 else 1.0E-9);
+               begin
+                  Assert (abs (Methods (J) (4.0, 22.0, B - Delta_B).Value -
+                    Methods (J) (4.0, 22.0, B + Delta_B).Value) <= 4.0 * Delta_B, "Met Office joins");
+               end;
+            end loop;
+         end loop;
+         for Kind in Degree_Day_Kind loop
+            declare
+               T, E : F.Real_Array (1 .. 41);
+               V, Found : F.Vector_Result;
+            begin
+               for I in T'Range loop
+                  T (I) := Real (I - 6);
+                  E (I) := 3.0 + 2.0 * Real'Max (0.0,
+                    (if Kind = Heating then 15.0 - T (I) else T (I) - 15.0));
+               end loop;
+               V := F.Degree_Day_Regression (T, E, 15.0, Kind);
+               Found := F.Variable_Base_Fit (T, E, Kind, 5.0, 25.0, 40);
+               Assert (V.Error.Kind = Ok and Found.Error.Kind = Ok, "regression success");
+               Assert (abs (V.Value (1) - 3.0) <= Tol and abs (V.Value (2) - 2.0) <= Tol and
+                 abs (V.Value (3) - 1.0) <= Tol, "regression law");
+               Assert (abs (Found.Value (1) - 15.0) <= 0.5 and
+                 abs (Found.Value (3) - 2.0) <= 0.1 and abs (Found.Value (4) - 1.0) <= 0.001, "base search");
+            end;
+         end loop;
          for I in Dp'Range loop
             Q (I) := Real (Long_Float'(0.3)) * H.Powf (Dp (I), Real (Long_Float'(0.6)));
             Twice (I) := 2.0 * Q (I);
