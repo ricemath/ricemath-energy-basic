@@ -22,3 +22,4 @@ The system-git gate rerun has started. I consolidated four adjacent prose paragr
 The system-git gate rerun passes lint and is progressing through cached cross-language checks. The final documentation edit has passed all 136 focused POD assertions.
 C and WebAssembly checks passed on the rerun. Python and Go checks are next; the rerun uses the unchanged gate with system git for valid archive output.
 - 2026-12-15T00:27:24Z launcher: no commit for 60 s; 911 s elapsed. Files changed so far: docs/worker-notes/demand-1f8cf6d0467d42f5aaa7b8248bb76aba.md, perl/MANIFEST, perl/lib/Math/RiceMath/EnergyBasic.pm, perl/t/22-pod.t.
+Python checks passed again. The rerun has returned to Go, where I will verify that system git resolves the prior archive failure.
