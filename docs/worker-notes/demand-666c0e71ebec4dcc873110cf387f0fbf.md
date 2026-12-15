@@ -5,3 +5,5 @@ Reviewed the 777-line patch; repeated supplementary fixture checks are the main 
 Baseline AUnit suite passed. Supplementary fixture rows now use the existing replay helper after an in-memory schema conversion; the full gate is running.
 The shared replay adapter is written; fixing Ada string overloads before checking row counts and reducing implementation repetition.
 The replay adapter passes all AUnit tests. I am retaining the Rust property ports and removing dispatch and validation boilerplate; source formatting is mandatory and is being checked.
+Focused AUnit tests pass after the replay refactor. Full gate stopped in the unchanged Go standalone-copy step because git archive did not produce a tar archive; investigating the environment restriction.
+Rechecked git archive output: it is now valid. The earlier Go tar failure may be transient; rerunning the unchanged full gate.
