@@ -59,6 +59,15 @@
 9. Unit tests inside `src/` also run in the no_std mode: they use the `Float` trait or `libm`, not the
    float methods of `std`. Test files in `tests/` may use `std`.
 
+## 3a. Ada rows
+
+1. An Ada row edits only `ada/` (its own units and AUnit tests). The Ada steps of `tools/gate.sh`
+   are complete: a later Ada row does not edit the gate. Build output goes to `target/ada`, never
+   to `ada/`.
+2. A lint exception is `pragma Warnings (Off, "<text>", Reason => "<why>");` or
+   `pragma Annotate (GNATcheck, Exempt_On, "<rule>", "<why>");`, and its reason is never empty.
+   Units with float arithmetic use `SPARK_Mode => Off` with a one-line reason.
+
 ## 4. Lint standard v1
 
 This crate follows lint standard v1 (`tools/lint/`). New code passes it, and no row weakens

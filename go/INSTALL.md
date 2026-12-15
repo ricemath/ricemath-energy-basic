@@ -16,7 +16,7 @@ go get ricemath.com/energy-basic@latest
 Get a fixed version:
 
 ```sh
-go get ricemath.com/energy-basic@v0.1.1
+go get ricemath.com/energy-basic@v0.1.2
 ```
 
 Import the package:

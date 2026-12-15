@@ -1,7 +1,7 @@
 package energybasic
 
 // Version is the library version, matching the Rust crate.
-const Version = "0.1.1"
+const Version = "0.1.2"
 
 // Float permits either floating-point precision, including named types.
 type Float interface {
