@@ -53,9 +53,13 @@ is( \@headings,
     'the 13 CPAN sections are in order'
 );
 like( $pod, qr{https://justanyone[.]com}xms, 'author home page is present' );
+my %documented;
+while ( $pod =~ m{^=head2[ ]+([^\n]+)\n(.*?)(?=^=head[12]|^=cut|\z)}xmsg ) {
+    my ( $names, $entry ) = ( $1, $2 );
+    $documented{$_} = $entry =~ m{\w}xms for split m{[ ]/[ ]}xms, $names;
+}
 for my $name (@Math::RiceMath::EnergyBasic::EXPORT_OK) {
-    my ($entry) = $pod =~ m{^=head2[ ]+\Q$name\E\n(.*?)(?=^=head[12]|^=cut|\z)}xms;
-    ok( defined $entry && $entry =~ m{\w}xms, "$name has a nonempty function entry" );
+    ok( $documented{$name}, "$name has a nonempty function entry" );
 }
 
 # Given the SYNOPSIS, when run by Perl, then it prints calculated results.
