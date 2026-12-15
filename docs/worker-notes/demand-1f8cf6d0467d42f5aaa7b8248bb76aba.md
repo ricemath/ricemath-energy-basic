@@ -14,3 +14,5 @@ Standalone distcheck and tarball build succeeded. A direct retry of git archive 
 Unpacked CPAN tarball passed all 1,191 applicable checks, including t/22-pod.t. The full gate retry is running.
 Gate retry has passed Rust tests and is continuing; no changes to the library implementation, fixtures or gate.
 Gate retry is in Python checks after Rust, C and WebAssembly checks. The task remains under the 400-line net budget.
+Python package tests passed on the gate retry; remaining binding checks are running.
+Gate retry passed Python and Go tests and is approaching the isolated-module and Perl stages.
