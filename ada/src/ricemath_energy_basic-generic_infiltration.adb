@@ -20,22 +20,22 @@ is
    Why_Length   : aliased constant String := "must have the length of times";
    Why_Equal    : aliased constant String := "must not all be equal";
 
-   N_Ela      : aliased constant String := "ela";
-   N_Dt       : aliased constant String := "dt";
-   N_Wind     : aliased constant String := "wind";
-   N_C_Stack  : aliased constant String := "c_stack";
-   N_C_Wind   : aliased constant String := "c_wind";
-   N_C        : aliased constant String := "c";
-   N_N        : aliased constant String := "n";
-   N_Shelter  : aliased constant String := "shelter";
-   N_Flow     : aliased constant String := "flow";
-   N_Volume   : aliased constant String := "volume";
-   N_C0       : aliased constant String := "c0";
-   N_C1       : aliased constant String := "c1";
-   N_C_Out    : aliased constant String := "c_out";
-   N_Times    : aliased constant String := "times";
-   N_Conc     : aliased constant String := "conc";
-   N_Rate     : aliased constant String := "rate";
+   N_Ela     : aliased constant String := "ela";
+   N_Dt      : aliased constant String := "dt";
+   N_Wind    : aliased constant String := "wind";
+   N_C_Stack : aliased constant String := "c_stack";
+   N_C_Wind  : aliased constant String := "c_wind";
+   N_C       : aliased constant String := "c";
+   N_N       : aliased constant String := "n";
+   N_Shelter : aliased constant String := "shelter";
+   N_Flow    : aliased constant String := "flow";
+   N_Volume  : aliased constant String := "volume";
+   N_C0      : aliased constant String := "c0";
+   N_C1      : aliased constant String := "c1";
+   N_C_Out   : aliased constant String := "c_out";
+   N_Times   : aliased constant String := "times";
+   N_Conc    : aliased constant String := "conc";
+   N_Rate    : aliased constant String := "rate";
 
    type Rule is (Finite, Positive, Non_Negative);
 
@@ -46,25 +46,28 @@ is
              when Positive     => H.Is_Finite (V) and then V > 0.0,
              when Non_Negative => H.Is_Finite (V) and then V >= 0.0)
        then (Kind => Ok)
-       else (Kind   => Invalid_Input,
-             Name   => Name,
-             Reason => (case R is
-                          when Finite       => Why_Finite'Access,
-                          when Positive     => Why_Positive'Access,
-                          when Non_Negative => Why_Non_Neg'Access)));
+       else
+         (Kind   => Invalid_Input,
+          Name   => Name,
+          Reason =>
+            (case R is
+               when Finite       => Why_Finite'Access,
+               when Positive     => Why_Positive'Access,
+               when Non_Negative => Why_Non_Neg'Access)));
 
    function Bad (Name, Why : Text) return Result
    is (Value => 0.0,
        Error => (Kind => Invalid_Input, Name => Name, Reason => Why));
 
-   function Fail (E : Error) return Result is (Value => 0.0, Error => E);
+   function Fail (E : Error) return Result
+   is (Value => 0.0, Error => E);
 
    --  The finite check of src/error.rs: No_Value when V is not finite.
    function Finish (V : Real; Why : Text) return Result
    is (if H.Is_Finite (V)
        then (Value => V, Error => (Kind => Ok))
-       else (Value => 0.0,
-             Error => (Kind => No_Value, No_Value_Reason => Why)));
+       else
+         (Value => 0.0, Error => (Kind => No_Value, No_Value_Reason => Why)));
 
    function Sherman_Grimsrud_Flow
      (Ela, Dt, Wind, C_Stack, C_Wind : Real) return Result
@@ -83,24 +86,27 @@ is
       if E.Kind /= Ok then
          return Fail (E);
       end if;
-      return Finish
-        (Ela * H.Sqrt (C_Stack * abs Dt + C_Wind * (Wind * Wind)),
-         Why_Flow'Access);
+      return
+        Finish
+          (Ela * H.Sqrt (C_Stack * abs Dt + C_Wind * (Wind * Wind)),
+           Why_Flow'Access);
    end Sherman_Grimsrud_Flow;
 
    function Enhanced_Flow
      (C, N, Dt, Wind, C_Stack, C_Wind, Shelter : Real) return Result
    is
-      Two : constant Long_Float := 2.0;
+      Two    : constant Long_Float := 2.0;
       Qs, Qw : Real;
-      E : constant Error :=
+      E      : constant Error :=
         (if Check (N_C'Access, C, Non_Negative).Kind /= Ok
          then Check (N_C'Access, C, Non_Negative)
          elsif Check (N_N'Access, N, Positive).Kind /= Ok
          then Check (N_N'Access, N, Positive)
          elsif N > 1.0
-         then (Kind => Invalid_Input, Name => N_N'Access,
-               Reason => Why_Exp'Access)
+         then
+           (Kind   => Invalid_Input,
+            Name   => N_N'Access,
+            Reason => Why_Exp'Access)
          elsif Check (N_Dt'Access, Dt, Finite).Kind /= Ok
          then Check (N_Dt'Access, Dt, Finite)
          elsif Check (N_Wind'Access, Wind, Non_Negative).Kind /= Ok
@@ -155,9 +161,9 @@ is
    function Ach_From_Decay_Series
      (Times, Conc : Real_Array; C_Out : Real) return Result
    is
-      Count, Sum_Time, Sum_Ln : Real := 0.0;
+      Count, Sum_Time, Sum_Ln                   : Real := 0.0;
       Mean_Time, Mean_Ln, Sum_Sq, Sum_Prod, Dev : Real := 0.0;
-      E : Error;
+      E                                         : Error;
    begin
       if Times'Length < 2 then
          return Bad (N_Times'Access, Why_Points'Access);
@@ -195,8 +201,10 @@ is
       for I in Times'Range loop
          Dev := Times (I) - Mean_Time;
          Sum_Sq := Sum_Sq + Dev * Dev;
-         Sum_Prod := Sum_Prod + Dev *
-           (H.Ln (Conc (I - Times'First + Conc'First) - C_Out) - Mean_Ln);
+         Sum_Prod :=
+           Sum_Prod
+           + Dev
+             * (H.Ln (Conc (I - Times'First + Conc'First) - C_Out) - Mean_Ln);
       end loop;
       if Sum_Sq <= 0.0 then
          return Bad (N_Times'Access, Why_Equal'Access);

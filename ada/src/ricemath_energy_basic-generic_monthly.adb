@@ -16,15 +16,17 @@ is
    N_Months     : aliased constant String := "months";
 
    --  Constants that Rust builds from f64 values.
-   A_64 : constant Long_Float := 1.698;
-   Two_64 : constant Long_Float := 2.0;
+   A_64       : constant Long_Float := 1.698;
+   Two_64     : constant Long_Float := 2.0;
    Divisor_64 : constant Long_Float := 3.396;
 
    function Bad (Name : Text; Positive : Boolean) return Result
    is (Value => 0.0,
-       Error => (Kind => Invalid_Input, Name => Name,
-                 Reason => (if Positive then Why_Positive'Access
-                            else Why_Finite'Access)));
+       Error =>
+         (Kind   => Invalid_Input,
+          Name   => Name,
+          Reason =>
+            (if Positive then Why_Positive'Access else Why_Finite'Access)));
 
    function Fine (V : Real; Positive : Boolean) return Boolean
    is (H.Is_Finite (V) and then (not Positive or else V > 0.0));
@@ -33,17 +35,18 @@ is
    function Finish (V : Real) return Result
    is (if H.Is_Finite (V)
        then (Value => V, Error => (Kind => Ok))
-       else (Value => 0.0,
-             Error => (Kind => No_Value, No_Value_Reason => Overflow'Access)));
+       else
+         (Value => 0.0,
+          Error => (Kind => No_Value, No_Value_Reason => Overflow'Access)));
 
-   function Erbs (T_Mean, Sigma, Base, Days : Real; Heating : Boolean)
-      return Result;
-   function Hitchin (T_Mean, Base, K, Days : Real; Heating : Boolean)
-      return Result;
+   function Erbs
+     (T_Mean, Sigma, Base, Days : Real; Heating : Boolean) return Result;
+   function Hitchin
+     (T_Mean, Base, K, Days : Real; Heating : Boolean) return Result;
 
    --  Stable Erbs value; Heating selects the sign of h.
-   function Erbs (T_Mean, Sigma, Base, Days : Real; Heating : Boolean)
-      return Result
+   function Erbs
+     (T_Mean, Sigma, Base, Days : Real; Heating : Boolean) return Result
    is
       Rn, Hh, X, Br : Real;
    begin
@@ -57,19 +60,22 @@ is
          return Bad (N_Days'Access, True);
       end if;
       Rn := H.Sqrt (Days);
-      Hh := (if Heating then (Base - T_Mean) / (Sigma * Rn)
-             else (T_Mean - Base) / (Sigma * Rn));
-      X := H.Ln_1p (H.Exp ((-(Real (Two_64) * Real (A_64))) * abs Hh))
+      Hh :=
+        (if Heating
+         then (Base - T_Mean) / (Sigma * Rn)
+         else (T_Mean - Base) / (Sigma * Rn));
+      X :=
+        H.Ln_1p (H.Exp ((-(Real (Two_64) * Real (A_64))) * abs Hh))
         / Real (Divisor_64);
       Br := (if Hh > 0.0 then Hh + X else X);
       return Finish (Sigma * Days * Rn * Br);
    end Erbs;
 
    --  Hitchin stable form with input checks in signature order.
-   function Hitchin (T_Mean, Base, K, Days : Real; Heating : Boolean)
-      return Result
+   function Hitchin
+     (T_Mean, Base, K, Days : Real; Heating : Boolean) return Result
    is
-      X : Real;
+      X  : Real;
       Dd : Real;
    begin
       if not Fine (T_Mean, False) then
@@ -112,9 +118,12 @@ is
       R, S  : Result;
    begin
       if Months'Length = 0 then
-         return (Value => 0.0,
-                 Error => (Kind => Invalid_Input, Name => N_Months'Access,
-                           Reason => Why_Empty'Access));
+         return
+           (Value => 0.0,
+            Error =>
+              (Kind   => Invalid_Input,
+               Name   => N_Months'Access,
+               Reason => Why_Empty'Access));
       end if;
       for M of Months loop
          R := Hitchin (M.T_Mean, Base, K, M.Days, Kind = Heating);
