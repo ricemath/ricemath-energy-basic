@@ -764,3 +764,67 @@ check_runners: self-test OK
 
 == npm workflow: publish only on a tag, dry run otherwise
 self-test ok
+
+== release files: CITATION.cff and .zenodo.json
+
+== crates.io package: file list and size
+crates.io package: 86 files, archive 625161 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 5 files match tests/fixtures/MANIFEST
+
+== user pages: plain words, Languages line, footer (standard-library check)
+ok   good page
+ok   missing function
+ok   changed words
+ok   missing footer
+ok   banned text
+ok   banned text in technical notes
+ok   missing languages
+ok   missing release notes
+ok   unlisted function
+check_pages: ok
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 20 specs, 60 functions, 60 implemented, all consistent
+
+== public function rustdoc sections (standard-library check)
+public function rustdoc sections: ok
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+   Compiling libm v0.2.16
+    Checking ricemath-energy-basic v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-131992-0ed1d145578a4fd088f166244a506bf4/demand-9659355f34a6438aa4b84db5c287dcff-20261215-075549/work)
+    Checking ricemath-energy-basic-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-131992-0ed1d145578a4fd088f166244a506bf4/demand-9659355f34a6438aa4b84db5c287dcff-20261215-075549/work/capi)
+    Checking ricemath-energy-basic-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-131992-0ed1d145578a4fd088f166244a506bf4/demand-9659355f34a6438aa4b84db5c287dcff-20261215-075549/work/wasm)
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 7.76s
+
+== lint standard v1
+lint standard v1: ok, 5 baseline exceptions
+lint standard v1: self-test ok (a clean copy passes; 12 mutations fail)
+
+== C lint v1
+   Compiling libm v0.2.16
+   Compiling ricemath-energy-basic v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-131992-0ed1d145578a4fd088f166244a506bf4/demand-9659355f34a6438aa4b84db5c287dcff-20261215-075549/work)
+   Compiling ricemath-energy-basic-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-131992-0ed1d145578a4fd088f166244a506bf4/demand-9659355f34a6438aa4b84db5c287dcff-20261215-075549/work/capi)
+    Finished `release` profile [optimized] target(s) in 5.48s
+[1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-131992-0ed1d145578a4fd088f166244a506bf4/demand-9659355f34a6438aa4b84db5c287dcff-20261215-075549/work/capi/examples/example.c.
+1512 warnings generated.
+[2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-131992-0ed1d145578a4fd088f166244a506bf4/demand-9659355f34a6438aa4b84db5c287dcff-20261215-075549/work/capi/tests/smoke.c.
+5633 warnings generated.
+
+== JavaScript lint v1
+
+== Python: package name prefix is pyrmath
+
+== Python lint v1
+All checks passed!
+
+== shell lint v1
+
+== cargo test
+   Compiling libm v0.2.16
+   Compiling ricemath-energy-basic v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-131992-0ed1d145578a4fd088f166244a506bf4/demand-9659355f34a6438aa4b84db5c287dcff-20261215-075549/work)
+   Compiling ricemath-energy-basic-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-131992-0ed1d145578a4fd088f166244a506bf4/demand-9659355f34a6438aa4b84db5c287dcff-20261215-075549/work/capi)
+   Compiling ricemath-energy-basic-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-131992-0ed1d145578a4fd088f166244a506bf4/demand-9659355f34a6438aa4b84db5c287dcff-20261215-075549/work/wasm)
