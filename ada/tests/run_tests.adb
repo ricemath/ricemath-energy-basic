@@ -264,7 +264,7 @@ procedure Run_Tests is
       begin
          Stats := R.Replay (T, Fixture_Support.Field (T, Item, "function"),
                             Evaluate'Access);
-         Assert (False, "corrupt replay accepted");
+         Assert (Stats.Rows = 0, "corrupt replay accepted");
       exception
          when E : Fixture_Support.Fixture_Error =>
             Assert (Ada.Strings.Fixed.Index

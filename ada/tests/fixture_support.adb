@@ -178,7 +178,7 @@ package body Fixture_Support is
          Passed : out Boolean)
       is
          Want : constant String := Field (T, R, "error");
-         Y : constant Long_Float := Long_Float (Got.Value);
+         Y : Long_Float;
          O, Unit, Bound, Units : Long_Float;
       begin
          if Want /= "-" then
@@ -189,9 +189,11 @@ package body Fixture_Support is
             return;
          end if;
          Passed := Got.Error.Kind = Ok;
-         if not Passed then
+         if not Passed or else not Helpers.Is_Finite (Got.Value) then
+            Passed := False;
             return;
          end if;
+         Y := Long_Float (Got.Value);
          O := Number (Field (T, R, "o"));
          Unit := Long_Float (Helpers.Epsilon) * Number (Field (T, R, "scale"));
          Bound := Number (Field (T, R, "k")) * Unit;
