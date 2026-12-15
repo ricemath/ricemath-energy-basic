@@ -36,3 +36,5 @@ The standalone Go module check passed with system git, confirming a launcher shi
 Perl lint and 1,449 checkout tests passed. Existing Ada tool-dependent checks were skipped by unchanged gate rules; standalone Perl checks are running.
 Standalone Perl tests passed (1,191 tests). MATLAB generated-file and style/lint checks passed; the gate is in Octave package and MEX tests.
 The Octave package/MEX step is still running with no new output. No additional repository changes have been made during validation.
+Waiting for the quiet Octave test step to finish; task-specific NEON checks and required-tool regression checks have already passed.
+The Octave step has been quiet for several minutes. Checking its existing command and timeout; leaving the gate and task files unchanged.
