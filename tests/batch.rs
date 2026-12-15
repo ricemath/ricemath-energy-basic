@@ -6,7 +6,7 @@ use ricemath_energy_basic::{
     ua_from_energy_batch,
 };
 
-const COUNTS: [usize; 6] = [0, 1, 63, 64, 65, 200];
+const COUNTS: [usize; 12] = [0, 1, 3, 4, 7, 8, 9, 63, 64, 65, 67, 200];
 
 fn bits<T: Float>(r: &Result<T, Error>) -> Result<u64, Error> {
     r.map(|v| v.to_f64().to_bits())
@@ -34,26 +34,33 @@ fn chk<T: Float>(out: &[Result<T, Error>], scalar: impl Fn(usize) -> Result<T, E
 macro_rules! lanes_match {
     ($t:ty) => {{
         for &n in &COUNTS {
-            for bad in [
-                None,
-                Some((n / 2, f64::NAN)),
-                Some((n / 2, f64::INFINITY)),
-                Some((n / 2, -1.0)),
-            ] {
-                let (a, b, c) = (
-                    column::<$t>(n, 1, bad),
-                    column::<$t>(n, 2, None),
-                    column::<$t>(n, 3, None),
-                );
-                let mut out = vec![Ok(<$t as Float>::from_f64(0.0)); n];
-                balance_point_batch(&a, &b, &c, &mut out).unwrap();
-                chk(&out, |i| balance_point(a[i], b[i], c[i]));
-                degree_day_energy_batch(&a, &b, &c, &mut out).unwrap();
-                chk(&out, |i| degree_day_energy(a[i], b[i], c[i]));
-                ua_from_energy_batch(&a, &b, &c, &mut out).unwrap();
-                chk(&out, |i| ua_from_energy(a[i], b[i], c[i]));
-                air_changes_per_hour_batch(&a, &b, &mut out).unwrap();
-                chk(&out, |i| air_changes_per_hour(a[i], b[i]));
+            for bad_column in 0..3 {
+                for bad in [
+                    None,
+                    Some((n / 2, f64::NAN)),
+                    Some((n / 2, f64::INFINITY)),
+                    Some((n / 2, -1.0)),
+                    Some((n / 2, 0.0)),
+                    Some((n / 2, -0.0)),
+                    Some((n / 2, <$t>::MAX.into())),
+                    Some((n / 2, <$t>::MIN_POSITIVE.into())),
+                    Some((n / 2, <$t>::from_bits(1).into())),
+                ] {
+                    let (a, b, c) = (
+                        column::<$t>(n, 1, if bad_column == 0 { bad } else { None }),
+                        column::<$t>(n, 2, if bad_column == 1 { bad } else { None }),
+                        column::<$t>(n, 3, if bad_column == 2 { bad } else { None }),
+                    );
+                    let mut out = vec![Ok(<$t as Float>::from_f64(0.0)); n];
+                    balance_point_batch(&a, &b, &c, &mut out).unwrap();
+                    chk(&out, |i| balance_point(a[i], b[i], c[i]));
+                    degree_day_energy_batch(&a, &b, &c, &mut out).unwrap();
+                    chk(&out, |i| degree_day_energy(a[i], b[i], c[i]));
+                    ua_from_energy_batch(&a, &b, &c, &mut out).unwrap();
+                    chk(&out, |i| ua_from_energy(a[i], b[i], c[i]));
+                    air_changes_per_hour_batch(&a, &b, &mut out).unwrap();
+                    chk(&out, |i| air_changes_per_hour(a[i], b[i]));
+                }
             }
         }
     }};
