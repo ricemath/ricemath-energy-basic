@@ -21,3 +21,4 @@ The no_std SIMD build completed after five minutes. Its tests are passing; the g
 Host SIMD checks passed in std and no_std modes. ARM64 Clippy and std batch tests passed inside the gate; ARM64 unit tests are compiling.
 All required ARM64 checks passed in both modes: Clippy, batch bit equality and unit tests, including vector tails and forced scalar fallback. The gate is running general no_std tests.
 The general host no_std suite is compiling without errors. Task-specific ARM64 validation is complete; waiting for the full project gate.
+General no_std tests, docs, microcontroller builds and the 291-check C smoke test passed. The gate is now validating WebAssembly and language bindings.
