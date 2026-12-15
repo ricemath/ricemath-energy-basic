@@ -4,7 +4,8 @@ is
    package H is new Generic_Float_Helpers (Real);
 
    Why_Finite   : aliased constant String := "must be finite";
-   Why_Positive : aliased constant String := "must be finite and greater than 0";
+   Why_Positive : aliased constant String :=
+     "must be finite and greater than 0";
    Why_Empty    : aliased constant String := "must not be empty";
    Overflow     : aliased constant String := "overflow";
    N_T_Mean     : aliased constant String := "t_mean";
@@ -19,7 +20,7 @@ is
    Two_64 : constant Long_Float := 2.0;
    Divisor_64 : constant Long_Float := 3.396;
 
-   function Bad (Name : Text; V : Real; Positive : Boolean) return Result
+   function Bad (Name : Text; Positive : Boolean) return Result
    is (Value => 0.0,
        Error => (Kind => Invalid_Input, Name => Name,
                  Reason => (if Positive then Why_Positive'Access
@@ -35,6 +36,11 @@ is
        else (Value => 0.0,
              Error => (Kind => No_Value, No_Value_Reason => Overflow'Access)));
 
+   function Erbs (T_Mean, Sigma, Base, Days : Real; Heating : Boolean)
+      return Result;
+   function Hitchin (T_Mean, Base, K, Days : Real; Heating : Boolean)
+      return Result;
+
    --  Stable Erbs value; Heating selects the sign of h.
    function Erbs (T_Mean, Sigma, Base, Days : Real; Heating : Boolean)
       return Result
@@ -42,13 +48,13 @@ is
       Rn, Hh, X, Br : Real;
    begin
       if not Fine (T_Mean, False) then
-         return Bad (N_T_Mean'Access, T_Mean, False);
+         return Bad (N_T_Mean'Access, False);
       elsif not Fine (Sigma, True) then
-         return Bad (N_Sigma'Access, Sigma, True);
+         return Bad (N_Sigma'Access, True);
       elsif not Fine (Base, False) then
-         return Bad (N_Base'Access, Base, False);
+         return Bad (N_Base'Access, False);
       elsif not Fine (Days, True) then
-         return Bad (N_Days'Access, Days, True);
+         return Bad (N_Days'Access, True);
       end if;
       Rn := H.Sqrt (Days);
       Hh := (if Heating then (Base - T_Mean) / (Sigma * Rn)
@@ -67,13 +73,13 @@ is
       Dd : Real;
    begin
       if not Fine (T_Mean, False) then
-         return Bad (N_T_Mean'Access, T_Mean, False);
+         return Bad (N_T_Mean'Access, False);
       elsif not Fine (Base, False) then
-         return Bad (N_Base'Access, Base, False);
+         return Bad (N_Base'Access, False);
       elsif not Fine (K, True) then
-         return Bad (N_K'Access, K, True);
+         return Bad (N_K'Access, True);
       elsif not Fine (Days, True) then
-         return Bad (N_Days'Access, Days, True);
+         return Bad (N_Days'Access, True);
       end if;
       X := (if Heating then Base - T_Mean else T_Mean - Base);
       if X > 0.0 then

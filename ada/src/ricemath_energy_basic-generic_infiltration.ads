@@ -16,7 +16,8 @@ is
    --  the result is not finite.
    function Sherman_Grimsrud_Flow
      (Ela, Dt, Wind, C_Stack, C_Wind : Real) return Result;
-   --  sqrt(qs^2 + qw^2), qs = c*c_stack*|dt|^n, qw = c*c_wind*(shelter*wind)^(2n).
+   --  sqrt(qs^2 + qw^2), qs = c*c_stack*|dt|^n,
+   --  qw = c*c_wind*(shelter*wind)^(2n).
    --  Invalid_Input: c, n (0 < n <= 1), dt, wind, c_stack, c_wind, shelter.
    --  No_Value: not finite.
    function Enhanced_Flow

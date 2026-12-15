@@ -4,13 +4,17 @@ is
    package H is new Generic_Float_Helpers (Real);
 
    Why_Finite   : aliased constant String := "must be finite";
-   Why_Positive : aliased constant String := "must be finite and greater than 0";
+   Why_Positive : aliased constant String :=
+     "must be finite and greater than 0";
    Why_Non_Neg  : aliased constant String := "must be finite and at least 0";
-   Why_Exp      : aliased constant String := "must be greater than 0 and at most 1";
+   Why_Exp      : aliased constant String :=
+     "must be greater than 0 and at most 1";
    Why_Above    : aliased constant String := "must be greater than c_out";
-   Why_Flow     : aliased constant String := "Sherman-Grimsrud flow is not finite";
+   Why_Flow     : aliased constant String :=
+     "Sherman-Grimsrud flow is not finite";
    Why_Enhanced : aliased constant String := "enhanced flow is not finite";
-   Why_Ach      : aliased constant String := "air changes per hour is not finite";
+   Why_Ach      : aliased constant String :=
+     "air changes per hour is not finite";
    Why_Rate     : aliased constant String := "air change rate is not finite";
    Why_Points   : aliased constant String := "needs at least 2 points";
    Why_Length   : aliased constant String := "must have the length of times";
@@ -95,7 +99,8 @@ is
          elsif Check (N_N'Access, N, Positive).Kind /= Ok
          then Check (N_N'Access, N, Positive)
          elsif N > 1.0
-         then (Kind => Invalid_Input, Name => N_N'Access, Reason => Why_Exp'Access)
+         then (Kind => Invalid_Input, Name => N_N'Access,
+               Reason => Why_Exp'Access)
          elsif Check (N_Dt'Access, Dt, Finite).Kind /= Ok
          then Check (N_Dt'Access, Dt, Finite)
          elsif Check (N_Wind'Access, Wind, Non_Negative).Kind /= Ok
