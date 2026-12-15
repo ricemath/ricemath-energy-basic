@@ -34,6 +34,10 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
          for I in A'Range loop A (I) := V (I); end loop;
          return A;
       end Arr;
+      type Method is access function (Lo, Hi, Base : Real) return D.Result;
+      Methods : constant array (1 .. 7) of Method :=
+        [D.Hdd_Mean'Access, D.Cdd_Mean'Access, D.Hdd_Met_Office'Access,
+         D.Cdd_Met_Office'Access, null, D.Hdd_Single_Triangle'Access, D.Cdd_Single_Triangle'Access];
       function Evaluate
         (Variant : String; A : R.Numbers.Vector; L : R.Lists.Vector)
          return R.Result
@@ -60,15 +64,9 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
                return (Fit.Value (Integer'Value (Variant (Variant'Last .. Variant'Last))), Fit.Error);
             end;
          end if;
-         V := (case Current is
-           when 1 => D.Hdd_Mean (A (1), A (2), A (3)),
-           when 2 => D.Cdd_Mean (A (1), A (2), A (3)),
-           when 3 => D.Hdd_Met_Office (A (1), A (2), A (3)),
-           when 4 => D.Cdd_Met_Office (A (1), A (2), A (3)),
-           when 6 => D.Hdd_Single_Triangle (A (1), A (2), A (3)),
-           when 7 => D.Cdd_Single_Triangle (A (1), A (2), A (3)),
-           when 8 => D.Hdd_Double_Triangle (A (1), A (2), A (3), A (4)),
-           when others => D.Cdd_Double_Triangle (A (1), A (2), A (3), A (4)));
+         V := (if Current = 8 then D.Hdd_Double_Triangle (A (1), A (2), A (3), A (4))
+               elsif Current = 9 then D.Cdd_Double_Triangle (A (1), A (2), A (3), A (4))
+               else Methods (Current) (A (1), A (2), A (3)));
          return (V.Value, V.Error);
       end Evaluate;
       --  Adapt headerless vector rows to the shared scalar replay in memory.
@@ -137,17 +135,6 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
       Extra ("triangle");
       Extra ("variable_base");
       end Replay;
-      procedure Joins is
-         Edges : constant array (1 .. 3) of Real := [4.0, 13.0, 22.0];
-         Step : constant Real := 8.0 * Real'Model_Epsilon * 22.0;
-      begin
-         for Base of Edges loop
-            Assert (abs (D.Hdd_Met_Office (4.0, 22.0, Base - Step).Value -
-              D.Hdd_Met_Office (4.0, 22.0, Base + Step).Value) <= 4.0 * Step, "heating join");
-            Assert (abs (D.Cdd_Met_Office (4.0, 22.0, Base - Step).Value -
-              D.Cdd_Met_Office (4.0, 22.0, Base + Step).Value) <= 4.0 * Step, "cooling join");
-         end loop;
-      end Joins;
       procedure Properties is
          package H is new Generic_Float_Helpers (Real);
          Eps : constant Real := H.Epsilon;
@@ -163,7 +150,18 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
          Line, Search : F.Vector_Result;
          Nan : constant Real := R.Args ("nan") (1);
       begin
-         Joins;
+         for Base of F.Real_Array'([4.0, 13.0, 22.0]) loop
+            for Heating in Boolean loop
+               declare
+                  function At_Base (B : Real) return Real is
+                    (if Heating then D.Hdd_Met_Office (4.0, 22.0, B).Value
+                     else D.Cdd_Met_Office (4.0, 22.0, B).Value);
+                  Step : constant Real := 8.0 * Eps * 22.0;
+               begin
+                  Assert (abs (At_Base (Base - Step) - At_Base (Base + Step)) <= 4.0 * Step, "Met join");
+               end;
+            end loop;
+         end loop;
          for Day of Days loop
             for Base of Bases loop
                declare
