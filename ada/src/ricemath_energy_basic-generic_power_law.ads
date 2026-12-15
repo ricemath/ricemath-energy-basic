@@ -30,7 +30,7 @@ is
    --  Invalid_Input: speed_met, z_met, alpha_met, delta_met, z, alpha,
    --  delta. No_Value: overflow.
    function Wind_Speed_Site
-     (Speed_Met, Z_Met, Alpha_Met, Delta_Met, Z, Alpha, Delta : Real)
+     (Speed_Met, Z_Met, Alpha_Met, Delta_Met, Z, Alpha, Delta_Site : Real)
       return Result;
    --  0.5*rho*cp*speed^2 with the power-law speed at z; Pa for SI.
    --  Invalid_Input: rho, cp, speed_ref, z_ref, z, alpha. No_Value: overflow.

@@ -144,7 +144,7 @@ is
    end Wind_Speed_Log_Law;
 
    function Wind_Speed_Site
-     (Speed_Met, Z_Met, Alpha_Met, Delta_Met, Z, Alpha, Delta : Real)
+     (Speed_Met, Z_Met, Alpha_Met, Delta_Met, Z, Alpha, Delta_Site : Real)
       return Result
    is
       E : constant Error :=
@@ -154,7 +154,7 @@ is
         Pick (Check (N_Delta_Met'Access, Delta_Met, Positive),
         Pick (Check (N_Z'Access, Z, Positive),
         Pick (Check (N_Alpha'Access, Alpha, Non_Negative),
-              Check (N_Delta'Access, Delta, Positive)))))));
+              Check (N_Delta.Access, Delta_Site, Positive)))))));
    begin
       if E.Kind /= Ok then
          return Finish (E, 0.0);
@@ -163,7 +163,7 @@ is
         Finish
           (E,
            Speed_Met * H.Powf (Delta_Met / Z_Met, Alpha_Met)
-           * H.Powf (Z / Delta, Alpha));
+           * H.Powf (Z / Delta_Site, Alpha));
    end Wind_Speed_Site;
 
    function Wind_Pressure_At_Height
