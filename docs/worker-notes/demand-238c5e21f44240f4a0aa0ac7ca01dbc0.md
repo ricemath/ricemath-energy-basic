@@ -25,3 +25,5 @@ General no_std tests, docs, microcontroller builds and the 291-check C smoke tes
 WebAssembly replay passed all 13,524 rows with equal bits. The gate reported existing Python import/exec lint findings outside task scope but continued into Python tests; waiting for its final exit status.
 Python ctypes tests passed (315 tests) and wheel replay passed (11 tests). The gate continues with compiled Python extension checks; no task code changes are pending.
 Compiled Python extension checks passed (7 tests). Go build and lint passed with zero issues; the gate is running Go race tests and benchmarks.
+Go race tests and benchmark smoke runs passed. Go cross builds are running; all completed task checks remain green.
+The full gate exited 2 at the Go standalone-module archive check: tar rejected git archive output. All SIMD/ARM64 checks passed. Inspecting the scoped gate step for an environment-safe fix.
