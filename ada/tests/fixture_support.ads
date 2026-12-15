@@ -34,7 +34,6 @@ package Fixture_Support with SPARK_Mode => Off is
       end record;
       type Report is record
          Rows, Error_Rows, X_Rows : Natural := 0;
-         Worst : Long_Float := 0.0;
       end record;
       function Args (Text : String) return Numbers.Vector;
       function Slices (Text : String) return Lists.Vector;

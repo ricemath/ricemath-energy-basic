@@ -63,17 +63,17 @@ package body Fixture_Support is
       Text : Unbounded_String;
    begin
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
-      while not Ada.Text_IO.End_Of_File (File) loop
-         Append (Text, Ada.Text_IO.Get_Line (File) & LF);
-      end loop;
+      begin
+         while not Ada.Text_IO.End_Of_File (File) loop
+            Append (Text, Ada.Text_IO.Get_Line (File) & LF);
+         end loop;
+      exception
+         when others =>
+            Ada.Text_IO.Close (File);
+            raise;
+      end;
       Ada.Text_IO.Close (File);
       return Parse (To_String (Text));
-   exception
-      when others =>
-         if Ada.Text_IO.Is_Open (File) then
-            Ada.Text_IO.Close (File);
-         end if;
-         raise;
    end Read;
 
    function Field (T : Table; R : Row; Name : String) return String is
@@ -156,7 +156,7 @@ package body Fixture_Support is
          function Num (Name : String) return Long_Float is (Number (Get (Name)));
          Want : constant String := Get ("error");
          Y : Long_Float;
-         O, Unit, Bound, Units : Long_Float;
+         O, Unit, Bound : Long_Float;
       begin
          if Want /= "-" then
             Stats.Error_Rows := Stats.Error_Rows + 1;
@@ -173,12 +173,6 @@ package body Fixture_Support is
          O := Num ("o");
          Unit := Long_Float (Helpers.Epsilon) * Num ("scale");
          Bound := Num ("k") * Unit;
-         if Unit > 0.0 then
-            Units := abs (Y - O) / Unit;
-            if Long_Float_Helpers.Is_Finite (Units) then
-               Stats.Worst := Long_Float'Max (Stats.Worst, Units);
-            end if;
-         end if;
          Passed := abs (Y - O) <= Bound;
          if Get ("x") /= "-" then
             Stats.X_Rows := Stats.X_Rows + 1;

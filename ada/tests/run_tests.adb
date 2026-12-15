@@ -21,10 +21,7 @@ procedure Run_Tests is
    Why        : aliased constant String := "must be at least t_min";
    Slice      : aliased constant String := "out";
 
-   function Same_Text (Left, Right : String) return Boolean is
-   begin
-      return Left = Right;
-   end Same_Text;
+   function Same_Text (Left, Right : String) return Boolean is (Left = Right);
 
    procedure Test_Version (F : in out Fixture) is
       pragma Unreferenced (F);
@@ -84,28 +81,22 @@ procedure Run_Tests is
          Assert (abs (Got - Want) <= 16.0 * H.Epsilon * abs Want, "helper value");
       end Near;
       Tiny : constant Real := H.Epsilon * H.Epsilon;
+      Got : constant array (Positive range <>) of Real :=
+        [abs Real'(-2.0), H.Sqrt (4.0), H.Cbrt (8.0), H.Cbrt (-8.0),
+         H.Cbrt (0.0), H.Powf (2.0, 3.0), H.Exp (0.0), H.Exp_M1 (0.0),
+         H.Ln (1.0), H.Ln_1p (0.0), H.Sin (0.0), H.Cos (0.0), H.Asin (0.0),
+         H.Exp_M1 (Tiny), H.Exp_M1 (-Tiny), H.Ln_1p (Tiny), H.Ln_1p (-Tiny),
+         H.Ln_1p (H.Exp_M1 (0.25)), H.Ln_1p (H.Exp_M1 (-0.75)),
+         H.From_F64 (H.To_F64 (Real'(0.5)))];
+      Want : constant array (Got'Range) of Real :=
+        [2.0, 2.0, 2.0, -2.0, 0.0, 8.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0,
+         Tiny, -Tiny, Tiny, -Tiny, 0.25, -0.75, 0.5];
    begin
-      declare
-         Got : constant array (Positive range <>) of Real :=
-           [abs Real'(-2.0), H.Sqrt (4.0), H.Cbrt (8.0), H.Cbrt (-8.0),
-            H.Cbrt (0.0), H.Powf (2.0, 3.0), H.Exp (0.0), H.Exp_M1 (0.0),
-            H.Ln (1.0), H.Ln_1p (0.0), H.Sin (0.0), H.Cos (0.0), H.Asin (0.0)];
-         Want : constant array (Got'Range) of Real :=
-           [2.0, 2.0, 2.0, -2.0, 0.0, 8.0, 1.0, 0.0, 0.0, 0.0, 0.0, 1.0, 0.0];
-      begin
-         for I in Got'Range loop
-            Near (Got (I), Want (I));
-         end loop;
-      end;
-      Near (H.Exp_M1 (Tiny), Tiny);
-      Near (H.Exp_M1 (-Tiny), -Tiny);
-      Near (H.Ln_1p (Tiny), Tiny);
-      Near (H.Ln_1p (-Tiny), -Tiny);
-      Near (H.Ln_1p (H.Exp_M1 (0.25)), 0.25);
-      Near (H.Ln_1p (H.Exp_M1 (-0.75)), -0.75);
+      for I in Got'Range loop
+         Near (Got (I), Want (I));
+      end loop;
       Assert (H.Is_Finite (H.Max) and not H.Is_Nan (H.Max), "finite max");
       Assert (H.Min_Positive > 0.0, "minimum normal");
-      Near (H.From_F64 (H.To_F64 (Real'(0.5))), 0.5);
    end Check_Helpers;
 
    --  Given malformed TSV, parsing rejects it and names its physical line.
@@ -136,6 +127,7 @@ procedure Run_Tests is
    procedure Check_Replay;
    --  Given each fixture, all rows replay; corrupt values fail with line details.
    procedure Check_Replay is
+      procedure Helpers is new Check_Helpers (Real);
       package R is new Fixture_Support.Reals (Real);
       package H is new Generic_Float_Helpers (Real);
       T : constant Fixture_Support.Table := Fixture_Support.Read
@@ -173,6 +165,7 @@ procedure Run_Tests is
               (Ada.Exceptions.Exception_Message (E), Needle) > 0, "replay detail");
       end Reject;
    begin
+      Helpers;
       Assert (Natural (T.Rows.Length) = 2286 and Natural (T.Columns.Length) = 9,
               "Go reader row and column counts");
       Assert (H.Is_Nan (R.Args ("nan") (1)), "NaN");
@@ -209,13 +202,9 @@ procedure Run_Tests is
 
    procedure Test_Replay (F : in out Fixture) is
       pragma Unreferenced (F);
-      procedure Helpers_Float is new Check_Helpers (Float);
-      procedure Helpers_Long is new Check_Helpers (Long_Float);
       procedure Replay_Float is new Check_Replay (Float);
       procedure Replay_Long is new Check_Replay (Long_Float);
    begin
-      Helpers_Float;
-      Helpers_Long;
       Replay_Float;
       Replay_Long;
    end Test_Replay;
