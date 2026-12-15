@@ -13,3 +13,4 @@ The gate is still compiling the SIMD test configuration. No failure has been rep
 - 2026-12-15T05:31:21Z launcher: no commit for 60 s; 365 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .github/workflows/release.yml, ada/src/ricemath_energy_basic.ads, ada/tests/fixture_support.adb, ada/tests/fixture_support.ads, ada/tests/run_tests.adb, docs/worker-notes/demand-238c5e21f44240f4a0aa0ac7ca01dbc0.md, rust-toolchain.toml.
 The SIMD build has no new output. Checking active processes while leaving the gate running; focused ARM64 validation remains green.
 The SIMD build completed; host SIMD batch equality and forced scalar fallback tests passed. The remaining feature-enabled suite is running.
+The full std SIMD suite and its doctests passed. The gate is compiling the no_std SIMD configuration next.
