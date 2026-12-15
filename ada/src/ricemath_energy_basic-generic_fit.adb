@@ -3,20 +3,26 @@ package body Ricemath_Energy_Basic.Generic_Fit
 is
    package H is new Generic_Float_Helpers (Real);
    subtype Vec is Vector_Result;
-   Dp_N     : aliased constant String := "dp";
-   Q_N      : aliased constant String := "q";
-   T_N      : aliased constant String := "t_mean";
-   E_N      : aliased constant String := "energy";
-   B_N      : aliased constant String := "base";
-   Fin      : aliased constant String := "must be finite";
-   Pos      : aliased constant String := "must be finite and greater than 0";
-   Two      : aliased constant String := "needs at least 2 points";
-   Three    : aliased constant String := "needs at least 3 points";
-   Dp_Len   : aliased constant String := "must have the length of dp";
-   T_Len    : aliased constant String := "must have the length of t_mean";
-   Equal    : aliased constant String := "all dp are equal";
-   Spread   : aliased constant String := "degrees have no spread";
-   Overflow : aliased constant String := "overflow";
+   Dp_N      : aliased constant String := "dp";
+   Q_N       : aliased constant String := "q";
+   T_N       : aliased constant String := "t_mean";
+   E_N       : aliased constant String := "energy";
+   B_N       : aliased constant String := "base";
+   Fin       : aliased constant String := "must be finite";
+   Pos       : aliased constant String := "must be finite and greater than 0";
+   Two       : aliased constant String := "needs at least 2 points";
+   Three     : aliased constant String := "needs at least 3 points";
+   Dp_Len    : aliased constant String := "must have the length of dp";
+   T_Len     : aliased constant String := "must have the length of t_mean";
+   Equal     : aliased constant String := "all dp are equal";
+   Spread    : aliased constant String := "degrees have no spread";
+   Overflow  : aliased constant String := "overflow";
+   Lo_N      : aliased constant String := "base_lo";
+   Hi_N      : aliased constant String := "base_hi";
+   Steps_N   : aliased constant String := "steps";
+   Hi_Why    : aliased constant String := "must be greater than base_lo";
+   Steps_Why : aliased constant String := "needs at least 2";
+   No_Base   : aliased constant String := "no base has spread";
    function Bad (N, Why : Text) return Error
    is (Invalid_Input, N, Why);
    function Missing (Why : Text) return Error
@@ -144,20 +150,12 @@ is
       Base_Lo, Base_Hi : Real;
       Steps            : Natural) return Vector_Result
    is
-      Lo_N                           : aliased constant String := "base_lo";
-      Hi_N                           : aliased constant String := "base_hi";
-      Steps_N                        : aliased constant String := "steps";
-      Hi_Why                         : aliased constant String :=
-        "must be greater than base_lo";
-      Steps_Why                      : aliased constant String :=
-        "needs at least 2";
-      No_Base                        : aliased constant String :=
-        "no base has spread";
       E                              : Error := Pair (T_Mean, Energy, False);
       Count, Index, Best             : Real := 0.0;
       Top                            : Real := -1.0;
       Width, Base, A, B, C, D, Ratio : Real;
       V                              : Vec;
+      function Score (At_Base : Real) return Real;
       function Score (At_Base : Real) return Real is
          Fit : constant Vec := Line (T_Mean, Energy, False, At_Base, Kind);
       begin
