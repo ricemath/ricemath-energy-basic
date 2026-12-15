@@ -1,0 +1,105 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnaty
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_FLOATING_POINT
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_energy_basic%b  ricemath_energy_basic.adb  83e2fb10 NE OO PK
+Z system.img_int%s	s-imgint.ads		s-imgint.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+
+U ricemath_energy_basic%s  ricemath_energy_basic.ads  78b068a8 EE NE OO PK
+
+D ricemath_energy_basic.ads  20261214234430 78b068a8 ricemath_energy_basic%s
+D ricemath_energy_basic.adb  20261214234430 fb5293b8 ricemath_energy_basic%b
+D system.ads		20250523110204 14286b0f system%s
+D s-imagei.ads		20250523110204 5e131ce0 system.image_i%s
+D s-imgint.ads		20250523110204 67e4edfb system.img_int%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+D s-valspe.ads		20250523110204 b0fcd073 system.val_spec%s
+D s-vaispe.ads		20250523110204 8280550e system.value_i_spec%s
+D s-vauspe.ads		20250523110204 89269ba5 system.value_u_spec%s
+D s-vs_int.ads		20250523110204 06b6b724 system.vs_int%s
+D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
+G a e
+G c Z s b [message ricemath_energy_basic 30 13 none]
+G c Z s b [message ricemath_energy_basic 47 13 none]
+G c Z s s [two_nodeIP ricemath_energy_basic__float_kinds 59 12 76_4]
+G c Z s s [power_law_fitIP ricemath_energy_basic__float_kinds 68 12 76_4]
+G c Z s s [two_nodeIP ricemath_energy_basic__long_float_kinds 59 12 77_4]
+G c Z s s [power_law_fitIP ricemath_energy_basic__long_float_kinds 68 12 77_4]
+G c Z s s [errorIP ricemath_energy_basic 15 9 none]
+G c Z s s [batch_errorIP ricemath_energy_basic 35 9 none]
+G c Z b b [image ricemath_energy_basic 5 13 none]
+X 1 ricemath_energy_basic.ads
+4K9*Ricemath_Energy_Basic 79l5 79e26 2|1b14 44l5 44t26
+8a4*Version{string}
+10P9*Text(string) 21r22 22r22 25r31 41r26
+12E9*Status_Kind 12e53 15r23
+12n25*Ok{12E9} 15r38 17r15 2|16r15
+12n29*Invalid_Input{12E9} 20r15 2|19r15
+12n44*No_Value{12E9} 24r15 2|22r15
+15R9*Error 15d16 27e14 30r26 2|13r26
+15e16*Kind{12E9} 16r12 2|15r14
+21p13*Name{10P9} 2|20r41
+22p13*Reason{10P9} 2|20r61
+25p13*No_Value_Reason{10P9} 2|23r37
+30V13*Message{string} 30>22 2|13b13 25l8 25t15
+30r22 E{15R9} 2|13b22 15r12 20r39 20r59 23r35
+32E9*Batch_Status 32e52 35r29
+32n26*Batch_Ok{32E9} 35r45 37r15 2|30r15
+32n36*Length_Mismatch{32E9} 40r15 2|33r15
+35R9*Batch_Error 35d22 45e14 47r26 2|27r26
+35e22*Kind{32E9} 36r12 2|29r14
+41p13*Slice_Name{10P9} 2|36r19
+42i13*Expected{natural} 2|40r26
+43i13*Got{natural} 2|38r26
+47V13*Message{string} 47>22 2|27b13 42l8 42t15
+47r22 E{35R9} 2|27b22 29r12 36r17 38r24 40r24
+49E9*Degree_Day_Kind 49e46
+49n29*Heating{49E9}
+49n38*Cooling{49E9}
+51E9*Daily_Method 51e56
+51n26*Mean{51E9}
+51n32*Met_Office{51E9}
+51n44*Single_Sine{51E9}
+55F12 Real 60r23 61r23 62r23 63r23 64r23 69r22 70r22 71r22
+56k12*Generic_Kinds 55z12 74l8 74e21 76r31 77r36
+59R12*Two_Node 65e17
+60*10 C_Air{55F12}
+61*10 C_Mass{55F12}
+62*10 G_Air_Out{55F12}
+63*10 G_Air_Mass{55F12}
+64*10 G_Mass_Out{55F12}
+68R12*Power_Law_Fit 72e17
+69*10 C{55F12}
+70*10 N{55F12}
+71*10 R_Squared{55F12}
+76K12*Float_Kinds[56]
+77K12*Long_Float_Kinds[56]
+X 2 ricemath_energy_basic.adb
+5V13 Image{string} 5>20 7b13 11l8 11t13 38s17 40s17
+5i20 N{natural} 7b20 8r47
+8a7 Raw{string} 10r14 10r19 10r36
+
