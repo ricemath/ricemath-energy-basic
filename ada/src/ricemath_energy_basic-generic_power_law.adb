@@ -67,8 +67,8 @@ is
    is (if Check (N_N'Access, V, Positive).Kind /= Ok
        then Check (N_N'Access, V, Positive)
        elsif V > 1.0
-       then (Kind => Invalid_Input, Name => N_N'Access,
-             Reason => Why_Exp'Access)
+       then
+         (Kind => Invalid_Input, Name => N_N'Access, Reason => Why_Exp'Access)
        else (Kind => Ok));
 
    --  The finite check of src/error.rs, or the error E when it is set.
@@ -86,11 +86,15 @@ is
      (Rho_Out, G, Height, T_In, T_Out : Real) return Result
    is
       E : constant Error :=
-        Pick (Check (N_Rho_Out'Access, Rho_Out, Positive),
-        Pick (Check (N_G'Access, G, Positive),
-        Pick (Check (N_Height'Access, Height, Finite),
-        Pick (Check (N_T_In'Access, T_In, Positive),
-              Check (N_T_Out'Access, T_Out, Positive)))));
+        Pick
+          (Check (N_Rho_Out'Access, Rho_Out, Positive),
+           Pick
+             (Check (N_G'Access, G, Positive),
+              Pick
+                (Check (N_Height'Access, Height, Finite),
+                 Pick
+                   (Check (N_T_In'Access, T_In, Positive),
+                    Check (N_T_Out'Access, T_Out, Positive)))));
    begin
       if E.Kind /= Ok then
          return Finish (E, 0.0);
@@ -100,8 +104,10 @@ is
 
    function Wind_Pressure (Rho, Cp, Speed : Real) return Result is
       E : constant Error :=
-        Pick (Check (N_Rho'Access, Rho, Positive),
-        Pick (Check (N_Cp'Access, Cp, Finite),
+        Pick
+          (Check (N_Rho'Access, Rho, Positive),
+           Pick
+             (Check (N_Cp'Access, Cp, Finite),
               Check (N_Speed'Access, Speed, Non_Negative)));
    begin
       if E.Kind /= Ok then
@@ -114,10 +120,13 @@ is
      (Speed_Ref, Z_Ref, Z, Alpha : Real) return Result
    is
       E : constant Error :=
-        Pick (Check (N_Speed_Ref'Access, Speed_Ref, Non_Negative),
-        Pick (Check (N_Z_Ref'Access, Z_Ref, Positive),
-        Pick (Check (N_Z'Access, Z, Positive),
-              Check (N_Alpha'Access, Alpha, Non_Negative))));
+        Pick
+          (Check (N_Speed_Ref'Access, Speed_Ref, Non_Negative),
+           Pick
+             (Check (N_Z_Ref'Access, Z_Ref, Positive),
+              Pick
+                (Check (N_Z'Access, Z, Positive),
+                 Check (N_Alpha'Access, Alpha, Non_Negative))));
    begin
       if E.Kind /= Ok then
          return Finish (E, 0.0);
@@ -125,18 +134,23 @@ is
       return Finish (E, Speed_Ref * H.Powf (Z / Z_Ref, Alpha));
    end Wind_Speed_Power_Law;
 
-   function Wind_Speed_Log_Law
-     (Speed_Ref, Z_Ref, Z, Z0 : Real) return Result
+   function Wind_Speed_Log_Law (Speed_Ref, Z_Ref, Z, Z0 : Real) return Result
    is
       E : constant Error :=
-        Pick (Check (N_Speed_Ref'Access, Speed_Ref, Non_Negative),
-        Pick (Check (N_Z_Ref'Access, Z_Ref, Positive),
-        Pick (Check (N_Z'Access, Z, Positive),
-        Pick (Check (N_Z0'Access, Z0, Positive),
-              (if Z0 >= Z or else Z0 >= Z_Ref
-               then (Kind => Invalid_Input, Name => N_Z0'Access,
-                     Reason => Why_Z0'Access)
-               else (Kind => Ok))))));
+        Pick
+          (Check (N_Speed_Ref'Access, Speed_Ref, Non_Negative),
+           Pick
+             (Check (N_Z_Ref'Access, Z_Ref, Positive),
+              Pick
+                (Check (N_Z'Access, Z, Positive),
+                 Pick
+                   (Check (N_Z0'Access, Z0, Positive),
+                    (if Z0 >= Z or else Z0 >= Z_Ref
+                     then
+                       (Kind   => Invalid_Input,
+                        Name   => N_Z0'Access,
+                        Reason => Why_Z0'Access)
+                     else (Kind => Ok))))));
    begin
       if E.Kind /= Ok then
          return Finish (E, 0.0);
@@ -149,13 +163,19 @@ is
       return Result
    is
       E : constant Error :=
-        Pick (Check (N_Speed_Met'Access, Speed_Met, Non_Negative),
-        Pick (Check (N_Z_Met'Access, Z_Met, Positive),
-        Pick (Check (N_Alpha_Met'Access, Alpha_Met, Non_Negative),
-        Pick (Check (N_Delta_Met'Access, Delta_Met, Positive),
-        Pick (Check (N_Z'Access, Z, Positive),
-        Pick (Check (N_Alpha'Access, Alpha, Non_Negative),
-              Check (N_Delta'Access, Delta_Site, Positive)))))));
+        Pick
+          (Check (N_Speed_Met'Access, Speed_Met, Non_Negative),
+           Pick
+             (Check (N_Z_Met'Access, Z_Met, Positive),
+              Pick
+                (Check (N_Alpha_Met'Access, Alpha_Met, Non_Negative),
+                 Pick
+                   (Check (N_Delta_Met'Access, Delta_Met, Positive),
+                    Pick
+                      (Check (N_Z'Access, Z, Positive),
+                       Pick
+                         (Check (N_Alpha'Access, Alpha, Non_Negative),
+                          Check (N_Delta'Access, Delta_Site, Positive)))))));
    begin
       if E.Kind /= Ok then
          return Finish (E, 0.0);
@@ -163,7 +183,8 @@ is
       return
         Finish
           (E,
-           Speed_Met * H.Powf (Delta_Met / Z_Met, Alpha_Met)
+           Speed_Met
+           * H.Powf (Delta_Met / Z_Met, Alpha_Met)
            * H.Powf (Z / Delta_Site, Alpha));
    end Wind_Speed_Site;
 
@@ -171,12 +192,17 @@ is
      (Rho, Cp, Speed_Ref, Z_Ref, Z, Alpha : Real) return Result
    is
       E : constant Error :=
-        Pick (Check (N_Rho'Access, Rho, Positive),
-        Pick (Check (N_Cp'Access, Cp, Finite),
-        Pick (Check (N_Speed_Ref'Access, Speed_Ref, Non_Negative),
-        Pick (Check (N_Z_Ref'Access, Z_Ref, Positive),
-        Pick (Check (N_Z'Access, Z, Positive),
-              Check (N_Alpha'Access, Alpha, Non_Negative))))));
+        Pick
+          (Check (N_Rho'Access, Rho, Positive),
+           Pick
+             (Check (N_Cp'Access, Cp, Finite),
+              Pick
+                (Check (N_Speed_Ref'Access, Speed_Ref, Non_Negative),
+                 Pick
+                   (Check (N_Z_Ref'Access, Z_Ref, Positive),
+                    Pick
+                      (Check (N_Z'Access, Z, Positive),
+                       Check (N_Alpha'Access, Alpha, Non_Negative))))));
       S : constant Result :=
         (if E.Kind = Ok
          then Wind_Speed_Power_Law (Speed_Ref, Z_Ref, Z, Alpha)
@@ -190,8 +216,9 @@ is
 
    function Power_Law_Flow (C, N, Dp : Real) return Result is
       E : constant Error :=
-        Pick (Check (N_C'Access, C, Non_Negative),
-        Pick (Check_N (N), Check (N_Dp'Access, Dp, Finite)));
+        Pick
+          (Check (N_C'Access, C, Non_Negative),
+           Pick (Check_N (N), Check (N_Dp'Access, Dp, Finite)));
       V : Real;
    begin
       if E.Kind /= Ok then
@@ -206,26 +233,31 @@ is
 
    function Leakage_Area (C, N, Dp_Ref, Rho, Cd : Real) return Result is
       E : constant Error :=
-        Pick (Check (N_C'Access, C, Non_Negative),
-        Pick (Check_N (N),
-        Pick (Check (N_Dp_Ref'Access, Dp_Ref, Positive),
-        Pick (Check (N_Rho'Access, Rho, Positive),
-              Check (N_Cd'Access, Cd, Positive)))));
+        Pick
+          (Check (N_C'Access, C, Non_Negative),
+           Pick
+             (Check_N (N),
+              Pick
+                (Check (N_Dp_Ref'Access, Dp_Ref, Positive),
+                 Pick
+                   (Check (N_Rho'Access, Rho, Positive),
+                    Check (N_Cd'Access, Cd, Positive)))));
    begin
       if E.Kind /= Ok then
          return Finish (E, 0.0);
       end if;
       return
         Finish
-          (E,
-           C * H.Powf (Dp_Ref, N) * H.Sqrt (Rho / (2.0 * Dp_Ref)) / Cd);
+          (E, C * H.Powf (Dp_Ref, N) * H.Sqrt (Rho / (2.0 * Dp_Ref)) / Cd);
    end Leakage_Area;
 
    function Superpose_Flows (Q_Stack, Q_Wind, N, B : Real) return Result is
-      E : constant Error :=
-        Pick (Check (N_Q_Stack'Access, Q_Stack, Non_Negative),
-        Pick (Check (N_Q_Wind'Access, Q_Wind, Non_Negative),
-        Pick (Check_N (N), Check (N_B'Access, B, Finite))));
+      E          : constant Error :=
+        Pick
+          (Check (N_Q_Stack'Access, Q_Stack, Non_Negative),
+           Pick
+             (Check (N_Q_Wind'Access, Q_Wind, Non_Negative),
+              Pick (Check_N (N), Check (N_B'Access, B, Finite))));
       Inv, Inner : Real;
    begin
       if E.Kind /= Ok then
@@ -233,7 +265,8 @@ is
       end if;
       Inv := 1.0 / N;
       Inner :=
-        H.Powf (Q_Stack, Inv) + H.Powf (Q_Wind, Inv)
+        H.Powf (Q_Stack, Inv)
+        + H.Powf (Q_Wind, Inv)
         + B * H.Powf (Q_Stack * Q_Wind, Inv * 0.5);
       if Inner < 0.0 then
          return

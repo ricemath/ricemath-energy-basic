@@ -24,8 +24,7 @@ is
    --  speed_ref*ln(z/z0)/ln(z_ref/z0); units of speed_ref.
    --  Invalid_Input: speed_ref, z_ref, z, z0, then z0 below z and z_ref.
    --  No_Value: overflow.
-   function Wind_Speed_Log_Law
-     (Speed_Ref, Z_Ref, Z, Z0 : Real) return Result;
+   function Wind_Speed_Log_Law (Speed_Ref, Z_Ref, Z, Z0 : Real) return Result;
    --  speed_met*(delta_met/z_met)^alpha_met*(z/delta)^alpha.
    --  Invalid_Input: speed_met, z_met, alpha_met, delta_met, z, alpha,
    --  delta. No_Value: overflow.
