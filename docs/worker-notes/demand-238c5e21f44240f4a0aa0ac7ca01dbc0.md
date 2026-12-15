@@ -32,3 +32,4 @@ System git produces a valid POSIX tar archive; the launcher shim caused the fail
 The second full gate run is in progress with the read-only system git binary. Existing build artifacts should keep repeat checks short.
 The repeat gate run passed prerequisites and repeated Rust checks using cached builds. Waiting for binding checks and the standalone Go archive check with system git.
 Repeat Rust, ARM64, C and WebAssembly checks passed; Python tests are running again. The three pre-existing Python lint findings remain outside this task scope.
+The standalone Go module check passed with system git, confirming a launcher shim issue. The repeat gate reached Ada checks after Python and Go checks passed.
