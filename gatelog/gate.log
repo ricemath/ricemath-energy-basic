@@ -3124,3 +3124,7 @@ all doctests ran in 0.86s; merged doctests compilation took 0.84s
 == WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)
    Compiling libm v0.2.16
    Compiling ricemath-energy-basic v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-131992-0ed1d145578a4fd088f166244a506bf4/demand-9659355f34a6438aa4b84db5c287dcff-20261215-075549/work)
+   Compiling ricemath-energy-basic-capi v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-131992-0ed1d145578a4fd088f166244a506bf4/demand-9659355f34a6438aa4b84db5c287dcff-20261215-075549/work/capi)
+   Compiling ricemath-energy-basic-wasm v0.1.1 (/home/kevin/.cache/skybuild-keeper-runs/run-131992-0ed1d145578a4fd088f166244a506bf4/demand-9659355f34a6438aa4b84db5c287dcff-20261215-075549/work/wasm)
+    Finished `release` profile [optimized] target(s) in 6.58s
+types check: 3 exports, 3 declarations, 67 members match
