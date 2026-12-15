@@ -245,6 +245,45 @@ procedure Run_Tests is
       Assert (Cursor > 0, "callback was used");
    end Check_Replay;
 
+   --  Given valid O and corrupt X, replay must reject the independent route.
+   procedure Test_Replay_Guards (F : in out Fixture) is
+      pragma Unreferenced (F);
+      package R is new Fixture_Support.Reals (Long_Float);
+      T : Fixture_Support.Table := Fixture_Support.Read ("tests/fixtures/values.tsv");
+      Item : Fixture_Support.Row := T.Rows (1);
+      Stats : R.Report;
+      function Evaluate
+        (Variant : String; A : R.Numbers.Vector; L : R.Lists.Vector) return R.Result
+      is
+         pragma Unreferenced (Variant, A, L);
+      begin
+         return (Value => Fixture_Support.Number
+           (Fixture_Support.Field (T, Item, "o")), Error => (Kind => Ok));
+      end Evaluate;
+      procedure Reject (Needle : String) is
+      begin
+         Stats := R.Replay (T, Fixture_Support.Field (T, Item, "function"),
+                            Evaluate'Access);
+         Assert (False, "corrupt replay accepted");
+      exception
+         when E : Fixture_Support.Fixture_Error =>
+            Assert (Ada.Strings.Fixed.Index
+              (Ada.Exceptions.Exception_Message (E), Needle) > 0, "error detail");
+      end Reject;
+   begin
+      T.Rows.Clear;
+      Item.Fields.Replace_Element (9, Long_Float'Image
+        (Fixture_Support.Number (Fixture_Support.Field (T, Item, "o")) + 1.0));
+      T.Rows.Append (Item);
+      Reject ("failed rows:");
+      Item.Fields.Replace_Element (3, "bad");
+      T.Rows.Replace_Element (1, Item);
+      Reject ("line" & Item.Line'Image);
+      Item.Fields.Replace_Element (3, "");
+      T.Rows.Replace_Element (1, Item);
+      Reject ("line" & Item.Line'Image);
+   end Test_Replay_Guards;
+
    procedure Test_Replay (F : in out Fixture) is
       pragma Unreferenced (F);
       procedure Check_Float is new Check_Replay (Float);
@@ -269,6 +308,7 @@ procedure Run_Tests is
       S.Add_Test (Caller.Create ("Float helpers", Test_Float_Helpers'Unrestricted_Access));
       S.Add_Test (Caller.Create ("Reader errors", Test_Reader_Errors'Unrestricted_Access));
       S.Add_Test (Caller.Create ("Replay", Test_Replay'Unrestricted_Access));
+      S.Add_Test (Caller.Create ("Replay guards", Test_Replay_Guards'Unrestricted_Access));
       return S;
    end Suite;
 

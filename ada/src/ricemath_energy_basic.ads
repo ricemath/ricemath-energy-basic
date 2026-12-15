@@ -55,7 +55,9 @@ is
    --  Elementary functions use the Ada runtime. Arithmetic stays in Real.
    generic
       type Real is digits <>;
-   package Generic_Float_Helpers is
+   package Generic_Float_Helpers with
+       SPARK_Mode => Off  --  Rounded arithmetic is outside SPARK.
+   is
       package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
       Zero            : constant Real := 0.0;
       One             : constant Real := 1.0;
@@ -89,7 +91,9 @@ is
       is (Math.Exp (V));
       --  The sinh form keeps small increments without subtraction from one.
       function Exp_M1 (V : Real) return Real
-      is (if abs V > 0.5
+      is (if abs V < Epsilon
+          then V
+          elsif abs V > 0.5
           then Math.Exp (V) - 1.0
           else (2.0 * Math.Sinh (V * 0.5)) * Math.Exp (V * 0.5));
       function Ln (V : Real) return Real
