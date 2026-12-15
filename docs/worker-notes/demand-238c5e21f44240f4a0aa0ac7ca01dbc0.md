@@ -48,3 +48,4 @@ Final run: WebAssembly replay and Python ctypes tests passed again. Wheel, exten
 About five minutes remain. All task implementation and focused tests are complete; the final full gate is through Python and Go checks and will continue through Perl, Octave, Excel and Wine.
 - 2026-12-15T06:00:30Z launcher: no commit for 61 s; 2114 s elapsed. Files changed so far: .github/workflows/gate-prerequisites.mjs, .github/workflows/gate-setup.sh, .github/workflows/release.yml, ada/src/ricemath_energy_basic.ads, ada/tests/fixture_support.adb, ada/tests/fixture_support.ads, ada/tests/run_tests.adb, docs/worker-notes/demand-238c5e21f44240f4a0aa0ac7ca01dbc0.md, rust-toolchain.toml.
 Final run: standalone Go passed again; Perl checks are running after unchanged Ada skips. No pending implementation changes remain.
+Final run: Perl checkout/distribution tests and MATLAB style checks passed again. The remaining checks are Octave, Excel and Wine.
