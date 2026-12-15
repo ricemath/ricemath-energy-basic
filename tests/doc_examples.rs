@@ -41,11 +41,7 @@ fn readme_fits_the_narrow_column() {
     let mut language = None;
     for line in include_str!("../README.md").lines() {
         if let Some(rest) = line.strip_prefix("```") {
-            language = if language.is_none() {
-                Some(rest)
-            } else {
-                None
-            };
+            language = if language.is_none() { Some(rest) } else { None };
         } else if language == Some("rust") {
             assert!(line.chars().count() <= 72, "long line: {line}");
         } else if language.is_none() && line.starts_with('|') {
