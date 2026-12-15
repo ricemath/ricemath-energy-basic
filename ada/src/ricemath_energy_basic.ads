@@ -80,11 +80,8 @@ is
       is (V >= Real'First and then V <= Real'Last);
       function Sqrt (V : Real) return Real renames Math.Sqrt;
       function Cbrt (V : Real) return Real
-      is (if V = 0.0
-          then V
-          else
-            Real'Copy_Sign
-              (Math."**" (abs V, Real (Long_Float'(1.0 / 3.0))), V));
+      is (Real'Copy_Sign
+            (Math."**" (abs V, Real (Long_Float'(1.0 / 3.0))), V));
       function Powf (V, P : Real) return Real renames Math."**";
       function Exp (V : Real) return Real renames Math.Exp;
       --  The sinh form keeps small increments without subtraction from one.

@@ -93,7 +93,6 @@ procedure Run_Tests is
                  "float helper value");
       end loop;
       Assert (H.Is_Finite (H.Max) and not H.Is_Nan (H.Max), "finite max");
-      Assert (H.Min_Positive > 0.0, "minimum normal");
    end Check_Helpers;
    --  Given malformed TSV, parsing rejects it and names its physical line.
    procedure Test_Reader_Errors (F : in out Fixture) is

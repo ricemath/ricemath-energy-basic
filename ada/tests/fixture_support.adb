@@ -72,13 +72,8 @@ package body Fixture_Support is
       return Parse (To_String (Text));
    end Read;
    function Field (T : Table; R : Row; Name : String) return String is
-      I : constant Natural := T.Columns.Find_Index (Name);
-   begin
-      if I = 0 then
-         raise Fixture_Error with "no column " & Name;
-      end if;
-      return R.Fields (I);
-   end Field;
+     (if T.Columns.Contains (Name) then R.Fields (T.Columns.Find_Index (Name))
+      else raise Fixture_Error with "no column " & Name);
    generic
       type Real is digits <>;
    function Scalar (Text : String) return Real;
