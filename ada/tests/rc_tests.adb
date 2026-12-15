@@ -1,7 +1,5 @@
 with AUnit.Assertions;
 with Fixture_Support;
-with Ricemath_Energy_Basic.F32_Rc;
-with Ricemath_Energy_Basic.F64_Rc;
 with Ricemath_Energy_Basic.Generic_Rc1;
 with Ricemath_Energy_Basic.Generic_Rc2;
 
@@ -12,14 +10,14 @@ package body Rc_Tests with SPARK_Mode => Off is
 
    generic
       type Real is digits <>;
-      with package A is new Generic_Rc1 (Real);
-      with package B is new Generic_Rc2 (Real);
    package Checks is
       procedure Replay;
       procedure Properties;
    end Checks;
 
    package body Checks is
+      package A is new Generic_Rc1 (Real);
+      package B is new Generic_Rc2 (Real);
       package R is new Fixture_Support.Reals (Real);
       package H is new Generic_Float_Helpers (Real);
       Current : Natural := 1;
@@ -27,7 +25,7 @@ package body Rc_Tests with SPARK_Mode => Off is
         ("tests/fixtures/values" & (if Real'Size = 32 then "_f32" else "") & ".tsv");
 
       function Net (V : R.Numbers.Vector) return B.K.Two_Node
-      is (V (1), V (2), V (3), V (4), V (5));
+      is (B.K.Two_Node'(V (1), V (2), V (3), V (4), V (5)));
 
       function One (V : A.Result) return R.Result is (V.Value, V.Error);
 
@@ -68,8 +66,10 @@ package body Rc_Tests with SPARK_Mode => Off is
       procedure Properties is
          Ss : constant A.Result := A.Steady (0.01, 0.0, 100.0);
          Z  : constant Real := 0.0;
-         N  : constant B.K.Two_Node := (1.0, 1.0, 0.0, 1.0, 0.0);
+         N  : constant B.K.Two_Node := B.K.Two_Node'(1.0, 1.0, 0.0, 1.0, 0.0);
+         Inf : Real := H.Max;
       begin
+         Inf := Inf * Inf;
          --  step_limits: dt = 0 keeps t0; a long step reaches the steady value.
          Assert (A.Step (0.01, 1.0E5, Z, 12.5, Z, 100.0).Value = 12.5, "dt zero");
          Assert (abs (A.Step (0.01, 1.0E5, 1.0E9, 12.5, Z, 100.0).Value - Ss.Value) < 1.0E-5,
@@ -83,13 +83,13 @@ package body Rc_Tests with SPARK_Mode => Off is
          Assert (Bad (A.Heat_For_Setpoint (1.0, 1.0, Z, Z, Z, 1.0).Error, "dt"), "dt positive");
          Assert (A.Time_Constant (H.Max, H.Max).Error.Kind = No_Value, "overflow");
          Assert (B.Steady (N, 0.0, 0.0, 0.0).Error.Kind = No_Value, "no path");
-         Assert (Bad (B.Time_Constants ((Z, 1.0, 0.0, 0.0, 0.0)).Error, "c_air"), "c_air");
-         Assert (Bad (B.Step (N, 1.0, [H.Max * 2.0, Z], Z, Z, Z).Error, "state"), "state");
+         Assert (Bad (B.Time_Constants (B.K.Two_Node'(Z, 1.0, 0.0, 0.0, 0.0)).Error, "c_air"), "c_air");
+         Assert (Bad (B.Step (N, 1.0, [Inf, Z], Z, Z, Z).Error, "state"), "state");
       end Properties;
    end Checks;
 
-   package F32 is new Checks (Float, Ricemath_Energy_Basic.F32_Rc.One, Ricemath_Energy_Basic.F32_Rc.Two);
-   package F64 is new Checks (Long_Float, Ricemath_Energy_Basic.F64_Rc.One, Ricemath_Energy_Basic.F64_Rc.Two);
+   package F32 is new Checks (Float);
+   package F64 is new Checks (Long_Float);
 
    procedure Replay is
    begin
