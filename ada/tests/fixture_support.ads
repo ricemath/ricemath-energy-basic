@@ -1,7 +1,6 @@
 with Ada.Containers.Indefinite_Vectors;
 with Ada.Containers.Vectors;
 with Ricemath_Energy_Basic;
-
 --  Test-only TSV reader and replay with the Rust and Go comparison rules.
 package Fixture_Support with SPARK_Mode => Off is
    --  Test containers and floating-point comparisons are outside SPARK.
@@ -21,7 +20,6 @@ package Fixture_Support with SPARK_Mode => Off is
    function Field (T : Table; R : Row; Name : String) return String;
    function Number (Text : String) return Long_Float;
    function Split (Text : String; Separator : Character) return Strings.Vector;
-
    generic
       type Real is digits <>;
    package Reals is

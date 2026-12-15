@@ -5,12 +5,10 @@ with Ada.Unchecked_Conversion;
 with Interfaces;
 with System;
 with Ada.Exceptions;
-
 package body Fixture_Support is
    use Ada.Strings.Unbounded;
    use Ada.Characters.Latin_1;
    use type Ada.Containers.Count_Type;
-
    function Split (Text : String; Separator : Character) return Strings.Vector is
       Parts : Strings.Vector;
       Start : Positive := Text'First;
@@ -24,7 +22,6 @@ package body Fixture_Support is
       Parts.Append (Text (Start .. Text'Last));
       return Parts;
    end Split;
-
    function Parse (Text : String) return Table is
       T : Table;
       Line : Positive := 1;
@@ -57,7 +54,6 @@ package body Fixture_Support is
       end if;
       return T;
    end Parse;
-
    function Read (Path : String) return Table is
       File : Ada.Text_IO.File_Type;
       Text : Unbounded_String;
@@ -75,7 +71,6 @@ package body Fixture_Support is
       Ada.Text_IO.Close (File);
       return Parse (To_String (Text));
    end Read;
-
    function Field (T : Table; R : Row; Name : String) return String is
       I : constant Natural := T.Columns.Find_Index (Name);
    begin
@@ -84,11 +79,9 @@ package body Fixture_Support is
       end if;
       return R.Fields (I);
    end Field;
-
    generic
       type Real is digits <>;
    function Scalar (Text : String) return Real;
-
    function Scalar (Text : String) return Real is
       use type Interfaces.Unsigned_64;
       use type System.Bit_Order;
@@ -117,25 +110,31 @@ package body Fixture_Support is
       when Constraint_Error =>
          raise Fixture_Error with "bad number " & Text;
    end Scalar;
-
    function Read_Number is new Scalar (Long_Float);
    function Number (Text : String) return Long_Float renames Read_Number;
-
    package body Reals is
       package Helpers is new Ricemath_Energy_Basic.Generic_Float_Helpers (Real);
       use Ricemath_Energy_Basic;
       function Convert is new Scalar (Real);
-
       function Args (Text : String) return Numbers.Vector is
+         Values : Numbers.Vector;
       begin
-         return (if Text = "-" then Numbers.Empty_Vector else
-           Numbers.Vector'[for Part of Fixture_Support.Split (Text, ';') => Convert (Part)]);
+         if Text /= "-" then
+            for Part of Split (Text, ';') loop
+               Values.Append (Convert (Part));
+            end loop;
+         end if;
+         return Values;
       end Args;
       function Slices (Text : String) return Lists.Vector is
+         Values : Lists.Vector;
       begin
-         return (if Text = "-" then Lists.Empty_Vector else
-           Lists.Vector'[for Part of Fixture_Support.Split (Text, '|') =>
-             Args ((if Part = "()" then "-" else Part))]);
+         if Text /= "-" then
+            for Part of Split (Text, '|') loop
+               Values.Append (Args ((if Part = "()" then "-" else Part)));
+            end loop;
+         end if;
+         return Values;
       end Slices;
       function Check_Row (T : Table; R : Row; Got : Result) return Boolean is
          function Get (Name : String) return String is (Field (T, R, Name));
@@ -158,7 +157,6 @@ package body Fixture_Support is
          X := (if Get ("x") = "-" then O else Num ("x"));
          return abs (Y - O) <= Bound and then abs (Y - X) <= Bound + abs (X - O);
       end Check_Row;
-
       function Replay
         (T : Table; Name : String;
          Evaluate : not null access function
