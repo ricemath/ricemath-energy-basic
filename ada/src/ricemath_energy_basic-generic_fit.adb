@@ -77,8 +77,10 @@ is
          Dx := Point (X'First + J) - Mx; Dy := Value (Y'First + J) - My;
          Xx := Xx + Dx * Dx; Xy := Xy + Dx * Dy; Yy := Yy + Dy * Dy;
       end loop;
-      if Xx = 0.0 then return ([others => 0.0],
-         Missing ((if Logs then Equal'Access else Spread'Access))); end if;
+      if Xx = 0.0 then
+         return ([others => 0.0],
+                 Missing ((if Logs then Equal'Access else Spread'Access)));
+      end if;
       N := Xy / Xx;
       R2 := (if Yy = 0.0 then 1.0 else (Xy * Xy) / (Xx * Yy));
       if R2 > 1.0 then R2 := 1.0; end if;
