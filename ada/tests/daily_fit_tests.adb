@@ -21,7 +21,7 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
       package R is new Fixture_Support.Reals (Real);
       Current : Natural := 1;
       Names : constant Fixture_Support.Strings.Vector := Fixture_Support.Split
-        ("hdd_mean;cdd_mean;hdd_met_office;cdd_met_office;power_law_fit;hdd_single_triangle;cdd_single_triangle;hdd_double_triangle;cdd_double_triangle;degree_day_regression;variable_base_fit", ';');
+        ("hdd_mean;cdd_mean;hdd_met_office;cdd_met_office;power_law_fit;hdd_single_triangle;cdd_single_triangle;hdd_double_triangle;cdd_double_triangle;degree_day_regression", ';');
       T : constant Fixture_Support.Table := Fixture_Support.Read ("tests/fixtures/values" &
          (if Real'Size = 32 then "_f32" else "") & ".tsv");
       function Arr (V : R.Numbers.Vector) return F.Real_Array is
@@ -38,11 +38,10 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
             begin return ((if Variant = "c" then Fit.Value.C elsif Variant = "n" then Fit.Value.N
                         else Fit.Value.R_Squared), Fit.Error); end;
          end if;
-         if Current >= 10 then
+         if Current = 10 then
             declare Kind : constant Degree_Day_Kind := (if Variant (Variant'First) = 'h' then Heating else Cooling);
-               Fit : constant F.Vector_Result := (if Current = 10 then
-                 F.Degree_Day_Regression (Arr (L (1)), Arr (L (2)), A (1), Kind) else
-                 F.Variable_Base_Fit (Arr (L (1)), Arr (L (2)), Kind, A (1), A (2), Natural (Real'(A (3)))));
+               Fit : constant F.Vector_Result :=
+                 F.Degree_Day_Regression (Arr (L (1)), Arr (L (2)), A (1), Kind));
             begin return (Fit.Value (Integer'Value (Variant (Variant'Last .. Variant'Last))), Fit.Error); end;
          end if;
          V := (if Current = 8 then D.Hdd_Double_Triangle (A (1), A (2), A (3), A (4))
@@ -94,10 +93,9 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
          Ada.Text_IO.Close (File);
          for Name of Split ((if Stem = "triangle" then
            "hdd_single_triangle;cdd_single_triangle;hdd_double_triangle;cdd_double_triangle"
-           else "degree_day_regression;variable_base_fit"), ';') loop
+           else "degree_day_regression"), ';') loop
             Current := Names.Find_Index (Name);
             Assert (R.Replay (Rows, Name, Evaluate'Access) > 0, Name);
-         end loop;
          Assert (Count = (if Stem = "triangle" then 232 elsif Real'Size = 32 then 66 else 74), "extra row count");
       end Extra;
       procedure Replay is

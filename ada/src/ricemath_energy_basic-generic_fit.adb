@@ -8,9 +8,6 @@ is
    T_N : aliased constant String := "t_mean";
    E_N : aliased constant String := "energy";
    B_N : aliased constant String := "base";
-   Lo_N : aliased constant String := "base_lo";
-   Hi_N : aliased constant String := "base_hi";
-   S_N : aliased constant String := "steps";
    Fin : aliased constant String := "must be finite";
    Pos : aliased constant String := "must be finite and greater than 0";
    Two : aliased constant String := "needs at least 2 points";
@@ -19,10 +16,7 @@ is
    T_Len : aliased constant String := "must have the length of t_mean";
    Equal : aliased constant String := "all dp are equal";
    Spread : aliased constant String := "degrees have no spread";
-   No_Base : aliased constant String := "no base has spread";
    Overflow : aliased constant String := "overflow";
-   Hi_Why : aliased constant String := "must be greater than base_lo";
-   S_Why : aliased constant String := "needs at least 2";
    function Bad (N, Why : Text) return Error
    is (Invalid_Input, N, Why);
    function Missing (Why : Text) return Error is (No_Value, Why);
@@ -109,49 +103,4 @@ is
       if V.Error.Kind = Ok then V.Error := Finish (V.Value); end if;
       return V;
    end Degree_Day_Regression;
-   function Variable_Base_Fit
-     (T_Mean, Energy : Real_Array; Kind : Degree_Day_Kind;
-      Base_Lo, Base_Hi : Real; Steps : Natural) return Vector_Result is
-      E : Error := Pair (T_Mean, Energy, False);
-      Count, Index, Best : Real := 0.0;
-      Top : Real := -1.0;
-      Width, Base, A, B, C, D : Real; V : Vec;
-      Ratio : constant Real := (H.Sqrt (Real (Long_Float'(5.0))) - 1.0) * 0.5;
-      function At_Base (Base : Real) return Vec
-      is (Line (T_Mean, Energy, False, Base, Kind));
-      function Score (Base : Real) return Real
-      is (declare R : constant Vec := At_Base (Base);
-          begin (if R.Error.Kind = Ok then R.Value (3) else -1.0));
-   begin
-      if E.Kind = Ok then E := Check (Lo_N'Access, Base_Lo); end if;
-      if E.Kind = Ok then E := Check (Hi_N'Access, Base_Hi); end if;
-      if E.Kind = Ok and then Base_Hi <= Base_Lo then
-         E := Bad (Hi_N'Access, Hi_Why'Access);
-      end if;
-      if E.Kind = Ok and then Steps < 2 then
-         E := Bad (S_N'Access, S_Why'Access);
-      end if;
-      if E.Kind /= Ok then return ([others => 0.0], E); end if;
-      for J in 1 .. Steps loop Count := Count + 1.0; end loop;
-      Width := (Base_Hi - Base_Lo) / Count;
-      for J in 0 .. Steps loop
-         Base := (if J = Steps then Base_Hi else Base_Lo + Index * Width);
-         Index := Index + 1.0; V := At_Base (Base);
-         if V.Error.Kind = Ok and then (Top = -1.0 or else V.Value (3) > Top)
-         then Best := Base; Top := V.Value (3); end if;
-      end loop;
-      if Top = -1.0 then
-         return ([others => 0.0], Missing (No_Base'Access));
-      end if;
-      A := Real'Max (Best - Width, Base_Lo);
-      B := Real'Min (Best + Width, Base_Hi);
-      for J in 1 .. 60 loop
-         C := B - (B - A) * Ratio; D := A + (B - A) * Ratio;
-         if Score (C) > Score (D) then B := D; else A := C; end if;
-      end loop;
-      V := At_Base ((A + B) * 0.5);
-      if V.Error.Kind /= Ok then return V; end if;
-      V.Value := [(A + B) * 0.5, V.Value (1), V.Value (2), V.Value (3)];
-      V.Error := Finish (V.Value); return V;
-   end Variable_Base_Fit;
 end Ricemath_Energy_Basic.Generic_Fit;

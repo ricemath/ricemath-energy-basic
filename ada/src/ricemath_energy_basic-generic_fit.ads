@@ -9,7 +9,7 @@ is
    type Fit_Result is record Value : Kinds.Power_Law_Fit := (0.0, 0.0, 0.0);
       Error : Ricemath_Energy_Basic.Error;
    end record;
-   --  Regression: [intercept, slope, r_squared, 0]. Search: [base, line].
+   --  Regression: [intercept, slope, r_squared, 0].
    type Vector_Result is record Value : Real_Array (1 .. 4) := [others => 0.0];
       Error : Ricemath_Energy_Basic.Error;
    end record;
@@ -27,12 +27,4 @@ is
    function Degree_Day_Regression
      (T_Mean, Energy : Real_Array; Base : Real; Kind : Degree_Day_Kind)
       return Vector_Result;
-   --  Maximize r2 on steps+1 grid bases, first largest wins; refine the two
-   --  adjacent intervals with 60 golden-section steps. Units: temperature,
-   --  energy, energy/degree, 1. Series checks as above, then finite base_lo,
-   --  finite base_hi > base_lo, then steps >= 2; Invalid_Input names input.
-   --  No_Value: no base has spread, final degrees have no spread, or overflow.
-   function Variable_Base_Fit (T_Mean, Energy   : Real_Array;
-      Kind             : Degree_Day_Kind; Base_Lo, Base_Hi : Real;
-      Steps            : Natural) return Vector_Result;
 end Ricemath_Energy_Basic.Generic_Fit;
