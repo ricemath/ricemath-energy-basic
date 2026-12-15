@@ -97,3 +97,13 @@ fn wrong_length_errors_and_writes_nothing() {
     assert!(e("out", 2).unwrap_err().to_string().contains("out"));
     assert_eq!(batch_kernel(), "scalar");
 }
+
+#[test]
+fn dispatch_matches_processor_and_feature() {
+    let mut expected = "scalar";
+    #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
+    if std::is_x86_feature_detected!("avx2") {
+        expected = "avx2";
+    }
+    assert_eq!(batch_kernel(), expected);
+}
