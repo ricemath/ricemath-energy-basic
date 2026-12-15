@@ -29,3 +29,4 @@ Go race tests and benchmark smoke runs passed. Go cross builds are running; all 
 The full gate exited 2 at the Go standalone-module archive check: tar rejected git archive output. All SIMD/ARM64 checks passed. Inspecting the scoped gate step for an environment-safe fix.
 The gate used the launcher git shim for git archive. Testing the read-only system git binary to distinguish shim behavior from a repository defect.
 System git produces a valid POSIX tar archive; the launcher shim caused the failure. Rerunning the unchanged gate with system git first in PATH; no gate behavior is weakened.
+The second full gate run is in progress with the read-only system git binary. Existing build artifacts should keep repeat checks short.
