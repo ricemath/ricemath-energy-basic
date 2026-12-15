@@ -10,12 +10,13 @@ pub(crate) const CHUNK: usize = 64;
 ///
 /// # Usage
 ///
-/// Use it to log or test which kernel runs. It is `"avx2"` when SIMD is enabled and AVX2 is available.
+/// Use it to log or test which kernel runs. With SIMD enabled it is `"neon"` on ARM64,
+/// or `"avx2"` when AVX2 is available.
 ///
 /// # Examples
 ///
 /// ```
-/// assert!(["scalar", "avx2"].contains(&ricemath_energy_basic::batch_kernel()));
+/// assert!(["scalar", "avx2", "neon"].contains(&ricemath_energy_basic::batch_kernel()));
 /// ```
 ///
 /// # See also
@@ -25,7 +26,11 @@ pub(crate) const CHUNK: usize = 64;
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
     if crate::simd::available() {
-        return "avx2";
+        return if cfg!(target_arch = "aarch64") {
+            "neon"
+        } else {
+            "avx2"
+        };
     }
     "scalar"
 }

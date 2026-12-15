@@ -7,11 +7,11 @@ import test, { after } from 'node:test';
 
 const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
 const tools = (
-  'c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint ' +
+  'aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint ' +
   'mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove ' +
-  'python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'
+  'python3 qemu-aarch64-static ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'
 ).split(' ');
-const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
+const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
 const temporaryRoots = [];
 after(() => {
@@ -322,6 +322,8 @@ const providers = {
   'build-essential': ['c++', 'cc', 'g++', 'gcc'],
   'clang-tidy': ['clang-tidy'],
   cppcheck: ['cppcheck'],
+  'gcc-aarch64-linux-gnu': ['aarch64-linux-gnu-gcc'],
+  'qemu-user-static': ['qemu-aarch64-static', '"$QEMU_AARCH64"'],
   'gcc-mingw-w64-x86-64': ['x86_64-w64-mingw32-gcc'],
   'libffi-platypus-perl': ['FFI::Platypus'],
   'libperl-critic-perl': ['perlcritic'],
