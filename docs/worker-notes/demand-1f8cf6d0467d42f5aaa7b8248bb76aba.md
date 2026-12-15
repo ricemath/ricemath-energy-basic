@@ -26,3 +26,4 @@ Python checks passed again. The rerun has returned to Go, where I will verify th
 System git resolved the standalone Go archive failure. The gate passed Perl syntax, Pod::Checker, perlcritic and perltidy, and has reached the full Perl suite.
 The full Perl suite and the gate's standalone CPAN tarball test passed, including t/22-pod.t. The gate is now completing MATLAB/Octave and later checks.
 The gate remains active after the successful Perl checks. I am waiting for the remaining MATLAB/Octave and Excel checks; the assigned implementation is complete.
+Octave package checks are taking longer than the Perl checks. I am checking process progress while allowing the unchanged gate to finish.
