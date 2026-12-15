@@ -46,3 +46,4 @@ The gate is still in Octave. I am checking the final Wine invocation so the earl
 The gate overrides Wine's runtime path internally. I will verify the generated runtime directory and the exact harness call while the Octave stage continues.
 - 2026-12-15T00:47:08Z launcher: no commit for 60 s; 2095 s elapsed. Files changed so far: docs/worker-notes/demand-1f8cf6d0467d42f5aaa7b8248bb76aba.md, perl/MANIFEST, perl/lib/Math/RiceMath/EnergyBasic.pm, perl/t/22-pod.t.
 About five minutes remain. Wine still fails in a direct harness check despite corrected generated-directory permissions; the completed Perl work and passing tests are preserved while I check the final environment limitation.
+Wine also fails with a short writable runtime path and still selects read-only /run/user/1000. This is the remaining full-gate environment blocker; all requested Perl implementation and tests are complete.
