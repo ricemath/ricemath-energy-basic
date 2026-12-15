@@ -79,7 +79,8 @@ is
        then (Value => V, Error => (Kind => Ok))
        else
          (Value => 0.0,
-          Error => (Kind => No_Value, No_Value_Reason => Why_Overflow'Access)));
+          Error =>
+            (Kind => No_Value, No_Value_Reason => Why_Overflow'Access)));
 
    function Stack_Pressure
      (Rho_Out, G, Height, T_In, T_Out : Real) return Result
