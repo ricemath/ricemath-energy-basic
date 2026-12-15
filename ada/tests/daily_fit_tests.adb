@@ -189,6 +189,36 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
    begin Narrow.Replay; Wide.Replay;
    end Replay;
    procedure Properties is
-   begin Narrow.Properties; Wide.Properties;
+      package N renames F32_Daily_Fit;
+      package W renames F64_Daily_Fit;
+      P : constant W.Fit.Real_Array := [10.0, 20.0, 30.0, 40.0, 50.0];
+      Q : W.Fit.Real_Array (P'Range);
+      P32, Q32 : N.Fit.Real_Array (P'Range);
+      package H is new Generic_Float_Helpers (Long_Float);
+   begin
+      Narrow.Properties; Wide.Properties;
+      for I in P'Range loop
+         Q (I) := 0.3 * H.Powf (P (I), 0.6); P32 (I) := Float (P (I)); Q32 (I) := Float (Q (I));
+      end loop;
+      declare
+         A : constant N.Fit.Fit_Result := N.Fit.Power_Law_Fit (P32, Q32);
+         B : constant W.Fit.Fit_Result := W.Fit.Power_Law_Fit (P, Q);
+      begin
+         Assert (abs (Long_Float (A.Value.C) - B.Value.C) <= 1.0E-4 * abs B.Value.C and
+           abs (Long_Float (A.Value.N) - B.Value.N) <= 1.0E-4 * abs B.Value.N and
+           abs (Long_Float (A.Value.R_Squared) - B.Value.R_Squared) <= 1.0E-4 * abs B.Value.R_Squared,
+           "fit Float agrees with Long_Float");
+      end;
+      for I in 1 .. 3 loop
+         declare
+            Lo : constant Long_Float := (if I = 1 then -3.5 elsif I = 2 then 10.0 else 14.0);
+            Hi : constant Long_Float := (if I = 1 then 9.25 elsif I = 2 then 18.0 else 30.0);
+            Base : constant Long_Float := (if I = 3 then 18.0 else 15.5);
+         begin
+            Assert (abs (Long_Float (N.Daily.Hdd_Met_Office (Float (Lo), Float (Hi), Float (Base)).Value) -
+              W.Daily.Hdd_Met_Office (Lo, Hi, Base).Value) <= 8.0 * 2.0**(-23) * (abs Lo + abs Hi + abs Base),
+              "daily Float agrees with Long_Float");
+         end;
+      end loop;
    end Properties;
 end Daily_Fit_Tests;
