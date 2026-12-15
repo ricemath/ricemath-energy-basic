@@ -1,3 +1,5 @@
+with Ricemath_Energy_Basic.F32_Daily_Fit;
+with Ricemath_Energy_Basic.F64_Daily_Fit;
 with AUnit.Assertions;
 with Fixture_Support;
 with Ada.Characters.Latin_1;
@@ -12,10 +14,10 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
    use Ricemath_Energy_Basic;
    generic
       type Real is digits <>;
+      with package D is new Generic_Daily (Real);
+      with package F is new Generic_Fit (Real);
    procedure Check_Replay;
    procedure Check_Replay is
-      package D is new Generic_Daily (Real);
-      package F is new Generic_Fit (Real);
       package R is new Fixture_Support.Reals (Real);
       Current : Natural := 1;
       Names : constant Fixture_Support.Strings.Vector := Fixture_Support.Split
@@ -134,7 +136,7 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
             end;
          end loop;
          Ada.Text_IO.Close (File);
-         Assert (Count = (if Stem = "triangle" then 232 else 74), "extra row count");
+         Assert (Count = (if Stem = "triangle" then 232 else 74), Stem & " extra row count" & Count'Image);
       end Extra;
    begin
       for I in 1 .. 5 loop
@@ -146,8 +148,10 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
       Extra ("variable_base");
    end Check_Replay;
    procedure Replay is
-      procedure Narrow is new Check_Replay (Float);
-      procedure Wide is new Check_Replay (Long_Float);
+      procedure Narrow is new Check_Replay
+        (Float, F32_Daily_Fit.Daily, F32_Daily_Fit.Fit);
+      procedure Wide is new Check_Replay
+        (Long_Float, F64_Daily_Fit.Daily, F64_Daily_Fit.Fit);
    begin
       Narrow;
       Wide;
