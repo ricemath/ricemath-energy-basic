@@ -218,9 +218,7 @@ Single-precision form of L</cdd_mean>. Use the same call form, domains, result t
 
 =head2 cdd_met_office
 
-C<cdd_met_office($t_min, $t_max, $base)>. Cooling degree days, four-case method. C<t_min>, C<t_max> and C<base> are temperatures on one scale. C<t_max> must be at least C<t_min>. Returns scalar degree days. The common errors above apply.
-
-    my $value = cdd_met_office(5, 20, 15.5);
+C<cdd_met_office($t_min, $t_max, $base)>. Cooling degree days, four-case method. C<t_min>, C<t_max> and C<base> are temperatures on one scale. C<t_max> must be at least C<t_min>. Returns scalar degree days. The common errors above apply. Example: C<my $value = cdd_met_office(5, 20, 15.5);>.
 
 =head2 cdd_met_office_f32
 
@@ -228,9 +226,7 @@ Single-precision form of L</cdd_met_office>. Use the same call form, domains, re
 
 =head2 power_law_fit
 
-C<power_law_fit($dp, $q)>. Hash reference: C<c>, C<n>, C<r_squared> (log space). C<dp> and C<q> are arrays of the same length, with at least 2 positive values. Returns a hash with C<c>, C<n> and C<r_squared> in log space. Equal pressures give NoValue. The fitted exponent is not limited to (0, 1]. The common errors above apply.
-
-    my $value = power_law_fit([1, 4, 9], [2, 4, 6]);
+C<power_law_fit($dp, $q)>. Hash reference: C<c>, C<n>, C<r_squared> (log space). C<dp> and C<q> are arrays of the same length, with at least 2 positive values. Returns a hash with C<c>, C<n> and C<r_squared> in log space. Equal pressures give NoValue. The fitted exponent is not limited to (0, 1]. The common errors above apply. Example: C<my $value = power_law_fit([1, 4, 9], [2, 4, 6]);>.
 
 =head2 power_law_fit_f32
 
@@ -238,9 +234,7 @@ Single-precision form of L</power_law_fit>. Use the same call form, domains, res
 
 =head2 degree_day_regression
 
-C<degree_day_regression($t_mean, $energy, $base, $kind)>. Hash reference: C<intercept>, C<slope>, C<r_squared>. C<t_mean> and C<energy> are arrays of the same length, with at least 3 values for equal periods. C<base> is a temperature. C<kind> is 0 or 1. Returns a hash with C<intercept>, C<slope> and C<r_squared>. Degrees without spread give NoValue. The common errors above apply.
-
-    my $value = degree_day_regression([5, 10, 20], [23, 13, 3], 15, 0);
+C<degree_day_regression($t_mean, $energy, $base, $kind)>. Hash reference: C<intercept>, C<slope>, C<r_squared>. C<t_mean> and C<energy> are arrays of the same length, with at least 3 values for equal periods. C<base> is a temperature. C<kind> is 0 or 1. Returns a hash with C<intercept>, C<slope> and C<r_squared>. Degrees without spread give NoValue. The common errors above apply. Example: C<my $value = degree_day_regression([5, 10, 20], [23, 13, 3], 15, 0);>.
 
 =head2 degree_day_regression_f32
 
@@ -248,9 +242,7 @@ Single-precision form of L</degree_day_regression>. Use the same call form, doma
 
 =head2 variable_base_fit
 
-C<variable_base_fit($t_mean, $energy, $kind, $base_lo, $base_hi, $steps)>. Hash reference: C<base>, C<intercept>, C<slope>, C<r_squared>. C<t_mean> and C<energy> follow L</degree_day_regression>. C<kind> is 0 or 1. C<base_hi> must exceed C<base_lo>. C<steps> is an integer of at least 2. Returns a hash with C<base>, C<intercept>, C<slope> and C<r_squared>. No grid base with spread gives NoValue. A coarse grid can miss a narrow best base. The common errors above apply.
-
-    my $value = variable_base_fit([0, 5, 10, 14, 18, 22], [33, 23, 13, 5, 3, 3], 0, 5, 25, 20);
+C<variable_base_fit($t_mean, $energy, $kind, $base_lo, $base_hi, $steps)>. Hash reference: C<base>, C<intercept>, C<slope>, C<r_squared>. C<t_mean> and C<energy> follow L</degree_day_regression>. C<kind> is 0 or 1. C<base_hi> must exceed C<base_lo>. C<steps> is an integer of at least 2. Returns a hash with C<base>, C<intercept>, C<slope> and C<r_squared>. No grid base with spread gives NoValue. A coarse grid can miss a narrow best base. The common errors above apply. Example: C<my $value = variable_base_fit([0, 5, 10, 14, 18, 22], [33, 23, 13, 5, 3, 3], 0, 5, 25, 20);>.
 
 =head2 variable_base_fit_f32
 
