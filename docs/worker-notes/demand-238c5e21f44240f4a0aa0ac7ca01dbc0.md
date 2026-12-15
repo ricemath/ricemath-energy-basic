@@ -30,3 +30,4 @@ The full gate exited 2 at the Go standalone-module archive check: tar rejected g
 The gate used the launcher git shim for git archive. Testing the read-only system git binary to distinguish shim behavior from a repository defect.
 System git produces a valid POSIX tar archive; the launcher shim caused the failure. Rerunning the unchanged gate with system git first in PATH; no gate behavior is weakened.
 The second full gate run is in progress with the read-only system git binary. Existing build artifacts should keep repeat checks short.
+The repeat gate run passed prerequisites and repeated Rust checks using cached builds. Waiting for binding checks and the standalone Go archive check with system git.
