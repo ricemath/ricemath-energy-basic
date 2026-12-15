@@ -77,13 +77,12 @@ package body Fixture_Support is
    end Read;
 
    function Field (T : Table; R : Row; Name : String) return String is
+      I : constant Natural := T.Columns.Find_Index (Name);
    begin
-      for I in T.Columns.First_Index .. T.Columns.Last_Index loop
-         if T.Columns (I) = Name then
-            return R.Fields (I);
-         end if;
-      end loop;
-      raise Fixture_Error with "no column " & Name;
+      if I = 0 then
+         raise Fixture_Error with "no column " & Name;
+      end if;
+      return R.Fields (I);
    end Field;
 
    generic
@@ -153,7 +152,9 @@ package body Fixture_Support is
         (T : Table; R : Row; Got : Result; Stats : in out Report;
          Passed : out Boolean)
       is
-         Want : constant String := Field (T, R, "error");
+         function Get (Name : String) return String is (Field (T, R, Name));
+         function Num (Name : String) return Long_Float is (Number (Get (Name)));
+         Want : constant String := Get ("error");
          Y : Long_Float;
          O, Unit, Bound, Units : Long_Float;
       begin
@@ -164,26 +165,25 @@ package body Fixture_Support is
                 Want = "InvalidInput:" & Got.Error.Name.all);
             return;
          end if;
-         Passed := Got.Error.Kind = Ok;
-         if not Passed or else not Helpers.Is_Finite (Got.Value) then
+         if Got.Error.Kind /= Ok or else not Helpers.Is_Finite (Got.Value) then
             Passed := False;
             return;
          end if;
          Y := Long_Float (Got.Value);
-         O := Number (Field (T, R, "o"));
-         Unit := Long_Float (Helpers.Epsilon) * Number (Field (T, R, "scale"));
-         Bound := Number (Field (T, R, "k")) * Unit;
+         O := Num ("o");
+         Unit := Long_Float (Helpers.Epsilon) * Num ("scale");
+         Bound := Num ("k") * Unit;
          if Unit > 0.0 then
             Units := abs (Y - O) / Unit;
             if Long_Float_Helpers.Is_Finite (Units) then
                Stats.Worst := Long_Float'Max (Stats.Worst, Units);
             end if;
          end if;
-         Passed := not Helpers.Is_Nan (Got.Value) and then abs (Y - O) <= Bound;
-         if Field (T, R, "x") /= "-" then
+         Passed := abs (Y - O) <= Bound;
+         if Get ("x") /= "-" then
             Stats.X_Rows := Stats.X_Rows + 1;
             declare
-               X : constant Long_Float := Number (Field (T, R, "x"));
+               X : constant Long_Float := Num ("x");
             begin
                Passed := Passed and then abs (Y - X) <= Bound + abs (X - O);
             end;
@@ -197,7 +197,6 @@ package body Fixture_Support is
          return Report
       is
          Stats : Report;
-         Failures : Unbounded_String;
          Passed : Boolean;
       begin
          for R of T.Rows loop
@@ -207,20 +206,18 @@ package body Fixture_Support is
                   Check_Row (T, R, Evaluate
                     (Field (T, R, "variant"), Args (Field (T, R, "args")),
                      Slices (Field (T, R, "list"))), Stats, Passed);
+                  if not Passed then
+                     raise Fixture_Error with "failed rows";
+                  end if;
                exception
                   when E : Fixture_Error | Constraint_Error =>
                      raise Fixture_Error with "fixture line" & R.Line'Image
                        & ": " & Ada.Exceptions.Exception_Message (E);
                end;
-               if not Passed then
-                  Append (Failures, " line" & R.Line'Image);
-               end if;
             end if;
          end loop;
          if Stats.Rows = 0 then
             raise Fixture_Error with "no rows of " & Name;
-         elsif Length (Failures) > 0 then
-            raise Fixture_Error with "failed rows:" & To_String (Failures);
          end if;
          return Stats;
       end Replay;
