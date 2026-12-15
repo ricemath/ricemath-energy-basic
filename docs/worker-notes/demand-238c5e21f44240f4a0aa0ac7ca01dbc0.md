@@ -43,3 +43,4 @@ Octave completed successfully. The gate reached Excel add-in validation, with th
 The second gate run passed Excel (49 tests) and XLL build/lint, then Wine failed because /run/user/1000 is read-only. Rerunning with a private writable XDG_RUNTIME_DIR and system git; no repository gate changes.
 The third gate run uses writable temporary Wine runtime storage and system git. Repeating cached checks to obtain the required complete gate result.
 The final full run repeated ARM64 Clippy and QEMU tests successfully. The system-git and writable-Wine-runtime environment adjustments remain active.
+Final run: Rust, ARM64, docs, microcontroller and C checks passed again. WebAssembly and binding checks are underway; no source or fixture changes are needed.
