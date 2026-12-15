@@ -119,7 +119,7 @@ procedure Run_Tests is
    generic
       type Real is digits <>;
    procedure Check_Replay;
-   --  Given each fixture, all rows replay; corrupt values fail with line details.
+   --  Given either fixture, counts agree; replay rejects corrupt values by line.
    procedure Check_Replay is
       procedure Helpers is new Check_Helpers (Real);
       package R is new Fixture_Support.Reals (Real);
