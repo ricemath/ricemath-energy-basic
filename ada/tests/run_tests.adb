@@ -162,7 +162,7 @@ procedure Run_Tests is
       Reject ("a" & HT & "b" & LF & "x" & HT & HT & "y", "line 2");
       Reject ("# comment" & LF, "line 2");
       Reject ("", "line 1");
-      Reject (LF, "line 1");
+      Reject ("" & LF, "line 1");
    end Test_Reader_Errors;
 
    generic
@@ -172,7 +172,6 @@ procedure Run_Tests is
    --  Given fixture rows, replay accepts the oracle and rejects corrupt results.
    procedure Check_Replay is
       package R is new Fixture_Support.Reals (Real);
-      package H is new Generic_Float_Helpers (Real);
       T : constant Fixture_Support.Table := Fixture_Support.Read
         ("tests/fixtures/" &
          (if Real'Machine_Mantissa = 24 then "values_f32.tsv" else "values.tsv"));
@@ -180,6 +179,7 @@ procedure Run_Tests is
       Target : Positive := 1;
       Cursor : Natural := 0;
       Count : Natural := 0;
+      One : Fixture_Support.Table;
       Stats : R.Report;
       Wrong : aliased constant String := "wrong";
       function Evaluate
@@ -195,6 +195,10 @@ procedure Run_Tests is
             return (Value => 0.0, Error =>
               (Kind => Invalid_Input, Name => Wrong'Unrestricted_Access,
                Reason => Wrong'Unrestricted_Access));
+         elsif Want'Length > 13 and then Want (1 .. 13) = "InvalidInput:" then
+            return (Value => 0.0, Error => (Kind => Invalid_Input,
+              Name => new String'(Want (14 .. Want'Last)),
+              Reason => Wrong'Unrestricted_Access));
          elsif Want /= "-" then
             return (Value => 0.0, Error => (Kind => No_Value,
               No_Value_Reason => Wrong'Unrestricted_Access));
@@ -218,30 +222,27 @@ procedure Run_Tests is
       Assert (R.Slices ("-").Is_Empty, "absent slices");
       Assert (R.Slices ("()|()").Length = 2, "empty slices");
       Assert (R.Slices ("()") (1).Is_Empty, "empty slice content");
+      One.Columns := T.Columns;
       --  Replay each row separately, including optional X values and error names.
       for Item of T.Rows loop
          declare
-            One : Fixture_Support.Table := T;
-            Want : constant String := Fixture_Support.Field (T, Item, "error");
+            Name : constant String := Fixture_Support.Field (T, Item, "function");
          begin
             One.Rows.Clear;
             One.Rows.Append (Item);
-            if Want = "-" or else Want = "NoValue" then
-               Stats := R.Replay (One, Fixture_Support.Field (T, Item, "function"),
-                                  Evaluate'Access);
-               Count := Count + Stats.Rows;
-            end if;
+            Stats := R.Replay (One, Name, Evaluate'Access);
+            Count := Count + Stats.Rows;
             Target := Target + 1;
          end;
       end loop;
-      Assert (Count > 1000, "oracle replay coverage");
+      Assert (Count = 2286, "oracle replay coverage");
       Target := 1;
       Mode := 1;
       Reject (Fixture_Support.Field (T, T.Rows (Target), "function"));
       Mode := 2;
       Reject (Fixture_Support.Field (T, T.Rows (Target), "function"));
       Reject ("absent");
-      Assert (Cursor > 0 and H.Epsilon > 0.0, "callback was used");
+      Assert (Cursor > 0, "callback was used");
    end Check_Replay;
 
    procedure Test_Replay (F : in out Fixture) is
