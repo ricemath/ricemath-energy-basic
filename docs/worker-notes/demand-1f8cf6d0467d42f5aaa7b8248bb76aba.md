@@ -37,3 +37,4 @@ The gate passed Excel and reached XLL, then exited with status 1. I am checking 
 The XLL failure is environmental: Wine cannot create its server directory under read-only /run/user/1000. I will rerun with XDG_RUNTIME_DIR in a temporary writable directory and numerical-library threads limited to two.
 - 2026-12-15T00:39:02Z launcher: no commit for 60 s; 1609 s elapsed. Files changed so far: docs/worker-notes/demand-1f8cf6d0467d42f5aaa7b8248bb76aba.md, perl/MANIFEST, perl/lib/Math/RiceMath/EnergyBasic.pm, perl/t/22-pod.t.
 The final gate rerun uses writable Wine runtime storage and two numerical-library threads. I also started a fresh tarball check against the final POD formatting.
+The fresh unpacked tarball passes with the final POD formatting. The environment-corrected gate rerun has reached Python without a new failure.
