@@ -9,3 +9,5 @@ All 1,449 Perl checks passed in 27 seconds, including replay, examples and POD c
 Budget recheck: 360 net added lines versus 400 allowed. All 60 paired entries retain both examples; executable code is unchanged. Gate is in Python tests.
 Gate has reached the offline Python wheel checks; the Perl-only checks remain green. No additional code changes are needed.
 Full gate is continuing through binding checks; paired POD and all 1,449 Perl checks remain verified.
+Full gate stopped at unchanged Go isolation: git archive output was not a tar archive. Running the standalone CPAN build and unpacked tarball tests directly.
+Standalone distcheck and tarball build succeeded. A direct retry of git archive produced a valid tar archive, so the full gate is being retried unchanged.
