@@ -9,23 +9,23 @@ is
    package D is new Generic_Daily (Real);
    package S is new Generic_Sine (Real);
 
-   Name_Temps    : aliased constant String := "temps";
-   Name_Base     : aliased constant String := "base";
-   Name_Days     : aliased constant String := "days";
-   Name_Bin      : aliased constant String := "bin_temps";
-   Name_Hours    : aliased constant String := "hours";
-   Name_Lowest   : aliased constant String := "lowest";
-   Name_Width    : aliased constant String := "width";
-   Name_Ua       : aliased constant String := "ua";
-   Name_Balance  : aliased constant String := "balance";
-   Name_Eff      : aliased constant String := "efficiency";
-   Why_Finite    : aliased constant String := "must be finite";
-   Why_Positive  : aliased constant String :=
+   Name_Temps   : aliased constant String := "temps";
+   Name_Base    : aliased constant String := "base";
+   Name_Days    : aliased constant String := "days";
+   Name_Bin     : aliased constant String := "bin_temps";
+   Name_Hours   : aliased constant String := "hours";
+   Name_Lowest  : aliased constant String := "lowest";
+   Name_Width   : aliased constant String := "width";
+   Name_Ua      : aliased constant String := "ua";
+   Name_Balance : aliased constant String := "balance";
+   Name_Eff     : aliased constant String := "efficiency";
+   Why_Finite   : aliased constant String := "must be finite";
+   Why_Positive : aliased constant String :=
      "must be finite and greater than 0";
-   Why_Non_Neg   : aliased constant String := "must be finite and at least 0";
-   Why_Empty     : aliased constant String := "must not be empty";
-   Why_Match     : aliased constant String := "must match bin_temps length";
-   Why_Overflow  : aliased constant String := "overflow";
+   Why_Non_Neg  : aliased constant String := "must be finite and at least 0";
+   Why_Empty    : aliased constant String := "must not be empty";
+   Why_Match    : aliased constant String := "must match bin_temps length";
+   Why_Overflow : aliased constant String := "overflow";
 
    type Rule is (Finite, Positive, Non_Negative);
 

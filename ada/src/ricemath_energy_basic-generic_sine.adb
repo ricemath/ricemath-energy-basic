@@ -109,8 +109,7 @@ is
    end Cooling;
 
    --  Cutoff cooling after the checks; Vertical removes the capped part.
-   function Cutoff
-     (Lo, Hi, Base, Upper : Real; Vertical : Boolean) return Real
+   function Cutoff (Lo, Hi, Base, Upper : Real; Vertical : Boolean) return Real
    is
       Horizontal : constant Real :=
         Cooling (Lo, Hi, Base) - Cooling (Lo, Hi, Upper);
@@ -150,30 +149,30 @@ is
    function Hdd_Double_Sine
      (T_Min, T_Max, T_Min_Next, Base : Real) return Result
    is
-      E : constant Error :=
-        Day_Inputs (T_Min, T_Max, T_Min_Next, Base, True);
+      E : constant Error := Day_Inputs (T_Min, T_Max, T_Min_Next, Base, True);
    begin
       if E.Kind /= Ok then
          return (0.0, E);
       end if;
       return
         Finish
-          (H.Half * Heating (T_Min, T_Max, Base)
+          (H.Half
+           * Heating (T_Min, T_Max, Base)
            + H.Half * Heating (T_Min_Next, T_Max, Base));
    end Hdd_Double_Sine;
 
    function Cdd_Double_Sine
      (T_Min, T_Max, T_Min_Next, Base : Real) return Result
    is
-      E : constant Error :=
-        Day_Inputs (T_Min, T_Max, T_Min_Next, Base, True);
+      E : constant Error := Day_Inputs (T_Min, T_Max, T_Min_Next, Base, True);
    begin
       if E.Kind /= Ok then
          return (0.0, E);
       end if;
       return
         Finish
-          (H.Half * Cooling (T_Min, T_Max, Base)
+          (H.Half
+           * Cooling (T_Min, T_Max, Base)
            + H.Half * Cooling (T_Min_Next, T_Max, Base));
    end Cdd_Double_Sine;
 
@@ -204,7 +203,8 @@ is
       end if;
       return
         Finish
-          (H.Half * Cutoff (Lo, Hi, Base, Upper, Vertical)
+          (H.Half
+           * Cutoff (Lo, Hi, Base, Upper, Vertical)
            + H.Half * Cutoff (Next, Hi, Base, Upper, Vertical));
    end Double_Cutoff;
 
