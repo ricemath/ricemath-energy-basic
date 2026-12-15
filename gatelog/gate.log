@@ -3445,3 +3445,6 @@ MISS_HIT Metric Summary: 10 file(s) analysed, everything seems fine; 61 file(s) 
 
 == MATLAB: MEX gateway C lint
 2020 warnings generated.
+
+== MATLAB: mkoctfile --mex build and Octave tests
+    Finished `release` profile [optimized] target(s) in 0.01s
