@@ -1,0 +1,221 @@
+package body Ricemath_Energy_Basic.Generic_Infiltration
+  with SPARK_Mode => Off  --  Float arithmetic is outside SPARK.
+is
+   package H is new Generic_Float_Helpers (Real);
+
+   Why_Finite   : aliased constant String := "must be finite";
+   Why_Positive : aliased constant String := "must be finite and greater than 0";
+   Why_Non_Neg  : aliased constant String := "must be finite and at least 0";
+   Why_Exp      : aliased constant String := "must be greater than 0 and at most 1";
+   Why_Above    : aliased constant String := "must be greater than c_out";
+   Why_Flow     : aliased constant String := "Sherman-Grimsrud flow is not finite";
+   Why_Enhanced : aliased constant String := "enhanced flow is not finite";
+   Why_Ach      : aliased constant String := "air changes per hour is not finite";
+   Why_Rate     : aliased constant String := "air change rate is not finite";
+   Why_Points   : aliased constant String := "needs at least 2 points";
+   Why_Length   : aliased constant String := "must have the length of times";
+   Why_Equal    : aliased constant String := "must not all be equal";
+
+   N_Ela      : aliased constant String := "ela";
+   N_Dt       : aliased constant String := "dt";
+   N_Wind     : aliased constant String := "wind";
+   N_C_Stack  : aliased constant String := "c_stack";
+   N_C_Wind   : aliased constant String := "c_wind";
+   N_C        : aliased constant String := "c";
+   N_N        : aliased constant String := "n";
+   N_Shelter  : aliased constant String := "shelter";
+   N_Flow     : aliased constant String := "flow";
+   N_Volume   : aliased constant String := "volume";
+   N_C0       : aliased constant String := "c0";
+   N_C1       : aliased constant String := "c1";
+   N_C_Out    : aliased constant String := "c_out";
+   N_Times    : aliased constant String := "times";
+   N_Conc     : aliased constant String := "conc";
+   N_Rate     : aliased constant String := "rate";
+
+   type Rule is (Finite, Positive, Non_Negative);
+
+   --  The check of src/error.rs: Ok, or Invalid_Input with name and reason.
+   function Check (Name : Text; V : Real; R : Rule) return Error
+   is (if (case R is
+             when Finite       => H.Is_Finite (V),
+             when Positive     => H.Is_Finite (V) and then V > 0.0,
+             when Non_Negative => H.Is_Finite (V) and then V >= 0.0)
+       then (Kind => Ok)
+       else (Kind   => Invalid_Input,
+             Name   => Name,
+             Reason => (case R is
+                          when Finite       => Why_Finite'Access,
+                          when Positive     => Why_Positive'Access,
+                          when Non_Negative => Why_Non_Neg'Access)));
+
+   function Bad (Name, Why : Text) return Result
+   is (Value => 0.0,
+       Error => (Kind => Invalid_Input, Name => Name, Reason => Why));
+
+   function Fail (E : Error) return Result is (Value => 0.0, Error => E);
+
+   --  The finite check of src/error.rs: No_Value when V is not finite.
+   function Finish (V : Real; Why : Text) return Result
+   is (if H.Is_Finite (V)
+       then (Value => V, Error => (Kind => Ok))
+       else (Value => 0.0,
+             Error => (Kind => No_Value, No_Value_Reason => Why)));
+
+   function Sherman_Grimsrud_Flow
+     (Ela, Dt, Wind, C_Stack, C_Wind : Real) return Result
+   is
+      E : constant Error :=
+        (if Check (N_Ela'Access, Ela, Non_Negative).Kind /= Ok
+         then Check (N_Ela'Access, Ela, Non_Negative)
+         elsif Check (N_Dt'Access, Dt, Finite).Kind /= Ok
+         then Check (N_Dt'Access, Dt, Finite)
+         elsif Check (N_Wind'Access, Wind, Non_Negative).Kind /= Ok
+         then Check (N_Wind'Access, Wind, Non_Negative)
+         elsif Check (N_C_Stack'Access, C_Stack, Non_Negative).Kind /= Ok
+         then Check (N_C_Stack'Access, C_Stack, Non_Negative)
+         else Check (N_C_Wind'Access, C_Wind, Non_Negative));
+   begin
+      if E.Kind /= Ok then
+         return Fail (E);
+      end if;
+      return Finish
+        (Ela * H.Sqrt (C_Stack * abs Dt + C_Wind * (Wind * Wind)),
+         Why_Flow'Access);
+   end Sherman_Grimsrud_Flow;
+
+   function Enhanced_Flow
+     (C, N, Dt, Wind, C_Stack, C_Wind, Shelter : Real) return Result
+   is
+      Two : constant Long_Float := 2.0;
+      Qs, Qw : Real;
+      E : constant Error :=
+        (if Check (N_C'Access, C, Non_Negative).Kind /= Ok
+         then Check (N_C'Access, C, Non_Negative)
+         elsif Check (N_N'Access, N, Positive).Kind /= Ok
+         then Check (N_N'Access, N, Positive)
+         elsif N > 1.0
+         then (Kind => Invalid_Input, Name => N_N'Access, Reason => Why_Exp'Access)
+         elsif Check (N_Dt'Access, Dt, Finite).Kind /= Ok
+         then Check (N_Dt'Access, Dt, Finite)
+         elsif Check (N_Wind'Access, Wind, Non_Negative).Kind /= Ok
+         then Check (N_Wind'Access, Wind, Non_Negative)
+         elsif Check (N_C_Stack'Access, C_Stack, Non_Negative).Kind /= Ok
+         then Check (N_C_Stack'Access, C_Stack, Non_Negative)
+         elsif Check (N_C_Wind'Access, C_Wind, Non_Negative).Kind /= Ok
+         then Check (N_C_Wind'Access, C_Wind, Non_Negative)
+         else Check (N_Shelter'Access, Shelter, Non_Negative));
+   begin
+      if E.Kind /= Ok then
+         return Fail (E);
+      end if;
+      Qs := C * C_Stack * H.Powf (abs Dt, N);
+      Qw := C * C_Wind * H.Powf (Shelter * Wind, Real (Two) * N);
+      return Finish (H.Sqrt (Qs * Qs + Qw * Qw), Why_Enhanced'Access);
+   end Enhanced_Flow;
+
+   function Air_Changes_Per_Hour (Flow, Volume : Real) return Result is
+      Hour : constant Long_Float := 3600.0;
+      E    : constant Error :=
+        (if Check (N_Flow'Access, Flow, Non_Negative).Kind /= Ok
+         then Check (N_Flow'Access, Flow, Non_Negative)
+         else Check (N_Volume'Access, Volume, Positive));
+   begin
+      if E.Kind /= Ok then
+         return Fail (E);
+      end if;
+      return Finish (Real (Hour) * Flow / Volume, Why_Ach'Access);
+   end Air_Changes_Per_Hour;
+
+   function Ach_From_Decay (C0, C1, C_Out, Dt : Real) return Result is
+      E : constant Error :=
+        (if Check (N_C0'Access, C0, Finite).Kind /= Ok
+         then Check (N_C0'Access, C0, Finite)
+         elsif Check (N_C1'Access, C1, Finite).Kind /= Ok
+         then Check (N_C1'Access, C1, Finite)
+         elsif Check (N_C_Out'Access, C_Out, Finite).Kind /= Ok
+         then Check (N_C_Out'Access, C_Out, Finite)
+         else Check (N_Dt'Access, Dt, Positive));
+   begin
+      if E.Kind /= Ok then
+         return Fail (E);
+      elsif C0 <= C_Out then
+         return Bad (N_C0'Access, Why_Above'Access);
+      elsif C1 <= C_Out then
+         return Bad (N_C1'Access, Why_Above'Access);
+      end if;
+      return Finish (H.Ln_1p ((C0 - C1) / (C1 - C_Out)) / Dt, Why_Rate'Access);
+   end Ach_From_Decay;
+
+   function Ach_From_Decay_Series
+     (Times, Conc : Real_Array; C_Out : Real) return Result
+   is
+      Count, Sum_Time, Sum_Ln : Real := 0.0;
+      Mean_Time, Mean_Ln, Sum_Sq, Sum_Prod, Dev : Real := 0.0;
+      E : Error;
+   begin
+      if Times'Length < 2 then
+         return Bad (N_Times'Access, Why_Points'Access);
+      elsif Conc'Length /= Times'Length then
+         return Bad (N_Conc'Access, Why_Length'Access);
+      end if;
+      for T of Times loop
+         E := Check (N_Times'Access, T, Finite);
+         if E.Kind /= Ok then
+            return Fail (E);
+         end if;
+      end loop;
+      for C of Conc loop
+         E := Check (N_Conc'Access, C, Finite);
+         if E.Kind /= Ok then
+            return Fail (E);
+         end if;
+      end loop;
+      E := Check (N_C_Out'Access, C_Out, Finite);
+      if E.Kind /= Ok then
+         return Fail (E);
+      end if;
+      for C of Conc loop
+         if C <= C_Out then
+            return Bad (N_Conc'Access, Why_Above'Access);
+         end if;
+      end loop;
+      for I in Times'Range loop
+         Count := Count + 1.0;
+         Sum_Time := Sum_Time + Times (I);
+         Sum_Ln := Sum_Ln + H.Ln (Conc (I - Times'First + Conc'First) - C_Out);
+      end loop;
+      Mean_Time := Sum_Time / Count;
+      Mean_Ln := Sum_Ln / Count;
+      for I in Times'Range loop
+         Dev := Times (I) - Mean_Time;
+         Sum_Sq := Sum_Sq + Dev * Dev;
+         Sum_Prod := Sum_Prod + Dev *
+           (H.Ln (Conc (I - Times'First + Conc'First) - C_Out) - Mean_Ln);
+      end loop;
+      if Sum_Sq <= 0.0 then
+         return Bad (N_Times'Access, Why_Equal'Access);
+      end if;
+      return Finish (-(Sum_Prod / Sum_Sq), Why_Rate'Access);
+   end Ach_From_Decay_Series;
+
+   function Ach_From_Constant_Injection
+     (Rate, Conc, C_Out, Volume : Real) return Result
+   is
+      E : constant Error :=
+        (if Check (N_Rate'Access, Rate, Positive).Kind /= Ok
+         then Check (N_Rate'Access, Rate, Positive)
+         elsif Check (N_Conc'Access, Conc, Finite).Kind /= Ok
+         then Check (N_Conc'Access, Conc, Finite)
+         elsif Check (N_C_Out'Access, C_Out, Finite).Kind /= Ok
+         then Check (N_C_Out'Access, C_Out, Finite)
+         else Check (N_Volume'Access, Volume, Positive));
+   begin
+      if E.Kind /= Ok then
+         return Fail (E);
+      elsif Conc <= C_Out then
+         return Bad (N_Conc'Access, Why_Above'Access);
+      end if;
+      return Finish (Rate / ((Conc - C_Out) * Volume), Why_Rate'Access);
+   end Ach_From_Constant_Injection;
+end Ricemath_Energy_Basic.Generic_Infiltration;
