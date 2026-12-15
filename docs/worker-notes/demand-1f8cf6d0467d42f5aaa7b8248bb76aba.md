@@ -12,3 +12,4 @@ Pod::Checker reports no errors or warnings, and perlcritic remains clean. I also
 The unpacked CPAN tarball passes perl Makefile.PL and make test outside the checkout: 9 files and 1,191 assertions, including t/22-pod.t. No library or source code changes were needed.
 - 2026-12-15T00:18:48Z launcher: no commit for 60 s; 395 s elapsed. Files changed so far: docs/worker-notes/demand-1f8cf6d0467d42f5aaa7b8248bb76aba.md, perl/MANIFEST, perl/lib/Math/RiceMath/EnergyBasic.pm, perl/t/22-pod.t.
 Standard Rust tests passed in the full gate; no_std checks are now running. The focused POD test still passes with all live checks enabled in under one second.
+The gate has advanced through native and WebAssembly builds without a reported failure. I am waiting for the remaining cross-language checks before handing in the change.
