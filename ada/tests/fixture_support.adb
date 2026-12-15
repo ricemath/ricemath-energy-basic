@@ -25,41 +25,33 @@ package body Fixture_Support is
       return Parts;
    end Split;
 
-   procedure Add_Line (T : in out Table; Text : String; Line : Positive) is
-      Last : constant Natural :=
-        (if Text'Length > 0 and then Text (Text'Last) = CR
-         then Text'Last - 1 else Text'Last);
-      S : constant String := Text (Text'First .. Last);
-      Parts : Strings.Vector;
-   begin
-      if S'Length > 0 and then S (S'First) = '#' then
-         return;
-      end if;
-      Parts := Split (S, HT);
-      if T.Columns.Is_Empty and then S'Length > 0 then
-         T.Columns := Parts;
-      elsif T.Columns.Is_Empty or else Parts.Length /= T.Columns.Length then
-         raise Fixture_Error with "fixture line" & Line'Image & ": bad fields";
-      else
-         T.Rows.Append (Row'(Parts, Line));
-      end if;
-   end Add_Line;
-
    function Parse (Text : String) return Table is
       T : Table;
-      Start : Positive := Text'First;
       Line : Positive := 1;
+      Lines : Strings.Vector := Split (Text, LF);
    begin
-      for I in Text'Range loop
-         if Text (I) = LF then
-            Add_Line (T, Text (Start .. I - 1), Line);
-            Start := I + 1;
-            Line := Line + 1;
-         end if;
-      end loop;
-      if Start <= Text'Last then
-         Add_Line (T, Text (Start .. Text'Last), Line);
+      if Text'Length > 0 and then Text (Text'Last) = LF then
+         Lines.Delete_Last;
       end if;
+      for Raw of Lines loop
+         declare
+            S : constant String := Raw (Raw'First ..
+              (if Raw'Length > 0 and then Raw (Raw'Last) = CR
+               then Raw'Last - 1 else Raw'Last));
+            Parts : constant Strings.Vector := Split (S, HT);
+         begin
+            if S'Length > 0 and then S (S'First) = '#' then
+               null;
+            elsif T.Columns.Is_Empty and then S'Length > 0 then
+               T.Columns := Parts;
+            elsif T.Columns.Is_Empty or else Parts.Length /= T.Columns.Length then
+               raise Fixture_Error with "fixture line" & Line'Image & ": bad fields";
+            else
+               T.Rows.Append (Row'(Parts, Line));
+            end if;
+         end;
+         Line := Line + 1;
+      end loop;
       if T.Columns.Is_Empty then
          raise Fixture_Error with "fixture line" & Line'Image & ": no header";
       end if;
@@ -68,19 +60,14 @@ package body Fixture_Support is
 
    function Read (Path : String) return Table is
       File : Ada.Text_IO.File_Type;
-      T : Table;
-      Line : Positive := 1;
+      Text : Unbounded_String;
    begin
       Ada.Text_IO.Open (File, Ada.Text_IO.In_File, Path);
       while not Ada.Text_IO.End_Of_File (File) loop
-         Add_Line (T, Ada.Text_IO.Get_Line (File), Line);
-         Line := Line + 1;
+         Append (Text, Ada.Text_IO.Get_Line (File) & LF);
       end loop;
       Ada.Text_IO.Close (File);
-      if T.Columns.Is_Empty then
-         raise Fixture_Error with Path & ": no header at line 1";
-      end if;
-      return T;
+      return Parse (To_String (Text));
    exception
       when others =>
          if Ada.Text_IO.Is_Open (File) then
@@ -99,57 +86,46 @@ package body Fixture_Support is
       raise Fixture_Error with "no column " & Name;
    end Field;
 
-   function Number (Text : String) return Long_Float is
-      function Decode is new Ada.Unchecked_Conversion
-        (Interfaces.Unsigned_64, Long_Float);
+   generic
+      type Real is digits <>;
+   function Scalar (Text : String) return Real;
+
+   function Scalar (Text : String) return Real is
+      use type Interfaces.Unsigned_64;
+      use type System.Bit_Order;
+      type Bytes is array (1 .. Real'Size / 8) of Interfaces.Unsigned_8 with Pack;
+      function Decode is new Ada.Unchecked_Conversion (Bytes, Real);
+      Data : Bytes;
+      Bits : Interfaces.Unsigned_64;
    begin
-      if Text = "nan" then
-         return Decode (16#7FF8_0000_0000_0000#);
-      elsif Text = "inf" then
-         return Decode (16#7FF0_0000_0000_0000#);
-      elsif Text = "-inf" then
-         return Decode (16#FFF0_0000_0000_0000#);
+      if Text /= "nan" and Text /= "inf" and Text /= "-inf" then
+         return Real (Long_Float'Value (Text));
       end if;
-      return Long_Float'Value (Text);
+      --  Decode IEEE special values without a checked numeric conversion.
+      Bits := (if Real'Size = 32 then
+                 (if Text = "nan" then 16#7FC0_0000#
+                  elsif Text = "inf" then 16#7F80_0000# else 16#FF80_0000#)
+               else (if Text = "nan" then 16#7FF8_0000_0000_0000#
+                  elsif Text = "inf" then 16#7FF0_0000_0000_0000#
+                  else 16#FFF0_0000_0000_0000#));
+      for I in Data'Range loop
+         Data (I) := Interfaces.Unsigned_8 (Interfaces.Shift_Right (Bits,
+           (if System.Default_Bit_Order = System.Low_Order_First
+            then (I - 1) * 8 else (Data'Last - I) * 8)) and 16#FF#);
+      end loop;
+      return Decode (Data);
    exception
       when Constraint_Error =>
          raise Fixture_Error with "bad number " & Text;
-   end Number;
+   end Scalar;
+
+   function Read_Number is new Scalar (Long_Float);
+   function Number (Text : String) return Long_Float renames Read_Number;
 
    package body Reals is
       package Helpers is new Ricemath_Energy_Basic.Generic_Float_Helpers (Real);
       use Ricemath_Energy_Basic;
-
-      function Convert (Text : String) return Real is
-         use type Interfaces.Unsigned_64;
-         use type System.Bit_Order;
-         V : constant Long_Float := Number (Text);
-         type Bytes is array (1 .. Real'Size / 8) of Interfaces.Unsigned_8
-           with Pack;
-         function Decode is new Ada.Unchecked_Conversion (Bytes, Real);
-         Data : Bytes;
-         Bits : Interfaces.Unsigned_64;
-         Shift : Natural;
-      begin
-         if Long_Float_Helpers.Is_Finite (V) then
-            return Real (V);
-         end if;
-         if Real'Size = 32 then
-            Bits := (if Text = "nan" then 16#7FC0_0000#
-                     elsif Text = "inf" then 16#7F80_0000# else 16#FF80_0000#);
-         else
-            Bits := (if Text = "nan" then 16#7FF8_0000_0000_0000#
-                     elsif Text = "inf" then 16#7FF0_0000_0000_0000#
-                     else 16#FFF0_0000_0000_0000#);
-         end if;
-         for I in Data'Range loop
-            Shift := (if System.Default_Bit_Order = System.Low_Order_First
-                      then (I - 1) * 8 else (Data'Last - I) * 8);
-            Data (I) := Interfaces.Unsigned_8
-              (Interfaces.Shift_Right (Bits, Shift) and 16#FF#);
-         end loop;
-         return Decode (Data);
-      end Convert;
+      function Convert is new Scalar (Real);
 
       function Args (Text : String) return Numbers.Vector is
          Values : Numbers.Vector;
