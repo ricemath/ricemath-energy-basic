@@ -5,6 +5,7 @@ with AUnit.Test_Caller;
 with AUnit.Test_Fixtures;
 with AUnit.Test_Suites;
 with Ricemath_Energy_Basic;
+with Fixture_Support;
 
 procedure Run_Tests is
 
@@ -64,6 +65,21 @@ procedure Run_Tests is
       Assert (Daily_Method'Pos (Single_Sine) = 2, "method order");
    end Test_Kinds;
 
+   procedure Test_Fixture_Rows (F : in out Fixture) is
+      pragma Unreferenced (F);
+      T : constant Fixture_Support.Table :=
+        Fixture_Support.Read ("tests/fixtures/values.tsv");
+   begin
+      Assert (Natural (T.Rows.Length) > 0, "fixture rows");
+   end Test_Fixture_Rows;
+
+   procedure Test_Float_Helpers (F : in out Fixture) is
+      pragma Unreferenced (F);
+   begin
+      Assert (Float_Helpers.Sqrt (4.0) = 2.0, "square root");
+      Assert (Long_Float_Helpers.Exp_M1 (0.0) = 0.0, "expm1 zero");
+   end Test_Float_Helpers;
+
    package Caller is new AUnit.Test_Caller (Fixture);
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -75,6 +91,8 @@ procedure Run_Tests is
       S.Add_Test (Caller.Create ("No value text", Test_No_Value_Text'Unrestricted_Access));
       S.Add_Test (Caller.Create ("Batch text", Test_Batch_Text'Unrestricted_Access));
       S.Add_Test (Caller.Create ("Kinds", Test_Kinds'Unrestricted_Access));
+      S.Add_Test (Caller.Create ("Fixture rows", Test_Fixture_Rows'Unrestricted_Access));
+      S.Add_Test (Caller.Create ("Float helpers", Test_Float_Helpers'Unrestricted_Access));
       return S;
    end Suite;
 
