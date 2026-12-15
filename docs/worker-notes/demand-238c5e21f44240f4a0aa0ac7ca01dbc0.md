@@ -15,3 +15,4 @@ The SIMD build has no new output. Checking active processes while leaving the ga
 The SIMD build completed; host SIMD batch equality and forced scalar fallback tests passed. The remaining feature-enabled suite is running.
 The full std SIMD suite and its doctests passed. The gate is compiling the no_std SIMD configuration next.
 No failure has been reported while the no_std SIMD configuration compiles. Continuing the required full gate run.
+Still waiting for the no_std SIMD build; all completed checks are green. No files beyond the required CI lists, installs, target declaration and worker notes were changed.
