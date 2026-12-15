@@ -137,6 +137,8 @@ procedure Run_Tests is
    begin
       Check_Float;
       Check_Long;
+      Assert (Fixture_Support.Number ("1.25") = 1.25, "decimal scalar");
+      Assert (Fixture_Support.Number ("-1.25") = -1.25, "negative scalar");
       Assert (H.Is_Nan (Fixture_Support.Number ("nan")), "NaN");
       Assert (not H.Is_Finite (Fixture_Support.Number ("inf")), "infinity");
       Assert (not H.Is_Finite (Fixture_Support.Number ("-inf")), "negative infinity");
@@ -229,7 +231,7 @@ procedure Run_Tests is
       Assert (not H.Is_Finite (R.Args ("-inf") (1)), "negative infinity");
       Assert (R.Args ("-").Is_Empty, "absent arguments");
       Assert (R.Slices ("-").Is_Empty, "absent slices");
-      Assert (R.Slices ("()|()").Length = 2, "empty slices");
+      Assert (R.Slices ("()|1;2") (2) (2) = 2.0, "slice separators");
       Assert (R.Slices ("()") (1).Is_Empty, "empty slice content");
       One.Columns := T.Columns;
       --  Replay each row separately, including optional X values and error names.
