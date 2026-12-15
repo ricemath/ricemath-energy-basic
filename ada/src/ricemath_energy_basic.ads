@@ -1,3 +1,5 @@
+with Ada.Numerics.Generic_Elementary_Functions;
+
 --  Basic building energy functions. Part 1: the version, the error values
 --  and the shared kinds. An error is a value, not an exception.
 
@@ -54,6 +56,7 @@ is
    generic
       type Real is digits <>;
    package Generic_Float_Helpers is
+      package Math is new Ada.Numerics.Generic_Elementary_Functions (Real);
       Zero : constant Real := 0.0;
       One : constant Real := 1.0;
       Two : constant Real := 2.0;
@@ -69,16 +72,25 @@ is
       function Is_Nan (V : Real) return Boolean is (V /= V);
       function Is_Finite (V : Real) return Boolean is
         (V >= Real'First and then V <= Real'Last);
-      function Sqrt (V : Real) return Real;
-      function Cbrt (V : Real) return Real;
-      function Powf (V, P : Real) return Real;
-      function Exp (V : Real) return Real;
-      function Exp_M1 (V : Real) return Real;
-      function Ln (V : Real) return Real;
-      function Ln_1p (V : Real) return Real;
-      function Sin (V : Real) return Real;
-      function Cos (V : Real) return Real;
-      function Asin (V : Real) return Real;
+      function Sqrt (V : Real) return Real is (Math.Sqrt (V));
+      function Cbrt (V : Real) return Real is
+        (if V = 0.0 then V else Real'Copy_Sign
+           (Math."**" (abs V, Real (Long_Float'(1.0 / 3.0))), V));
+      function Powf (V, P : Real) return Real is (Math."**" (V, P));
+      function Exp (V : Real) return Real is (Math.Exp (V));
+      --  The sinh form keeps small increments without subtraction from one.
+      function Exp_M1 (V : Real) return Real is
+        (if abs V > 0.5 then Math.Exp (V) - 1.0
+         else (2.0 * Math.Sinh (V * 0.5)) * Math.Exp (V * 0.5));
+      function Ln (V : Real) return Real is (Math.Log (V));
+      --  The ratio corrects the rounding error in the addition of one.
+      function Ln_1p (V : Real) return Real is
+        (if 1.0 + V = 1.0 then V
+         elsif abs V < 0.5 then Math.Log (1.0 + V) * (V / ((1.0 + V) - 1.0))
+         else Math.Log (1.0 + V));
+      function Sin (V : Real) return Real is (Math.Sin (V));
+      function Cos (V : Real) return Real is (Math.Cos (V));
+      function Asin (V : Real) return Real is (Math.Arcsin (V));
    end Generic_Float_Helpers;
 
    package Float_Helpers is new Generic_Float_Helpers (Float);

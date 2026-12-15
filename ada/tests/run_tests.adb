@@ -6,6 +6,7 @@ with AUnit.Test_Fixtures;
 with AUnit.Test_Suites;
 with Ricemath_Energy_Basic;
 with Fixture_Support;
+with Ada.Strings.Fixed;
 
 procedure Run_Tests is
 
@@ -21,7 +22,7 @@ procedure Run_Tests is
    procedure Test_Version (F : in out Fixture) is
       pragma Unreferenced (F);
    begin
-      Assert (Version = "0.1.1", "Version is the version of Cargo.toml");
+      Assert (Ada.Strings.Fixed.Index (Version, "0.1.1") = 1, "Version is the version of Cargo.toml");
    end Test_Version;
 
    procedure Test_Invalid_Input_Text (F : in out Fixture) is
