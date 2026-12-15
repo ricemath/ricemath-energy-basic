@@ -16,3 +16,4 @@ Gate retry has passed Rust tests and is continuing; no changes to the library im
 Gate retry is in Python checks after Rust, C and WebAssembly checks. The task remains under the 400-line net budget.
 Python package tests passed on the gate retry; remaining binding checks are running.
 Gate retry passed Python and Go tests and is approaching the isolated-module and Perl stages.
+Finished: paired POD preserves all exports and examples; focused POD (136), repository Perl (1,449), and unpacked tarball (1,191) checks pass. Both full gate attempts stop at unchanged Go git-archive/tar isolation; GATE GREEN was not obtained.
