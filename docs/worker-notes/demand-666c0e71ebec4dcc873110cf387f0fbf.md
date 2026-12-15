@@ -8,3 +8,4 @@ The replay adapter passes all AUnit tests. I am retaining the Rust property port
 Focused AUnit tests pass after the replay refactor. Full gate stopped in the unchanged Go standalone-copy step because git archive did not produce a tar archive; investigating the environment restriction.
 Rechecked git archive output: it is now valid. The earlier Go tar failure may be transient; rerunning the unchanged full gate.
 The in-memory adapter now uses Split to build standard replay rows. Property checks share a tolerance assertion and daily dispatch table; all fixture files are unchanged.
+Final parser overload fix is applied. The current patch still exceeds 400 lines; the size finding remains open and must not be reported as fixed.

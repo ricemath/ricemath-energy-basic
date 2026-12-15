@@ -102,7 +102,7 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
                             (if P (4) = "" then "()" else Semis (P (4))) & "|" &
                             (if P (5) = "" then "()" else Semis (P (5)))) & Ada.Characters.Latin_1.HT &
                           (if P (Status) = "ok" then "-" elsif P (Status) = "NoValue" then "NoValue"
-                           else "InvalidInput:" & P (Status)) & Ada.Characters.Latin_1.HT &
+                           else "InvalidInput:" & String'(P (Status))) & Ada.Characters.Latin_1.HT &
                           Component (1) & Ada.Characters.Latin_1.HT & Component (3) & Ada.Characters.Latin_1.HT &
                           P (Status + 2) & Ada.Characters.Latin_1.HT & Component (4), Ada.Characters.Latin_1.HT);
                         Item.Line := Count;
