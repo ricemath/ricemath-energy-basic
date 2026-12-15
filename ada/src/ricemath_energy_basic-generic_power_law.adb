@@ -154,7 +154,7 @@ is
         Pick (Check (N_Delta_Met'Access, Delta_Met, Positive),
         Pick (Check (N_Z'Access, Z, Positive),
         Pick (Check (N_Alpha'Access, Alpha, Non_Negative),
-              Check (N_Delta.Access, Delta_Site, Positive)))))));
+              Check (N_Delta'Access, Delta_Site, Positive)))))));
    begin
       if E.Kind /= Ok then
          return Finish (E, 0.0);
