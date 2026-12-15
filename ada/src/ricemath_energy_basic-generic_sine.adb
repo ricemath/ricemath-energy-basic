@@ -49,6 +49,16 @@ is
        then (V, (Kind => Ok))
        else (0.0, (Kind => No_Value, No_Value_Reason => Why_Overflow'Access)));
 
+   function Not_Finite return Real;
+   function Heating (Lo, Hi, Base : Real) return Real;
+   function Cooling (Lo, Hi, Base : Real) return Real;
+   function Cutoff
+     (Lo, Hi, Base, Upper : Real; Vertical : Boolean) return Real;
+   function Single_Cutoff
+     (Lo, Hi, Base, Upper : Real; Vertical : Boolean) return Result;
+   function Double_Cutoff
+     (Lo, Hi, Next, Base, Upper : Real; Vertical : Boolean) return Result;
+
    --  A value that is not finite, the stand-in for asin outside [-1, 1].
    function Not_Finite return Real is
       V : Real := H.Max;
