@@ -112,7 +112,7 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
          type Values is array (Positive range <>) of Real;
          Lo : constant Values := [-12.0, 2.0, 12.0, 15.0, 17.0];
          Hi : constant Values := [-1.0, 21.0, 19.0, 29.0, 40.0];
-         Dp : F.Real_Array := [10.0, 20.0, 30.0, 40.0, 50.0];
+         Dp : F.Real_Array (1 .. 5) := [10.0, 20.0, 30.0, 40.0, 50.0];
          Q, Twice, Rev : F.Real_Array (Dp'Range);
          Fit, Scaled, Back : F.Fit_Result;
          Tol : constant Real := (if Real'Size = 32 then 1.0E-4 else 1.0E-12);
