@@ -153,7 +153,7 @@ package body Sine_Series_Tests with SPARK_Mode => Off is
          Assert (Q.Hdd_Hourly ([1 .. 2 => H.Max], -H.Max).Error.Kind = Ok, "no overflow");
          --  bins: counts, first and last bin open, errors
          Assert (Q.Temperature_Bins ([-9.0, 0.5, 1.5, 1.6, 99.0], 0.0, 1.0, Hours).Kind = Ok, "bins");
-         Assert (Hours = Q.Real_Array'(2.0, 1.0, 2.0), "bin counts");
+         Assert (Hours = Q.Real_Array'(2.0, 2.0, 1.0), "bin counts");
          Assert (Bad (Q.Temperature_Bins ([1.0], 0.0, Z, Hours), "width"), "width");
          Assert (Bad (Q.Temperature_Bins (Empty, 0.0, 1.0, Hours), "temps"), "bins empty");
          Assert (Bad (Q.Temperature_Bins ([1.0], 0.0, 1.0, Edge (1 .. 0)), "hours"), "hours empty");
