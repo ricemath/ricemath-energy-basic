@@ -118,9 +118,9 @@ test('all prerequisites present allows the first build check', () => {
 });
 test('only repository-file guards may skip a check', () => {
   const skips = gate.split('\n').filter((line) => line.includes('SKIPPED:'));
-  assert.equal(skips.length, 5);
+  assert.equal(skips.length, 10);
   for (const line of skips) {
-    assert.match(line, /SKIPPED: (?:no C files|excel\/(?:tools\/addin\.mjs|manifest\.xml) is missing|setuptools or wheel is not installed)/);
+    assert.match(line, /SKIPPED: (?:no C files|excel\/(?:tools\/addin\.mjs|manifest\.xml) is missing|setuptools or wheel is not installed|(?:gprbuild|gnatformat|gnatcheck|gnatprove) is missing; Ada [a-z ]+|gprbuild or AUnit is missing; Ada tests)/);
   }
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|\bxll_ready\b/);
 });

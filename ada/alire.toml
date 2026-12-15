@@ -1,0 +1,5 @@
+name = "ricemath_energy_basic"
+version = "0.1.1"
+description = "Basic building energy functions: degree days, RC models, infiltration"
+licenses = "MIT OR Apache-2.0"
+project-files = ["ricemath_energy_basic.gpr"]
