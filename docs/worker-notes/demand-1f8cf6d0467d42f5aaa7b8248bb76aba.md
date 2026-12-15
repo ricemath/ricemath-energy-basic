@@ -11,3 +11,4 @@ Gate has reached the offline Python wheel checks; the Perl-only checks remain gr
 Full gate is continuing through binding checks; paired POD and all 1,449 Perl checks remain verified.
 Full gate stopped at unchanged Go isolation: git archive output was not a tar archive. Running the standalone CPAN build and unpacked tarball tests directly.
 Standalone distcheck and tarball build succeeded. A direct retry of git archive produced a valid tar archive, so the full gate is being retried unchanged.
+Unpacked CPAN tarball passed all 1,191 applicable checks, including t/22-pod.t. The full gate retry is running.
