@@ -41,6 +41,7 @@ The same library is in other languages. The Languages line at the top of this pa
 - Python: `pip install pyrmathenergybasic` (PyPI, release 0.1.1).
 - JavaScript and TypeScript: `npm install @ricemath/energy-basic` (npm, release 0.1.1). See [docs/wasm.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/wasm.md).
 - Go: no release yet, so `go get` does not work. Build it from a checkout of this repository, as [docs/go.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/go.md) shows.
+- Ada: `alr with ricemath_energy_basic` (Alire), or build it from a checkout. See [docs/ada.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/ada.md).
 - Perl: `cpanm Math::RiceMath::EnergyBasic` (CPAN). See [docs/perl.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/perl.md) for the install steps and the C library.
 - C, MATLAB and Octave, and Excel: they are in this repository and in no package registry. Build each from a checkout, as [docs/c-api.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/c-api.md), [docs/matlab.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/matlab.md), [docs/excel.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/excel.md) and [docs/excel-xll.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/excel-xll.md) show.
 
