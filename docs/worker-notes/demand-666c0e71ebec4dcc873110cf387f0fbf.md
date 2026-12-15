@@ -17,3 +17,4 @@ C and WebAssembly checks passed. The gate reported pre-existing Python lint find
 The Python package and wheel tests passed (315 and 11 tests). The gate continues through the remaining bindings; Ada code and its focused replay remain complete.
 The additional Python checks and Go static checks passed. The gate is running Go race tests; the only reported lint findings remain in existing Python tests outside this row.
 The full gate exited 2 at the Go standalone-module archive extraction: tar rejected git archive output. No GATE GREEN was reached. Running the declared Ada build, format, lint, proof, and AUnit steps directly to isolate this row's verification.
+Final: Ada build, format, gnatprove, and all 11 AUnit tests pass; 1,282 fixture rows pass in both types. gnatcheck is unavailable. The full gate remains blocked by Go archive extraction and did not reach GATE GREEN; all requested code and tests are written.
