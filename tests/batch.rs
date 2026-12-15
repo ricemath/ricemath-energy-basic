@@ -6,7 +6,7 @@ use ricemath_energy_basic::{
     ua_from_energy_batch,
 };
 
-const COUNTS: [usize; 12] = [0, 1, 3, 4, 7, 8, 9, 63, 64, 65, 67, 200];
+const COUNTS: [usize; 14] = [0, 1, 2, 3, 4, 5, 7, 8, 9, 63, 64, 65, 67, 200];
 
 fn bits<T: Float>(r: &Result<T, Error>) -> Result<u64, Error> {
     r.map(|v| v.to_f64().to_bits())
@@ -106,7 +106,11 @@ pub(crate) fn wrong_length_errors_and_writes_nothing() {
 
 #[test]
 fn dispatch_matches_processor_and_feature() {
-    let expected = "scalar";
+    let expected = if cfg!(all(feature = "simd", target_arch = "aarch64")) {
+        "neon"
+    } else {
+        "scalar"
+    };
     #[cfg(all(feature = "simd", feature = "std", target_arch = "x86_64"))]
     let expected = if std::is_x86_feature_detected!("avx2") {
         "avx2"
