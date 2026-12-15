@@ -195,9 +195,9 @@ procedure Run_Tests is
             return (Value => 0.0, Error =>
               (Kind => Invalid_Input, Name => Wrong'Unrestricted_Access,
                Reason => Wrong'Unrestricted_Access));
-         elsif Want'Length > 13 and then Want (1 .. 13) = "InvalidInput:" then
+         elsif Want'Length > 13 and then Want (Want'First .. Want'First + 12) = "InvalidInput:" then
             return (Value => 0.0, Error => (Kind => Invalid_Input,
-              Name => new String'(Want (14 .. Want'Last)),
+              Name => new String'(Want (Want'First + 13 .. Want'Last)),
               Reason => Wrong'Unrestricted_Access));
          elsif Want /= "-" then
             return (Value => 0.0, Error => (Kind => No_Value,
