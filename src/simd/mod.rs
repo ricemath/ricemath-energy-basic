@@ -48,10 +48,10 @@ mod tests {
         assert_eq!(crate::batch_kernel(), "scalar");
         macro_rules! check {
             ($t:ty) => {
-                let a = [1.25 as $t; 65];
-                let b = [2.75 as $t; 65];
-                let c = [0.8 as $t; 65];
-                let mut out = [Ok(0.0 as $t); 65];
+                let a: [$t; 65] = [1.25; 65];
+                let b: [$t; 65] = [2.75; 65];
+                let c: [$t; 65] = [0.8; 65];
+                let mut out: [Result<$t, crate::Error>; 65] = [Ok(0.0); 65];
                 crate::balance_point_batch(&a, &b, &c, &mut out).unwrap();
                 assert!(out.iter().all(|r| r.unwrap().to_bits()
                     == crate::balance_point(a[0], b[0], c[0]).unwrap().to_bits()));

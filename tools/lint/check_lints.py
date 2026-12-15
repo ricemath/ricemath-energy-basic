@@ -4,7 +4,7 @@ Run: python3 -I tools/lint/check_lints.py [--self-test].
 
 The rules R1 to R6 of the ricemath lint standard v1 (ricemathplan file 29, section 1.9):
 R1 the root Cargo.toml holds the two [workspace.lints.*] tables exactly; every Cargo.toml has
-   [lints] workspace = true and no [lints.*] table; src/lib.rs has the feature-gated SIMD unsafe policy.
+   [lints] workspace = true and no [lints.*] table; src/lib.rs has the SIMD unsafe policy.
 R2 tools/lint/clippy.toml, ruff.toml, clang-tidy.yaml and .cargo/config.toml equal the texts
    here (blank and # lines ignored); tsconfig.lint.json has the compilerOptions here;
    tools/lint/golangci.yml equals its text when the crate has Go.
@@ -181,11 +181,19 @@ TSCONFIG = {
     "moduleResolution": "nodenext",
     "types": [],
 }
-UNSAFE_POLICY = '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]\n#![cfg_attr(feature = "simd", deny(unsafe_code))]'
-SIMD_MODULE = ('#[cfg(feature = "simd")]\n'
-    '#[cfg_attr(any(target_arch = "x86_64", target_arch = "aarch64"), '
-    'expect(unsafe_code, reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"))]\n'
-    'mod simd;')
+UNSAFE_POLICY = (
+    '#![cfg_attr(not(feature = "simd"), forbid(unsafe_code))]\n'
+    '#![cfg_attr(feature = "simd", deny(unsafe_code))]'
+)
+SIMD_MODULE = """#[cfg(feature = "simd")]
+#[cfg_attr(
+    any(target_arch = "x86_64", target_arch = "aarch64"),
+    expect(
+        unsafe_code,
+        reason = "SIMD kernels: std::arch intrinsics, scalar kernels are the reference"
+    )
+)]
+mod simd;"""
 MARKERS = re.compile(r"NOLINTNEXTLINE|NOLINT|cppcheck-suppress|//nolint:")
 
 
@@ -253,6 +261,12 @@ def rule_r1(root: pathlib.Path) -> list[str]:
             faults.append(
                 f"{path.relative_to(root)}: needs [lints] workspace = true and no [lints.*]"
             )
+    return faults + unsafe_policy(root)
+
+
+def unsafe_policy(root: pathlib.Path) -> list[str]:
+    """Require the single feature-gated exception on the SIMD module."""
+    faults = []
     lib = root / "src" / "lib.rs"
     text = lib.read_text(encoding="utf-8") if lib.is_file() else ""
     if UNSAFE_POLICY not in text or SIMD_MODULE not in text:
@@ -456,7 +470,7 @@ def self_test(root: pathlib.Path) -> list[str]:
         ("src/batch.rs", lambda t: t + '\n#[expect(unsafe_code, reason = "x")]\nmod probe {}\n'),
         ("src/lib.rs", lambda t: t.replace(UNSAFE_POLICY, "#![deny(unsafe_code)]")),
         ("src/lib.rs", lambda t: t.replace('#[cfg(feature = "simd")]\n', "")),
-        ("src/lib.rs", lambda t: t.replace('#![cfg_attr(feature = "simd", deny(unsafe_code))]', "")),
+        ("src/lib.rs", lambda t: t.replace(UNSAFE_POLICY.splitlines()[1], "")),
     ]
     with tempfile.TemporaryDirectory() as tmp:
         for i, (rel, change) in enumerate([("", None), *mutations]):

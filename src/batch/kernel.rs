@@ -72,7 +72,7 @@ pub(crate) fn lanes3<T: Float>(
         let _ = op;
         0
     };
-    for (((o, &x), &y), &z) in out.iter_mut().zip(a).zip(b).skip(n).zip(c) {
+    for (((o, &x), &y), &z) in out.iter_mut().zip(a).zip(b).zip(c).skip(n) {
         *o = f(x, y, z);
     }
 }

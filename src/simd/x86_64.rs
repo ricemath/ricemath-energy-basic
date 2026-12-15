@@ -2,7 +2,11 @@
 
 use crate::batch::kernel::Operation;
 use crate::{Error, Float, air_changes_per_hour, balance_point, degree_day_energy, ua_from_energy};
-use core::arch::x86_64::*;
+use core::arch::x86_64::{
+    _mm256_div_pd, _mm256_div_ps, _mm256_loadu_pd, _mm256_loadu_ps, _mm256_mul_pd, _mm256_mul_ps,
+    _mm256_set1_pd, _mm256_set1_ps, _mm256_storeu_pd, _mm256_storeu_ps, _mm256_sub_pd,
+    _mm256_sub_ps,
+};
 
 fn finish<T: Float>(op: Operation, a: T, b: T, c: T, value: T) -> Result<T, Error> {
     let valid = a.is_finite()
