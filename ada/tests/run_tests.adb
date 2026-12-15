@@ -7,6 +7,7 @@ with AUnit.Test_Suites;
 with Ricemath_Energy_Basic;
 with Fixture_Support;
 with Balance_Tests;
+with Daily_Fit_Tests;
 with Ada.Strings.Fixed;
 with Ada.Characters.Latin_1;
 with Ada.Exceptions;
@@ -201,6 +202,13 @@ procedure Run_Tests is
       Balance_Tests.Invalid_Inputs;
    end Test_Balance_Invalid;
 
+   procedure Test_Daily_Fit (F : in out Fixture) is
+      pragma Unreferenced (F);
+   begin
+      Daily_Fit_Tests.Replay;
+      Daily_Fit_Tests.Properties;
+   end Test_Daily_Fit;
+
    package Caller is new AUnit.Test_Caller (Fixture);
 
    function Suite return AUnit.Test_Suites.Access_Test_Suite is
@@ -217,6 +225,7 @@ procedure Run_Tests is
       S.Add_Test (Caller.Create ("Balance replay", Test_Balance_Replay'Unrestricted_Access));
       S.Add_Test (Caller.Create ("Balance properties", Test_Balance_Properties'Unrestricted_Access));
       S.Add_Test (Caller.Create ("Balance invalid inputs", Test_Balance_Invalid'Unrestricted_Access));
+      S.Add_Test (Caller.Create ("Daily and fit", Test_Daily_Fit'Unrestricted_Access));
       return S;
    end Suite;
 
