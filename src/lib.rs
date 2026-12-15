@@ -43,7 +43,7 @@
 )]
 mod simd;
 
-#[cfg(test)]
+#[cfg(all(test, feature = "std", feature = "simd"))]
 extern crate self as ricemath_energy_basic;
 
 mod batch;
