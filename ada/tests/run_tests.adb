@@ -249,12 +249,13 @@ procedure Run_Tests is
       Assert (Cursor > 0, "callback was used");
    end Check_Replay;
 
-   --  Given valid O and corrupt X, replay must reject the independent route.
+   --  Given coarse X, replay uses its allowance; bad O and numbers fail.
    procedure Test_Replay_Guards (F : in out Fixture) is
       pragma Unreferenced (F);
       package R is new Fixture_Support.Reals (Long_Float);
       T : Fixture_Support.Table := Fixture_Support.Read ("tests/fixtures/values.tsv");
       Item : Fixture_Support.Row := T.Rows (1);
+      Offset : Long_Float := 0.0;
       Stats : R.Report;
       function Evaluate
         (Variant : String; A : R.Numbers.Vector; L : R.Lists.Vector) return R.Result
@@ -262,7 +263,7 @@ procedure Run_Tests is
          pragma Unreferenced (Variant, A, L);
       begin
          return (Value => Fixture_Support.Number
-           (Fixture_Support.Field (T, Item, "o")), Error => (Kind => Ok));
+           (Fixture_Support.Field (T, Item, "o")) + Offset, Error => (Kind => Ok));
       end Evaluate;
       procedure Reject (Needle : String) is
       begin
@@ -279,7 +280,12 @@ procedure Run_Tests is
       Item.Fields.Replace_Element (9, Long_Float'Image
         (Fixture_Support.Number (Fixture_Support.Field (T, Item, "o")) + 1.0));
       T.Rows.Append (Item);
+      Stats := R.Replay (T, Fixture_Support.Field (T, Item, "function"),
+                         Evaluate'Access);
+      Assert (Stats.Rows = 1 and Stats.X_Rows = 1, "coarse X allowance");
+      Offset := 1.0;
       Reject ("failed rows:");
+      Offset := 0.0;
       Item.Fields.Replace_Element (3, "bad");
       T.Rows.Replace_Element (1, Item);
       Reject ("line" & Item.Line'Image);
