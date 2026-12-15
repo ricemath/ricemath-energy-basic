@@ -21,7 +21,7 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
       package R is new Fixture_Support.Reals (Real);
       Current : Natural := 1;
       Names : constant Fixture_Support.Strings.Vector := Fixture_Support.Split
-        ("hdd_mean;cdd_mean;hdd_met_office;cdd_met_office;power_law_fit;hdd_single_triangle;cdd_single_triangle;hdd_double_triangle;cdd_double_triangle;degree_day_regression", ';');
+        ("hdd_mean;cdd_mean;hdd_met_office;cdd_met_office;power_law_fit;hdd_single_triangle;cdd_single_triangle;hdd_double_triangle;cdd_double_triangle;degree_day_regression;variable_base_fit", ';');
       T : constant Fixture_Support.Table := Fixture_Support.Read ("tests/fixtures/values" &
          (if Real'Size = 32 then "_f32" else "") & ".tsv");
       function Arr (V : R.Numbers.Vector) return F.Real_Array is
@@ -38,10 +38,11 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
             begin return ((if Variant = "c" then Fit.Value.C elsif Variant = "n" then Fit.Value.N
                         else Fit.Value.R_Squared), Fit.Error); end;
          end if;
-         if Current = 10 then
+         if Current >= 10 then
             declare Kind : constant Degree_Day_Kind := (if Variant (Variant'First) = 'h' then Heating else Cooling);
                Fit : constant F.Vector_Result :=
-                 F.Degree_Day_Regression (Arr (L (1)), Arr (L (2)), A (1), Kind));
+                 (if Current = 10 then F.Degree_Day_Regression (Arr (L (1)), Arr (L (2)), A (1), Kind)
+                  else F.Variable_Base_Fit (Arr (L (1)), Arr (L (2)), Kind, A (1), A (2), Natural (A (3))));
             begin return (Fit.Value (Integer'Value (Variant (Variant'Last .. Variant'Last))), Fit.Error); end;
          end if;
          V := (if Current = 8 then D.Hdd_Double_Triangle (A (1), A (2), A (3), A (4))
@@ -93,10 +94,11 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
          Ada.Text_IO.Close (File);
          for Name of Split ((if Stem = "triangle" then
            "hdd_single_triangle;cdd_single_triangle;hdd_double_triangle;cdd_double_triangle"
-           else "degree_day_regression"), ';') loop
+           else "degree_day_regression;variable_base_fit"), ';') loop
             Current := Names.Find_Index (Name);
             Assert (R.Replay (Rows, Name, Evaluate'Access) > 0, Name);
          Assert (Count = (if Stem = "triangle" then 232 elsif Real'Size = 32 then 66 else 74), "extra row count");
+         end loop;
       end Extra;
       procedure Replay is
       begin for I in 1 .. 5 loop
@@ -105,10 +107,59 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
       end loop;
       Extra ("triangle"); Extra ("variable_base");
       end Replay;
+      procedure Properties is
+         package H is new Generic_Float_Helpers (Real);
+         type Values is array (Positive range <>) of Real;
+         Lo : constant Values := [-12.0, 2.0, 12.0, 15.0, 17.0];
+         Hi : constant Values := [-1.0, 21.0, 19.0, 29.0, 40.0];
+         Dp : F.Real_Array := [10.0, 20.0, 30.0, 40.0, 50.0];
+         Q, Twice, Rev : F.Real_Array (Dp'Range);
+         Fit, Scaled, Back : F.Fit_Result;
+         Tol : constant Real := (if Real'Size = 32 then 1.0E-4 else 1.0E-12);
+      begin
+         for I in Lo'Range loop
+            for B of Values'[0.0, 15.5, 18.0, 23.0] loop
+               for J in 0 .. 1 loop
+                  declare
+                     Heat : constant D.Result := (if J = 0 then D.Hdd_Mean (Lo (I), Hi (I), B)
+                       else D.Hdd_Met_Office (Lo (I), Hi (I), B));
+                     Cool : constant D.Result := (if J = 0 then D.Cdd_Mean (Lo (I), Hi (I), B)
+                       else D.Cdd_Met_Office (Lo (I), Hi (I), B));
+                  begin
+                     Assert (abs (Heat.Value - Cool.Value - (B - (0.5 * Lo (I) + 0.5 * Hi (I))))
+                       <= 4.0 * H.Epsilon * (abs Lo (I) + abs Hi (I) + abs B), "daily identity");
+                  end;
+               end loop;
+            end loop;
+         end loop;
+         for B of Values'[0.0, 5.0, 25.0, 30.0] loop
+            Assert (D.Hdd_Met_Office (5.0, 25.0, B).Value = D.Hdd_Mean (5.0, 25.0, B).Value
+              and D.Cdd_Met_Office (5.0, 25.0, B).Value = D.Cdd_Mean (5.0, 25.0, B).Value, "outside base");
+         end loop;
+         for B of Values'[8.0, 15.0, 22.0] loop
+            Assert (D.Hdd_Met_Office (5.0, 25.0, B).Value >= D.Hdd_Mean (5.0, 25.0, B).Value, "inside base");
+         end loop;
+         for I in Dp'Range loop
+            Q (I) := Real (Long_Float'(0.3)) * H.Powf (Dp (I), Real (Long_Float'(0.6)));
+            Twice (I) := 2.0 * Q (I);
+         end loop;
+         Fit := F.Power_Law_Fit (Dp, Q); Scaled := F.Power_Law_Fit (Dp, Twice);
+         for I in Dp'Range loop Rev (I) := Q (6 - I); end loop;
+         Dp := [50.0, 40.0, 30.0, 20.0, 10.0]; Back := F.Power_Law_Fit (Dp, Rev);
+         Assert (Fit.Error.Kind = Ok and Scaled.Error.Kind = Ok and Back.Error.Kind = Ok, "fit success");
+         Assert (abs (Fit.Value.C - Real (Long_Float'(0.3))) <= Tol and
+           abs (Fit.Value.N - Real (Long_Float'(0.6))) <= Tol and abs (Fit.Value.R_Squared - 1.0) <= Tol, "exact law");
+         Assert (abs (Scaled.Value.C - 2.0 * Fit.Value.C) <= Tol and
+           abs (Scaled.Value.N - Fit.Value.N) <= Tol and abs (Back.Value.C - Fit.Value.C) <= Tol and
+           abs (Back.Value.N - Fit.Value.N) <= Tol and abs (Back.Value.R_Squared - Fit.Value.R_Squared) <= Tol, "fit invariance");
+      end Properties;
    end Checks;
    package Narrow is new Checks (Float, F32_Daily_Fit.Daily, F32_Daily_Fit.Fit);
    package Wide is new Checks (Long_Float, F64_Daily_Fit.Daily, F64_Daily_Fit.Fit);
    procedure Replay is
    begin Narrow.Replay; Wide.Replay;
    end Replay;
+   procedure Properties is
+   begin Narrow.Properties; Wide.Properties;
+   end Properties;
 end Daily_Fit_Tests;
