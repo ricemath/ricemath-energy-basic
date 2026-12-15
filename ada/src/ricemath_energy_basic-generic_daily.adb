@@ -7,12 +7,15 @@ is
    Hi_Why     : aliased constant String := "must be at least t_min";
    Next_Why   : aliased constant String := "must be at most t_max"; Overflow   : aliased constant String := "overflow";
    Quarter_64 : constant Long_Float := 0.25; Quarter    : constant Real := Real (Quarter_64);
+   function Bad (Name, Why : Text) return Error is (Kind => Invalid_Input, Name => Name, Reason => Why);
    function Inputs (Lo, Hi, Next, Base : Real; Double : Boolean) return Error is (if not H.Is_Finite (Lo)
        then Bad (Lo_Name'Access, Finite_Why'Access) elsif not H.Is_Finite (Hi)
        then Bad (Hi_Name'Access, Finite_Why'Access) elsif Hi < Lo then Bad (Hi_Name'Access, Hi_Why'Access)
        elsif Double and then not H.Is_Finite (Next) then Bad (Next_Name'Access, Finite_Why'Access)
        elsif Double and then Next > Hi then Bad (Next_Name'Access, Next_Why'Access) elsif not H.Is_Finite (Base)
        then Bad (Base_Name'Access, Finite_Why'Access) else (Kind => Ok));
+   function Finish (V : Real) return Result is (if H.Is_Finite (V) then (V, (Kind => Ok))
+       else (0.0, (Kind => No_Value, No_Value_Reason => Overflow'Access)));
    function Triangle (Lo, Hi, Base : Real) return Real is (if Base <= Lo then 0.5 * Lo + 0.5 * Hi - Base
        elsif Base >= Hi then 0.0 else
          (declare Height : constant Real := Hi - Base;
@@ -42,6 +45,15 @@ is
       end if;
       return Finish (V);
    end Daily;
+   function Hdd_Mean (T_Min, T_Max, Base : Real) return Result is (Daily (T_Min, T_Max, T_Min, Base, 0, True));
+   function Cdd_Mean (T_Min, T_Max, Base : Real) return Result is (Daily (T_Min, T_Max, T_Min, Base, 0));
+   function Hdd_Met_Office (T_Min, T_Max, Base : Real) return Result is (Daily (T_Min, T_Max, T_Min, Base, 1, True));
+   function Cdd_Met_Office (T_Min, T_Max, Base : Real) return Result is (Daily (T_Min, T_Max, T_Min, Base, 1));
+   function Hdd_Single_Triangle (T_Min, T_Max, Base : Real) return Result
+   is (Daily (T_Min, T_Max, T_Min, Base, 2, True));
+   function Cdd_Single_Triangle (T_Min, T_Max, Base : Real) return Result is (Daily (T_Min, T_Max, T_Min, Base, 2));
+   function Hdd_Double_Triangle (T_Min, T_Max, T_Min_Next, Base : Real) return Result
+   is (Daily (T_Min, T_Max, T_Min_Next, Base, 2, True, True));
    function Cdd_Double_Triangle (T_Min, T_Max, T_Min_Next, Base : Real) return Result
    is (Daily (T_Min, T_Max, T_Min_Next, Base, 2, False, True));
 end Ricemath_Energy_Basic.Generic_Daily;

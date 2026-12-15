@@ -16,9 +16,12 @@ is
    No_Base      : aliased constant String := "no base has spread"; Overflow     : aliased constant String := "overflow";
    Hi_Why       : aliased constant String := "must be greater than base_lo";
    Steps_Why    : aliased constant String := "needs at least 2";
+   function Bad (Name, Why : Text) return Error is (Kind => Invalid_Input, Name => Name, Reason => Why);
+   function Missing (Why : Text) return Error is (Kind => No_Value, No_Value_Reason => Why);
    function Check (Name : Text; V : Real; Positive : Boolean := False) return Error
    is (if H.Is_Finite (V) and then (not Positive or else V > 0.0) then (Kind => Ok) else
          Bad (Name, (if Positive then Positive_Why'Access else Finite_Why'Access)));
+   function Pair (X, Y : Real_Array; Logs : Boolean) return Error;
    function Pair (X, Y : Real_Array; Logs : Boolean) return Error is
       X_Name : constant Text := (if Logs then Dp_Name'Access else T_Name'Access);
       Y_Name : constant Text := (if Logs then Q_Name'Access else E_Name'Access); E      : Error;
@@ -91,6 +94,8 @@ is
       Found                   : Boolean := False; Width, Base, A, B, C, D : Real;
       Ratio                   : constant Real := (H.Sqrt (Real (Long_Float'(5.0))) - 1.0) * 0.5;
       V                       : Vector_Result;
+      function At_Base (Base : Real) return Vector_Result is (Centered (X, Y, False, Base, Kind));
+      function Score (Base : Real) return Real;
       function Score (Base : Real) return Real is
          R : constant Vector_Result := At_Base (Base);
       begin
