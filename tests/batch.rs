@@ -117,6 +117,5 @@ fn dispatch_matches_processor_and_feature() {
     } else {
         expected
     };
-
     assert_eq!(batch_kernel(), expected);
 }

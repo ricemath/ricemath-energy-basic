@@ -10,7 +10,8 @@ pub(crate) const CHUNK: usize = 64;
 ///
 /// # Usage
 ///
-/// Use it to log or test which kernel runs. With SIMD enabled it is `"neon"` on ARM64, or `"avx2"` when AVX2 is available.
+/// Use it to log or test which kernel runs. With SIMD enabled it is `"neon"` on ARM64,
+/// or `"avx2"` when AVX2 is available.
 ///
 /// # Examples
 ///

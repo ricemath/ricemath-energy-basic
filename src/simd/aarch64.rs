@@ -116,3 +116,25 @@ pub(super) unsafe fn lanes<T: Float>(
     }
     n
 }
+
+#[cfg(test)]
+mod tests {
+    use super::{Operation, lanes};
+
+    #[test]
+    fn complete_vectors_leave_tail_for_scalar() {
+        let input = [1.0_f64; 5];
+        let mut out = [Ok(-1.0); 5];
+        // SAFETY: NEON is required on ARM64; the input slices have equal lengths.
+        let done = unsafe { lanes(Operation::Energy, &input, &input, &input, &mut out) };
+        assert_eq!(done, 4);
+        assert_eq!(out, [Ok(24.0), Ok(24.0), Ok(24.0), Ok(24.0), Ok(-1.0)]);
+
+        let input = [1.0_f32; 5];
+        let mut out = [Ok(-1.0); 5];
+        // SAFETY: NEON is required on ARM64; the input slices have equal lengths.
+        let done = unsafe { lanes(Operation::Energy, &input, &input, &input, &mut out) };
+        assert_eq!(done, 4);
+        assert_eq!(out, [Ok(24.0), Ok(24.0), Ok(24.0), Ok(24.0), Ok(-1.0)]);
+    }
+}
