@@ -1,8 +1,8 @@
 --  Balance-point temperature and degree-day energy (port of src/balance.rs).
 generic
    type Real is digits <>;
-package Ricemath_Energy_Basic.Generic_Balance
-  with SPARK_Mode => Off  --  Float arithmetic is outside SPARK.
+package Ricemath_Energy_Basic.Generic_Balance with
+  SPARK_Mode => Off  --  Float arithmetic is outside SPARK.
 is
 
    --  A value, or an error. Value is zero when Error.Kind is not Ok.
