@@ -138,9 +138,7 @@ Examples assume that you imported the named function. Network examples use:
 
 =head2 balance_point
 
-C<balance_point($t_set, $gains, $ua)>. Balance temperature: setpoint minus gains / ua. C<t_set> and C<gains> may have either sign. C<ua> must be positive. The common errors above apply.
-
-    my $value = balance_point(20, 200, 100);
+C<balance_point($t_set, $gains, $ua)>. Balance temperature: setpoint minus gains / ua. C<t_set> and C<gains> may have either sign. C<ua> must be positive. The common errors above apply. Example: C<my $value = balance_point(20, 200, 100);>.
 
 =head2 balance_point_f32
 
@@ -148,9 +146,7 @@ Single-precision form of L</balance_point>. Use the same call form, domains, res
 
 =head2 degree_day_energy
 
-C<degree_day_energy($ua, $degree_days, $efficiency)>. Input energy: 24 ua degree_days / efficiency. C<ua> and C<degree_days> must be nonnegative. C<efficiency> must be positive and may exceed 1. With W/K and kelvin days, the result is Wh. The common errors above apply.
-
-    my $value = degree_day_energy(100, 2500, 0.9);
+C<degree_day_energy($ua, $degree_days, $efficiency)>. Input energy: 24 ua degree_days / efficiency. C<ua> and C<degree_days> must be nonnegative. C<efficiency> must be positive and may exceed 1. With W/K and kelvin days, the result is Wh. The common errors above apply. Example: C<my $value = degree_day_energy(100, 2500, 0.9);>.
 
 =head2 degree_day_energy_f32
 
@@ -158,9 +154,7 @@ Single-precision form of L</degree_day_energy>. Use the same call form, domains,
 
 =head2 ua_from_energy
 
-C<ua_from_energy($energy, $degree_days, $efficiency)>. Heat loss coefficient, inverse of energy. C<energy> must be nonnegative. C<degree_days> and C<efficiency> must be positive. With Wh and kelvin days, the result is W/K. The common errors above apply.
-
-    my $value = ua_from_energy(6000000, 2500, 0.9);
+C<ua_from_energy($energy, $degree_days, $efficiency)>. Heat loss coefficient, inverse of energy. C<energy> must be nonnegative. C<degree_days> and C<efficiency> must be positive. With Wh and kelvin days, the result is W/K. The common errors above apply. Example: C<my $value = ua_from_energy(6000000, 2500, 0.9);>.
 
 =head2 ua_from_energy_f32
 
@@ -168,9 +162,7 @@ Single-precision form of L</ua_from_energy>. Use the same call form, domains, re
 
 =head2 hdd_single_triangle
 
-C<hdd_single_triangle($t_min, $t_max, $base)>. Single-triangle heating degree days. C<t_min>, C<t_max> and C<base> are temperatures on one scale. C<t_max> must be at least C<t_min>. Returns scalar degree days. The common errors above apply.
-
-    my $value = hdd_single_triangle(5, 20, 15.5);
+C<hdd_single_triangle($t_min, $t_max, $base)>. Single-triangle heating degree days. C<t_min>, C<t_max> and C<base> are temperatures on one scale. C<t_max> must be at least C<t_min>. Returns scalar degree days. The common errors above apply. Example: C<my $value = hdd_single_triangle(5, 20, 15.5);>.
 
 =head2 hdd_single_triangle_f32
 
@@ -178,9 +170,7 @@ Single-precision form of L</hdd_single_triangle>. Use the same call form, domain
 
 =head2 hdd_double_triangle
 
-C<hdd_double_triangle($t_min, $t_max, $t_min_next, $base)>. Double-triangle heating degree days. C<t_min>, C<t_max> and C<base> are temperatures on one scale. C<t_max> must be at least C<t_min>. C<t_min_next> is the next minimum and must be at most C<t_max>. Returns scalar degree days. The common errors above apply.
-
-    my $value = hdd_double_triangle(5, 20, 7, 15.5);
+C<hdd_double_triangle($t_min, $t_max, $t_min_next, $base)>. Double-triangle heating degree days. C<t_min>, C<t_max> and C<base> are temperatures on one scale. C<t_max> must be at least C<t_min>. C<t_min_next> is the next minimum and must be at most C<t_max>. Returns scalar degree days. The common errors above apply. Example: C<my $value = hdd_double_triangle(5, 20, 7, 15.5);>.
 
 =head2 hdd_double_triangle_f32
 
@@ -188,9 +178,7 @@ Single-precision form of L</hdd_double_triangle>. Use the same call form, domain
 
 =head2 hdd_mean
 
-C<hdd_mean($t_min, $t_max, $base)>. Heating degree days, mean method. C<t_min>, C<t_max> and C<base> are temperatures on one scale. C<t_max> must be at least C<t_min>. Returns scalar degree days. The common errors above apply.
-
-    my $value = hdd_mean(5, 20, 15.5);
+C<hdd_mean($t_min, $t_max, $base)>. Heating degree days, mean method. C<t_min>, C<t_max> and C<base> are temperatures on one scale. C<t_max> must be at least C<t_min>. Returns scalar degree days. The common errors above apply. Example: C<my $value = hdd_mean(5, 20, 15.5);>.
 
 =head2 hdd_mean_f32
 
@@ -198,9 +186,7 @@ Single-precision form of L</hdd_mean>. Use the same call form, domains, result t
 
 =head2 hdd_met_office
 
-C<hdd_met_office($t_min, $t_max, $base)>. Heating degree days, four-case method. C<t_min>, C<t_max> and C<base> are temperatures on one scale. C<t_max> must be at least C<t_min>. Returns scalar degree days. The common errors above apply.
-
-    my $value = hdd_met_office(5, 20, 15.5);
+C<hdd_met_office($t_min, $t_max, $base)>. Heating degree days, four-case method. C<t_min>, C<t_max> and C<base> are temperatures on one scale. C<t_max> must be at least C<t_min>. Returns scalar degree days. The common errors above apply. Example: C<my $value = hdd_met_office(5, 20, 15.5);>.
 
 =head2 hdd_met_office_f32
 
@@ -208,9 +194,7 @@ Single-precision form of L</hdd_met_office>. Use the same call form, domains, re
 
 =head2 cdd_single_triangle
 
-C<cdd_single_triangle($t_min, $t_max, $base)>. Single-triangle cooling degree days. C<t_min>, C<t_max> and C<base> are temperatures on one scale. C<t_max> must be at least C<t_min>. Returns scalar degree days. The common errors above apply.
-
-    my $value = cdd_single_triangle(5, 20, 15.5);
+C<cdd_single_triangle($t_min, $t_max, $base)>. Single-triangle cooling degree days. C<t_min>, C<t_max> and C<base> are temperatures on one scale. C<t_max> must be at least C<t_min>. Returns scalar degree days. The common errors above apply. Example: C<my $value = cdd_single_triangle(5, 20, 15.5);>.
 
 =head2 cdd_single_triangle_f32
 
@@ -218,9 +202,7 @@ Single-precision form of L</cdd_single_triangle>. Use the same call form, domain
 
 =head2 cdd_double_triangle
 
-C<cdd_double_triangle($t_min, $t_max, $t_min_next, $base)>. Double-triangle cooling degree days. C<t_min>, C<t_max> and C<base> are temperatures on one scale. C<t_max> must be at least C<t_min>. C<t_min_next> is the next minimum and must be at most C<t_max>. Returns scalar degree days. The common errors above apply.
-
-    my $value = cdd_double_triangle(5, 20, 7, 15.5);
+C<cdd_double_triangle($t_min, $t_max, $t_min_next, $base)>. Double-triangle cooling degree days. C<t_min>, C<t_max> and C<base> are temperatures on one scale. C<t_max> must be at least C<t_min>. C<t_min_next> is the next minimum and must be at most C<t_max>. Returns scalar degree days. The common errors above apply. Example: C<my $value = cdd_double_triangle(5, 20, 7, 15.5);>.
 
 =head2 cdd_double_triangle_f32
 
@@ -228,9 +210,7 @@ Single-precision form of L</cdd_double_triangle>. Use the same call form, domain
 
 =head2 cdd_mean
 
-C<cdd_mean($t_min, $t_max, $base)>. Cooling degree days, mean method. C<t_min>, C<t_max> and C<base> are temperatures on one scale. C<t_max> must be at least C<t_min>. Returns scalar degree days. The common errors above apply.
-
-    my $value = cdd_mean(5, 20, 15.5);
+C<cdd_mean($t_min, $t_max, $base)>. Cooling degree days, mean method. C<t_min>, C<t_max> and C<base> are temperatures on one scale. C<t_max> must be at least C<t_min>. Returns scalar degree days. The common errors above apply. Example: C<my $value = cdd_mean(5, 20, 15.5);>.
 
 =head2 cdd_mean_f32
 
