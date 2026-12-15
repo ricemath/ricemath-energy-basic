@@ -1,9 +1,11 @@
 --  Daily temperatures use one unit; results use degree days of that unit.
 generic
    type Real is digits <>;
-package Ricemath_Energy_Basic.Generic_Daily with SPARK_Mode => Off -- Rounded arithmetic is outside SPARK.
+package Ricemath_Energy_Basic.Generic_Daily with
+    SPARK_Mode => Off --  Rounded arithmetic is outside SPARK.
 is
-   type Result is record Value : Real := 0.0; Error : Ricemath_Energy_Basic.Error;
+   type Result is record Value : Real := 0.0;
+      Error : Ricemath_Energy_Basic.Error;
    end record;
    --  All functions check finite t_min, t_max, then t_max >= t_min.
    --  Single methods then check finite base. Double methods first check
@@ -29,8 +31,10 @@ is
    function Cdd_Single_Triangle (T_Min, T_Max, Base : Real) return Result;
    --  Half the sum of heating triangles for each minimum and t_max.
    --  Units: degree days. Errors: as above, including t_min_next.
-   function Hdd_Double_Triangle (T_Min, T_Max, T_Min_Next, Base : Real) return Result;
+   function Hdd_Double_Triangle
+     (T_Min, T_Max, T_Min_Next, Base : Real) return Result;
    --  Half the sum of cooling triangles for each minimum and t_max.
    --  Units: degree days. Errors: as above, including t_min_next.
-   function Cdd_Double_Triangle (T_Min, T_Max, T_Min_Next, Base : Real) return Result;
+   function Cdd_Double_Triangle
+     (T_Min, T_Max, T_Min_Next, Base : Real) return Result;
 end Ricemath_Energy_Basic.Generic_Daily;
