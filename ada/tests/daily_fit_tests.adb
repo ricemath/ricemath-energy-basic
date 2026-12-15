@@ -99,7 +99,7 @@ package body Daily_Fit_Tests with SPARK_Mode => Off is
                      begin
                         Got := (if P (1) = "degree_day_regression" then
                           F.Degree_Day_Regression (X, Y, A (1), K) else
-                          F.Variable_Base_Fit (X, Y, K, A (1), A (2), Natural (A (3))));
+                          F.Variable_Base_Fit (X, Y, K, A (1), A (2), Natural (Real'(A (3)))));
                      end;
                      Status := 6;
                   end if;
