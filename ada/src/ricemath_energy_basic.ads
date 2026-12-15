@@ -1,10 +1,10 @@
 with Ada.Numerics.Generic_Elementary_Functions;
 
---  Basic building energy functions. Part 1: the version, the error values
---  and the shared kinds. An error is a value, not an exception.
+--  Basic building energy functions. Shared errors, kinds and float helpers.
+--  An error is a value, not an exception.
 
 package Ricemath_Energy_Basic
-  with SPARK_Mode => Off  --  Error texts use unconstrained strings.
+  with SPARK_Mode => Off  --  Text building and rounded arithmetic are outside SPARK.
 is
 
    Version : constant String := "0.1.1";
