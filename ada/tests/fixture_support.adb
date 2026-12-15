@@ -127,33 +127,39 @@ package body Fixture_Support is
       function Convert is new Scalar (Real);
 
       function Args (Text : String) return Numbers.Vector is
-        (if Text = "-" then Numbers.Empty_Vector
-         else Numbers.Vector'[for Part of Split (Text, ';') => Convert (Part)]);
+         Values : Numbers.Vector;
+      begin
+         if Text /= "-" then
+            for Part of Split (Text, ';') loop
+               Values.Append (Convert (Part));
+            end loop;
+         end if;
+         return Values;
+      end Args;
       function Slices (Text : String) return Lists.Vector is
-        (if Text = "-" then Lists.Empty_Vector
-         else Lists.Vector'[for Part of Split (Text, '|') =>
-                 Args ((if Part = "()" then "-" else Part))]);
-
-      procedure Check_Row
-        (T : Table; R : Row; Got : Result; Stats : in out Report;
-         Passed : out Boolean)
-      is
+         Values : Lists.Vector;
+      begin
+         if Text /= "-" then
+            for Part of Split (Text, '|') loop
+               Values.Append (Args ((if Part = "()" then "-" else Part)));
+            end loop;
+         end if;
+         return Values;
+      end Slices;
+      function Check_Row (T : Table; R : Row; Got : Result) return Boolean is
          function Get (Name : String) return String is (Field (T, R, Name));
          function Num (Name : String) return Long_Float is (Number (Get (Name)));
          Want : constant String := Get ("error");
-         Y : Long_Float;
-         O, Unit, Bound : Long_Float;
+         Y, O, Unit, Bound : Long_Float;
+         Passed : Boolean;
       begin
          if Want /= "-" then
-            Stats.Error_Rows := Stats.Error_Rows + 1;
-            Passed := (Want = "NoValue" and then Got.Error.Kind = No_Value)
+            return (Want = "NoValue" and then Got.Error.Kind = No_Value)
               or else (Got.Error.Kind = Invalid_Input and then
                 Want = "InvalidInput:" & Got.Error.Name.all);
-            return;
          end if;
          if Got.Error.Kind /= Ok or else not Helpers.Is_Finite (Got.Value) then
-            Passed := False;
-            return;
+            return False;
          end if;
          Y := Long_Float (Got.Value);
          O := Num ("o");
@@ -161,32 +167,30 @@ package body Fixture_Support is
          Bound := Num ("k") * Unit;
          Passed := abs (Y - O) <= Bound;
          if Get ("x") /= "-" then
-            Stats.X_Rows := Stats.X_Rows + 1;
             declare
                X : constant Long_Float := Num ("x");
             begin
                Passed := Passed and then abs (Y - X) <= Bound + abs (X - O);
             end;
          end if;
+         return Passed;
       end Check_Row;
 
       function Replay
         (T : Table; Name : String;
          Evaluate : not null access function
            (Variant : String; A : Numbers.Vector; L : Lists.Vector) return Result)
-         return Report
+         return Natural
       is
-         Stats : Report;
-         Passed : Boolean;
+         Count : Natural := 0;
       begin
          for R of T.Rows loop
             if Field (T, R, "function") = Name then
-               Stats.Rows := Stats.Rows + 1;
+               Count := Count + 1;
                begin
-                  Check_Row (T, R, Evaluate
+                  if not Check_Row (T, R, Evaluate
                     (Field (T, R, "variant"), Args (Field (T, R, "args")),
-                     Slices (Field (T, R, "list"))), Stats, Passed);
-                  if not Passed then
+                     Slices (Field (T, R, "list")))) then
                      raise Fixture_Error with "failed rows";
                   end if;
                exception
@@ -196,10 +200,10 @@ package body Fixture_Support is
                end;
             end if;
          end loop;
-         if Stats.Rows = 0 then
+         if Count = 0 then
             raise Fixture_Error with "no rows of " & Name;
          end if;
-         return Stats;
+         return Count;
       end Replay;
    end Reals;
 end Fixture_Support;

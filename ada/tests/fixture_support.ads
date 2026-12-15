@@ -32,15 +32,12 @@ package Fixture_Support with SPARK_Mode => Off is
          Value : Real := 0.0;
          Error : Ricemath_Energy_Basic.Error;
       end record;
-      type Report is record
-         Rows, Error_Rows, X_Rows : Natural := 0;
-      end record;
       function Args (Text : String) return Numbers.Vector;
       function Slices (Text : String) return Lists.Vector;
       function Replay
         (T : Table; Name : String;
          Evaluate : not null access function
            (Variant : String; A : Numbers.Vector; L : Lists.Vector) return Result)
-         return Report;
+         return Natural;
    end Reals;
 end Fixture_Support;
