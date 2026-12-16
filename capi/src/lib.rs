@@ -147,6 +147,17 @@ const ALIASES: &[(&str, &str)] = &[
     ("z", "leaks"),
     ("c", "leaks"),
     ("n", "leaks"),
+    ("h_ve", "building"),
+    ("h_is", "building"),
+    ("h_w", "building"),
+    ("h_ms", "building"),
+    ("h_em", "building"),
+    ("c_m", "building"),
+    ("t_sup", "input"),
+    ("t_ext", "input"),
+    ("phi_air", "input"),
+    ("phi_surface", "input"),
+    ("phi_mass", "input"),
 ];
 
 fn at(kind: i32, name: &str, params: &[&str]) -> i32 {
@@ -432,6 +443,238 @@ macro_rules! network_body {
     )+};
 }
 network_body! { steady_body, rc2::two_node_steady, (t_out, q_air, q_mass); tau_body, rc2::two_node_time_constants, () }
+
+type FiveStep<T> =
+    fn(&FiveRoneC<T>, T, T, &FiveRoneCInput<T>) -> Result<FiveRoneCState<T>, Error>;
+
+/// Reads the arrays `[h_ve h_is h_w h_ms h_em c_m]` and `[t_sup t_ext phi_air phi_surface phi_mass]`.
+unsafe fn five_in<T: Float>(
+    building: *const T,
+    input: *const T,
+) -> Result<(FiveRoneC<T>, FiveRoneCInput<T>), Fail> {
+    not_null(building, "building")?;
+    not_null(input, "input")?;
+    // SAFETY: building is nonnull and the caller guarantees 6 readable values.
+    let [h_ve, h_is, h_w, h_ms, h_em, c_m] = unsafe { building.cast::<[T; 6]>().read() };
+    // SAFETY: input is nonnull and the caller guarantees 5 readable values.
+    let [t_sup, t_ext, phi_air, phi_surface, phi_mass] = unsafe { input.cast::<[T; 5]>().read() };
+    Ok((
+        FiveRoneC { h_ve, h_is, h_w, h_ms, h_em, c_m },
+        FiveRoneCInput { t_sup, t_ext, phi_air, phi_surface, phi_mass },
+    ))
+}
+
+unsafe fn five_step<T: Float>(
+    building: *const T,
+    dt: T,
+    mass: T,
+    input: *const T,
+    out: *mut [T; 4],
+    f: FiveStep<T>,
+) -> Result<(), Fail> {
+    not_null(building, "building")?;
+    not_null(input, "input")?;
+    not_null(out, "out")?;
+    // SAFETY: forwarded caller guarantees are checked by five_in.
+    let (building, input) = unsafe { five_in(building, input) }?;
+    let s = f(&building, dt, mass, &input)?;
+    // SAFETY: out is nonnull and the caller guarantees writable storage.
+    unsafe { out.write([s.mass_end, s.mass_mean, s.surface, s.air]) };
+    Ok(())
+}
+
+unsafe fn five_cn_body<T: Float>(
+    building: *const T,
+    dt: T,
+    mass: T,
+    input: *const T,
+    out: *mut [T; 4],
+) -> Result<(), Fail> {
+    // SAFETY: forwarded caller guarantees are checked by five_step.
+    unsafe { five_step(building, dt, mass, input, out, iso13790::iso13790_5r1c_step_cn) }
+}
+
+unsafe fn five_exact_body<T: Float>(
+    building: *const T,
+    dt: T,
+    mass: T,
+    input: *const T,
+    out: *mut [T; 4],
+) -> Result<(), Fail> {
+    // SAFETY: forwarded caller guarantees are checked by five_step.
+    unsafe { five_step(building, dt, mass, input, out, iso13790::iso13790_5r1c_step_exact) }
+}
+
+unsafe fn five_demand_body<T: Float>(
+    building: *const T,
+    dt: T,
+    mass: T,
+    input: *const T,
+    set_air: T,
+    out: *mut T,
+) -> Result<(), Fail> {
+    not_null(building, "building")?;
+    not_null(input, "input")?;
+    not_null(out, "out")?;
+    // SAFETY: forwarded caller guarantees are checked by five_in.
+    let (building, input) = unsafe { five_in(building, input) }?;
+    let value = iso13790::iso13790_5r1c_demand_cn(&building, dt, mass, &input, set_air)?;
+    // SAFETY: out is nonnull and the caller guarantees writable storage.
+    unsafe { out.write(value) };
+    Ok(())
+}
+
+unsafe fn gain_split_body<T: Float>(
+    phi_int: T,
+    phi_sol: T,
+    air_fraction: T,
+    a_m: T,
+    a_t: T,
+    h_w: T,
+    h_surface: T,
+    out: *mut [T; 3],
+) -> Result<(), Fail> {
+    not_null(out, "out")?;
+    let value = iso13790::iso13790_gain_split(
+        phi_int, phi_sol, air_fraction, a_m, a_t, h_w, h_surface,
+    )?;
+    // SAFETY: out is nonnull and the caller guarantees writable storage.
+    unsafe { out.write(value) };
+    Ok(())
+}
+
+/// The operation on a network whose node count is known only at run time.
+#[derive(Clone, Copy)]
+enum NetOp<T> {
+    Steady { t_out: T, heat: *const T },
+    TimeConstants,
+    Step { exact: bool, dt: T, state: *const T, t_out: T, heat: *const T },
+}
+
+unsafe fn net_run<T: Float, const N: usize>(
+    capacitance: *const T,
+    g_out: *const T,
+    g: *const T,
+    op: NetOp<T>,
+    out: *mut T,
+) -> Result<(), Fail> {
+    // SAFETY: used only on nonnull pointers to N readable values, as net_body checks.
+    let vector = |p: *const T| unsafe { p.cast::<[T; N]>().read() };
+    let net = RcNetwork {
+        capacitance: vector(capacitance),
+        g_out: vector(g_out),
+        // SAFETY: g is nonnull and the caller guarantees N * N readable values, row by row.
+        g: unsafe { g.cast::<[[T; N]; N]>().read() },
+    };
+    let value = match op {
+        NetOp::Steady { t_out, heat } => {
+            rc_network::rc_network_steady(&net, t_out, &vector(heat))?
+        }
+        NetOp::TimeConstants => rc_network::rc_network_time_constants(&net)?,
+        NetOp::Step { exact, dt, state, t_out, heat } => {
+            let f = if exact {
+                rc_network::rc_network_step_exact::<T, N>
+            } else {
+                rc_network::rc_network_step_cn::<T, N>
+            };
+            f(&net, dt, &vector(state), t_out, &vector(heat))?
+        }
+    };
+    // SAFETY: out is nonnull and the caller guarantees N writable values.
+    unsafe { out.cast::<[T; N]>().write(value) };
+    Ok(())
+}
+
+macro_rules! by_nodes {
+    ($n:expr, $args:tt; $($k:literal)+) => {
+        match $n {
+            $($k => by_nodes!(@run $k, $args),)+
+            _ => Err(Error::InvalidInput { name: "n", reason: "must be 1 to 16" }.into()),
+        }
+    };
+    (@run $k:literal, ($($arg:ident),+)) => {
+        // SAFETY: forwarded caller guarantees for this node count.
+        unsafe { net_run::<T, $k>($($arg),+) }
+    };
+}
+
+unsafe fn net_body<T: Float>(
+    capacitance: *const T,
+    n: usize,
+    g_out: *const T,
+    g: *const T,
+    op: NetOp<T>,
+    out: *mut T,
+) -> Result<(), Fail> {
+    not_null(capacitance, "capacitance")?;
+    not_null(g_out, "g_out")?;
+    not_null(g, "g")?;
+    match op {
+        NetOp::Steady { heat, .. } => not_null(heat, "heat")?,
+        NetOp::TimeConstants => {}
+        NetOp::Step { state, heat, .. } => {
+            not_null(state, "state")?;
+            not_null(heat, "heat")?;
+        }
+    }
+    not_null(out, "out")?;
+    by_nodes!(n, (capacitance, g_out, g, op, out); 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16)
+}
+
+unsafe fn net_steady_body<T: Float>(
+    capacitance: *const T,
+    n: usize,
+    g_out: *const T,
+    g: *const T,
+    t_out: T,
+    heat: *const T,
+    out: *mut T,
+) -> Result<(), Fail> {
+    // SAFETY: forwarded caller guarantees are checked by net_body.
+    unsafe { net_body(capacitance, n, g_out, g, NetOp::Steady { t_out, heat }, out) }
+}
+
+unsafe fn net_tau_body<T: Float>(
+    capacitance: *const T,
+    n: usize,
+    g_out: *const T,
+    g: *const T,
+    out: *mut T,
+) -> Result<(), Fail> {
+    // SAFETY: forwarded caller guarantees are checked by net_body.
+    unsafe { net_body(capacitance, n, g_out, g, NetOp::TimeConstants, out) }
+}
+
+macro_rules! net_step {
+    ($name:ident, $exact:literal) => {
+        unsafe fn $name<T: Float>(
+            capacitance: *const T,
+            n: usize,
+            g_out: *const T,
+            g: *const T,
+            dt: T,
+            state: *const T,
+            t_out: T,
+            heat: *const T,
+            out: *mut T,
+        ) -> Result<(), Fail> {
+            let op = NetOp::Step { exact: $exact, dt, state, t_out, heat };
+            // SAFETY: forwarded caller guarantees are checked by net_body.
+            unsafe { net_body(capacitance, n, g_out, g, op, out) }
+        }
+    };
+}
+net_step!(net_exact_body, true);
+net_step!(net_cn_body, false);
+
+general! { "5R1C Crank-Nicolson step: building is [h_ve h_is h_w h_ms h_em c_m], input is [t_sup t_ext phi_air phi_surface phi_mass]; out is [mass_end mass_mean surface air].", rm_energybasic_iso13790_5r1c_step_cn, rm_energybasic_iso13790_5r1c_step_cn_f32, five_cn_body, (building: slice, dt: real, mass: real, input: slice, out: quad_out) }
+general! { "5R1C exact step: building is [h_ve h_is h_w h_ms h_em c_m], input is [t_sup t_ext phi_air phi_surface phi_mass]; out is [mass_end mass_mean surface air].", rm_energybasic_iso13790_5r1c_step_exact, rm_energybasic_iso13790_5r1c_step_exact_f32, five_exact_body, (building: slice, dt: real, mass: real, input: slice, out: quad_out) }
+general! { "5R1C heat flow to the air node for set_air: building holds 6 and input 5 values, as in the step.", rm_energybasic_iso13790_5r1c_demand_cn, rm_energybasic_iso13790_5r1c_demand_cn_f32, five_demand_body, (building: slice, dt: real, mass: real, input: slice, set_air: real, out: real_out) }
+general! { "Split of internal and solar gains; out is [air surface mass].", rm_energybasic_iso13790_gain_split, rm_energybasic_iso13790_gain_split_f32, gain_split_body, (phi_int: real, phi_sol: real, air_fraction: real, a_m: real, a_t: real, h_w: real, h_surface: real, out: triple_out) }
+general! { "Steady temperatures of an RC network of n = 1 to 16 nodes; g holds n * n values row by row; other buffers hold n.", rm_energybasic_rc_network_steady, rm_energybasic_rc_network_steady_f32, net_steady_body, (capacitance: slice, n: len, g_out: slice, g: slice, t_out: real, heat: slice, out: real_out) }
+general! { "Time constants of an RC network of n = 1 to 16 nodes; g holds n * n values row by row; other buffers hold n.", rm_energybasic_rc_network_time_constants, rm_energybasic_rc_network_time_constants_f32, net_tau_body, (capacitance: slice, n: len, g_out: slice, g: slice, out: real_out) }
+general! { "Exact step of an RC network of n = 1 to 16 nodes; g holds n * n values row by row; other buffers hold n.", rm_energybasic_rc_network_step_exact, rm_energybasic_rc_network_step_exact_f32, net_exact_body, (capacitance: slice, n: len, g_out: slice, g: slice, dt: real, state: slice, t_out: real, heat: slice, out: real_out) }
+general! { "Crank-Nicolson step of an RC network of n = 1 to 16 nodes; g holds n * n values row by row; other buffers hold n.", rm_energybasic_rc_network_step_cn, rm_energybasic_rc_network_step_cn_f32, net_cn_body, (capacitance: slice, n: len, g_out: slice, g: slice, dt: real, state: slice, t_out: real, heat: slice, out: real_out) }
 
 unsafe fn step_body<T: Float>(
     net: *const RmEnergybasicTwoNode<T>,
