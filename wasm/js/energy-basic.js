@@ -206,7 +206,7 @@ async function packagedBytes() {
  * Instantiate supplied bytes or a compiled module, without imports. With no argument,
  * load the module file packaged next to this file.
  * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
- * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: readonly string[], f64: Record<string, Member>, f32: Record<string, Member>}>}
+ * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: readonly string[], f64: Record<string, Member>, f32: Record<string, Member>, networks: {f64: Record<string, Member>, f32: Record<string, Member>}}>}
  */
 export async function load(source) {
   source ??= await packagedBytes();
@@ -255,10 +255,11 @@ export async function load(source) {
       return run(number, args);
     };
     const networks = networkMembers((number, args) => Array.from(run(100 + number, args)));
-    return { call, ...Object.fromEntries(members.map(([name, bind]) => [name, bind(call)])), ...networks };
+    return { table: { call, ...Object.fromEntries(members.map(([name, bind]) => [name, bind(call)])) }, networks };
   }
+  const f64 = functions(exports.rm_energybasic_wasm_call), f32 = functions(exports.rm_energybasic_wasm_call_f32);
   return {
     version: text(exports.rm_energybasic_wasm_version()), exports: instance.exports, functionNames,
-    f64: functions(exports.rm_energybasic_wasm_call), f32: functions(exports.rm_energybasic_wasm_call_f32),
+    f64: f64.table, f32: f32.table, networks: { f64: f64.networks, f32: f32.networks },
   };
 }

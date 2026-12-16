@@ -84,6 +84,8 @@ export interface Functions {
   hddHourly(temps: number[], base: number): number;
   cddHourly(temps: number[], base: number): number;
   degreeDaySum(days: [number, number][], base: number, kind: "heating" | "cooling", method: "mean" | "met_office" | "single_sine"): number;
+}
+export interface NetworkFunctions {
   iso13790StepCn(building: FiveRoneC, dt: number, mass: number, input: FiveRoneCInput): FiveRoneCState;
   iso13790StepExact(building: FiveRoneC, dt: number, mass: number, input: FiveRoneCInput): FiveRoneCState;
   iso13790DemandCn(building: FiveRoneC, dt: number, mass: number, input: FiveRoneCInput, setAir: number): number;
@@ -100,6 +102,7 @@ export interface FiveRoneCState { massEnd: number; massMean: number; surface: nu
 /** 1 to 16 nodes; g is symmetric with a zero diagonal. */
 export interface RcNetwork { capacitance: number[]; gOut: number[]; g: number[][]; }
 export interface EnergyBasic {
+  networks: { f64: NetworkFunctions; f32: NetworkFunctions };
   version: string;
   exports: WebAssembly.Exports;
   functionNames: readonly string[];

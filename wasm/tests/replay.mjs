@@ -94,7 +94,7 @@ function publicCall(type, name, values) {
 const networkNames = ['iso13790StepCn', 'iso13790StepExact', 'iso13790DemandCn', 'iso13790GainSplit',
   'rcNetworkSteady', 'rcNetworkTimeConstants', 'rcNetworkStepExact', 'rcNetworkStepCn'];
 function networkCall(type, number, a) {
-  const call = m[type][networkNames[number - 100]];
+  const call = m.networks[type][networkNames[number - 100]];
   if (number < 103) {
     const [hVe, hIs, hW, hMs, hEm, cM, dt, mass, tSup, tExt, phiAir, phiSurface, phiMass, setAir] = a;
     const value = call({ hVe, hIs, hW, hMs, hEm, cM }, dt, mass, { tSup, tExt, phiAir, phiSurface, phiMass }, setAir);
