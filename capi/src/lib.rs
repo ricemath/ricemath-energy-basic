@@ -8,7 +8,7 @@ use ricemath_energy_basic::{
 };
 use ricemath_energy_basic::iso13790::{self, FiveRoneC, FiveRoneCInput, FiveRoneCState};
 use ricemath_energy_basic::rc_network::{self, RcNetwork};
-use ricemath_energy_basic::{Error, balance,daily, infiltration, monthly, rc1, sine};
+use ricemath_energy_basic::{Error, balance, daily, infiltration, monthly, rc1, sine};
 
 // Core functions return errors and do not panic. A static library is the last Rust
 // artifact of a firmware image, so it must hold the handler. Firmware links one Rust static library only.
@@ -481,9 +481,9 @@ unsafe fn five_step<T: Float>(
     not_null(out, "out")?;
     // SAFETY: forwarded caller guarantees are checked by five_in.
     let (building, input) = unsafe { five_in(building, input) }?;
-    let s = f(&building, dt, mass, &input)?;
+    let result = f(&building, dt, mass, &input)?;
     // SAFETY: out is nonnull and the caller guarantees writable storage.
-    unsafe { out.write([s.mass_end, s.mass_mean, s.surface, s.air]) };
+    unsafe { out.write([result.mass_end, result.mass_mean, result.surface, result.air]) };
     Ok(())
 }
 
@@ -665,9 +665,9 @@ macro_rules! net_step {
 net_step!(net_exact_body, true);
 net_step!(net_cn_body, false);
 
-general! { "5R1C Crank-Nicolson step: building is [h_ve h_is h_w h_ms h_em c_m], input is [t_sup t_ext phi_air phi_surface phi_mass]; out is [mass_end mass_mean surface air].", rm_energybasic_iso13790_5r1c_step_cn, rm_energybasic_iso13790_5r1c_step_cn_f32, five_cn_body, (building: slice, dt: real, mass: real, input: slice, out: quad_out) }
-general! { "5R1C exact step: building is [h_ve h_is h_w h_ms h_em c_m], input is [t_sup t_ext phi_air phi_surface phi_mass]; out is [mass_end mass_mean surface air].", rm_energybasic_iso13790_5r1c_step_exact, rm_energybasic_iso13790_5r1c_step_exact_f32, five_exact_body, (building: slice, dt: real, mass: real, input: slice, out: quad_out) }
-general! { "5R1C heat flow to the air node for set_air: building holds 6 and input 5 values, as in the step.", rm_energybasic_iso13790_5r1c_demand_cn, rm_energybasic_iso13790_5r1c_demand_cn_f32, five_demand_body, (building: slice, dt: real, mass: real, input: slice, set_air: real, out: real_out) }
+general! { "5R1C Crank-Nicolson step: building is `[h_ve h_is h_w h_ms h_em c_m]`, input is `[t_sup t_ext phi_air phi_surface phi_mass]`; out is `[mass_end mass_mean surface air]`.", rm_energybasic_iso13790_5r1c_step_cn, rm_energybasic_iso13790_5r1c_step_cn_f32, five_cn_body, (building: slice, dt: real, mass: real, input: slice, out: quad_out) }
+general! { "5R1C exact step: building is `[h_ve h_is h_w h_ms h_em c_m]`, input is `[t_sup t_ext phi_air phi_surface phi_mass]`; out is `[mass_end mass_mean surface air]`.", rm_energybasic_iso13790_5r1c_step_exact, rm_energybasic_iso13790_5r1c_step_exact_f32, five_exact_body, (building: slice, dt: real, mass: real, input: slice, out: quad_out) }
+general! { "5R1C heat flow to the air node for `set_air`: building holds 6 and input 5 values, as in the step.", rm_energybasic_iso13790_5r1c_demand_cn, rm_energybasic_iso13790_5r1c_demand_cn_f32, five_demand_body, (building: slice, dt: real, mass: real, input: slice, set_air: real, out: real_out) }
 general! { "Split of internal and solar gains; out is [air surface mass].", rm_energybasic_iso13790_gain_split, rm_energybasic_iso13790_gain_split_f32, gain_split_body, (phi_int: real, phi_sol: real, air_fraction: real, a_m: real, a_t: real, h_w: real, h_surface: real, out: triple_out) }
 general! { "Steady temperatures of an RC network of n = 1 to 16 nodes; g holds n * n values row by row; other buffers hold n.", rm_energybasic_rc_network_steady, rm_energybasic_rc_network_steady_f32, net_steady_body, (capacitance: slice, n: len, g_out: slice, g: slice, t_out: real, heat: slice, out: real_out) }
 general! { "Time constants of an RC network of n = 1 to 16 nodes; g holds n * n values row by row; other buffers hold n.", rm_energybasic_rc_network_time_constants, rm_energybasic_rc_network_time_constants_f32, net_tau_body, (capacitance: slice, n: len, g_out: slice, g: slice, out: real_out) }
