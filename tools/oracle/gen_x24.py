@@ -36,7 +36,9 @@ def nodes(b: list, s: list, mass: mp.mpf, power: mp.mpf) -> tuple[mp.mpf, mp.mpf
     h_ve, h_is, h_w, h_ms = b[:4]
     _, _, t_sup, t_ext, q_air, q_surface = s[:6]
     matrix = mp.matrix([[h_ve + h_is, -h_is], [-h_is, h_is + h_w + h_ms]])
-    rhs = mp.matrix([h_ve * t_sup + q_air + power, h_w * t_ext + q_surface + h_ms * mass])
+    rhs = mp.matrix(
+        [h_ve * t_sup + q_air + power, h_w * t_ext + q_surface + h_ms * mass]
+    )
     x = mp.lu_solve(matrix, rhs)
     return x[0], x[1]
 
@@ -78,9 +80,10 @@ def exact(b: list, s: list) -> list:
     slope = rate(1) - offset
 
     def mass_at(t: mp.mpf) -> mp.mpf:
-        return mp.expm(mp.matrix([[slope * t, offset * t], [0, 0]]))[0, 0] * mass0 + mp.expm(
-            mp.matrix([[slope * t, offset * t], [0, 0]])
-        )[0, 1]
+        return (
+            mp.expm(mp.matrix([[slope * t, offset * t], [0, 0]]))[0, 0] * mass0
+            + mp.expm(mp.matrix([[slope * t, offset * t], [0, 0]]))[0, 1]
+        )
 
     mean = mp.quad(mass_at, [0, dt]) / dt
     air, surface = nodes(b, s, mean, 0)
@@ -110,18 +113,54 @@ def iso_rows() -> list[str]:
         v = [mp.mpf(x) for x in raw]
         phi_int, phi_sol, frac, a_m, a_t, h_w, coef = v
         rest = (1 - frac) * phi_int + phi_sol
-        split = [frac * phi_int, (1 - a_m / a_t - h_w / (coef * a_t)) * rest, a_m / a_t * rest]
+        split = [
+            frac * phi_int,
+            (1 - a_m / a_t - h_w / (coef * a_t)) * rest,
+            a_m / a_t * rest,
+        ]
         rows.append(f"split\t-\t{text(v)}\t{text(split)}")
     return rows
 
 
 # capacitances; conductances to outside; links (i, j, g); heat inputs; t_out; initial state; dt
 NETWORKS = [
-    ([2e5, 4e6, 9e6], [50, 0, 12], [(0, 1, 300), (1, 2, 80)], [500, 0, 100], -5, [20, 15, 10], 3600),
-    ([1, 2, 3, 4], [1, 0, 0, 0.5], [(0, 1, 2), (1, 2, 1), (2, 3, 3), (0, 3, 0.25)], [1, -2, 0, 3], 2, [5, -1, 8, 0], 0.7),
-    ([1e3, 1e8, 5e5, 2e6, 3e4], [200, 1, 0, 0, 0], [(0, 2, 500), (2, 3, 40), (3, 4, 9), (1, 3, 25)], [0, 0, 1000, 0, 50], 10, [21, 8, 19, 17, 30], 86400),
+    (
+        [2e5, 4e6, 9e6],
+        [50, 0, 12],
+        [(0, 1, 300), (1, 2, 80)],
+        [500, 0, 100],
+        -5,
+        [20, 15, 10],
+        3600,
+    ),
+    (
+        [1, 2, 3, 4],
+        [1, 0, 0, 0.5],
+        [(0, 1, 2), (1, 2, 1), (2, 3, 3), (0, 3, 0.25)],
+        [1, -2, 0, 3],
+        2,
+        [5, -1, 8, 0],
+        0.7,
+    ),
+    (
+        [1e3, 1e8, 5e5, 2e6, 3e4],
+        [200, 1, 0, 0, 0],
+        [(0, 2, 500), (2, 3, 40), (3, 4, 9), (1, 3, 25)],
+        [0, 0, 1000, 0, 50],
+        10,
+        [21, 8, 19, 17, 30],
+        86400,
+    ),
     # Nodes 2 and 3 have no path to the outside: step only.
-    ([3, 5, 7, 11], [2, 0, 0, 0], [(0, 1, 1), (2, 3, 4)], [1, 1, 2, 0], -3, [0, 1, 9, 4], 5),
+    (
+        [3, 5, 7, 11],
+        [2, 0, 0, 0],
+        [(0, 1, 1), (2, 3, 4)],
+        [1, 1, 2, 0],
+        -3,
+        [0, 1, 9, 4],
+        5,
+    ),
 ]
 
 
@@ -167,7 +206,10 @@ def network_rows() -> list[str]:
         if index < 3:
             steady = mp.lu_solve(k, mp.matrix(heat))
             rows.append(f"steady\t{index}\t{key}\t{text([x + t_out for x in steady])}")
-            scaled = mp.matrix([[k[i, j] / mp.sqrt(mp.mpf(caps[i]) * caps[j]) for j in range(n)] for i in range(n)])
+            root = [mp.sqrt(c) for c in caps]
+            scaled = mp.matrix(
+                [[k[i, j] / root[i] / root[j] for j in range(n)] for i in range(n)]
+            )
             values = mp.eigsy(scaled, eigvals_only=True)
             taus = sorted((1 / values[i] for i in range(n)), reverse=True)
             rows.append(f"tau\t{index}\t{key}\t{text(taus)}")
@@ -177,8 +219,12 @@ def network_rows() -> list[str]:
 def main() -> None:
     """Write both reference files."""
     head = f"# generator: tools/oracle/gen_x24.py, mpmath {mp.__version__}, {mp.mp.dps} digits\n"
-    (OUT / "iso13790.tsv").write_text(head + "\n".join(iso_rows()) + "\n", encoding="utf-8")
-    (OUT / "rc_network.tsv").write_text(head + "\n".join(network_rows()) + "\n", encoding="utf-8")
+    (OUT / "iso13790.tsv").write_text(
+        head + "\n".join(iso_rows()) + "\n", encoding="utf-8"
+    )
+    (OUT / "rc_network.tsv").write_text(
+        head + "\n".join(network_rows()) + "\n", encoding="utf-8"
+    )
 
 
 if __name__ == "__main__":
