@@ -1,7 +1,9 @@
 //! WebAssembly interface over the C library, with no imports.
 //! One instance is for one thread; a Rust panic is a trap. The module allocates its lists.
+mod networks;
 use core::cell::RefCell;
 use core::ffi::{CStr, c_char};
+pub use networks::call_network;
 use ricemath_energy_basic::Float;
 use ricemath_energy_basic_capi::{self as capi, RmEnergybasicErrorDetail};
 /// Invalid function number or argument count.
