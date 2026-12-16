@@ -101,8 +101,9 @@ export interface FiveRoneCInput { tSup: number; tExt: number; phiAir: number; ph
 export interface FiveRoneCState { massEnd: number; massMean: number; surface: number; air: number; }
 /** 1 to 16 nodes; g is symmetric with a zero diagonal. */
 export interface RcNetwork { capacitance: number[]; gOut: number[]; g: number[][]; }
+export interface Networks { f64: NetworkFunctions; f32: NetworkFunctions; }
 export interface EnergyBasic {
-  networks: { f64: NetworkFunctions; f32: NetworkFunctions };
+  networks: Networks;
   version: string;
   exports: WebAssembly.Exports;
   functionNames: readonly string[];
