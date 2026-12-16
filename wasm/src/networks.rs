@@ -12,6 +12,31 @@ use crate::{EMPTY_DETAIL, Fault, whole};
 use ricemath_energy_basic::Float;
 use ricemath_energy_basic_capi::{self as capi, RmEnergybasicErrorDetail};
 
+const COUNT: Fault = Fault::BadCall("wrong argument count");
+
+/// The arguments not yet taken.
+struct Args<'a, T>(&'a [T]);
+
+impl<T: Copy> Args<'_, T> {
+    fn list(&mut self, length: usize) -> Result<*const T, Fault> {
+        let (head, tail) = self.0.split_at_checked(length).ok_or(COUNT)?;
+        self.0 = tail;
+        Ok(head.as_ptr())
+    }
+    fn one(&mut self) -> Result<T, Fault> {
+        let (&value, tail) = self.0.split_first().ok_or(COUNT)?;
+        self.0 = tail;
+        Ok(value)
+    }
+    fn end(&self) -> Result<(), Fault> {
+        if self.0.is_empty() {
+            Ok(())
+        } else {
+            Err(COUNT)
+        }
+    }
+}
+
 macro_rules! networks {
     ($name:ident, $t:ty; $step_cn:ident, $step_exact:ident, $demand:ident, $split:ident, $steady:ident, $tau:ident, $net_exact:ident, $net_cn:ident) => {
         fn $name(
@@ -20,8 +45,8 @@ macro_rules! networks {
             out: &mut Vec<f64>,
             d: &mut RmEnergybasicErrorDetail,
         ) -> Result<i32, Fault> {
-            const COUNT: Fault = Fault::BadCall("wrong argument count");
             let v: Vec<$t> = args.iter().map(|v| <$t as Float>::from_f64(*v)).collect();
+            let mut a = Args(&v);
             let n: usize = if (4..=7).contains(&function) {
                 whole(*args.first().ok_or(COUNT)?)?
             } else {
@@ -30,60 +55,71 @@ macro_rules! networks {
             if (4..=7).contains(&function) && !(1..=16).contains(&n) {
                 return Err(Fault::BadCall("n must be 1 to 16"));
             }
-            let net = 1 + 2 * n + n * n;
-            let (length, results) = match function {
-                0 | 1 => (13, 4),
-                2 => (14, 1),
-                3 => (7, 3),
-                4 => (net + 1 + n, n),
-                5 => (net, n),
-                6 | 7 => (net + 2 + 2 * n, n),
+            let mut result: [$t; 16] = [0.0; 16];
+            let r = result.as_mut_ptr();
+            // Every unsafe call below follows `end`: each list has the length that its function
+            // (and n) requires, and result holds the longest output.
+            let (code, count) = match function {
+                0..=2 => {
+                    let (b, dt, mass, i) = (a.list(6)?, a.one()?, a.one()?, a.list(5)?);
+                    if function == 2 {
+                        let set_air = a.one()?;
+                        a.end()?;
+                        // SAFETY: the argument lengths are checked above.
+                        (unsafe { capi::$demand(b, dt, mass, i, set_air, r, d) }, 1)
+                    } else {
+                        a.end()?;
+                        let step = if function == 0 {
+                            capi::$step_cn
+                        } else {
+                            capi::$step_exact
+                        };
+                        // SAFETY: the argument lengths are checked above.
+                        (unsafe { step(b, dt, mass, i, r.cast(), d) }, 4)
+                    }
+                }
+                3 => {
+                    let (b, c, e, f, g, h, i) = (
+                        a.one()?,
+                        a.one()?,
+                        a.one()?,
+                        a.one()?,
+                        a.one()?,
+                        a.one()?,
+                        a.one()?,
+                    );
+                    a.end()?;
+                    // SAFETY: the output holds the 3 values.
+                    (unsafe { capi::$split(b, c, e, f, g, h, i, r.cast(), d) }, 3)
+                }
+                4..=7 => {
+                    a.one()?;
+                    let (c, o, g) = (a.list(n)?, a.list(n)?, a.list(n * n)?);
+                    let code = if function == 4 {
+                        let (t_out, heat) = (a.one()?, a.list(n)?);
+                        a.end()?;
+                        // SAFETY: every buffer has the length that n requires.
+                        unsafe { capi::$steady(c, n, o, g, t_out, heat, r, d) }
+                    } else if function == 5 {
+                        a.end()?;
+                        // SAFETY: every buffer has the length that n requires.
+                        unsafe { capi::$tau(c, n, o, g, r, d) }
+                    } else {
+                        let (dt, state, t_out, heat) = (a.one()?, a.list(n)?, a.one()?, a.list(n)?);
+                        a.end()?;
+                        let step = if function == 6 {
+                            capi::$net_exact
+                        } else {
+                            capi::$net_cn
+                        };
+                        // SAFETY: every buffer has the length that n requires.
+                        unsafe { step(c, n, o, g, dt, state, t_out, heat, r, d) }
+                    };
+                    (code, n)
+                }
                 _ => return Err(Fault::BadCall("unknown function number")),
             };
-            if v.len() != length {
-                return Err(COUNT);
-            }
-            let mut result: Vec<$t> = vec![0.0; results];
-            let r = result.as_mut_ptr();
-            let at = |i: usize| v[i..].as_ptr();
-            let (c, o, g) = (at(1), at(1 + n), at(1 + 2 * n));
-            // SAFETY: the argument count is checked above, so every input has the length that
-            // its function (and n) requires; result has the output length of that function.
-            let code = unsafe {
-                match function {
-                    0 => capi::$step_cn(at(0), v[6], v[7], at(8), r.cast(), d),
-                    1 => capi::$step_exact(at(0), v[6], v[7], at(8), r.cast(), d),
-                    2 => capi::$demand(at(0), v[6], v[7], at(8), v[13], r, d),
-                    3 => capi::$split(v[0], v[1], v[2], v[3], v[4], v[5], v[6], r.cast(), d),
-                    4 => capi::$steady(c, n, o, g, v[net], at(net + 1), r, d),
-                    5 => capi::$tau(c, n, o, g, r, d),
-                    6 => capi::$net_exact(
-                        c,
-                        n,
-                        o,
-                        g,
-                        v[net],
-                        at(net + 1),
-                        v[net + 1 + n],
-                        at(net + 2 + n),
-                        r,
-                        d,
-                    ),
-                    _ => capi::$net_cn(
-                        c,
-                        n,
-                        o,
-                        g,
-                        v[net],
-                        at(net + 1),
-                        v[net + 1 + n],
-                        at(net + 2 + n),
-                        r,
-                        d,
-                    ),
-                }
-            };
-            out.extend(result.into_iter().map(f64::from));
+            out.extend(result.into_iter().take(count).map(f64::from));
             Ok(code)
         }
     };
