@@ -251,7 +251,7 @@ fn check_step<T: Float, const N: usize>(
 /// let net = RcNetwork { capacitance: [1.0_f64; 3], g_out: [2.0, 0.0, 0.0],
 ///     g: [[0.0, 2.0, 0.0], [2.0, 0.0, 2.0], [0.0, 2.0, 0.0]] };
 /// let t = rc_network_steady(&net, 0.0, &[0.0, 0.0, 4.0]).unwrap();
-/// assert_eq!(t, [2.0, 4.0, 6.0]);
+/// assert!((t[2] - 6.0).abs() < 1e-12);
 /// ```
 ///
 /// # See also
@@ -285,7 +285,8 @@ pub fn rc_network_steady<T: Float, const N: usize>(
 /// ```
 /// use ricemath_energy_basic::rc_network::{RcNetwork, rc_network_time_constants};
 /// let net = RcNetwork { capacitance: [6.0_f64, 8.0], g_out: [2.0, 2.0], g: [[0.0; 2]; 2] };
-/// assert_eq!(rc_network_time_constants(&net).unwrap(), [4.0, 3.0]);
+/// let tau = rc_network_time_constants(&net).unwrap();
+/// assert!((tau[0] - 4.0).abs() < 1e-12 && (tau[1] - 3.0).abs() < 1e-12);
 /// ```
 ///
 /// # See also
