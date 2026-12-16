@@ -67,7 +67,7 @@ fn step_and_network_bits_match_core() {
     };
     let expected = rc_network_step_exact(&net, 3600.0, &state, -5.0, &heat).unwrap();
     assert_eq!(code, 0);
-    assert_eq!(advanced.map(f64::to_bits),expected.map(f64::to_bits));
+    assert_eq!(advanced.map(f64::to_bits), expected.map(f64::to_bits));
 }
 
 #[test]
