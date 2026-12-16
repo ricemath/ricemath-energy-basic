@@ -51,13 +51,13 @@ typedef struct rm_energybasic_two_node { double c_air; double c_mass; double g_a
 typedef struct rm_energybasic_two_node_f32 { float c_air; float c_mass; float g_air_out; float g_air_mass; float g_mass_out; } rm_energybasic_two_node_f32;
 typedef struct rm_energybasic_fit_result { double c; double n; double r_squared; } rm_energybasic_fit_result;
 typedef struct rm_energybasic_fit_result_f32 { float c; float n; float r_squared; } rm_energybasic_fit_result_f32;
-/* 5R1C Crank-Nicolson step: building is [h_ve h_is h_w h_ms h_em c_m], input is [t_sup t_ext phi_air phi_surface phi_mass]; out is [mass_end mass_mean surface air]. */
+/* 5R1C Crank-Nicolson step: building is `[h_ve h_is h_w h_ms h_em c_m]`, input is `[t_sup t_ext phi_air phi_surface phi_mass]`; out is `[mass_end mass_mean surface air]`. */
 int32_t rm_energybasic_iso13790_5r1c_step_cn(const double *building, double dt, double mass, const double *input, double out[4], rm_energybasic_error_detail *detail);
 int32_t rm_energybasic_iso13790_5r1c_step_cn_f32(const float *building, float dt, float mass, const float *input, float out[4], rm_energybasic_error_detail *detail);
-/* 5R1C exact step: building is [h_ve h_is h_w h_ms h_em c_m], input is [t_sup t_ext phi_air phi_surface phi_mass]; out is [mass_end mass_mean surface air]. */
+/* 5R1C exact step: building is `[h_ve h_is h_w h_ms h_em c_m]`, input is `[t_sup t_ext phi_air phi_surface phi_mass]`; out is `[mass_end mass_mean surface air]`. */
 int32_t rm_energybasic_iso13790_5r1c_step_exact(const double *building, double dt, double mass, const double *input, double out[4], rm_energybasic_error_detail *detail);
 int32_t rm_energybasic_iso13790_5r1c_step_exact_f32(const float *building, float dt, float mass, const float *input, float out[4], rm_energybasic_error_detail *detail);
-/* 5R1C heat flow to the air node for set_air: building holds 6 and input 5 values, as in the step. */
+/* 5R1C heat flow to the air node for `set_air`: building holds 6 and input 5 values, as in the step. */
 int32_t rm_energybasic_iso13790_5r1c_demand_cn(const double *building, double dt, double mass, const double *input, double set_air, double *out, rm_energybasic_error_detail *detail);
 int32_t rm_energybasic_iso13790_5r1c_demand_cn_f32(const float *building, float dt, float mass, const float *input, float set_air, float *out, rm_energybasic_error_detail *detail);
 /* Split of internal and solar gains; out is [air surface mass]. */
