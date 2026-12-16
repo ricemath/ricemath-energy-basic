@@ -49,7 +49,7 @@ fn step_and_network_bits_match_core() {
     };
     let g = [0.0, 300.0, 300.0, 0.0];
     let (state, heat) = ([20.0, 15.0], [500.0, 0.0]);
-    let mut next = [0.0_f64; 2];
+    let mut advanced = [0.0_f64; 2];
     // SAFETY: two nodes: vectors hold 2 values and g holds 4.
     let code = unsafe {
         capi::rm_energybasic_rc_network_step_exact(
@@ -61,13 +61,13 @@ fn step_and_network_bits_match_core() {
             state.as_ptr(),
             -5.0,
             heat.as_ptr(),
-            next.as_mut_ptr(),
+            advanced.as_mut_ptr(),
             null,
         )
     };
-    let core = rc_network_step_exact(&net, 3600.0, &state, -5.0, &heat).unwrap();
+    let expected = rc_network_step_exact(&net, 3600.0, &state, -5.0, &heat).unwrap();
     assert_eq!(code, 0);
-    assert_eq!(next.map(f64::to_bits), core.map(f64::to_bits));
+    assert_eq!(advanced.map(f64::to_bits),expected.map(f64::to_bits));
 }
 
 #[test]
