@@ -448,122 +448,47 @@ macro_rules! network_body {
 }
 network_body! { steady_body, rc2::two_node_steady, (t_out, q_air, q_mass); tau_body, rc2::two_node_time_constants, () }
 
-type FiveStep<T> = fn(&FiveRoneC<T>, T, T, &FiveRoneCInput<T>) -> Result<FiveRoneCState<T>, Error>;
-
-/// Reads the arrays `[h_ve h_is h_w h_ms h_em c_m]` and `[t_sup t_ext phi_air phi_surface phi_mass]`.
-unsafe fn five_in<T: Float>(
+/// Reads `[h_ve h_is h_w h_ms h_em c_m]` and the 5 inputs, runs `f` and writes its result.
+unsafe fn five_run<T: Float, R>(
     building: *const T,
     input: *const T,
-) -> Result<(FiveRoneC<T>, FiveRoneCInput<T>), Fail> {
-    not_null(building, "building")?;
-    not_null(input, "input")?;
-    // SAFETY: building is nonnull and the caller guarantees 6 readable values.
-    let [vent, inner, window, coupling, envelope, capacity] =
-        unsafe { building.cast::<[T; 6]>().read() };
-    // SAFETY: input is nonnull and the caller guarantees 5 readable values.
-    let [t_sup, t_ext, phi_air, phi_surface, phi_mass] = unsafe { input.cast::<[T; 5]>().read() };
-    Ok((
-        FiveRoneC {
-            h_ve: vent,
-            h_is: inner,
-            h_w: window,
-            h_ms: coupling,
-            h_em: envelope,
-            c_m: capacity,
-        },
-        FiveRoneCInput {
-            t_sup,
-            t_ext,
-            phi_air,
-            phi_surface,
-            phi_mass,
-        },
-    ))
-}
-
-unsafe fn five_step<T: Float>(
-    building: *const T,
-    dt: T,
-    mass: T,
-    input: *const T,
-    out: *mut [T; 4],
-    f: FiveStep<T>,
+    out: *mut R,
+    f: impl FnOnce(&FiveRoneC<T>, &FiveRoneCInput<T>) -> Result<R, Error>,
 ) -> Result<(), Fail> {
     not_null(building, "building")?;
     not_null(input, "input")?;
     not_null(out, "out")?;
-    // SAFETY: forwarded caller guarantees are checked by five_in.
-    let (building, input) = unsafe { five_in(building, input) }?;
-    let result = f(&building, dt, mass, &input)?;
-    // SAFETY: out is nonnull and the caller guarantees writable storage.
-    unsafe {
-        out.write([
-            result.mass_end,
-            result.mass_mean,
-            result.surface,
-            result.air,
-        ]);
+    // SAFETY: both are nonnull; the caller guarantees 6 and 5 readable values.
+    let (b, i) = unsafe {
+        (
+            building.cast::<[T; 6]>().read(),
+            input.cast::<[T; 5]>().read(),
+        )
     };
-    Ok(())
-}
-
-unsafe fn five_cn_body<T: Float>(
-    building: *const T,
-    dt: T,
-    mass: T,
-    input: *const T,
-    out: *mut [T; 4],
-) -> Result<(), Fail> {
-    // SAFETY: forwarded caller guarantees are checked by five_step.
-    unsafe {
-        five_step(
-            building,
-            dt,
-            mass,
-            input,
-            out,
-            iso13790::iso13790_5r1c_step_cn,
-        )
-    }
-}
-
-unsafe fn five_exact_body<T: Float>(
-    building: *const T,
-    dt: T,
-    mass: T,
-    input: *const T,
-    out: *mut [T; 4],
-) -> Result<(), Fail> {
-    // SAFETY: forwarded caller guarantees are checked by five_step.
-    unsafe {
-        five_step(
-            building,
-            dt,
-            mass,
-            input,
-            out,
-            iso13790::iso13790_5r1c_step_exact,
-        )
-    }
-}
-
-unsafe fn five_demand_body<T: Float>(
-    building: *const T,
-    dt: T,
-    mass: T,
-    input: *const T,
-    set_air: T,
-    out: *mut T,
-) -> Result<(), Fail> {
-    not_null(building, "building")?;
-    not_null(input, "input")?;
-    not_null(out, "out")?;
-    // SAFETY: forwarded caller guarantees are checked by five_in.
-    let (building, input) = unsafe { five_in(building, input) }?;
-    let value = iso13790::iso13790_5r1c_demand_cn(&building, dt, mass, &input, set_air)?;
+    let [h_ve, h_is, h_w, h_ms, h_em, c_m] = b;
+    let [t_sup, t_ext, phi_air, phi_surface, phi_mass] = i;
+    #[rustfmt::skip]
+    let value = f(&FiveRoneC { h_ve, h_is, h_w, h_ms, h_em, c_m }, &FiveRoneCInput { t_sup, t_ext, phi_air, phi_surface, phi_mass })?;
     // SAFETY: out is nonnull and the caller guarantees writable storage.
     unsafe { out.write(value) };
     Ok(())
+}
+
+macro_rules! five_step {
+    ($name:ident, $f:ident) => {
+        unsafe fn $name<T: Float>(building: *const T, dt: T, mass: T, input: *const T, out: *mut [T; 4]) -> Result<(), Fail> {
+            // SAFETY: forwarded caller guarantees are checked by five_run.
+            unsafe { five_run(building, input, out, |b, i| iso13790::$f(b, dt, mass, i).map(|s| [s.mass_end, s.mass_mean, s.surface, s.air])) }
+        }
+    };
+}
+five_step!(five_cn_body, iso13790_5r1c_step_cn);
+five_step!(five_exact_body, iso13790_5r1c_step_exact);
+
+#[rustfmt::skip]
+unsafe fn five_demand_body<T: Float>(building: *const T, dt: T, mass: T, input: *const T, set_air: T, out: *mut T) -> Result<(), Fail> {
+    // SAFETY: forwarded caller guarantees are checked by five_run.
+    unsafe { five_run(building, input, out, |b, i| iso13790::iso13790_5r1c_demand_cn(b, dt, mass, i, set_air)) }
 }
 
 unsafe fn gain_split_body<T: Float>(
