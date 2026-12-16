@@ -1,5 +1,5 @@
 //! The C calls of the 5R1C model and of RC networks give the bits of the core.
-//! `wasm/tests/x24.mjs` covers every function of this part through these calls.
+//! `wasm/tests/replay.mjs` covers every function of this part through these calls.
 use ricemath_energy_basic::rc_network::{RcNetwork, rc_network_step_exact};
 use ricemath_energy_basic_capi as capi;
 

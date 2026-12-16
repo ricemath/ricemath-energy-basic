@@ -455,10 +455,10 @@ unsafe fn five_run<T: Float, R>(building: *const T, input: *const T, out: *mut R
     not_null(input, "input")?;
     not_null(out, "out")?;
     // SAFETY: building is nonnull and the caller guarantees 6 readable values.
-    let [h_ve, h_is, h_w, h_ms, h_em, c_m] = unsafe { building.cast::<[T; 6]>().read() };
+    let b = unsafe { building.cast::<[T; 6]>().read() };
     // SAFETY: input is nonnull and the caller guarantees 5 readable values.
     let [t_sup, t_ext, phi_air, phi_surface, phi_mass] = unsafe { input.cast::<[T; 5]>().read() };
-    let value = f(&FiveRoneC { h_ve, h_is, h_w, h_ms, h_em, c_m }, &FiveRoneCInput { t_sup, t_ext, phi_air, phi_surface, phi_mass })?;
+    let value = f(&FiveRoneC { h_ve: b[0], h_is: b[1], h_w: b[2], h_ms: b[3], h_em: b[4], c_m: b[5] },&FiveRoneCInput { t_sup, t_ext, phi_air, phi_surface, phi_mass })?;
     // SAFETY: out is nonnull and the caller guarantees writable storage.
     unsafe { out.write(value) };
     Ok(())

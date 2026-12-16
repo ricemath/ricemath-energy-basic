@@ -90,6 +90,25 @@ function publicCall(type, name, values) {
     return { code: error.code, field: error.field || '-' };
   }
 }
+// 5R1C and RC network calls: numbers 100 to 107, rebuilt as the public wrapper takes them.
+const networkNames = ['iso13790StepCn', 'iso13790StepExact', 'iso13790DemandCn', 'iso13790GainSplit',
+  'rcNetworkSteady', 'rcNetworkTimeConstants', 'rcNetworkStepExact', 'rcNetworkStepCn'];
+function networkCall(type, number, a) {
+  const call = m[type][networkNames[number - 100]];
+  if (number < 103) {
+    const [hVe, hIs, hW, hMs, hEm, cM, dt, mass, tSup, tExt, phiAir, phiSurface, phiMass, setAir] = a;
+    const value = call({ hVe, hIs, hW, hMs, hEm, cM }, dt, mass, { tSup, tExt, phiAir, phiSurface, phiMass }, setAir);
+    return number === 102 ? [value] : [value.massEnd, value.massMean, value.surface, value.air];
+  }
+  if (number === 103) return call(...a);
+  const n = a.shift();
+  const [capacitance, gOut] = [a.splice(0, n), a.splice(0, n)];
+  const net = { capacitance, gOut, g: Array.from({ length: n }, () => a.splice(0, n)) };
+  if (number === 104) return call(net, a[0], a.slice(1));
+  if (number === 105) return call(net);
+  return call(net, a[0], a.slice(1, 1 + n), a[1 + n], a.slice(2 + n));
+}
+let networkRows = 0;
 const counts = { f64: 0, f32: 0 };
 const seen = new Set();
 let end;
@@ -104,6 +123,15 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
   }
   assert.equal(end, undefined, 'END is last');
   const fields = line.split('\t');
+  if (fields[0] === 'N') {
+    const [, type, number, args, status, results] = fields;
+    const run = () => hex(Float64Array.from(networkCall(type, Number(number), Array.from(decode(args)))));
+    if (Number(number) > 107) continue; // no wrapper member: the unknown number
+    if (status === '0') assert.equal(run(), results, `${type} ${number}`);
+    else assert.throws(run, (error) => error instanceof EnergyBasicError && error.code === Number(status));
+    networkRows++;
+    continue;
+  }
   assert.equal(fields.length, 8, 'R line columns');
   const [marker, type, name, id, args, status, results, field] = fields;
   assert.equal(marker, 'R');
@@ -126,6 +154,7 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
   seen.add(name);
 }
 assert.equal(rows, end, 'R count equals END');
+assert.equal(networkRows, 18, 'every network case');
 assert.equal(rows, 13524, 'complete fixture set');
 assert.deepEqual(counts, { f64: 6766, f32: 6758 });
 assert.equal(m.functionNames.length, 60);
