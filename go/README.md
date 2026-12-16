@@ -88,8 +88,6 @@ Each name in the first column links to its section when it has one. The other fu
 
 | Name | Use |
 |---|---|
-| [`HddMean`](#hddmean), [`CddMean`](#cddmean), [`HddMetOffice`](#hddmetoffice), [`CddMetOffice`](#cddmetoffice) | Daily degree days. |
-| [`HddMonthlyErbs`](#hddmonthlyerbs), [`CddMonthlyErbs`](#cddmonthlyerbs), `HddMonthlyHitchin`, `CddMonthlyHitchin`, `DegreeDaysHitchinMonths` | Monthly degree days. |
 | [`HddSingleSine`](#hddsinglesine), [`CddSingleSine`](#cddsinglesine), [`HddDoubleSine`](#hdddoublesine), `CddDoubleSine` and the horizontal and vertical cutoff forms | Sine degree days. |
 | [`HddHourly`](#hddhourly), [`CddHourly`](#cddhourly), [`DegreeDaySum`](#degreedaysum) | Hourly degree days and sums. |
 | `TemperatureBins`, `DegreeDaysFromBins`, `BinEnergy` | Temperature bins. |
@@ -1129,10 +1127,6 @@ Ask a question or report a problem on the issues page: https://github.com/ricema
 - Each calculation function of the Rust crate has a Go function. The Go function keeps the Rust argument order. `InvalidInputError.Name` keeps the Rust argument spelling, such as `t_min`. `NewPowerLawFit` has a different name to avoid a clash with the result type.
 - A test checks each example block of this page: it runs the program and compares the output with the block after it.
 - More about the binding and its checks: https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/go.md
-
-The batch functions are in the Rust library only.
-
-Not in this language: balance_point_batch, degree_day_energy_batch, ua_from_energy_batch, air_changes_per_hour_batch, batch_kernel
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
