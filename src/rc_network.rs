@@ -59,7 +59,7 @@ fn check_net<T: Float, const N: usize>(net: &RcNetwork<T, N>) -> Result<(), Erro
             let v = at(&net.g, i, j);
             check("g", v, Rule::NonNegative)?;
             let mirror = at(&net.g, j, i);
-            if v < mirror || v > mirror || (i == j && v > T::ZERO) {
+            if (v - mirror).abs() > T::ZERO || (i == j && v > T::ZERO) {
                 return Err(Error::InvalidInput {
                     name: "g",
                     reason: "must be symmetric with a zero diagonal",
