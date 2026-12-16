@@ -502,7 +502,7 @@ unsafe fn five_step<T: Float>(
             result.mass_mean,
             result.surface,
             result.air,
-        ])
+        ]);
     };
     Ok(())
 }
