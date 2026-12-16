@@ -84,6 +84,7 @@ macro_rules! functions {
                     out.push(value);
                     Ok(())
                 },)+
+                100.. => networks::call::<T>(function, args, out),
                 _ => if T::MANTISSA_DIGITS == 24 { extended_f32::call(function, args, out) } else { extended_f64::call(function, args, out) },
             }
         }

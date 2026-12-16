@@ -354,8 +354,8 @@ macro_rules! general {
     (@call variable_body, $args:tt) => { variable_body($args) };
     (@call decay_body, $args:tt) => { decay_body($args) };
     (@call hitchin_body, $args:tt) => { hitchin_body($args) };
-    (@call net_exact_body, $args:tt) => { net_exact_body($args) };
-    (@call net_cn_body, $args:tt) => { net_cn_body($args) };
+    (@call net_exact_body, $args:tt) => { net_body::<_, 2>($args) };
+    (@call net_cn_body, $args:tt) => { net_body::<_, 3>($args) };
     (@call $body:ident, ($($arg:expr,)+)) => { $body($($arg),+) };
 
     ($doc:literal, $f64:ident, $f32:ident, $body:ident, ($($arg:ident: $kind:ident),+)) => {
@@ -449,36 +449,16 @@ macro_rules! network_body {
 network_body! { steady_body, rc2::two_node_steady, (t_out, q_air, q_mass); tau_body, rc2::two_node_time_constants, () }
 
 /// Reads `[h_ve h_is h_w h_ms h_em c_m]` and the 5 inputs, runs `f` and writes its result.
-unsafe fn five_run<T: Float, R>(
-    building: *const T,
-    input: *const T,
-    out: *mut R,
-    f: impl FnOnce(&FiveRoneC<T>, &FiveRoneCInput<T>) -> Result<R, Error>,
-) -> Result<(), Fail> {
+#[rustfmt::skip]
+unsafe fn five_run<T: Float, R>(building: *const T, input: *const T, out: *mut R, f: impl FnOnce(&FiveRoneC<T>, &FiveRoneCInput<T>) -> Result<R, Error>) -> Result<(), Fail> {
     not_null(building, "building")?;
     not_null(input, "input")?;
     not_null(out, "out")?;
     // SAFETY: building is nonnull and the caller guarantees 6 readable values.
-    let b = unsafe { building.cast::<[T; 6]>().read() };
+    let [h_ve, h_is, h_w, h_ms, h_em, c_m] = unsafe { building.cast::<[T; 6]>().read() };
     // SAFETY: input is nonnull and the caller guarantees 5 readable values.
     let [t_sup, t_ext, phi_air, phi_surface, phi_mass] = unsafe { input.cast::<[T; 5]>().read() };
-    let value = f(
-        &FiveRoneC {
-            h_ve: b[0],
-            h_is: b[1],
-            h_w: b[2],
-            h_ms: b[3],
-            h_em: b[4],
-            c_m: b[5],
-        },
-        &FiveRoneCInput {
-            t_sup,
-            t_ext,
-            phi_air,
-            phi_surface,
-            phi_mass,
-        },
-    )?;
+    let value = f(&FiveRoneC { h_ve, h_is, h_w, h_ms, h_em, c_m }, &FiveRoneCInput { t_sup, t_ext, phi_air, phi_surface, phi_mass })?;
     // SAFETY: out is nonnull and the caller guarantees writable storage.
     unsafe { out.write(value) };
     Ok(())
@@ -486,55 +466,26 @@ unsafe fn five_run<T: Float, R>(
 
 macro_rules! five_step {
     ($name:ident, $f:ident) => {
-        unsafe fn $name<T: Float>(
-            building: *const T,
-            dt: T,
-            mass: T,
-            input: *const T,
-            out: *mut [T; 4],
-        ) -> Result<(), Fail> {
+        #[rustfmt::skip]
+        unsafe fn $name<T: Float>(building: *const T, dt: T, mass: T, input: *const T, out: *mut [T; 4]) -> Result<(), Fail> {
             // SAFETY: forwarded caller guarantees are checked by five_run.
-            unsafe {
-                five_run(building, input, out, |b, i| {
-                    iso13790::$f(b, dt, mass, i)
-                        .map(|s| [s.mass_end, s.mass_mean, s.surface, s.air])
-                })
-            }
+            unsafe { five_run(building, input, out, |b, i| iso13790::$f(b, dt, mass, i).map(|s| [s.mass_end, s.mass_mean, s.surface, s.air])) }
         }
     };
 }
 five_step!(five_cn_body, iso13790_5r1c_step_cn);
 five_step!(five_exact_body, iso13790_5r1c_step_exact);
 
-unsafe fn five_demand_body<T: Float>(
-    building: *const T,
-    dt: T,
-    mass: T,
-    input: *const T,
-    set_air: T,
-    out: *mut T,
-) -> Result<(), Fail> {
+#[rustfmt::skip]
+unsafe fn five_demand_body<T: Float>(building: *const T, dt: T, mass: T, input: *const T, set_air: T, out: *mut T) -> Result<(), Fail> {
     // SAFETY: forwarded caller guarantees are checked by five_run.
-    unsafe {
-        five_run(building, input, out, |b, i| {
-            iso13790::iso13790_5r1c_demand_cn(b, dt, mass, i, set_air)
-        })
-    }
+    unsafe { five_run(building, input, out, |b, i| iso13790::iso13790_5r1c_demand_cn(b, dt, mass, i, set_air)) }
 }
 
-unsafe fn gain_split_body<T: Float>(
-    phi_int: T,
-    phi_sol: T,
-    air_fraction: T,
-    a_m: T,
-    a_t: T,
-    h_w: T,
-    h_surface: T,
-    out: *mut [T; 3],
-) -> Result<(), Fail> {
+#[rustfmt::skip]
+unsafe fn gain_split_body<T: Float>(phi_int: T, phi_sol: T, air_fraction: T, a_m: T, a_t: T, h_w: T, h_surface: T, out: *mut [T; 3]) -> Result<(), Fail> {
     not_null(out, "out")?;
-    let value =
-        iso13790::iso13790_gain_split(phi_int, phi_sol, air_fraction, a_m, a_t, h_w, h_surface)?;
+    let value = iso13790::iso13790_gain_split(phi_int, phi_sol, air_fraction, a_m, a_t, h_w, h_surface)?;
     // SAFETY: out is nonnull and the caller guarantees writable storage.
     unsafe { out.write(value) };
     Ok(())
@@ -542,17 +493,8 @@ unsafe fn gain_split_body<T: Float>(
 
 /// Arguments of a network call, in C parameter order. A call that has no `state` or `heat`
 /// passes `capacitance` there, and zero for an unused scalar.
-type NetArgs<T> = (
-    *const T,
-    usize,
-    *const T,
-    *const T,
-    T,
-    *const T,
-    T,
-    *const T,
-    *mut T,
-);
+#[rustfmt::skip]
+type NetArgs<T> = (*const T, usize, *const T, *const T, T, *const T, T, *const T, *mut T);
 
 /// `OP`: 0 steady, 1 time constants, 2 exact step, 3 Crank-Nicolson step.
 unsafe fn net_run<T: Float, const N: usize, const OP: u8>(args: NetArgs<T>) -> Result<(), Fail> {
@@ -597,39 +539,17 @@ unsafe fn net_body<T: Float, const OP: u8>(args: NetArgs<T>) -> Result<(), Fail>
     by_nodes!(1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16)
 }
 
-unsafe fn net_steady_body<T: Float>(
-    c: *const T,
-    n: usize,
-    g_out: *const T,
-    g: *const T,
-    t_out: T,
-    heat: *const T,
-    out: *mut T,
-) -> Result<(), Fail> {
+#[rustfmt::skip]
+unsafe fn net_steady_body<T: Float>(c: *const T, n: usize, g_out: *const T, g: *const T, t_out: T, heat: *const T, out: *mut T) -> Result<(), Fail> {
     // SAFETY: forwarded caller guarantees are checked by net_body.
     unsafe { net_body::<T, 0>((c, n, g_out, g, T::from_f64(0.0), c, t_out, heat, out)) }
 }
 
-unsafe fn net_tau_body<T: Float>(
-    c: *const T,
-    n: usize,
-    g_out: *const T,
-    g: *const T,
-    out: *mut T,
-) -> Result<(), Fail> {
+#[rustfmt::skip]
+unsafe fn net_tau_body<T: Float>(c: *const T, n: usize, g_out: *const T, g: *const T, out: *mut T) -> Result<(), Fail> {
     let zero = T::from_f64(0.0);
     // SAFETY: forwarded caller guarantees are checked by net_body.
     unsafe { net_body::<T, 1>((c, n, g_out, g, zero, c, zero, c, out)) }
-}
-
-unsafe fn net_exact_body<T: Float>(args: NetArgs<T>) -> Result<(), Fail> {
-    // SAFETY: forwarded caller guarantees are checked by net_body.
-    unsafe { net_body::<T, 2>(args) }
-}
-
-unsafe fn net_cn_body<T: Float>(args: NetArgs<T>) -> Result<(), Fail> {
-    // SAFETY: forwarded caller guarantees are checked by net_body.
-    unsafe { net_body::<T, 3>(args) }
 }
 
 general! { "5R1C Crank-Nicolson step: building is `[h_ve h_is h_w h_ms h_em c_m]`, input is `[t_sup t_ext phi_air phi_surface phi_mass]`; out is `[mass_end mass_mean surface air]`.", rm_energybasic_iso13790_5r1c_step_cn, rm_energybasic_iso13790_5r1c_step_cn_f32, five_cn_body, (building: slice, dt: real, mass: real, input: slice, out: quad_out) }
