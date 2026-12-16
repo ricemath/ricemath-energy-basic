@@ -55,10 +55,12 @@ pub mod balance;
 pub mod daily;
 pub mod fit;
 pub mod infiltration;
+pub mod iso13790;
 pub mod monthly;
 pub mod power_law;
 pub mod rc1;
 pub mod rc2;
+pub mod rc_network;
 pub mod series;
 pub mod sine;
 
