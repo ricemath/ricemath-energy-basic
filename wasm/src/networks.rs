@@ -36,13 +36,32 @@ macro_rules! networks {
                         };
                         // SAFETY: the lengths are checked above; the output is a distinct buffer.
                         unsafe {
-                            capi::$demand(building.as_ptr(), *dt, *mass, input.as_ptr(), *set_air, result.as_mut_ptr(), &raw mut detail)
+                            capi::$demand(
+                                building.as_ptr(),
+                                *dt,
+                                *mass,
+                                input.as_ptr(),
+                                *set_air,
+                                result.as_mut_ptr(),
+                                &raw mut detail,
+                            )
                         }
                     } else {
-                        let step = if function == 0 { capi::$step_cn } else { capi::$step_exact };
+                        let step = if function == 0 {
+                            capi::$step_cn
+                        } else {
+                            capi::$step_exact
+                        };
                         // SAFETY: the lengths are checked above; the output holds 4 values.
                         unsafe {
-                            step(building.as_ptr(), *dt, *mass, input.as_ptr(), result.as_mut_ptr().cast(), &raw mut detail)
+                            step(
+                                building.as_ptr(),
+                                *dt,
+                                *mass,
+                                input.as_ptr(),
+                                result.as_mut_ptr().cast(),
+                                &raw mut detail,
+                            )
                         }
                     }
                 }
@@ -52,7 +71,19 @@ macro_rules! networks {
                     };
                     result = vec![0.0; 3];
                     // SAFETY: the output holds 3 values.
-                    unsafe { capi::$split(a, b, c, d, e, f, g, result.as_mut_ptr().cast(), &raw mut detail) }
+                    unsafe {
+                        capi::$split(
+                            a,
+                            b,
+                            c,
+                            d,
+                            e,
+                            f,
+                            g,
+                            result.as_mut_ptr().cast(),
+                            &raw mut detail,
+                        )
+                    }
                 }
                 4..=7 => {
                     let n: usize = whole(*args.first().ok_or_else(count)?)?;
@@ -78,7 +109,9 @@ macro_rules! networks {
                     match (function, rest) {
                         (4, [t_out, heat @ ..]) => {
                             // SAFETY: every buffer has the length that n requires.
-                            unsafe { capi::$steady(c, n, o, m, *t_out, heat.as_ptr(), r, &raw mut detail) }
+                            unsafe {
+                                capi::$steady(c, n, o, m, *t_out, heat.as_ptr(), r, &raw mut detail)
+                            }
                         }
                         (5, []) => {
                             // SAFETY: every buffer has the length that n requires.
@@ -89,9 +122,26 @@ macro_rules! networks {
                             let [t_out, heat @ ..] = rest else {
                                 return Err(count());
                             };
-                            let step = if function == 6 { capi::$net_exact } else { capi::$net_cn };
+                            let step = if function == 6 {
+                                capi::$net_exact
+                            } else {
+                                capi::$net_cn
+                            };
                             // SAFETY: every buffer has the length that n requires.
-                            unsafe { step(c, n, o, m, *dt, state.as_ptr(), *t_out, heat.as_ptr(), r, &raw mut detail) }
+                            unsafe {
+                                step(
+                                    c,
+                                    n,
+                                    o,
+                                    m,
+                                    *dt,
+                                    state.as_ptr(),
+                                    *t_out,
+                                    heat.as_ptr(),
+                                    r,
+                                    &raw mut detail,
+                                )
+                            }
                         }
                         _ => return Err(count()),
                     }

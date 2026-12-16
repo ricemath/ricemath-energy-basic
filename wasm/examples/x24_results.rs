@@ -37,11 +37,15 @@ fn main() -> io::Result<()> {
     let demand: Vec<f64> = [&step[..], &[21.0]].concat();
     // Three nodes: n, capacitance, g_out, g by rows.
     let net = [
-        3.0, 1.0e5, 2.0e6, 5.0e6, 40.0, 0.0, 12.0, 0.0, 300.0, 0.0, 300.0, 0.0, 150.0, 0.0,
-        150.0, 0.0,
+        3.0, 1.0e5, 2.0e6, 5.0e6, 40.0, 0.0, 12.0, 0.0, 300.0, 0.0, 300.0, 0.0, 150.0, 0.0, 150.0,
+        0.0,
     ];
     let steady: Vec<f64> = [&net[..], &[-5.0, 500.0, 0.0, 100.0]].concat();
-    let advance: Vec<f64> = [&net[..], &[3600.0, 20.0, 18.0, 15.0, -5.0, 500.0, 0.0, 100.0]].concat();
+    let advance: Vec<f64> = [
+        &net[..],
+        &[3600.0, 20.0, 18.0, 15.0, -5.0, 500.0, 0.0, 100.0],
+    ]
+    .concat();
     let mut bad = step.clone();
     bad.splice(1..2, [0.0]);
     let cases: [(u32, &[f64]); 10] = [

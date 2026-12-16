@@ -3,11 +3,11 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use core::ffi::c_char;
+use ricemath_energy_basic::iso13790::{self, FiveRoneC, FiveRoneCInput, FiveRoneCState};
+use ricemath_energy_basic::rc_network::{self, RcNetwork};
 use ricemath_energy_basic::{
     DailyMethod, DegreeDayKind, Float, PowerLawFit, TwoNode, fit, power_law, rc2, series,
 };
-use ricemath_energy_basic::iso13790::{self, FiveRoneC, FiveRoneCInput, FiveRoneCState};
-use ricemath_energy_basic::rc_network::{self, RcNetwork};
 use ricemath_energy_basic::{Error, balance, daily, infiltration, monthly, rc1, sine};
 
 // Core functions return errors and do not panic. A static library is the last Rust
@@ -448,8 +448,7 @@ macro_rules! network_body {
 }
 network_body! { steady_body, rc2::two_node_steady, (t_out, q_air, q_mass); tau_body, rc2::two_node_time_constants, () }
 
-type FiveStep<T> =
-    fn(&FiveRoneC<T>, T, T, &FiveRoneCInput<T>) -> Result<FiveRoneCState<T>, Error>;
+type FiveStep<T> = fn(&FiveRoneC<T>, T, T, &FiveRoneCInput<T>) -> Result<FiveRoneCState<T>, Error>;
 
 /// Reads the arrays `[h_ve h_is h_w h_ms h_em c_m]` and `[t_sup t_ext phi_air phi_surface phi_mass]`.
 unsafe fn five_in<T: Float>(
@@ -459,12 +458,26 @@ unsafe fn five_in<T: Float>(
     not_null(building, "building")?;
     not_null(input, "input")?;
     // SAFETY: building is nonnull and the caller guarantees 6 readable values.
-    let [h_ve, h_is, h_w, h_ms, h_em, c_m] = unsafe { building.cast::<[T; 6]>().read() };
+    let [vent, inner, window, coupling, envelope, capacity] =
+        unsafe { building.cast::<[T; 6]>().read() };
     // SAFETY: input is nonnull and the caller guarantees 5 readable values.
     let [t_sup, t_ext, phi_air, phi_surface, phi_mass] = unsafe { input.cast::<[T; 5]>().read() };
     Ok((
-        FiveRoneC { h_ve, h_is, h_w, h_ms, h_em, c_m },
-        FiveRoneCInput { t_sup, t_ext, phi_air, phi_surface, phi_mass },
+        FiveRoneC {
+            h_ve: vent,
+            h_is: inner,
+            h_w: window,
+            h_ms: coupling,
+            h_em: envelope,
+            c_m: capacity,
+        },
+        FiveRoneCInput {
+            t_sup,
+            t_ext,
+            phi_air,
+            phi_surface,
+            phi_mass,
+        },
     ))
 }
 
@@ -483,7 +496,14 @@ unsafe fn five_step<T: Float>(
     let (building, input) = unsafe { five_in(building, input) }?;
     let result = f(&building, dt, mass, &input)?;
     // SAFETY: out is nonnull and the caller guarantees writable storage.
-    unsafe { out.write([result.mass_end, result.mass_mean, result.surface, result.air]) };
+    unsafe {
+        out.write([
+            result.mass_end,
+            result.mass_mean,
+            result.surface,
+            result.air,
+        ])
+    };
     Ok(())
 }
 
@@ -495,7 +515,16 @@ unsafe fn five_cn_body<T: Float>(
     out: *mut [T; 4],
 ) -> Result<(), Fail> {
     // SAFETY: forwarded caller guarantees are checked by five_step.
-    unsafe { five_step(building, dt, mass, input, out, iso13790::iso13790_5r1c_step_cn) }
+    unsafe {
+        five_step(
+            building,
+            dt,
+            mass,
+            input,
+            out,
+            iso13790::iso13790_5r1c_step_cn,
+        )
+    }
 }
 
 unsafe fn five_exact_body<T: Float>(
@@ -506,7 +535,16 @@ unsafe fn five_exact_body<T: Float>(
     out: *mut [T; 4],
 ) -> Result<(), Fail> {
     // SAFETY: forwarded caller guarantees are checked by five_step.
-    unsafe { five_step(building, dt, mass, input, out, iso13790::iso13790_5r1c_step_exact) }
+    unsafe {
+        five_step(
+            building,
+            dt,
+            mass,
+            input,
+            out,
+            iso13790::iso13790_5r1c_step_exact,
+        )
+    }
 }
 
 unsafe fn five_demand_body<T: Float>(
@@ -539,9 +577,8 @@ unsafe fn gain_split_body<T: Float>(
     out: *mut [T; 3],
 ) -> Result<(), Fail> {
     not_null(out, "out")?;
-    let value = iso13790::iso13790_gain_split(
-        phi_int, phi_sol, air_fraction, a_m, a_t, h_w, h_surface,
-    )?;
+    let value =
+        iso13790::iso13790_gain_split(phi_int, phi_sol, air_fraction, a_m, a_t, h_w, h_surface)?;
     // SAFETY: out is nonnull and the caller guarantees writable storage.
     unsafe { out.write(value) };
     Ok(())
@@ -550,9 +587,18 @@ unsafe fn gain_split_body<T: Float>(
 /// The operation on a network whose node count is known only at run time.
 #[derive(Clone, Copy)]
 enum NetOp<T> {
-    Steady { t_out: T, heat: *const T },
+    Steady {
+        t_out: T,
+        heat: *const T,
+    },
     TimeConstants,
-    Step { exact: bool, dt: T, state: *const T, t_out: T, heat: *const T },
+    Step {
+        exact: bool,
+        dt: T,
+        state: *const T,
+        t_out: T,
+        heat: *const T,
+    },
 }
 
 unsafe fn net_run<T: Float, const N: usize>(
@@ -571,11 +617,15 @@ unsafe fn net_run<T: Float, const N: usize>(
         g: unsafe { g.cast::<[[T; N]; N]>().read() },
     };
     let value = match op {
-        NetOp::Steady { t_out, heat } => {
-            rc_network::rc_network_steady(&net, t_out, &vector(heat))?
-        }
+        NetOp::Steady { t_out, heat } => rc_network::rc_network_steady(&net, t_out, &vector(heat))?,
         NetOp::TimeConstants => rc_network::rc_network_time_constants(&net)?,
-        NetOp::Step { exact, dt, state, t_out, heat } => {
+        NetOp::Step {
+            exact,
+            dt,
+            state,
+            t_out,
+            heat,
+        } => {
             let f = if exact {
                 rc_network::rc_network_step_exact::<T, N>
             } else {
@@ -650,13 +700,29 @@ unsafe fn net_tau_body<T: Float>(
 }
 
 /// Arguments of a network step, in C parameter order.
-type StepArgs<T> = (*const T, usize, *const T, *const T, T, *const T, T, *const T, *mut T);
+type StepArgs<T> = (
+    *const T,
+    usize,
+    *const T,
+    *const T,
+    T,
+    *const T,
+    T,
+    *const T,
+    *mut T,
+);
 
 macro_rules! net_step {
     ($name:ident, $exact:literal) => {
         unsafe fn $name<T: Float>(args: StepArgs<T>) -> Result<(), Fail> {
             let (capacitance, n, g_out, g, dt, state, t_out, heat, out) = args;
-            let op = NetOp::Step { exact: $exact, dt, state, t_out, heat };
+            let op = NetOp::Step {
+                exact: $exact,
+                dt,
+                state,
+                t_out,
+                heat,
+            };
             // SAFETY: forwarded caller guarantees are checked by net_body.
             unsafe { net_body(capacitance, n, g_out, g, op, out) }
         }
