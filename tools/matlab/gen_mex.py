@@ -115,7 +115,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
     entries, code = [], []
     for name, signature in exports:
         # iso13790 and rc_network: C only for now; their MATLAB forms need their own row.
-        if name.endswith("_f32") or name == "error_kind" or name.startswith(("iso13790_", "rc_network_")):
+        c_only = name.startswith(("iso13790_", "rc_network_"))
+        if c_only or name.endswith("_f32") or name == "error_kind":
             continue
         params = signature.split(", ")
         for suffix, ctype in (("", "double"), ("_f32", "float")):
