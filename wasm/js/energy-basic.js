@@ -144,6 +144,41 @@ const members = [
   }],
 ];
 
+// The 5R1C model and RC networks have their own call numbers (wasm/src/networks.rs).
+/** @param {any} b @param {number} dt @param {number} mass @param {any} i @returns {number[]} */
+function fiveArgs(b, dt, mass, i) {
+  return [b.hVe, b.hIs, b.hW, b.hMs, b.hEm, b.cM, dt, mass, i.tSup, i.tExt, i.phiAir, i.phiSurface, i.phiMass];
+}
+/** @param {any} net @param {number[][]} vectors @returns {number[]} */
+function netArgs(net, ...vectors) {
+  const n = net.capacitance.length;
+  if (![net.gOut, net.g, ...net.g, ...vectors].every((v) => v.length === n)) {
+    throw new EnergyBasicError(STATUS.BAD_CALL, "bad_call", "", "lengths do not match the node count");
+  }
+  return [n, ...net.capacitance, ...net.gOut, ...net.g.flat()];
+}
+/** @param {(number: number, args: number[]) => number[]} run @returns {Record<string, Member>} */
+function networkMembers(run) {
+  /** @param {number} number @returns {Member} */
+  const step = (number) => (building, dt, mass, input) => {
+    const [massEnd, massMean, surface, air] = run(number, fiveArgs(building, dt, mass, input));
+    return { massEnd, massMean, surface, air };
+  };
+  /** @param {number} number @returns {Member} */
+  const advance = (number) => (net, dt, state, tOut, heat) =>
+    run(number, [...netArgs(net, state, heat), dt, ...state, tOut, ...heat]);
+  return {
+    iso13790StepCn: step(0),
+    iso13790StepExact: step(1),
+    iso13790DemandCn: (building, dt, mass, input, setAir) => run(2, [...fiveArgs(building, dt, mass, input), setAir])[0],
+    iso13790GainSplit: (...args) => run(3, args),
+    rcNetworkSteady: (net, tOut, heat) => run(4, [...netArgs(net, heat), tOut, ...heat]),
+    rcNetworkTimeConstants: (net) => run(5, netArgs(net)),
+    rcNetworkStepExact: advance(6),
+    rcNetworkStepCn: advance(7),
+  };
+}
+
 /** File name of the module that the npm package ships next to this file. */
 const PACKAGED_MODULE = "energy-basic.wasm";
 
@@ -171,7 +206,7 @@ async function packagedBytes() {
  * Instantiate supplied bytes or a compiled module, without imports. With no argument,
  * load the module file packaged next to this file.
  * @param {ArrayBuffer | ArrayBufferView | WebAssembly.Module} [source]
- * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: readonly string[], f64: Record<string, Member>, f32: Record<string, Member>}>}
+ * @returns {Promise<{version: string, exports: WebAssembly.Exports, functionNames: readonly string[], f64: Record<string, Member>, f32: Record<string, Member>, networks: {f64: Record<string, Member>, f32: Record<string, Member>}}>}
  */
 export async function load(source) {
   source ??= await packagedBytes();
@@ -197,11 +232,8 @@ export async function load(source) {
     return new EnergyBasicError(code, text(exports.rm_energybasic_wasm_status_name(code)), field, reason);
   }
   /** @param {(functionNumber: number) => number} invoke */
-  function functions(invoke) {
-    /** @type {Call} */
-    const call = (name, args) => {
-      const number = functionNames.indexOf(name);
-      if (number < 0) throw error(STATUS.BAD_CALL, "", "unknown function name");
+  function runner(invoke) {
+    return (/** @type {number} */ number, /** @type {number[]} */ args) => {
       const address = exports.rm_energybasic_wasm_args(args.length);
       new Float64Array(exports.memory.buffer, address, args.length).set(args);
       const code = invoke(number);
@@ -216,10 +248,29 @@ export async function load(source) {
       const length = exports.rm_energybasic_wasm_result_len();
       return new Float64Array(new Float64Array(exports.memory.buffer, ptr, length));
     };
-    return { call, ...Object.fromEntries(members.map(([name, bind]) => [name, bind(call)])) };
+  }
+  /** @param {(functionNumber: number) => number} invoke */
+  function networks(invoke) {
+    const run = runner(invoke);
+    return networkMembers((number, args) => Array.from(run(number, args)));
+  }
+  /** @param {(functionNumber: number) => number} invoke */
+  function functions(invoke) {
+    const run = runner(invoke);
+    /** @type {Call} */
+    const call = (name, args) => {
+      const number = functionNames.indexOf(name);
+      if (number < 0) throw error(STATUS.BAD_CALL, "", "unknown function name");
+      return run(number, args);
+    };
+    return { call,...Object.fromEntries(members.map(([name, bind]) => [name, bind(call)])) };
   }
   return {
     version: text(exports.rm_energybasic_wasm_version()), exports: instance.exports, functionNames,
     f64: functions(exports.rm_energybasic_wasm_call), f32: functions(exports.rm_energybasic_wasm_call_f32),
+    networks: {
+      f64: networks(exports.rm_energybasic_wasm_network_call),
+      f32: networks(exports.rm_energybasic_wasm_network_call_f32),
+    },
   };
 }

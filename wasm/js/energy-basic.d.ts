@@ -85,7 +85,25 @@ export interface Functions {
   cddHourly(temps: number[], base: number): number;
   degreeDaySum(days: [number, number][], base: number, kind: "heating" | "cooling", method: "mean" | "met_office" | "single_sine"): number;
 }
+export interface FiveRoneC { hVe: number; hIs: number; hW: number; hMs: number; hEm: number; cM: number; }
+export interface FiveRoneCInput { tSup: number; tExt: number; phiAir: number; phiSurface: number; phiMass: number; }
+export interface FiveRoneCState { massEnd: number; massMean: number; surface: number; air: number; }
+/** 1 to 16 nodes; g is symmetric with a zero diagonal. */
+export interface RcNetwork { capacitance: number[]; gOut: number[]; g: number[][]; }
+export interface NetworkFunctions {
+  iso13790StepCn(building: FiveRoneC, dt: number, mass: number, input: FiveRoneCInput): FiveRoneCState;
+  iso13790StepExact(building: FiveRoneC, dt: number, mass: number, input: FiveRoneCInput): FiveRoneCState;
+  iso13790DemandCn(building: FiveRoneC, dt: number, mass: number, input: FiveRoneCInput, setAir: number): number;
+  /** Returns [air, surface, mass]. */
+  iso13790GainSplit(phiInt: number, phiSol: number, airFraction: number, aM: number, aT: number, hW: number, hSurface: number): number[];
+  rcNetworkSteady(net: RcNetwork, tOut: number, heat: number[]): number[];
+  rcNetworkTimeConstants(net: RcNetwork): number[];
+  rcNetworkStepExact(net: RcNetwork, dt: number, state: number[], tOut: number, heat: number[]): number[];
+  rcNetworkStepCn(net: RcNetwork, dt: number, state: number[], tOut: number, heat: number[]): number[];
+}
+export interface Networks { f64: NetworkFunctions; f32: NetworkFunctions; }
 export interface EnergyBasic {
+  networks: Networks;
   version: string;
   exports: WebAssembly.Exports;
   functionNames: readonly string[];

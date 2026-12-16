@@ -366,6 +366,8 @@ cp target/wasm32-unknown-unknown/release/ricemath_energy_basic_wasm.wasm target/
 node wasm/tests/check-types.mjs target/wasm/ricemath_energy_basic_wasm.wasm
 cargo run --offline --locked $J --quiet -p ricemath-energy-basic-wasm --example fixture_results > target/wasm/fixture_results.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_energy_basic_wasm.wasm < target/wasm/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-energy-basic-wasm --example x24_results > target/wasm/x24_results.tsv
+node wasm/tests/x24.mjs target/wasm/ricemath_energy_basic_wasm.wasm < target/wasm/x24_results.tsv
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_energy_basic_wasm.wasm > target/wasm/example.actual
