@@ -1,6 +1,9 @@
-import re
+"""Build the Go function sections and examples from docs/pages/functions.md."""
 
-text = open("docs/pages/functions.md", encoding="utf-8").read()
+import re
+from pathlib import Path
+
+text = Path("docs/pages/functions.md").read_text(encoding="utf-8")
 secs = {}
 for blk in re.split(r"^### ", text, flags=re.MULTILINE)[1:]:
     head, _, rest = blk.partition("\n")
@@ -25,7 +28,10 @@ SPEC = [
     (
         "degree_day_sum",
         "DegreeDaySum",
-        "[][2]float64{{2, 12}, {4, 10}, {6, 14}}, 15.5, energybasic.DegreeDayKindHeating, energybasic.DailyMethodMean",
+        (
+            "[][2]float64{{2, 12}, {4, 10}, {6, 14}}, 15.5, "
+            "energybasic.DegreeDayKindHeating, energybasic.DailyMethodMean"
+        ),
         "s",
     ),
     ("hdd_monthly_erbs", "HddMonthlyErbs", "5.0, 3.0, 15.5, 31.0", "s"),
@@ -65,12 +71,14 @@ GOT = {
 }
 
 
-def camel(n):
+def camel(n: str) -> str:
+    """Return the camelCase form of a snake_case name."""
     p = n.split("_")
     return p[0] + "".join(x.title() for x in p[1:])
 
 
-def inputs(rn, d):
+def inputs(rn: str, d: dict) -> list:
+    """Return the input rows (name, Go type, unit, meaning, limits) of a function."""
     s = d["Inputs"]
     out = []
     for m in re.finditer(r"`(\w+)`(?:,? (?:and )?`(\w+)`)? \(([^)]*)\)", s):
@@ -98,11 +106,13 @@ def inputs(rn, d):
     return out
 
 
-def esc(x):
+def esc(x: str) -> str:
+    """Escape the table separator."""
     return x.replace("|", "\\|")
 
 
-def errors(d):
+def errors(d: dict) -> list:
+    """Return the error lines of a function."""
     sents = re.split(r"(?<=\.) ", d["It fails when"])
     nov = [
         re.sub(r"^It (also )?fails when ", "", s)
@@ -113,9 +123,8 @@ def errors(d):
     out = []
     if inv:
         out.append(
-            "- `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: "
-            + " ".join(inv).rstrip(".")
-            + ". Correct the input that the error names."
+            "- `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). "
+            "Cause: " + " ".join(inv).rstrip(".") + ". Correct the input that the error names."
         )
     if nov:
         out.append(
@@ -126,7 +135,10 @@ def errors(d):
     return out
 
 
-NET = "net := &energybasic.TwoNode[float64]{CAir: 2e5, CMass: 5e6, GAirOut: 50, GAirMass: 200, GMassOut: 20}\n"
+NET = (
+    "net := &energybasic.TwoNode[float64]{CAir: 2e5, CMass: 5e6, GAirOut: 50, "
+    "GAirMass: 200, GMassOut: 20}\n"
+)
 examples = []
 out = []
 for rn, gn, args, kind in SPEC:
@@ -137,19 +149,23 @@ for rn, gn, args, kind in SPEC:
     out.append(f"### `{gn}`\n")
     out.append("- **In plain words:** " + d["In plain words"])
     out.append(
-        f"- **Call:** `func {gn}[T Float]({params}) {rtype}`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too."
+        f"- **Call:** `func {gn}[T Float]({params}) {rtype}`. `T` is `float64` or `float32`. "
+        "With `float32` arguments the result is a `float32` too."
     )
     out.append("- **Inputs:**\n")
     out.append("  | Name | Type | Unit | Meaning | Limits |\n  |---|---|---|---|---|")
-    for n, t, u, m, l in ins:
+    for n, t, u, m, lim in ins:
         out.append(
             "  | `{}` | `{}` | {} | {} | {} |".format(
-                camel(n), t, esc(u) or "none", esc(m), esc(l) or "none"
+                camel(n), t, esc(u) or "none", esc(m), esc(lim) or "none"
             )
         )
     res = d["Result"]
     if kind == "fit":
-        res = "A `PowerLawFit[T]` struct. Fields: `C` (flow at a pressure difference of 1), `N` (exponent) and `RSquared` (a number from 0 to 1; 1 is a perfect fit)."
+        res = (
+            "A `PowerLawFit[T]` struct. Fields: `C` (flow at a pressure difference of 1), "
+            "`N` (exponent) and `RSquared` (a number from 0 to 1; 1 is a perfect fit)."
+        )
     elif kind == "pair":
         res = "Type `[2]T`. " + d["Result"].replace("`[air, mass]`", "`[2]T{air, mass}`").replace(
             "`[long, short]`", "`[2]T{long, short}`"
@@ -170,9 +186,9 @@ for rn, gn, args, kind in SPEC:
     examples.append(body)
     out.append(
         "- **Example:**\n\n  ```go\n"
-        + "\n".join(("  " + l) if l else "" for l in body.split("\n"))
-        + "\n  ```\n\n  ```text\n@@OUT%d@@\n  ```" % (len(examples) - 1)
+        + "\n".join(("  " + ln) if ln else "" for ln in body.split("\n"))
+        + f"\n  ```\n\n  ```text\n@@OUT{len(examples) - 1}@@\n  ```"
     )
     out.append("- **Method:** {}\n".format(d["Method"]))
-open(".scratch/sections.md", "w").write("\n".join(out))
-open(".scratch/examples.txt", "w").write("\n=====\n".join(examples))
+Path(".scratch/sections.md").write_text("\n".join(out), encoding="utf-8")
+Path(".scratch/examples.txt").write_text("\n=====\n".join(examples), encoding="utf-8")
