@@ -564,7 +564,10 @@ fn args_ptr(count: u32) -> *mut f64 {
     })
 }
 type Dispatch = fn(u32, &[f64], &mut Vec<f64>) -> Result<(), Fault>;
-fn run(function: u32, dispatch: Dispatch) -> i32 {
+fn run<T: Float>(function: u32) -> i32 {
+    run_with(function, call::<T>)
+}
+fn run_with(function: u32, dispatch: Dispatch) -> i32 {
     STATE.with_borrow_mut(|s| {
         s.detail = match dispatch(function, &s.args, &mut s.results) {
             Ok(()) => EMPTY_DETAIL,
@@ -600,10 +603,10 @@ macro_rules! exports {
 }
 exports! {
     "Allocates count zero arguments and returns their byte address.", rm_energybasic_wasm_args(count: u32) -> u32 { address(args_ptr(count)) };
-    "Runs the numbered function in f64 precision.", rm_energybasic_wasm_call(function: u32) -> i32 { run(function, call::<f64>) };
-    "Runs the numbered function in f32 precision, widening its result.", rm_energybasic_wasm_call_f32(function: u32) -> i32 { run(function, call::<f32>) };
-    "Runs the numbered 5R1C or network function in f64 precision.", rm_energybasic_wasm_network_call(function: u32) -> i32 { run(function, call_network::<f64>) };
-    "Runs the numbered 5R1C or network function in f32 precision.", rm_energybasic_wasm_network_call_f32(function: u32) -> i32 { run(function, call_network::<f32>) };
+    "Runs the numbered function in f64 precision.", rm_energybasic_wasm_call(function: u32) -> i32 { run::<f64>(function) };
+    "Runs the numbered function in f32 precision, widening its result.", rm_energybasic_wasm_call_f32(function: u32) -> i32 { run::<f32>(function) };
+    "Runs the numbered 5R1C or network function in f64 precision.", rm_energybasic_wasm_network_call(function: u32) -> i32 { run_with(function, call_network::<f64>) };
+    "Runs the numbered 5R1C or network function in f32 precision.", rm_energybasic_wasm_network_call_f32(function: u32) -> i32 { run_with(function, call_network::<f32>) };
     "Returns the byte address of the result list.", rm_energybasic_wasm_result_ptr() -> u32 { STATE.with_borrow(|s| address(s.results.as_ptr())) };
     "Returns the result count on success, zero on failure.", rm_energybasic_wasm_result_len() -> u32 { STATE.with_borrow(|s| u32::try_from(s.results.len()).unwrap_or(0)) };
     "Returns the byte address of the detail of the last call.", rm_energybasic_wasm_error_ptr() -> u32 { STATE.with_borrow(|s| address(&raw const s.detail)) };
