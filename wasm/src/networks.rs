@@ -12,108 +12,79 @@ use crate::{EMPTY_DETAIL, Fault, whole};
 use ricemath_energy_basic::Float;
 use ricemath_energy_basic_capi::{self as capi, RmEnergybasicErrorDetail};
 
-const COUNT: Fault = Fault::BadCall("wrong argument count");
-
 macro_rules! networks {
-    ($module:ident, $t:ty; $step_cn:ident, $step_exact:ident, $demand:ident, $split:ident, $steady:ident, $tau:ident, $net_exact:ident, $net_cn:ident) => {
-        mod $module {
-            use super::{COUNT, Fault, RmEnergybasicErrorDetail, capi, whole};
-
-            type Detail = RmEnergybasicErrorDetail;
-            type Outcome = Result<(i32, Vec<$t>), Fault>;
-
-            fn five(function: u32, v: &[$t], detail: &mut Detail) -> Outcome {
-                let (building, rest) = v.split_at_checked(6).ok_or(COUNT)?;
-                let [dt, mass, rest @ ..] = rest else {
-                    return Err(COUNT);
-                };
-                let (input, set_air) = rest.split_at_checked(5).ok_or(COUNT)?;
-                let (b, i) = (building.as_ptr(), input.as_ptr());
-                let mut result = vec![0.0; 4];
-                let r = result.as_mut_ptr();
-                let code = match (function, set_air) {
-                    (0 | 1, []) => {
-                        let step = if function == 0 {
-                            capi::$step_cn
-                        } else {
-                            capi::$step_exact
-                        };
-                        // SAFETY: the lengths are checked above; the output holds 4 values.
-                        unsafe { step(b, *dt, *mass, i, r.cast(), detail) }
-                    }
-                    (2, [set_air]) => {
-                        result.truncate(1);
-                        // SAFETY: the lengths are checked above; the output holds 1 value.
-                        unsafe { capi::$demand(b, *dt, *mass, i, *set_air, r, detail) }
-                    }
-                    _ => return Err(COUNT),
-                };
-                Ok((code, result))
+    ($name:ident, $t:ty; $step_cn:ident, $step_exact:ident, $demand:ident, $split:ident, $steady:ident, $tau:ident, $net_exact:ident, $net_cn:ident) => {
+        fn $name(
+            function: u32,
+            args: &[f64],
+            out: &mut Vec<f64>,
+            d: &mut RmEnergybasicErrorDetail,
+        ) -> Result<i32, Fault> {
+            const COUNT: Fault = Fault::BadCall("wrong argument count");
+            let v: Vec<$t> = args.iter().map(|v| <$t as Float>::from_f64(*v)).collect();
+            let n: usize = if (4..=7).contains(&function) {
+                whole(*args.first().ok_or(COUNT)?)?
+            } else {
+                0
+            };
+            if (4..=7).contains(&function) && !(1..=16).contains(&n) {
+                return Err(Fault::BadCall("n must be 1 to 16"));
             }
-
-            fn split(v: &[$t], detail: &mut Detail) -> Outcome {
-                let &[a, b, c, d, e, f, g] = v else {
-                    return Err(COUNT);
-                };
-                let mut result = vec![0.0; 3];
-                let r = result.as_mut_ptr().cast();
-                // SAFETY: the output holds 3 values.
-                let code = unsafe { capi::$split(a, b, c, d, e, f, g, r, detail) };
-                Ok((code, result))
+            let net = 1 + 2 * n + n * n;
+            let (length, results) = match function {
+                0 | 1 => (13, 4),
+                2 => (14, 1),
+                3 => (7, 3),
+                4 => (net + 1 + n, n),
+                5 => (net, n),
+                6 | 7 => (net + 2 + 2 * n, n),
+                _ => return Err(Fault::BadCall("unknown function number")),
+            };
+            if v.len() != length {
+                return Err(COUNT);
             }
-
-            fn network(function: u32, args: &[f64], v: &[$t], detail: &mut Detail) -> Outcome {
-                let n: usize = whole(*args.first().ok_or(COUNT)?)?;
-                if !(1..=16).contains(&n) {
-                    return Err(Fault::BadCall("n must be 1 to 16"));
-                }
-                let (_, rest) = v.split_at_checked(1).ok_or(COUNT)?;
-                let (capacitance, rest) = rest.split_at_checked(n).ok_or(COUNT)?;
-                let (g_out, rest) = rest.split_at_checked(n).ok_or(COUNT)?;
-                let (g, rest) = rest.split_at_checked(n * n).ok_or(COUNT)?;
-                let (c, o, m) = (capacitance.as_ptr(), g_out.as_ptr(), g.as_ptr());
-                let mut result = vec![0.0; n];
-                let r = result.as_mut_ptr();
-                let code = match (function, rest) {
-                    (4, [t_out, heat @ ..]) if heat.len() == n => {
-                        // SAFETY: every buffer has the length that n requires.
-                        unsafe { capi::$steady(c, n, o, m, *t_out, heat.as_ptr(), r, detail) }
-                    }
-                    (5, []) => {
-                        // SAFETY: every buffer has the length that n requires.
-                        unsafe { capi::$tau(c, n, o, m, r, detail) }
-                    }
-                    (6 | 7, [dt, rest @ ..]) if rest.len() == 2 * n + 1 => {
-                        let (state, rest) = rest.split_at(n);
-                        let [t_out, heat @ ..] = rest else {
-                            return Err(COUNT);
-                        };
-                        let step = if function == 6 {
-                            capi::$net_exact
-                        } else {
-                            capi::$net_cn
-                        };
-                        let (s, h) = (state.as_ptr(), heat.as_ptr());
-                        // SAFETY: every buffer has the length that n requires.
-                        unsafe { step(c, n, o, m, *dt, s, *t_out, h, r, detail) }
-                    }
-                    _ => return Err(COUNT),
-                };
-                Ok((code, result))
-            }
-
-            pub(super) fn call(function: u32, args: &[f64], detail: &mut Detail) -> Outcome {
-                let v: Vec<$t> = args
-                    .iter()
-                    .map(|v| <$t as ricemath_energy_basic::Float>::from_f64(*v))
-                    .collect();
+            let mut result: Vec<$t> = vec![0.0; results];
+            let r = result.as_mut_ptr();
+            let at = |i: usize| v[i..].as_ptr();
+            let (c, o, g) = (at(1), at(1 + n), at(1 + 2 * n));
+            // SAFETY: the argument count is checked above, so every input has the length that
+            // its function (and n) requires; result has the output length of that function.
+            let code = unsafe {
                 match function {
-                    0..=2 => five(function, &v, detail),
-                    3 => split(&v, detail),
-                    4..=7 => network(function, args, &v, detail),
-                    _ => Err(Fault::BadCall("unknown function number")),
+                    0 => capi::$step_cn(at(0), v[6], v[7], at(8), r.cast(), d),
+                    1 => capi::$step_exact(at(0), v[6], v[7], at(8), r.cast(), d),
+                    2 => capi::$demand(at(0), v[6], v[7], at(8), v[13], r, d),
+                    3 => capi::$split(v[0], v[1], v[2], v[3], v[4], v[5], v[6], r.cast(), d),
+                    4 => capi::$steady(c, n, o, g, v[net], at(net + 1), r, d),
+                    5 => capi::$tau(c, n, o, g, r, d),
+                    6 => capi::$net_exact(
+                        c,
+                        n,
+                        o,
+                        g,
+                        v[net],
+                        at(net + 1),
+                        v[net + 1 + n],
+                        at(net + 2 + n),
+                        r,
+                        d,
+                    ),
+                    _ => capi::$net_cn(
+                        c,
+                        n,
+                        o,
+                        g,
+                        v[net],
+                        at(net + 1),
+                        v[net + 1 + n],
+                        at(net + 2 + n),
+                        r,
+                        d,
+                    ),
                 }
-            }
+            };
+            out.extend(result.into_iter().map(f64::from));
+            Ok(code)
         }
     };
 }
@@ -131,15 +102,12 @@ pub fn call_network<T: Float>(
 ) -> Result<(), Fault> {
     out.clear();
     let mut detail = EMPTY_DETAIL;
-    let code = if T::MANTISSA_DIGITS == 24 {
-        let (code, result) = single::call(function, args, &mut detail)?;
-        out.extend(result.into_iter().map(f64::from));
-        code
+    let run = if T::MANTISSA_DIGITS == 24 {
+        single
     } else {
-        let (code, result) = double::call(function, args, &mut detail)?;
-        out.extend(result);
-        code
+        double
     };
+    let code = run(function, args, out, &mut detail)?;
     if code != 0 {
         out.clear();
         return Err(Fault::Code(code, Box::new(detail)));

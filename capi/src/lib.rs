@@ -3,7 +3,7 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use core::ffi::c_char;
-use ricemath_energy_basic::iso13790::{self, FiveRoneC, FiveRoneCInput, FiveRoneCState};
+use ricemath_energy_basic::iso13790::{self, FiveRoneC, FiveRoneCInput};
 use ricemath_energy_basic::rc_network::{self, RcNetwork};
 use ricemath_energy_basic::{
     DailyMethod, DegreeDayKind, Float, PowerLawFit, TwoNode, fit, power_law, rc2, series,
@@ -476,9 +476,20 @@ unsafe fn five_run<T: Float, R>(
 
 macro_rules! five_step {
     ($name:ident, $f:ident) => {
-        unsafe fn $name<T: Float>(building: *const T, dt: T, mass: T, input: *const T, out: *mut [T; 4]) -> Result<(), Fail> {
+        unsafe fn $name<T: Float>(
+            building: *const T,
+            dt: T,
+            mass: T,
+            input: *const T,
+            out: *mut [T; 4],
+        ) -> Result<(), Fail> {
             // SAFETY: forwarded caller guarantees are checked by five_run.
-            unsafe { five_run(building, input, out, |b, i| iso13790::$f(b, dt, mass, i).map(|s| [s.mass_end, s.mass_mean, s.surface, s.air])) }
+            unsafe {
+                five_run(building, input, out, |b, i| {
+                    iso13790::$f(b, dt, mass, i)
+                        .map(|s| [s.mass_end, s.mass_mean, s.surface, s.air])
+                })
+            }
         }
     };
 }
@@ -509,123 +520,9 @@ unsafe fn gain_split_body<T: Float>(
     Ok(())
 }
 
-/// The operation on a network whose node count is known only at run time.
-#[derive(Clone, Copy)]
-enum NetOp<T> {
-    Steady {
-        t_out: T,
-        heat: *const T,
-    },
-    TimeConstants,
-    Step {
-        exact: bool,
-        dt: T,
-        state: *const T,
-        t_out: T,
-        heat: *const T,
-    },
-}
-
-unsafe fn net_run<T: Float, const N: usize>(
-    capacitance: *const T,
-    g_out: *const T,
-    g: *const T,
-    op: NetOp<T>,
-    out: *mut T,
-) -> Result<(), Fail> {
-    // SAFETY: used only on nonnull pointers to N readable values, as net_body checks.
-    let vector = |p: *const T| unsafe { p.cast::<[T; N]>().read() };
-    let net = RcNetwork {
-        capacitance: vector(capacitance),
-        g_out: vector(g_out),
-        // SAFETY: g is nonnull and the caller guarantees N * N readable values, row by row.
-        g: unsafe { g.cast::<[[T; N]; N]>().read() },
-    };
-    let value = match op {
-        NetOp::Steady { t_out, heat } => rc_network::rc_network_steady(&net, t_out, &vector(heat))?,
-        NetOp::TimeConstants => rc_network::rc_network_time_constants(&net)?,
-        NetOp::Step {
-            exact,
-            dt,
-            state,
-            t_out,
-            heat,
-        } => {
-            let f = if exact {
-                rc_network::rc_network_step_exact::<T, N>
-            } else {
-                rc_network::rc_network_step_cn::<T, N>
-            };
-            f(&net, dt, &vector(state), t_out, &vector(heat))?
-        }
-    };
-    // SAFETY: out is nonnull and the caller guarantees N writable values.
-    unsafe { out.cast::<[T; N]>().write(value) };
-    Ok(())
-}
-
-macro_rules! by_nodes {
-    ($n:expr, $args:tt; $($k:literal)+) => {
-        match $n {
-            $($k => by_nodes!(@run $k, $args),)+
-            _ => Err(Error::InvalidInput { name: "n", reason: "must be 1 to 16" }.into()),
-        }
-    };
-    (@run $k:literal, ($($arg:ident),+)) => {
-        // SAFETY: forwarded caller guarantees for this node count.
-        unsafe { net_run::<T, $k>($($arg),+) }
-    };
-}
-
-unsafe fn net_body<T: Float>(
-    capacitance: *const T,
-    n: usize,
-    g_out: *const T,
-    g: *const T,
-    op: NetOp<T>,
-    out: *mut T,
-) -> Result<(), Fail> {
-    not_null(capacitance, "capacitance")?;
-    not_null(g_out, "g_out")?;
-    not_null(g, "g")?;
-    match op {
-        NetOp::Steady { heat, .. } => not_null(heat, "heat")?,
-        NetOp::TimeConstants => {}
-        NetOp::Step { state, heat, .. } => {
-            not_null(state, "state")?;
-            not_null(heat, "heat")?;
-        }
-    }
-    not_null(out, "out")?;
-    by_nodes!(n, (capacitance, g_out, g, op, out); 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16)
-}
-
-unsafe fn net_steady_body<T: Float>(
-    capacitance: *const T,
-    n: usize,
-    g_out: *const T,
-    g: *const T,
-    t_out: T,
-    heat: *const T,
-    out: *mut T,
-) -> Result<(), Fail> {
-    // SAFETY: forwarded caller guarantees are checked by net_body.
-    unsafe { net_body(capacitance, n, g_out, g, NetOp::Steady { t_out, heat }, out) }
-}
-
-unsafe fn net_tau_body<T: Float>(
-    capacitance: *const T,
-    n: usize,
-    g_out: *const T,
-    g: *const T,
-    out: *mut T,
-) -> Result<(), Fail> {
-    // SAFETY: forwarded caller guarantees are checked by net_body.
-    unsafe { net_body(capacitance, n, g_out, g, NetOp::TimeConstants, out) }
-}
-
-/// Arguments of a network step, in C parameter order.
-type StepArgs<T> = (
+/// Arguments of a network call, in C parameter order. A call that has no `state` or `heat`
+/// passes `capacitance` there, and zero for an unused scalar.
+type NetArgs<T> = (
     *const T,
     usize,
     *const T,
@@ -637,24 +534,67 @@ type StepArgs<T> = (
     *mut T,
 );
 
-macro_rules! net_step {
-    ($name:ident, $exact:literal) => {
-        unsafe fn $name<T: Float>(args: StepArgs<T>) -> Result<(), Fail> {
-            let (capacitance, n, g_out, g, dt, state, t_out, heat, out) = args;
-            let op = NetOp::Step {
-                exact: $exact,
-                dt,
-                state,
-                t_out,
-                heat,
-            };
-            // SAFETY: forwarded caller guarantees are checked by net_body.
-            unsafe { net_body(capacitance, n, g_out, g, op, out) }
-        }
+/// `OP`: 0 steady, 1 time constants, 2 exact step, 3 Crank-Nicolson step.
+#[rustfmt::skip]
+unsafe fn net_run<T: Float, const N: usize, const OP: u8>(args: NetArgs<T>) -> Result<(), Fail> {
+    let (capacitance, _, g_out, g, dt, state, t_out, heat, out) = args;
+    // SAFETY: used only on nonnull pointers to N readable values, as net_body checks.
+    let vector = |p: *const T| unsafe { p.cast::<[T; N]>().read() };
+    // SAFETY: g is nonnull and the caller guarantees N * N readable values, row by row.
+    let net = RcNetwork { capacitance: vector(capacitance), g_out: vector(g_out), g: unsafe { g.cast::<[[T; N]; N]>().read() } };
+    let value = match OP {
+        0 => rc_network::rc_network_steady(&net, t_out, &vector(heat))?,
+        1 => rc_network::rc_network_time_constants(&net)?,
+        2 => rc_network::rc_network_step_exact(&net, dt, &vector(state), t_out, &vector(heat))?,
+        _ => rc_network::rc_network_step_cn(&net, dt, &vector(state), t_out, &vector(heat))?,
     };
+    // SAFETY: out is nonnull and the caller guarantees N writable values.
+    unsafe { out.cast::<[T; N]>().write(value) };
+    Ok(())
 }
-net_step!(net_exact_body, true);
-net_step!(net_cn_body, false);
+
+unsafe fn net_body<T: Float, const OP: u8>(args: NetArgs<T>) -> Result<(), Fail> {
+    let (capacitance, n, g_out, g, _, state, _, heat, out) = args;
+    not_null(capacitance, "capacitance")?;
+    not_null(g_out, "g_out")?;
+    not_null(g, "g")?;
+    not_null(state, "state")?;
+    not_null(heat, "heat")?;
+    not_null(out, "out")?;
+    macro_rules! by_nodes {
+        ($($k:literal)+) => {
+            match n {
+                // SAFETY: forwarded caller guarantees for this node count.
+                $($k => unsafe { net_run::<T, $k, OP>(args) },)+
+                _ => Err(Error::InvalidInput { name: "n", reason: "must be 1 to 16" }.into()),
+            }
+        };
+    }
+    by_nodes!(1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16)
+}
+
+#[rustfmt::skip]
+unsafe fn net_steady_body<T: Float>(c: *const T, n: usize, g_out: *const T, g: *const T, t_out: T, heat: *const T, out: *mut T) -> Result<(), Fail> {
+    // SAFETY: forwarded caller guarantees are checked by net_body.
+    unsafe { net_body::<T, 0>((c, n, g_out, g, T::from_f64(0.0), c, t_out, heat, out)) }
+}
+
+#[rustfmt::skip]
+unsafe fn net_tau_body<T: Float>(c: *const T, n: usize, g_out: *const T, g: *const T, out: *mut T) -> Result<(), Fail> {
+    let zero = T::from_f64(0.0);
+    // SAFETY: forwarded caller guarantees are checked by net_body.
+    unsafe { net_body::<T, 1>((c, n, g_out, g, zero, c, zero, c, out)) }
+}
+
+unsafe fn net_exact_body<T: Float>(args: NetArgs<T>) -> Result<(), Fail> {
+    // SAFETY: forwarded caller guarantees are checked by net_body.
+    unsafe { net_body::<T, 2>(args) }
+}
+
+unsafe fn net_cn_body<T: Float>(args: NetArgs<T>) -> Result<(), Fail> {
+    // SAFETY: forwarded caller guarantees are checked by net_body.
+    unsafe { net_body::<T, 3>(args) }
+}
 
 general! { "5R1C Crank-Nicolson step: building is `[h_ve h_is h_w h_ms h_em c_m]`, input is `[t_sup t_ext phi_air phi_surface phi_mass]`; out is `[mass_end mass_mean surface air]`.", rm_energybasic_iso13790_5r1c_step_cn, rm_energybasic_iso13790_5r1c_step_cn_f32, five_cn_body, (building: slice, dt: real, mass: real, input: slice, out: quad_out) }
 general! { "5R1C exact step: building is `[h_ve h_is h_w h_ms h_em c_m]`, input is `[t_sup t_ext phi_air phi_surface phi_mass]`; out is `[mass_end mass_mean surface air]`.", rm_energybasic_iso13790_5r1c_step_exact, rm_energybasic_iso13790_5r1c_step_exact_f32, five_exact_body, (building: slice, dt: real, mass: real, input: slice, out: quad_out) }
