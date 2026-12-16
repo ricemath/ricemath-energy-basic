@@ -255,7 +255,10 @@ fn main() -> Result<()> {
         *counts.get_mut(usize::from(single)).ok_or("missing count")? += count;
         valid &= ok;
     }
-    networks(&mut out)?;
+    // Only replay.mjs asks for the `N` lines; the other ports read `R` lines alone.
+    if std::env::args().any(|a| a == "--networks") {
+        networks(&mut out)?;
+    }
     writeln!(out, "END {}", counts.iter().sum::<usize>())?;
     if !valid || counts != [6766, 6758] {
         return Err(format!("fixture validation failed: counts {counts:?}").into());
