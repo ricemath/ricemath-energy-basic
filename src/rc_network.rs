@@ -25,7 +25,10 @@ pub struct RcNetwork<T, const N: usize> {
 type Matrix<T, const N: usize> = [[T; N]; N];
 
 fn at<T: Float, const N: usize>(m: &Matrix<T, N>, i: usize, j: usize) -> T {
-    m.get(i).and_then(|row| row.get(j)).copied().unwrap_or(T::NAN)
+    m.get(i)
+        .and_then(|row| row.get(j))
+        .copied()
+        .unwrap_or(T::NAN)
 }
 
 fn put<T: Float, const N: usize>(m: &mut Matrix<T, N>, i: usize, j: usize, v: T) {
@@ -349,8 +352,16 @@ pub fn rc_network_step_exact<T: Float, const N: usize>(
             start = start + e * item(&root, i) * (item(state, i) - t_out);
             source = source + e * item(heat, i) / item(&root, i);
         }
-        let x = if lambda > T::ZERO { lambda * dt } else { T::ZERO };
-        let gain = if x > T::ZERO { -(-x).exp_m1() / x } else { T::ONE };
+        let x = if lambda > T::ZERO {
+            lambda * dt
+        } else {
+            T::ZERO
+        };
+        let gain = if x > T::ZERO {
+            -(-x).exp_m1() / x
+        } else {
+            T::ONE
+        };
         let z = (-x).exp() * start + gain * dt * source;
         for (i, out) in y.iter_mut().enumerate() {
             *out = *out + at(&v, i, mode) * z;
