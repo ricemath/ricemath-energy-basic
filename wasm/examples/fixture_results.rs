@@ -219,6 +219,28 @@ fixtures! {
     "variable_base" => "data",
     "wind_profile" => "data",
 }
+/// Native results of the 5R1C and network calls (numbers 100 to 107), one `N` line each.
+#[rustfmt::skip]
+fn networks(out: &mut impl Write) -> Result<()> {
+    let step = [60.0, 1500.0, 25.0, 1100.0, 90.0, 16.5e6, 3600.0, 19.0, 18.0, -3.5, 420.0, 610.0, 230.0];
+    // Three nodes: n, capacitance, g_out, g by rows.
+    let net = [3.0, 1.0e5, 2.0e6, 5.0e6, 40.0, 0.0, 12.0, 0.0, 300.0, 0.0, 300.0, 0.0, 150.0, 0.0, 150.0, 0.0];
+    let demand = [&step[..], &[21.0]].concat();
+    let steady = [&net[..], &[-5.0, 500.0, 0.0, 100.0]].concat();
+    let advance = [&net[..], &[3600.0, 20.0, 18.0, 15.0, -5.0, 500.0, 0.0, 100.0]].concat();
+    let mut bad = step;
+    bad[1] = 0.0;
+    let gains = [350.0, 800.0, 0.5, 2.5, 9.0, 4.0, 9.1];
+    let cases: [(u32, &[f64]); 10] = [(100, &step), (101, &step), (102, &demand), (103, &gains), (104, &steady), (105, &net), (106, &advance), (107, &advance), (100, &bad), (108, &[])];
+    for (number, args) in cases {
+        let (mut double, mut single) = (Vec::new(), Vec::new());
+        let (code, _) = outcome::<f64>(number, args, &mut double)?;
+        writeln!(out, "N\tf64\t{number}\t{}\t{code}\t{}", bits(args), bits(&double))?;
+        let (code, _) = outcome::<f32>(number, args, &mut single)?;
+        writeln!(out, "N\tf32\t{number}\t{}\t{code}\t{}", bits(args), bits(&single))?;
+    }
+    Ok(())
+}
 fn main() -> Result<()> {
     let mut out = io::stdout().lock();
     let mut counts = [0; 2];
@@ -233,6 +255,7 @@ fn main() -> Result<()> {
         *counts.get_mut(usize::from(single)).ok_or("missing count")? += count;
         valid &= ok;
     }
+    networks(&mut out)?;
     writeln!(out, "END {}", counts.iter().sum::<usize>())?;
     if !valid || counts != [6766, 6758] {
         return Err(format!("fixture validation failed: counts {counts:?}").into());
