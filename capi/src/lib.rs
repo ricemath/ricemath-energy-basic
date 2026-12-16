@@ -560,10 +560,11 @@ unsafe fn net_run<T: Float, const N: usize, const OP: u8>(args: NetArgs<T>) -> R
     // SAFETY: used only on nonnull pointers to N readable values, as net_body checks.
     let vector = |p: *const T| unsafe { p.cast::<[T; N]>().read() };
     // SAFETY: g is nonnull and the caller guarantees N * N readable values, row by row.
+    let g = unsafe { g.cast::<[[T; N]; N]>().read() };
     let net = RcNetwork {
         capacitance: vector(capacitance),
         g_out: vector(g_out),
-        g: unsafe { g.cast::<[[T; N]; N]>().read() },
+        g,
     };
     let value = match OP {
         0 => rc_network::rc_network_steady(&net, t_out, &vector(heat))?,
