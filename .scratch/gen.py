@@ -1,137 +1,178 @@
-import re, sys
-text = open('docs/pages/functions.md', encoding='utf-8').read()
+import re
+
+text = open("docs/pages/functions.md", encoding="utf-8").read()
 secs = {}
-for blk in re.split(r'^### ', text, flags=re.M)[1:]:
-    head, _, rest = blk.partition('\n')
+for blk in re.split(r"^### ", text, flags=re.MULTILINE)[1:]:
+    head, _, rest = blk.partition("\n")
     d = {}
-    for line in rest.split('\n'):
-        m = re.match(r'\*\*(In plain words|Inputs|Result|It fails when|Method):\*\* (.*)', line)
+    for line in rest.split("\n"):
+        m = re.match(r"\*\*(In plain words|Inputs|Result|It fails when|Method):\*\* (.*)", line)
         if m:
             d[m.group(1)] = m.group(2)
     secs[head.strip()] = d
 
 SPEC = [
- ('hdd_mean', 'HddMean', '2.0, 12.0, 15.5', 's'),
- ('cdd_mean', 'CddMean', '18.0, 30.0, 22.0', 's'),
- ('hdd_met_office', 'HddMetOffice', '8.0, 16.0, 15.5', 's'),
- ('cdd_met_office', 'CddMetOffice', '18.0, 30.0, 22.0', 's'),
- ('hdd_single_sine', 'HddSingleSine', '8.0, 16.0, 15.5', 's'),
- ('cdd_single_sine', 'CddSingleSine', '18.0, 30.0, 22.0', 's'),
- ('hdd_double_sine', 'HddDoubleSine', '8.0, 16.0, 9.0, 15.5', 's'),
- ('cdd_double_sine', 'CddDoubleSine', '18.0, 30.0, 19.0, 22.0', 's'),
- ('hdd_hourly', 'HddHourly', '[]float64{10, 12, 14, 13, 11, 9}, 15.5', 's'),
- ('cdd_hourly', 'CddHourly', '[]float64{24, 26, 28, 27}, 22.0', 's'),
- ('degree_day_sum', 'DegreeDaySum', '[][2]float64{{2, 12}, {4, 10}, {6, 14}}, 15.5, energybasic.DegreeDayKindHeating, energybasic.DailyMethodMean', 's'),
- ('hdd_monthly_erbs', 'HddMonthlyErbs', '5.0, 3.0, 15.5, 31.0', 's'),
- ('cdd_monthly_erbs', 'CddMonthlyErbs', '24.0, 3.0, 22.0, 31.0', 's'),
- ('balance_point', 'BalancePoint', '20.0, 500.0, 250.0', 's'),
- ('degree_day_energy', 'DegreeDayEnergy', '250.0, 3000.0, 0.9', 's'),
- ('ua_from_energy', 'UaFromEnergy', '600000.0, 3000.0, 0.8', 's'),
- ('stack_pressure', 'StackPressure', '1.29, 9.81, 5.0, 293.15, 273.15', 's'),
- ('wind_pressure', 'WindPressure', '1.2, 0.6, 5.0', 's'),
- ('power_law_flow', 'PowerLawFlow', '0.05, 0.65, 10.0', 's'),
- ('leakage_area', 'LeakageArea', '0.05, 0.65, 4.0, 1.2, 1.0', 's'),
- ('superpose_flows', 'SuperposeFlows', '0.02, 0.015, 0.65, 0.3', 's'),
- ('sherman_grimsrud_flow', 'ShermanGrimsrudFlow', '0.05, 20.0, 5.0, 0.07, 0.04', 's'),
- ('enhanced_flow', 'EnhancedFlow', '0.05, 0.65, 20.0, 5.0, 0.07, 0.04, 0.25', 's'),
- ('air_changes_per_hour', 'AirChangesPerHour', '0.05, 300.0', 's'),
- ('power_law_fit', 'NewPowerLawFit', '[]float64{10, 20, 30, 40, 50}, []float64{0.08, 0.12, 0.16, 0.19, 0.22}', 'fit'),
- ('rc1_time_constant', 'Rc1TimeConstant', '0.01, 5e6', 's'),
- ('rc1_steady', 'Rc1Steady', '0.01, 0.0, 2000.0', 's'),
- ('rc1_step', 'Rc1Step', '0.01, 5e6, 3600.0, 15.0, 0.0, 2000.0', 's'),
- ('rc1_heat_for_setpoint', 'Rc1HeatForSetpoint', '0.01, 5e6, 3600.0, 15.0, 0.0, 20.0', 's'),
- ('two_node_steady', 'TwoNodeSteady', 'net, 0.0, 1000.0, 0.0', 'pair'),
- ('two_node_time_constants', 'TwoNodeTimeConstants', 'net', 'pair'),
- ('two_node_step', 'TwoNodeStep', 'net, 3600.0, [2]float64{15, 15}, 0.0, 1000.0, 0.0', 'pair'),
+    ("hdd_mean", "HddMean", "2.0, 12.0, 15.5", "s"),
+    ("cdd_mean", "CddMean", "18.0, 30.0, 22.0", "s"),
+    ("hdd_met_office", "HddMetOffice", "8.0, 16.0, 15.5", "s"),
+    ("cdd_met_office", "CddMetOffice", "18.0, 30.0, 22.0", "s"),
+    ("hdd_single_sine", "HddSingleSine", "8.0, 16.0, 15.5", "s"),
+    ("cdd_single_sine", "CddSingleSine", "18.0, 30.0, 22.0", "s"),
+    ("hdd_double_sine", "HddDoubleSine", "8.0, 16.0, 9.0, 15.5", "s"),
+    ("cdd_double_sine", "CddDoubleSine", "18.0, 30.0, 19.0, 22.0", "s"),
+    ("hdd_hourly", "HddHourly", "[]float64{10, 12, 14, 13, 11, 9}, 15.5", "s"),
+    ("cdd_hourly", "CddHourly", "[]float64{24, 26, 28, 27}, 22.0", "s"),
+    (
+        "degree_day_sum",
+        "DegreeDaySum",
+        "[][2]float64{{2, 12}, {4, 10}, {6, 14}}, 15.5, energybasic.DegreeDayKindHeating, energybasic.DailyMethodMean",
+        "s",
+    ),
+    ("hdd_monthly_erbs", "HddMonthlyErbs", "5.0, 3.0, 15.5, 31.0", "s"),
+    ("cdd_monthly_erbs", "CddMonthlyErbs", "24.0, 3.0, 22.0, 31.0", "s"),
+    ("balance_point", "BalancePoint", "20.0, 500.0, 250.0", "s"),
+    ("degree_day_energy", "DegreeDayEnergy", "250.0, 3000.0, 0.9", "s"),
+    ("ua_from_energy", "UaFromEnergy", "600000.0, 3000.0, 0.8", "s"),
+    ("stack_pressure", "StackPressure", "1.29, 9.81, 5.0, 293.15, 273.15", "s"),
+    ("wind_pressure", "WindPressure", "1.2, 0.6, 5.0", "s"),
+    ("power_law_flow", "PowerLawFlow", "0.05, 0.65, 10.0", "s"),
+    ("leakage_area", "LeakageArea", "0.05, 0.65, 4.0, 1.2, 1.0", "s"),
+    ("superpose_flows", "SuperposeFlows", "0.02, 0.015, 0.65, 0.3", "s"),
+    ("sherman_grimsrud_flow", "ShermanGrimsrudFlow", "0.05, 20.0, 5.0, 0.07, 0.04", "s"),
+    ("enhanced_flow", "EnhancedFlow", "0.05, 0.65, 20.0, 5.0, 0.07, 0.04, 0.25", "s"),
+    ("air_changes_per_hour", "AirChangesPerHour", "0.05, 300.0", "s"),
+    (
+        "power_law_fit",
+        "NewPowerLawFit",
+        "[]float64{10, 20, 30, 40, 50}, []float64{0.08, 0.12, 0.16, 0.19, 0.22}",
+        "fit",
+    ),
+    ("rc1_time_constant", "Rc1TimeConstant", "0.01, 5e6", "s"),
+    ("rc1_steady", "Rc1Steady", "0.01, 0.0, 2000.0", "s"),
+    ("rc1_step", "Rc1Step", "0.01, 5e6, 3600.0, 15.0, 0.0, 2000.0", "s"),
+    ("rc1_heat_for_setpoint", "Rc1HeatForSetpoint", "0.01, 5e6, 3600.0, 15.0, 0.0, 20.0", "s"),
+    ("two_node_steady", "TwoNodeSteady", "net, 0.0, 1000.0, 0.0", "pair"),
+    ("two_node_time_constants", "TwoNodeTimeConstants", "net", "pair"),
+    ("two_node_step", "TwoNodeStep", "net, 3600.0, [2]float64{15, 15}, 0.0, 1000.0, 0.0", "pair"),
 ]
-GOT = {'temps': '[]T', 'days': '[][2]T', 'kind': 'DegreeDayKind', 'method': 'DailyMethod',
-       'net': '*TwoNode[T]', 'state': '[2]T'}
+GOT = {
+    "temps": "[]T",
+    "days": "[][2]T",
+    "kind": "DegreeDayKind",
+    "method": "DailyMethod",
+    "net": "*TwoNode[T]",
+    "state": "[2]T",
+}
 
 
 def camel(n):
-    p = n.split('_')
-    return p[0] + ''.join(x.title() for x in p[1:])
+    p = n.split("_")
+    return p[0] + "".join(x.title() for x in p[1:])
 
 
 def inputs(rn, d):
-    s = d['Inputs']
+    s = d["Inputs"]
     out = []
-    for m in re.finditer(r'`(\w+)`(?:,? (?:and )?`(\w+)`)? \(([^)]*)\)', s):
+    for m in re.finditer(r"`(\w+)`(?:,? (?:and )?`(\w+)`)? \(([^)]*)\)", s):
         names = [x for x in m.group(1, 2) if x]
-        parts = [x.strip() for x in m.group(3).split(',')]
-        unit = ''
+        parts = [x.strip() for x in m.group(3).split(",")]
+        unit = ""
         lim = []
         mean = []
         for x in parts:
-            if x.startswith('for example in '):
-                unit = x[len('for example in '):]
-            elif x.startswith('same '):
+            if x.startswith("for example in "):
+                unit = x[len("for example in ") :]
+            elif x.startswith("same "):
                 unit = x
-            elif re.search(r'than|at least|at most|finite|not |can be|must', x):
+            elif re.search(r"than|at least|at most|finite|not |can be|must", x):
                 lim.append(x)
             else:
                 mean.append(x)
         for n in names:
-            gt = GOT.get(n, 'T')
-            if rn.endswith('monthly_erbs') and n == 'days':
-                gt = 'T'
-            if rn == 'power_law_fit' and n in ('dp', 'q'):
-                gt = '[]T'
-            out.append((n, gt, unit, '; '.join(mean) or m.group(3), ', '.join(lim)))
+            gt = GOT.get(n, "T")
+            if rn.endswith("monthly_erbs") and n == "days":
+                gt = "T"
+            if rn == "power_law_fit" and n in ("dp", "q"):
+                gt = "[]T"
+            out.append((n, gt, unit, "; ".join(mean) or m.group(3), ", ".join(lim)))
     return out
 
 
 def esc(x):
-    return x.replace('|', '\\|')
+    return x.replace("|", "\\|")
 
 
 def errors(d):
-    sents = re.split(r'(?<=\.) ', d['It fails when'])
-    nov = [re.sub(r'^It (also )?fails when ', '', s) for s in sents if s.startswith('It also fails when') or s.startswith('It fails when')]
-    inv = [s for s in sents if not (s.startswith('It also fails when') or s.startswith('It fails when'))]
+    sents = re.split(r"(?<=\.) ", d["It fails when"])
+    nov = [
+        re.sub(r"^It (also )?fails when ", "", s)
+        for s in sents
+        if s.startswith(("It also fails when", "It fails when"))
+    ]
+    inv = [s for s in sents if not (s.startswith(("It also fails when", "It fails when")))]
     out = []
     if inv:
-        out.append("- `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: " + ' '.join(inv).rstrip('.') + ". Correct the input that the error names.")
+        out.append(
+            "- `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: "
+            + " ".join(inv).rstrip(".")
+            + ". Correct the input that the error names."
+        )
     if nov:
-        out.append("- `ErrNoValue` (as `*NoValueError`). Cause: it fails when " + ' '.join(nov).rstrip('.') + ". Use smaller or more moderate inputs.")
+        out.append(
+            "- `ErrNoValue` (as `*NoValueError`). Cause: it fails when "
+            + " ".join(nov).rstrip(".")
+            + ". Use smaller or more moderate inputs."
+        )
     return out
 
 
-NET = 'net := &energybasic.TwoNode[float64]{CAir: 2e5, CMass: 5e6, GAirOut: 50, GAirMass: 200, GMassOut: 20}\n'
+NET = "net := &energybasic.TwoNode[float64]{CAir: 2e5, CMass: 5e6, GAirOut: 50, GAirMass: 200, GMassOut: 20}\n"
 examples = []
 out = []
 for rn, gn, args, kind in SPEC:
     d = secs[rn]
     ins = inputs(rn, d)
-    params = ', '.join(camel(n) + ' ' + t for n, t, _, _, _ in ins)
-    rtype = {'s': '(T, error)', 'fit': '(PowerLawFit[T], error)', 'pair': '([2]T, error)'}[kind]
-    out.append('### `%s`\n' % gn)
-    out.append("- **In plain words:** " + d['In plain words'])
-    out.append("- **Call:** `func %s[T Float](%s) %s`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too." % (gn, params, rtype))
+    params = ", ".join(camel(n) + " " + t for n, t, _, _, _ in ins)
+    rtype = {"s": "(T, error)", "fit": "(PowerLawFit[T], error)", "pair": "([2]T, error)"}[kind]
+    out.append(f"### `{gn}`\n")
+    out.append("- **In plain words:** " + d["In plain words"])
+    out.append(
+        f"- **Call:** `func {gn}[T Float]({params}) {rtype}`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too."
+    )
     out.append("- **Inputs:**\n")
     out.append("  | Name | Type | Unit | Meaning | Limits |\n  |---|---|---|---|---|")
     for n, t, u, m, l in ins:
-        out.append("  | `%s` | `%s` | %s | %s | %s |" % (camel(n), t, esc(u) or 'none', esc(m), esc(l) or 'none'))
-    res = d['Result']
-    if kind == 'fit':
+        out.append(
+            "  | `{}` | `{}` | {} | {} | {} |".format(
+                camel(n), t, esc(u) or "none", esc(m), esc(l) or "none"
+            )
+        )
+    res = d["Result"]
+    if kind == "fit":
         res = "A `PowerLawFit[T]` struct. Fields: `C` (flow at a pressure difference of 1), `N` (exponent) and `RSquared` (a number from 0 to 1; 1 is a perfect fit)."
-    elif kind == 'pair':
-        res = "Type `[2]T`. " + d['Result'].replace('`[air, mass]`', '`[2]T{air, mass}`').replace('`[long, short]`', '`[2]T{long, short}`')
+    elif kind == "pair":
+        res = "Type `[2]T`. " + d["Result"].replace("`[air, mass]`", "`[2]T{air, mass}`").replace(
+            "`[long, short]`", "`[2]T{long, short}`"
+        )
     else:
         res = "Type `T`. " + res
     out.append("- **Result:** " + res)
-    out.append("- **Errors:**\n" + '\n'.join('  ' + x for x in errors(d)))
-    body = (NET if 'net' in args else '')
-    body += 'value, err := energybasic.%s(%s)\n' % (gn, args)
-    body += 'if err != nil {\n\tpanic(err)\n}\n'
-    if kind == 's':
+    out.append("- **Errors:**\n" + "\n".join("  " + x for x in errors(d)))
+    body = NET if "net" in args else ""
+    body += f"value, err := energybasic.{gn}({args})\n"
+    body += "if err != nil {\n\tpanic(err)\n}\n"
+    if kind == "s":
         body += 'fmt.Printf("%.6g\\n", value)'
-    elif kind == 'fit':
+    elif kind == "fit":
         body += 'fmt.Printf("c=%.6g n=%.6g r_squared=%.6g\\n", value.C, value.N, value.RSquared)'
     else:
         body += 'fmt.Printf("%.6g %.6g\\n", value[0], value[1])'
     examples.append(body)
-    out.append("- **Example:**\n\n  ```go\n" + '\n'.join(('  ' + l) if l else '' for l in body.split('\n')) + "\n  ```\n\n  ```text\n@@OUT%d@@\n  ```" % (len(examples) - 1))
-    out.append("- **Method:** %s\n" % d['Method'])
-open('.scratch/sections.md', 'w').write('\n'.join(out))
-open('.scratch/examples.txt', 'w').write('\n=====\n'.join(examples))
+    out.append(
+        "- **Example:**\n\n  ```go\n"
+        + "\n".join(("  " + l) if l else "" for l in body.split("\n"))
+        + "\n  ```\n\n  ```text\n@@OUT%d@@\n  ```" % (len(examples) - 1)
+    )
+    out.append("- **Method:** {}\n".format(d["Method"]))
+open(".scratch/sections.md", "w").write("\n".join(out))
+open(".scratch/examples.txt", "w").write("\n=====\n".join(examples))
