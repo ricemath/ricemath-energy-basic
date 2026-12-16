@@ -12,10 +12,22 @@ fn network_bits_match_core_and_bad_node_count_is_named() {
     };
     let (state, heat) = ([20.0, 15.0], [500.0, 0.0]);
     let mut out = [7.0_f64; 2];
-    #[rustfmt::skip]
     let mut step = |n| {
         // SAFETY: two nodes: vectors hold 2 values and g holds 4; a larger n is rejected first.
-        let code = unsafe { capi::rm_energybasic_rc_network_step_exact(net.capacitance.as_ptr(), n, net.g_out.as_ptr(), net.g.as_ptr().cast(), 3600.0, state.as_ptr(), -5.0, heat.as_ptr(), out.as_mut_ptr(), core::ptr::null_mut()) };
+        let code = unsafe {
+            capi::rm_energybasic_rc_network_step_exact(
+                net.capacitance.as_ptr(),
+                n,
+                net.g_out.as_ptr(),
+                net.g.as_ptr().cast(),
+                3600.0,
+                state.as_ptr(),
+                -5.0,
+                heat.as_ptr(),
+                out.as_mut_ptr(),
+                core::ptr::null_mut(),
+            )
+        };
         (code, out.map(f64::to_bits))
     };
     assert_eq!(step(17), (1 + 256 * 2, [7.0_f64.to_bits(); 2]));

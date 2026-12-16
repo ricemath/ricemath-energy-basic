@@ -462,8 +462,23 @@ unsafe fn five_run<T: Float, R>(
     let b = unsafe { building.cast::<[T; 6]>().read() };
     // SAFETY: input is nonnull and the caller guarantees 5 readable values.
     let [t_sup, t_ext, phi_air, phi_surface, phi_mass] = unsafe { input.cast::<[T; 5]>().read() };
-    #[rustfmt::skip]
-    let value = f(&FiveRoneC { h_ve: b[0], h_is: b[1], h_w: b[2], h_ms: b[3], h_em: b[4], c_m: b[5] }, &FiveRoneCInput { t_sup, t_ext, phi_air, phi_surface, phi_mass })?;
+    let value = f(
+        &FiveRoneC {
+            h_ve: b[0],
+            h_is: b[1],
+            h_w: b[2],
+            h_ms: b[3],
+            h_em: b[4],
+            c_m: b[5],
+        },
+        &FiveRoneCInput {
+            t_sup,
+            t_ext,
+            phi_air,
+            phi_surface,
+            phi_mass,
+        },
+    )?;
     // SAFETY: out is nonnull and the caller guarantees writable storage.
     unsafe { out.write(value) };
     Ok(())
@@ -491,10 +506,20 @@ macro_rules! five_step {
 five_step!(five_cn_body, iso13790_5r1c_step_cn);
 five_step!(five_exact_body, iso13790_5r1c_step_exact);
 
-#[rustfmt::skip]
-unsafe fn five_demand_body<T: Float>(building: *const T, dt: T, mass: T, input: *const T, set_air: T, out: *mut T) -> Result<(), Fail> {
+unsafe fn five_demand_body<T: Float>(
+    building: *const T,
+    dt: T,
+    mass: T,
+    input: *const T,
+    set_air: T,
+    out: *mut T,
+) -> Result<(), Fail> {
     // SAFETY: forwarded caller guarantees are checked by five_run.
-    unsafe { five_run(building, input, out, |b, i| iso13790::iso13790_5r1c_demand_cn(b, dt, mass, i, set_air)) }
+    unsafe {
+        five_run(building, input, out, |b, i| {
+            iso13790::iso13790_5r1c_demand_cn(b, dt, mass, i, set_air)
+        })
+    }
 }
 
 unsafe fn gain_split_body<T: Float>(
@@ -530,13 +555,16 @@ type NetArgs<T> = (
 );
 
 /// `OP`: 0 steady, 1 time constants, 2 exact step, 3 Crank-Nicolson step.
-#[rustfmt::skip]
 unsafe fn net_run<T: Float, const N: usize, const OP: u8>(args: NetArgs<T>) -> Result<(), Fail> {
     let (capacitance, _, g_out, g, dt, state, t_out, heat, out) = args;
     // SAFETY: used only on nonnull pointers to N readable values, as net_body checks.
     let vector = |p: *const T| unsafe { p.cast::<[T; N]>().read() };
     // SAFETY: g is nonnull and the caller guarantees N * N readable values, row by row.
-    let net = RcNetwork { capacitance: vector(capacitance), g_out: vector(g_out), g: unsafe { g.cast::<[[T; N]; N]>().read() } };
+    let net = RcNetwork {
+        capacitance: vector(capacitance),
+        g_out: vector(g_out),
+        g: unsafe { g.cast::<[[T; N]; N]>().read() },
+    };
     let value = match OP {
         0 => rc_network::rc_network_steady(&net, t_out, &vector(heat))?,
         1 => rc_network::rc_network_time_constants(&net)?,
@@ -568,14 +596,26 @@ unsafe fn net_body<T: Float, const OP: u8>(args: NetArgs<T>) -> Result<(), Fail>
     by_nodes!(1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16)
 }
 
-#[rustfmt::skip]
-unsafe fn net_steady_body<T: Float>(c: *const T, n: usize, g_out: *const T, g: *const T, t_out: T, heat: *const T, out: *mut T) -> Result<(), Fail> {
+unsafe fn net_steady_body<T: Float>(
+    c: *const T,
+    n: usize,
+    g_out: *const T,
+    g: *const T,
+    t_out: T,
+    heat: *const T,
+    out: *mut T,
+) -> Result<(), Fail> {
     // SAFETY: forwarded caller guarantees are checked by net_body.
     unsafe { net_body::<T, 0>((c, n, g_out, g, T::from_f64(0.0), c, t_out, heat, out)) }
 }
 
-#[rustfmt::skip]
-unsafe fn net_tau_body<T: Float>(c: *const T, n: usize, g_out: *const T, g: *const T, out: *mut T) -> Result<(), Fail> {
+unsafe fn net_tau_body<T: Float>(
+    c: *const T,
+    n: usize,
+    g_out: *const T,
+    g: *const T,
+    out: *mut T,
+) -> Result<(), Fail> {
     let zero = T::from_f64(0.0);
     // SAFETY: forwarded caller guarantees are checked by net_body.
     unsafe { net_body::<T, 1>((c, n, g_out, g, zero, c, zero, c, out)) }
