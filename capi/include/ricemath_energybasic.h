@@ -51,6 +51,30 @@ typedef struct rm_energybasic_two_node { double c_air; double c_mass; double g_a
 typedef struct rm_energybasic_two_node_f32 { float c_air; float c_mass; float g_air_out; float g_air_mass; float g_mass_out; } rm_energybasic_two_node_f32;
 typedef struct rm_energybasic_fit_result { double c; double n; double r_squared; } rm_energybasic_fit_result;
 typedef struct rm_energybasic_fit_result_f32 { float c; float n; float r_squared; } rm_energybasic_fit_result_f32;
+/* 5R1C Crank-Nicolson step: building is [h_ve h_is h_w h_ms h_em c_m], input is [t_sup t_ext phi_air phi_surface phi_mass]; out is [mass_end mass_mean surface air]. */
+int32_t rm_energybasic_iso13790_5r1c_step_cn(const double *building, double dt, double mass, const double *input, double out[4], rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_iso13790_5r1c_step_cn_f32(const float *building, float dt, float mass, const float *input, float out[4], rm_energybasic_error_detail *detail);
+/* 5R1C exact step: building is [h_ve h_is h_w h_ms h_em c_m], input is [t_sup t_ext phi_air phi_surface phi_mass]; out is [mass_end mass_mean surface air]. */
+int32_t rm_energybasic_iso13790_5r1c_step_exact(const double *building, double dt, double mass, const double *input, double out[4], rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_iso13790_5r1c_step_exact_f32(const float *building, float dt, float mass, const float *input, float out[4], rm_energybasic_error_detail *detail);
+/* 5R1C heat flow to the air node for set_air: building holds 6 and input 5 values, as in the step. */
+int32_t rm_energybasic_iso13790_5r1c_demand_cn(const double *building, double dt, double mass, const double *input, double set_air, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_iso13790_5r1c_demand_cn_f32(const float *building, float dt, float mass, const float *input, float set_air, float *out, rm_energybasic_error_detail *detail);
+/* Split of internal and solar gains; out is [air surface mass]. */
+int32_t rm_energybasic_iso13790_gain_split(double phi_int, double phi_sol, double air_fraction, double a_m, double a_t, double h_w, double h_surface, double out[3], rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_iso13790_gain_split_f32(float phi_int, float phi_sol, float air_fraction, float a_m, float a_t, float h_w, float h_surface, float out[3], rm_energybasic_error_detail *detail);
+/* Steady temperatures of an RC network of n = 1 to 16 nodes; g holds n * n values row by row; other buffers hold n. */
+int32_t rm_energybasic_rc_network_steady(const double *capacitance, size_t n, const double *g_out, const double *g, double t_out, const double *heat, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_rc_network_steady_f32(const float *capacitance, size_t n, const float *g_out, const float *g, float t_out, const float *heat, float *out, rm_energybasic_error_detail *detail);
+/* Time constants of an RC network of n = 1 to 16 nodes; g holds n * n values row by row; other buffers hold n. */
+int32_t rm_energybasic_rc_network_time_constants(const double *capacitance, size_t n, const double *g_out, const double *g, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_rc_network_time_constants_f32(const float *capacitance, size_t n, const float *g_out, const float *g, float *out, rm_energybasic_error_detail *detail);
+/* Exact step of an RC network of n = 1 to 16 nodes; g holds n * n values row by row; other buffers hold n. */
+int32_t rm_energybasic_rc_network_step_exact(const double *capacitance, size_t n, const double *g_out, const double *g, double dt, const double *state, double t_out, const double *heat, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_rc_network_step_exact_f32(const float *capacitance, size_t n, const float *g_out, const float *g, float dt, const float *state, float t_out, const float *heat, float *out, rm_energybasic_error_detail *detail);
+/* Crank-Nicolson step of an RC network of n = 1 to 16 nodes; g holds n * n values row by row; other buffers hold n. */
+int32_t rm_energybasic_rc_network_step_cn(const double *capacitance, size_t n, const double *g_out, const double *g, double dt, const double *state, double t_out, const double *heat, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_rc_network_step_cn_f32(const float *capacitance, size_t n, const float *g_out, const float *g, float dt, const float *state, float t_out, const float *heat, float *out, rm_energybasic_error_detail *detail);
 /* Reads matching temperature and energy slices; writes intercept, slope and R squared. */
 int32_t rm_energybasic_degree_day_regression(const double *t_mean, size_t t_mean_len, const double *energy, size_t energy_len, double base, int32_t kind, double *intercept, double *slope, double *r_squared, rm_energybasic_error_detail *detail);
 int32_t rm_energybasic_degree_day_regression_f32(const float *t_mean, size_t t_mean_len, const float *energy, size_t energy_len, float base, int32_t kind, float *intercept, float *slope, float *r_squared, rm_energybasic_error_detail *detail);

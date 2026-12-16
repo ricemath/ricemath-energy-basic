@@ -6,7 +6,9 @@ use core::ffi::c_char;
 use ricemath_energy_basic::{
     DailyMethod, DegreeDayKind, Float, PowerLawFit, TwoNode, fit, power_law, rc2, series,
 };
-use ricemath_energy_basic::{Error, balance, daily, infiltration, monthly, rc1, sine};
+use ricemath_energy_basic::iso13790::{self, FiveRoneC, FiveRoneCInput, FiveRoneCState};
+use ricemath_energy_basic::rc_network::{self, RcNetwork};
+use ricemath_energy_basic::{Error, balance,daily, infiltration, monthly, rc1, sine};
 
 // Core functions return errors and do not panic. A static library is the last Rust
 // artifact of a firmware image, so it must hold the handler. Firmware links one Rust static library only.
@@ -352,6 +354,8 @@ macro_rules! general {
     (@call variable_body, $args:tt) => { variable_body($args) };
     (@call decay_body, $args:tt) => { decay_body($args) };
     (@call hitchin_body, $args:tt) => { hitchin_body($args) };
+    (@call net_exact_body, $args:tt) => { net_exact_body($args) };
+    (@call net_cn_body, $args:tt) => { net_cn_body($args) };
     (@call $body:ident, ($($arg:expr,)+)) => { $body($($arg),+) };
 
     ($doc:literal, $f64:ident, $f32:ident, $body:ident, ($($arg:ident: $kind:ident),+)) => {
@@ -645,19 +649,13 @@ unsafe fn net_tau_body<T: Float>(
     unsafe { net_body(capacitance, n, g_out, g, NetOp::TimeConstants, out) }
 }
 
+/// Arguments of a network step, in C parameter order.
+type StepArgs<T> = (*const T, usize, *const T, *const T, T, *const T, T, *const T, *mut T);
+
 macro_rules! net_step {
     ($name:ident, $exact:literal) => {
-        unsafe fn $name<T: Float>(
-            capacitance: *const T,
-            n: usize,
-            g_out: *const T,
-            g: *const T,
-            dt: T,
-            state: *const T,
-            t_out: T,
-            heat: *const T,
-            out: *mut T,
-        ) -> Result<(), Fail> {
+        unsafe fn $name<T: Float>(args: StepArgs<T>) -> Result<(), Fail> {
+            let (capacitance, n, g_out, g, dt, state, t_out, heat, out) = args;
             let op = NetOp::Step { exact: $exact, dt, state, t_out, heat };
             // SAFETY: forwarded caller guarantees are checked by net_body.
             unsafe { net_body(capacitance, n, g_out, g, op, out) }

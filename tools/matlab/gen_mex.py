@@ -114,7 +114,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
     skipped = [name for name in MISSING if name not in dict(exports)]
     entries, code = [], []
     for name, signature in exports:
-        if name.endswith("_f32") or name == "error_kind":
+        # iso13790 and rc_network: C only for now; their MATLAB forms need their own row.
+        if name.endswith("_f32") or name == "error_kind" or name.startswith(("iso13790_", "rc_network_")):
             continue
         params = signature.split(", ")
         for suffix, ctype in (("", "double"), ("_f32", "float")):
