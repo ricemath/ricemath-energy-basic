@@ -18,7 +18,7 @@ Path("go/doccheck_tmp").mkdir(parents=True, exist_ok=True)
 Path("go/doccheck_tmp/main.go").write_text(src)
 env = dict(os.environ, GOTOOLCHAIN="local", GOPROXY="off", GOWORK="off")
 r = subprocess.run(
-    [shutil.which("go") or "go", "run", "./doccheck_tmp"],
+    ["/usr/bin/env", "go", "run", "./doccheck_tmp"],
     cwd="go",
     env=env,
     capture_output=True,
