@@ -144,18 +144,23 @@ func rcFiniteAll[T Float](v []T) ([]T, error) {
 	return v, nil
 }
 
-func rcStepCheck[T Float](net *RcNetwork[T], dt T, state []T, tOut T, heat []T) error {
+// rcModes checks the inputs, then advances each decoupled mode with f(lambda, start, source) over dt
+// and returns the temperatures. paths asks that every node has a path to the outside.
+func rcModes[T Float](net *RcNetwork[T], dt T, state []T, tOut T, heat []T, paths bool, f func(lambda, start, source T) T) ([]T, error) {
 	if err := rcNetCheck(net); err != nil {
-		return err
+		return nil, err
 	}
 	n := len(net.Capacitance)
-	return rcFirstError(check("dt", dt, nonNegativeRule), rcVec("state", state, n, finiteRule), check("t_out", tOut, finiteRule), rcVec("heat", heat, n, finiteRule))
-}
-
-// rcModes advances each decoupled mode with f(lambda, start, source) and returns the temperatures.
-func rcModes[T Float](net *RcNetwork[T], state []T, tOut T, heat []T, f func(lambda, start, source T) T) ([]T, error) {
+	if err := rcFirstError(check("dt", dt, nonNegativeRule), rcVec("state", state, n, finiteRule), check("t_out", tOut, finiteRule), rcVec("heat", heat, n, finiteRule)); err != nil {
+		return nil, err
+	}
+	if paths {
+		if err := rcPaths(net); err != nil {
+			return nil, err
+		}
+	}
 	values, v := rcEigen(rcScaled(net))
-	y := make([]T, len(state))
+	y := make([]T, n)
 	for mode, lambda := range values {
 		var start, source T
 		for i := range y {
@@ -175,13 +180,7 @@ func rcModes[T Float](net *RcNetwork[T], state []T, tOut T, heat []T, f func(lam
 
 // RcNetworkSteady returns the steady node temperatures; NoValueError means a node has no path to the outside.
 func RcNetworkSteady[T Float](net *RcNetwork[T], tOut T, heat []T) ([]T, error) {
-	if err := rcNetCheck(net); err != nil {
-		return nil, err
-	}
-	if err := rcFirstError(check("t_out", tOut, finiteRule), rcVec("heat", heat, len(net.Capacitance), finiteRule), rcPaths(net)); err != nil {
-		return nil, err
-	}
-	return rcModes(net, make([]T, len(heat)), tOut, heat, func(lambda, _, source T) T { return source / lambda })
+	return rcModes(net, 0, make([]T, len(heat)), tOut, heat, true, func(lambda, _, source T) T { return source / lambda })
 }
 
 // RcNetworkTimeConstants returns the time constants in s, the longest first.
@@ -194,23 +193,18 @@ func RcNetworkTimeConstants[T Float](net *RcNetwork[T]) ([]T, error) {
 	}
 	tau, _ := rcEigen(rcScaled(net))
 	for i, x := range tau {
-		tau[i] = 1 / x
-	}
-	sort.Slice(tau, func(i, j int) bool { return tau[i] > tau[j] })
-	for _, x := range tau {
 		if x <= 0 {
 			return nil, &NoValueError{Reason: "the network is numerically singular"}
 		}
+		tau[i] = 1 / x
 	}
+	sort.Slice(tau, func(i, j int) bool { return tau[i] > tau[j] })
 	return rcFiniteAll(tau)
 }
 
 // RcNetworkStepExact returns the node temperatures after dt >= 0 s by the exact solution (tOut, heat in W constant).
 func RcNetworkStepExact[T Float](net *RcNetwork[T], dt T, state []T, tOut T, heat []T) ([]T, error) {
-	if err := rcStepCheck(net, dt, state, tOut, heat); err != nil {
-		return nil, err
-	}
-	return rcModes(net, state, tOut, heat, func(lambda, start, source T) T {
+	return rcModes(net, dt, state, tOut, heat, false, func(lambda, start, source T) T {
 		gain := T(1)
 		if x := lambda * dt; x > 0 {
 			gain = -expM1(-x) / x
@@ -221,10 +215,7 @@ func RcNetworkStepExact[T Float](net *RcNetwork[T], dt T, state []T, tOut T, hea
 
 // RcNetworkStepCn returns the node temperatures after dt by the Crank-Nicolson scheme.
 func RcNetworkStepCn[T Float](net *RcNetwork[T], dt T, state []T, tOut T, heat []T) ([]T, error) {
-	if err := rcStepCheck(net, dt, state, tOut, heat); err != nil {
-		return nil, err
-	}
-	return rcModes(net, state, tOut, heat, func(lambda, start, source T) T {
+	return rcModes(net, dt, state, tOut, heat, false, func(lambda, start, source T) T {
 		return ((1-T(.5)*dt*lambda)*start + dt*source) / (1 + T(.5)*dt*lambda)
 	})
 }
