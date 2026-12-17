@@ -174,6 +174,14 @@ The table is the index. Each name in the first column links to its section when 
 | temperature_bins | `rm_energybasic_temperature_bins` | `ricemath.energybasic.temperature_bins(temps, lowest, width, out)` | updated hours per bin (column copy) |
 | stack_flows | `rm_energybasic_stack_flows` | `ricemath.energybasic.stack_flows(leaks, rho_out, g, t_in, t_out)` | [flow per opening; total inflow] |
 | two_node_simulate | `rm_energybasic_two_node_simulate` | `ricemath.energybasic.two_node_simulate(net, dt, state, t_out, q_air, q_mass)` | adjacent [air; mass] per step |
+| iso13790_5r1c_step_cn | `rm_energybasic_iso13790_5r1c_step_cn` | `ricemath.energybasic.iso13790_5r1c_step_cn(building, dt, mass, input)` | [mass_end; mass_mean; surface; air] |
+| iso13790_5r1c_step_exact | `rm_energybasic_iso13790_5r1c_step_exact` | `ricemath.energybasic.iso13790_5r1c_step_exact(building, dt, mass, input)` | [mass_end; mass_mean; surface; air] |
+| iso13790_5r1c_demand_cn | `rm_energybasic_iso13790_5r1c_demand_cn` | `ricemath.energybasic.iso13790_5r1c_demand_cn(building, dt, mass, input, set_air)` | Scalar |
+| iso13790_gain_split | `rm_energybasic_iso13790_gain_split` | `ricemath.energybasic.iso13790_gain_split(phi_int, phi_sol, air_fraction, a_m, a_t, h_w, h_surface)` | [air; surface; mass] gains |
+| rc_network_steady | `rm_energybasic_rc_network_steady` | `ricemath.energybasic.rc_network_steady(capacitance, g_out, g, t_out, heat)` | steady temperature per node |
+| rc_network_time_constants | `rm_energybasic_rc_network_time_constants` | `ricemath.energybasic.rc_network_time_constants(capacitance, g_out, g)` | time constant per node |
+| rc_network_step_exact | `rm_energybasic_rc_network_step_exact` | `ricemath.energybasic.rc_network_step_exact(capacitance, g_out, g, dt, state, t_out, heat)` | temperature per node |
+| rc_network_step_cn | `rm_energybasic_rc_network_step_cn` | `ricemath.energybasic.rc_network_step_cn(capacitance, g_out, g, dt, state, t_out, heat)` | temperature per node |
 | version | `rm_energybasic_version` | `ricemath.energybasic.version()` | Version text |
 
 `kind` is 0 for heating, 1 for cooling. `method` is 0 for mean, 1 for Met Office, 2 for single sine. Selectors and `steps` are whole numbers in a numeric scalar. `net` is `[c_air c_mass g_air_out g_air_mass g_mass_out]`. `state` is `[air mass]`. `days` and `months` are flat adjacent `[minimum maximum]` and `[mean days]` pairs. `leaks` is flat adjacent `[height coefficient exponent]` triples. A simulation function takes slices of the same length. `temperature_bins` takes the start hours and returns the new hours. It does not change its input.
