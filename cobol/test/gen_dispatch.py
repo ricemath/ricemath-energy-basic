@@ -29,10 +29,11 @@ def branches(names: list[str], with_known: bool) -> list[str]:
     out = []
     for name in names:
         n = len(sigs[name]) - 2
-        args = " ".join(f"A-VAL({i})" for i in range(1, n + 1))
         out.append(f'           WHEN "{name}"')
-        out.append(f'               CALL STATIC "rm_energybasic_{name}" USING')
-        out.append(f"                   BY VALUE {args}".rstrip())
+        out.append("               CALL STATIC")
+        out.append(f'                   "rm_energybasic_{name}" USING')
+        out.append("                   BY VALUE")
+        out.extend(f"                       A-VAL({i})" for i in range(1, n + 1))
         out.append("                   BY REFERENCE R-VAL")
         out.append("                   BY VALUE NULL-PTR")
         out.append("                   RETURNING ST")
