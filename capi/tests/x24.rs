@@ -17,9 +17,7 @@ fn parse<T: Float>(text: &str) -> Result<T, RowError> {
 fn list<T: Float>(field: &str) -> Result<Vec<T>, RowError> {
     let mut out = Vec::new();
     for part in field.split(';') {
-        if !part.is_empty() {
-            out.push(parse(part)?);
-        }
+        out.push(parse(part)?);
     }
     Ok(out)
 }
@@ -99,6 +97,17 @@ fn array_n<T: Float, const N: usize>(values: &[T]) -> Result<[T; N], RowError> {
         *slot = nth(values, index)?;
     }
     Ok(out)
+}
+
+struct NetIn<'a, T> {
+    kind: &'a str,
+    cap: &'a [T],
+    g_out: &'a [T],
+    g: &'a [T],
+    heat: &'a [T],
+    state: &'a [T],
+    t_out: T,
+    dt: T,
 }
 
 macro_rules! suite {
@@ -286,32 +295,23 @@ macro_rules! suite {
                 })
             }
 
-            fn rc_call<const N: usize>(
-                kind: &str,
-                cap: &[$t],
-                g_out: &[$t],
-                g: &[$t],
-                heat: &[$t],
-                state: &[$t],
-                t_out: $t,
-                dt: $t,
-                got: &mut [$t],
-            ) -> Result<i32, RowError> {
+            fn rc_call<const N: usize>(row: &NetIn<'_, $t>, got: &mut [$t]) -> Result<i32, RowError> {
                 let out = got.as_mut_ptr();
-                let (p, q, r) = (cap.as_ptr(), g_out.as_ptr(), g.as_ptr());
-                // SAFETY: each buffer length is the node count, or its square for `g`.
-                Ok(unsafe {
-                    match kind {
-                        "steady" => $steady(N, p, q, r, t_out, heat.as_ptr(), out, null_mut()),
-                        "tau" => $tau(N, p, q, r, out, null_mut()),
-                        "exact" => $rexact(
-                            N, p, q, r, dt, state.as_ptr(), t_out, heat.as_ptr(), out, null_mut(),
-                        ),
-                        _ => $rcn(
-                            N, p, q, r, dt, state.as_ptr(), t_out, heat.as_ptr(), out, null_mut(),
-                        ),
-                    }
-                })
+                let (p, q, r) = (row.cap.as_ptr(), row.g_out.as_ptr(), row.g.as_ptr());
+                let heat = row.heat.as_ptr();
+                let state = row.state.as_ptr();
+                match row.kind {
+                    // SAFETY: each buffer length is the node count, or its square for `g`.
+                    "steady" => Ok(unsafe { $steady(N, p, q, r, row.t_out, heat, out, null_mut()) }),
+                    // SAFETY: the three input buffers and `out` stay live for this call.
+                    "tau" => Ok(unsafe { $tau(N, p, q, r, out, null_mut()) }),
+                    // SAFETY: state and heat have one value per node.
+                    "exact" => Ok(unsafe {
+                        $rexact(N, p, q, r, row.dt, state, row.t_out, heat, out, null_mut())
+                    }),
+                    // SAFETY: state and heat have one value per node.
+                    _ => Ok(unsafe { $rcn(N, p, q, r, row.dt, state, row.t_out, heat, out, null_mut()) }),
+                }
             }
 
             fn rc_want<const N: usize>(
@@ -340,31 +340,31 @@ macro_rules! suite {
                 let t_out = list::<$t>(cell(&parts, 4)?)?;
                 let state = list::<$t>(cell(&parts, 5)?)?;
                 let dt = list::<$t>(cell(&parts, 6)?)?;
+                let kind = cell(fields, 0)?;
+                let row = NetIn {
+                    kind,
+                    cap: &cap,
+                    g_out: &g_out,
+                    g: &g,
+                    heat: &heat,
+                    state: &state,
+                    t_out: nth(&t_out, 0)?,
+                    dt: nth(&dt, 0)?,
+                };
                 let net = rc_net::<N>(&cap, &g_out, &g)?;
                 let heat_a = array_n::<$t, N>(&heat)?;
                 let state_a = array_n::<$t, N>(&state)?;
                 let mut got = vec![<$t>::from_f64(0.0); N];
-                let code = rc_call(
-                    cell(fields, 0)?,
-                    &cap,
-                    &g_out,
-                    &g,
-                    &heat,
-                    &state,
-                    nth(&t_out, 0)?,
-                    nth(&dt, 0)?,
-                    &mut got,
-                )?;
-                if code != 0 {
+                if rc_call::<N>(&row, &mut got)? != 0 {
                     return Err("c network");
                 }
-                let want = rc_want(cell(fields, 0)?, &net, &heat_a, &state_a, nth(&t_out, 0)?, nth(&dt, 0)?)?;
+                let want = rc_want(kind, &net, &heat_a, &state_a, row.t_out, row.dt)?;
                 same(&got, &want)
             }
 
             fn rc_row(fields: &[&str]) -> Result<(), RowError> {
                 let parts: Vec<_> = cell(fields, 2)?.split('|').collect();
-                let n = cell(&parts, 0)?.split(';').filter(|part| !part.is_empty()).count();
+                let n = cell(&parts, 0)?.split(';').count();
                 match n {
                     3 => rc_one::<3>(fields),
                     4 => rc_one::<4>(fields),
