@@ -112,6 +112,14 @@ include caller-owned output and error-detail pointers).
 | `hdd_hourly` | `hdd_hourly_f32` | `rm_energybasic_hdd_hourly` | `rm_energybasic_hdd_hourly_f32` |
 | `cdd_hourly` | `cdd_hourly_f32` | `rm_energybasic_cdd_hourly` | `rm_energybasic_cdd_hourly_f32` |
 | `degree_day_sum` | `degree_day_sum_f32` | `rm_energybasic_degree_day_sum` | `rm_energybasic_degree_day_sum_f32` |
+| `iso13790_5r1c_step_cn` | `iso13790_5r1c_step_cn_f32` | `rm_energybasic_iso13790_5r1c_step_cn` | `rm_energybasic_iso13790_5r1c_step_cn_f32` |
+| `iso13790_5r1c_step_exact` | `iso13790_5r1c_step_exact_f32` | `rm_energybasic_iso13790_5r1c_step_exact` | `rm_energybasic_iso13790_5r1c_step_exact_f32` |
+| `iso13790_5r1c_demand_cn` | `iso13790_5r1c_demand_cn_f32` | `rm_energybasic_iso13790_5r1c_demand_cn` | `rm_energybasic_iso13790_5r1c_demand_cn_f32` |
+| `iso13790_gain_split` | `iso13790_gain_split_f32` | `rm_energybasic_iso13790_gain_split` | `rm_energybasic_iso13790_gain_split_f32` |
+| `rc_network_steady` | `rc_network_steady_f32` | `rm_energybasic_rc_network_steady` | `rm_energybasic_rc_network_steady_f32` |
+| `rc_network_time_constants` | `rc_network_time_constants_f32` | `rm_energybasic_rc_network_time_constants` | `rm_energybasic_rc_network_time_constants_f32` |
+| `rc_network_step_exact` | `rc_network_step_exact_f32` | `rm_energybasic_rc_network_step_exact` | `rm_energybasic_rc_network_step_exact_f32` |
+| `rc_network_step_cn` | `rc_network_step_cn_f32` | `rm_energybasic_rc_network_step_cn` | `rm_energybasic_rc_network_step_cn_f32` |
 
 Scalar calls take arguments in the order listed in [the C API](c-api.md#calls-and-data).
 `hdd_hourly` and `cdd_hourly` take `(temps, base)`; `degree_day_sum` takes
@@ -133,6 +141,10 @@ stack temperatures must be absolute. The binding does no unit conversion.
 | `EnergyBasicError` | Base native exception: `code`, `status`, `status_name`, `position`, `name`, `reason` |
 | `InvalidInputError` | Native invalid input; also a `ValueError`; inherits all native error fields |
 | `NoValueError` | Native no finite result; also an `ArithmeticError`; inherits all native error fields |
+| `FiveRoneC` | 5R1C building |
+| `FiveRoneCInput` | 5R1C step inputs |
+| `FiveRoneCState` | 5R1C step result |
+| `RcNetwork` | Network of 1 to 8 nodes |
 | `LibraryNotFoundError` | Library loading failure; an `OSError`, without native error fields |
 
 For native errors, `code` is the complete C status code, `status` its kind, and

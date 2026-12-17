@@ -4,6 +4,8 @@
 //! gives `InvalidInputError`, status 2 gives `NoValueError`, and any other status gives
 //! `EnergyBasicError`. The public functions come in a later part.
 
+mod x24;
+
 use pyo3::buffer::PyBuffer;
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
@@ -728,6 +730,12 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(cdd_monthly_erbs_f32, module)?)?;
     add_building(module)?;
     add_general(module)?;
+    x24::add_f64(module)?;
+    x24::add_f32(module)?;
+    module.add_class::<x24::FiveRoneC>()?;
+    module.add_class::<x24::FiveRoneCInput>()?;
+    module.add_class::<x24::FiveRoneCState>()?;
+    module.add_class::<x24::RcNetwork>()?;
     module.add_class::<TwoNode>()?;
     module.add_class::<PowerLawFit>()?;
     module.add(

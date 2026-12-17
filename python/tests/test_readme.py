@@ -45,7 +45,7 @@ def test_each_function_has_a_full_section() -> None:
     """Given the public functions, when the page is read, then each has all seven fields."""
     stub = (ROOT / "python/pyrmathenergybasic/__init__.pyi").read_text(encoding="utf-8")
     names = [n for n in re.findall(r"^def (\w+)\(", stub, re.MULTILINE) if not n.endswith("_f32")]
-    assert len(names) == 36
+    assert len(names) == 44
     parts = re.split(r"^### `", README, flags=re.MULTILINE)[1:]
     sections = {p.split("`", 1)[0]: p for p in parts}
     for name in names:
