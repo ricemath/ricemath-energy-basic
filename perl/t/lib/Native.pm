@@ -1,7 +1,7 @@
 package Native;
 use strict;
 use warnings;
-use Test::Builder;
+
 
 # Given a test that needs FFI::Platypus and the C library, when either is absent, then the test skips with the reason.
 # Given RICEMATH_PERL_REQUIRE_NATIVE is set, when a needed part is absent, then the test dies instead of skipping.
@@ -10,7 +10,8 @@ sub _strict_or_skip {
     my ($why) = @_;
     die "$why (RICEMATH_PERL_REQUIRE_NATIVE is set: skipping is not allowed)\n"
         if $ENV{RICEMATH_PERL_REQUIRE_NATIVE};
-    Test::Builder->new->skip_all($why);
+    require Test2::Tools::Basic;
+    Test2::Tools::Basic::skip_all($why);
     return;
 }
 
