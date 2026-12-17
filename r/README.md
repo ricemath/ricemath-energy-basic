@@ -1,0 +1,625 @@
+# ricemath-energy-basic for R
+
+**Languages:** [Rust](https://github.com/ricemath/ricemath-energy-basic/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-energy-basic/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-energy-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-energy-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-energy-basic/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#vb)
+
+This package does the small sums that a building energy study needs, from R. It gives degree
+days, degree-day energy, air infiltration, a blower-door fit and simple thermal models.
+
+## Install
+
+You need R 4.1 or later, a C compiler, git and Rust (cargo). These steps are for Linux.
+
+```sh
+git clone https://github.com/ricemath/ricemath-energy-basic.git
+cd ricemath-energy-basic
+cargo build --release -p ricemath-energy-basic-capi
+export RICEMATH_ENERGY_BASIC_INCLUDE="$PWD/capi/include"
+export RICEMATH_ENERGY_BASIC_STATICLIB="$PWD/target/release/libricemath_energy_basic_capi.a"
+R CMD INSTALL r
+```
+
+## Example
+
+```r
+library(ricemath.energybasic)
+
+# Heating degree days of one day, then of three days.
+print(hdd_mean(2, 12, 15.5))
+days <- matrix(c(2, 12, 5, 16, -1, 7), ncol = 2, byrow = TRUE)
+print(degree_day_sum(days, 15.5, "heating", "mean"))
+
+# The highest temperature cannot be below the lowest one.
+problem <- tryCatch(hdd_mean(12, 2, 15.5), energybasic_error = function(e) e)
+cat(conditionMessage(problem), "\n")
+```
+
+The output is:
+
+<!-- expected output of r/examples/example.R -->
+```text
+```
+
+## Read an error
+
+A function stops with an R error when the library rejects an input. Your R session goes on.
+Catch the error with `tryCatch(..., energybasic_error = function(e) e)`. The error has these parts:
+
+- `kind`: `invalid_input` (correct the input) or `no_value` (there is no finite result).
+- `field`: the name of the input, for example `t_max`. It can be `NA`.
+- `reason`: a short text.
+- `status`: the number of the C library.
+
+R itself also stops you, with a plain error, when an input is not a number.
+
+## Inputs and results
+
+- Each function also has a single precision form. Its name ends in `_f32`.
+- `kind` is `"heating"` or `"cooling"`. `method` is `"mean"`, `"met_office"` or `"single_sine"`.
+- Some lists have a fixed shape. `days` and `months` are matrices with 2 columns, and `leaks`
+  is a matrix with 3 columns.
+- `net` is a named list or vector with `c_air` and `c_mass` (heat capacities) and `g_air_out`, `g_air_mass` and `g_mass_out` (heat flow per degree).
+- `energybasic_version()` gives the version of the C library.
+
+## Functions
+
+### hdd_mean
+
+**In plain words:** Tells you how many heating degree days one day gives, when you know the lowest and the highest temperature of the day. It is the simplest way to count them. Use it when the day does not cross the base temperature.
+
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers.
+
+**Result:** Degree days, in the unit of the inputs. It is 0 when the day is warmer than the base.
+
+**It fails when:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is too large to hold.
+
+### cdd_mean
+
+**In plain words:** Tells you how many cooling degree days one day gives, when you know the lowest and the highest temperature of the day. It is the simplest way to count them. Use it when the day does not cross the base temperature.
+
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers.
+
+**Result:** Degree days, in the unit of the inputs. It is 0 when the day is colder than the base.
+
+**It fails when:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is too large to hold.
+
+### hdd_met_office
+
+**In plain words:** Tells you how many heating degree days one day gives, also when the temperature crosses the base during the day. It uses the rule of the UK Met Office. Use it when the mean method is too rough.
+
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers.
+
+**Result:** Degree days, in the unit of the inputs. It is 0 when the whole day is at or above the base.
+
+**It fails when:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is too large to hold.
+
+### cdd_met_office
+
+**In plain words:** Tells you how many cooling degree days one day gives, also when the temperature crosses the base during the day. It uses the rule of the UK Met Office. Use it when the mean method is too rough.
+
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers.
+
+**Result:** Degree days, in the unit of the inputs. It is 0 when the whole day is at or below the base.
+
+**It fails when:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is too large to hold.
+
+### hdd_single_sine
+
+**In plain words:** Tells you how many heating degree days one day gives, when you assume that the temperature moves up and down like a smooth wave. Use it when you have only the lowest and the highest temperature of the day, and you want a better value than the mean method.
+
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers.
+
+**Result:** Degree days, in the unit of the inputs. It is 0 when the base is at or below `t_min`.
+
+**It fails when:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is not finite.
+
+### cdd_single_sine
+
+**In plain words:** Tells you how many cooling degree days one day gives, when you assume that the temperature moves up and down like a smooth wave. Use it when you have only the lowest and the highest temperature of the day, and you want a better value than the mean method.
+
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers.
+
+**Result:** Degree days, in the unit of the inputs. It is 0 when the base is at or above `t_max`.
+
+**It fails when:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is not finite.
+
+### hdd_double_sine
+
+**In plain words:** Tells you how many heating degree days one day gives, when you also know the lowest temperature of the next day. The night then has a better shape than in the single sine method. Use it when you have a series of daily values.
+
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day), `t_min_next` (lowest temperature of the next day) and `base` (base temperature). Both minimums must not be above `t_max`. All are in the same temperature unit and must be finite numbers.
+
+**Result:** Degree days, in the unit of the inputs.
+
+**It fails when:** An input is not finite, `t_max` is below `t_min`, or `t_min_next` is above `t_max`. It also fails when the result is not finite.
+
+### cdd_double_sine
+
+**In plain words:** Tells you how many cooling degree days one day gives, when you also know the lowest temperature of the next day. The night then has a better shape than in the single sine method. Use it when you have a series of daily values.
+
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day), `t_min_next` (lowest temperature of the next day) and `base` (base temperature). Both minimums must not be above `t_max`. All are in the same temperature unit and must be finite numbers.
+
+**Result:** Degree days, in the unit of the inputs.
+
+**It fails when:** An input is not finite, `t_max` is below `t_min`, or `t_min_next` is above `t_max`. It also fails when the result is not finite.
+
+### hdd_hourly
+
+**In plain words:** Tells you how many heating degree days a list of hourly temperatures gives. Use it when you have measured the temperature every hour. The list can be any length.
+
+**Inputs:** `temps` (hourly temperatures, at least one, all finite) and `base` (base temperature, finite). Both are in the same temperature unit.
+
+**Result:** Degree days, in the unit of the inputs. It is the sum of the hourly shortfalls divided by 24.
+
+**It fails when:** The list is empty, or a temperature or the base is not finite. It also fails when the sum is too large to hold.
+
+### cdd_hourly
+
+**In plain words:** Tells you how many cooling degree days a list of hourly temperatures gives. Use it when you have measured the temperature every hour. The list can be any length.
+
+**Inputs:** `temps` (hourly temperatures, at least one, all finite) and `base` (base temperature, finite). Both are in the same temperature unit.
+
+**Result:** Degree days, in the unit of the inputs. It is the sum of the hourly excesses divided by 24.
+
+**It fails when:** The list is empty, or a temperature or the base is not finite. It also fails when the sum is too large to hold.
+
+### degree_day_sum
+
+**In plain words:** Tells you the total degree days of many days, when you know the lowest and the highest temperature of each day. You choose heating or cooling, and you choose the method for one day. Use it for a month or a year of daily data.
+
+**Inputs:** `days` (a list of pairs `[t_min, t_max]`, at least one pair, `t_max` not below `t_min`), `base` (base temperature), `kind` (`Heating` or `Cooling`) and `method` (`Mean`, `MetOffice` or `SingleSine`). The temperatures are finite and in one unit.
+
+**Result:** The sum of the degree days of all days, in the unit of the inputs.
+
+**It fails when:** The list is empty. It also fails with the error of the daily function for the first day that is not valid. It fails when a sum is too large to hold.
+
+### hdd_monthly_erbs
+
+**In plain words:** Tells you how many heating degree days a month gives, when you know only the mean temperature of the month and how much the daily means vary. Use it when you have no daily data.
+
+**Inputs:** `t_mean` (mean temperature of the month, finite), `sigma` (standard deviation of the daily mean temperatures, greater than 0), `base` (base temperature, finite) and `days` (number of days in the month, greater than 0). The temperatures are in one unit.
+
+**Result:** Degree days for the whole month, in the unit of the temperatures.
+
+**It fails when:** `sigma` or `days` is not finite or not greater than 0, or `t_mean` or `base` is not finite. It also fails when the result is too large to hold.
+
+### cdd_monthly_erbs
+
+**In plain words:** Tells you how many cooling degree days a month gives, when you know only the mean temperature of the month and how much the daily means vary. Use it when you have no daily data.
+
+**Inputs:** `t_mean` (mean temperature of the month, finite), `sigma` (standard deviation of the daily mean temperatures, greater than 0), `base` (base temperature, finite) and `days` (number of days in the month, greater than 0). The temperatures are in one unit.
+
+**Result:** Degree days for the whole month, in the unit of the temperatures.
+
+**It fails when:** `sigma` or `days` is not finite or not greater than 0, or `t_mean` or `base` is not finite. It also fails when the result is too large to hold.
+
+### balance_point
+
+**In plain words:** Tells you the outside temperature below which a building needs heat. Use it to choose the base temperature for degree days. You need the wanted indoor temperature, the free heat and the heat loss coefficient.
+
+**Inputs:** `t_set` (wanted indoor temperature, finite), `gains` (mean free heat from people, lights and sun, finite, for example in W) and `ua` (heat loss coefficient, greater than 0, for example in W/K).
+
+**Result:** The balance point, in the temperature unit of `t_set`.
+
+**It fails when:** `t_set` or `gains` is not finite, or `ua` is not finite or not greater than 0. It also fails when the result is not finite.
+
+### degree_day_energy
+
+**In plain words:** Tells you how much energy a building needs over a period, when you know its heat loss coefficient and the degree days of the period. Use it to estimate a heating bill.
+
+**Inputs:** `ua` (heat loss coefficient, at least 0, for example in W/K), `degree_days` (degree days of the period, at least 0) and `efficiency` (a plain number greater than 0, for example 0.9; it can be above 1).
+
+**Result:** Energy, in the power unit of `ua` times hours (watt hours for W/K and degree days in kelvin).
+
+**It fails when:** An input is not finite, `ua` or `degree_days` is below 0, or `efficiency` is not greater than 0. It also fails when the result is too large to hold.
+
+### ua_from_energy
+
+**In plain words:** Tells you the heat loss coefficient of a building, when you know the energy that it used and the degree days of the same period. Use it to learn about a building from its energy meter.
+
+**Inputs:** `energy` (energy used, at least 0, for example in Wh), `degree_days` (degree days of the same period, greater than 0) and `efficiency` (a plain number greater than 0; it can be above 1).
+
+**Result:** The heat loss coefficient. Wh and kelvin days give W/K.
+
+**It fails when:** An input is not finite, `energy` is below 0, or `degree_days` or `efficiency` is not greater than 0. It also fails when the result is not finite.
+
+### stack_pressure
+
+**In plain words:** Tells you the pressure that warm air makes when it rises in a building. Use it when you want to know what pushes air through the gaps on a cold day.
+
+**Inputs:** `rho_out` (outside air density, greater than 0, for example in kg/m^3), `g` (gravity, greater than 0, for example 9.81 m/s^2), `height` (height above the neutral level, finite, can be negative, for example in m), `t_in` and `t_out` (inside and outside absolute temperatures, greater than 0, for example in kelvin).
+
+**Result:** A pressure difference, in pascals when you use the units above.
+
+**It fails when:** An input is not finite, or `rho_out`, `g`, `t_in` or `t_out` is not greater than 0. It also fails when the result is too large to hold.
+
+### wind_pressure
+
+**In plain words:** Tells you the pressure that wind puts on a wall. Use it when you want to know what pushes air through the gaps on a windy day.
+
+**Inputs:** `rho` (air density, greater than 0, for example in kg/m^3), `cp` (wind pressure coefficient, a plain number that you choose; it can be negative) and `speed` (wind speed, at least 0, for example in m/s).
+
+**Result:** A pressure difference, in pascals when you use the units above.
+
+**It fails when:** An input is not finite, `rho` is not greater than 0, or `speed` is below 0. It also fails when the result is too large to hold.
+
+### power_law_flow
+
+**In plain words:** Tells you how much air flows through the leaks of a building at a given pressure difference. You need the coefficient and the exponent of the building. Use it after a blower-door fit.
+
+**Inputs:** `c` (flow coefficient, at least 0), `n` (exponent, greater than 0 and at most 1) and `dp` (pressure difference, finite, can be negative, for example in Pa).
+
+**Result:** The air flow. It has the sign of `dp` and it is 0 when `dp` is 0.
+
+**It fails when:** An input is not finite, `c` is below 0, or `n` is not in the range 0 to 1 (0 excluded). It also fails when the flow is too large to hold.
+
+### leakage_area
+
+**In plain words:** Tells you the size of one hole that leaks as much air as all the gaps of a building, when you know the coefficient and exponent of the building. Use it to state the leakage of a building as one area.
+
+**Inputs:** `c` (flow coefficient, at least 0), `n` (exponent, greater than 0 and at most 1), `dp_ref` (reference pressure difference, greater than 0, for example 4 Pa), `rho` (air density, greater than 0) and `cd` (discharge coefficient, greater than 0; use 1 for an effective leakage area).
+
+**Result:** An area, in square metres when flows are in m^3/s, pressures in Pa and density in kg/m^3.
+
+**It fails when:** An input is not finite, `c` is below 0, `n` is not in the range 0 to 1 (0 excluded), or `dp_ref`, `rho` or `cd` is not greater than 0. It also fails when the area is too large to hold.
+
+### superpose_flows
+
+**In plain words:** Tells you the total air flow when the stack effect and the wind work together. Use it when you know the flow that each one makes alone.
+
+**Inputs:** `q_stack` (flow from the stack effect, at least 0), `q_wind` (flow from the wind, at least 0, same unit), `n` (flow exponent, greater than 0 and at most 1) and `b` (interaction factor, finite, your own choice).
+
+**Result:** The combined flow, in the unit of the inputs. With no wind it equals `q_stack`.
+
+**It fails when:** An input is not finite, a flow is below 0, or `n` is not in the range 0 to 1 (0 excluded). It also fails when the sum inside the power is negative or the result is too large to hold.
+
+### sherman_grimsrud_flow
+
+**In plain words:** Tells you the air flow that leaks into a building, when you know its effective leakage area, the indoor-outdoor temperature difference and the wind speed. Use it when you have no blower-door fit.
+
+**Inputs:** `ela` (effective leakage area, at least 0), `dt` (indoor minus outdoor temperature, can be negative), `wind` (wind speed, at least 0), `c_stack` and `c_wind` (your coefficients for the stack and the wind effect, at least 0). All are finite and in units that agree with your coefficients.
+
+**Result:** An air flow, in the flow unit of your coefficients.
+
+**It fails when:** An input is not finite, or `ela`, `wind`, `c_stack` or `c_wind` is below 0. It also fails when the result is not finite.
+
+### enhanced_flow
+
+**In plain words:** Tells you the air flow that leaks into a building, when you know its flow coefficient and exponent. It counts both the temperature difference and the wind. Use it after a blower-door fit.
+
+**Inputs:** `c` (flow coefficient, at least 0), `n` (exponent, greater than 0 and at most 1), `dt` (indoor minus outdoor temperature, can be negative), `wind` (wind speed, at least 0), `c_stack` and `c_wind` (your coefficients, at least 0) and `shelter` (how much nearby objects slow the wind, at least 0). All are finite.
+
+**Result:** An air flow, in the flow unit of `c`.
+
+**It fails when:** An input is not finite, `n` is not in the range 0 to 1 (0 excluded), or `c`, `wind`, `c_stack`, `c_wind` or `shelter` is below 0. It also fails when the result is not finite.
+
+### air_changes_per_hour
+
+**In plain words:** Tells you how many times the air of a building is replaced in one hour, when you know the air flow and the volume. Use it to compare leaks of buildings of different size.
+
+**Inputs:** `flow` (air flow per second, at least 0, for example in m^3/s) and `volume` (volume of the building, greater than 0, same volume unit, for example in m^3).
+
+**Result:** Air changes per hour.
+
+**It fails when:** `flow` or `volume` is not finite, `flow` is below 0, or `volume` is not greater than 0. It also fails when the result is not finite.
+
+### power_law_fit
+
+**In plain words:** Finds the flow coefficient and the exponent of a building from blower-door measurements. Use it when you have pairs of pressure difference and air flow. The result also says how well the line fits.
+
+**Inputs:** `dp` (measured pressure differences, at least 2, all finite and greater than 0, not all equal) and `q` (measured flows in the same order, same length, all finite and greater than 0).
+
+**Result:** A `PowerLawFit` with `c` (flow at a pressure difference of 1), `n` (exponent) and `r_squared` (a number from 0 to 1; 1 is a perfect fit).
+
+**It fails when:** There are fewer than 2 points, the lists differ in length, a value is not finite or not greater than 0, or all pressures are equal. It also fails when a result is not finite.
+
+### rc1_time_constant
+
+**In plain words:** Tells you how fast a room or a wall reacts to a change in outside temperature. A large value means a slow reaction. Use it to judge how fast a simple building part warms or cools.
+
+**Inputs:** `r` (thermal resistance, greater than 0, for example in K/W) and `c` (heat capacity, greater than 0, for example in J/K).
+
+**Result:** A time, in seconds when you use the units above.
+
+**It fails when:** `r` or `c` is not finite or not greater than 0. It also fails when the product is too large to hold.
+
+### rc1_steady
+
+**In plain words:** Tells you the temperature that a room reaches in the end, when the outside temperature and the heat input stay the same. Use it to see where a simple model settles.
+
+**Inputs:** `r` (thermal resistance, greater than 0, for example in K/W), `t_out` (outside temperature, finite) and `q` (heat input, finite, for example in W; negative means cooling).
+
+**Result:** A temperature, in the unit of `t_out`.
+
+**It fails when:** `r` is not finite or not greater than 0, or `t_out` or `q` is not finite. It also fails when the result is too large to hold.
+
+### rc1_step
+
+**In plain words:** Tells you the temperature of a room after some time, when the outside temperature and the heat input stay the same. Use it to step a simple model forward in time.
+
+**Inputs:** `r` (thermal resistance, greater than 0, for example in K/W), `c` (heat capacity, greater than 0, for example in J/K), `dt` (length of the step, at least 0, for example in s), `t0` (start temperature), `t_out` (outside temperature) and `q` (heat input, for example in W). All are finite.
+
+**Result:** The temperature at the end of the step, in the unit of `t0`.
+
+**It fails when:** An input is not finite, `r` or `c` is not greater than 0, or `dt` is below 0. It also fails when the result is not finite.
+
+### rc1_heat_for_setpoint
+
+**In plain words:** Tells you how much heat you must add during one step to bring a room to a wanted temperature at the end of the step. Use it to size a heater for a simple model.
+
+**Inputs:** `r` (thermal resistance, greater than 0, for example in K/W), `c` (heat capacity, greater than 0, for example in J/K), `dt` (length of the step, greater than 0, for example in s), `t0` (start temperature), `t_out` (outside temperature) and `t_set` (wanted temperature at the end). All are finite.
+
+**Result:** A constant heat input, for example in W. A negative value means cooling.
+
+**It fails when:** An input is not finite, or `r`, `c` or `dt` is not greater than 0. It also fails when the heat is too large to hold, for example when `dt` is very small.
+
+### two_node_steady
+
+**In plain words:** Tells you the final temperatures of the air and of the mass in a room, when the outside temperature and the heat inputs stay the same. Use it to see where a two-node model settles.
+
+**Inputs:** `net` (the `TwoNode` value), `t_out` (outside temperature), `q_air` (heat input to the air, for example in W) and `q_mass` (heat input to the mass, for example in W). All are finite.
+
+**Result:** A pair `[air, mass]` of temperatures, in the unit of `t_out`.
+
+**It fails when:** An input is not finite, a capacity is not greater than 0, or a conductance is below 0. It also fails when a node has no path to the outside, or a result is not finite.
+
+### two_node_time_constants
+
+**In plain words:** Tells you how fast a two-node model reacts. It gives one slow time and one fast time. Use it to see how long the air and the mass need to settle.
+
+**Inputs:** `net` (the `TwoNode` value, all fields finite).
+
+**Result:** A pair `[long, short]` of times, in seconds when you use J/K and W/K.
+
+**It fails when:** A field is not finite, a capacity is not greater than 0, or a conductance is below 0. It also fails when a node has no path to the outside, or a result is not finite.
+
+### two_node_step
+
+**In plain words:** Tells you the temperatures of the air and of the mass after some time, when the outside temperature and the heat inputs stay the same. Use it to step a two-node model forward in time.
+
+**Inputs:** `net` (the `TwoNode` value), `dt` (length of the step, at least 0, for example in s), `state` (the start temperatures `[air, mass]`), `t_out` (outside temperature), `q_air` and `q_mass` (heat inputs, for example in W). All are finite.
+
+**Result:** A pair `[air, mass]` of temperatures at the end of the step.
+
+**It fails when:** An input is not finite, a capacity is not greater than 0, a conductance is below 0, or `dt` is below 0. It also fails when a node has no path to the outside, or a result is not finite.
+
+### degree_day_regression
+
+**In plain words:** Fits a straight line of energy against degree days at one base temperature.
+
+**Inputs:** `t_mean`, `energy`, `base` and `kind`. Use one consistent set of units.
+
+**Result:** A list with `intercept`, `slope` and `r_squared`.
+
+### variable_base_fit
+
+**In plain words:** Tries several base temperatures and keeps the best line.
+
+**Inputs:** `t_mean`, `energy`, `kind`, `base_lo`, `base_hi` and `steps` (a count). Use one consistent set of units.
+
+**Result:** A list with `base`, `intercept`, `slope` and `r_squared`.
+
+### ach_from_decay_series
+
+**In plain words:** Gives the air change rate from many tracer gas readings.
+
+**Inputs:** `times`, `conc` (concentrations) and `c_out`.
+
+**Result:** Air changes for each time unit.
+
+### degree_days_hitchin_months
+
+**In plain words:** Adds the Hitchin degree days of many months.
+
+**Inputs:** `months` (matrix with columns mean temperature and days), `base`, `k` and `kind`. All temperatures are in one temperature unit.
+
+**Result:** Degree days.
+
+### cdd_single_sine_horizontal
+
+**In plain words:** Counts cooling degree days, and treats temperatures above `upper` as equal to `upper`.
+
+**Inputs:** `t_min`, `t_max`, `base` and `upper`. All temperatures are in one temperature unit.
+
+**Result:** Degree days.
+
+### cdd_single_sine_vertical
+
+**In plain words:** Counts cooling degree days, and counts nothing while the temperature is above `upper`.
+
+**Inputs:** `t_min`, `t_max`, `base` and `upper`. All temperatures are in one temperature unit.
+
+**Result:** Degree days.
+
+### cdd_double_sine_horizontal
+
+**In plain words:** Like `cdd_single_sine_horizontal`, with the lowest temperature of the next day too.
+
+**Inputs:** `t_min`, `t_max`, `t_min_next`, `base` and `upper`. All temperatures are in one temperature unit.
+
+**Result:** Degree days.
+
+### cdd_double_sine_vertical
+
+**In plain words:** Like `cdd_single_sine_vertical`, with the lowest temperature of the next day too.
+
+**Inputs:** `t_min`, `t_max`, `t_min_next`, `base` and `upper`. All temperatures are in one temperature unit.
+
+**Result:** Degree days.
+
+### hdd_single_triangle
+
+**In plain words:** Counts the heating degree days of one day when the temperature goes up and down in straight lines.
+
+**Inputs:** `t_min`, `t_max` and `base`. All temperatures are in one temperature unit.
+
+**Result:** Degree days.
+
+### hdd_double_triangle
+
+**In plain words:** Like `hdd_single_triangle`, but the second half of the day ends at the lowest temperature of the next day.
+
+**Inputs:** `t_min`, `t_max`, `t_min_next` and `base`. All temperatures are in one temperature unit.
+
+**Result:** Degree days.
+
+### cdd_single_triangle
+
+**In plain words:** Counts the cooling degree days of one day when the temperature goes up and down in straight lines.
+
+**Inputs:** `t_min`, `t_max` and `base`. All temperatures are in one temperature unit.
+
+**Result:** Degree days.
+
+### cdd_double_triangle
+
+**In plain words:** Like `cdd_single_triangle`, but the second half of the day ends at the lowest temperature of the next day.
+
+**Inputs:** `t_min`, `t_max`, `t_min_next` and `base`. All temperatures are in one temperature unit.
+
+**Result:** Degree days.
+
+### ach_from_decay
+
+**In plain words:** Gives the air change rate from the fall of a tracer gas.
+
+**Inputs:** `c0` and `c1` (first and last concentration), `c_out` (outside concentration) and `dt` (time between them).
+
+**Result:** Air changes for each time unit.
+
+### ach_from_constant_injection
+
+**In plain words:** Gives the air change rate when tracer gas goes in at a constant rate.
+
+**Inputs:** `rate` (gas volume for each time unit), `conc` and `c_out` (volume fractions) and `volume` of the room.
+
+**Result:** Air changes for each time unit.
+
+### hdd_monthly_hitchin
+
+**In plain words:** Estimates the heating degree days of a month from its mean temperature, by the Hitchin formula.
+
+**Inputs:** `t_mean`, `base`, `k` (spread factor of the formula, per degree) and `days` (days in the month). All temperatures are in one temperature unit.
+
+**Result:** Degree days.
+
+### cdd_monthly_hitchin
+
+**In plain words:** Estimates the cooling degree days of a month from its mean temperature, by the Hitchin formula.
+
+**Inputs:** `t_mean`, `base`, `k` (spread factor of the formula, per degree) and `days` (days in the month). All temperatures are in one temperature unit.
+
+**Result:** Degree days.
+
+### wind_speed_power_law
+
+**In plain words:** Changes a wind speed to another height, by a power law.
+
+**Inputs:** `speed_ref`, `z_ref` (its height), `z` and `alpha` (exponent).
+
+**Result:** Wind speed.
+
+### wind_speed_log_law
+
+**In plain words:** Changes a wind speed to another height, by a logarithm law.
+
+**Inputs:** `speed_ref`, `z_ref`, `z` and `z0` (roughness length).
+
+**Result:** Wind speed.
+
+### wind_speed_site
+
+**In plain words:** Changes a weather station wind speed to the wind speed at a building.
+
+**Inputs:** `speed_met`, `z_met`, `alpha_met`, `delta_met` (station height, exponent and boundary layer height), `z`, `alpha` and `delta` (the same for the building).
+
+**Result:** Wind speed.
+
+### wind_pressure_at_height
+
+**In plain words:** Gives the wind pressure at a height.
+
+**Inputs:** `rho` (air density), `cp` (pressure coefficient), `speed_ref`, `z_ref`, `z` and `alpha`. Use one consistent set of units.
+
+**Result:** Pressure difference.
+
+### neutral_level
+
+**In plain words:** Finds the height where the stack effect moves no air.
+
+**Inputs:** `leaks` (matrix with columns height, coefficient and exponent), `rho_out` (outside air density), `g`, `t_in` and `t_out` (absolute temperatures).
+
+**Result:** A height.
+
+### degree_days_from_bins
+
+**In plain words:** Counts degree days from hours in temperature bins.
+
+**Inputs:** `bin_temps`, `hours` (hours in each bin), `base` and `kind`. All temperatures are in one temperature unit.
+
+**Result:** Degree days.
+
+### bin_energy
+
+**In plain words:** Gives the heating energy from hours in temperature bins.
+
+**Inputs:** `bin_temps`, `hours`, `ua` (heat loss coefficient), `balance` (balance point) and `efficiency`. Use one consistent set of units.
+
+**Result:** Energy.
+
+### rc1_simulate
+
+**In plain words:** Gives the node temperature after each time step.
+
+**Inputs:** `r`, `c`, `dt`, `t0`, `t_out` and `q` (one value per step). Use one consistent set of units.
+
+**Result:** One temperature for each step.
+
+### rc1_heat_for_setpoints
+
+**In plain words:** Gives the heat for each time step that reaches each wanted temperature.
+
+**Inputs:** `r`, `c`, `dt`, `t0`, `t_out` and `t_set` (one value per step). Use one consistent set of units.
+
+**Result:** One heat input for each step.
+
+### temperature_bins
+
+**In plain words:** Adds each temperature to its bin.
+
+**Inputs:** `temps`, `lowest` (lower edge of the first bin), `width` (width of a bin) and `hours` (the counts so far, one for each bin). All temperatures are in one temperature unit.
+
+**Result:** The new counts.
+
+### stack_flows
+
+**In plain words:** Gives the air flow through each leak from the stack effect.
+
+**Inputs:** `leaks` (matrix with columns height, coefficient and exponent), `rho_out`, `g`, `t_in` and `t_out` (absolute temperatures).
+
+**Result:** A list with `flows` and `inflow`.
+
+### two_node_simulate
+
+**In plain words:** Gives the air and mass temperatures after each time step.
+
+**Inputs:** `net` is a named list or vector with `c_air` and `c_mass` (heat capacities) and `g_air_out`, `g_air_mass` and `g_mass_out` (heat flow per degree). `dt`, `state` (air, mass), `t_out`, `q_air` and `q_mass`. Use one consistent set of units.
+
+**Result:** A matrix with the columns `air` and `mass`.
+
+Not in this language: air_changes_per_hour_batch, balance_point_batch, batch_kernel, degree_day_energy_batch, ua_from_energy_batch
+
+## Release notes
+
+- 0.1.1 (not on CRAN): the first R package. It uses version 0.1.1 of the library.
+
+## Help
+
+Ask a question or report a problem on the [issues page](https://github.com/ricemath/ricemath-energy-basic/issues).
+The [source folder](https://github.com/ricemath/ricemath-energy-basic/tree/main/r) holds the code of this package.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-energy-basic/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-energy-basic/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
