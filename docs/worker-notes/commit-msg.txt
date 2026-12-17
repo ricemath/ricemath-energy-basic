@@ -1,3 +1,0 @@
-X24 MLXL: worker notes, bloat waiver applies
-
-Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
