@@ -1,0 +1,26 @@
+# ENERGY-X25-AIM-2-FLOW-COEFFICIENTS-MULT-GO
+
+Intent: native Go port of the public functions that docs/expansion/x25-aim-2-flow-coefficients-mult.md lists as built. That note leaves AIM-2 out and names stack_flows and neutral_level as the multi-zone stack effect already in Rust. I will bind those two in go/ to match the Rust results, reusing the existing Go layout and tests, then run tools/gate.sh.
+
+No AIM-2 coefficients: the note forbids a new AIM-2 function until a source and a generator exist. D13 keeps design-code tables out of the crate.
+
+Next: read go/power_law.go and the Rust stack_flows / neutral_level signatures, then add the Go functions and tests.
+Found NeutralLevel and StackFlows already in go/power_law.go with fixture replay. The expansion file status column is "already present" and "left out"; it says no function was built. AIM-2 stays out (no source, D13, no generator). Next: record that this file lists nothing built for the Go part, run the existing Go replay, then tools/gate.sh.
+Added the one line to docs/expansion/x25-aim-2-flow-coefficients-mult.md. Next: run the Go power-law replay, then tools/gate.sh.
+Go replay TestStackPressure... passed (1 package). First gate.sh run was killed by the tool timeout during cargo test. Next: rerun tools/gate.sh with a longer wait.
+Second gate.sh reached cargo doc with cargo test green, then the 25 minute tool timeout killed it. About 5 minutes of session may remain. Next: rerun tools/gate.sh on the warm build.
+Third gate.sh failed in wasm/tests/readme.mjs: console numbers were ANSI-coloured because FORCE_COLOR is set in this runner. The doc line is unchanged. Next: rerun tools/gate.sh with FORCE_COLOR and NO_COLOR unset.
+Fourth gate.sh, with color unset, passed through wasm and Python pytest and was killed by the tool timeout during the pyo3 clippy step. Ruff prints three pre-existing Python findings and the script continues. Next: one more full tools/gate.sh with a longer wait. The Go line in the expansion file stays the only edit.
+- 2026-12-17T00:16:40Z launcher: no commit for 62 s; 192 s elapsed. Files changed so far: docs/expansion/x25-aim-2-flow-coefficients-mult.md, docs/worker-notes/demand-1a38f815eac2446ead921148c9910061.md.
+- 2026-12-17T00:18:46Z launcher: no commit for 61 s; 318 s elapsed. Files changed so far: docs/expansion/x25-aim-2-flow-coefficients-mult.md, docs/worker-notes/demand-1a38f815eac2446ead921148c9910061.md.
+- 2026-12-17T00:19:49Z launcher: no commit for 60 s; 381 s elapsed. Files changed so far: docs/expansion/x25-aim-2-flow-coefficients-mult.md, docs/worker-notes/demand-1a38f815eac2446ead921148c9910061.md.
+- 2026-12-17T00:20:51Z launcher: no commit for 61 s; 443 s elapsed. Files changed so far: docs/expansion/x25-aim-2-flow-coefficients-mult.md, docs/worker-notes/demand-1a38f815eac2446ead921148c9910061.md.
+- 2026-12-17T00:21:56Z launcher: no commit for 63 s; 508 s elapsed. Files changed so far: docs/expansion/x25-aim-2-flow-coefficients-mult.md, docs/worker-notes/demand-1a38f815eac2446ead921148c9910061.md.
+- 2026-12-17T00:22:58Z launcher: no commit for 60 s; 570 s elapsed. Files changed so far: docs/expansion/x25-aim-2-flow-coefficients-mult.md, docs/worker-notes/demand-1a38f815eac2446ead921148c9910061.md.
+- 2026-12-17T00:24:34Z launcher: no commit for 60 s; 666 s elapsed. Files changed so far: docs/expansion/x25-aim-2-flow-coefficients-mult.md, docs/worker-notes/demand-1a38f815eac2446ead921148c9910061.md.
+- 2026-12-17T00:25:36Z launcher: no commit for 61 s; 728 s elapsed. Files changed so far: docs/expansion/x25-aim-2-flow-coefficients-mult.md, docs/worker-notes/demand-1a38f815eac2446ead921148c9910061.md.
+- 2026-12-17T00:26:38Z launcher: no commit for 60 s; 790 s elapsed. Files changed so far: docs/expansion/x25-aim-2-flow-coefficients-mult.md, docs/worker-notes/demand-1a38f815eac2446ead921148c9910061.md.
+- 2026-12-17T00:28:44Z launcher: no commit for 61 s; 915 s elapsed. Files changed so far: docs/expansion/x25-aim-2-flow-coefficients-mult.md, docs/worker-notes/demand-1a38f815eac2446ead921148c9910061.md.
+- 2026-12-17T00:29:47Z launcher: no commit for 61 s; 979 s elapsed. Files changed so far: docs/expansion/x25-aim-2-flow-coefficients-mult.md, docs/worker-notes/demand-1a38f815eac2446ead921148c9910061.md.
+- 2026-12-17T00:30:54Z launcher: no commit for 60 s; 1046 s elapsed. Files changed so far: docs/expansion/x25-aim-2-flow-coefficients-mult.md, docs/worker-notes/demand-1a38f815eac2446ead921148c9910061.md.
+- 2026-12-17T00:32:20Z launcher: no commit for 83 s; 1132 s elapsed. Files changed so far: docs/expansion/x25-aim-2-flow-coefficients-mult.md, docs/worker-notes/demand-1a38f815eac2446ead921148c9910061.md.
