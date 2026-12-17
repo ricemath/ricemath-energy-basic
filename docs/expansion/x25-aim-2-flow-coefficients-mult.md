@@ -38,3 +38,4 @@ not a new AIM-2 function, until the blockers above are resolved.
 
 Go: this file lists nothing built for this part.
 C and wasm/JavaScript/TypeScript: this file lists nothing built for this part.
+MATLAB/Octave and Excel (Office.js and XLL): this file lists nothing built for this part.
