@@ -381,7 +381,7 @@ mod tests {
         let round_bit = (wide >> rest) & 1;
         let sticky = wide & ((1_u64 << rest) - 1);
         let mut mantissa = kept;
-        // Ties to even: round up when the remainder is above half, or exactly half and the kept bit is odd.
+        // Ties to even: round up above half, or at half when the kept bit is odd.
         if round_bit == 1 && (sticky != 0 || (mantissa & 1) == 1) {
             mantissa += 1;
         }
