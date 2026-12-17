@@ -1,5 +1,5 @@
 function [value, err] = degree_days_from_bins(bin_temps, hours, base, kind)
-% DEGREE_DAYS_FROM_BINS Returns the core `degree_days_from_bins` result; lengths count records..
+% DEGREE_DAYS_FROM_BINS Returns the core `degree_days_from_bins` result; lengths count records.
 % Usage: value = ricemath.energybasic.degree_days_from_bins(bin_temps, hours, base, kind)
 % Returns the core `degree_days_from_bins` result; lengths count records.
 % Inputs: bin_temps, hours, base, kind; real arrays, in the consistent units described above.

@@ -1,5 +1,5 @@
 import { EnergyBasicError } from "../../wasm/js/energy-basic.js";
-import type { TwoNode } from "../../wasm/js/energy-basic.js";
+import type { FiveRoneC, FiveRoneCInput, RcNetwork, TwoNode } from "../../wasm/js/energy-basic.js";
 import { call, engine } from "./engine.ts";
 
 /**
@@ -1035,4 +1035,201 @@ export function variable_base_fit(
     );
     return [[fit.base, fit.intercept, fit.slope, fit.rSquared]];
   });
+}
+
+function fiveROneC(building: number[][]): FiveRoneC {
+  const [hVe = NaN, hIs = NaN, hW = NaN, hMs = NaN, hEm = NaN, cM = NaN, ...rest] = building.flat();
+  if (rest.length) return { hVe: NaN, hIs, hW, hMs, hEm, cM };
+  return { hVe, hIs, hW, hMs, hEm, cM };
+}
+function fiveROneCInput(input: number[][]): FiveRoneCInput {
+  const [tSup = NaN, tExt = NaN, phiAir = NaN, phiSurface = NaN, phiMass = NaN, ...rest] =
+    input.flat();
+  if (rest.length) return { tSup: NaN, tExt, phiAir, phiSurface, phiMass };
+  return { tSup, tExt, phiAir, phiSurface, phiMass };
+}
+function rcNet(capacitance: number[][], g_out: number[][], g: number[][]): RcNetwork {
+  return { capacitance: capacitance.flat(), gOut: g_out.flat(), g };
+}
+
+/** Steps the ISO 13790 5R1C model with the Crank-Nicolson scheme.
+ * @customfunction FIVE_R1C_STEP_CN
+ * @param building Six fields: h_ve, h_is, h_w, h_ms, h_em (W/K) and c_m (J/K).
+ * @param dt Time step, finite and positive, in s.
+ * @param mass Mass temperature at the start of the step, finite, in degrees.
+ * @param input Five fields: t_sup, t_ext (degrees) and phi_air, phi_surface, phi_mass (W).
+ * @returns One row: mass_end, mass_mean, surface, air temperatures in degrees.
+ */
+export function five_r1c_step_cn(
+  building: number[][],
+  dt: number,
+  mass: number,
+  input: number[][],
+): number[][] {
+  return call(() => [
+    engine().f64.fiveR1cStepCn(fiveROneC(building), dt, mass, fiveROneCInput(input)),
+  ]);
+}
+
+/** Steps the ISO 13790 5R1C model with the exact mass node solution.
+ * @customfunction FIVE_R1C_STEP_EXACT
+ * @param building Six fields: h_ve, h_is, h_w, h_ms, h_em (W/K) and c_m (J/K).
+ * @param dt Time step, finite and positive, in s.
+ * @param mass Mass temperature at the start of the step, finite, in degrees.
+ * @param input Five fields: t_sup, t_ext (degrees) and phi_air, phi_surface, phi_mass (W).
+ * @returns One row: mass_end, mass_mean, surface, air temperatures in degrees.
+ */
+export function five_r1c_step_exact(
+  building: number[][],
+  dt: number,
+  mass: number,
+  input: number[][],
+): number[][] {
+  return call(() => [
+    engine().f64.fiveR1cStepExact(fiveROneC(building), dt, mass, fiveROneCInput(input)),
+  ]);
+}
+
+/** Returns the heat flow that holds the air at a set point over one Crank-Nicolson 5R1C step.
+ * @customfunction FIVE_R1C_DEMAND_CN
+ * @param building Six fields: h_ve, h_is, h_w, h_ms, h_em (W/K) and c_m (J/K).
+ * @param dt Time step, finite and positive, in s.
+ * @param mass Mass temperature at the start of the step, finite, in degrees.
+ * @param input Five fields: t_sup, t_ext (degrees) and phi_air, phi_surface, phi_mass (W).
+ * @param set_air Air set temperature, finite, in degrees.
+ * @returns Heat flow to the air node in W.
+ */
+export function five_r1c_demand_cn(
+  building: number[][],
+  dt: number,
+  mass: number,
+  input: number[][],
+  set_air: number,
+): number {
+  return call(() =>
+    engine().f64.fiveR1cDemandCn(fiveROneC(building), dt, mass, fiveROneCInput(input), set_air),
+  );
+}
+
+/** Splits internal and solar gains into the air, surface and mass shares.
+ * @customfunction ISO13790_GAIN_SPLIT
+ * @param phi_int Internal gains, finite, in W.
+ * @param phi_sol Solar gains, finite, in W.
+ * @param air_fraction Share of the internal gains that goes to the air, from 0 to 1.
+ * @param a_m Effective mass area in m2.
+ * @param a_t Total internal surface area in m2.
+ * @param h_w Window conductance in W/K.
+ * @param h_surface Surface coefficient in W/(m2 K).
+ * @returns One row: air, surface and mass gains in W.
+ */
+export function iso13790_gain_split(
+  phi_int: number,
+  phi_sol: number,
+  air_fraction: number,
+  a_m: number,
+  a_t: number,
+  h_w: number,
+  h_surface: number,
+): number[][] {
+  return call(() => [
+    engine().f64.iso13790GainSplit(phi_int, phi_sol, air_fraction, a_m, a_t, h_w, h_surface),
+  ]);
+}
+
+/** Returns the steady node temperatures of an N-node RC network.
+ * @customfunction RC_NETWORK_STEADY
+ * @param capacitance Node heat capacities, one row or column of 1 to 8 values, in J/K.
+ * @param g_out Node conductances to outside, one row or column, in W/K.
+ * @param g Symmetric node-to-node conductance matrix with zero diagonal, in W/K.
+ * @param t_out Outside temperature, finite, in degrees.
+ * @param heat Node heat inputs, one row or column, in W.
+ * @returns One row: node temperatures in degrees.
+ */
+export function rc_network_steady(
+  capacitance: number[][],
+  g_out: number[][],
+  g: number[][],
+  t_out: number,
+  heat: number[][],
+): number[][] {
+  return call(() => [
+    engine().f64.rcNetworkSteady(rcNet(capacitance, g_out, g), t_out, heat.flat()),
+  ]);
+}
+
+/** Returns the time constants of an N-node RC network.
+ * @customfunction RC_NETWORK_TIME_CONSTANTS
+ * @param capacitance Node heat capacities, one row or column of 1 to 8 values, in J/K.
+ * @param g_out Node conductances to outside, one row or column, in W/K.
+ * @param g Symmetric node-to-node conductance matrix with zero diagonal, in W/K.
+ * @returns One row: time constants in s.
+ */
+export function rc_network_time_constants(
+  capacitance: number[][],
+  g_out: number[][],
+  g: number[][],
+): number[][] {
+  return call(() => [engine().f64.rcNetworkTimeConstants(rcNet(capacitance, g_out, g))]);
+}
+
+/** Steps an N-node RC network with the exact solution.
+ * @customfunction RC_NETWORK_STEP_EXACT
+ * @param capacitance Node heat capacities, one row or column of 1 to 8 values, in J/K.
+ * @param g_out Node conductances to outside, one row or column, in W/K.
+ * @param g Symmetric node-to-node conductance matrix with zero diagonal, in W/K.
+ * @param dt Time step, finite, in s.
+ * @param state Node temperatures at the start of the step, one row or column, in degrees.
+ * @param t_out Outside temperature, finite, in degrees.
+ * @param heat Node heat inputs, one row or column, in W.
+ * @returns One row: node temperatures in degrees.
+ */
+export function rc_network_step_exact(
+  capacitance: number[][],
+  g_out: number[][],
+  g: number[][],
+  dt: number,
+  state: number[][],
+  t_out: number,
+  heat: number[][],
+): number[][] {
+  return call(() => [
+    engine().f64.rcNetworkStepExact(
+      rcNet(capacitance, g_out, g),
+      dt,
+      state.flat(),
+      t_out,
+      heat.flat(),
+    ),
+  ]);
+}
+
+/** Steps an N-node RC network with the Crank-Nicolson scheme.
+ * @customfunction RC_NETWORK_STEP_CN
+ * @param capacitance Node heat capacities, one row or column of 1 to 8 values, in J/K.
+ * @param g_out Node conductances to outside, one row or column, in W/K.
+ * @param g Symmetric node-to-node conductance matrix with zero diagonal, in W/K.
+ * @param dt Time step, finite, in s.
+ * @param state Node temperatures at the start of the step, one row or column, in degrees.
+ * @param t_out Outside temperature, finite, in degrees.
+ * @param heat Node heat inputs, one row or column, in W.
+ * @returns One row: node temperatures in degrees.
+ */
+export function rc_network_step_cn(
+  capacitance: number[][],
+  g_out: number[][],
+  g: number[][],
+  dt: number,
+  state: number[][],
+  t_out: number,
+  heat: number[][],
+): number[][] {
+  return call(() => [
+    engine().f64.rcNetworkStepCn(
+      rcNet(capacitance, g_out, g),
+      dt,
+      state.flat(),
+      t_out,
+      heat.flat(),
+    ),
+  ]);
 }

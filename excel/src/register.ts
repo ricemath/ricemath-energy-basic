@@ -70,6 +70,14 @@ const registrations = {
   BIN_ENERGY: functions.bin_energy,
   ENHANCED_FLOW: functions.enhanced_flow,
   STACK_PRESSURE: functions.stack_pressure,
+  FIVE_R1C_STEP_CN: functions.five_r1c_step_cn,
+  FIVE_R1C_STEP_EXACT: functions.five_r1c_step_exact,
+  FIVE_R1C_DEMAND_CN: functions.five_r1c_demand_cn,
+  ISO13790_GAIN_SPLIT: functions.iso13790_gain_split,
+  RC_NETWORK_STEADY: functions.rc_network_steady,
+  RC_NETWORK_TIME_CONSTANTS: functions.rc_network_time_constants,
+  RC_NETWORK_STEP_EXACT: functions.rc_network_step_exact,
+  RC_NETWORK_STEP_CN: functions.rc_network_step_cn,
 };
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./ricemath_energy_basic_wasm.wasm", import.meta.url));

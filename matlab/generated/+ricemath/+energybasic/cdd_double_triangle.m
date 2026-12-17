@@ -1,5 +1,5 @@
 function [value, err] = cdd_double_triangle(t_min, t_max, t_min_next, base)
-% CDD_DOUBLE_TRIANGLE See the core `cdd_double_triangle` contract..
+% CDD_DOUBLE_TRIANGLE See the core `cdd_double_triangle` contract.
 % Usage: value = ricemath.energybasic.cdd_double_triangle(t_min, t_max, t_min_next, base)
 % See the core `cdd_double_triangle` contract.
 % Inputs: t_min, t_max, t_min_next, base; real arrays, in the consistent units described above.

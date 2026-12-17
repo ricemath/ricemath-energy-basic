@@ -1,5 +1,5 @@
 function [value, err] = two_node_steady(net, t_out, q_air, q_mass)
-% TWO_NODE_STEADY Reads one network; writes one pair [air, mass] of steady temperatures..
+% TWO_NODE_STEADY Reads one network; writes one pair [air, mass] of steady temperatures.
 % Usage: value = ricemath.energybasic.two_node_steady(net, t_out, q_air, q_mass)
 % Reads one network; writes one pair [air, mass] of steady temperatures.
 % Inputs: net, t_out, q_air, q_mass; real arrays, in the consistent units described above.

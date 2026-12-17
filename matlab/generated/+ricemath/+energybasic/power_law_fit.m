@@ -1,5 +1,5 @@
 function [value, err] = power_law_fit(dp, q)
-% POWER_LAW_FIT Reads `dp_len` pressures and `q_len` flows in matching order; writes one fit struct..
+% POWER_LAW_FIT Reads `dp_len` pressures and `q_len` flows in matching order; writes one fit struct.
 % Usage: value = ricemath.energybasic.power_law_fit(dp, q)
 % Reads `dp_len` pressures and `q_len` flows in matching order; writes one fit struct.
 % Inputs: dp, q; real arrays, in the consistent units described above.

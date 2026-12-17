@@ -1,5 +1,5 @@
 function [value, err] = neutral_level(leaks, rho_out, g, t_in, t_out)
-% NEUTRAL_LEVEL Returns the core `neutral_level` result; lengths count records..
+% NEUTRAL_LEVEL Returns the core `neutral_level` result; lengths count records.
 % Usage: value = ricemath.energybasic.neutral_level(leaks, rho_out, g, t_in, t_out)
 % Returns the core `neutral_level` result; lengths count records.
 % Inputs: leaks, rho_out, g, t_in, t_out; real arrays, in the consistent units described above.

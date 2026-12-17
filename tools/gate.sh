@@ -597,7 +597,7 @@ step "MATLAB: mkoctfile --mex build and Octave tests"
 cargo build --offline --locked $J --release -p ricemath-energy-basic-capi
 mkdir -p target/matlab
 CFLAGS="-std=c99 -Wall -Wextra -Werror" mkoctfile --mex -Icapi/include -Imatlab/src -Imatlab/generated matlab/src/mex_core.c target/release/libricemath_energy_basic_capi.a -ldl -lpthread -lm -o target/matlab/ricemath_energybasic_mex.mex
-cargo run --offline --locked $J --quiet -p ricemath-energy-basic-wasm --example fixture_results > target/matlab/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-energy-basic-wasm --example fixture_results -- --x24 > target/matlab/fixture_results.tsv
 RICEMATH_ENERGY_BASIC_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --no-gui --no-window-system --norc --quiet --eval "addpath('matlab/src', 'matlab/generated', 'target/matlab', 'matlab/tests'); exit(run_tests())"
 
 step "Excel: functions.json matches the JSDoc"

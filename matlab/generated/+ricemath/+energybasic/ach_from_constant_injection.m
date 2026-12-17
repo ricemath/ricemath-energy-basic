@@ -1,5 +1,5 @@
 function [value, err] = ach_from_constant_injection(rate, conc, c_out, volume)
-% ACH_FROM_CONSTANT_INJECTION See the core `ach_from_constant_injection` contract..
+% ACH_FROM_CONSTANT_INJECTION See the core `ach_from_constant_injection` contract.
 % Usage: value = ricemath.energybasic.ach_from_constant_injection(rate, conc, c_out, volume)
 % See the core `ach_from_constant_injection` contract.
 % Inputs: rate, conc, c_out, volume; real arrays, in the consistent units described above.

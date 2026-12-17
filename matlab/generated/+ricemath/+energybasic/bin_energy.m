@@ -1,5 +1,5 @@
 function [value, err] = bin_energy(bin_temps, hours, ua, balance, efficiency)
-% BIN_ENERGY Returns the core `bin_energy` result; lengths count records..
+% BIN_ENERGY Returns the core `bin_energy` result; lengths count records.
 % Usage: value = ricemath.energybasic.bin_energy(bin_temps, hours, ua, balance, efficiency)
 % Returns the core `bin_energy` result; lengths count records.
 % Inputs: bin_temps, hours, ua, balance, efficiency; real arrays, in the consistent units described above.

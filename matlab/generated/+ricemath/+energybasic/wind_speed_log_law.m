@@ -1,5 +1,5 @@
 function [value, err] = wind_speed_log_law(speed_ref, z_ref, z, z0)
-% WIND_SPEED_LOG_LAW Returns the core `wind_speed_log_law` result in caller units..
+% WIND_SPEED_LOG_LAW Returns the core `wind_speed_log_law` result in caller units.
 % Usage: value = ricemath.energybasic.wind_speed_log_law(speed_ref, z_ref, z, z0)
 % Returns the core `wind_speed_log_law` result in caller units.
 % Inputs: speed_ref, z_ref, z, z0; real arrays, in the consistent units described above.

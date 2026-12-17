@@ -16,28 +16,10 @@ setEngine(await load(await readFile(wasm)));
 const wrapper = await load(await readFile(wasm));
 const snake = (name: string): string =>
   name.replace(/[A-Z]/g, (letter): string => `_${letter.toLowerCase()}`);
-// X24 members with no Excel binding yet; a follow-up row binds them. The test fails if a name
-// here gains a binding or stops being a wasm member, so the list cannot go stale.
-const notBound = [
-  "fiveR1cStepCn",
-  "fiveR1cStepExact",
-  "fiveR1cDemandCn",
-  "iso13790GainSplit",
-  "rcNetworkSteady",
-  "rcNetworkTimeConstants",
-  "rcNetworkStepExact",
-  "rcNetworkStepCn",
-];
 function members(): string[] {
-  return Object.keys(wrapper.f64).filter(
-    (name): boolean => name !== "call" && !notBound.includes(name),
-  );
+  return Object.keys(wrapper.f64).filter((name): boolean => name !== "call");
 }
 function coverage(bindings: object): void {
-  for (const name of notBound) {
-    assert.ok(name in wrapper.f64, `${name} is a wasm member`);
-    assert.equal(typeof Reflect.get(bindings, snake(name)), "undefined", `${name} is now bound`);
-  }
   for (const member of members()) {
     assert.equal(
       typeof Reflect.get(bindings, snake(member)),
@@ -46,8 +28,39 @@ function coverage(bindings: object): void {
     );
   }
 }
+// Native layout: n, capacitance[n], g_out[n], g[n][n], then the scalars and node lists.
+function networkInputs(name: string, v: number[]): unknown[] {
+  let index = 1;
+  const n = v[0] ?? NaN;
+  const take = (count: number): number[] => v.slice(index, (index += count));
+  const row = (): number[][] => [take(n)];
+  const net = [row(), row(), Array.from({ length: n }, (): number[] => take(n))];
+  if (name === "rc_network_time_constants") return net;
+  const first = take(1)[0];
+  if (name === "rc_network_steady") return [...net, first, row()];
+  return [...net, first, row(), take(1)[0], row()];
+}
+function assertExcelError(
+  invoke: () => unknown,
+  status: string | undefined,
+  field: string | undefined,
+  label: string,
+): void {
+  const kind = Number(status) & 255;
+  assert.throws(
+    invoke,
+    (error: unknown): boolean =>
+      error instanceof Error &&
+      error.message.includes(kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!") &&
+      (field === "-" || error.message.includes(field ?? "")),
+    label,
+  );
+}
 function inputs(name: string, v: number[]): unknown[] {
   const column = (values: number[]): number[][] => [values];
+  if (name.startsWith("five_r1c_"))
+    return [column(v.slice(0, 6)), v[6], v[7], column(v.slice(8, 13)), ...v.slice(13)];
+  if (name.startsWith("rc_network_")) return networkInputs(name, v);
   if (name === "power_law_fit")
     return [column(v.slice(2, 2 + (v[0] ?? NaN))), column(v.slice(2 + (v[0] ?? NaN)))];
   if (name.endsWith("_hourly")) return [column(v.slice(1)), v[0]];
@@ -140,6 +153,7 @@ await test("Given native fixture results, When every R line runs, Then bits and 
       "fixture_results",
       "--",
       "--excel",
+      "--x24",
     ],
     {
       cwd: new URL("../../", import.meta.url),
@@ -150,11 +164,12 @@ await test("Given native fixture results, When every R line runs, Then bits and 
   );
   assert.equal(extended.status, 0, extended.stderr);
   const rows = resultRows(extended.stdout);
-  assert.equal(rows.length, 6766);
+  assert.equal(rows.length, 6766 + 76);
   assert.equal(resultRows(await readFile(results, "utf8")).length, 6766);
   const seen = new Set<string>();
   for (const fields of rows) {
-    const [, , name = "", id = "", args = "", status = "", expected = "", field] = fields;
+    const [, , native = "", id = "", args = "", status = "", expected = "", field] = fields;
+    const name = native.replace("iso13790_5r1c", "five_r1c");
     const fn: unknown = Reflect.get(functions, name);
     assert.equal(typeof fn, "function", `missing custom function ${name}`);
     const invoke = (): unknown =>
@@ -168,15 +183,7 @@ await test("Given native fixture results, When every R line runs, Then bits and 
         `${name} ${id}`,
       );
     } else {
-      const kind = Number(status) & 255;
-      assert.throws(
-        invoke,
-        (error: unknown): boolean =>
-          error instanceof Error &&
-          error.message.includes(kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!") &&
-          (field === "-" || error.message.includes(field ?? "")),
-        `${name} ${id}`,
-      );
+      assertExcelError(invoke, status, field, `${name} ${id}`);
     }
     seen.add(name);
   }

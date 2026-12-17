@@ -1,5 +1,5 @@
 function [value, err] = cdd_single_triangle(t_min, t_max, base)
-% CDD_SINGLE_TRIANGLE See the core `cdd_single_triangle` contract..
+% CDD_SINGLE_TRIANGLE See the core `cdd_single_triangle` contract.
 % Usage: value = ricemath.energybasic.cdd_single_triangle(t_min, t_max, base)
 % See the core `cdd_single_triangle` contract.
 % Inputs: t_min, t_max, base; real arrays, in the consistent units described above.

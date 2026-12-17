@@ -1,5 +1,5 @@
 function [value, err] = hdd_monthly_hitchin(t_mean, base, k, days)
-% HDD_MONTHLY_HITCHIN See the core `hdd_monthly_hitchin` contract..
+% HDD_MONTHLY_HITCHIN See the core `hdd_monthly_hitchin` contract.
 % Usage: value = ricemath.energybasic.hdd_monthly_hitchin(t_mean, base, k, days)
 % See the core `hdd_monthly_hitchin` contract.
 % Inputs: t_mean, base, k, days; real arrays, in the consistent units described above.

@@ -1,5 +1,5 @@
 function [value, err] = degree_day_regression(t_mean, energy, base, kind)
-% DEGREE_DAY_REGRESSION Reads matching temperature and energy slices; writes intercept, slope and R squared..
+% DEGREE_DAY_REGRESSION Reads matching temperature and energy slices; writes intercept, slope and R squared.
 % Usage: value = ricemath.energybasic.degree_day_regression(t_mean, energy, base, kind)
 % Reads matching temperature and energy slices; writes intercept, slope and R squared.
 % Inputs: t_mean, energy, base, kind; real arrays, in the consistent units described above.

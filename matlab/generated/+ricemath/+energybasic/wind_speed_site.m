@@ -1,5 +1,5 @@
 function [value, err] = wind_speed_site(speed_met, z_met, alpha_met, delta_met, z, alpha, delta)
-% WIND_SPEED_SITE Returns the core `wind_speed_site` result in caller units..
+% WIND_SPEED_SITE Returns the core `wind_speed_site` result in caller units.
 % Usage: value = ricemath.energybasic.wind_speed_site(speed_met, z_met, alpha_met, delta_met, z, alpha, delta)
 % Returns the core `wind_speed_site` result in caller units.
 % Inputs: speed_met, z_met, alpha_met, delta_met, z, alpha, delta; real arrays, in the consistent units described above.

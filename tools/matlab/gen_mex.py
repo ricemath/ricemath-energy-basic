@@ -15,17 +15,19 @@ COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
 MISSING = ("neutral_level", "stack_flows", "rc1_simulate", "rc1_heat_for_setpoints",
            "two_node_simulate", "temperature_bins", "degree_days_from_bins", "bin_energy")
 
-# C exports of the 5R1C row. A later MATLAB row binds them; this generator leaves them out.
-LATER = ("iso13790_5r1c_step_cn", "iso13790_5r1c_step_exact", "iso13790_5r1c_demand_cn",
-         "iso13790_gain_split", "rc_network_steady", "rc_network_time_constants",
-         "rc_network_step_exact", "rc_network_step_cn")
+# 5R1C and N-node network functions: the network length n is the length of the first vector.
+RC = ("rc_network_steady", "rc_network_time_constants", "rc_network_step_exact",
+      "rc_network_step_cn")
+FIVE = ("iso13790_5r1c_step_cn", "iso13790_5r1c_step_exact")
+FIXED = ("iso13790_gain_split",)
 
 # C buffer length and returned scalar count.
 BUFFERS = {"stack_flows": ("mxGetNumberOfElements(a[0]) / 3", "n + 1"),
            "rc1_simulate": ("mxGetNumberOfElements(a[4])", "n"),
            "rc1_heat_for_setpoints": ("mxGetNumberOfElements(a[4])", "n"),
            "two_node_simulate": ("mxGetNumberOfElements(a[3])", "2 * n"),
-           "temperature_bins": ("mxGetNumberOfElements(a[3])", "n")}
+           "temperature_bins": ("mxGetNumberOfElements(a[3])", "n"),
+           **dict.fromkeys(RC, ("mxGetNumberOfElements(a[0])", "n"))}
 
 
 def input_argument(param: str, field: str, index: int, suffix: str,
@@ -36,15 +38,50 @@ def input_argument(param: str, field: str, index: int, suffix: str,
         fields = ", ".join(f"{data}[{i}]" for i in range(5))
         setup = [f"rm_energybasic_two_node{suffix} net = {{{fields}}};"]
         return "n", setup, "&net"
+    if "five_r_one_c" in param:
+        size, form, label = (5, "u", "input") if "_input" in param else (6, "b", "building")
+        fields = ", ".join(f"{data}[{i}]" for i in range(size))
+        kind = "five_r_one_c_input" if form == "u" else "five_r_one_c"
+        setup = [f"rm_energybasic_{kind}{suffix} {label} = {{{fields}}};"]
+        return form, setup, f"&{label}"
     if param.startswith("const "):
-        form = ("t" if field == "state" else "p" if field in ("days", "months")
-                else "l" if field == "leaks" else "v")
-        return form, [], f"(mxIsEmpty(a[{index}]) ? &empty : {data})"
+        return pointer_argument(field, index, data)
+    return scalar_argument(param, field, data)
+
+
+def pointer_argument(field: str, index: int, data: str) -> tuple[str, list[str], str]:
+    """Describe one constant array input, which may be empty."""
+    forms = {"g": "m", "state": "t", "days": "p", "months": "p", "leaks": "l"}
+    return forms.get(field, "v"), [], f"(mxIsEmpty(a[{index}]) ? &empty : {data})"
+
+
+def scalar_argument(param: str, field: str, data: str) -> tuple[str, list[str], str]:
+    """Describe one broadcast scalar input."""
     if param.startswith("int32_t"):
         return "i", [], f"(int32_t){data}[k]"
     if field == "steps":
         return "z", [], f"(size_t){data}[k]"
     return "s", [], f"{data}[k]"
+
+
+def output_argument(param: str, ctype: str, suffix: str,
+                    fallback: str) -> tuple[list[str], str]:
+    """Return the local declarations and C argument of one output parameter."""
+    if "five_r_one_c_state" in param:
+        return [f"rm_energybasic_five_r_one_c_state{suffix} st;"], "&st"
+    if "[3]" in param:
+        return [], f"(({ctype} *)o)"
+    if "fit_result" in param:
+        return [f"rm_energybasic_fit_result{suffix} fit;"], "&fit"
+    return [], fallback
+
+
+def shape_checks(args: list[str], forms: str) -> list[str]:
+    """Check that every network array has the node count of the first vector."""
+    sizes = {"v": "n", "m": "n * n"}
+    return [f"if (mxGetNumberOfElements(a[{position}]) != {sizes[form]}) "
+            f'{{ return bad_shape(d, "{args[position]}"); }}'
+            for position, form in enumerate(forms) if position and form in sizes]
 
 
 def adapter(name: str, params: list[str], suffix: str, ctype: str) -> tuple:
@@ -55,11 +92,14 @@ def adapter(name: str, params: list[str], suffix: str, ctype: str) -> tuple:
     if buffer:
         setup.append(f"const size_t n = {BUFFERS[name][0]};")
     for param in params[:-1]:
-        match = re.search(r"(\w+)(?:\[2\])?$", param)
+        match = re.search(r"(\w+)(?:\[\d\])?$", param)
         if match is None:
             message = f"Cannot parse C parameter: {param}"
             raise ValueError(message)
         field = match[1]
+        if param.startswith("size_t") and field == "n" and name in RC:
+            values.append("n")
+            continue
         if param.startswith("size_t") and field != "steps":
             values.append(length)
             continue
@@ -70,28 +110,29 @@ def adapter(name: str, params: list[str], suffix: str, ctype: str) -> tuple:
             setup.append(f"if (n > 0) {{ memcpy(o, mxGetData(a[3]), n * sizeof({ctype})); }}")
             values.append(f"(n == 0 ? &empty : ({ctype} *)o)")
             continue
-        if not param.startswith("const ") and ("*" in param or "[2]" in param):
+        if not param.startswith("const ") and ("*" in param or re.search(r"\[\d\]", param)):
             outputs.append(field)
-            if "fit_result" in param:
-                setup.append(f"rm_energybasic_fit_result{suffix} fit;")
-                values.append("&fit")
-            elif buffer:
-                offset = " + n" if field in ("result", "inflow") else ""
-                values.append(f"(n == 0 ? &empty : ({ctype} *)o{offset})")
+            offset = " + n" if field in ("result", "inflow") else ""
+            fallback = (f"(n == 0 ? &empty : ({ctype} *)o{offset})" if buffer
+                        else f"(({ctype} *)o) + {len(outputs) - 1}")
+            declarations, value = output_argument(param, ctype, suffix, fallback)
+            setup.extend(declarations)
+            values.append(value)
+            if buffer and "fit_result" not in param:
                 length = "n"
-            else:
-                values.append(f"(({ctype} *)o) + {len(outputs) - 1}")
             continue
         index = len(args)
         args.append(field)
         form, declarations, value = input_argument(param, field, index, suffix, ctype)
+        form = "v" if name in RC and form == "t" else form
         forms += form
         setup.extend(declarations)
         values.append(value)
         divisor = 2 if field in ("days", "months") else 3 if field == "leaks" else 1
         length = f"mxGetNumberOfElements(a[{index}]) / {divisor}"
-    special = forms != "s" * len(args)
-    if buffer or (special and any(c in forms for c in "vtpl")):
+    special = forms != "s" * len(args) or name in FIXED
+    setup.extend(shape_checks(args, forms) if name in RC else [])
+    if buffer or (special and any(c in forms for c in "vtplm")):
         setup.insert(0, f"{ctype} empty = 0;")
     call = f"rm_energybasic_{name}{suffix}({', '.join(values)}, d)"
     count, tail = result_call(name, params, ctype, call, len(outputs))
@@ -104,11 +145,25 @@ def adapter(name: str, params: list[str], suffix: str, ctype: str) -> tuple:
 def result_call(name: str, params: list[str], ctype: str, call: str,
                 count: int) -> tuple[int, str]:
     """Write fixed-size outputs using their C types and explicit fit fields."""
-    if name == "power_law_fit":
-        return 3, (f"int32_t status = {call}; if (status == 0) {{ "
-                   f"{ctype} *out = o; out[0] = fit.c; out[1] = fit.n; "
-                   "out[2] = fit.r_squared; } return status;")
+    structs = {"power_law_fit": ("fit", ("c", "n", "r_squared")),
+               **dict.fromkeys(FIVE, ("st", ("mass_end", "mass_mean", "surface", "air")))}
+    if name in structs:
+        local, fields = structs[name]
+        copies = " ".join(f"out[{i}] = {local}.{field};" for i, field in enumerate(fields))
+        return len(fields), (f"int32_t status = {call}; if (status == 0) {{ {ctype} *out = o; "
+                             f"{copies} }} return status;")
+    if name in FIXED:
+        return 3, f"return {call};"
     return (2 if params[-2].endswith("out[2]") else count), f"return {call};"
+
+
+def output_help(name: str, forms: str, count: int) -> str:
+    """Describe the output shape in the help text."""
+    if name == "stack_flows":
+        return "% Output: buffer as a column (stack flows followed by total inflow); "
+    if name in BUFFERS:
+        return "% Output: buffer as a column; "
+    return f"% Output: {count}-element column; " if forms else "% Output: broadcast shape; "
 
 
 def generate() -> tuple[dict[str, str], list[str], list[str]]:
@@ -119,7 +174,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
     skipped = [name for name in MISSING if name not in dict(exports)]
     entries, code = [], []
     for name, signature in exports:
-        if name.endswith("_f32") or name == "error_kind" or name in LATER:
+        if name.endswith("_f32") or name == "error_kind":
             continue
         params = signature.split(", ")
         for suffix, ctype in (("", "double"), ("_f32", "float")):
@@ -136,21 +191,21 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         comment = re.search(r"/\* ([^\n]+) \*/\nint32_t rm_energybasic_" + name + r"\(", header)
         help_text = comment[1] if comment else "Call the checked C library function."
         help_lines = "\n".join("% " + line for line in textwrap.wrap(help_text, 94))
-        shapes = {"v": "real vector", "p": "flat adjacent pairs", "n":
-                  "[c_air c_mass g_air_out g_air_mass g_mass_out]", "t": "[air mass]",
+        shapes = {"v": "real vector", "p": "flat adjacent pairs",
+                  "b": "[h_ve h_is h_w h_ms h_em c_m]",
+                  "u": "[t_sup t_ext phi_air phi_surface phi_mass]",
+                  "m": "square matrix with n * n elements (symmetric)",
+                  "n": "[c_air c_mass g_air_out g_air_mass g_mass_out]", "t": "[air mass]",
                   "l": "flat adjacent [height coefficient exponent] triples",
                   "s": "scalar", "i": "integer selector", "z": "nonnegative integer"}
         input_help = "".join(f"% {arg}: {shapes[form]}.\n"
                              for arg, form in zip(args, forms, strict=False))
         files[f"+ricemath/+energybasic/{name}.m"] = (
             f"function [value, err] = {name}({usage})\n"
-            f"% {name.upper()} {help_text.split('. ')[0]}.\n"
+            f"% {name.upper()} {help_text.split('. ')[0].rstrip('.')}.\n"
             f"% Usage: value = ricemath.energybasic.{name}({usage})\n{help_lines}\n"
             f"% Inputs: {usage}; real arrays, in the consistent units described above.\n"
-            + ("% Output: buffer as a column (stack flows followed by total inflow); "
-               if name == "stack_flows" else "% Output: buffer as a column; "
-               if name in BUFFERS else f"% Output: {count}-element column; "
-               if forms else "% Output: broadcast shape; ")
+            + output_help(name, forms, count)
             + "single if any input is single, otherwise double.\n"
             + "% Errors: ricemath:energybasic:<C kind>, with the C field and reason.\n"
             + input_help + COPYRIGHT

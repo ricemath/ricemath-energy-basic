@@ -10,8 +10,8 @@ This page is for Excel. Each function of the library is a worksheet function wit
 
 The Excel part is in this repository only. It is in no package registry, no app store and no add-in store. You build it from a checkout of the repository. There are two ways to use the functions. Choose one. Load only one at a time. Both give the same function names.
 
-- **Office add-in (Office.js).** Choose this one for Excel on the web, on a Mac or on Windows. It runs the library as a WebAssembly module (a small program that runs inside a web page). You serve that page from your own computer. It has all 60 functions of this page.
-- **XLL add-in (native).** Choose this one for Excel for Windows on a desktop, 64-bit only. An XLL is an add-in file that Excel loads as a program. It needs no web server. It has 36 of the 60 functions. It is not signed. The page [Excel XLL](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/excel-xll.md) lists its functions and gives its install steps.
+- **Office add-in (Office.js).** Choose this one for Excel on the web, on a Mac or on Windows. It runs the library as a WebAssembly module (a small program that runs inside a web page). You serve that page from your own computer. It has all 68 functions of this page.
+- **XLL add-in (native).** Choose this one for Excel for Windows on a desktop, 64-bit only. An XLL is an add-in file that Excel loads as a program. It needs no web server. It has 36 of the 68 functions. It is not signed. The page [Excel XLL](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/excel-xll.md) lists its functions and gives its install steps.
 
 Install the Office add-in in these steps. You need Node 22, Rust with the `wasm32-unknown-unknown` target, and a certificate for `localhost` that Excel trusts.
 
@@ -116,6 +116,14 @@ Rules for all functions:
 | [`ENERGYBASIC.ACH_FROM_DECAY_SERIES`](#ach_from_decay_series) | Returns air changes from a tracer decay series |
 | [`ENERGYBASIC.DEGREE_DAY_REGRESSION`](#degree_day_regression) | Fits energy against degree days at a fixed base |
 | [`ENERGYBASIC.VARIABLE_BASE_FIT`](#variable_base_fit) | Fits the base temperature and energy regression |
+| [`ENERGYBASIC.FIVE_R1C_STEP_CN`](#five_r1c_step_cn) | Steps the ISO 13790 5R1C model with the Crank-Nicolson scheme |
+| [`ENERGYBASIC.FIVE_R1C_STEP_EXACT`](#five_r1c_step_exact) | Steps the ISO 13790 5R1C model with the exact mass node solution |
+| [`ENERGYBASIC.FIVE_R1C_DEMAND_CN`](#five_r1c_demand_cn) | Returns the heat flow that holds the air at a set point over one Crank-Nicolson 5R1C step |
+| [`ENERGYBASIC.ISO13790_GAIN_SPLIT`](#iso13790_gain_split) | Splits internal and solar gains into the air, surface and mass shares |
+| [`ENERGYBASIC.RC_NETWORK_STEADY`](#rc_network_steady) | Returns the steady node temperatures of an N-node RC network |
+| [`ENERGYBASIC.RC_NETWORK_TIME_CONSTANTS`](#rc_network_time_constants) | Returns the time constants of an N-node RC network |
+| [`ENERGYBASIC.RC_NETWORK_STEP_EXACT`](#rc_network_step_exact) | Steps an N-node RC network with the exact solution |
+| [`ENERGYBASIC.RC_NETWORK_STEP_CN`](#rc_network_step_cn) | Steps an N-node RC network with the Crank-Nicolson scheme |
 
 ### `BALANCE_POINT`
 
@@ -1558,6 +1566,192 @@ Rules for all functions:
   ```
 
 - **Method:** Fits the base temperature and energy regression.
+
+### `FIVE_R1C_STEP_CN`
+
+- **In plain words:** Steps the ISO 13790 5R1C model with the Crank-Nicolson scheme.
+- **Call:** `=ENERGYBASIC.FIVE_R1C_STEP_CN(building, dt, mass, input)`
+- **Inputs:**
+
+  | Name | Meaning, unit and limits |
+  |---|---|
+  | `building` | Six fields: h_ve, h_is, h_w, h_ms, h_em (W/K) and c_m (J/K). |
+  | `dt` | Time step, finite and positive, in s. |
+  | `mass` | Mass temperature at the start of the step, finite, in degrees. |
+  | `input` | Five fields: t_sup, t_ext (degrees) and phi_air, phi_surface, phi_mass (W). |
+
+- **Errors:** `#NUM!` when an input is not valid or the result has no finite value. `#VALUE!` when a range has the wrong shape.
+
+- **Example:**
+
+  ```text
+  =ENERGYBASIC.FIVE_R1C_STEP_CN({100,50,40,300,60,3600000},3600,20,{20,0,100,50,200})
+  18.5125568852, 19.2562784426, 17.4827237485, 19.8275745828
+  ```
+
+### `FIVE_R1C_STEP_EXACT`
+
+- **In plain words:** Steps the ISO 13790 5R1C model with the exact mass node solution.
+- **Call:** `=ENERGYBASIC.FIVE_R1C_STEP_EXACT(building, dt, mass, input)`
+- **Inputs:**
+
+  | Name | Meaning, unit and limits |
+  |---|---|
+  | `building` | Six fields: h_ve, h_is, h_w, h_ms, h_em (W/K) and c_m (J/K). |
+  | `dt` | Time step, finite and positive, in s. |
+  | `mass` | Mass temperature at the start of the step, finite, in degrees. |
+  | `input` | Five fields: t_sup, t_ext (degrees) and phi_air, phi_surface, phi_mass (W). |
+
+- **Errors:** `#NUM!` when an input is not valid or the result has no finite value. `#VALUE!` when a range has the wrong shape.
+
+- **Example:**
+
+  ```text
+  =ENERGYBASIC.FIVE_R1C_STEP_EXACT({100,50,40,300,60,3600000},3600,20,{20,0,100,50,200})
+  18.5142094560, 19.2423829525, 17.4715577297, 19.8238525766
+  ```
+
+### `FIVE_R1C_DEMAND_CN`
+
+- **In plain words:** Returns the heat flow that holds the air at a set point over one Crank-Nicolson 5R1C step.
+- **Call:** `=ENERGYBASIC.FIVE_R1C_DEMAND_CN(building, dt, mass, input, set_air)`
+- **Inputs:**
+
+  | Name | Meaning, unit and limits |
+  |---|---|
+  | `building` | Six fields: h_ve, h_is, h_w, h_ms, h_em (W/K) and c_m (J/K). |
+  | `dt` | Time step, finite and positive, in s. |
+  | `mass` | Mass temperature at the start of the step, finite, in degrees. |
+  | `input` | Five fields: t_sup, t_ext (degrees) and phi_air, phi_surface, phi_mass (W). |
+  | `set_air` | Air set temperature, finite, in degrees. |
+
+- **Errors:** `#NUM!` when an input is not valid or the result has no finite value. `#VALUE!` when a range has the wrong shape.
+
+- **Example:**
+
+  ```text
+  =ENERGYBASIC.FIVE_R1C_DEMAND_CN({100,50,40,300,60,3600000},3600,20,{20,0,100,50,200},21)
+  167.533718690
+  ```
+
+### `ISO13790_GAIN_SPLIT`
+
+- **In plain words:** Splits internal and solar gains into the air, surface and mass shares.
+- **Call:** `=ENERGYBASIC.ISO13790_GAIN_SPLIT(phi_int, phi_sol, air_fraction, a_m, a_t, h_w, h_surface)`
+- **Inputs:**
+
+  | Name | Meaning, unit and limits |
+  |---|---|
+  | `phi_int` | Internal gains, finite, in W. |
+  | `phi_sol` | Solar gains, finite, in W. |
+  | `air_fraction` | Share of the internal gains that goes to the air, from 0 to 1. |
+  | `a_m` | Effective mass area in m2. |
+  | `a_t` | Total internal surface area in m2. |
+  | `h_w` | Window conductance in W/K. |
+  | `h_surface` | Surface coefficient in W/(m2 K). |
+
+- **Errors:** `#NUM!` when an input is not valid or the result has no finite value. `#VALUE!` when a range has the wrong shape.
+
+- **Example:**
+
+  ```text
+  =ENERGYBASIC.ISO13790_GAIN_SPLIT(500,300,0.5,50,100,40,3.45)
+  250.000000000, 211.231884058, 275.000000000
+  ```
+
+### `RC_NETWORK_STEADY`
+
+- **In plain words:** Returns the steady node temperatures of an N-node RC network.
+- **Call:** `=ENERGYBASIC.RC_NETWORK_STEADY(capacitance, g_out, g, t_out, heat)`
+- **Inputs:**
+
+  | Name | Meaning, unit and limits |
+  |---|---|
+  | `capacitance` | Node heat capacities, one row or column of 1 to 8 values, in J/K. |
+  | `g_out` | Node conductances to outside, one row or column, in W/K. |
+  | `g` | Symmetric node-to-node conductance matrix with zero diagonal, in W/K. |
+  | `t_out` | Outside temperature, finite, in degrees. |
+  | `heat` | Node heat inputs, one row or column, in W. |
+
+- **Errors:** `#NUM!` when an input is not valid or the result has no finite value. `#VALUE!` when a range has the wrong shape.
+
+- **Example:**
+
+  ```text
+  =ENERGYBASIC.RC_NETWORK_STEADY({1000000;2000000},{10;20},{0,30;30,0},0,{100;0})
+  4.54545454545, 2.72727272727
+  ```
+
+### `RC_NETWORK_TIME_CONSTANTS`
+
+- **In plain words:** Returns the time constants of an N-node RC network.
+- **Call:** `=ENERGYBASIC.RC_NETWORK_TIME_CONSTANTS(capacitance, g_out, g)`
+- **Inputs:**
+
+  | Name | Meaning, unit and limits |
+  |---|---|
+  | `capacitance` | Node heat capacities, one row or column of 1 to 8 values, in J/K. |
+  | `g_out` | Node conductances to outside, one row or column, in W/K. |
+  | `g` | Symmetric node-to-node conductance matrix with zero diagonal, in W/K. |
+
+- **Errors:** `#NUM!` when an input is not valid or the result has no finite value. `#VALUE!` when a range has the wrong shape.
+
+- **Example:**
+
+  ```text
+  =ENERGYBASIC.RC_NETWORK_TIME_CONSTANTS({1000000;2000000},{10;20},{0,30;30,0})
+  100000.000000, 18181.8181818
+  ```
+
+### `RC_NETWORK_STEP_EXACT`
+
+- **In plain words:** Steps an N-node RC network with the exact solution.
+- **Call:** `=ENERGYBASIC.RC_NETWORK_STEP_EXACT(capacitance, g_out, g, dt, state, t_out, heat)`
+- **Inputs:**
+
+  | Name | Meaning, unit and limits |
+  |---|---|
+  | `capacitance` | Node heat capacities, one row or column of 1 to 8 values, in J/K. |
+  | `g_out` | Node conductances to outside, one row or column, in W/K. |
+  | `g` | Symmetric node-to-node conductance matrix with zero diagonal, in W/K. |
+  | `dt` | Time step, finite, in s. |
+  | `state` | Node temperatures at the start of the step, one row or column, in degrees. |
+  | `t_out` | Outside temperature, finite, in degrees. |
+  | `heat` | Node heat inputs, one row or column, in W. |
+
+- **Errors:** `#NUM!` when an input is not valid or the result has no finite value. `#VALUE!` when a range has the wrong shape.
+
+- **Example:**
+
+  ```text
+  =ENERGYBASIC.RC_NETWORK_STEP_EXACT({1000000;2000000},{10;20},{0,30;30,0},3600,{10;10},0,{100;0})
+  9.98200213457, 9.65540186755
+  ```
+
+### `RC_NETWORK_STEP_CN`
+
+- **In plain words:** Steps an N-node RC network with the Crank-Nicolson scheme.
+- **Call:** `=ENERGYBASIC.RC_NETWORK_STEP_CN(capacitance, g_out, g, dt, state, t_out, heat)`
+- **Inputs:**
+
+  | Name | Meaning, unit and limits |
+  |---|---|
+  | `capacitance` | Node heat capacities, one row or column of 1 to 8 values, in J/K. |
+  | `g_out` | Node conductances to outside, one row or column, in W/K. |
+  | `g` | Symmetric node-to-node conductance matrix with zero diagonal, in W/K. |
+  | `dt` | Time step, finite, in s. |
+  | `state` | Node temperatures at the start of the step, one row or column, in degrees. |
+  | `t_out` | Outside temperature, finite, in degrees. |
+  | `heat` | Node heat inputs, one row or column, in W. |
+
+- **Errors:** `#NUM!` when an input is not valid or the result has no finite value. `#VALUE!` when a range has the wrong shape.
+
+- **Example:**
+
+  ```text
+  =ENERGYBASIC.RC_NETWORK_STEP_CN({1000000;2000000},{10;20},{0,30;30,0},3600,{10;10},0,{100;0})
+  9.98262396070, 9.65505344205
+  ```
 
 ## Errors
 

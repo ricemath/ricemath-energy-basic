@@ -1,5 +1,5 @@
 function [value, err] = two_node_simulate(net, dt, state, t_out, q_air, q_mass)
-% TWO_NODE_SIMULATE Calls core `two_node_simulate`; output buffers follow core write semantics; lengths count records..
+% TWO_NODE_SIMULATE Calls core `two_node_simulate`; output buffers follow core write semantics; lengths count records.
 % Usage: value = ricemath.energybasic.two_node_simulate(net, dt, state, t_out, q_air, q_mass)
 % Calls core `two_node_simulate`; output buffers follow core write semantics; lengths count
 % records.
