@@ -1,0 +1,1221 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_ACCESS_SUBPROGRAMS
+RV NO_ALLOCATORS
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_DISPATCH
+RV NO_DISPATCHING_CALLS
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTION_PROPAGATION
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_IO
+RV NO_IMPLICIT_CONDITIONALS
+RV NO_LOCAL_ALLOCATORS
+RV NO_NESTED_FINALIZATION
+RV NO_SECONDARY_STACK
+RV NO_STANDARD_STORAGE_POOLS
+RV NO_STREAMS
+RV NO_UNCHECKED_ACCESS
+RV NO_DEFAULT_INITIALIZATION
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_ATTRIBUTES
+RV NO_IMPLEMENTATION_PRAGMAS
+RV NO_IMPLICIT_ALIASING
+RV NO_IMPLICIT_LOOPS
+RV NO_ELABORATION_CODE
+
+U daily_fit_tests%b	daily_fit_tests.adb	2dc950dd OO PF PK
+W ada%s			ada.ads			ada.ali
+W ada.characters%s	a-charac.ads		a-charac.ali
+W ada.characters.latin_1%s  a-chlat1.ads	a-chlat1.ali
+W ada.containers%s	a-contai.ads		a-contai.ali
+Z ada.containers.generic_array_sort%s
+Z ada.containers.helpers%s  a-conhel.adb	a-conhel.ali
+Z ada.exceptions%s	a-except.adb		a-except.ali
+Z ada.finalization%s	a-finali.ads		a-finali.ali
+Z ada.iterator_interfaces%s
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+Z ada.streams%s		a-stream.adb		a-stream.ali
+W ada.strings%s		a-string.ads		a-string.ali
+W ada.strings.fixed%s	a-strfix.adb		a-strfix.ali
+W ada.strings.maps%s	a-strmap.adb		a-strmap.ali
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+Z ada.tags%s		a-tags.adb		a-tags.ali
+W ada.text_io%s		a-textio.adb		a-textio.ali
+Z ada.unchecked_deallocation%s
+W aunit%s		aunit.adb		aunit.ali
+W aunit.assertions%s	aunit-assertions.adb	aunit-assertions.ali
+W fixture_support%s	fixture_support.adb	fixture_support.ali  AD
+Z fixture_support%b	fixture_support.adb	fixture_support.ali  ED
+W ricemath_energy_basic%s  ricemath_energy_basic.adb  ricemath_energy_basic.ali
+W ricemath_energy_basic.f32_daily_fit%s  ricemath_energy_basic-f32_daily_fit.ads  ricemath_energy_basic-f32_daily_fit.ali  AD
+W ricemath_energy_basic.f64_daily_fit%s  ricemath_energy_basic-f64_daily_fit.ads  ricemath_energy_basic-f64_daily_fit.ali  AD
+W ricemath_energy_basic.generic_daily%s  ricemath_energy_basic-generic_daily.adb  ricemath_energy_basic-generic_daily.ali
+W ricemath_energy_basic.generic_fit%s  ricemath_energy_basic-generic_fit.adb  ricemath_energy_basic-generic_fit.ali
+Z system%s		system.ads		system.ali
+Z system.assertions%s	s-assert.adb		s-assert.ali
+Z system.exn_flt%s	s-exnflt.ads		s-exnflt.ali
+Z system.exn_lflt%s	s-exnlfl.ads		s-exnlfl.ali
+Z system.fat_flt%s	s-fatflt.ads		s-fatflt.ali
+Z system.fat_lflt%s	s-fatlfl.ads		s-fatlfl.ali
+Z system.finalization_masters%s  s-finmas.adb	s-finmas.ali
+Z system.img_flt%s	s-imgflt.ads		s-imgflt.ali
+Z system.img_int%s	s-imgint.ads		s-imgint.ali
+Z system.img_lflt%s	s-imglfl.ads		s-imglfl.ali
+Z system.pool_global%s	s-pooglo.adb		s-pooglo.ali
+Z system.put_images%s	s-putima.adb		s-putima.ali
+Z system.return_stack%s	s-retsta.ads		s-retsta.ali
+Z system.secondary_stack%s  s-secsta.adb	s-secsta.ali
+Z system.soft_links%s	s-soflin.adb		s-soflin.ali
+Z system.standard_library%s  s-stalib.adb	s-stalib.ali
+Z system.storage_elements%s  s-stoele.ads	s-stoele.ali
+Z system.storage_pools%s  s-stopoo.adb		s-stopoo.ali
+Z system.storage_pools.subpools%s  s-stposu.adb	s-stposu.ali
+Z system.stream_attributes%s  s-stratt.adb	s-stratt.ali
+Z system.val_int%s	s-valint.ads		s-valint.ali
+Z system.val_lflt%s	s-vallfl.ads		s-vallfl.ali
+Z system.wch_stw%s	s-wchstw.adb		s-wchstw.ali
+
+U daily_fit_tests%s	daily_fit_tests.ads	d0319669 EE NE OO PK
+Z ada.strings.text_buffers%s  a-sttebu.adb	a-sttebu.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-assert.ads		20250523110204 ba465f5c ada.assertions%s
+D a-calend.ads		20261209135821 478f26d5 ada.calendar%s
+D a-charac.ads		20250523110204 2d3ec45b ada.characters%s
+D a-chlat1.ads		20250523110204 e0d72e76 ada.characters.latin_1%s
+D a-contai.ads		20250523110204 61e5e089 ada.containers%s
+D a-cgarso.ads		20250523110204 9129bfa8 ada.containers.generic_array_sort%s
+D a-conhel.ads		20250523110204 46fe1ce3 ada.containers.helpers%s
+D a-conhel.adb		20250523110204 854d323e ada.containers.helpers%b
+D a-coinve.ads		20250523110204 728ad523 ada.containers.indefinite_vectors%s
+D a-convec.ads		20250523110204 91fb49f3 ada.containers.vectors%s
+D a-convec.adb		20250523110204 b2ed0168 ada.containers.vectors%b
+D a-except.ads		20250523110204 e7970cd9 ada.exceptions%s
+D a-finali.ads		20250523110204 bf4f806b ada.finalization%s
+D a-inteio.ads		20250523110204 f64b89a4 ada.integer_text_io%s
+D a-ioexce.ads		20250523110204 40018c65 ada.io_exceptions%s
+D a-iteint.ads		20250523110204 49a8bee2 ada.iterator_interfaces%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-stream.ads		20250523110204 119b8fb3 ada.streams%s
+D a-string.ads		20250523110204 90ac6797 ada.strings%s
+D a-strfix.ads		20250523110204 100e0a05 ada.strings.fixed%s
+D a-strmap.ads		20250523110204 1f91ebb6 ada.strings.maps%s
+D a-strsea.ads		20250523110204 2b7aab86 ada.strings.search%s
+D a-sttebu.ads		20250523110204 f1ad67a2 ada.strings.text_buffers%s
+D a-strunb.ads		20250523110204 98c60381 ada.strings.unbounded%s
+D a-stuten.ads		20250523110204 c6ced0ae ada.strings.utf_encoding%s
+D a-tags.ads		20250523110204 9eaa38c6 ada.tags%s
+D a-textio.ads		20250523110204 34ef47de ada.text_io%s
+D a-tiinio.ads		20250523110204 76699c8f ada.text_io.integer_io%s
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D a-uncdea.ads		20250523110204 c3a8ac65 ada.unchecked_deallocation%s
+D ada_containers.ads	20240312145141 11329e00 ada_containers%s
+D ada_containers-aunit_lists.ads  20240312145141 d9ebc89a ada_containers.aunit_lists%s
+D aunit.ads		20240312145141 76cdf7c6 aunit%s
+D aunit-assertions.ads	20240312145141 b7f9ecd6 aunit.assertions%s
+D aunit-io.ads		20240312145141 fb5ed18b aunit.io%s
+D aunit-test_results.ads  20240312145141 b44de7dc aunit.test_results%s
+D aunit-tests.ads	20240312145141 1da11d49 aunit.tests%s
+D aunit-time_measure.ads  20240312145141 d9c247b0 aunit.time_measure%s
+D daily_fit_tests.ads	20261215153554 d0319669 daily_fit_tests%s
+D daily_fit_tests.adb	20261215153554 b02b3193 daily_fit_tests%b
+D fixture_support.ads	20261215153554 28d9bfc9 fixture_support%s
+D fixture_support.adb	20261215153554 b7977356 fixture_support%b
+D gnat.ads		20250523110204 b5988c27 gnat%s
+D g-souinf.ads		20250523110204 470146ee gnat.source_info%s
+D interfac.ads		20250523110204 9111f9c1 interfaces%s
+D i-c.ads		20250523110204 aac316ce interfaces.c%s
+D i-cstrea.ads		20250523110204 ffd01b9d interfaces.c_streams%s
+D ricemath_energy_basic.ads  20261215153554 a57c97da ricemath_energy_basic%s
+D ricemath_energy_basic.adb  20261215153554 fb5293b8 ricemath_energy_basic%b
+D ricemath_energy_basic-f32_daily_fit.ads  20261215153554 cb66a2d4 ricemath_energy_basic.f32_daily_fit%s
+D ricemath_energy_basic-f64_daily_fit.ads  20261215153554 0846aa8d ricemath_energy_basic.f64_daily_fit%s
+D ricemath_energy_basic-generic_daily.ads  20261215153554 b58f2868 ricemath_energy_basic.generic_daily%s
+D ricemath_energy_basic-generic_daily.adb  20261215153554 5b2ac650 ricemath_energy_basic.generic_daily%b
+D ricemath_energy_basic-generic_fit.ads  20261215153554 7ffb0c12 ricemath_energy_basic.generic_fit%s
+D ricemath_energy_basic-generic_fit.adb  20261215153554 3064c052 ricemath_energy_basic.generic_fit%b
+D system.ads		20250523110204 14286b0f system%s
+D s-assert.ads		20250523110204 9c4520c7 system.assertions%s
+D s-atocou.ads		20250523110204 dc18efc3 system.atomic_counters%s
+D s-atocou.adb		20250523110204 6fe685de system.atomic_counters%b
+D s-atopri.ads		20250523110204 e19c1d89 system.atomic_primitives%s
+D s-crtl.ads		20250523110204 beb39b9e system.crtl%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-exnflt.ads		20250523110204 84371ff2 system.exn_flt%s
+D s-exnlfl.ads		20250523110204 3a76fe2b system.exn_lflt%s
+D s-exponr.ads		20250523110204 2127300b system.exponr%s
+D s-fatflt.ads		20250523110204 11beb392 system.fat_flt%s
+D s-fatgen.ads		20250523110204 d28c6cfe system.fat_gen%s
+D s-fatlfl.ads		20250523110204 378cba9f system.fat_lflt%s
+D s-ficobl.ads		20250523110204 dc5161d4 system.file_control_block%s
+D s-finmas.ads		20250523110204 28987ac5 system.finalization_masters%s
+D s-finroo.ads		20250523110204 4ff27390 system.finalization_root%s
+D s-imagei.ads		20250523110204 5e131ce0 system.image_i%s
+D s-imager.ads		20250523110204 45c7157d system.image_r%s
+D s-imageu.ads		20250523110204 b0b50650 system.image_u%s
+D s-imgflt.ads		20250523110204 d12816b5 system.img_flt%s
+D s-imgint.ads		20250523110204 67e4edfb system.img_int%s
+D s-imglfl.ads		20250523110204 941be202 system.img_lflt%s
+D s-imgllu.ads		20250523110204 55ba53d8 system.img_llu%s
+D s-imguns.ads		20250523110204 c4e23690 system.img_uns%s
+D s-memory.ads		20250523110204 18949c1a system.memory%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-pooglo.ads		20250523110204 91708d21 system.pool_global%s
+D s-powflt.ads		20250523110204 a51ab9b8 system.powten_flt%s
+D s-powlfl.ads		20250523110204 ac0852c8 system.powten_lflt%s
+D s-putima.ads		20250523110204 17291fe4 system.put_images%s
+D s-retsta.ads		20250523110204 0f6b06cb system.return_stack%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-soflin.ads		20250523110204 df77073e system.soft_links%s
+D s-stache.ads		20250523110204 0b81c1fe system.stack_checking%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stalib.adb		20250523110204 eb464a47 system.standard_library%b
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-stopoo.ads		20250523110204 e9fa2dd8 system.storage_pools%s
+D s-stposu.ads		20250523110204 e251976f system.storage_pools.subpools%s
+D s-stratt.ads		20250523110204 a1861007 system.stream_attributes%s
+D s-traent.ads		20250523110204 c81cbf8c system.traceback_entries%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+D s-valint.ads		20250523110204 8bab724f system.val_int%s
+D s-vallfl.ads		20250523110204 944236a7 system.val_lflt%s
+D s-valrea.ads		20250523110204 f0598c00 system.val_real%s
+D s-valspe.ads		20250523110204 b0fcd073 system.val_spec%s
+D s-valuns.ads		20250523110204 f7ddb71d system.val_uns%s
+D s-valuei.ads		20250523110204 d9377ca5 system.value_i%s
+D s-vaispe.ads		20250523110204 8280550e system.value_i_spec%s
+D s-valueu.ads		20250523110204 a38d32a6 system.value_u%s
+D s-vauspe.ads		20250523110204 89269ba5 system.value_u_spec%s
+D s-vs_int.ads		20250523110204 06b6b724 system.vs_int%s
+D s-vs_llu.ads		20250523110204 8f3536c5 system.vs_llu%s
+D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
+D s-wchcon.ads		20250523110204 d9032363 system.wch_con%s
+D s-wchstw.ads		20250523110204 2d112c01 system.wch_stw%s
+G a e
+G c b b b [b daily_fit_tests 11 1 none]
+G c Z s b [replay daily_fit_tests 4 14 none]
+G c Z s b [properties daily_fit_tests 6 14 none]
+G c Z b b [replay daily_fit_tests__narrow 17 17 186_4]
+G c Z b b [properties daily_fit_tests__narrow 18 17 186_4]
+G c Z b b [has_element daily_fit_tests__narrow__r__numbers 115 13 26_7_21_7_186_4]
+G c Z b b [empty daily_fit_tests__narrow__r__numbers 125 13 26_7_21_7_186_4]
+G c Z b b [Oeq daily_fit_tests__narrow__r__numbers 127 24 26_7_21_7_186_4]
+G c Z b b [to_vector daily_fit_tests__narrow__r__numbers 136 13 26_7_21_7_186_4]
+G c Z b b [to_vector daily_fit_tests__narrow__r__numbers 139 13 26_7_21_7_186_4]
+G c Z b b [Oconcat daily_fit_tests__narrow__r__numbers 145 13 26_7_21_7_186_4]
+G c Z b b [Oconcat daily_fit_tests__narrow__r__numbers 149 13 26_7_21_7_186_4]
+G c Z b b [Oconcat daily_fit_tests__narrow__r__numbers 153 13 26_7_21_7_186_4]
+G c Z b b [Oconcat daily_fit_tests__narrow__r__numbers 157 13 26_7_21_7_186_4]
+G c Z b b [capacity daily_fit_tests__narrow__r__numbers 161 13 26_7_21_7_186_4]
+G c Z b b [reserve_capacity daily_fit_tests__narrow__r__numbers 164 14 26_7_21_7_186_4]
+G c Z b b [length daily_fit_tests__narrow__r__numbers 175 13 26_7_21_7_186_4]
+G c Z b b [set_length daily_fit_tests__narrow__r__numbers 178 14 26_7_21_7_186_4]
+G c Z b b [is_empty daily_fit_tests__narrow__r__numbers 187 13 26_7_21_7_186_4]
+G c Z b b [clear daily_fit_tests__narrow__r__numbers 190 14 26_7_21_7_186_4]
+G c Z b b [to_cursor daily_fit_tests__narrow__r__numbers 194 13 26_7_21_7_186_4]
+G c Z b b [to_index daily_fit_tests__narrow__r__numbers 201 13 26_7_21_7_186_4]
+G c Z b b [element daily_fit_tests__narrow__r__numbers 206 13 26_7_21_7_186_4]
+G c Z b b [element daily_fit_tests__narrow__r__numbers 213 13 26_7_21_7_186_4]
+G c Z b b [replace_element daily_fit_tests__narrow__r__numbers 217 14 26_7_21_7_186_4]
+G c Z b b [replace_element daily_fit_tests__narrow__r__numbers 228 14 26_7_21_7_186_4]
+G c Z b b [query_element daily_fit_tests__narrow__r__numbers 239 14 26_7_21_7_186_4]
+G c Z b b [query_element daily_fit_tests__narrow__r__numbers 250 14 26_7_21_7_186_4]
+G c Z b b [update_element daily_fit_tests__narrow__r__numbers 259 14 26_7_21_7_186_4]
+G c Z b b [update_element daily_fit_tests__narrow__r__numbers 276 14 26_7_21_7_186_4]
+G c Z b b [constant_reference daily_fit_tests__narrow__r__numbers 303 13 26_7_21_7_186_4]
+G c Z b b [reference daily_fit_tests__narrow__r__numbers 308 13 26_7_21_7_186_4]
+G c Z b b [constant_reference daily_fit_tests__narrow__r__numbers 313 13 26_7_21_7_186_4]
+G c Z b b [reference daily_fit_tests__narrow__r__numbers 318 13 26_7_21_7_186_4]
+G c Z b b [assign daily_fit_tests__narrow__r__numbers 323 14 26_7_21_7_186_4]
+G c Z b b [copy daily_fit_tests__narrow__r__numbers 325 13 26_7_21_7_186_4]
+G c Z b b [move daily_fit_tests__narrow__r__numbers 327 14 26_7_21_7_186_4]
+G c Z b b [new_vector daily_fit_tests__narrow__r__numbers 333 13 26_7_21_7_186_4]
+G c Z b b [insert_vector daily_fit_tests__narrow__r__numbers 337 14 26_7_21_7_186_4]
+G c Z b b [insert_vector daily_fit_tests__narrow__r__numbers 361 14 26_7_21_7_186_4]
+G c Z b b [insert_vector daily_fit_tests__narrow__r__numbers 378 14 26_7_21_7_186_4]
+G c Z b b [insert daily_fit_tests__narrow__r__numbers 396 14 26_7_21_7_186_4]
+G c Z b b [insert daily_fit_tests__narrow__r__numbers 404 14 26_7_21_7_186_4]
+G c Z b b [insert daily_fit_tests__narrow__r__numbers 412 14 26_7_21_7_186_4]
+G c Z b b [insert daily_fit_tests__narrow__r__numbers 421 14 26_7_21_7_186_4]
+G c Z b b [insert daily_fit_tests__narrow__r__numbers 438 14 26_7_21_7_186_4]
+G c Z b b [prepend_vector daily_fit_tests__narrow__r__numbers 449 14 26_7_21_7_186_4]
+G c Z b b [prepend daily_fit_tests__narrow__r__numbers 459 14 26_7_21_7_186_4]
+G c Z b b [append_vector daily_fit_tests__narrow__r__numbers 466 14 26_7_21_7_186_4]
+G c Z b b [append daily_fit_tests__narrow__r__numbers 476 14 26_7_21_7_186_4]
+G c Z b b [append daily_fit_tests__narrow__r__numbers 483 14 26_7_21_7_186_4]
+G c Z b b [insert_space daily_fit_tests__narrow__r__numbers 486 14 26_7_21_7_186_4]
+G c Z b b [insert_space daily_fit_tests__narrow__r__numbers 503 14 26_7_21_7_186_4]
+G c Z b b [delete daily_fit_tests__narrow__r__numbers 514 14 26_7_21_7_186_4]
+G c Z b b [delete daily_fit_tests__narrow__r__numbers 524 14 26_7_21_7_186_4]
+G c Z b b [delete_first daily_fit_tests__narrow__r__numbers 533 14 26_7_21_7_186_4]
+G c Z b b [delete_last daily_fit_tests__narrow__r__numbers 538 14 26_7_21_7_186_4]
+G c Z b b [reverse_elements daily_fit_tests__narrow__r__numbers 546 14 26_7_21_7_186_4]
+G c Z b b [swap daily_fit_tests__narrow__r__numbers 549 14 26_7_21_7_186_4]
+G c Z b b [swap daily_fit_tests__narrow__r__numbers 554 14 26_7_21_7_186_4]
+G c Z b b [first_index daily_fit_tests__narrow__r__numbers 560 13 26_7_21_7_186_4]
+G c Z b b [first daily_fit_tests__narrow__r__numbers 563 13 26_7_21_7_186_4]
+G c Z b b [first_element daily_fit_tests__narrow__r__numbers 567 13 26_7_21_7_186_4]
+G c Z b b [last_index daily_fit_tests__narrow__r__numbers 570 13 26_7_21_7_186_4]
+G c Z b b [last daily_fit_tests__narrow__r__numbers 574 13 26_7_21_7_186_4]
+G c Z b b [last_element daily_fit_tests__narrow__r__numbers 578 13 26_7_21_7_186_4]
+G c Z b b [next daily_fit_tests__narrow__r__numbers 581 13 26_7_21_7_186_4]
+G c Z b b [next daily_fit_tests__narrow__r__numbers 587 14 26_7_21_7_186_4]
+G c Z b b [previous daily_fit_tests__narrow__r__numbers 590 13 26_7_21_7_186_4]
+G c Z b b [previous daily_fit_tests__narrow__r__numbers 596 14 26_7_21_7_186_4]
+G c Z b b [find_index daily_fit_tests__narrow__r__numbers 599 13 26_7_21_7_186_4]
+G c Z b b [find daily_fit_tests__narrow__r__numbers 609 13 26_7_21_7_186_4]
+G c Z b b [reverse_find_index daily_fit_tests__narrow__r__numbers 623 13 26_7_21_7_186_4]
+G c Z b b [reverse_find daily_fit_tests__narrow__r__numbers 635 13 26_7_21_7_186_4]
+G c Z b b [contains daily_fit_tests__narrow__r__numbers 649 13 26_7_21_7_186_4]
+G c Z b b [iterate daily_fit_tests__narrow__r__numbers 654 14 26_7_21_7_186_4]
+G c Z b b [reverse_iterate daily_fit_tests__narrow__r__numbers 662 14 26_7_21_7_186_4]
+G c Z b b [iterate daily_fit_tests__narrow__r__numbers 669 13 26_7_21_7_186_4]
+G c Z b b [iterate daily_fit_tests__narrow__r__numbers 672 13 26_7_21_7_186_4]
+G c Z b b [adjust daily_fit_tests__narrow__r__numbers__implementation 90 28 726_4_26_7_21_7_186_4]
+G c Z b b [finalize daily_fit_tests__narrow__r__numbers__implementation 93 28 726_4_26_7_21_7_186_4]
+G c Z b b [zero_counts daily_fit_tests__narrow__r__numbers__implementation 96 17 726_4_26_7_21_7_186_4]
+G c Z b b [busy daily_fit_tests__narrow__r__numbers__implementation 100 17 726_4_26_7_21_7_186_4]
+G c Z b b [unbusy daily_fit_tests__narrow__r__numbers__implementation 104 17 726_4_26_7_21_7_186_4]
+G c Z b b [lock daily_fit_tests__narrow__r__numbers__implementation 108 17 726_4_26_7_21_7_186_4]
+G c Z b b [unlock daily_fit_tests__narrow__r__numbers__implementation 112 17 726_4_26_7_21_7_186_4]
+G c Z b b [tc_check daily_fit_tests__narrow__r__numbers__implementation 116 17 726_4_26_7_21_7_186_4]
+G c Z b b [te_check daily_fit_tests__narrow__r__numbers__implementation 120 17 726_4_26_7_21_7_186_4]
+G c Z b b [is_busy daily_fit_tests__narrow__r__numbers__implementation 136 16 726_4_26_7_21_7_186_4]
+G c Z b b [is_locked daily_fit_tests__narrow__r__numbers__implementation 140 16 726_4_26_7_21_7_186_4]
+G c Z b b [initialize daily_fit_tests__narrow__r__numbers__implementation 161 28 726_4_26_7_21_7_186_4]
+G c Z b b [finalize daily_fit_tests__narrow__r__numbers__implementation 162 28 726_4_26_7_21_7_186_4]
+G c Z b b [initialize daily_fit_tests__narrow__r__numbers__implementation 167 28 726_4_26_7_21_7_186_4]
+G c Z b b [finalize daily_fit_tests__narrow__r__numbers__implementation 168 28 726_4_26_7_21_7_186_4]
+G c Z b b [reference_control_typeDA daily_fit_tests__narrow__r__numbers__implementation 84 12 726_4_26_7_21_7_186_4]
+G c Z b b [reference_control_typeDF daily_fit_tests__narrow__r__numbers__implementation 84 12 726_4_26_7_21_7_186_4]
+G c Z b b [reference_control_typeIP daily_fit_tests__narrow__r__numbers__implementation 84 12 726_4_26_7_21_7_186_4]
+G c Z b b [with_busyDF daily_fit_tests__narrow__r__numbers__implementation 158 12 726_4_26_7_21_7_186_4]
+G c Z b b [with_busyIP daily_fit_tests__narrow__r__numbers__implementation 158 12 726_4_26_7_21_7_186_4]
+G c Z b b [with_lockDF daily_fit_tests__narrow__r__numbers__implementation 164 12 726_4_26_7_21_7_186_4]
+G c Z b b [with_lockIP daily_fit_tests__narrow__r__numbers__implementation 164 12 726_4_26_7_21_7_186_4]
+G c Z b b [put_image daily_fit_tests__narrow__r__numbers 747 14 26_7_21_7_186_4]
+G c Z b b [adjust daily_fit_tests__narrow__r__numbers 750 25 26_7_21_7_186_4]
+G c Z b b [finalize daily_fit_tests__narrow__r__numbers 751 25 26_7_21_7_186_4]
+G c Z b b [write daily_fit_tests__narrow__r__numbers 753 14 26_7_21_7_186_4]
+G c Z b b [read daily_fit_tests__narrow__r__numbers 759 14 26_7_21_7_186_4]
+G c Z b b [read daily_fit_tests__narrow__r__numbers 773 14 26_7_21_7_186_4]
+G c Z b b [write daily_fit_tests__narrow__r__numbers 779 14 26_7_21_7_186_4]
+G c Z b b [write daily_fit_tests__narrow__r__numbers 798 14 26_7_21_7_186_4]
+G c Z b b [read daily_fit_tests__narrow__r__numbers 804 14 26_7_21_7_186_4]
+G c Z b b [write daily_fit_tests__narrow__r__numbers 820 14 26_7_21_7_186_4]
+G c Z b b [read daily_fit_tests__narrow__r__numbers 826 14 26_7_21_7_186_4]
+G c Z b b [pseudo_reference daily_fit_tests__narrow__r__numbers 840 13 26_7_21_7_186_4]
+G c Z b b [get_element_access daily_fit_tests__narrow__r__numbers 849 13 26_7_21_7_186_4]
+G c Z b b [cursorIP daily_fit_tests__narrow__r__numbers 768 9 26_7_21_7_186_4]
+G c Z b b [vectorDA daily_fit_tests__narrow__r__numbers 741 9 26_7_21_7_186_4]
+G c Z b b [vectorDF daily_fit_tests__narrow__r__numbers 741 9 26_7_21_7_186_4]
+G c Z b b [vectorIP daily_fit_tests__narrow__r__numbers 741 9 26_7_21_7_186_4]
+G c Z b b [finalize daily_fit_tests__narrow__r__numbers 865 25 26_7_21_7_186_4]
+G c Z b b [first daily_fit_tests__narrow__r__numbers 867 24 26_7_21_7_186_4]
+G c Z b b [last daily_fit_tests__narrow__r__numbers 868 24 26_7_21_7_186_4]
+G c Z b b [next daily_fit_tests__narrow__r__numbers 870 24 26_7_21_7_186_4]
+G c Z b b [previous daily_fit_tests__narrow__r__numbers 874 24 26_7_21_7_186_4]
+G c Z b b [constant_reference_typeDI daily_fit_tests__narrow__r__numbers 788 9 26_7_21_7_186_4]
+G c Z b b [constant_reference_typeDA daily_fit_tests__narrow__r__numbers 788 9 26_7_21_7_186_4]
+G c Z b b [constant_reference_typeDF daily_fit_tests__narrow__r__numbers 788 9 26_7_21_7_186_4]
+G c Z b b [constant_reference_typeIP daily_fit_tests__narrow__r__numbers 788 9 26_7_21_7_186_4]
+G c Z b b [reference_typeDI daily_fit_tests__narrow__r__numbers 810 9 26_7_21_7_186_4]
+G c Z b b [reference_typeDA daily_fit_tests__narrow__r__numbers 810 9 26_7_21_7_186_4]
+G c Z b b [reference_typeDF daily_fit_tests__narrow__r__numbers 810 9 26_7_21_7_186_4]
+G c Z b b [reference_typeIP daily_fit_tests__narrow__r__numbers 810 9 26_7_21_7_186_4]
+G c Z b b [elements_arrayIP daily_fit_tests__narrow__r__numbers 729 9 26_7_21_7_186_4]
+G c Z b b [elements_typeIP daily_fit_tests__narrow__r__numbers 732 9 26_7_21_7_186_4]
+G c Z b b [iteratorDF daily_fit_tests__narrow__r__numbers 857 9 26_7_21_7_186_4]
+G c Z b b [iteratorIP daily_fit_tests__narrow__r__numbers 857 9 26_7_21_7_186_4]
+G c Z b b [free daily_fit_tests__narrow__r__numbers 44 14 26_7_21_7_186_4]
+G c Z b b [append_slow_path daily_fit_tests__narrow__r__numbers 47 14 26_7_21_7_186_4]
+G c Z b b [has_element daily_fit_tests__narrow__r__lists 115 13 27_7_21_7_186_4]
+G c Z b b [empty daily_fit_tests__narrow__r__lists 125 13 27_7_21_7_186_4]
+G c Z b b [Oeq daily_fit_tests__narrow__r__lists 127 24 27_7_21_7_186_4]
+G c Z b b [to_vector daily_fit_tests__narrow__r__lists 136 13 27_7_21_7_186_4]
+G c Z b b [to_vector daily_fit_tests__narrow__r__lists 139 13 27_7_21_7_186_4]
+G c Z b b [Oconcat daily_fit_tests__narrow__r__lists 145 13 27_7_21_7_186_4]
+G c Z b b [Oconcat daily_fit_tests__narrow__r__lists 149 13 27_7_21_7_186_4]
+G c Z b b [Oconcat daily_fit_tests__narrow__r__lists 153 13 27_7_21_7_186_4]
+G c Z b b [Oconcat daily_fit_tests__narrow__r__lists 157 13 27_7_21_7_186_4]
+G c Z b b [capacity daily_fit_tests__narrow__r__lists 161 13 27_7_21_7_186_4]
+G c Z b b [reserve_capacity daily_fit_tests__narrow__r__lists 164 14 27_7_21_7_186_4]
+G c Z b b [length daily_fit_tests__narrow__r__lists 175 13 27_7_21_7_186_4]
+G c Z b b [set_length daily_fit_tests__narrow__r__lists 178 14 27_7_21_7_186_4]
+G c Z b b [is_empty daily_fit_tests__narrow__r__lists 187 13 27_7_21_7_186_4]
+G c Z b b [clear daily_fit_tests__narrow__r__lists 190 14 27_7_21_7_186_4]
+G c Z b b [to_cursor daily_fit_tests__narrow__r__lists 194 13 27_7_21_7_186_4]
+G c Z b b [to_index daily_fit_tests__narrow__r__lists 201 13 27_7_21_7_186_4]
+G c Z b b [element daily_fit_tests__narrow__r__lists 206 13 27_7_21_7_186_4]
+G c Z b b [element daily_fit_tests__narrow__r__lists 213 13 27_7_21_7_186_4]
+G c Z b b [replace_element daily_fit_tests__narrow__r__lists 217 14 27_7_21_7_186_4]
+G c Z b b [replace_element daily_fit_tests__narrow__r__lists 228 14 27_7_21_7_186_4]
+G c Z b b [query_element daily_fit_tests__narrow__r__lists 239 14 27_7_21_7_186_4]
+G c Z b b [query_element daily_fit_tests__narrow__r__lists 250 14 27_7_21_7_186_4]
+G c Z b b [update_element daily_fit_tests__narrow__r__lists 259 14 27_7_21_7_186_4]
+G c Z b b [update_element daily_fit_tests__narrow__r__lists 276 14 27_7_21_7_186_4]
+G c Z b b [constant_reference daily_fit_tests__narrow__r__lists 303 13 27_7_21_7_186_4]
+G c Z b b [reference daily_fit_tests__narrow__r__lists 308 13 27_7_21_7_186_4]
+G c Z b b [constant_reference daily_fit_tests__narrow__r__lists 313 13 27_7_21_7_186_4]
+G c Z b b [reference daily_fit_tests__narrow__r__lists 318 13 27_7_21_7_186_4]
+G c Z b b [assign daily_fit_tests__narrow__r__lists 323 14 27_7_21_7_186_4]
+G c Z b b [copy daily_fit_tests__narrow__r__lists 325 13 27_7_21_7_186_4]
+G c Z b b [move daily_fit_tests__narrow__r__lists 327 14 27_7_21_7_186_4]
+G c Z b b [new_vector daily_fit_tests__narrow__r__lists 333 13 27_7_21_7_186_4]
+G c Z b b [insert_vector daily_fit_tests__narrow__r__lists 337 14 27_7_21_7_186_4]
+G c Z b b [insert_vector daily_fit_tests__narrow__r__lists 361 14 27_7_21_7_186_4]
+G c Z b b [insert_vector daily_fit_tests__narrow__r__lists 378 14 27_7_21_7_186_4]
+G c Z b b [insert daily_fit_tests__narrow__r__lists 396 14 27_7_21_7_186_4]
+G c Z b b [insert daily_fit_tests__narrow__r__lists 404 14 27_7_21_7_186_4]
+G c Z b b [insert daily_fit_tests__narrow__r__lists 412 14 27_7_21_7_186_4]
+G c Z b b [insert daily_fit_tests__narrow__r__lists 421 14 27_7_21_7_186_4]
+G c Z b b [insert daily_fit_tests__narrow__r__lists 438 14 27_7_21_7_186_4]
+G c Z b b [prepend_vector daily_fit_tests__narrow__r__lists 449 14 27_7_21_7_186_4]
+G c Z b b [prepend daily_fit_tests__narrow__r__lists 459 14 27_7_21_7_186_4]
+G c Z b b [append_vector daily_fit_tests__narrow__r__lists 466 14 27_7_21_7_186_4]
+G c Z b b [append daily_fit_tests__narrow__r__lists 476 14 27_7_21_7_186_4]
+G c Z b b [append daily_fit_tests__narrow__r__lists 483 14 27_7_21_7_186_4]
+G c Z b b [insert_space daily_fit_tests__narrow__r__lists 486 14 27_7_21_7_186_4]
+G c Z b b [insert_space daily_fit_tests__narrow__r__lists 503 14 27_7_21_7_186_4]
+G c Z b b [delete daily_fit_tests__narrow__r__lists 514 14 27_7_21_7_186_4]
+G c Z b b [delete daily_fit_tests__narrow__r__lists 524 14 27_7_21_7_186_4]
+G c Z b b [delete_first daily_fit_tests__narrow__r__lists 533 14 27_7_21_7_186_4]
+G c Z b b [delete_last daily_fit_tests__narrow__r__lists 538 14 27_7_21_7_186_4]
+G c Z b b [reverse_elements daily_fit_tests__narrow__r__lists 546 14 27_7_21_7_186_4]
+G c Z b b [swap daily_fit_tests__narrow__r__lists 549 14 27_7_21_7_186_4]
+G c Z b b [swap daily_fit_tests__narrow__r__lists 554 14 27_7_21_7_186_4]
+G c Z b b [first_index daily_fit_tests__narrow__r__lists 560 13 27_7_21_7_186_4]
+G c Z b b [first daily_fit_tests__narrow__r__lists 563 13 27_7_21_7_186_4]
+G c Z b b [first_element daily_fit_tests__narrow__r__lists 567 13 27_7_21_7_186_4]
+G c Z b b [last_index daily_fit_tests__narrow__r__lists 570 13 27_7_21_7_186_4]
+G c Z b b [last daily_fit_tests__narrow__r__lists 574 13 27_7_21_7_186_4]
+G c Z b b [last_element daily_fit_tests__narrow__r__lists 578 13 27_7_21_7_186_4]
+G c Z b b [next daily_fit_tests__narrow__r__lists 581 13 27_7_21_7_186_4]
+G c Z b b [next daily_fit_tests__narrow__r__lists 587 14 27_7_21_7_186_4]
+G c Z b b [previous daily_fit_tests__narrow__r__lists 590 13 27_7_21_7_186_4]
+G c Z b b [previous daily_fit_tests__narrow__r__lists 596 14 27_7_21_7_186_4]
+G c Z b b [find_index daily_fit_tests__narrow__r__lists 599 13 27_7_21_7_186_4]
+G c Z b b [find daily_fit_tests__narrow__r__lists 609 13 27_7_21_7_186_4]
+G c Z b b [reverse_find_index daily_fit_tests__narrow__r__lists 623 13 27_7_21_7_186_4]
+G c Z b b [reverse_find daily_fit_tests__narrow__r__lists 635 13 27_7_21_7_186_4]
+G c Z b b [contains daily_fit_tests__narrow__r__lists 649 13 27_7_21_7_186_4]
+G c Z b b [iterate daily_fit_tests__narrow__r__lists 654 14 27_7_21_7_186_4]
+G c Z b b [reverse_iterate daily_fit_tests__narrow__r__lists 662 14 27_7_21_7_186_4]
+G c Z b b [iterate daily_fit_tests__narrow__r__lists 669 13 27_7_21_7_186_4]
+G c Z b b [iterate daily_fit_tests__narrow__r__lists 672 13 27_7_21_7_186_4]
+G c Z b b [adjust daily_fit_tests__narrow__r__lists__implementation 90 28 726_4_27_7_21_7_186_4]
+G c Z b b [finalize daily_fit_tests__narrow__r__lists__implementation 93 28 726_4_27_7_21_7_186_4]
+G c Z b b [zero_counts daily_fit_tests__narrow__r__lists__implementation 96 17 726_4_27_7_21_7_186_4]
+G c Z b b [busy daily_fit_tests__narrow__r__lists__implementation 100 17 726_4_27_7_21_7_186_4]
+G c Z b b [unbusy daily_fit_tests__narrow__r__lists__implementation 104 17 726_4_27_7_21_7_186_4]
+G c Z b b [lock daily_fit_tests__narrow__r__lists__implementation 108 17 726_4_27_7_21_7_186_4]
+G c Z b b [unlock daily_fit_tests__narrow__r__lists__implementation 112 17 726_4_27_7_21_7_186_4]
+G c Z b b [tc_check daily_fit_tests__narrow__r__lists__implementation 116 17 726_4_27_7_21_7_186_4]
+G c Z b b [te_check daily_fit_tests__narrow__r__lists__implementation 120 17 726_4_27_7_21_7_186_4]
+G c Z b b [is_busy daily_fit_tests__narrow__r__lists__implementation 136 16 726_4_27_7_21_7_186_4]
+G c Z b b [is_locked daily_fit_tests__narrow__r__lists__implementation 140 16 726_4_27_7_21_7_186_4]
+G c Z b b [initialize daily_fit_tests__narrow__r__lists__implementation 161 28 726_4_27_7_21_7_186_4]
+G c Z b b [finalize daily_fit_tests__narrow__r__lists__implementation 162 28 726_4_27_7_21_7_186_4]
+G c Z b b [initialize daily_fit_tests__narrow__r__lists__implementation 167 28 726_4_27_7_21_7_186_4]
+G c Z b b [finalize daily_fit_tests__narrow__r__lists__implementation 168 28 726_4_27_7_21_7_186_4]
+G c Z b b [reference_control_typeDA daily_fit_tests__narrow__r__lists__implementation 84 12 726_4_27_7_21_7_186_4]
+G c Z b b [reference_control_typeDF daily_fit_tests__narrow__r__lists__implementation 84 12 726_4_27_7_21_7_186_4]
+G c Z b b [reference_control_typeIP daily_fit_tests__narrow__r__lists__implementation 84 12 726_4_27_7_21_7_186_4]
+G c Z b b [with_busyDF daily_fit_tests__narrow__r__lists__implementation 158 12 726_4_27_7_21_7_186_4]
+G c Z b b [with_busyIP daily_fit_tests__narrow__r__lists__implementation 158 12 726_4_27_7_21_7_186_4]
+G c Z b b [with_lockDF daily_fit_tests__narrow__r__lists__implementation 164 12 726_4_27_7_21_7_186_4]
+G c Z b b [with_lockIP daily_fit_tests__narrow__r__lists__implementation 164 12 726_4_27_7_21_7_186_4]
+G c Z b b [put_image daily_fit_tests__narrow__r__lists 747 14 27_7_21_7_186_4]
+G c Z b b [adjust daily_fit_tests__narrow__r__lists 750 25 27_7_21_7_186_4]
+G c Z b b [finalize daily_fit_tests__narrow__r__lists 751 25 27_7_21_7_186_4]
+G c Z b b [write daily_fit_tests__narrow__r__lists 753 14 27_7_21_7_186_4]
+G c Z b b [read daily_fit_tests__narrow__r__lists 759 14 27_7_21_7_186_4]
+G c Z b b [read daily_fit_tests__narrow__r__lists 773 14 27_7_21_7_186_4]
+G c Z b b [write daily_fit_tests__narrow__r__lists 779 14 27_7_21_7_186_4]
+G c Z b b [write daily_fit_tests__narrow__r__lists 798 14 27_7_21_7_186_4]
+G c Z b b [read daily_fit_tests__narrow__r__lists 804 14 27_7_21_7_186_4]
+G c Z b b [write daily_fit_tests__narrow__r__lists 820 14 27_7_21_7_186_4]
+G c Z b b [read daily_fit_tests__narrow__r__lists 826 14 27_7_21_7_186_4]
+G c Z b b [pseudo_reference daily_fit_tests__narrow__r__lists 840 13 27_7_21_7_186_4]
+G c Z b b [get_element_access daily_fit_tests__narrow__r__lists 849 13 27_7_21_7_186_4]
+G c Z b b [cursorIP daily_fit_tests__narrow__r__lists 768 9 27_7_21_7_186_4]
+G c Z b b [vectorDA daily_fit_tests__narrow__r__lists 741 9 27_7_21_7_186_4]
+G c Z b b [vectorDF daily_fit_tests__narrow__r__lists 741 9 27_7_21_7_186_4]
+G c Z b b [vectorIP daily_fit_tests__narrow__r__lists 741 9 27_7_21_7_186_4]
+G c Z b b [finalize daily_fit_tests__narrow__r__lists 865 25 27_7_21_7_186_4]
+G c Z b b [first daily_fit_tests__narrow__r__lists 867 24 27_7_21_7_186_4]
+G c Z b b [last daily_fit_tests__narrow__r__lists 868 24 27_7_21_7_186_4]
+G c Z b b [next daily_fit_tests__narrow__r__lists 870 24 27_7_21_7_186_4]
+G c Z b b [previous daily_fit_tests__narrow__r__lists 874 24 27_7_21_7_186_4]
+G c Z b b [constant_reference_typeDI daily_fit_tests__narrow__r__lists 788 9 27_7_21_7_186_4]
+G c Z b b [constant_reference_typeDA daily_fit_tests__narrow__r__lists 788 9 27_7_21_7_186_4]
+G c Z b b [constant_reference_typeDF daily_fit_tests__narrow__r__lists 788 9 27_7_21_7_186_4]
+G c Z b b [constant_reference_typeIP daily_fit_tests__narrow__r__lists 788 9 27_7_21_7_186_4]
+G c Z b b [reference_typeDI daily_fit_tests__narrow__r__lists 810 9 27_7_21_7_186_4]
+G c Z b b [reference_typeDA daily_fit_tests__narrow__r__lists 810 9 27_7_21_7_186_4]
+G c Z b b [reference_typeDF daily_fit_tests__narrow__r__lists 810 9 27_7_21_7_186_4]
+G c Z b b [reference_typeIP daily_fit_tests__narrow__r__lists 810 9 27_7_21_7_186_4]
+G c Z b b [elements_arrayIP daily_fit_tests__narrow__r__lists 729 9 27_7_21_7_186_4]
+G c Z b b [elements_arrayDI daily_fit_tests__narrow__r__lists 729 9 27_7_21_7_186_4]
+G c Z b b [elements_arrayDA daily_fit_tests__narrow__r__lists 729 9 27_7_21_7_186_4]
+G c Z b b [elements_arrayDF daily_fit_tests__narrow__r__lists 729 9 27_7_21_7_186_4]
+G c Z b b [elements_typeDI daily_fit_tests__narrow__r__lists 732 9 27_7_21_7_186_4]
+G c Z b b [elements_typeDF daily_fit_tests__narrow__r__lists 732 9 27_7_21_7_186_4]
+G c Z b b [elements_typeIP daily_fit_tests__narrow__r__lists 732 9 27_7_21_7_186_4]
+G c Z b b [iteratorDF daily_fit_tests__narrow__r__lists 857 9 27_7_21_7_186_4]
+G c Z b b [iteratorIP daily_fit_tests__narrow__r__lists 857 9 27_7_21_7_186_4]
+G c Z b b [free daily_fit_tests__narrow__r__lists 44 14 27_7_21_7_186_4]
+G c Z b b [append_slow_path daily_fit_tests__narrow__r__lists 47 14 27_7_21_7_186_4]
+G c Z b b [args daily_fit_tests__narrow__r 33 16 21_7_186_4]
+G c Z b b [slices daily_fit_tests__narrow__r 34 16 21_7_186_4]
+G c Z b b [replay daily_fit_tests__narrow__r 35 16 21_7_186_4]
+G c Z b b [resultIP daily_fit_tests__narrow__r 29 12 21_7_186_4]
+G c Z b b [sqrt daily_fit_tests__narrow__r__helpers__math 53 13 61_7_108_7_21_7_186_4]
+G c Z b b [log daily_fit_tests__narrow__r__helpers__math 76 13 61_7_108_7_21_7_186_4]
+G c Z b b [log daily_fit_tests__narrow__r__helpers__math 80 13 61_7_108_7_21_7_186_4]
+G c Z b b [exp daily_fit_tests__narrow__r__helpers__math 84 13 61_7_108_7_21_7_186_4]
+G c Z b b [Oexpon daily_fit_tests__narrow__r__helpers__math 87 13 61_7_108_7_21_7_186_4]
+G c Z b b [sin daily_fit_tests__narrow__r__helpers__math 95 13 61_7_108_7_21_7_186_4]
+G c Z b b [sin daily_fit_tests__narrow__r__helpers__math 100 13 61_7_108_7_21_7_186_4]
+G c Z b b [cos daily_fit_tests__narrow__r__helpers__math 105 13 61_7_108_7_21_7_186_4]
+G c Z b b [cos daily_fit_tests__narrow__r__helpers__math 110 13 61_7_108_7_21_7_186_4]
+G c Z b b [tan daily_fit_tests__narrow__r__helpers__math 115 13 61_7_108_7_21_7_186_4]
+G c Z b b [tan daily_fit_tests__narrow__r__helpers__math 118 13 61_7_108_7_21_7_186_4]
+G c Z b b [cot daily_fit_tests__narrow__r__helpers__math 123 13 61_7_108_7_21_7_186_4]
+G c Z b b [cot daily_fit_tests__narrow__r__helpers__math 126 13 61_7_108_7_21_7_186_4]
+G c Z b b [arcsin daily_fit_tests__narrow__r__helpers__math 132 13 61_7_108_7_21_7_186_4]
+G c Z b b [arcsin daily_fit_tests__narrow__r__helpers__math 136 13 61_7_108_7_21_7_186_4]
+G c Z b b [arccos daily_fit_tests__narrow__r__helpers__math 140 13 61_7_108_7_21_7_186_4]
+G c Z b b [arccos daily_fit_tests__narrow__r__helpers__math 144 13 61_7_108_7_21_7_186_4]
+G c Z b b [arctan daily_fit_tests__narrow__r__helpers__math 148 13 61_7_108_7_21_7_186_4]
+G c Z b b [arctan daily_fit_tests__narrow__r__helpers__math 155 13 61_7_108_7_21_7_186_4]
+G c Z b b [arccot daily_fit_tests__narrow__r__helpers__math 163 13 61_7_108_7_21_7_186_4]
+G c Z b b [arccot daily_fit_tests__narrow__r__helpers__math 170 13 61_7_108_7_21_7_186_4]
+G c Z b b [sinh daily_fit_tests__narrow__r__helpers__math 178 13 61_7_108_7_21_7_186_4]
+G c Z b b [cosh daily_fit_tests__narrow__r__helpers__math 181 13 61_7_108_7_21_7_186_4]
+G c Z b b [tanh daily_fit_tests__narrow__r__helpers__math 185 13 61_7_108_7_21_7_186_4]
+G c Z b b [coth daily_fit_tests__narrow__r__helpers__math 189 13 61_7_108_7_21_7_186_4]
+G c Z b b [arcsinh daily_fit_tests__narrow__r__helpers__math 193 13 61_7_108_7_21_7_186_4]
+G c Z b b [arccosh daily_fit_tests__narrow__r__helpers__math 196 13 61_7_108_7_21_7_186_4]
+G c Z b b [arctanh daily_fit_tests__narrow__r__helpers__math 201 13 61_7_108_7_21_7_186_4]
+G c Z b b [arccoth daily_fit_tests__narrow__r__helpers__math 205 13 61_7_108_7_21_7_186_4]
+G c Z b b [sin daily_fit_tests__narrow__r__helpers__math__aux 54 13 45_4_61_7_108_7_21_7_186_4]
+G c Z b b [cos daily_fit_tests__narrow__r__helpers__math__aux 63 13 45_4_61_7_108_7_21_7_186_4]
+G c Z b b [tan daily_fit_tests__narrow__r__helpers__math__aux 72 13 45_4_61_7_108_7_21_7_186_4]
+G c Z b b [exp daily_fit_tests__narrow__r__helpers__math__aux 81 13 45_4_61_7_108_7_21_7_186_4]
+G c Z b b [sqrt daily_fit_tests__narrow__r__helpers__math__aux 90 13 45_4_61_7_108_7_21_7_186_4]
+G c Z b b [log daily_fit_tests__narrow__r__helpers__math__aux 99 13 45_4_61_7_108_7_21_7_186_4]
+G c Z b b [acos daily_fit_tests__narrow__r__helpers__math__aux 108 13 45_4_61_7_108_7_21_7_186_4]
+G c Z b b [asin daily_fit_tests__narrow__r__helpers__math__aux 117 13 45_4_61_7_108_7_21_7_186_4]
+G c Z b b [atan daily_fit_tests__narrow__r__helpers__math__aux 126 13 45_4_61_7_108_7_21_7_186_4]
+G c Z b b [sinh daily_fit_tests__narrow__r__helpers__math__aux 135 13 45_4_61_7_108_7_21_7_186_4]
+G c Z b b [cosh daily_fit_tests__narrow__r__helpers__math__aux 144 13 45_4_61_7_108_7_21_7_186_4]
+G c Z b b [tanh daily_fit_tests__narrow__r__helpers__math__aux 153 13 45_4_61_7_108_7_21_7_186_4]
+G c Z b b [pow daily_fit_tests__narrow__r__helpers__math__aux 162 13 45_4_61_7_108_7_21_7_186_4]
+G c Z b b [exp_strict daily_fit_tests__narrow__r__helpers__math 65 13 61_7_108_7_21_7_186_4]
+G c Z b b [local_atan daily_fit_tests__narrow__r__helpers__math 69 13 61_7_108_7_21_7_186_4]
+G c Z b b [from_f64 daily_fit_tests__narrow__r__helpers 72 16 108_7_21_7_186_4]
+G c Z b b [to_f64 daily_fit_tests__narrow__r__helpers 74 16 108_7_21_7_186_4]
+G c Z b b [is_nan daily_fit_tests__narrow__r__helpers 76 16 108_7_21_7_186_4]
+G c Z b b [is_finite daily_fit_tests__narrow__r__helpers 78 16 108_7_21_7_186_4]
+G c Z b b [cbrt daily_fit_tests__narrow__r__helpers 81 16 108_7_21_7_186_4]
+G c Z b b [exp_m1 daily_fit_tests__narrow__r__helpers 87 16 108_7_21_7_186_4]
+G c Z b b [ln_1p daily_fit_tests__narrow__r__helpers 95 16 108_7_21_7_186_4]
+G c Z b b [convertR daily_fit_tests__narrow__r__convertGP4191 110 16 21_7_186_4]
+G c Z b b [convert daily_fit_tests__narrow__r 110 16 21_7_186_4]
+G c Z b b [check_row daily_fit_tests__narrow__r 131 16 21_7_186_4]
+G c Z b b [arr daily_fit_tests__narrow 27 16 186_4]
+G c Z b b [evaluate daily_fit_tests__narrow 34 16 186_4]
+G c Z b b [extra daily_fit_tests__narrow 53 17 186_4]
+G c Z b b [replay daily_fit_tests__wide 17 17 187_4]
+G c Z b b [properties daily_fit_tests__wide 18 17 187_4]
+G c Z b b [has_element daily_fit_tests__wide__r__numbers 115 13 26_7_21_7_187_4]
+G c Z b b [empty daily_fit_tests__wide__r__numbers 125 13 26_7_21_7_187_4]
+G c Z b b [Oeq daily_fit_tests__wide__r__numbers 127 24 26_7_21_7_187_4]
+G c Z b b [to_vector daily_fit_tests__wide__r__numbers 136 13 26_7_21_7_187_4]
+G c Z b b [to_vector daily_fit_tests__wide__r__numbers 139 13 26_7_21_7_187_4]
+G c Z b b [Oconcat daily_fit_tests__wide__r__numbers 145 13 26_7_21_7_187_4]
+G c Z b b [Oconcat daily_fit_tests__wide__r__numbers 149 13 26_7_21_7_187_4]
+G c Z b b [Oconcat daily_fit_tests__wide__r__numbers 153 13 26_7_21_7_187_4]
+G c Z b b [Oconcat daily_fit_tests__wide__r__numbers 157 13 26_7_21_7_187_4]
+G c Z b b [capacity daily_fit_tests__wide__r__numbers 161 13 26_7_21_7_187_4]
+G c Z b b [reserve_capacity daily_fit_tests__wide__r__numbers 164 14 26_7_21_7_187_4]
+G c Z b b [length daily_fit_tests__wide__r__numbers 175 13 26_7_21_7_187_4]
+G c Z b b [set_length daily_fit_tests__wide__r__numbers 178 14 26_7_21_7_187_4]
+G c Z b b [is_empty daily_fit_tests__wide__r__numbers 187 13 26_7_21_7_187_4]
+G c Z b b [clear daily_fit_tests__wide__r__numbers 190 14 26_7_21_7_187_4]
+G c Z b b [to_cursor daily_fit_tests__wide__r__numbers 194 13 26_7_21_7_187_4]
+G c Z b b [to_index daily_fit_tests__wide__r__numbers 201 13 26_7_21_7_187_4]
+G c Z b b [element daily_fit_tests__wide__r__numbers 206 13 26_7_21_7_187_4]
+G c Z b b [element daily_fit_tests__wide__r__numbers 213 13 26_7_21_7_187_4]
+G c Z b b [replace_element daily_fit_tests__wide__r__numbers 217 14 26_7_21_7_187_4]
+G c Z b b [replace_element daily_fit_tests__wide__r__numbers 228 14 26_7_21_7_187_4]
+G c Z b b [query_element daily_fit_tests__wide__r__numbers 239 14 26_7_21_7_187_4]
+G c Z b b [query_element daily_fit_tests__wide__r__numbers 250 14 26_7_21_7_187_4]
+G c Z b b [update_element daily_fit_tests__wide__r__numbers 259 14 26_7_21_7_187_4]
+G c Z b b [update_element daily_fit_tests__wide__r__numbers 276 14 26_7_21_7_187_4]
+G c Z b b [constant_reference daily_fit_tests__wide__r__numbers 303 13 26_7_21_7_187_4]
+G c Z b b [reference daily_fit_tests__wide__r__numbers 308 13 26_7_21_7_187_4]
+G c Z b b [constant_reference daily_fit_tests__wide__r__numbers 313 13 26_7_21_7_187_4]
+G c Z b b [reference daily_fit_tests__wide__r__numbers 318 13 26_7_21_7_187_4]
+G c Z b b [assign daily_fit_tests__wide__r__numbers 323 14 26_7_21_7_187_4]
+G c Z b b [copy daily_fit_tests__wide__r__numbers 325 13 26_7_21_7_187_4]
+G c Z b b [move daily_fit_tests__wide__r__numbers 327 14 26_7_21_7_187_4]
+G c Z b b [new_vector daily_fit_tests__wide__r__numbers 333 13 26_7_21_7_187_4]
+G c Z b b [insert_vector daily_fit_tests__wide__r__numbers 337 14 26_7_21_7_187_4]
+G c Z b b [insert_vector daily_fit_tests__wide__r__numbers 361 14 26_7_21_7_187_4]
+G c Z b b [insert_vector daily_fit_tests__wide__r__numbers 378 14 26_7_21_7_187_4]
+G c Z b b [insert daily_fit_tests__wide__r__numbers 396 14 26_7_21_7_187_4]
+G c Z b b [insert daily_fit_tests__wide__r__numbers 404 14 26_7_21_7_187_4]
+G c Z b b [insert daily_fit_tests__wide__r__numbers 412 14 26_7_21_7_187_4]
+G c Z b b [insert daily_fit_tests__wide__r__numbers 421 14 26_7_21_7_187_4]
+G c Z b b [insert daily_fit_tests__wide__r__numbers 438 14 26_7_21_7_187_4]
+G c Z b b [prepend_vector daily_fit_tests__wide__r__numbers 449 14 26_7_21_7_187_4]
+G c Z b b [prepend daily_fit_tests__wide__r__numbers 459 14 26_7_21_7_187_4]
+G c Z b b [append_vector daily_fit_tests__wide__r__numbers 466 14 26_7_21_7_187_4]
+G c Z b b [append daily_fit_tests__wide__r__numbers 476 14 26_7_21_7_187_4]
+G c Z b b [append daily_fit_tests__wide__r__numbers 483 14 26_7_21_7_187_4]
+G c Z b b [insert_space daily_fit_tests__wide__r__numbers 486 14 26_7_21_7_187_4]
+G c Z b b [insert_space daily_fit_tests__wide__r__numbers 503 14 26_7_21_7_187_4]
+G c Z b b [delete daily_fit_tests__wide__r__numbers 514 14 26_7_21_7_187_4]
+G c Z b b [delete daily_fit_tests__wide__r__numbers 524 14 26_7_21_7_187_4]
+G c Z b b [delete_first daily_fit_tests__wide__r__numbers 533 14 26_7_21_7_187_4]
+G c Z b b [delete_last daily_fit_tests__wide__r__numbers 538 14 26_7_21_7_187_4]
+G c Z b b [reverse_elements daily_fit_tests__wide__r__numbers 546 14 26_7_21_7_187_4]
+G c Z b b [swap daily_fit_tests__wide__r__numbers 549 14 26_7_21_7_187_4]
+G c Z b b [swap daily_fit_tests__wide__r__numbers 554 14 26_7_21_7_187_4]
+G c Z b b [first_index daily_fit_tests__wide__r__numbers 560 13 26_7_21_7_187_4]
+G c Z b b [first daily_fit_tests__wide__r__numbers 563 13 26_7_21_7_187_4]
+G c Z b b [first_element daily_fit_tests__wide__r__numbers 567 13 26_7_21_7_187_4]
+G c Z b b [last_index daily_fit_tests__wide__r__numbers 570 13 26_7_21_7_187_4]
+G c Z b b [last daily_fit_tests__wide__r__numbers 574 13 26_7_21_7_187_4]
+G c Z b b [last_element daily_fit_tests__wide__r__numbers 578 13 26_7_21_7_187_4]
+G c Z b b [next daily_fit_tests__wide__r__numbers 581 13 26_7_21_7_187_4]
+G c Z b b [next daily_fit_tests__wide__r__numbers 587 14 26_7_21_7_187_4]
+G c Z b b [previous daily_fit_tests__wide__r__numbers 590 13 26_7_21_7_187_4]
+G c Z b b [previous daily_fit_tests__wide__r__numbers 596 14 26_7_21_7_187_4]
+G c Z b b [find_index daily_fit_tests__wide__r__numbers 599 13 26_7_21_7_187_4]
+G c Z b b [find daily_fit_tests__wide__r__numbers 609 13 26_7_21_7_187_4]
+G c Z b b [reverse_find_index daily_fit_tests__wide__r__numbers 623 13 26_7_21_7_187_4]
+G c Z b b [reverse_find daily_fit_tests__wide__r__numbers 635 13 26_7_21_7_187_4]
+G c Z b b [contains daily_fit_tests__wide__r__numbers 649 13 26_7_21_7_187_4]
+G c Z b b [iterate daily_fit_tests__wide__r__numbers 654 14 26_7_21_7_187_4]
+G c Z b b [reverse_iterate daily_fit_tests__wide__r__numbers 662 14 26_7_21_7_187_4]
+G c Z b b [iterate daily_fit_tests__wide__r__numbers 669 13 26_7_21_7_187_4]
+G c Z b b [iterate daily_fit_tests__wide__r__numbers 672 13 26_7_21_7_187_4]
+G c Z b b [adjust daily_fit_tests__wide__r__numbers__implementation 90 28 726_4_26_7_21_7_187_4]
+G c Z b b [finalize daily_fit_tests__wide__r__numbers__implementation 93 28 726_4_26_7_21_7_187_4]
+G c Z b b [zero_counts daily_fit_tests__wide__r__numbers__implementation 96 17 726_4_26_7_21_7_187_4]
+G c Z b b [busy daily_fit_tests__wide__r__numbers__implementation 100 17 726_4_26_7_21_7_187_4]
+G c Z b b [unbusy daily_fit_tests__wide__r__numbers__implementation 104 17 726_4_26_7_21_7_187_4]
+G c Z b b [lock daily_fit_tests__wide__r__numbers__implementation 108 17 726_4_26_7_21_7_187_4]
+G c Z b b [unlock daily_fit_tests__wide__r__numbers__implementation 112 17 726_4_26_7_21_7_187_4]
+G c Z b b [tc_check daily_fit_tests__wide__r__numbers__implementation 116 17 726_4_26_7_21_7_187_4]
+G c Z b b [te_check daily_fit_tests__wide__r__numbers__implementation 120 17 726_4_26_7_21_7_187_4]
+G c Z b b [is_busy daily_fit_tests__wide__r__numbers__implementation 136 16 726_4_26_7_21_7_187_4]
+G c Z b b [is_locked daily_fit_tests__wide__r__numbers__implementation 140 16 726_4_26_7_21_7_187_4]
+G c Z b b [initialize daily_fit_tests__wide__r__numbers__implementation 161 28 726_4_26_7_21_7_187_4]
+G c Z b b [finalize daily_fit_tests__wide__r__numbers__implementation 162 28 726_4_26_7_21_7_187_4]
+G c Z b b [initialize daily_fit_tests__wide__r__numbers__implementation 167 28 726_4_26_7_21_7_187_4]
+G c Z b b [finalize daily_fit_tests__wide__r__numbers__implementation 168 28 726_4_26_7_21_7_187_4]
+G c Z b b [reference_control_typeDA daily_fit_tests__wide__r__numbers__implementation 84 12 726_4_26_7_21_7_187_4]
+G c Z b b [reference_control_typeDF daily_fit_tests__wide__r__numbers__implementation 84 12 726_4_26_7_21_7_187_4]
+G c Z b b [reference_control_typeIP daily_fit_tests__wide__r__numbers__implementation 84 12 726_4_26_7_21_7_187_4]
+G c Z b b [with_busyDF daily_fit_tests__wide__r__numbers__implementation 158 12 726_4_26_7_21_7_187_4]
+G c Z b b [with_busyIP daily_fit_tests__wide__r__numbers__implementation 158 12 726_4_26_7_21_7_187_4]
+G c Z b b [with_lockDF daily_fit_tests__wide__r__numbers__implementation 164 12 726_4_26_7_21_7_187_4]
+G c Z b b [with_lockIP daily_fit_tests__wide__r__numbers__implementation 164 12 726_4_26_7_21_7_187_4]
+G c Z b b [put_image daily_fit_tests__wide__r__numbers 747 14 26_7_21_7_187_4]
+G c Z b b [adjust daily_fit_tests__wide__r__numbers 750 25 26_7_21_7_187_4]
+G c Z b b [finalize daily_fit_tests__wide__r__numbers 751 25 26_7_21_7_187_4]
+G c Z b b [write daily_fit_tests__wide__r__numbers 753 14 26_7_21_7_187_4]
+G c Z b b [read daily_fit_tests__wide__r__numbers 759 14 26_7_21_7_187_4]
+G c Z b b [read daily_fit_tests__wide__r__numbers 773 14 26_7_21_7_187_4]
+G c Z b b [write daily_fit_tests__wide__r__numbers 779 14 26_7_21_7_187_4]
+G c Z b b [write daily_fit_tests__wide__r__numbers 798 14 26_7_21_7_187_4]
+G c Z b b [read daily_fit_tests__wide__r__numbers 804 14 26_7_21_7_187_4]
+G c Z b b [write daily_fit_tests__wide__r__numbers 820 14 26_7_21_7_187_4]
+G c Z b b [read daily_fit_tests__wide__r__numbers 826 14 26_7_21_7_187_4]
+G c Z b b [pseudo_reference daily_fit_tests__wide__r__numbers 840 13 26_7_21_7_187_4]
+G c Z b b [get_element_access daily_fit_tests__wide__r__numbers 849 13 26_7_21_7_187_4]
+G c Z b b [cursorIP daily_fit_tests__wide__r__numbers 768 9 26_7_21_7_187_4]
+G c Z b b [vectorDA daily_fit_tests__wide__r__numbers 741 9 26_7_21_7_187_4]
+G c Z b b [vectorDF daily_fit_tests__wide__r__numbers 741 9 26_7_21_7_187_4]
+G c Z b b [vectorIP daily_fit_tests__wide__r__numbers 741 9 26_7_21_7_187_4]
+G c Z b b [finalize daily_fit_tests__wide__r__numbers 865 25 26_7_21_7_187_4]
+G c Z b b [first daily_fit_tests__wide__r__numbers 867 24 26_7_21_7_187_4]
+G c Z b b [last daily_fit_tests__wide__r__numbers 868 24 26_7_21_7_187_4]
+G c Z b b [next daily_fit_tests__wide__r__numbers 870 24 26_7_21_7_187_4]
+G c Z b b [previous daily_fit_tests__wide__r__numbers 874 24 26_7_21_7_187_4]
+G c Z b b [constant_reference_typeDI daily_fit_tests__wide__r__numbers 788 9 26_7_21_7_187_4]
+G c Z b b [constant_reference_typeDA daily_fit_tests__wide__r__numbers 788 9 26_7_21_7_187_4]
+G c Z b b [constant_reference_typeDF daily_fit_tests__wide__r__numbers 788 9 26_7_21_7_187_4]
+G c Z b b [constant_reference_typeIP daily_fit_tests__wide__r__numbers 788 9 26_7_21_7_187_4]
+G c Z b b [reference_typeDI daily_fit_tests__wide__r__numbers 810 9 26_7_21_7_187_4]
+G c Z b b [reference_typeDA daily_fit_tests__wide__r__numbers 810 9 26_7_21_7_187_4]
+G c Z b b [reference_typeDF daily_fit_tests__wide__r__numbers 810 9 26_7_21_7_187_4]
+G c Z b b [reference_typeIP daily_fit_tests__wide__r__numbers 810 9 26_7_21_7_187_4]
+G c Z b b [elements_arrayIP daily_fit_tests__wide__r__numbers 729 9 26_7_21_7_187_4]
+G c Z b b [elements_typeIP daily_fit_tests__wide__r__numbers 732 9 26_7_21_7_187_4]
+G c Z b b [iteratorDF daily_fit_tests__wide__r__numbers 857 9 26_7_21_7_187_4]
+G c Z b b [iteratorIP daily_fit_tests__wide__r__numbers 857 9 26_7_21_7_187_4]
+G c Z b b [free daily_fit_tests__wide__r__numbers 44 14 26_7_21_7_187_4]
+G c Z b b [append_slow_path daily_fit_tests__wide__r__numbers 47 14 26_7_21_7_187_4]
+G c Z b b [has_element daily_fit_tests__wide__r__lists 115 13 27_7_21_7_187_4]
+G c Z b b [empty daily_fit_tests__wide__r__lists 125 13 27_7_21_7_187_4]
+G c Z b b [Oeq daily_fit_tests__wide__r__lists 127 24 27_7_21_7_187_4]
+G c Z b b [to_vector daily_fit_tests__wide__r__lists 136 13 27_7_21_7_187_4]
+G c Z b b [to_vector daily_fit_tests__wide__r__lists 139 13 27_7_21_7_187_4]
+G c Z b b [Oconcat daily_fit_tests__wide__r__lists 145 13 27_7_21_7_187_4]
+G c Z b b [Oconcat daily_fit_tests__wide__r__lists 149 13 27_7_21_7_187_4]
+G c Z b b [Oconcat daily_fit_tests__wide__r__lists 153 13 27_7_21_7_187_4]
+G c Z b b [Oconcat daily_fit_tests__wide__r__lists 157 13 27_7_21_7_187_4]
+G c Z b b [capacity daily_fit_tests__wide__r__lists 161 13 27_7_21_7_187_4]
+G c Z b b [reserve_capacity daily_fit_tests__wide__r__lists 164 14 27_7_21_7_187_4]
+G c Z b b [length daily_fit_tests__wide__r__lists 175 13 27_7_21_7_187_4]
+G c Z b b [set_length daily_fit_tests__wide__r__lists 178 14 27_7_21_7_187_4]
+G c Z b b [is_empty daily_fit_tests__wide__r__lists 187 13 27_7_21_7_187_4]
+G c Z b b [clear daily_fit_tests__wide__r__lists 190 14 27_7_21_7_187_4]
+G c Z b b [to_cursor daily_fit_tests__wide__r__lists 194 13 27_7_21_7_187_4]
+G c Z b b [to_index daily_fit_tests__wide__r__lists 201 13 27_7_21_7_187_4]
+G c Z b b [element daily_fit_tests__wide__r__lists 206 13 27_7_21_7_187_4]
+G c Z b b [element daily_fit_tests__wide__r__lists 213 13 27_7_21_7_187_4]
+G c Z b b [replace_element daily_fit_tests__wide__r__lists 217 14 27_7_21_7_187_4]
+G c Z b b [replace_element daily_fit_tests__wide__r__lists 228 14 27_7_21_7_187_4]
+G c Z b b [query_element daily_fit_tests__wide__r__lists 239 14 27_7_21_7_187_4]
+G c Z b b [query_element daily_fit_tests__wide__r__lists 250 14 27_7_21_7_187_4]
+G c Z b b [update_element daily_fit_tests__wide__r__lists 259 14 27_7_21_7_187_4]
+G c Z b b [update_element daily_fit_tests__wide__r__lists 276 14 27_7_21_7_187_4]
+G c Z b b [constant_reference daily_fit_tests__wide__r__lists 303 13 27_7_21_7_187_4]
+G c Z b b [reference daily_fit_tests__wide__r__lists 308 13 27_7_21_7_187_4]
+G c Z b b [constant_reference daily_fit_tests__wide__r__lists 313 13 27_7_21_7_187_4]
+G c Z b b [reference daily_fit_tests__wide__r__lists 318 13 27_7_21_7_187_4]
+G c Z b b [assign daily_fit_tests__wide__r__lists 323 14 27_7_21_7_187_4]
+G c Z b b [copy daily_fit_tests__wide__r__lists 325 13 27_7_21_7_187_4]
+G c Z b b [move daily_fit_tests__wide__r__lists 327 14 27_7_21_7_187_4]
+G c Z b b [new_vector daily_fit_tests__wide__r__lists 333 13 27_7_21_7_187_4]
+G c Z b b [insert_vector daily_fit_tests__wide__r__lists 337 14 27_7_21_7_187_4]
+G c Z b b [insert_vector daily_fit_tests__wide__r__lists 361 14 27_7_21_7_187_4]
+G c Z b b [insert_vector daily_fit_tests__wide__r__lists 378 14 27_7_21_7_187_4]
+G c Z b b [insert daily_fit_tests__wide__r__lists 396 14 27_7_21_7_187_4]
+G c Z b b [insert daily_fit_tests__wide__r__lists 404 14 27_7_21_7_187_4]
+G c Z b b [insert daily_fit_tests__wide__r__lists 412 14 27_7_21_7_187_4]
+G c Z b b [insert daily_fit_tests__wide__r__lists 421 14 27_7_21_7_187_4]
+G c Z b b [insert daily_fit_tests__wide__r__lists 438 14 27_7_21_7_187_4]
+G c Z b b [prepend_vector daily_fit_tests__wide__r__lists 449 14 27_7_21_7_187_4]
+G c Z b b [prepend daily_fit_tests__wide__r__lists 459 14 27_7_21_7_187_4]
+G c Z b b [append_vector daily_fit_tests__wide__r__lists 466 14 27_7_21_7_187_4]
+G c Z b b [append daily_fit_tests__wide__r__lists 476 14 27_7_21_7_187_4]
+G c Z b b [append daily_fit_tests__wide__r__lists 483 14 27_7_21_7_187_4]
+G c Z b b [insert_space daily_fit_tests__wide__r__lists 486 14 27_7_21_7_187_4]
+G c Z b b [insert_space daily_fit_tests__wide__r__lists 503 14 27_7_21_7_187_4]
+G c Z b b [delete daily_fit_tests__wide__r__lists 514 14 27_7_21_7_187_4]
+G c Z b b [delete daily_fit_tests__wide__r__lists 524 14 27_7_21_7_187_4]
+G c Z b b [delete_first daily_fit_tests__wide__r__lists 533 14 27_7_21_7_187_4]
+G c Z b b [delete_last daily_fit_tests__wide__r__lists 538 14 27_7_21_7_187_4]
+G c Z b b [reverse_elements daily_fit_tests__wide__r__lists 546 14 27_7_21_7_187_4]
+G c Z b b [swap daily_fit_tests__wide__r__lists 549 14 27_7_21_7_187_4]
+G c Z b b [swap daily_fit_tests__wide__r__lists 554 14 27_7_21_7_187_4]
+G c Z b b [first_index daily_fit_tests__wide__r__lists 560 13 27_7_21_7_187_4]
+G c Z b b [first daily_fit_tests__wide__r__lists 563 13 27_7_21_7_187_4]
+G c Z b b [first_element daily_fit_tests__wide__r__lists 567 13 27_7_21_7_187_4]
+G c Z b b [last_index daily_fit_tests__wide__r__lists 570 13 27_7_21_7_187_4]
+G c Z b b [last daily_fit_tests__wide__r__lists 574 13 27_7_21_7_187_4]
+G c Z b b [last_element daily_fit_tests__wide__r__lists 578 13 27_7_21_7_187_4]
+G c Z b b [next daily_fit_tests__wide__r__lists 581 13 27_7_21_7_187_4]
+G c Z b b [next daily_fit_tests__wide__r__lists 587 14 27_7_21_7_187_4]
+G c Z b b [previous daily_fit_tests__wide__r__lists 590 13 27_7_21_7_187_4]
+G c Z b b [previous daily_fit_tests__wide__r__lists 596 14 27_7_21_7_187_4]
+G c Z b b [find_index daily_fit_tests__wide__r__lists 599 13 27_7_21_7_187_4]
+G c Z b b [find daily_fit_tests__wide__r__lists 609 13 27_7_21_7_187_4]
+G c Z b b [reverse_find_index daily_fit_tests__wide__r__lists 623 13 27_7_21_7_187_4]
+G c Z b b [reverse_find daily_fit_tests__wide__r__lists 635 13 27_7_21_7_187_4]
+G c Z b b [contains daily_fit_tests__wide__r__lists 649 13 27_7_21_7_187_4]
+G c Z b b [iterate daily_fit_tests__wide__r__lists 654 14 27_7_21_7_187_4]
+G c Z b b [reverse_iterate daily_fit_tests__wide__r__lists 662 14 27_7_21_7_187_4]
+G c Z b b [iterate daily_fit_tests__wide__r__lists 669 13 27_7_21_7_187_4]
+G c Z b b [iterate daily_fit_tests__wide__r__lists 672 13 27_7_21_7_187_4]
+G c Z b b [adjust daily_fit_tests__wide__r__lists__implementation 90 28 726_4_27_7_21_7_187_4]
+G c Z b b [finalize daily_fit_tests__wide__r__lists__implementation 93 28 726_4_27_7_21_7_187_4]
+G c Z b b [zero_counts daily_fit_tests__wide__r__lists__implementation 96 17 726_4_27_7_21_7_187_4]
+G c Z b b [busy daily_fit_tests__wide__r__lists__implementation 100 17 726_4_27_7_21_7_187_4]
+G c Z b b [unbusy daily_fit_tests__wide__r__lists__implementation 104 17 726_4_27_7_21_7_187_4]
+G c Z b b [lock daily_fit_tests__wide__r__lists__implementation 108 17 726_4_27_7_21_7_187_4]
+G c Z b b [unlock daily_fit_tests__wide__r__lists__implementation 112 17 726_4_27_7_21_7_187_4]
+G c Z b b [tc_check daily_fit_tests__wide__r__lists__implementation 116 17 726_4_27_7_21_7_187_4]
+G c Z b b [te_check daily_fit_tests__wide__r__lists__implementation 120 17 726_4_27_7_21_7_187_4]
+G c Z b b [is_busy daily_fit_tests__wide__r__lists__implementation 136 16 726_4_27_7_21_7_187_4]
+G c Z b b [is_locked daily_fit_tests__wide__r__lists__implementation 140 16 726_4_27_7_21_7_187_4]
+G c Z b b [initialize daily_fit_tests__wide__r__lists__implementation 161 28 726_4_27_7_21_7_187_4]
+G c Z b b [finalize daily_fit_tests__wide__r__lists__implementation 162 28 726_4_27_7_21_7_187_4]
+G c Z b b [initialize daily_fit_tests__wide__r__lists__implementation 167 28 726_4_27_7_21_7_187_4]
+G c Z b b [finalize daily_fit_tests__wide__r__lists__implementation 168 28 726_4_27_7_21_7_187_4]
+G c Z b b [reference_control_typeDA daily_fit_tests__wide__r__lists__implementation 84 12 726_4_27_7_21_7_187_4]
+G c Z b b [reference_control_typeDF daily_fit_tests__wide__r__lists__implementation 84 12 726_4_27_7_21_7_187_4]
+G c Z b b [reference_control_typeIP daily_fit_tests__wide__r__lists__implementation 84 12 726_4_27_7_21_7_187_4]
+G c Z b b [with_busyDF daily_fit_tests__wide__r__lists__implementation 158 12 726_4_27_7_21_7_187_4]
+G c Z b b [with_busyIP daily_fit_tests__wide__r__lists__implementation 158 12 726_4_27_7_21_7_187_4]
+G c Z b b [with_lockDF daily_fit_tests__wide__r__lists__implementation 164 12 726_4_27_7_21_7_187_4]
+G c Z b b [with_lockIP daily_fit_tests__wide__r__lists__implementation 164 12 726_4_27_7_21_7_187_4]
+G c Z b b [put_image daily_fit_tests__wide__r__lists 747 14 27_7_21_7_187_4]
+G c Z b b [adjust daily_fit_tests__wide__r__lists 750 25 27_7_21_7_187_4]
+G c Z b b [finalize daily_fit_tests__wide__r__lists 751 25 27_7_21_7_187_4]
+G c Z b b [write daily_fit_tests__wide__r__lists 753 14 27_7_21_7_187_4]
+G c Z b b [read daily_fit_tests__wide__r__lists 759 14 27_7_21_7_187_4]
+G c Z b b [read daily_fit_tests__wide__r__lists 773 14 27_7_21_7_187_4]
+G c Z b b [write daily_fit_tests__wide__r__lists 779 14 27_7_21_7_187_4]
+G c Z b b [write daily_fit_tests__wide__r__lists 798 14 27_7_21_7_187_4]
+G c Z b b [read daily_fit_tests__wide__r__lists 804 14 27_7_21_7_187_4]
+G c Z b b [write daily_fit_tests__wide__r__lists 820 14 27_7_21_7_187_4]
+G c Z b b [read daily_fit_tests__wide__r__lists 826 14 27_7_21_7_187_4]
+G c Z b b [pseudo_reference daily_fit_tests__wide__r__lists 840 13 27_7_21_7_187_4]
+G c Z b b [get_element_access daily_fit_tests__wide__r__lists 849 13 27_7_21_7_187_4]
+G c Z b b [cursorIP daily_fit_tests__wide__r__lists 768 9 27_7_21_7_187_4]
+G c Z b b [vectorDA daily_fit_tests__wide__r__lists 741 9 27_7_21_7_187_4]
+G c Z b b [vectorDF daily_fit_tests__wide__r__lists 741 9 27_7_21_7_187_4]
+G c Z b b [vectorIP daily_fit_tests__wide__r__lists 741 9 27_7_21_7_187_4]
+G c Z b b [finalize daily_fit_tests__wide__r__lists 865 25 27_7_21_7_187_4]
+G c Z b b [first daily_fit_tests__wide__r__lists 867 24 27_7_21_7_187_4]
+G c Z b b [last daily_fit_tests__wide__r__lists 868 24 27_7_21_7_187_4]
+G c Z b b [next daily_fit_tests__wide__r__lists 870 24 27_7_21_7_187_4]
+G c Z b b [previous daily_fit_tests__wide__r__lists 874 24 27_7_21_7_187_4]
+G c Z b b [constant_reference_typeDI daily_fit_tests__wide__r__lists 788 9 27_7_21_7_187_4]
+G c Z b b [constant_reference_typeDA daily_fit_tests__wide__r__lists 788 9 27_7_21_7_187_4]
+G c Z b b [constant_reference_typeDF daily_fit_tests__wide__r__lists 788 9 27_7_21_7_187_4]
+G c Z b b [constant_reference_typeIP daily_fit_tests__wide__r__lists 788 9 27_7_21_7_187_4]
+G c Z b b [reference_typeDI daily_fit_tests__wide__r__lists 810 9 27_7_21_7_187_4]
+G c Z b b [reference_typeDA daily_fit_tests__wide__r__lists 810 9 27_7_21_7_187_4]
+G c Z b b [reference_typeDF daily_fit_tests__wide__r__lists 810 9 27_7_21_7_187_4]
+G c Z b b [reference_typeIP daily_fit_tests__wide__r__lists 810 9 27_7_21_7_187_4]
+G c Z b b [elements_arrayIP daily_fit_tests__wide__r__lists 729 9 27_7_21_7_187_4]
+G c Z b b [elements_arrayDI daily_fit_tests__wide__r__lists 729 9 27_7_21_7_187_4]
+G c Z b b [elements_arrayDA daily_fit_tests__wide__r__lists 729 9 27_7_21_7_187_4]
+G c Z b b [elements_arrayDF daily_fit_tests__wide__r__lists 729 9 27_7_21_7_187_4]
+G c Z b b [elements_typeDI daily_fit_tests__wide__r__lists 732 9 27_7_21_7_187_4]
+G c Z b b [elements_typeDF daily_fit_tests__wide__r__lists 732 9 27_7_21_7_187_4]
+G c Z b b [elements_typeIP daily_fit_tests__wide__r__lists 732 9 27_7_21_7_187_4]
+G c Z b b [iteratorDF daily_fit_tests__wide__r__lists 857 9 27_7_21_7_187_4]
+G c Z b b [iteratorIP daily_fit_tests__wide__r__lists 857 9 27_7_21_7_187_4]
+G c Z b b [free daily_fit_tests__wide__r__lists 44 14 27_7_21_7_187_4]
+G c Z b b [append_slow_path daily_fit_tests__wide__r__lists 47 14 27_7_21_7_187_4]
+G c Z b b [args daily_fit_tests__wide__r 33 16 21_7_187_4]
+G c Z b b [slices daily_fit_tests__wide__r 34 16 21_7_187_4]
+G c Z b b [replay daily_fit_tests__wide__r 35 16 21_7_187_4]
+G c Z b b [resultIP daily_fit_tests__wide__r 29 12 21_7_187_4]
+G c Z b b [sqrt daily_fit_tests__wide__r__helpers__math 53 13 61_7_108_7_21_7_187_4]
+G c Z b b [log daily_fit_tests__wide__r__helpers__math 76 13 61_7_108_7_21_7_187_4]
+G c Z b b [log daily_fit_tests__wide__r__helpers__math 80 13 61_7_108_7_21_7_187_4]
+G c Z b b [exp daily_fit_tests__wide__r__helpers__math 84 13 61_7_108_7_21_7_187_4]
+G c Z b b [Oexpon daily_fit_tests__wide__r__helpers__math 87 13 61_7_108_7_21_7_187_4]
+G c Z b b [sin daily_fit_tests__wide__r__helpers__math 95 13 61_7_108_7_21_7_187_4]
+G c Z b b [sin daily_fit_tests__wide__r__helpers__math 100 13 61_7_108_7_21_7_187_4]
+G c Z b b [cos daily_fit_tests__wide__r__helpers__math 105 13 61_7_108_7_21_7_187_4]
+G c Z b b [cos daily_fit_tests__wide__r__helpers__math 110 13 61_7_108_7_21_7_187_4]
+G c Z b b [tan daily_fit_tests__wide__r__helpers__math 115 13 61_7_108_7_21_7_187_4]
+G c Z b b [tan daily_fit_tests__wide__r__helpers__math 118 13 61_7_108_7_21_7_187_4]
+G c Z b b [cot daily_fit_tests__wide__r__helpers__math 123 13 61_7_108_7_21_7_187_4]
+G c Z b b [cot daily_fit_tests__wide__r__helpers__math 126 13 61_7_108_7_21_7_187_4]
+G c Z b b [arcsin daily_fit_tests__wide__r__helpers__math 132 13 61_7_108_7_21_7_187_4]
+G c Z b b [arcsin daily_fit_tests__wide__r__helpers__math 136 13 61_7_108_7_21_7_187_4]
+G c Z b b [arccos daily_fit_tests__wide__r__helpers__math 140 13 61_7_108_7_21_7_187_4]
+G c Z b b [arccos daily_fit_tests__wide__r__helpers__math 144 13 61_7_108_7_21_7_187_4]
+G c Z b b [arctan daily_fit_tests__wide__r__helpers__math 148 13 61_7_108_7_21_7_187_4]
+G c Z b b [arctan daily_fit_tests__wide__r__helpers__math 155 13 61_7_108_7_21_7_187_4]
+G c Z b b [arccot daily_fit_tests__wide__r__helpers__math 163 13 61_7_108_7_21_7_187_4]
+G c Z b b [arccot daily_fit_tests__wide__r__helpers__math 170 13 61_7_108_7_21_7_187_4]
+G c Z b b [sinh daily_fit_tests__wide__r__helpers__math 178 13 61_7_108_7_21_7_187_4]
+G c Z b b [cosh daily_fit_tests__wide__r__helpers__math 181 13 61_7_108_7_21_7_187_4]
+G c Z b b [tanh daily_fit_tests__wide__r__helpers__math 185 13 61_7_108_7_21_7_187_4]
+G c Z b b [coth daily_fit_tests__wide__r__helpers__math 189 13 61_7_108_7_21_7_187_4]
+G c Z b b [arcsinh daily_fit_tests__wide__r__helpers__math 193 13 61_7_108_7_21_7_187_4]
+G c Z b b [arccosh daily_fit_tests__wide__r__helpers__math 196 13 61_7_108_7_21_7_187_4]
+G c Z b b [arctanh daily_fit_tests__wide__r__helpers__math 201 13 61_7_108_7_21_7_187_4]
+G c Z b b [arccoth daily_fit_tests__wide__r__helpers__math 205 13 61_7_108_7_21_7_187_4]
+G c Z b b [sin daily_fit_tests__wide__r__helpers__math__aux 54 13 45_4_61_7_108_7_21_7_187_4]
+G c Z b b [cos daily_fit_tests__wide__r__helpers__math__aux 63 13 45_4_61_7_108_7_21_7_187_4]
+G c Z b b [tan daily_fit_tests__wide__r__helpers__math__aux 72 13 45_4_61_7_108_7_21_7_187_4]
+G c Z b b [exp daily_fit_tests__wide__r__helpers__math__aux 81 13 45_4_61_7_108_7_21_7_187_4]
+G c Z b b [sqrt daily_fit_tests__wide__r__helpers__math__aux 90 13 45_4_61_7_108_7_21_7_187_4]
+G c Z b b [log daily_fit_tests__wide__r__helpers__math__aux 99 13 45_4_61_7_108_7_21_7_187_4]
+G c Z b b [acos daily_fit_tests__wide__r__helpers__math__aux 108 13 45_4_61_7_108_7_21_7_187_4]
+G c Z b b [asin daily_fit_tests__wide__r__helpers__math__aux 117 13 45_4_61_7_108_7_21_7_187_4]
+G c Z b b [atan daily_fit_tests__wide__r__helpers__math__aux 126 13 45_4_61_7_108_7_21_7_187_4]
+G c Z b b [sinh daily_fit_tests__wide__r__helpers__math__aux 135 13 45_4_61_7_108_7_21_7_187_4]
+G c Z b b [cosh daily_fit_tests__wide__r__helpers__math__aux 144 13 45_4_61_7_108_7_21_7_187_4]
+G c Z b b [tanh daily_fit_tests__wide__r__helpers__math__aux 153 13 45_4_61_7_108_7_21_7_187_4]
+G c Z b b [pow daily_fit_tests__wide__r__helpers__math__aux 162 13 45_4_61_7_108_7_21_7_187_4]
+G c Z b b [exp_strict daily_fit_tests__wide__r__helpers__math 65 13 61_7_108_7_21_7_187_4]
+G c Z b b [local_atan daily_fit_tests__wide__r__helpers__math 69 13 61_7_108_7_21_7_187_4]
+G c Z b b [from_f64 daily_fit_tests__wide__r__helpers 72 16 108_7_21_7_187_4]
+G c Z b b [to_f64 daily_fit_tests__wide__r__helpers 74 16 108_7_21_7_187_4]
+G c Z b b [is_nan daily_fit_tests__wide__r__helpers 76 16 108_7_21_7_187_4]
+G c Z b b [is_finite daily_fit_tests__wide__r__helpers 78 16 108_7_21_7_187_4]
+G c Z b b [cbrt daily_fit_tests__wide__r__helpers 81 16 108_7_21_7_187_4]
+G c Z b b [exp_m1 daily_fit_tests__wide__r__helpers 87 16 108_7_21_7_187_4]
+G c Z b b [ln_1p daily_fit_tests__wide__r__helpers 95 16 108_7_21_7_187_4]
+G c Z b b [convertR daily_fit_tests__wide__r__convertGP4191 110 16 21_7_187_4]
+G c Z b b [convert daily_fit_tests__wide__r 110 16 21_7_187_4]
+G c Z b b [check_row daily_fit_tests__wide__r 131 16 21_7_187_4]
+G c Z b b [arr daily_fit_tests__wide 27 16 187_4]
+G c Z b b [evaluate daily_fit_tests__wide 34 16 187_4]
+G c Z b b [extra daily_fit_tests__wide 53 17 187_4]
+G r i none [b daily_fit_tests 11 1 none] [generic_float_helpers ricemath_energy_basic 58 12 none]
+G r i none [b daily_fit_tests 11 1 none] [scalar fixture_support 79 13 none]
+G r i none [b daily_fit_tests 11 1 none] [reals fixture_support 25 12 none]
+G r c none [b daily_fit_tests 11 1 none] [split fixture_support 22 13 none]
+G r c none [b daily_fit_tests 11 1 none] [read fixture_support 19 13 none]
+G r c none [replay daily_fit_tests 4 14 none] [field fixture_support 20 13 none]
+G r c none [replay daily_fit_tests 4 14 none] [number fixture_support 21 13 none]
+G r c none [replay daily_fit_tests 4 14 none] [assert aunit__assertions 48 14 none]
+G r c none [replay daily_fit_tests 4 14 none] [split fixture_support 22 13 none]
+G r i none [properties daily_fit_tests 6 14 none] [generic_float_helpers ricemath_energy_basic 58 12 none]
+G r s fit_result [properties daily_fit_tests 6 14 none] [fit_resultIP ricemath_energy_basic__f32_daily_fit__fit 10 9 10_4]
+G r c none [properties daily_fit_tests 6 14 none] [hdd_mean ricemath_energy_basic__f32_daily_fit__daily 16 13 9_4]
+G r c none [properties daily_fit_tests 6 14 none] [hdd_met_office ricemath_energy_basic__f32_daily_fit__daily 21 13 9_4]
+G r c none [properties daily_fit_tests 6 14 none] [cdd_mean ricemath_energy_basic__f32_daily_fit__daily 18 13 9_4]
+G r c none [properties daily_fit_tests 6 14 none] [cdd_met_office ricemath_energy_basic__f32_daily_fit__daily 24 13 9_4]
+G r c none [properties daily_fit_tests 6 14 none] [assert aunit__assertions 48 14 none]
+G r s vector_result [properties daily_fit_tests 6 14 none] [vector_resultIP ricemath_energy_basic__f32_daily_fit__fit 15 9 10_4]
+G r c none [properties daily_fit_tests 6 14 none] [degree_day_regression ricemath_energy_basic__f32_daily_fit__fit 30 13 10_4]
+G r c none [properties daily_fit_tests 6 14 none] [variable_base_fit ricemath_energy_basic__f32_daily_fit__fit 39 13 10_4]
+G r c none [properties daily_fit_tests 6 14 none] [power_law_fit ricemath_energy_basic__f32_daily_fit__fit 24 13 10_4]
+G r s fit_result [properties daily_fit_tests 6 14 none] [fit_resultIP ricemath_energy_basic__f64_daily_fit__fit 10 9 10_4]
+G r c none [properties daily_fit_tests 6 14 none] [hdd_mean ricemath_energy_basic__f64_daily_fit__daily 16 13 9_4]
+G r c none [properties daily_fit_tests 6 14 none] [hdd_met_office ricemath_energy_basic__f64_daily_fit__daily 21 13 9_4]
+G r c none [properties daily_fit_tests 6 14 none] [cdd_mean ricemath_energy_basic__f64_daily_fit__daily 18 13 9_4]
+G r c none [properties daily_fit_tests 6 14 none] [cdd_met_office ricemath_energy_basic__f64_daily_fit__daily 24 13 9_4]
+G r s vector_result [properties daily_fit_tests 6 14 none] [vector_resultIP ricemath_energy_basic__f64_daily_fit__fit 15 9 10_4]
+G r c none [properties daily_fit_tests 6 14 none] [degree_day_regression ricemath_energy_basic__f64_daily_fit__fit 30 13 10_4]
+G r c none [properties daily_fit_tests 6 14 none] [variable_base_fit ricemath_energy_basic__f64_daily_fit__fit 39 13 10_4]
+G r c none [properties daily_fit_tests 6 14 none] [power_law_fit ricemath_energy_basic__f64_daily_fit__fit 24 13 10_4]
+G r c none [replay daily_fit_tests__narrow 17 17 186_4] [field fixture_support 20 13 none]
+G r c none [replay daily_fit_tests__narrow 17 17 186_4] [number fixture_support 21 13 none]
+G r c none [replay daily_fit_tests__narrow 17 17 186_4] [assert aunit__assertions 48 14 none]
+G r c none [replay daily_fit_tests__narrow 17 17 186_4] [split fixture_support 22 13 none]
+G r i none [properties daily_fit_tests__narrow 18 17 186_4] [generic_float_helpers ricemath_energy_basic 58 12 none]
+G r s fit_result [properties daily_fit_tests__narrow 18 17 186_4] [fit_resultIP ricemath_energy_basic__f32_daily_fit__fit 10 9 10_4]
+G r c none [properties daily_fit_tests__narrow 18 17 186_4] [hdd_mean ricemath_energy_basic__f32_daily_fit__daily 16 13 9_4]
+G r c none [properties daily_fit_tests__narrow 18 17 186_4] [hdd_met_office ricemath_energy_basic__f32_daily_fit__daily 21 13 9_4]
+G r c none [properties daily_fit_tests__narrow 18 17 186_4] [cdd_mean ricemath_energy_basic__f32_daily_fit__daily 18 13 9_4]
+G r c none [properties daily_fit_tests__narrow 18 17 186_4] [cdd_met_office ricemath_energy_basic__f32_daily_fit__daily 24 13 9_4]
+G r c none [properties daily_fit_tests__narrow 18 17 186_4] [assert aunit__assertions 48 14 none]
+G r s vector_result [properties daily_fit_tests__narrow 18 17 186_4] [vector_resultIP ricemath_energy_basic__f32_daily_fit__fit 15 9 10_4]
+G r c none [properties daily_fit_tests__narrow 18 17 186_4] [degree_day_regression ricemath_energy_basic__f32_daily_fit__fit 30 13 10_4]
+G r c none [properties daily_fit_tests__narrow 18 17 186_4] [variable_base_fit ricemath_energy_basic__f32_daily_fit__fit 39 13 10_4]
+G r c none [properties daily_fit_tests__narrow 18 17 186_4] [power_law_fit ricemath_energy_basic__f32_daily_fit__fit 24 13 10_4]
+G r c none [replay daily_fit_tests__narrow__r 35 16 21_7_186_4] [field fixture_support 20 13 none]
+G r c none [replay daily_fit_tests__narrow__r 35 16 21_7_186_4] [number fixture_support 21 13 none]
+G r s error [resultIP daily_fit_tests__narrow__r 29 12 21_7_186_4] [errorIP ricemath_energy_basic 16 9 none]
+G r c none [check_row daily_fit_tests__narrow__r 131 16 21_7_186_4] [field fixture_support 20 13 none]
+G r c none [check_row daily_fit_tests__narrow__r 131 16 21_7_186_4] [number fixture_support 21 13 none]
+G r s result [evaluate daily_fit_tests__narrow 34 16 186_4] [resultIP ricemath_energy_basic__f32_daily_fit__daily 8 9 9_4]
+G r c none [evaluate daily_fit_tests__narrow 34 16 186_4] [power_law_fit ricemath_energy_basic__f32_daily_fit__fit 24 13 10_4]
+G r c none [evaluate daily_fit_tests__narrow 34 16 186_4] [degree_day_regression ricemath_energy_basic__f32_daily_fit__fit 30 13 10_4]
+G r c none [evaluate daily_fit_tests__narrow 34 16 186_4] [variable_base_fit ricemath_energy_basic__f32_daily_fit__fit 39 13 10_4]
+G r c none [evaluate daily_fit_tests__narrow 34 16 186_4] [hdd_double_triangle ricemath_energy_basic__f32_daily_fit__daily 30 13 9_4]
+G r c none [evaluate daily_fit_tests__narrow 34 16 186_4] [cdd_double_triangle ricemath_energy_basic__f32_daily_fit__daily 33 13 9_4]
+G r c none [extra daily_fit_tests__narrow 53 17 186_4] [split fixture_support 22 13 none]
+G r c none [extra daily_fit_tests__narrow 53 17 186_4] [field fixture_support 20 13 none]
+G r c none [extra daily_fit_tests__narrow 53 17 186_4] [number fixture_support 21 13 none]
+G r c none [extra daily_fit_tests__narrow 53 17 186_4] [assert aunit__assertions 48 14 none]
+G r c none [replay daily_fit_tests__wide 17 17 187_4] [field fixture_support 20 13 none]
+G r c none [replay daily_fit_tests__wide 17 17 187_4] [number fixture_support 21 13 none]
+G r c none [replay daily_fit_tests__wide 17 17 187_4] [assert aunit__assertions 48 14 none]
+G r c none [replay daily_fit_tests__wide 17 17 187_4] [split fixture_support 22 13 none]
+G r i none [properties daily_fit_tests__wide 18 17 187_4] [generic_float_helpers ricemath_energy_basic 58 12 none]
+G r s fit_result [properties daily_fit_tests__wide 18 17 187_4] [fit_resultIP ricemath_energy_basic__f64_daily_fit__fit 10 9 10_4]
+G r c none [properties daily_fit_tests__wide 18 17 187_4] [hdd_mean ricemath_energy_basic__f64_daily_fit__daily 16 13 9_4]
+G r c none [properties daily_fit_tests__wide 18 17 187_4] [hdd_met_office ricemath_energy_basic__f64_daily_fit__daily 21 13 9_4]
+G r c none [properties daily_fit_tests__wide 18 17 187_4] [cdd_mean ricemath_energy_basic__f64_daily_fit__daily 18 13 9_4]
+G r c none [properties daily_fit_tests__wide 18 17 187_4] [cdd_met_office ricemath_energy_basic__f64_daily_fit__daily 24 13 9_4]
+G r c none [properties daily_fit_tests__wide 18 17 187_4] [assert aunit__assertions 48 14 none]
+G r s vector_result [properties daily_fit_tests__wide 18 17 187_4] [vector_resultIP ricemath_energy_basic__f64_daily_fit__fit 15 9 10_4]
+G r c none [properties daily_fit_tests__wide 18 17 187_4] [degree_day_regression ricemath_energy_basic__f64_daily_fit__fit 30 13 10_4]
+G r c none [properties daily_fit_tests__wide 18 17 187_4] [variable_base_fit ricemath_energy_basic__f64_daily_fit__fit 39 13 10_4]
+G r c none [properties daily_fit_tests__wide 18 17 187_4] [power_law_fit ricemath_energy_basic__f64_daily_fit__fit 24 13 10_4]
+G r c none [replay daily_fit_tests__wide__r 35 16 21_7_187_4] [field fixture_support 20 13 none]
+G r c none [replay daily_fit_tests__wide__r 35 16 21_7_187_4] [number fixture_support 21 13 none]
+G r s error [resultIP daily_fit_tests__wide__r 29 12 21_7_187_4] [errorIP ricemath_energy_basic 16 9 none]
+G r c none [check_row daily_fit_tests__wide__r 131 16 21_7_187_4] [field fixture_support 20 13 none]
+G r c none [check_row daily_fit_tests__wide__r 131 16 21_7_187_4] [number fixture_support 21 13 none]
+G r s result [evaluate daily_fit_tests__wide 34 16 187_4] [resultIP ricemath_energy_basic__f64_daily_fit__daily 8 9 9_4]
+G r c none [evaluate daily_fit_tests__wide 34 16 187_4] [power_law_fit ricemath_energy_basic__f64_daily_fit__fit 24 13 10_4]
+G r c none [evaluate daily_fit_tests__wide 34 16 187_4] [degree_day_regression ricemath_energy_basic__f64_daily_fit__fit 30 13 10_4]
+G r c none [evaluate daily_fit_tests__wide 34 16 187_4] [variable_base_fit ricemath_energy_basic__f64_daily_fit__fit 39 13 10_4]
+G r c none [evaluate daily_fit_tests__wide 34 16 187_4] [hdd_double_triangle ricemath_energy_basic__f64_daily_fit__daily 30 13 9_4]
+G r c none [evaluate daily_fit_tests__wide 34 16 187_4] [cdd_double_triangle ricemath_energy_basic__f64_daily_fit__daily 33 13 9_4]
+G r c none [extra daily_fit_tests__wide 53 17 187_4] [split fixture_support 22 13 none]
+G r c none [extra daily_fit_tests__wide 53 17 187_4] [field fixture_support 20 13 none]
+G r c none [extra daily_fit_tests__wide 53 17 187_4] [number fixture_support 21 13 none]
+G r c none [extra daily_fit_tests__wide 53 17 187_4] [assert aunit__assertions 48 14 none]
+X 1 ada.ads
+16K9*Ada 20e8 49|5r6 6r6 7r6 8r6 55r17 60r13 60r45 62r10 62r34 64r20 66r42
+. 67r60 94r10
+X 4 a-charac.ads
+16K13*Characters 18e19 49|5r10 67r64
+X 5 a-chlat1.ads
+16K24*Latin_1 294e27 49|5w21 67r75
+32e4*HT{character} 49|67r83
+X 6 a-contai.ads
+22I9*Count_Type<integer>
+X 10 a-coinve.ads
+54I12*Extended_Index{integer}
+60R9*Vector<14|43R9> 49|23r48[50|7] 67r37[50|7]
+280U14*Append 49|76s43[50|7]
+338V13*Find_Index{54I12[50|7]} 49|98s30[50|7]
+X 11 a-convec.ads
+91R9*Vector<14|43R9> 49|27r35[50|26[49|21]] 34r58[50|26[49|21]] 34r78[50|27[49|21]]
+175V13 Length{6|22I9} 49|28s44[50|26[49|21]]
+483U14*Append 49|88s35[50|12]
+X 17 a-iteint.ads
+24h9 Forward_Iterator
+32h9 Reversible_Iterator<24R9[10|84]>
+X 28 a-string.ads
+16K13*Strings 35e16 49|6r10 7r10 60r17 60r49
+X 29 a-strfix.ads
+49K21*Fixed 1386e22 49|6w18 60r25
+748V13*Translate{string} 49|60s31
+X 30 a-strmap.ads
+51K21*Maps 650e21 49|7w18 60r57
+259A9*Character_Mapping(character)
+299V13*To_Mapping{259A9} 49|60s62
+X 36 a-textio.ads
+58K13*Text_IO 785e16 49|8w10 55r21 62r14 62r38 64r24 66r46 94r14
+67P9*File_Type 49|55r29
+69n23*In_File{69E9} 49|62r46
+115U14*Open 49|62s22
+131U14*Close 49|94s22
+341V13*End_Of_File{boolean} 49|64s32
+549V13*Get_Line{string} 49|66s54
+X 42 aunit.ads
+34K9*AUnit 48e10 49|3r6 13r8
+X 43 aunit-assertions.ads
+44K15*Assertions 155e21 49|3w12 13r14
+48U14*Assert 49|99s13 100s10 106s10 129s22 136s13 140s13 147s19 164s16 165s16
+. 167s16 178s10 179s10 181s10 207s10 218s13
+X 48 daily_fit_tests.ads
+1K9*Daily_Fit_Tests 7l5 7e20 49|11b14 224l5 224t20
+4U14*Replay 49|188b14 190l8 190t14
+6U14*Properties 49|191b14 223l8 223t18
+X 49 daily_fit_tests.adb
+15F12 Real 15r68 15r110 21r47 26r14 31r54 45r100 63r16 100r63 111r50 112r54
+. 118r25 118r37 145r38 145r50 158r28 159r40 172r22 172r64 179r37 180r31
+15K44 D[61|5] 31r67 32r55 32r74 32r93 33r10 33r41 33r71 35r14 48r36 49r39
+. 124r38 124r65 125r29 126r38 126r65 127r29 136r21 136r61 137r19 137r59 140r21
+. 140r62
+15K88 F[63|5] 27r50 28r14 37r36 37r52 43r31 44r40 45r24 115r15 116r26 117r30
+. 154r23 155r27 162r21 163r25 175r17 175r52 177r56
+16k12 Checks 15z12 15z44 15z88 19l8 19e14 20b17 185l8 185t14 186r26 187r24
+17U17*Replay 103b17 109l11 109t17 189s17[186] 189s30[187]
+18U17*Properties 110b17 184l11 184t21 199s14[186] 199s31[187]
+21K15 R[50|25] 27r25 34r48 34r70 34r93 99r21 106r18
+22i7 Current{natural} 36r16 41r13 44r22 48r19 49r22 50r30 98m13 105m10
+23r7 Names{10|60R9[50|7]} 98r24 106r31
+25r7 T{50|13R9} 56r38 106r28
+27V16 Arr{63|9A9[15]} 27b16 27>21 30l11 30t14 37s69 37s82 44s65 44s78 45s45
+. 45s58
+27r21 V{11|91R9[50|26[49|21]]} 28r42 29r44
+28a10 A{63|9A9[15]} 29r22 29m35 29r68
+29i17 I{integer} 29r38 29r47
+31P12 Method(61|8R9[15]) 31>39 31>43 31>47 32r44
+31*39 Lo{15F12}
+31*43 Hi{15F12}
+31*47 Base{15F12}
+32a7 Methods(31P12) 50r21 147r32 148r21
+34V16 Evaluate{50|29R12[21]} 34b16 34>26 34>44 34>66 51l11 51t19 99r43 106r42
+34a26 Variant{string} 38r31 38r68 42r60 42r69 46r53 46r62 46r78
+34r44 A{11|91R9[50|26[49|21]]} 44r91 45r77 45r84 45r106 48r59 48r66 48r73
+. 48r80 49r62 49r69 49r76 49r83 50r40 50r47 50r54
+34r66 L{11|91R9[50|27[49|21]]} 37r74 37r87 44r70 44r83 45r50 45r63
+35r10 V{61|8R9[15]} 48m10 50r71 50r80
+37r21 Fit{63|10R9[15]} 38r50 38r87 39r30 39r52
+42e21 Kind{57|50E9} 44r98 45r71
+43r16 Fit{63|15R9[15]} 46r27 46r95
+53U17 Extra 53b17 53>24 102l11 102t16 108s7 108s27
+53a24 Stem{string} 58r44 62r71 71r59 82r47 83r43 84r34 95r33 100r30
+55p10 File{36|67P9} 62m28 62r28 64r45 66r64 94m29 94r29
+56r10 Rows{50|13R9} 88m25 88r25 99r31
+57i10 Count{natural} 70m19 70r28 74r62 100r18
+58i10 Status{positive} 71r40 78r34 78r64 85r37 85r70 86r65 87r75
+59V19 Semis{string} 59>26 80s57 83s30
+59a26 S{string} 60r42
+66a16 Line{string} 67r54 69r19 69r44 69r50
+67r16 P{10|60R9[50|7]} 71r37 72r27 78r31 78r61 80r31 80r64 82r30 82r79 83r37
+. 85r34 85r67 86r62 87r72
+71i23 I{integer} 78r88 82r87
+74r25 Item{50|8R9} 76m31 76r31 88r43
+75U35 Add 75b35 75>40 76l59 76t62 82s25 82s38 83s25 84s25 85s25 87s25 87s46
+. 87s67 87s89
+75a40 S{string} 76r51
+77V34 Component{string} 77>45 87s30 87s51 87s94
+77i45 Offset{positive} 78r73
+79V34 List{string} 79>40 84s66 84s83
+79i40 J{positive} 80r34 80r67
+95a14 Name{string} 98r42 99r37 99r65
+104i17 I{integer} 105r21 106r38 106r65
+111K18 H[57|58] 130r33 172r48
+112A15 Values(15F12)<integer> 113r24 114r24 121r22 135r19 139r19 142r19
+113a10 Lo{112A15} 120r19 124r77 125r47 126r77 127r47 129r73 130r50
+114a10 Hi{112A15} 124r85 125r55 126r85 127r55 129r88 130r63
+115a10 Dp{63|9A9[15]} 116r40 171r19 172r56 175r34 175r69 176r19 177m10 177r73
+116a10 Q{63|9A9[15]} 172m13 173r32 175r38 176r44
+116a13 Twice{63|9A9[15]} 173m13 175r73
+116a20 Rev{63|9A9[15]} 176m33 177r77
+117r10 Fit{63|10R9[15]} 175m10 178r18 179r23 180r17 180r72 181r46 182r34
+. 182r78 183r32 183r84
+117r15 Scaled{63|10R9[15]} 175m42 178r42 181r23 182r17
+117r23 Back{63|10R9[15]} 177m48 178r69 182r63 183r17 183r61
+118*10 Tol{15F12} 165r51 165r86 166r45 179r65 180r59 180r102 181r62 182r50
+. 182r94 183r48 183r108
+120i14 I{integer} 124r81 124r89 125r51 125r59 126r81 126r89 127r51 127r59
+. 129r77 129r92 130r54 130r67
+121*17 B{15F12} 124r93 125r63 126r93 127r63 129r62 130r76
+122i20 J{integer} 124r54 126r54
+124r22 Heat{61|8R9[15]} 129r35
+126r22 Cool{61|8R9[15]} 129r48
+135*14 B{15F12} 136r50 136r84 137r48 137r82
+139*14 B{15F12} 140r50 140r85
+142*14 B{15F12} 147r56 148r45
+143i17 J{integer} 147r41 148r30
+145*19 Delta_B{15F12} 147r60 148r49 148r74
+152e14 Kind{57|50E9} 160r25 162r58 163r52
+154a16 T{63|9A9[15]} 157r25 158m19 160r52 160r63 162r46 163r46
+154a19 E{63|9A9[15]} 159m19 162r49 163r49
+155r16 V{63|15R9[15]} 162m16 164r24 165r29 165r64 166r23
+155r19 Found{63|15R9[15]} 163m16 164r46 167r29 168r23 168r62
+157i20 I{integer} 158r22 158r34 159r22 160r55 160r66
+171i14 I{integer} 172r16 172r60 173r20 173r35
+176i14 I{integer} 176r38 176r51
+186K12 Narrow[16] 189r10 199r7
+187K12 Wide[16] 189r25 199r26
+192K15 N=192:25 196r18 204r23 204r43 218r38
+193K15 W=193:25 194r20 195r11 205r23 205r43 219r15
+194a7 P{63|9A9[60|10]} 195r29 196r36 200r16 201r33 201r64 205r64
+195a7 Q{63|9A9[60|10]} 201m10 201r90 205r67
+196a7 P32{63|9A9[59|10]} 201m46 204r64
+196a12 Q32{63|9A9[59|10]} 201m72 204r69
+197K15 H[57|58] 201r25
+200i11 I{integer} 201r13 201r36 201r51 201r67 201r77 201r93
+204r10 A{63|10R9[59|10]} 207r35 208r29 209r29
+205r10 B{63|10R9[60|10]} 207r48 207r75 208r42 208r69 209r50 209r85
+212i11 I{integer} 214r45 214r67 215r45 215r67 216r47
+214f13 Lo{long_float} 218r69 219r39 219r87
+215f13 Hi{long_float} 218r81 219r43 219r96
+216f13 Base{long_float} 218r93 219r47 219r105
+X 50 fixture_support.ads
+5K9*Fixture_Support 49|4w6 21r24 23r24 23r58 25r20 25r45 54r14 50|41e20
+7K12*Strings[10|47] 49|23r40 67r29
+8R9*Row 49|74r32 50|11e14
+9r7*Fields{10|60R9[7]} 49|76m36
+10i7*Line{positive} 49|74m54
+13R9*Table 49|25r36 56r17 50|16e14
+14r7*Columns{10|60R9[7]} 49|56m27 56r40
+15r7*Rows{11|91R9[12]} 49|88m30
+19V13*Read{13R9} 49|25s61
+22V13*Split{10|60R9[7]} 49|23s74 67s47 78s54 95s22
+25k12*Reals 49|21r40 50|40e13
+26K15 Numbers[11|74] 49|27r27[21] 34r50[21]
+27K15 Lists[11|74] 49|34r72[21]
+29R12 Result 49|34r95[21]
+35V16 Replay{natural} 49|99s23[21] 106s20[21]
+X 51 fixture_support.adb
+110V16 Convert[79]{float} 80b13[49|21[186]]
+X 57 ricemath_energy_basic.ads
+5K9*Ricemath_Energy_Basic 49|1r6 2r6 9r6 10r6 13r30 57|133e26
+13n25*Ok{13E9} 49|164r39 164r65 178r35 178r62 178r87
+16e16*Kind{13E9} 49|164r32 164r58 178r28 178r55 178r80
+50E9*Degree_Day_Kind 49|42r37 152r22 57|50e46
+50n29*Heating{50E9} 49|42r95 160r32
+50n38*Cooling{50E9} 49|42r108
+58k12*Generic_Float_Helpers 49|111r27 197r24 57|104e29
+66*7 Epsilon{49|15F12} 49|130r35[111]
+84V16 Powf=84:60 49|172s50[111] 201s27[197]
+122R12*Power_Law_Fit
+123*10 C{49|15F12} 49|38r60[63|8[49|15]] 179r33[63|8[49|15]] 181r36[63|8[49|15]]
+. 181r56[63|8[49|15]] 182r74[63|8[49|15]] 182r88[63|8[49|15]] 207r43[63|8[59|10]]
+. 207r56[63|8[60|10]] 207r83[63|8[60|10]]
+124*10 N{49|15F12} 49|38r97[63|8[49|15]] 180r27[63|8[49|15]] 182r30[63|8[49|15]]
+. 182r44[63|8[49|15]] 183r28[63|8[49|15]] 183r42[63|8[49|15]] 208r37[63|8[59|10]]
+. 208r50[63|8[60|10]] 208r77[63|8[60|10]]
+125*10 R_Squared{49|15F12} 49|39r40[63|8[49|15]] 180r82[63|8[49|15]] 183r72[63|8[49|15]]
+. 183r94[63|8[49|15]] 209r37[63|8[59|10]] 209r58[63|8[60|10]] 209r93[63|8[60|10]]
+X 59 ricemath_energy_basic-f32_daily_fit.ads
+5K31*F32_Daily_Fit 49|1w28 186r41 186r62 192r25 59|11e40
+9K12*Daily[61|5] 49|186r55 218r40
+10K12*Fit[63|5] 49|186r76 196r20 204r25 204r45
+X 60 ricemath_energy_basic-f64_daily_fit.ads
+5K31*F64_Daily_Fit 49|2w28 187r44 187r65 193r25 60|11e40
+9K12*Daily[61|5] 49|187r58 219r17
+10K12*Fit[63|5] 49|187r79 194r22 195r13 205r25 205r45
+X 61 ricemath_energy_basic-generic_daily.ads
+5k31*Generic_Daily 49|9w28 15r53 61|35e40
+8R9*Result 49|31r69[15] 35r16[15] 124r40[15] 126r40[15]
+9*7 Value{49|15F12} 49|50r73[15] 129r40[15] 129r53[15] 136r53[15] 136r87[15]
+. 137r51[15] 137r85[15] 140r53[15] 140r88[15] 147r69[15] 148r58[15] 218r100[59|9]
+. 219r53[60|9]
+10r7 Error{57|16R9} 49|50r82[15]
+16V13 Hdd_Mean{8R9[49|15]} 49|32r57[15] 124s67[15] 136s63[15] 140s64[15]
+18V13 Cdd_Mean{8R9[49|15]} 49|32r76[15] 126s67[15] 137s61[15]
+21V13 Hdd_Met_Office{8R9[49|15]} 49|32r95[15] 125s31[15] 136s23[15] 140s23[15]
+. 218s46[59|9] 219s23[60|9]
+24V13 Cdd_Met_Office{8R9[49|15]} 49|33r12[15] 127s31[15] 137s21[15]
+26V13 Hdd_Single_Triangle{8R9[49|15]} 49|33r43[15]
+28V13 Cdd_Single_Triangle{8R9[49|15]} 49|33r73[15]
+30V13 Hdd_Double_Triangle{8R9[49|15]} 49|48s38[15]
+33V13 Cdd_Double_Triangle{8R9[49|15]} 49|49s41[15]
+X 63 ricemath_energy_basic-generic_fit.ads
+5k31*Generic_Fit 49|10w28 15r97 63|44e38
+9A9 Real_Array(49|15F12)<integer> 49|27r52[15] 28r16[15] 115r17[15] 116r28[15]
+. 154r25[15] 194r26[60|10] 195r17[60|10] 196r24[59|10]
+10R9 Fit_Result 49|37r38[15] 117r32[15] 204r29[59|10] 205r29[60|10]
+11r7 Value{57|122R12[8[49|15]]} 49|38r54[15] 38r91[15] 39r34[15] 179r27[15]
+. 180r21[15] 180r76[15] 181r30[15] 181r50[15] 182r24[15] 182r38[15] 182r68[15]
+. 182r82[15] 183r22[15] 183r36[15] 183r66[15] 183r88[15] 207r37[59|10] 207r50[60|10]
+. 207r77[60|10] 208r31[59|10] 208r44[60|10] 208r71[60|10] 209r31[59|10] 209r52[60|10]
+. 209r87[60|10]
+12r7 Error{57|16R9} 49|39r56[15] 178r22[15] 178r49[15] 178r74[15]
+15R9 Vector_Result 49|43r33[15] 155r29[15]
+16a7 Value{9A9[49|15]} 49|46r31[15] 165r31[15] 165r66[15] 166r25[15] 167r35[15]
+. 168r29[15] 168r68[15]
+17r7 Error{57|16R9} 49|46r99[15] 164r26[15] 164r52[15]
+24V13 Power_Law_Fit{10R9[49|15]} 49|37s54[15] 175s19[15] 175s54[15] 177s58[15]
+. 204s49[59|10] 205s49[60|10]
+30V13 Degree_Day_Regression{15R9[49|15]} 49|44s42[15] 162s23[15]
+39V13 Variable_Base_Fit{15R9[49|15]} 49|45s26[15] 163s27[15]
+X 65 system.ads
+67M9*Address
+X 89 s-memory.ads
+51V13*Alloc{65|67M9} 101i<c,__gnat_malloc>22
+66U14*Free 102i<c,__gnat_free>22
+74V13*Realloc{65|67M9} 103i<c,__gnat_realloc>22
+X 100 s-stalib.adb
+87U14 Break_Start 88i<c,__gnat_break_start>22
+

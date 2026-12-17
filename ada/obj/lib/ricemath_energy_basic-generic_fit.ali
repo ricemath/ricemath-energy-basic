@@ -1,0 +1,222 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnaty
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_DEFAULT_INITIALIZATION
+RV NO_DYNAMIC_SIZED_OBJECTS
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_energy_basic.generic_fit%b  ricemath_energy_basic-generic_fit.adb  4f9fcc40 NE OO PK GE
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+W ricemath_energy_basic%s  ricemath_energy_basic.adb  ricemath_energy_basic.ali
+
+U ricemath_energy_basic.generic_fit%s  ricemath_energy_basic-generic_fit.ads  da879bc8 BN EE NE OO PK GE
+W ricemath_energy_basic%s  ricemath_energy_basic.adb  ricemath_energy_basic.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_energy_basic.ads  20261215153554 a57c97da ricemath_energy_basic%s
+D ricemath_energy_basic.adb  20261215153554 fb5293b8 ricemath_energy_basic%b
+D ricemath_energy_basic-generic_fit.ads  20261215153554 7ffb0c12 ricemath_energy_basic.generic_fit%s
+D ricemath_energy_basic-generic_fit.adb  20261215153554 3064c052 ricemath_energy_basic.generic_fit%b
+D system.ads		20250523110204 14286b0f system%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-fatflt.ads		20250523110204 11beb392 system.fat_flt%s
+D s-fatgen.ads		20250523110204 d28c6cfe system.fat_gen%s
+D s-fatlfl.ads		20250523110204 378cba9f system.fat_lflt%s
+D s-imagei.ads		20250523110204 5e131ce0 system.image_i%s
+D s-imgint.ads		20250523110204 67e4edfb system.img_int%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+D s-valspe.ads		20250523110204 b0fcd073 system.val_spec%s
+D s-vaispe.ads		20250523110204 8280550e system.value_i_spec%s
+D s-vauspe.ads		20250523110204 89269ba5 system.value_u_spec%s
+D s-vs_int.ads		20250523110204 06b6b724 system.vs_int%s
+D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
+G a e
+G c Z s b [generic_fit ricemath_energy_basic 5 31 none]
+X 12 ricemath_energy_basic.ads
+5K9*Ricemath_Energy_Basic 133e26 14|5r9 12r15 17r15 44r5 15|1r14 217r5
+11P9*Text(string) 15|26r27 28r28 30r24 36r21 37r21
+13n25*Ok{13E9} 15|32r22 47r23 53r23 57r23 61r22 112r41 120r22 126r29 135r19
+. 138r20 142r25 162r38 165r19 168r19 171r19 174r19 177r20 188r28 211r25
+13n29*Invalid_Input{13E9} 15|27r8
+13n44*No_Value{13E9} 15|29r8
+16R9*Error 28e14 14|12r37 17r37 15|26r40 28r41 30r72 34r61 35r61 38r12 59r44
+. 118r20 132r11 153r40
+16e16*Kind{13E9} 15|32m14 47r15 53r15 57m15 61m14 112m33 120r15 126r22 135r12
+. 138r12 142r18 162r31 165r12 168r12 171r12 174r12 177r12 188r21 211r18
+50E9*Degree_Day_Kind 50e46 14|31r56 41r26 15|64r62 67r62 129r56 149r26
+50n29*Heating{50E9} 15|78r29 121r39
+58k12*Generic_Float_Helpers 104e29 15|4r21
+78V16 Is_Finite{boolean} 15|31s13[4] 60s32[4]
+80V16 Sqrt=80:57 15|199s19[4]
+85V16 Exp=85:56 15|110s17[4]
+93V16 Ln=93:55 15|74s18[4] 82s26[4]
+110k12*Generic_Kinds 128e21 14|8r25
+122R12 Power_Law_Fit 14|11r21[8]
+X 14 ricemath_energy_basic-generic_fit.ads
+4F9 Real 8r40 9r51 31r43 42r26 15|4r44 30r34 64r49 67r49 70r35 71r35 72r43
+. 77r29 81r43 129r43 150r26 154r40 155r40 156r40 158r33 158r46 159r33 159r46
+. 199r25
+5k31*Generic_Fit 12|5k9 14|4z9 44l27 44e38 15|1b36 217l27 217t38
+8K12*Kinds[12|110] 11r15
+9A9*Real_Array(4F9)<integer> 16r15 24r36 31r24 40r26 15|34r26 35r26 59r25
+. 64r14 67r14 117r36 129r24 148r26
+10R9*Fit_Result 13e14 24r55 15|117r55
+11r7 Value{12|122R12[8]}
+12r7 Error{12|16R9}
+15R9*Vector_Result 18e14 32r14 43r42 15|5r19 130r14 151r42
+16a7 Value{9A9} 15|125r13 125r26 125r39 126r47 143r31 162r50 188r62 191r22
+. 212m12 212r30 212r43 212r56 213r31
+17r7 Error{12|16R9} 15|126r16 126r61 142r12 143m12 162r25 188r15 211r12 213m12
+24V13*Power_Law_Fit{10R9} 24>28 24>32 15|117b13 127l8 127t21
+24a28 Dp{9A9} 15|117b28 118r35 121r21
+24a32 Q{9A9} 15|117b32 118r39 121r25
+30V13*Degree_Day_Regression{15R9} 31>7 31>15 31>36 31>49 15|128b13 146l8
+. 146t29
+31a7 T_Mean{9A9} 15|129b7 132r26 141r18
+31a15 Energy{9A9} 15|129b15 132r34 141r26
+31*36 Base{4F9} 15|129b36 136r34 141r41
+31e49 Kind{12|50E9} 15|129b49 141r47
+39V13*Variable_Base_Fit{15R9} 40>7 40>15 41>7 42>7 42>16 43>7 15|147b13 216l8
+. 216t25
+40a7 T_Mean{9A9} 15|148b7 153r55 160r38 187r21 210r18
+40a15 Energy{9A9} 15|148b15 153r63 160r46 187r29 210r26
+41e7 Kind{12|50E9} 15|149b7 160r70 187r50 210r47
+42*7 Base_Lo{4F9} 15|150b7 166r35 171r42 183r27 185r50 197r31 197r62
+42*16 Base_Hi{4F9} 15|150b16 169r35 171r31 183r17 185r37 198r31 198r62
+43i7 Steps{natural} 15|151b7 174r31 180r21 184r21 185r26
+X 15 ricemath_energy_basic-generic_fit.adb
+4K12 H[12|58] 31r11 60r30 74r16 82r24 110r15 199r17
+5R12 Vec{14|15R9} 65r14 68r14 119r20 133r11 157r40 160r25
+6a4 Dp_N{string} 36r43
+7a4 Q_N{string} 37r43
+8a4 T_N{string} 36r60
+9a4 E_N{string} 37r59
+10a4 B_N{string} 136r22
+11a4 Fin{string} 33r51
+12a4 Pos{string} 33r35
+13a4 Two{string} 41r40
+14a4 Three{string} 41r56
+15a4 Dp_Len{string} 43r40
+16a4 T_Len{string} 43r59
+17a4 Equal{string} 101r36
+18a4 Spread{string} 101r54
+19a4 Overflow{string} 62r22 115r44
+20a4 Lo_N{string} 166r22
+21a4 Hi_N{string} 169r22 172r20
+22a4 Steps_N{string} 175r20
+23a4 Hi_Why{string} 172r33
+24a4 Steps_Why{string} 175r36
+25a4 No_Base{string} 195r44
+26V13 Bad{12|16R9} 26>18 26>21 33s13 41s17 43s17 172s15 175s15
+26p18 N{12|11P9} 27r23
+26p21 Why{12|11P9} 27r26
+28V13 Missing{12|16R9} 28>22 62s13 101s13 115s35 195s35
+28p22 Why{12|11P9} 29r18
+30V13 Check{12|16R9} 30>20 30>30 30>40 46s15 52s15 136s15 166s15 169s15
+30p20 N{12|11P9} 33r18
+30*30 X{14|4F9} 31r24 31r54
+30b40 Logs{boolean} 31r41 33r25
+34V13 Pair{12|16R9} 34>19 34>22 34>38 35b13 58l8 58t12 118s29 132s20 153s49
+34a19 X{14|9A9} 35b19 40r10 42r25 45r16
+34a22 Y{14|9A9} 35b22 42r13 51r16
+34b38 Logs{boolean} 35b38 36r33 37r33 40r25 41r30 43r30 46r29 52r29
+36p7 Xn{12|11P9} 41r22 46r22
+37p7 Yn{12|11P9} 43r22 52r22
+38r7 E{12|16R9} 46m10 47r13 48r20 52m10 53r13 54r20
+45*11 A{14|4F9} 46r26
+51*11 A{14|4F9} 52r26
+59V13 Finish{12|16R9} 59>21 126s37 143s21 213s21
+59a21 V{14|9A9} 60r25
+60*20 X{14|4F9} 60r43
+63V13 Line{5R12} 64>7 64>10 64>26 64>42 64>55 66b13 116l8 116t12 121s15 141s12
+. 160s32 187s15 210s12
+64a7 X{14|9A9} 67b7 74r22 78r49 78r60 84r21 86r28 91r21 92r23
+64a10 Y{14|9A9} 67b10 82r30 82r42 87r28 93r23
+64b26 Logs{boolean} 67b26 73r14 82r14 101r26 109r10
+64*42 Base{14|4F9} 67b42 78r42 78r68
+64e55 Kind{12|50E9} 67b55 78r22
+70*7 Count{14|4F9} 85m10 85r19 89r18 90r18
+70*14 Sx{14|4F9} 86m10 86r16 89r13
+70*18 Sy{14|4F9} 87m10 87r16 90r13
+70*22 Xx{14|4F9} 94m10 94r16 98r10 103r17 104r53
+70*26 Xy{14|4F9} 95m10 95r16 103r12 104r41 104r46
+70*30 Yy{14|4F9} 96m10 96r16 104r17 104r58
+71*7 Mx{14|4F9} 89m7 92r38 108r21
+71*11 My{14|4F9} 90m7 93r38 108r12
+71*15 Dx{14|4F9} 92m10 94r21 94r26 95r21
+71*19 Dy{14|4F9} 93m10 95r26 96r21 96r26
+71*23 N{14|4F9} 103m7 108r17 112r19
+71*26 R2{14|4F9} 104m7 105r10 106m10 112r22
+71*30 C{14|4F9} 108m7 110m10 110r22 112r16
+72V16 Point{14|4F9} 72>23 86s21 92s16
+72i23 I{integer} 74r25 78r52 78r63
+77*16 G{14|4F9} 80r20 80r33
+81V16 Value{14|4F9} 81>23 87s21 93s16
+81i23 I{integer} 82r33 82r45
+84i11 J{integer} 86r38 87r38
+91i11 J{integer} 92r33 93r33
+118r7 E{12|16R9} 120r13 122r33
+119r7 V{5R12} 125r11 125r24 125r37 126r14 126r45 126r59
+132r7 E{12|16R9} 135r10 136m10 138r10 139r35
+133r7 V{5R12} 141m7 142r10 143m10 143r29 145r14
+153r7 E{12|16R9} 165r10 166m10 168r10 169m10 171r10 172m10 174r10 175m10
+. 177r10 178r35
+154*7 Count{14|4F9} 181m10 181r19 183r38
+154*14 Index{14|4F9} 185r60 186m10 186r19
+154*21 Best{14|4F9} 190m13 197r16 197r44 198r16 198r44
+155*7 Top{14|4F9} 188r41 188r74 191m13 194r10
+156*7 Width{14|4F9} 183m7 185r68 197r23 197r51 198r23 198r51
+156*14 Base{14|4F9} 185m10 187r44 190r21 209m7 210r41 212r22
+156*20 A{14|4F9} 197m7 201r24 202r15 202r24 206m13 209r16
+156*23 B{14|4F9} 198m7 201r15 201r20 202r20 204m13 209r20
+156*26 C{14|4F9} 201m10 203r20 206r18
+156*29 D{14|4F9} 202m10 203r32 204r18
+156*32 Ratio{14|4F9} 199m7 201r29 202r29
+157r7 V{5R12} 187m10 188r13 188r60 191r20 210m7 211r10 212m10 212r28 212r41
+. 212r54 213m10 213r29 215r14
+158V16 Score{14|4F9} 158>23 159b16 163l11 163t16 203s13 203s25
+158*23 At_Base{14|4F9} 159b23 160r61
+160r10 Fit{5R12} 162r21 162r46
+180i11 J{integer}
+184i11 J{integer} 185r22
+200i11 J{integer}
+

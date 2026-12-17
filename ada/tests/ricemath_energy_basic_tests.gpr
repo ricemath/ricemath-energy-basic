@@ -5,7 +5,7 @@ project Ricemath_Energy_Basic_Tests is
 
    Obj := external ("RICEMATH_ADA_OBJ", "obj");
 
-   for Source_Dirs use (".");
+   for Source_Dirs use (".", "../examples");
    for Object_Dir use Obj & "/tests";
    for Exec_Dir use Obj & "/bin";
    for Main use ("run_tests.adb");

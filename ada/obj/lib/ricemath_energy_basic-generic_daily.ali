@@ -1,0 +1,171 @@
+V "GNAT Lib v14"
+A -O1
+A -gnatA
+A -gnat2022
+A -gnat2022
+A -gnatwa
+A -gnatwe
+A -gnata
+A -gnatVa
+A -gnatVF
+A -gnaty
+A -ffp-contract=off
+A -mtune=generic
+A -march=x86-64
+P SS ZX
+
+RN
+RV NO_DIRECT_BOOLEAN_OPERATORS
+RV NO_EXCEPTION_HANDLERS
+RV NO_EXCEPTIONS
+RV NO_FLOATING_POINT
+RV NO_IMPLEMENTATION_ASPECT_SPECIFICATIONS
+RV NO_IMPLEMENTATION_PRAGMAS
+
+U ricemath_energy_basic.generic_daily%b  ricemath_energy_basic-generic_daily.adb  eea5ee38 NE OO PK GE
+W ada%s			ada.ads			ada.ali
+W ada.numerics%s	a-numeri.ads		a-numeri.ali
+Z ada.numerics.aux_float%s  a-nuaufl.ads	a-nuaufl.ali
+Z ada.numerics.aux_generic_float%s
+Z ada.numerics.aux_long_float%s  a-nalofl.ads	a-nalofl.ali
+Z ada.numerics.aux_long_long_float%s  a-nallfl.ads  a-nallfl.ali
+Z ada.numerics.aux_short_float%s  a-nashfl.ads	a-nashfl.ali
+W ricemath_energy_basic%s  ricemath_energy_basic.adb  ricemath_energy_basic.ali
+
+U ricemath_energy_basic.generic_daily%s  ricemath_energy_basic-generic_daily.ads  10f3bfb2 BN EE NE OO PK GE
+W ricemath_energy_basic%s  ricemath_energy_basic.adb  ricemath_energy_basic.ali
+
+D ada.ads		20250523110204 76789da1 ada%s
+D a-numeri.ads		20250523110204 84bea7a3 ada.numerics%s
+D a-nuaufl.ads		20250523110204 d3e63031 ada.numerics.aux_float%s
+D a-nagefl.ads		20250523110204 53f456a7 ada.numerics.aux_generic_float%s
+D a-naliop.ads		20250523110204 6b421e5f ada.numerics.aux_linker_options%s
+D a-nalofl.ads		20250523110204 d6c95180 ada.numerics.aux_long_float%s
+D a-nallfl.ads		20250523110204 6ccf65a3 ada.numerics.aux_long_long_float%s
+D a-nashfl.ads		20250523110204 b54ed4fb ada.numerics.aux_short_float%s
+D a-ngelfu.ads		20250523110204 5506716e ada.numerics.generic_elementary_functions%s
+D a-ngelfu.adb		20250523110204 2940142d ada.numerics.generic_elementary_functions%b
+D a-unccon.ads		20250523110204 0e9b276f ada.unchecked_conversion%s
+D ricemath_energy_basic.ads  20261215153554 a57c97da ricemath_energy_basic%s
+D ricemath_energy_basic.adb  20261215153554 fb5293b8 ricemath_energy_basic%b
+D ricemath_energy_basic-generic_daily.ads  20261215153554 b58f2868 ricemath_energy_basic.generic_daily%s
+D ricemath_energy_basic-generic_daily.adb  20261215153554 5b2ac650 ricemath_energy_basic.generic_daily%b
+D system.ads		20250523110204 14286b0f system%s
+D s-exctab.ads		20250523110204 91bef6ef system.exception_table%s
+D s-fatflt.ads		20250523110204 11beb392 system.fat_flt%s
+D s-fatgen.ads		20250523110204 d28c6cfe system.fat_gen%s
+D s-fatlfl.ads		20250523110204 378cba9f system.fat_lflt%s
+D s-imagei.ads		20250523110204 5e131ce0 system.image_i%s
+D s-imgint.ads		20250523110204 67e4edfb system.img_int%s
+D s-parame.ads		20261209135821 a1aeab5c system.parameters%s
+D s-secsta.ads		20250523110204 578279f5 system.secondary_stack%s
+D s-stalib.ads		20250523110204 1c9580f6 system.standard_library%s
+D s-stoele.ads		20250523110204 ccded4e8 system.storage_elements%s
+D s-unstyp.ads		20250523110204 fa2a7f59 system.unsigned_types%s
+D s-valspe.ads		20250523110204 b0fcd073 system.val_spec%s
+D s-vaispe.ads		20250523110204 8280550e system.value_i_spec%s
+D s-vauspe.ads		20250523110204 89269ba5 system.value_u_spec%s
+D s-vs_int.ads		20250523110204 06b6b724 system.vs_int%s
+D s-vs_uns.ads		20250523110204 e7f47a27 system.vs_uns%s
+G a e
+G c Z s b [generic_daily ricemath_energy_basic 5 31 none]
+X 12 ricemath_energy_basic.ads
+5K9*Ricemath_Energy_Basic 133e26 14|5r9 10r15 35r5 15|1r14 117r5
+11P9*Text(string) 15|15r30
+13n25*Ok{13E9} 15|30r22 33r26 57r20
+13n29*Invalid_Input{13E9} 15|16r16
+13n44*No_Value{13E9} 15|34r28
+16R9*Error 28e14 14|10r37 15|15r43 17r73 54r26
+16e16*Kind{13E9} 15|16m8 30m14 33m18 34m20 57r12
+22p13*Name{11P9} 15|16m31
+23p13*Reason{11P9} 15|16m45
+26p13*No_Value_Reason{11P9} 15|34m38
+58k12*Generic_Float_Helpers 104e29 15|4r21
+78V16 Is_Finite{boolean} 15|18s17[4] 20s20[4] 24s36[4] 28s20[4] 32s13[4]
+X 14 ricemath_energy_basic-generic_daily.ads
+4F9 Real 9r15 16r44 18r44 21r50 24r50 26r55 28r55 31r40 34r40 15|4r44 14r26
+. 14r34 17r42 31r25 35r38 35r51 42r31 46r28 50r28 55r17 99r44 101r44 103r50
+. 105r50 107r55 109r55 112r40 115r40
+5k31*Generic_Daily 12|5k9 14|4z9 35l27 35e40 15|1b36 117l27 117t40
+8R9*Result 11e14 16r57 18r57 21r63 24r63 26r68 28r68 31r53 34r53 15|31r38
+. 48r53 52r53 99r57 101r57 103r63 105r63 107r68 109r68 112r53 115r53
+9*7 Value{4F9}
+10r7 Error{12|16R9}
+16V13*Hdd_Mean{8R9} 16>23 16>30 16>37 15|99b13
+16*23 T_Min{4F9} 15|100r15 100r29
+16*30 T_Max{4F9} 15|100r22
+16*37 Base{4F9} 15|100r36
+18V13*Cdd_Mean{8R9} 18>23 18>30 18>37 15|101b13
+18*23 T_Min{4F9} 15|102r15 102r29
+18*30 T_Max{4F9} 15|102r22
+18*37 Base{4F9} 15|102r36
+21V13*Hdd_Met_Office{8R9} 21>29 21>36 21>43 15|103b13
+21*29 T_Min{4F9} 15|104r15 104r29
+21*36 T_Max{4F9} 15|104r22
+21*43 Base{4F9} 15|104r36
+24V13*Cdd_Met_Office{8R9} 24>29 24>36 24>43 15|105b13
+24*29 T_Min{4F9} 15|106r15 106r29
+24*36 T_Max{4F9} 15|106r22
+24*43 Base{4F9} 15|106r36
+26V13*Hdd_Single_Triangle{8R9} 26>34 26>41 26>48 15|107b13
+26*34 T_Min{4F9} 15|108r15 108r29
+26*41 T_Max{4F9} 15|108r22
+26*48 Base{4F9} 15|108r36
+28V13*Cdd_Single_Triangle{8R9} 28>34 28>41 28>48 15|109b13
+28*34 T_Min{4F9} 15|110r15 110r29
+28*41 T_Max{4F9} 15|110r22
+28*48 Base{4F9} 15|110r36
+30V13*Hdd_Double_Triangle{8R9} 31>7 31>14 31>21 31>33 15|111b13
+31*7 T_Min{4F9} 15|113r15
+31*14 T_Max{4F9} 15|113r22
+31*21 T_Min_Next{4F9} 15|113r29
+31*33 Base{4F9} 15|113r41
+33V13*Cdd_Double_Triangle{8R9} 34>7 34>14 34>21 34>33 15|114b13
+34*7 T_Min{4F9} 15|116r15
+34*14 T_Max{4F9} 15|116r22
+34*21 T_Min_Next{4F9} 15|116r29
+34*33 Base{4F9} 15|116r41
+X 15 ricemath_energy_basic-generic_daily.adb
+4K12 H[12|58] 18r15 20r18 24r34 28r18 32r11
+5a4 Lo_Name{string} 19r18
+6a4 Hi_Name{string} 21r18 23r18
+7a4 Next_Name{string} 25r18 27r18
+8a4 Base_Name{string} 29r18
+9a4 Finite_Why{string} 19r34 21r34 25r36 29r36
+10a4 Hi_Why{string} 23r34
+11a4 Next_Why{string} 27r36
+12a4 Overflow{string} 34r57
+13f4 Quarter_64{long_float} 14r40
+14*4 Quarter{14|4F9} 83r38 85r18 92r38 94r18
+15V13 Bad{12|16R9} 15>18 15>24 19s13 21s13 23s13 25s13 27s13 29s13
+15p18 Name{12|11P9} 16r39
+15p24 Why{12|11P9} 16r55
+17V13 Inputs{12|16R9} 17>21 17>25 17>29 17>35 17>48 54s35
+17*21 Lo{14|4F9} 18r28 22r19
+17*25 Hi{14|4F9} 20r31 22r14 26r37
+17*29 Next{14|4F9} 24r47 26r30
+17*35 Base{14|4F9} 28r31
+17b48 Double{boolean} 24r14 26r14
+31V13 Finish{14|8R9} 31>21 97s14
+31*21 V{14|4F9} 32r24 33r14
+35V13 Triangle{14|4F9} 35>23 35>27 35>31 64s18 65s18 72s25 73s25
+35*23 Lo{14|4F9} 36r19 37r19 44r44
+35*27 Hi{14|4F9} 37r30 38r22 42r39 44r39
+35*31 Base{14|4F9} 36r11 37r35 38r14 42r44
+42*13 Height{14|4F9} 44r13 44r22
+45V13 Daily{14|8R9} 46>7 46>11 46>15 46>21 47>7 48>7 48>16 49b13 98l8 98t13
+. 100s8 102s8 104s8 106s8 108s8 110s8 113s8 116s8
+46*7 Lo{14|4F9} 50b7 54r43 60r21 64r34 65r28 83r32 84r19 85r36 89r16 92r56
+46*11 Hi{14|4F9} 50b11 54r47 60r32 64r29 65r32 72r36 73r41 80r16 83r49 92r25
+. 93r19 94r29
+46*15 Next{14|4F9} 50b15 54r51 72r41 73r35
+46*21 Base{14|4F9} 50b21 54r57 64r39 65r36 72r48 73r45 76r32 76r56 80r22
+. 81r18 82r27 83r25 83r54 84r24 85r29 89r22 90r25 91r27 92r30 92r49 93r24
+. 94r34
+47i7 Method{natural} 51b7 61r10 75r13
+48b7 Heating{boolean} 52b7 63r16 71r23 76r19 78r13
+48b16 Double{boolean} 52b16 54r63 66r13
+54r7 E{12|16R9} 57r10 58r23
+55*7 Mean{14|4F9} 60m7 76r39 76r49 81r25 82r19 90r18 91r19
+55*13 V{14|4F9} 62m10 67m13 69r17 76m10 77m10 77r19 77r32 79m10 88m10 97r22
+
