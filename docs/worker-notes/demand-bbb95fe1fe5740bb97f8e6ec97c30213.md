@@ -1,0 +1,4 @@
+- Task: resolve merge conflict of origin/dev-003 into this branch in docs/expansion/x25-aim-2-flow-coefficients-mult.md.
+- Plan: both sides added a language line at the end of the file; keep both, drop markers.
+- Done: edit applied, markers removed, both lines kept (Python line from HEAD, MATLAB/Excel line from dev-003).
+- Commit is left to the launcher, per the context pack (no git merge/commit by the worker).
