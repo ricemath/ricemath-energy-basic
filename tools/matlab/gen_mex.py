@@ -193,8 +193,8 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
         help_lines = "\n".join("% " + line for line in textwrap.wrap(help_text, 94))
         shapes = {"v": "real vector", "p": "flat adjacent pairs", "b": "[h_ve h_is h_w h_ms h_em c_m]",
                   "u": "[t_sup t_ext phi_air phi_surface phi_mass]",
-                  "m": "square matrix with n * n elements (symmetric)", "n":
-                  "[c_air c_mass g_air_out g_air_mass g_mass_out]", "t": "[air mass]",
+                  "m": "square matrix with n * n elements (symmetric)",
+                  "n": "[c_air c_mass g_air_out g_air_mass g_mass_out]", "t": "[air mass]",
                   "l": "flat adjacent [height coefficient exponent] triples",
                   "s": "scalar", "i": "integer selector", "z": "nonnegative integer"}
         input_help = "".join(f"% {arg}: {shapes[form]}.\n"
