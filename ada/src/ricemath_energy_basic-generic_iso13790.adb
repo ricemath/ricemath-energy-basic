@@ -288,7 +288,7 @@ is
       Rest         : Real;
       Mass_Part    : Real;
       Surface_Part : Real;
-      Out          : Triple;
+      Split          : Triple;
    begin
       if E.Kind = Ok then
          E := Check (Name_Phi_Sol'Access, Phi_Sol, Finite);
@@ -320,9 +320,9 @@ is
       Rest := (1.0 - Air_Fraction) * Phi_Int + Phi_Sol;
       Mass_Part := A_M / A_T;
       Surface_Part := 1.0 - Mass_Part - H_W / (H_Surface * A_T);
-      Out :=
+      Split :=
         [Air_Fraction * Phi_Int, Surface_Part * Rest, Mass_Part * Rest];
-      for V of Out loop
+      for V of Split loop
          if not H.Is_Finite (V) then
             return
               (Values => [others => 0.0],
@@ -330,7 +330,7 @@ is
                  (Kind => No_Value, No_Value_Reason => Why_Overflow'Access));
          end if;
       end loop;
-      return (Values => Out, Error => (Kind => Ok));
+      return (Values => Split, Error => (Kind => Ok));
    end Gain_Split;
 
 end Ricemath_Energy_Basic.Generic_Iso13790;
