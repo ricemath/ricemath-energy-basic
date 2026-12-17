@@ -115,7 +115,7 @@ for name, ps in funcs:
         else:
             wargs.append(nm); wdecl.append(f'{decl(ct)}, intent(in) :: {nm}'); call.append(nm)
         i += 1
-    w(f'    function c_{name}({", ".join(cargs)}) &')
+    w(f'    function c_{name}(' + ', &\n        '.join(cargs) + ') &')
     w(f'        bind(c, name="rm_energybasic_{name}") result(status)')
     txt = ' '.join(cdecl)
     imps = {'c_int32_t', 'c_ptr'}
@@ -132,7 +132,7 @@ for name, ps in funcs:
 w('  end interface')
 w('contains')
 for name, wargs, wdecl, call in wr:
-    w(f'  subroutine {name}({", ".join(wargs + ["status"])})')
+    w(f'  subroutine {name}(' + ', &\n      '.join(wargs + ['status']) + ')')
     for d in wdecl:
         w('    ' + d)
     w('    integer, intent(out) :: status')
