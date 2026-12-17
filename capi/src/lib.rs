@@ -765,13 +765,10 @@ split_export! { rm_energybasic_iso13790_gain_split, rm_energybasic_iso13790_gain
 pub const RM_ENERGYBASIC_RC_NETWORK_MAX_NODES: usize = 8;
 
 fn item<T: Copy>(items: &[T], index: usize, name: &'static str) -> Result<T, Fail> {
-    items.get(index).copied().ok_or_else(|| {
-        Error::InvalidInput {
-            name,
-            reason: "the checked length was short",
-        }
-        .into()
-    })
+    items.get(index).copied().ok_or(Fail::Core(Error::InvalidInput {
+        name,
+        reason: "the checked length was short",
+    }))
 }
 
 fn array_from<T: Copy, const N: usize>(items: &[T], name: &'static str) -> Result<[T; N], Fail> {
@@ -791,13 +788,12 @@ fn matrix_from<T: Copy, const N: usize>(
     let mut out = [[first; N]; N];
     for (i, row) in out.iter_mut().enumerate() {
         for (j, slot) in row.iter_mut().enumerate() {
-            let index = i
-                .checked_mul(N)
-                .and_then(|base| base.checked_add(j))
-                .ok_or_else(|| Error::InvalidInput {
+            let index = i.checked_mul(N).and_then(|base| base.checked_add(j)).ok_or(
+                Error::InvalidInput {
                     name,
                     reason: "the checked length was short",
-                })?;
+                },
+            )?;
             *slot = item(items, index, name)?;
         }
     }
