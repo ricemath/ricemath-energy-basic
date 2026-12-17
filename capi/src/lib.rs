@@ -751,12 +751,17 @@ split_export! { rm_energybasic_iso13790_gain_split, rm_energybasic_iso13790_gain
 /// Largest node count of the C and WebAssembly `rc_network` functions.
 pub const RM_ENERGYBASIC_RC_NETWORK_MAX_NODES: usize = 8;
 
+#[expect(clippy::indexing_slicing, reason = "slice_in checked the lengths N and N * N")]
 unsafe fn rc_net<T: Float, const N: usize>(cap: *const T, g_out: *const T, g: *const T) -> Result<RcNetwork<T, N>, Fail> {
     not_null(cap, "capacitance")?;
     not_null(g_out, "g_out")?;
     not_null(g, "g")?;
-    // SAFETY: the pointers are nonnull and the caller guarantees N, N and N*N readable values.
-    let (cap, g_out, g) = unsafe { (slice_in(cap, N, "n")?, slice_in(g_out, N, "n")?, slice_in(g, N * N, "n")?) };
+    // SAFETY: cap is nonnull and the caller guarantees N readable values.
+    let cap = unsafe { slice_in(cap, N, "n")? };
+    // SAFETY: g_out is nonnull and the caller guarantees N readable values.
+    let g_out = unsafe { slice_in(g_out, N, "n")? };
+    // SAFETY: g is nonnull and the caller guarantees N * N readable values.
+    let g = unsafe { slice_in(g, N * N, "n")? };
     Ok(RcNetwork {
         capacitance: core::array::from_fn(|i| cap[i]),
         g_out: core::array::from_fn(|i| g_out[i]),
@@ -764,6 +769,7 @@ unsafe fn rc_net<T: Float, const N: usize>(cap: *const T, g_out: *const T, g: *c
     })
 }
 
+#[expect(clippy::indexing_slicing, reason = "slice_in checked the length N")]
 unsafe fn rc_vec<T: Float, const N: usize>(p: *const T, name: &'static str) -> Result<[T; N], Fail> {
     not_null(p, name)?;
     // SAFETY: p is nonnull and the caller guarantees N readable values.
@@ -775,7 +781,9 @@ unsafe fn rc_write<T: Float, const N: usize>(out: *mut T, v: [T; N]) -> Result<(
     not_null(out, "out")?;
     for (i, x) in v.into_iter().enumerate() {
         // SAFETY: out is nonnull and the caller guarantees N writable values.
-        unsafe { out.add(i).write(x) };
+        let slot = unsafe { out.add(i) };
+        // SAFETY: slot is inside the N writable values.
+        unsafe { slot.write(x) };
     }
     Ok(())
 }
@@ -791,36 +799,38 @@ macro_rules! rc_dispatch {
 }
 
 unsafe fn rc_steady_n<T: Float, const N: usize>(cap: *const T, g_out: *const T, g: *const T, t_out: T, heat: *const T, out: *mut T) -> Result<(), Fail> {
-    // SAFETY: the caller of the export guarantees the buffers; each helper checks nulls.
-    unsafe {
-        let net = rc_net::<T, N>(cap, g_out, g)?;
-        let heat = rc_vec::<T, N>(heat, "heat")?;
-        rc_write(out, rc_network::rc_network_steady(&net, t_out, &heat)?)
-    }
+    // SAFETY: the caller of the export guarantees the buffers; the helper checks nulls.
+    let net = unsafe { rc_net::<T, N>(cap, g_out, g)? };
+    // SAFETY: as above.
+    let heat = unsafe { rc_vec::<T, N>(heat, "heat")? };
+    let v = rc_network::rc_network_steady(&net, t_out, &heat)?;
+    // SAFETY: as above.
+    unsafe { rc_write(out, v) }
 }
 
 unsafe fn rc_tau_n<T: Float, const N: usize>(cap: *const T, g_out: *const T, g: *const T, out: *mut T) -> Result<(), Fail> {
-    // SAFETY: the caller of the export guarantees the buffers; each helper checks nulls.
-    unsafe {
-        let net = rc_net::<T, N>(cap, g_out, g)?;
-        rc_write(out, rc_network::rc_network_time_constants(&net)?)
-    }
+    // SAFETY: the caller of the export guarantees the buffers; the helper checks nulls.
+    let net = unsafe { rc_net::<T, N>(cap, g_out, g)? };
+    let v = rc_network::rc_network_time_constants(&net)?;
+    // SAFETY: as above.
+    unsafe { rc_write(out, v) }
 }
 
 #[expect(clippy::too_many_arguments, reason = "the C signature lists every input")]
 unsafe fn rc_step_n<T: Float, const N: usize>(cap: *const T, g_out: *const T, g: *const T, dt: T, state: *const T, t_out: T, heat: *const T, out: *mut T, exact: bool) -> Result<(), Fail> {
-    // SAFETY: the caller of the export guarantees the buffers; each helper checks nulls.
-    unsafe {
-        let net = rc_net::<T, N>(cap, g_out, g)?;
-        let state = rc_vec::<T, N>(state, "state")?;
-        let heat = rc_vec::<T, N>(heat, "heat")?;
-        let v = if exact {
-            rc_network::rc_network_step_exact(&net, dt, &state, t_out, &heat)?
-        } else {
-            rc_network::rc_network_step_cn(&net, dt, &state, t_out, &heat)?
-        };
-        rc_write(out, v)
-    }
+    // SAFETY: the caller of the export guarantees the buffers; the helper checks nulls.
+    let net = unsafe { rc_net::<T, N>(cap, g_out, g)? };
+    // SAFETY: as above.
+    let state = unsafe { rc_vec::<T, N>(state, "state")? };
+    // SAFETY: as above.
+    let heat = unsafe { rc_vec::<T, N>(heat, "heat")? };
+    let v = if exact {
+        rc_network::rc_network_step_exact(&net, dt, &state, t_out, &heat)?
+    } else {
+        rc_network::rc_network_step_cn(&net, dt, &state, t_out, &heat)?
+    };
+    // SAFETY: as above.
+    unsafe { rc_write(out, v) }
 }
 
 macro_rules! rc_kind {
