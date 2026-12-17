@@ -764,10 +764,47 @@ split_export! { rm_energybasic_iso13790_gain_split, rm_energybasic_iso13790_gain
 /// Largest node count of the C and WebAssembly `rc_network` functions.
 pub const RM_ENERGYBASIC_RC_NETWORK_MAX_NODES: usize = 8;
 
-#[expect(
-    clippy::indexing_slicing,
-    reason = "slice_in checked the lengths N and N * N"
-)]
+fn item<T: Copy>(items: &[T], index: usize, name: &'static str) -> Result<T, Fail> {
+    items.get(index).copied().ok_or_else(|| {
+        Error::InvalidInput {
+            name,
+            reason: "the checked length was short",
+        }
+        .into()
+    })
+}
+
+fn array_from<T: Copy, const N: usize>(items: &[T], name: &'static str) -> Result<[T; N], Fail> {
+    let first = item(items, 0, name)?;
+    let mut out = [first; N];
+    for (index, slot) in out.iter_mut().enumerate().skip(1) {
+        *slot = item(items, index, name)?;
+    }
+    Ok(out)
+}
+
+fn matrix_from<T: Copy, const N: usize>(
+    items: &[T],
+    name: &'static str,
+) -> Result<[[T; N]; N], Fail> {
+    let first = item(items, 0, name)?;
+    let mut out = [[first; N]; N];
+    for (i, row) in out.iter_mut().enumerate() {
+        for (j, slot) in row.iter_mut().enumerate() {
+            let index = i.checked_mul(N).and_then(|base| base.checked_add(j)).ok_or_else(
+                || {
+                    Error::InvalidInput {
+                        name,
+                        reason: "the checked length was short",
+                    }
+                },
+            )?;
+            *slot = item(items, index, name)?;
+        }
+    }
+    Ok(out)
+}
+
 unsafe fn rc_net<T: Float, const N: usize>(
     cap: *const T,
     g_out: *const T,
@@ -783,13 +820,12 @@ unsafe fn rc_net<T: Float, const N: usize>(
     // SAFETY: g is nonnull and the caller guarantees N * N readable values.
     let g = unsafe { slice_in(g, N * N, "n")? };
     Ok(RcNetwork {
-        capacitance: core::array::from_fn(|i| cap[i]),
-        g_out: core::array::from_fn(|i| g_out[i]),
-        g: core::array::from_fn(|i| core::array::from_fn(|j| g[i * N + j])),
+        capacitance: array_from(cap, "n")?,
+        g_out: array_from(g_out, "n")?,
+        g: matrix_from(g, "n")?,
     })
 }
 
-#[expect(clippy::indexing_slicing, reason = "slice_in checked the length N")]
 unsafe fn rc_vec<T: Float, const N: usize>(
     p: *const T,
     name: &'static str,
@@ -797,7 +833,7 @@ unsafe fn rc_vec<T: Float, const N: usize>(
     not_null(p, name)?;
     // SAFETY: p is nonnull and the caller guarantees N readable values.
     let s = unsafe { slice_in(p, N, "n")? };
-    Ok(core::array::from_fn(|i| s[i]))
+    array_from(s, name)
 }
 
 unsafe fn rc_write<T: Float, const N: usize>(out: *mut T, v: [T; N]) -> Result<(), Fail> {
@@ -851,11 +887,37 @@ unsafe fn rc_tau_n<T: Float, const N: usize>(
     unsafe { rc_write(out, v) }
 }
 
-#[expect(
-    clippy::too_many_arguments,
-    reason = "the C signature lists every input"
-)]
-unsafe fn rc_step_n<T: Float, const N: usize>(
+struct RcStep<T> {
+    dt: T,
+    state: *const T,
+    t_out: T,
+    heat: *const T,
+    out: *mut T,
+    exact: bool,
+}
+
+unsafe fn rc_step_body<T: Float, const N: usize>(
+    cap: *const T,
+    g_out: *const T,
+    g: *const T,
+    step: &RcStep<T>,
+) -> Result<(), Fail> {
+    // SAFETY: the caller of the export guarantees the buffers; the helper checks nulls.
+    let net = unsafe { rc_net::<T, N>(cap, g_out, g)? };
+    // SAFETY: as above.
+    let state = unsafe { rc_vec::<T, N>(step.state, "state")? };
+    // SAFETY: as above.
+    let heat = unsafe { rc_vec::<T, N>(step.heat, "heat")? };
+    let v = if step.exact {
+        rc_network::rc_network_step_exact(&net, step.dt, &state, step.t_out, &heat)?
+    } else {
+        rc_network::rc_network_step_cn(&net, step.dt, &state, step.t_out, &heat)?
+    };
+    // SAFETY: as above.
+    unsafe { rc_write(step.out, v) }
+}
+
+unsafe fn rc_step_exact_n<T: Float, const N: usize>(
     cap: *const T,
     g_out: *const T,
     g: *const T,
@@ -864,21 +926,39 @@ unsafe fn rc_step_n<T: Float, const N: usize>(
     t_out: T,
     heat: *const T,
     out: *mut T,
-    exact: bool,
 ) -> Result<(), Fail> {
-    // SAFETY: the caller of the export guarantees the buffers; the helper checks nulls.
-    let net = unsafe { rc_net::<T, N>(cap, g_out, g)? };
-    // SAFETY: as above.
-    let state = unsafe { rc_vec::<T, N>(state, "state")? };
-    // SAFETY: as above.
-    let heat = unsafe { rc_vec::<T, N>(heat, "heat")? };
-    let v = if exact {
-        rc_network::rc_network_step_exact(&net, dt, &state, t_out, &heat)?
-    } else {
-        rc_network::rc_network_step_cn(&net, dt, &state, t_out, &heat)?
+    let step = RcStep {
+        dt,
+        state,
+        t_out,
+        heat,
+        out,
+        exact: true,
     };
-    // SAFETY: as above.
-    unsafe { rc_write(out, v) }
+    // SAFETY: the caller of the export guarantees the buffers.
+    unsafe { rc_step_body::<T, N>(cap, g_out, g, &step) }
+}
+
+unsafe fn rc_step_cn_n<T: Float, const N: usize>(
+    cap: *const T,
+    g_out: *const T,
+    g: *const T,
+    dt: T,
+    state: *const T,
+    t_out: T,
+    heat: *const T,
+    out: *mut T,
+) -> Result<(), Fail> {
+    let step = RcStep {
+        dt,
+        state,
+        t_out,
+        heat,
+        out,
+        exact: false,
+    };
+    // SAFETY: the caller of the export guarantees the buffers.
+    unsafe { rc_step_body::<T, N>(cap, g_out, g, &step) }
 }
 
 macro_rules! rc_kind {
@@ -910,8 +990,8 @@ macro_rules! rc_export {
 }
 rc_export! { "Steady node temperatures of an N-node network.", rm_energybasic_rc_network_steady, rm_energybasic_rc_network_steady_f32, (capacitance: p, g_out: p, g: p, t_out: r, heat: p, out: o), rc_steady_n, () }
 rc_export! { "Time constants of an N-node network.", rm_energybasic_rc_network_time_constants, rm_energybasic_rc_network_time_constants_f32, (capacitance: p, g_out: p, g: p, out: o), rc_tau_n, () }
-rc_export! { "Exact step of an N-node network.", rm_energybasic_rc_network_step_exact, rm_energybasic_rc_network_step_exact_f32, (capacitance: p, g_out: p, g: p, dt: r, state: p, t_out: r, heat: p, out: o), rc_step_n, (true) }
-rc_export! { "Crank-Nicolson step of an N-node network.", rm_energybasic_rc_network_step_cn, rm_energybasic_rc_network_step_cn_f32, (capacitance: p, g_out: p, g: p, dt: r, state: p, t_out: r, heat: p, out: o), rc_step_n, (false) }
+rc_export! { "Exact step of an N-node network.", rm_energybasic_rc_network_step_exact, rm_energybasic_rc_network_step_exact_f32, (capacitance: p, g_out: p, g: p, dt: r, state: p, t_out: r, heat: p, out: o), rc_step_exact_n, () }
+rc_export! { "Crank-Nicolson step of an N-node network.", rm_energybasic_rc_network_step_cn, rm_energybasic_rc_network_step_cn_f32, (capacitance: p, g_out: p, g: p, dt: r, state: p, t_out: r, heat: p, out: o), rc_step_cn_n, () }
 
 /// Returns the low-byte error kind from a full status code.
 #[unsafe(no_mangle)]
