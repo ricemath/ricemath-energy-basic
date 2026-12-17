@@ -307,10 +307,10 @@ macro_rules! suite {
                 let heat = row.heat.as_ptr();
                 let state = row.state.as_ptr();
                 match row.kind {
-                    // SAFETY: each buffer length is the node count, or its square for `g`.
-                    "steady" => {
-                        Ok(unsafe { $steady(N, p, q, r, row.t_out, heat, out, null_mut()) })
-                    }
+                    "steady" => Ok(
+                        // SAFETY: each buffer length is the node count, or its square for `g`.
+                        unsafe { $steady(N, p, q, r, row.t_out, heat, out, null_mut()) },
+                    ),
                     // SAFETY: the three input buffers and `out` stay live for this call.
                     "tau" => Ok(unsafe { $tau(N, p, q, r, out, null_mut()) }),
                     // SAFETY: state and heat have one value per node.
