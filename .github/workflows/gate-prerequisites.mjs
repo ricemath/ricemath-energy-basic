@@ -334,6 +334,8 @@ const providers = {
   'octave-dev': ['mkoctfile'],
   octave: ['octave'],
   perltidy: ['perltidy'],
+  'r-base': ['R', 'Rscript'],
+  'r-cran-testthat': [],
   'python3-venv': ['venv', 'ensurepip'],
   wine: ['wine'],
   wine64: [],
