@@ -77,7 +77,7 @@ function publicCall(type, name, values) {
     args = [days, base, ['heating', 'cooling'][kind], ['mean', 'met_office', 'single_sine'][method]];
   }
   try {
-    const member = name.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
+    const member = name.replace('iso13790_5r1c', 'five_r1c').replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
     if (!m[type][member]) throw new Error(member);
     const value = m[type][member](...args);
     const result = typeof value === 'number' ? [value] : Array.isArray(value) ? value.flat()
