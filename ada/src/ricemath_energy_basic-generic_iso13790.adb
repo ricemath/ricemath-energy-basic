@@ -59,6 +59,9 @@ is
    function Fail_State (E : Error) return State_Result;
    function Fail_Value (E : Error) return Result;
    function Phi (X : Real) return Pair;
+   function Temperatures
+     (B : Building; Item : Input; R : Reduced; Mass_End, Mass_Mean : Real)
+      return State_Result;
 
    function Invalid (Name, Reason : Text) return Error is
      (Kind => Invalid_Input, Name => Name, Reason => Reason);
