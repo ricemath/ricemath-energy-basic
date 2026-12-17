@@ -520,7 +520,12 @@ for f in $(perl_files); do
   perl -Iperl/lib -c "$f"
 done
 for f in $(perl_files | grep '\.pm$'); do
-  podchecker -warnings -warnings "$f"
+  # podchecker exits 2 when a file has no POD at all; such a file has nothing to check.
+  if grep -qE '^=[a-zA-Z]' "$f"; then
+    podchecker -warnings -warnings "$f"
+  else
+    echo "$f does not contain any pod commands."
+  fi
 done
 
 step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
