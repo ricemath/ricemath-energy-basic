@@ -71,9 +71,9 @@ done_testing;
 # Given the module and its C library, when loaded, then VERSION is strict and equals Cargo.toml.
 # Given no C library, when loaded, then these checks skip with the reason.
 sub check_module {
-    my ($cargo_ver) = @_;
-    my $why             = Native::reason();
-    my $module_tests    = defined $cargo_version ? 3 : 2;
+    my ($cargo_ver)  = @_;
+    my $why          = Native::reason();
+    my $module_tests = defined $cargo_ver ? 3 : 2;
 SKIP: {
         skip( $why, $module_tests ) if defined $why;
         require Math::RiceMath::EnergyBasic;
