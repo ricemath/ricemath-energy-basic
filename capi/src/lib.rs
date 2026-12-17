@@ -845,7 +845,7 @@ macro_rules! rc_export {
         pub unsafe extern "C" fn $name(n: usize, $($arg: rc_kind!($kind, $t)),*, detail: *mut RmEnergybasicErrorDetail) -> i32 {
             finish(guard(&["n", $(stringify!($arg)),*], || {
                 // SAFETY: the caller guarantees valid buffers; the body checks nulls first.
-                unsafe { rc_dispatch!(n, $call, $($arg,)* $($extra),*) }
+                unsafe { rc_dispatch!(n, $call, $($arg),* $(, $extra)*) }
             }), detail)
         }
     };
