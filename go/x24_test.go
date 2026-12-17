@@ -28,11 +28,11 @@ func x24Iso[T Float](f []string) ([]T, []T, error) {
 	}
 	building := &FiveRoneC[T]{b[0], b[1], b[2], b[3], b[4], b[5]}
 	input := &FiveRoneCInput[T]{TSup: a[2], TExt: a[3], PhiAir: a[4], PhiSurface: a[5], PhiMass: a[6]}
-	step, scale := Iso13790FiveRoneCStepExact[T], T(1)
+	step := Iso13790FiveRoneCStepExact[T]
 	switch f[0] {
 	case "demand":
 		d, err := Iso13790FiveRoneCDemandCn(building, a[0], a[1], input, a[7])
-		scale = (b[0] + b[1]) * 20
+		scale := (b[0] + b[1]) * 20
 		return []T{d / scale}, []T{want[0] / scale}, err
 	case "cn":
 		step = Iso13790FiveRoneCStepCn[T]
