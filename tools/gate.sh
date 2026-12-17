@@ -123,18 +123,30 @@ for job in names:
         fail("only publish may carry id-token: write (found in " + job + ")")
 if text.count("id-token: write") != 1:
     fail("id-token: write must appear exactly once, in publish")
+shared = (
+    "ricemath/ricemath-beams/.github/workflows/"
+    "platform-wheels.yml@6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb"
+)
+wheels = body.get("wheels", "")
+if shared not in wheels:
+    fail("the wheels job must call the shared wheel workflow at its full commit id")
+for key in (
+    "python-package:",
+    "c-library-package:",
+    "replay-package:",
+    "replay-results-variable:",
+    "library-stem:",
+):
+    if key not in wheels:
+        fail("the shared wheel call must set " + key)
+if "secrets." in wheels or re.search(r"^    secrets:", wheels, re.M):
+    fail("the wheels job must not pass a secret")
+if "id-token" in wheels:
+    fail("the wheels job must not request id-token")
 if re.search(r"manylinux:\s*['\"]?off['\"]?\s*$", text, re.M):
     fail("manylinux must not be off: PyPI refuses linux_* tags")
-if not re.search(r"^\s+manylinux: auto$", text, re.M):
-    fail("the maturin step must set manylinux: auto")
 if "pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 " not in publish:
     fail("publish action must be pinned at commit 7245906fb61fa33a13554f9d5fb856fe61758086")
-before = re.search(r"^\s+before-script-linux: \|\n((?:\s{12,}.*\n)+)", text, re.M)
-if not before:
-    fail("the maturin step needs a before-script-linux value")
-for line in before.group(1).splitlines():
-    if re.match(r"\s*cd\s", line):
-        fail("before-script-linux must not use cd outside a subshell")
 PYWHEELS
 
 step "workflows name no retired macOS runner (macos-13, macos-14)"

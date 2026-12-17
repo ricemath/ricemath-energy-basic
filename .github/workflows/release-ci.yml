@@ -1,0 +1,17 @@
+name: release-ci
+# Calls the shared platform tests. A version tag or a start by hand runs them.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    uses: ricemath/ricemath-beams/.github/workflows/platform-tests.yml@6cf2475ec82d46cb8d273a26d73ce2a2e5d3d3cb # platform-tests
+    with:
+      crate-name: ricemath-energy-basic
+      c-library-package: ricemath-energy-basic-capi
+      wasm-package: ricemath-energy-basic-wasm
+    permissions:
+      contents: read

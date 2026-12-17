@@ -1,37 +1,43 @@
 # pyrmathenergybasic wheels
 
-The workflow `.github/workflows/wheels.yml` builds one wheel for each platform below.
-It runs on a `py-v*` tag or by hand. It uses maturin-action (`manylinux: auto`).
-On Linux a `before-script-linux` step builds the C library inside the manylinux container (target folder `target/wheel-linux`), so the wheel carries a manylinux library. PyPI refuses `linux_*` tags.
+The workflow `.github/workflows/wheels.yml` calls the shared wheel workflow.
+It runs on a `py-v*` tag or by hand.
+The shared workflow builds one wheel for each platform below.
+Linux wheels use a manylinux tag. PyPI refuses `linux_*` tags.
 
-| Operating system | CPU | Runner | Wheel platform tag |
-| --- | --- | --- | --- |
-| Linux | x86_64 | ubuntu-24.04 | `manylinux*_x86_64` |
-| Linux | aarch64 | ubuntu-24.04-arm | `manylinux*_aarch64` |
-| macOS | x86_64 | macos-15-intel | `macosx_*_x86_64` |
-| macOS | arm64 | macos-15 | `macosx_*_arm64` |
-| Windows | AMD64 | windows-2022 | `win_amd64` |
+| Operating system | CPU | Wheel platform tag |
+| --- | --- | --- |
+| Linux | x86_64 | `manylinux*_x86_64` |
+| Linux | aarch64 | `manylinux*_aarch64` |
+| macOS | x86_64 | `macosx_*_x86_64` |
+| macOS | arm64 | `macosx_*_arm64` |
+| Windows | AMD64 | `win_amd64` |
 
-maturin selects the exact tag (the glibc or macOS version) at build time. The repository sets no minimum version.
+maturin selects the exact tag at build time. This repository sets no minimum version.
 The workflow builds no musllinux wheel and no source distribution.
 
 ## Inside a wheel
 
 - The Python package `pyrmathenergybasic`: a `ctypes` layer over the C library.
+- The compiled module `pyrmathenergybasic._native_pyo3`.
 - The C library of the crate, in `pyrmathenergybasic/_lib/`.
 - The type stubs `__init__.pyi` and the marker file `py.typed`.
 
-The wheel has no compiled Python extension module and no runtime dependency.
+The wheel has no runtime dependency.
 
 ## Tests in the build
 
-Each build installs the wheel and runs `python/tests/test_replay.py` against it.
+The shared workflow installs the wheel and runs `python/tests/test_replay.py`.
 The test runs with `RICEMATH_ENERGY_BASIC_LIB` unset.
 It compares the results with the native Rust results bit for bit.
 
 ## Release
 
-The wheels workflow keeps the wheels as one artifact for each platform.
-It has no publish step and no secret.
-The file `.github/workflows/release.yml` also runs on a `v*` tag.
-It handles the Rust crate, not the Python wheels.
+The shared workflow stores one artifact for each platform.
+Each artifact name starts with `wheels-`.
+The `publish` job stays in `.github/workflows/wheels.yml`.
+It uses the environment `pypi`.
+It runs only on a `py-v*` tag, after every build succeeds.
+It publishes with trusted publishing. It uses no token and no secret.
+The file `.github/workflows/release.yml` runs on a `v*` tag.
+It publishes the Rust crate, not the Python wheels.
