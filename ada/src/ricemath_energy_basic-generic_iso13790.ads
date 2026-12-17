@@ -54,15 +54,15 @@ is
    --  Crank-Nicolson step. Mass is the start mass temperature, Dt >= 0 s.
    --  Errors: Invalid_Input names the first bad field; No_Value on overflow.
    function Step_Cn
-     (Building : Building; Dt, Mass : Real; Input : Input) return State_Result;
+     (B : Building; Dt, Mass : Real; Item : Input) return State_Result;
 
    --  Exact solution of the mass-node equation. Inputs as Step_Cn.
    function Step_Exact
-     (Building : Building; Dt, Mass : Real; Input : Input) return State_Result;
+     (B : Building; Dt, Mass : Real; Item : Input) return State_Result;
 
    --  Extra air-node heat (W) that gives Set_Air in one Crank-Nicolson step.
    function Demand_Cn
-     (Building : Building; Dt, Mass : Real; Input : Input; Set_Air : Real)
+     (B : Building; Dt, Mass : Real; Item : Input; Set_Air : Real)
       return Result;
 
    --  Split of gains (W) into air, surface and mass. Values (1) is air.

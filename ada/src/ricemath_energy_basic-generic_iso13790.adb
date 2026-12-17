@@ -207,25 +207,25 @@ is
    end Phi;
 
    function Step_Cn
-     (Building : Building; Dt, Mass : Real; Input : Input) return State_Result
+     (B : Building; Dt, Mass : Real; Item : Input) return State_Result
    is
       R      : Reduced;
-      E      : constant Error := Reduce (Building, Dt, Mass, Input, R);
+      E      : constant Error := Reduce (B, Dt, Mass, Item, R);
       Change : Real;
    begin
       if E.Kind /= Ok then
          return Fail_State (E);
       end if;
-      Change := R.Net * (Dt / (Building.C_M + 0.5 * R.G * Dt));
+      Change := R.Net * (Dt / (B.C_M + 0.5 * R.G * Dt));
       return Temperatures
-        (Building, Input, R, Mass + Change, Mass + 0.5 * Change);
+        (B, Item, R, Mass + Change, Mass + 0.5 * Change);
    end Step_Cn;
 
    function Step_Exact
-     (Building : Building; Dt, Mass : Real; Input : Input) return State_Result
+     (B : Building; Dt, Mass : Real; Item : Input) return State_Result
    is
       R      : Reduced;
-      E      : constant Error := Reduce (Building, Dt, Mass, Input, R);
+      E      : constant Error := Reduce (B, Dt, Mass, Item, R);
       Ratio  : Real;
       Weights : Pair;
       Change : Real;
@@ -233,22 +233,22 @@ is
       if E.Kind /= Ok then
          return Fail_State (E);
       end if;
-      Ratio := Dt / Building.C_M;
+      Ratio := Dt / B.C_M;
       Weights := Phi (R.G * Ratio);
       Change := R.Net * Ratio;
       return Temperatures
-        (Building, Input, R, Mass + Change * Weights (1),
+        (B, Item, R, Mass + Change * Weights (1),
          Mass + Change * Weights (2));
    end Step_Exact;
 
    function Fail_Value (E : Error) return Result is (Value => 0.0, Error => E);
 
    function Demand_Cn
-     (Building : Building; Dt, Mass : Real; Input : Input; Set_Air : Real)
+     (B : Building; Dt, Mass : Real; Item : Input; Set_Air : Real)
       return Result
    is
       Free          : constant State_Result :=
-        Step_Cn (Building, Dt, Mass, Input);
+        Step_Cn (B, Dt, Mass, Item);
       R             : Reduced;
       E             : Error;
       Mass_Slope    : Real;
@@ -263,14 +263,14 @@ is
       if E.Kind /= Ok then
          return Fail_Value (E);
       end if;
-      E := Reduce (Building, Dt, Mass, Input, R);
+      E := Reduce (B, Dt, Mass, Item, R);
       if E.Kind /= Ok then
          return Fail_Value (E);
       end if;
-      Mass_Slope := Building.H_Ms / R.Surface_Sum * R.Air_Share * 0.5 * Dt
-        / (Building.C_M + 0.5 * R.G * Dt);
+      Mass_Slope := B.H_Ms / R.Surface_Sum * R.Air_Share * 0.5 * Dt
+        / (B.C_M + 0.5 * R.G * Dt);
       Surface_Slope :=
-        (Building.H_Ms * Mass_Slope + R.Air_Share) / R.Surface_Sum;
+        (B.H_Ms * Mass_Slope + R.Air_Share) / R.Surface_Sum;
       Slope := 1.0 / R.Air_Sum + R.Air_Share * Surface_Slope;
       Power := (Set_Air - Free.Value.Air) / Slope;
       if H.Is_Finite (Power) then
