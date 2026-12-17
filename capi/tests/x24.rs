@@ -1,6 +1,12 @@
 //! Given/When/Then: the C functions of the 5R1C model and the N-node network return the same
 //! values as the core functions on every row of `tests/data/iso13790.tsv` and
 //! `tests/data/rc_network.tsv`, in both precisions, and report bad input with an error code.
+#![expect(
+    clippy::indexing_slicing,
+    clippy::too_many_lines,
+    clippy::unwrap_used,
+    reason = "a replay test of fixed-layout rows: a bad index or parse must fail the test"
+)]
 use core::ptr::{null, null_mut};
 use ricemath_energy_basic::Float;
 use ricemath_energy_basic::iso13790::{self, FiveRoneC, FiveRoneCInput};
