@@ -154,6 +154,7 @@ def page(root: Path) -> str:
         n.removesuffix("_f32")
         for n in re.findall(r"^int32_t rm_energybasic_(\w+)\(.*rm_energybasic_error_detail",
                             text, re.MULTILINE)
+        if not n.startswith(("iso13790_", "rc_network_"))
     )
     listed = [n for n in entries(root) if n in header]
     names = listed + [n for n in header if n not in listed]
