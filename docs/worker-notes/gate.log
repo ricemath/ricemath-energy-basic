@@ -3341,3 +3341,17 @@ Found 2 errors.
 [*] 2 fixable with `--fix`.
 
 == Python: package tests under pytest (ctypes over the C library)
+s....................................................................... [ 22%]
+........................................................................ [ 45%]
+........................................................................ [ 67%]
+........................................................................ [ 90%]
+...............................                                          [100%]
+318 passed, 1 skipped in 12.25s
+
+== Python: maturin wheel build, install and replay through pyo3
+🍹 Building a mixed python/rust project
+🐍 Found CPython 3.14 at /usr/bin/python3
+🔗 Found pyo3 bindings with abi3-py3.11 support
+📡 Using build options features, bindings from pyproject.toml
+📦 Including files matching "pyrmathenergybasic/_lib/*"
+📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathenergybasic-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
