@@ -3360,3 +3360,11 @@ s....................................................................... [ 22%]
 11 passed in 6.26s
 
 == Python: pyo3 module build, clippy and tests (python/pyo3)
+.......                                                                  [100%]
+7 passed in 18.47s
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
