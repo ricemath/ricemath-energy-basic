@@ -5,19 +5,21 @@ decode <- function(text) {
   if (!nzchar(text)) {
     return(numeric(0))
   }
-  hex <- strsplit(text, ",", fixed = TRUE)[[1]]
-  bytes <- vapply(
-    hex, function(h) strtoi(substring(h, seq(1, 15, 2), seq(2, 16, 2)), 16L), integer(8)
-  )
-  readBin(as.raw(bytes), "double", n = length(hex), size = 8, endian = "big")
+  digits <- utf8ToInt(gsub(",", "", text, fixed = TRUE)) - 48L
+  digits <- digits - 39L * (digits > 9L)
+  bytes <- digits[c(TRUE, FALSE)] * 16L + digits[c(FALSE, TRUE)]
+  readBin(as.raw(bytes), "double", n = length(bytes) / 8, size = 8, endian = "big")
 }
 
 bits <- function(values) {
   if (!length(values)) {
     return("")
   }
-  bytes <- matrix(as.character(writeBin(as.double(values), raw(), endian = "big")), nrow = 8)
-  paste(apply(bytes, 2, paste, collapse = ""), collapse = ",")
+  hex <- matrix(as.character(writeBin(as.double(values), raw(), endian = "big")), nrow = 8)
+  words <- paste0(
+    hex[1, ], hex[2, ], hex[3, ], hex[4, ], hex[5, ], hex[6, ], hex[7, ], hex[8, ]
+  )
+  paste(words, collapse = ",")
 }
 
 # Name: count of leading scalars, then the widths of the length-prefixed lists, then the order.
