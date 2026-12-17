@@ -45,7 +45,7 @@ def functions() -> list[str]:
 
 def test_public_names_and_signatures_match(native: ModuleType) -> None:
     """Given the ctypes layer, each public name exists in pyo3 with the same parameters."""
-    assert len(functions()) == len(names()) + 14
+    assert len(functions()) == len(names()) + 30
     for name in ctypes_layer.__all__:
         if name != "LibraryNotFoundError":
             assert hasattr(native, name), name
