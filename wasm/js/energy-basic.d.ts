@@ -17,6 +17,9 @@ export interface TwoNode {
   gAirMass: number;
   gMassOut: number;
 }
+export interface FiveRoneC { hVe: number; hIs: number; hW: number; hMs: number; hEm: number; cM: number; }
+export interface FiveRoneCInput { tSup: number; tExt: number; phiAir: number; phiSurface: number; phiMass: number; }
+export interface RcNetwork { capacitance: number[]; gOut: number[]; g: number[][]; }
 export interface PowerLawFit { c: number; n: number; rSquared: number; }
 export interface DegreeDayRegression { intercept: number; slope: number; rSquared: number; }
 export interface VariableBaseFit extends DegreeDayRegression { base: number; }
