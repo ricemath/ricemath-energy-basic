@@ -50,14 +50,20 @@ func fiveState[T Float](b *FiveRoneC[T], in *FiveRoneCInput[T], r fiveReduced[T]
 	return FiveRoneCState[T]{massEnd, massMean, surface, air}, nil
 }
 
+func fiveStepCn[T Float](b *FiveRoneC[T], dt, mass T, in *FiveRoneCInput[T]) (FiveRoneCState[T], fiveReduced[T], error) {
+	r, err := fiveReduce(b, dt, mass, in)
+	if err != nil {
+		return FiveRoneCState[T]{}, r, err
+	}
+	change := r.net * (dt / (b.CM + T(.5)*r.g*dt))
+	s, err := fiveState(b, in, r, mass+change, mass+T(.5)*change)
+	return s, r, err
+}
+
 // Iso13790FiveRoneCStepCn does one Crank-Nicolson step; mass is the start mass temperature, dt >= 0 s.
 func Iso13790FiveRoneCStepCn[T Float](building *FiveRoneC[T], dt, mass T, input *FiveRoneCInput[T]) (FiveRoneCState[T], error) {
-	r, err := fiveReduce(building, dt, mass, input)
-	if err != nil {
-		return FiveRoneCState[T]{}, err
-	}
-	change := r.net * (dt / (building.CM + T(.5)*r.g*dt))
-	return fiveState(building, input, r, mass+change, mass+T(.5)*change)
+	s, _, err := fiveStepCn(building, dt, mass, input)
+	return s, err
 }
 
 // fivePhi returns (1-exp(-x))/x and (x-1+exp(-x))/x^2 for x >= 0.
@@ -86,14 +92,13 @@ func Iso13790FiveRoneCStepExact[T Float](building *FiveRoneC[T], dt, mass T, inp
 
 // Iso13790FiveRoneCDemandCn returns the extra air node heat flow (W) that gives setAir in a Crank-Nicolson step.
 func Iso13790FiveRoneCDemandCn[T Float](building *FiveRoneC[T], dt, mass T, input *FiveRoneCInput[T], setAir T) (T, error) {
-	free, err := Iso13790FiveRoneCStepCn(building, dt, mass, input)
+	free, r, err := fiveStepCn(building, dt, mass, input)
 	if err == nil {
 		err = check("set_air", setAir, finiteRule)
 	}
 	if err != nil {
 		return 0, err
 	}
-	r, _ := fiveReduce(building, dt, mass, input)
 	massSlope := building.HMs / r.surfaceSum * r.airShare * T(.5) * dt / (building.CM + T(.5)*r.g*dt)
 	slope := 1/r.airSum + r.airShare*(building.HMs*massSlope+r.airShare)/r.surfaceSum
 	return finite((setAir-free.Air)/slope, "overflow")
