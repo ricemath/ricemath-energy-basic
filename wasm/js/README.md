@@ -1034,6 +1034,14 @@ These members of `f64` and `f32` are in the type declarations. Each throws `Ener
 | `rc1Simulate(r, c, dt, t0, tOut, q, out?)` | One-node model over a list of steps. |
 | `rc1HeatForSetpoints(r, c, dt, t0, tOut, tSet, out?)` | Heat for a list of set points, one-node model. |
 | `twoNodeSimulate(net, dt, state, tOut, qAir, qMass, out?)` | Two-node model over a list of steps. |
+| `fiveR1cStepCn(b, dt, mass, input)` | Crank-Nicolson step of the ISO 13790 5R1C model. Returns `[massEnd, massMean, surface, air]`. |
+| `fiveR1cStepExact(b, dt, mass, input)` | Exact step of the 5R1C mass node. Same result. |
+| `fiveR1cDemandCn(b, dt, mass, input, setAir)` | Heat flow that holds the air at `setAir` over one step. |
+| `iso13790GainSplit(phiInt, phiSol, airFraction, aM, aT, hW, hSurface)` | Air, surface and mass shares of the gains. |
+| `rcNetworkSteady(net, tOut, heat)` | Steady node temperatures of a network of 1 to 8 nodes. |
+| `rcNetworkTimeConstants(net)` | Time constants of the network. |
+| `rcNetworkStepExact(net, dt, state, tOut, heat)` | Exact step of the network. |
+| `rcNetworkStepCn(net, dt, state, tOut, heat)` | Crank-Nicolson step of the network. |
 | `call(name, args)` | Call one function by its ABI name from `functionNames`. Returns a `Float64Array`. |
 
 The meaning of the parameters `a` to `g` is in the [WebAssembly document](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/wasm.md).

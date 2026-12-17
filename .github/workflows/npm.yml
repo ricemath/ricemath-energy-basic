@@ -30,7 +30,7 @@ jobs:
       - name: Replay the recorded results through the wrapper
         run: |
           mkdir -p target/wasm
-          cargo run --locked --quiet -p ricemath-energy-basic-wasm --example fixture_results > target/wasm/fixture_results.tsv
+          cargo run --locked --quiet -p ricemath-energy-basic-wasm --example fixture_results -- --x24 > target/wasm/fixture_results.tsv
           node wasm/tests/replay.mjs wasm/js/energy-basic.wasm < target/wasm/fixture_results.tsv
       - run: node --test wasm/tests/package.mjs
       - name: Check the tag matches the package version

@@ -3,6 +3,8 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use core::ffi::c_char;
+use ricemath_energy_basic::iso13790::{self, FiveRoneC, FiveRoneCInput};
+use ricemath_energy_basic::rc_network::{self, RcNetwork};
 use ricemath_energy_basic::{
     DailyMethod, DegreeDayKind, Float, PowerLawFit, TwoNode, fit, power_law, rc2, series,
 };
@@ -603,6 +605,392 @@ direct! { "See the core `ach_from_decay` contract.", rm_energybasic_ach_from_dec
 direct! { "See the core `ach_from_constant_injection` contract.", rm_energybasic_ach_from_constant_injection, rm_energybasic_ach_from_constant_injection_f32, infiltration::ach_from_constant_injection, (rate: real, conc: real, c_out: real, volume: real) -> real }
 direct! { "See the core `hdd_monthly_hitchin` contract.", rm_energybasic_hdd_monthly_hitchin, rm_energybasic_hdd_monthly_hitchin_f32, monthly::hdd_monthly_hitchin, (t_mean: real, base: real, k: real, days: real) -> real }
 direct! { "See the core `cdd_monthly_hitchin` contract.", rm_energybasic_cdd_monthly_hitchin, rm_energybasic_cdd_monthly_hitchin_f32, monthly::cdd_monthly_hitchin, (t_mean: real, base: real, k: real, days: real) -> real }
+
+/// C layout of the ISO 13790 5R1C building, in core field order.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmEnergybasicFiveRoneC<T> {
+    /// Ventilation conductance.
+    pub h_ve: T,
+    /// Air to surface conductance.
+    pub h_is: T,
+    /// Window conductance.
+    pub h_w: T,
+    /// Surface to mass conductance.
+    pub h_ms: T,
+    /// Mass to outside conductance.
+    pub h_em: T,
+    /// Mass heat capacity.
+    pub c_m: T,
+}
+
+/// C layout of the 5R1C inputs, in core field order.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmEnergybasicFiveRoneCInput<T> {
+    /// Supply air temperature.
+    pub t_sup: T,
+    /// Outside temperature.
+    pub t_ext: T,
+    /// Heat flow into the air node.
+    pub phi_air: T,
+    /// Heat flow into the surface node.
+    pub phi_surface: T,
+    /// Heat flow into the mass node.
+    pub phi_mass: T,
+}
+
+/// C layout of the 5R1C state, in core field order.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmEnergybasicFiveRoneCState<T> {
+    /// Mass temperature at the end of the step.
+    pub mass_end: T,
+    /// Mass temperature mean over the step.
+    pub mass_mean: T,
+    /// Surface temperature.
+    pub surface: T,
+    /// Air temperature.
+    pub air: T,
+}
+
+fn five_in<T: Float>(
+    b: &RmEnergybasicFiveRoneC<T>,
+    i: &RmEnergybasicFiveRoneCInput<T>,
+) -> (FiveRoneC<T>, FiveRoneCInput<T>) {
+    (
+        FiveRoneC {
+            h_ve: b.h_ve,
+            h_is: b.h_is,
+            h_w: b.h_w,
+            h_ms: b.h_ms,
+            h_em: b.h_em,
+            c_m: b.c_m,
+        },
+        FiveRoneCInput {
+            t_sup: i.t_sup,
+            t_ext: i.t_ext,
+            phi_air: i.phi_air,
+            phi_surface: i.phi_surface,
+            phi_mass: i.phi_mass,
+        },
+    )
+}
+
+macro_rules! five_export {
+    ($doc:literal, $f64:ident, $f32:ident, $core:path) => {
+        five_export!(@one $doc, $f64, f64, $core);
+        five_export!(@one $doc, $f32, f32, $core);
+    };
+    (@one $doc:literal, $name:ident, $t:ty, $core:path) => {
+        #[doc = $doc]
+        /// Writes `out` only on success (code 0).
+        /// # Safety
+        /// Nonnull pointers must be aligned and valid: `building` and `input` readable, `out` writable.
+        /// `detail` is null or valid for one struct write; no argument overlaps another.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(building: *const RmEnergybasicFiveRoneC<$t>, dt: $t, mass: $t, input: *const RmEnergybasicFiveRoneCInput<$t>, out: *mut RmEnergybasicFiveRoneCState<$t>, detail: *mut RmEnergybasicErrorDetail) -> i32 {
+            finish(guard(&["building", "dt", "mass", "input", "out"], || {
+                not_null(building, "building")?;
+                not_null(input, "input")?;
+                not_null(out, "out")?;
+                // SAFETY: both pointers are nonnull and the caller guarantees readable values.
+                let (b, i) = five_in(unsafe { &*building }, unsafe { &*input });
+                let s = $core(&b, dt, mass, &i)?;
+                // SAFETY: out is nonnull and the caller guarantees writable storage.
+                unsafe { out.write(RmEnergybasicFiveRoneCState { mass_end: s.mass_end, mass_mean: s.mass_mean, surface: s.surface, air: s.air }) };
+                Ok(())
+            }), detail)
+        }
+    };
+}
+five_export! { "Crank-Nicolson step of the 5R1C model; reads one building and one input, writes one state.", rm_energybasic_iso13790_5r1c_step_cn, rm_energybasic_iso13790_5r1c_step_cn_f32, iso13790::iso13790_5r1c_step_cn }
+five_export! { "Exact step of the 5R1C mass node; reads one building and one input, writes one state.", rm_energybasic_iso13790_5r1c_step_exact, rm_energybasic_iso13790_5r1c_step_exact_f32, iso13790::iso13790_5r1c_step_exact }
+
+macro_rules! demand_export {
+    ($f64:ident, $f32:ident) => {
+        demand_export!(@one $f64, f64);
+        demand_export!(@one $f32, f32);
+    };
+    (@one $name:ident, $t:ty) => {
+        /// Heat flow that holds the air at `set_air` over one Crank-Nicolson step of the 5R1C model.
+        /// Writes `out` only on success (code 0).
+        /// # Safety
+        /// Nonnull pointers must be aligned and valid: `building` and `input` readable, `out` writable.
+        /// `detail` is null or valid for one struct write; no argument overlaps another.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(building: *const RmEnergybasicFiveRoneC<$t>, dt: $t, mass: $t, input: *const RmEnergybasicFiveRoneCInput<$t>, set_air: $t, out: *mut $t, detail: *mut RmEnergybasicErrorDetail) -> i32 {
+            finish(guard(&["building", "dt", "mass", "input", "set_air", "out"], || {
+                not_null(building, "building")?;
+                not_null(input, "input")?;
+                not_null(out, "out")?;
+                // SAFETY: both pointers are nonnull and the caller guarantees readable values.
+                let (b, i) = five_in(unsafe { &*building }, unsafe { &*input });
+                let v = iso13790::iso13790_5r1c_demand_cn(&b, dt, mass, &i, set_air)?;
+                // SAFETY: out is nonnull and the caller guarantees writable storage.
+                unsafe { out.write(v) };
+                Ok(())
+            }), detail)
+        }
+    };
+}
+demand_export! { rm_energybasic_iso13790_5r1c_demand_cn, rm_energybasic_iso13790_5r1c_demand_cn_f32 }
+
+macro_rules! split_export {
+    ($f64:ident, $f32:ident) => {
+        split_export!(@one $f64, f64);
+        split_export!(@one $f32, f32);
+    };
+    (@one $name:ident, $t:ty) => {
+        /// Splits internal and solar gains into the air, surface and mass shares; writes three values.
+        /// Writes `out` only on success (code 0).
+        /// # Safety
+        /// A nonnull `out` must be aligned and writable for three values.
+        /// `detail` is null or valid for one struct write; no argument overlaps another.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(phi_int: $t, phi_sol: $t, air_fraction: $t, a_m: $t, a_t: $t, h_w: $t, h_surface: $t, out: *mut [$t; 3], detail: *mut RmEnergybasicErrorDetail) -> i32 {
+            finish(guard(&["phi_int", "phi_sol", "air_fraction", "a_m", "a_t", "h_w", "h_surface", "out"], || {
+                not_null(out, "out")?;
+                let v = iso13790::iso13790_gain_split(phi_int, phi_sol, air_fraction, a_m, a_t, h_w, h_surface)?;
+                // SAFETY: out is nonnull and the caller guarantees writable storage.
+                unsafe { out.write(v) };
+                Ok(())
+            }), detail)
+        }
+    };
+}
+split_export! { rm_energybasic_iso13790_gain_split, rm_energybasic_iso13790_gain_split_f32 }
+
+/// Largest node count of the C and WebAssembly `rc_network` functions.
+pub const RM_ENERGYBASIC_RC_NETWORK_MAX_NODES: usize = 8;
+
+fn item<T: Copy>(items: &[T], index: usize, name: &'static str) -> Result<T, Fail> {
+    items
+        .get(index)
+        .copied()
+        .ok_or(Fail::Core(Error::InvalidInput {
+            name,
+            reason: "the checked length was short",
+        }))
+}
+
+fn array_from<T: Copy, const N: usize>(items: &[T], name: &'static str) -> Result<[T; N], Fail> {
+    let first = item(items, 0, name)?;
+    let mut out = [first; N];
+    for (index, slot) in out.iter_mut().enumerate().skip(1) {
+        *slot = item(items, index, name)?;
+    }
+    Ok(out)
+}
+
+fn matrix_from<T: Copy, const N: usize>(
+    items: &[T],
+    name: &'static str,
+) -> Result<[[T; N]; N], Fail> {
+    let first = item(items, 0, name)?;
+    let mut out = [[first; N]; N];
+    for (i, row) in out.iter_mut().enumerate() {
+        for (j, slot) in row.iter_mut().enumerate() {
+            let index = i
+                .checked_mul(N)
+                .and_then(|base| base.checked_add(j))
+                .ok_or(Error::InvalidInput {
+                    name,
+                    reason: "the checked length was short",
+                })?;
+            *slot = item(items, index, name)?;
+        }
+    }
+    Ok(out)
+}
+
+unsafe fn rc_net<T: Float, const N: usize>(
+    cap: *const T,
+    g_out: *const T,
+    g: *const T,
+) -> Result<RcNetwork<T, N>, Fail> {
+    not_null(cap, "capacitance")?;
+    not_null(g_out, "g_out")?;
+    not_null(g, "g")?;
+    // SAFETY: cap is nonnull and the caller guarantees N readable values.
+    let cap = unsafe { slice_in(cap, N, "n")? };
+    // SAFETY: g_out is nonnull and the caller guarantees N readable values.
+    let g_out = unsafe { slice_in(g_out, N, "n")? };
+    // SAFETY: g is nonnull and the caller guarantees N * N readable values.
+    let g = unsafe { slice_in(g, N * N, "n")? };
+    Ok(RcNetwork {
+        capacitance: array_from(cap, "n")?,
+        g_out: array_from(g_out, "n")?,
+        g: matrix_from(g, "n")?,
+    })
+}
+
+unsafe fn rc_vec<T: Float, const N: usize>(
+    p: *const T,
+    name: &'static str,
+) -> Result<[T; N], Fail> {
+    not_null(p, name)?;
+    // SAFETY: p is nonnull and the caller guarantees N readable values.
+    let s = unsafe { slice_in(p, N, "n")? };
+    array_from(s, name)
+}
+
+unsafe fn rc_write<T: Float, const N: usize>(out: *mut T, v: [T; N]) -> Result<(), Fail> {
+    not_null(out, "out")?;
+    for (i, x) in v.into_iter().enumerate() {
+        // SAFETY: out is nonnull and the caller guarantees N writable values.
+        let slot = unsafe { out.add(i) };
+        // SAFETY: slot is inside the N writable values.
+        unsafe { slot.write(x) };
+    }
+    Ok(())
+}
+
+macro_rules! rc_dispatch {
+    ($n:expr, $f:ident, $($arg:expr),*) => {
+        match $n {
+            1 => $f::<_, 1>($($arg),*), 2 => $f::<_, 2>($($arg),*), 3 => $f::<_, 3>($($arg),*), 4 => $f::<_, 4>($($arg),*),
+            5 => $f::<_, 5>($($arg),*), 6 => $f::<_, 6>($($arg),*), 7 => $f::<_, 7>($($arg),*), 8 => $f::<_, 8>($($arg),*),
+            _ => Err(Error::InvalidInput { name: "n", reason: "the node count is not in 1 to 8" }.into()),
+        }
+    };
+}
+
+unsafe fn rc_steady_n<T: Float, const N: usize>(
+    cap: *const T,
+    g_out: *const T,
+    g: *const T,
+    t_out: T,
+    heat: *const T,
+    out: *mut T,
+) -> Result<(), Fail> {
+    // SAFETY: the caller of the export guarantees the buffers; the helper checks nulls.
+    let net = unsafe { rc_net::<T, N>(cap, g_out, g)? };
+    // SAFETY: as above.
+    let heat = unsafe { rc_vec::<T, N>(heat, "heat")? };
+    let v = rc_network::rc_network_steady(&net, t_out, &heat)?;
+    // SAFETY: as above.
+    unsafe { rc_write(out, v) }
+}
+
+unsafe fn rc_tau_n<T: Float, const N: usize>(
+    cap: *const T,
+    g_out: *const T,
+    g: *const T,
+    out: *mut T,
+) -> Result<(), Fail> {
+    // SAFETY: the caller of the export guarantees the buffers; the helper checks nulls.
+    let net = unsafe { rc_net::<T, N>(cap, g_out, g)? };
+    let v = rc_network::rc_network_time_constants(&net)?;
+    // SAFETY: as above.
+    unsafe { rc_write(out, v) }
+}
+
+struct RcStep<T> {
+    dt: T,
+    state: *const T,
+    t_out: T,
+    heat: *const T,
+    out: *mut T,
+    exact: bool,
+}
+
+unsafe fn rc_step_body<T: Float, const N: usize>(
+    cap: *const T,
+    g_out: *const T,
+    g: *const T,
+    step: &RcStep<T>,
+) -> Result<(), Fail> {
+    // SAFETY: the caller of the export guarantees the buffers; the helper checks nulls.
+    let net = unsafe { rc_net::<T, N>(cap, g_out, g)? };
+    // SAFETY: as above.
+    let state = unsafe { rc_vec::<T, N>(step.state, "state")? };
+    // SAFETY: as above.
+    let heat = unsafe { rc_vec::<T, N>(step.heat, "heat")? };
+    let v = if step.exact {
+        rc_network::rc_network_step_exact(&net, step.dt, &state, step.t_out, &heat)?
+    } else {
+        rc_network::rc_network_step_cn(&net, step.dt, &state, step.t_out, &heat)?
+    };
+    // SAFETY: as above.
+    unsafe { rc_write(step.out, v) }
+}
+
+unsafe fn rc_step_exact_n<T: Float, const N: usize>(
+    cap: *const T,
+    g_out: *const T,
+    g: *const T,
+    dt: T,
+    state: *const T,
+    t_out: T,
+    heat: *const T,
+    out: *mut T,
+) -> Result<(), Fail> {
+    let step = RcStep {
+        dt,
+        state,
+        t_out,
+        heat,
+        out,
+        exact: true,
+    };
+    // SAFETY: the caller of the export guarantees the buffers.
+    unsafe { rc_step_body::<T, N>(cap, g_out, g, &step) }
+}
+
+unsafe fn rc_step_cn_n<T: Float, const N: usize>(
+    cap: *const T,
+    g_out: *const T,
+    g: *const T,
+    dt: T,
+    state: *const T,
+    t_out: T,
+    heat: *const T,
+    out: *mut T,
+) -> Result<(), Fail> {
+    let step = RcStep {
+        dt,
+        state,
+        t_out,
+        heat,
+        out,
+        exact: false,
+    };
+    // SAFETY: the caller of the export guarantees the buffers.
+    unsafe { rc_step_body::<T, N>(cap, g_out, g, &step) }
+}
+
+macro_rules! rc_kind {
+    (r, $t:ty) => { $t };
+    (p, $t:ty) => { *const $t };
+    (o, $t:ty) => { *mut $t };
+}
+
+macro_rules! rc_export {
+    ($doc:literal, $f64:ident, $f32:ident, ($($arg:ident: $kind:tt),*), $call:ident, ($($extra:expr),*)) => {
+        rc_export!(@one $doc, $f64, f64, ($($arg: $kind),*), $call, ($($extra),*));
+        rc_export!(@one $doc, $f32, f32, ($($arg: $kind),*), $call, ($($extra),*));
+    };
+    (@one $doc:literal, $name:ident, $t:ty, ($($arg:ident: $kind:tt),*), $call:ident, ($($extra:expr),*)) => {
+        #[doc = $doc]
+        /// `n` is 1 to 8. `capacitance`, `g_out`, `state` and `heat` hold `n` values and `g` holds `n * n`
+        /// values in row-major order; `out` holds `n` values. Writes `out` only on success.
+        /// # Safety
+        /// Nonnull pointers must be aligned and valid for the lengths above; outputs must not overlap inputs.
+        /// `detail` is null or valid for one struct write.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(n: usize, $($arg: rc_kind!($kind, $t)),*, detail: *mut RmEnergybasicErrorDetail) -> i32 {
+            finish(guard(&["n", $(stringify!($arg)),*], || {
+                // SAFETY: the caller guarantees valid buffers; the body checks nulls first.
+                unsafe { rc_dispatch!(n, $call, $($arg),* $(, $extra)*) }
+            }), detail)
+        }
+    };
+}
+rc_export! { "Steady node temperatures of an N-node network.", rm_energybasic_rc_network_steady, rm_energybasic_rc_network_steady_f32, (capacitance: p, g_out: p, g: p, t_out: r, heat: p, out: o), rc_steady_n, () }
+rc_export! { "Time constants of an N-node network.", rm_energybasic_rc_network_time_constants, rm_energybasic_rc_network_time_constants_f32, (capacitance: p, g_out: p, g: p, out: o), rc_tau_n, () }
+rc_export! { "Exact step of an N-node network.", rm_energybasic_rc_network_step_exact, rm_energybasic_rc_network_step_exact_f32, (capacitance: p, g_out: p, g: p, dt: r, state: p, t_out: r, heat: p, out: o), rc_step_exact_n, () }
+rc_export! { "Crank-Nicolson step of an N-node network.", rm_energybasic_rc_network_step_cn, rm_energybasic_rc_network_step_cn_f32, (capacitance: p, g_out: p, g: p, dt: r, state: p, t_out: r, heat: p, out: o), rc_step_cn_n, () }
 
 /// Returns the low-byte error kind from a full status code.
 #[unsafe(no_mangle)]
