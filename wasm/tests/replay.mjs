@@ -65,6 +65,19 @@ function publicCall(type, name, values) {
       args.splice(1, 0, state);
     }
     args.unshift({ cAir, cMass, gAirOut, gAirMass, gMassOut });
+  } else if (name.startsWith('iso13790_5r1c_')) {
+    const [hVe, hIs, hW, hMs, hEm, cM, dt, mass, tSup, tExt, phiAir, phiSurface, phiMass, ...rest] = args;
+    args = [{ hVe, hIs, hW, hMs, hEm, cM }, dt, mass, { tSup, tExt, phiAir, phiSurface, phiMass }, ...rest];
+  } else if (name.startsWith('rc_network_')) {
+    const n = args.shift();
+    const capacitance = args.splice(0, n);
+    const gOut = args.splice(0, n);
+    const flat = args.splice(0, n * n);
+    const g = Array.from({ length: n }, () => flat.splice(0, n));
+    const net = { capacitance, gOut, g };
+    if (name === 'rc_network_steady') args = [net, args[0], args.slice(1)];
+    else if (name === 'rc_network_time_constants') args = [net];
+    else args = [net, args[0], args.slice(1, 1 + n), args[1 + n], args.slice(2 + n)];
   } else if (name === 'power_law_fit') {
     const [dpLen, qLen] = args.splice(0, 2);
     args = [args.splice(0, dpLen), args.splice(0, qLen)];
@@ -77,7 +90,8 @@ function publicCall(type, name, values) {
     args = [days, base, ['heating', 'cooling'][kind], ['mean', 'met_office', 'single_sine'][method]];
   }
   try {
-    const member = name.replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
+    const member = name.replace('iso13790_5r1c', 'five_r1c').replace(/_([a-z])/g, (_, letter) => letter.toUpperCase());
+    if (!m[type][member]) throw new Error(member);
     const value = m[type][member](...args);
     const result = typeof value === 'number' ? [value] : Array.isArray(value) ? value.flat()
       : name === 'power_law_fit' ? [value.c, value.n, value.rSquared]
@@ -126,9 +140,9 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
   seen.add(name);
 }
 assert.equal(rows, end, 'R count equals END');
-assert.equal(rows, 13524, 'complete fixture set');
-assert.deepEqual(counts, { f64: 6766, f32: 6758 });
-assert.equal(m.functionNames.length, 60);
+assert.equal(rows, 13524 + 152, 'complete fixture set');
+assert.deepEqual(counts, { f64: 6766 + 76, f32: 6758 + 76 });
+assert.equal(m.functionNames.length, 68);
 for (const name of m.functionNames) assert.ok(seen.has(name), `no R line for ${name}`);
 assert.equal(differences, 0, 'native/wasm differences');
 

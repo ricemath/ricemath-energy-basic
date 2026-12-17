@@ -16,8 +16,29 @@ setEngine(await load(await readFile(wasm)));
 const wrapper = await load(await readFile(wasm));
 const snake = (name: string): string =>
   name.replace(/[A-Z]/g, (letter): string => `_${letter.toLowerCase()}`);
+// X24 members with no Excel binding yet; a follow-up row binds them. The test fails if a name
+// here gains a binding or stops being a wasm member, so the list cannot go stale.
+const notBound = [
+  "fiveR1cStepCn",
+  "fiveR1cStepExact",
+  "fiveR1cDemandCn",
+  "iso13790GainSplit",
+  "rcNetworkSteady",
+  "rcNetworkTimeConstants",
+  "rcNetworkStepExact",
+  "rcNetworkStepCn",
+];
+function members(): string[] {
+  return Object.keys(wrapper.f64).filter(
+    (name): boolean => name !== "call" && !notBound.includes(name),
+  );
+}
 function coverage(bindings: object): void {
-  for (const member of Object.keys(wrapper.f64).filter((name): boolean => name !== "call")) {
+  for (const name of notBound) {
+    assert.ok(name in wrapper.f64, `${name} is a wasm member`);
+    assert.equal(typeof Reflect.get(bindings, snake(name)), "undefined", `${name} is now bound`);
+  }
+  for (const member of members()) {
     assert.equal(
       typeof Reflect.get(bindings, snake(member)),
       "function",
@@ -88,7 +109,7 @@ await test("Given every f64 member, When coverage runs, Then missing bindings fa
       .map((name): string => name.toUpperCase())
       .sort(),
   );
-  for (const member of Object.keys(wrapper.f64).filter((name): boolean => name !== "call")) {
+  for (const member of members()) {
     const missing = { ...functions };
     Reflect.deleteProperty(missing, snake(member));
     assert.throws(

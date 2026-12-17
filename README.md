@@ -1,6 +1,6 @@
 # ricemath-energy-basic
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-energy-basic/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-energy-basic/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-energy-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-energy-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/c-api.md) | [R (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#r) | [Perl](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#java) | [Ada (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#ada) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-energy-basic/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-energy-basic/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-energy-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-energy-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-energy-basic/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/perl.md) | [Java (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#java) | [Ada](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/matlab.md) | [C# and .NET (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#csharp) | [Excel](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#vb)
 
 This library does the small sums that a building energy study needs. You give it temperatures, wind speeds, air flows or heat flows. It gives back one number, such as the heat a house needs in a cold month. People who study energy use in buildings use it. So do the people who write software for them. An example: you know the outside temperature each hour for one month. You want to know how cold that month was for a heating system. The library turns the hourly temperatures into one number, called degree days. You can then compare one month with another, or one town with another. Each function checks its inputs. It tells you when an input is not valid.
 
@@ -30,6 +30,7 @@ ricemath-energy-basic = "0.1"
 - Supported Rust version: 1.85 or newer.
 - Supported platforms: every platform that Rust supports, with or without the standard library. The results have the same bits on every platform.
 - For `no_std`, use `ricemath-energy-basic = { version = "0.1", default-features = false }`.
+- Feature `simd` (off by default): `ricemath-energy-basic = { version = "0.1", features = ["simd"] }`. It turns on AVX2 (x86-64) and NEON (ARM64) kernels for the batch functions. It needs `unsafe` code inside the crate; without the feature, no `unsafe` code is compiled. Results have the same bits with and without it. The gain can be small: see `docs/benchmarks.md`.
 - The package name is `ricemath-energy-basic`. The Rust import name is `ricemath_energy_basic`.
 - The import line for one function is `use ricemath_energy_basic::hdd_mean;`.
 
@@ -40,6 +41,7 @@ The same library is in other languages. The Languages line at the top of this pa
 - Python: `pip install pyrmathenergybasic` (PyPI, release 0.1.1).
 - JavaScript and TypeScript: `npm install @ricemath/energy-basic` (npm, release 0.1.1). See [docs/wasm.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/wasm.md).
 - Go: no release yet, so `go get` does not work. Build it from a checkout of this repository, as [docs/go.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/go.md) shows.
+- Ada: `alr with ricemath_energy_basic` (Alire), or build it from a checkout. See [docs/ada.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/ada.md).
 - Perl: `cpanm Math::RiceMath::EnergyBasic` (CPAN). See [docs/perl.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/perl.md) for the install steps and the C library.
 - C, MATLAB and Octave, and Excel: they are in this repository and in no package registry. Build each from a checkout, as [docs/c-api.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/c-api.md), [docs/matlab.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/matlab.md), [docs/excel.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/excel.md) and [docs/excel-xll.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/excel-xll.md) show.
 
@@ -81,46 +83,44 @@ For degree days, temperatures and bases use the same scale; DD means °C·day (o
 For RC models, use K/W, J/K, W and s; temperatures may use °C or K consistently.
 Flow coefficients must match the chosen pressure, temperature, area and flow units.
 
-| Function | Returns (units) | Main inputs (units) | Note |
-|---|---|---|---|
-| [`hdd_mean`](#hdd_mean) | Heating DD | Minimum, maximum, base (°C) | Positive mean deficit below base. |
-| [`cdd_mean`](#cdd_mean) | Cooling DD | Minimum, maximum, base (°C) | Positive mean excess above base. |
-| [`hdd_met_office`](#hdd_met_office) | Heating DD | Minimum, maximum, base (°C) | UK Met Office four-case method. |
-| [`cdd_met_office`](#cdd_met_office) | Cooling DD | Minimum, maximum, base (°C) | UK Met Office four-case method. |
-| [`hdd_single_sine`](#hdd_single_sine) | Heating DD | Minimum, maximum, base (°C) | Integrates the deficit below base over a sine. |
-| [`cdd_single_sine`](#cdd_single_sine) | Cooling DD | Minimum, maximum, base (°C) | Baskerville–Emin single sine. |
-| [`hdd_double_sine`](#hdd_double_sine) | Heating DD | Minimum, maximum, next minimum, base (°C) | Each minimum must be at most the maximum. |
-| [`cdd_double_sine`](#cdd_double_sine) | Cooling DD | Minimum, maximum, next minimum, base (°C) | Allen double sine; averages two half-day contributions. |
-| [`hdd_hourly`](#hdd_hourly) | Heating DD | Hourly temperatures, base (°C) | Sums positive hourly deficits and divides by 24. |
-| [`cdd_hourly`](#cdd_hourly) | Cooling DD | Hourly temperatures, base (°C) | Sums positive hourly excesses and divides by 24. |
-| [`degree_day_sum`](#degree_day_sum) | Heating or cooling DD | Daily [minimum, maximum] pairs, base (°C), kind and method selectors | `DailyMethod`: Mean, MetOffice or SingleSine. |
-| [`hdd_monthly_erbs`](#hdd_monthly_erbs) | Monthly heating DD | Monthly mean, daily-mean standard deviation, base (°C), duration (days) | Standard deviation and duration must be positive. |
-| [`cdd_monthly_erbs`](#cdd_monthly_erbs) | Monthly cooling DD | Monthly mean, daily-mean standard deviation, base (°C), duration (days) | Erbs, Klein and Beckman monthly form. |
-| [`balance_point`](#balance_point) | Balance temperature (°C) | Setpoint (°C), gains (W), heat loss coefficient (W/K) | Setpoint minus gains / heat loss coefficient. |
-| [`degree_day_energy`](#degree_day_energy) | Input energy (Wh) | Heat loss coefficient (W/K), DD, efficiency (dimensionless) | Converts days to hours; divides by efficiency. |
-| [`ua_from_energy`](#ua_from_energy) | Heat loss coefficient (W/K) | Input energy (Wh), DD, efficiency (dimensionless) | Inverse of degree-day energy. |
-| [`balance_point_batch`](#balance_point_batch) | One result per lane | Slices of the inputs of `balance_point`, an output slice | Same bits or error as the scalar function. |
-| [`degree_day_energy_batch`](#degree_day_energy_batch) | One result per lane | Slices of the inputs of `degree_day_energy`, an output slice | Same bits or error as the scalar function. |
-| [`ua_from_energy_batch`](#ua_from_energy_batch) | One result per lane | Slices of the inputs of `ua_from_energy`, an output slice | Same bits or error as the scalar function. |
-| [`air_changes_per_hour_batch`](#air_changes_per_hour_batch) | One result per lane | Slices of the inputs of `air_changes_per_hour`, an output slice | Same bits or error as the scalar function. |
-| [`batch_kernel`](#batch_kernel) | Kernel name | None | Returns `"scalar"`. |
-| [`BatchError`](#BatchError) | Length error | None | A slice has the wrong length; nothing is written. |
-| [`stack_pressure`](#stack_pressure) | Signed pressure difference (Pa) | Density (kg/m³), gravity (m/s²), height (m), absolute temperatures (K) | Height is relative to the neutral pressure plane. |
-| [`wind_pressure`](#wind_pressure) | Signed pressure difference (Pa) | Density (kg/m³), pressure coefficient (dimensionless), speed (m/s) | Pressure coefficient may be negative. |
-| [`power_law_flow`](#power_law_flow) | Signed flow (m³/s) | c (m³/s/Paⁿ), n (dimensionless), signed pressure difference (Pa) | Flow has the sign of pressure difference. |
-| [`leakage_area`](#leakage_area) | Leakage area (m²) | c (m³/s/Paⁿ), n, reference pressure (Pa), density (kg/m³), discharge coefficient | Orifice relation at the reference pressure. |
-| [`superpose_flows`](#superpose_flows) | Combined flow (m³/s) | Nonnegative stack/wind flows (m³/s), n and interaction factor (dimensionless) | Walker–Wilson form; caller supplies interaction factor. |
-| [`sherman_grimsrud_flow`](#sherman_grimsrud_flow) | Infiltration flow (coefficient-defined, e.g. L/s) | Effective leakage area (e.g. cm²), ΔT (K), wind (m/s), stack/wind coefficients | Basic LBL model; coefficients set the unit conversion. |
-| [`enhanced_flow`](#enhanced_flow) | Infiltration flow (coefficient-defined, e.g. m³/s) | Flow coefficient, exponent, ΔT (K), wind (m/s), stack/wind coefficients, shelter factor | Caller supplies coefficients with compatible units. |
-| [`air_changes_per_hour`](#air_changes_per_hour) | Air changes (h⁻¹) | Flow (m³/s), volume (m³) | Flow and volume must use the same volume unit. |
-| [`power_law_fit`](#power_law_fit) | `PowerLawFit`: c (m³/s/Paⁿ), n and R² (dimensionless) | Pressure differences (Pa), measured flows (m³/s) | Two-pass least squares in logarithms; R² is in log space. |
-| [`rc1_time_constant`](#rc1_time_constant) | Time constant (s) | Resistance (K/W), capacity (J/K) | Product of resistance and capacity. |
-| [`rc1_steady`](#rc1_steady) | Steady temperature (°C) | Resistance (K/W), outside temperature (°C), heat input (W) | One-node equilibrium. |
-| [`rc1_step`](#rc1_step) | Temperature after step (°C) | Resistance (K/W), capacity (J/K), step (s), initial/outside temperatures (°C), heat input (W) | Exact linear ODE step with constant inputs. |
-| [`rc1_heat_for_setpoint`](#rc1_heat_for_setpoint) | Required heat input (W) | Resistance (K/W), capacity (J/K), step (s), initial/outside/target temperatures (°C) | Constant input that reaches the target; negative means cooling. |
-| [`two_node_steady`](#two_node_steady) | [Air, mass] temperatures (°C) | `TwoNode` capacities (J/K), conductances (W/K), outside temperature (°C), node heat inputs (W) | Use zero mass-to-outside conductance for 2R2C. |
-| [`two_node_time_constants`](#two_node_time_constants) | [Long, short] time constants (s) | `TwoNode` capacities (J/K), conductances (W/K) | Covers 2R2C and 3R2C networks. |
-| [`two_node_step`](#two_node_step) | [Air, mass] temperatures after step (°C) | `TwoNode`, step (s), initial/outside temperatures (°C), node heat inputs (W) | Exact matrix exponential step with constant inputs. |
+- [`hdd_mean`](#hdd_mean): returns Heating DD; inputs Minimum, maximum, base (°C). Positive mean deficit below base.
+- [`cdd_mean`](#cdd_mean): returns Cooling DD; inputs Minimum, maximum, base (°C). Positive mean excess above base.
+- [`hdd_met_office`](#hdd_met_office): returns Heating DD; inputs Minimum, maximum, base (°C). UK Met Office four-case method.
+- [`cdd_met_office`](#cdd_met_office): returns Cooling DD; inputs Minimum, maximum, base (°C). UK Met Office four-case method.
+- [`hdd_single_sine`](#hdd_single_sine): returns Heating DD; inputs Minimum, maximum, base (°C). Integrates the deficit below base over a sine.
+- [`cdd_single_sine`](#cdd_single_sine): returns Cooling DD; inputs Minimum, maximum, base (°C). Baskerville–Emin single sine.
+- [`hdd_double_sine`](#hdd_double_sine): returns Heating DD; inputs Minimum, maximum, next minimum, base (°C). Each minimum must be at most the maximum.
+- [`cdd_double_sine`](#cdd_double_sine): returns Cooling DD; inputs Minimum, maximum, next minimum, base (°C). Allen double sine; averages two half-day contributions.
+- [`hdd_hourly`](#hdd_hourly): returns Heating DD; inputs Hourly temperatures, base (°C). Sums positive hourly deficits and divides by 24.
+- [`cdd_hourly`](#cdd_hourly): returns Cooling DD; inputs Hourly temperatures, base (°C). Sums positive hourly excesses and divides by 24.
+- [`degree_day_sum`](#degree_day_sum): returns Heating or cooling DD; inputs Daily [minimum, maximum] pairs, base (°C), kind and method selectors. `DailyMethod`: Mean, MetOffice or SingleSine.
+- [`hdd_monthly_erbs`](#hdd_monthly_erbs): returns Monthly heating DD; inputs Monthly mean, daily-mean standard deviation, base (°C), duration (days). Standard deviation and duration must be positive.
+- [`cdd_monthly_erbs`](#cdd_monthly_erbs): returns Monthly cooling DD; inputs Monthly mean, daily-mean standard deviation, base (°C), duration (days). Erbs, Klein and Beckman monthly form.
+- [`balance_point`](#balance_point): returns Balance temperature (°C); inputs Setpoint (°C), gains (W), heat loss coefficient (W/K). Setpoint minus gains / heat loss coefficient.
+- [`degree_day_energy`](#degree_day_energy): returns Input energy (Wh); inputs Heat loss coefficient (W/K), DD, efficiency (dimensionless). Converts days to hours; divides by efficiency.
+- [`ua_from_energy`](#ua_from_energy): returns Heat loss coefficient (W/K); inputs Input energy (Wh), DD, efficiency (dimensionless). Inverse of degree-day energy.
+- [`balance_point_batch`](#balance_point_batch): returns One result per lane; inputs Slices of the inputs of `balance_point`, an output slice. Same bits or error as the scalar function.
+- [`degree_day_energy_batch`](#degree_day_energy_batch): returns One result per lane; inputs Slices of the inputs of `degree_day_energy`, an output slice. Same bits or error as the scalar function.
+- [`ua_from_energy_batch`](#ua_from_energy_batch): returns One result per lane; inputs Slices of the inputs of `ua_from_energy`, an output slice. Same bits or error as the scalar function.
+- [`air_changes_per_hour_batch`](#air_changes_per_hour_batch): returns One result per lane; inputs Slices of the inputs of `air_changes_per_hour`, an output slice. Same bits or error as the scalar function.
+- [`batch_kernel`](#batch_kernel): returns Kernel name; inputs None. Returns `"scalar"`.
+- [`BatchError`](#BatchError): returns Length error; inputs None. A slice has the wrong length; nothing is written.
+- [`stack_pressure`](#stack_pressure): returns Signed pressure difference (Pa); inputs Density (kg/m³), gravity (m/s²), height (m), absolute temperatures (K). Height is relative to the neutral pressure plane.
+- [`wind_pressure`](#wind_pressure): returns Signed pressure difference (Pa); inputs Density (kg/m³), pressure coefficient (dimensionless), speed (m/s). Pressure coefficient may be negative.
+- [`power_law_flow`](#power_law_flow): returns Signed flow (m³/s); inputs c (m³/s/Paⁿ), n (dimensionless), signed pressure difference (Pa). Flow has the sign of pressure difference.
+- [`leakage_area`](#leakage_area): returns Leakage area (m²); inputs c (m³/s/Paⁿ), n, reference pressure (Pa), density (kg/m³), discharge coefficient. Orifice relation at the reference pressure.
+- [`superpose_flows`](#superpose_flows): returns Combined flow (m³/s); inputs Nonnegative stack/wind flows (m³/s), n and interaction factor (dimensionless). Walker–Wilson form; caller supplies interaction factor.
+- [`sherman_grimsrud_flow`](#sherman_grimsrud_flow): returns Infiltration flow (coefficient-defined, e.g. L/s); inputs Effective leakage area (e.g. cm²), ΔT (K), wind (m/s), stack/wind coefficients. Basic LBL model; coefficients set the unit conversion.
+- [`enhanced_flow`](#enhanced_flow): returns Infiltration flow (coefficient-defined, e.g. m³/s); inputs Flow coefficient, exponent, ΔT (K), wind (m/s), stack/wind coefficients, shelter factor. Caller supplies coefficients with compatible units.
+- [`air_changes_per_hour`](#air_changes_per_hour): returns Air changes (h⁻¹); inputs Flow (m³/s), volume (m³). Flow and volume must use the same volume unit.
+- [`power_law_fit`](#power_law_fit): returns `PowerLawFit`: c (m³/s/Paⁿ), n and R² (dimensionless); inputs Pressure differences (Pa), measured flows (m³/s). Two-pass least squares in logarithms; R² is in log space.
+- [`rc1_time_constant`](#rc1_time_constant): returns Time constant (s); inputs Resistance (K/W), capacity (J/K). Product of resistance and capacity.
+- [`rc1_steady`](#rc1_steady): returns Steady temperature (°C); inputs Resistance (K/W), outside temperature (°C), heat input (W). One-node equilibrium.
+- [`rc1_step`](#rc1_step): returns Temperature after step (°C); inputs Resistance (K/W), capacity (J/K), step (s), initial/outside temperatures (°C), heat input (W). Exact linear ODE step with constant inputs.
+- [`rc1_heat_for_setpoint`](#rc1_heat_for_setpoint): returns Required heat input (W); inputs Resistance (K/W), capacity (J/K), step (s), initial/outside/target temperatures (°C). Constant input that reaches the target; negative means cooling.
+- [`two_node_steady`](#two_node_steady): returns [Air, mass] temperatures (°C); inputs `TwoNode` capacities (J/K), conductances (W/K), outside temperature (°C), node heat inputs (W). Use zero mass-to-outside conductance for 2R2C.
+- [`two_node_time_constants`](#two_node_time_constants): returns [Long, short] time constants (s); inputs `TwoNode` capacities (J/K), conductances (W/K). Covers 2R2C and 3R2C networks.
+- [`two_node_step`](#two_node_step): returns [Air, mass] temperatures after step (°C); inputs `TwoNode`, step (s), initial/outside temperatures (°C), node heat inputs (W). Exact matrix exponential step with constant inputs.
 
 To choose a function for a task, use the [guide index and “Which function do I need?” map](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/guide/index.md).
 
@@ -139,16 +139,18 @@ To choose a function for a task, use the [guide index and “Which function do I
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
-pub fn hdd_mean<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error>
+pub fn hdd_mean<T: Float>(
+    t_min: T,
+    t_max: T,
+    base: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_min` | `T` | temperature unit, for example °C | Lowest temperature of the day | finite |
-| `t_max` | `T` | temperature unit, for example °C | Highest temperature of the day | not below `t_min` |
-| `base` | `T` | temperature unit, for example °C | Base temperature | finite |
+  - `t_min` (`T`; unit: temperature unit, for example °C): Lowest temperature of the day. Limits: Finite.
+  - `t_max` (`T`; unit: temperature unit, for example °C): Highest temperature of the day. Limits: Not below `t_min`.
+  - `base` (`T`; unit: temperature unit, for example °C): Base temperature. Limits: Finite.
 
 - **Result:** `T`. Degree days, in the unit of the inputs. It is 0 when the day is warmer than the base.
 
@@ -176,16 +178,18 @@ Ok(3.0)
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
-pub fn cdd_mean<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error>
+pub fn cdd_mean<T: Float>(
+    t_min: T,
+    t_max: T,
+    base: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_min` | `T` | temperature unit, for example °C | Lowest temperature of the day | finite |
-| `t_max` | `T` | temperature unit, for example °C | Highest temperature of the day | not below `t_min` |
-| `base` | `T` | temperature unit, for example °C | Base temperature | finite |
+  - `t_min` (`T`; unit: temperature unit, for example °C): Lowest temperature of the day. Limits: Finite.
+  - `t_max` (`T`; unit: temperature unit, for example °C): Highest temperature of the day. Limits: Not below `t_min`.
+  - `base` (`T`; unit: temperature unit, for example °C): Base temperature. Limits: Finite.
 
 - **Result:** `T`. Degree days, in the unit of the inputs. It is 0 when the day is colder than the base.
 
@@ -213,16 +217,18 @@ Ok(0.5)
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
-pub fn hdd_met_office<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error>
+pub fn hdd_met_office<T: Float>(
+    t_min: T,
+    t_max: T,
+    base: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_min` | `T` | temperature unit, for example °C | Lowest temperature of the day | finite |
-| `t_max` | `T` | temperature unit, for example °C | Highest temperature of the day | not below `t_min` |
-| `base` | `T` | temperature unit, for example °C | Base temperature | finite |
+  - `t_min` (`T`; unit: temperature unit, for example °C): Lowest temperature of the day. Limits: Finite.
+  - `t_max` (`T`; unit: temperature unit, for example °C): Highest temperature of the day. Limits: Not below `t_min`.
+  - `base` (`T`; unit: temperature unit, for example °C): Base temperature. Limits: Finite.
 
 - **Result:** `T`. Degree days, in the unit of the inputs. It is 0 when the whole day is at or above the base.
 
@@ -250,16 +256,18 @@ Ok(4.125)
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
-pub fn cdd_met_office<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error>
+pub fn cdd_met_office<T: Float>(
+    t_min: T,
+    t_max: T,
+    base: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_min` | `T` | temperature unit, for example °C | Lowest temperature of the day | finite |
-| `t_max` | `T` | temperature unit, for example °C | Highest temperature of the day | not below `t_min` |
-| `base` | `T` | temperature unit, for example °C | Base temperature | finite |
+  - `t_min` (`T`; unit: temperature unit, for example °C): Lowest temperature of the day. Limits: Finite.
+  - `t_max` (`T`; unit: temperature unit, for example °C): Highest temperature of the day. Limits: Not below `t_min`.
+  - `base` (`T`; unit: temperature unit, for example °C): Base temperature. Limits: Finite.
 
 - **Result:** `T`. Degree days, in the unit of the inputs. It is 0 when the whole day is at or below the base.
 
@@ -287,16 +295,18 @@ Ok(2.25)
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
-pub fn hdd_single_sine<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error>
+pub fn hdd_single_sine<T: Float>(
+    t_min: T,
+    t_max: T,
+    base: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_min` | `T` | temperature unit, for example °C | Lowest temperature of the day | finite |
-| `t_max` | `T` | temperature unit, for example °C | Highest temperature of the day | not below `t_min` |
-| `base` | `T` | temperature unit, for example °C | Base temperature | finite |
+  - `t_min` (`T`; unit: temperature unit, for example °C): Lowest temperature of the day. Limits: Finite.
+  - `t_max` (`T`; unit: temperature unit, for example °C): Highest temperature of the day. Limits: Not below `t_min`.
+  - `base` (`T`; unit: temperature unit, for example °C): Base temperature. Limits: Finite.
 
 - **Result:** `T`. Degree days, in the unit of the inputs. It is 0 when the base is at or below `t_min`.
 
@@ -324,16 +334,18 @@ Ok(4.0809883631383626)
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
-pub fn cdd_single_sine<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error>
+pub fn cdd_single_sine<T: Float>(
+    t_min: T,
+    t_max: T,
+    base: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_min` | `T` | temperature unit, for example °C | Lowest temperature of the day | finite |
-| `t_max` | `T` | temperature unit, for example °C | Highest temperature of the day | not below `t_min` |
-| `base` | `T` | temperature unit, for example °C | Base temperature | finite |
+  - `t_min` (`T`; unit: temperature unit, for example °C): Lowest temperature of the day. Limits: Finite.
+  - `t_max` (`T`; unit: temperature unit, for example °C): Highest temperature of the day. Limits: Not below `t_min`.
+  - `base` (`T`; unit: temperature unit, for example °C): Base temperature. Limits: Finite.
 
 - **Result:** `T`. Degree days, in the unit of the inputs. It is 0 when the base is at or above `t_max`.
 
@@ -361,17 +373,20 @@ Ok(2.642631278649046)
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
-pub fn hdd_double_sine<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T) -> Result<T, Error>
+pub fn hdd_double_sine<T: Float>(
+    t_min: T,
+    t_max: T,
+    t_min_next: T,
+    base: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_min` | `T` | temperature unit, for example °C | Lowest temperature of the day | finite |
-| `t_max` | `T` | temperature unit, for example °C | Highest temperature of the day | finite |
-| `t_min_next` | `T` | temperature unit, for example °C | Lowest temperature of the next day | finite |
-| `base` | `T` | temperature unit, for example °C | Base temperature | finite |
+  - `t_min` (`T`; unit: temperature unit, for example °C): Lowest temperature of the day. Limits: Finite.
+  - `t_max` (`T`; unit: temperature unit, for example °C): Highest temperature of the day. Limits: Finite.
+  - `t_min_next` (`T`; unit: temperature unit, for example °C): Lowest temperature of the next day. Limits: Finite.
+  - `base` (`T`; unit: temperature unit, for example °C): Base temperature. Limits: Finite.
 
 - **Result:** `T`. Degree days, in the unit of the inputs.
 
@@ -399,17 +414,20 @@ Ok(3.6243698830430504)
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
-pub fn cdd_double_sine<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T) -> Result<T, Error>
+pub fn cdd_double_sine<T: Float>(
+    t_min: T,
+    t_max: T,
+    t_min_next: T,
+    base: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_min` | `T` | temperature unit, for example °C | Lowest temperature of the day | finite |
-| `t_max` | `T` | temperature unit, for example °C | Highest temperature of the day | finite |
-| `t_min_next` | `T` | temperature unit, for example °C | Lowest temperature of the next day | finite |
-| `base` | `T` | temperature unit, for example °C | Base temperature | finite |
+  - `t_min` (`T`; unit: temperature unit, for example °C): Lowest temperature of the day. Limits: Finite.
+  - `t_max` (`T`; unit: temperature unit, for example °C): Highest temperature of the day. Limits: Finite.
+  - `t_min_next` (`T`; unit: temperature unit, for example °C): Lowest temperature of the next day. Limits: Finite.
+  - `base` (`T`; unit: temperature unit, for example °C): Base temperature. Limits: Finite.
 
 - **Result:** `T`. Degree days, in the unit of the inputs.
 
@@ -442,10 +460,8 @@ pub fn hdd_hourly<T: Float>(temps: &[T], base: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `temps` | `&[T]` | temperature unit, for example °C | Hourly temperatures | at least one, all finite |
-| `base` | `T` | temperature unit, for example °C | Base temperature | finite |
+  - `temps` (`&[T]`; unit: temperature unit, for example °C): Hourly temperatures. Limits: At least one, all finite.
+  - `base` (`T`; unit: temperature unit, for example °C): Base temperature. Limits: Finite.
 
 - **Result:** `T`. Degree days, in the unit of the inputs. It is the sum of the hourly shortfalls divided by 24.
 
@@ -479,10 +495,8 @@ pub fn cdd_hourly<T: Float>(temps: &[T], base: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `temps` | `&[T]` | temperature unit, for example °C | Hourly temperatures | at least one, all finite |
-| `base` | `T` | temperature unit, for example °C | Base temperature | finite |
+  - `temps` (`&[T]`; unit: temperature unit, for example °C): Hourly temperatures. Limits: At least one, all finite.
+  - `base` (`T`; unit: temperature unit, for example °C): Base temperature. Limits: Finite.
 
 - **Result:** `T`. Degree days, in the unit of the inputs. It is the sum of the hourly excesses divided by 24.
 
@@ -521,12 +535,10 @@ pub fn degree_day_sum<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `days` | `&[[T; 2]]` | temperature unit, for example °C | A list of pairs `[t_min, t_max]` | at least one pair, `t_max` not below `t_min` |
-| `base` | `T` | temperature unit, for example °C | Base temperature | finite |
-| `kind` | `DegreeDayKind` | none | Heating or cooling | `Heating` or `Cooling` |
-| `method` | `DailyMethod` | none | The daily method | `Mean`, `MetOffice` or `SingleSine` |
+  - `days` (`&[[T; 2]]`; unit: temperature unit, for example °C): A list of pairs `[t_min, t_max]`. Limits: At least one pair, `t_max` not below `t_min`.
+  - `base` (`T`; unit: temperature unit, for example °C): Base temperature. Limits: Finite.
+  - `kind` (`DegreeDayKind`; unit: none): Heating or cooling. Limits: `Heating` or `Cooling`.
+  - `method` (`DailyMethod`; unit: none): The daily method. Limits: `Mean`, `MetOffice` or `SingleSine`.
 
 `DegreeDayKind` and `DailyMethod` are enums. They are non-exhaustive: a later release can add a value.
 
@@ -545,7 +557,15 @@ pub fn degree_day_sum<T: Float>(
 ```rust
 use ricemath_energy_basic::{DailyMethod, DegreeDayKind, degree_day_sum};
 let days = [[5.0_f64, 12.0], [3.0, 10.0], [6.0, 14.0]];
-println!("{:?}", degree_day_sum(&days, 15.5, DegreeDayKind::Heating, DailyMethod::MetOffice));
+println!(
+    "{:?}",
+    degree_day_sum(
+        &days,
+        15.5,
+        DegreeDayKind::Heating,
+        DailyMethod::MetOffice,
+    ),
+);
 ```
 
 ```text
@@ -560,17 +580,20 @@ Ok(21.5)
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
-pub fn hdd_monthly_erbs<T: Float>(t_mean: T, sigma: T, base: T, days: T) -> Result<T, Error>
+pub fn hdd_monthly_erbs<T: Float>(
+    t_mean: T,
+    sigma: T,
+    base: T,
+    days: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_mean` | `T` | temperature unit, for example °C | Mean temperature of the month | finite |
-| `sigma` | `T` | temperature unit, for example °C | Standard deviation of the daily mean temperatures | greater than 0 |
-| `base` | `T` | temperature unit, for example °C | Base temperature | finite |
-| `days` | `T` | days | Number of days in the month | greater than 0 |
+  - `t_mean` (`T`; unit: temperature unit, for example °C): Mean temperature of the month. Limits: Finite.
+  - `sigma` (`T`; unit: temperature unit, for example °C): Standard deviation of the daily mean temperatures. Limits: Greater than 0.
+  - `base` (`T`; unit: temperature unit, for example °C): Base temperature. Limits: Finite.
+  - `days` (`T`; unit: days): Number of days in the month. Limits: Greater than 0.
 
 - **Result:** `T`. Degree days for the whole month, in the unit of the temperatures.
 
@@ -598,17 +621,20 @@ Ok(370.54789887309977)
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
-pub fn cdd_monthly_erbs<T: Float>(t_mean: T, sigma: T, base: T, days: T) -> Result<T, Error>
+pub fn cdd_monthly_erbs<T: Float>(
+    t_mean: T,
+    sigma: T,
+    base: T,
+    days: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_mean` | `T` | temperature unit, for example °C | Mean temperature of the month | finite |
-| `sigma` | `T` | temperature unit, for example °C | Standard deviation of the daily mean temperatures | greater than 0 |
-| `base` | `T` | temperature unit, for example °C | Base temperature | finite |
-| `days` | `T` | days | Number of days in the month | greater than 0 |
+  - `t_mean` (`T`; unit: temperature unit, for example °C): Mean temperature of the month. Limits: Finite.
+  - `sigma` (`T`; unit: temperature unit, for example °C): Standard deviation of the daily mean temperatures. Limits: Greater than 0.
+  - `base` (`T`; unit: temperature unit, for example °C): Base temperature. Limits: Finite.
+  - `days` (`T`; unit: days): Number of days in the month. Limits: Greater than 0.
 
 - **Result:** `T`. Degree days for the whole month, in the unit of the temperatures.
 
@@ -636,16 +662,18 @@ Ok(122.81719505791885)
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
-pub fn balance_point<T: Float>(t_set: T, gains: T, ua: T) -> Result<T, Error>
+pub fn balance_point<T: Float>(
+    t_set: T,
+    gains: T,
+    ua: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `t_set` | `T` | temperature unit, for example °C | Wanted indoor temperature | finite |
-| `gains` | `T` | W | Mean free heat from people | lights and sun, finite, for example in W |
-| `ua` | `T` | W/K | Heat loss coefficient | greater than 0, for example in W/K |
+  - `t_set` (`T`; unit: temperature unit, for example °C): Wanted indoor temperature. Limits: Finite.
+  - `gains` (`T`; unit: W): Mean free heat from people. Limits: Lights and sun, finite, for example in W.
+  - `ua` (`T`; unit: W/K): Heat loss coefficient. Limits: Greater than 0, for example in W/K.
 
 - **Result:** `T`. The balance point, in the temperature unit of `t_set`.
 
@@ -673,16 +701,18 @@ Ok(14.0)
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
-pub fn degree_day_energy<T: Float>(ua: T, degree_days: T, efficiency: T) -> Result<T, Error>
+pub fn degree_day_energy<T: Float>(
+    ua: T,
+    degree_days: T,
+    efficiency: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ua` | `T` | W/K | Heat loss coefficient | at least 0, for example in W/K |
-| `degree_days` | `T` | temperature unit times days | Degree days of the period | at least 0 |
-| `efficiency` | `T` | none | A plain number greater than 0 | for example 0.9; it can be above 1 |
+  - `ua` (`T`; unit: W/K): Heat loss coefficient. Limits: At least 0, for example in W/K.
+  - `degree_days` (`T`; unit: temperature unit times days): Degree days of the period. Limits: At least 0.
+  - `efficiency` (`T`; unit: none): A plain number greater than 0. Limits: For example 0.9; it can be above 1.
 
 - **Result:** `T`. Energy, in the power unit of `ua` times hours (watt hours for W/K and degree days in kelvin).
 
@@ -710,16 +740,18 @@ Ok(16000000.0)
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
-pub fn ua_from_energy<T: Float>(energy: T, degree_days: T, efficiency: T) -> Result<T, Error>
+pub fn ua_from_energy<T: Float>(
+    energy: T,
+    degree_days: T,
+    efficiency: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `energy` | `T` | Wh | Energy used | at least 0, for example in Wh |
-| `degree_days` | `T` | temperature unit times days | Degree days of the same period | greater than 0 |
-| `efficiency` | `T` | none | A plain number greater than 0; it can be above 1 | finite |
+  - `energy` (`T`; unit: Wh): Energy used. Limits: At least 0, for example in Wh.
+  - `degree_days` (`T`; unit: temperature unit times days): Degree days of the same period. Limits: Greater than 0.
+  - `efficiency` (`T`; unit: none): A plain number greater than 0; it can be above 1. Limits: Finite.
 
 - **Result:** `T`. The heat loss coefficient. Wh and kelvin days give W/K.
 
@@ -747,18 +779,22 @@ Ok(250.0)
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
-pub fn stack_pressure<T: Float>(rho_out: T, g: T, height: T, t_in: T, t_out: T) -> Result<T, Error>
+pub fn stack_pressure<T: Float>(
+    rho_out: T,
+    g: T,
+    height: T,
+    t_in: T,
+    t_out: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `rho_out` | `T` | kg/m³ | Outside air density | greater than 0, for example in kg/m^3 |
-| `g` | `T` | m/s² | Gravity | greater than 0, for example 9.81 m/s^2 |
-| `height` | `T` | m | Height above the neutral level | finite, can be negative, for example in m |
-| `t_in` | `T` | K | Inside and outside absolute temperatures | greater than 0, for example in kelvin |
-| `t_out` | `T` | K | Inside and outside absolute temperatures | greater than 0, for example in kelvin |
+  - `rho_out` (`T`; unit: kg/m³): Outside air density. Limits: Greater than 0, for example in kg/m^3.
+  - `g` (`T`; unit: m/s²): Gravity. Limits: Greater than 0, for example 9.81 m/s^2.
+  - `height` (`T`; unit: m): Height above the neutral level. Limits: Finite, can be negative, for example in m.
+  - `t_in` (`T`; unit: K): Inside and outside absolute temperatures. Limits: Greater than 0, for example in kelvin.
+  - `t_out` (`T`; unit: K): Inside and outside absolute temperatures. Limits: Greater than 0, for example in kelvin.
 
 - **Result:** `T`. A pressure difference, in pascals when you use the units above.
 
@@ -786,16 +822,18 @@ Ok(4.316868497356302)
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
-pub fn wind_pressure<T: Float>(rho: T, cp: T, speed: T) -> Result<T, Error>
+pub fn wind_pressure<T: Float>(
+    rho: T,
+    cp: T,
+    speed: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `rho` | `T` | kg/m³ | Air density | greater than 0, for example in kg/m^3 |
-| `cp` | `T` | none | Wind pressure coefficient | a plain number that you choose; it can be negative |
-| `speed` | `T` | m/s | Wind speed | at least 0, for example in m/s |
+  - `rho` (`T`; unit: kg/m³): Air density. Limits: Greater than 0, for example in kg/m^3.
+  - `cp` (`T`; unit: none): Wind pressure coefficient. Limits: A plain number that you choose; it can be negative.
+  - `speed` (`T`; unit: m/s): Wind speed. Limits: At least 0, for example in m/s.
 
 - **Result:** `T`. A pressure difference, in pascals when you use the units above.
 
@@ -828,11 +866,9 @@ pub fn power_law_flow<T: Float>(c: T, n: T, dp: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `T` | m³/s per Paⁿ | Flow coefficient | at least 0 |
-| `n` | `T` | none | Exponent | greater than 0 and at most 1 |
-| `dp` | `T` | Pa | Pressure difference | finite, can be negative, for example in Pa |
+  - `c` (`T`; unit: m³/s per Paⁿ): Flow coefficient. Limits: At least 0.
+  - `n` (`T`; unit: none): Exponent. Limits: Greater than 0 and at most 1.
+  - `dp` (`T`; unit: Pa): Pressure difference. Limits: Finite, can be negative, for example in Pa.
 
 - **Result:** `T`. The air flow. It has the sign of `dp` and it is 0 when `dp` is 0.
 
@@ -860,18 +896,22 @@ Ok(0.12311444133449163)
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
-pub fn leakage_area<T: Float>(c: T, n: T, dp_ref: T, rho: T, cd: T) -> Result<T, Error>
+pub fn leakage_area<T: Float>(
+    c: T,
+    n: T,
+    dp_ref: T,
+    rho: T,
+    cd: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `T` | m³/s per Paⁿ | Flow coefficient | at least 0 |
-| `n` | `T` | none | Exponent | greater than 0 and at most 1 |
-| `dp_ref` | `T` | Pa | Reference pressure difference | greater than 0, for example 4 Pa |
-| `rho` | `T` | kg/m³ | Air density | greater than 0 |
-| `cd` | `T` | none | Discharge coefficient | greater than 0; use 1 for an effective leakage area |
+  - `c` (`T`; unit: m³/s per Paⁿ): Flow coefficient. Limits: At least 0.
+  - `n` (`T`; unit: none): Exponent. Limits: Greater than 0 and at most 1.
+  - `dp_ref` (`T`; unit: Pa): Reference pressure difference. Limits: Greater than 0, for example 4 Pa.
+  - `rho` (`T`; unit: kg/m³): Air density. Limits: Greater than 0.
+  - `cd` (`T`; unit: none): Discharge coefficient. Limits: Greater than 0; use 1 for an effective leakage area.
 
 - **Result:** `T`. An area, in square metres when flows are in m^3/s, pressures in Pa and density in kg/m^3.
 
@@ -899,17 +939,20 @@ Ok(0.047682018096611614)
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
-pub fn superpose_flows<T: Float>(q_stack: T, q_wind: T, n: T, b: T) -> Result<T, Error>
+pub fn superpose_flows<T: Float>(
+    q_stack: T,
+    q_wind: T,
+    n: T,
+    b: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `q_stack` | `T` | m³/s | Flow from the stack effect | at least 0 |
-| `q_wind` | `T` | m³/s | Flow from the wind | at least 0, same unit |
-| `n` | `T` | none | Flow exponent | greater than 0 and at most 1 |
-| `b` | `T` | none | Interaction factor | finite, your own choice |
+  - `q_stack` (`T`; unit: m³/s): Flow from the stack effect. Limits: At least 0.
+  - `q_wind` (`T`; unit: m³/s): Flow from the wind. Limits: At least 0, same unit.
+  - `n` (`T`; unit: none): Flow exponent. Limits: Greater than 0 and at most 1.
+  - `b` (`T`; unit: none): Interaction factor. Limits: Finite, your own choice.
 
 - **Result:** `T`. The combined flow, in the unit of the inputs. With no wind it equals `q_stack`.
 
@@ -948,13 +991,11 @@ pub fn sherman_grimsrud_flow<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `ela` | `T` | area unit, for example cm² | Effective leakage area | at least 0 |
-| `dt` | `T` | K | Indoor minus outdoor temperature | can be negative |
-| `wind` | `T` | m/s | Wind speed | at least 0 |
-| `c_stack` | `T` | set by your coefficients | Your coefficients for the stack and the wind effect | at least 0 |
-| `c_wind` | `T` | set by your coefficients | Your coefficients for the stack and the wind effect | at least 0 |
+  - `ela` (`T`; unit: area unit, for example cm²): Effective leakage area. Limits: At least 0.
+  - `dt` (`T`; unit: K): Indoor minus outdoor temperature. Limits: Can be negative.
+  - `wind` (`T`; unit: m/s): Wind speed. Limits: At least 0.
+  - `c_stack` (`T`; unit: set by your coefficients): Your coefficients for the stack and the wind effect. Limits: At least 0.
+  - `c_wind` (`T`; unit: set by your coefficients): Your coefficients for the stack and the wind effect. Limits: At least 0.
 
 - **Result:** `T`. An air flow, in the flow unit of your coefficients.
 
@@ -967,7 +1008,10 @@ pub fn sherman_grimsrud_flow<T: Float>(
 
 ```rust
 use ricemath_energy_basic::sherman_grimsrud_flow;
-println!("{:?}", sherman_grimsrud_flow(500.0_f64, 20.0, 5.0, 0.000145, 0.000104));
+println!(
+    "{:?}",
+    sherman_grimsrud_flow(500.0_f64, 20.0, 5.0, 0.000145, 0.000104),
+);
 ```
 
 ```text
@@ -995,15 +1039,13 @@ pub fn enhanced_flow<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `c` | `T` | flow unit per Paⁿ | Flow coefficient | at least 0 |
-| `n` | `T` | none | Exponent | greater than 0 and at most 1 |
-| `dt` | `T` | K | Indoor minus outdoor temperature | can be negative |
-| `wind` | `T` | m/s | Wind speed | at least 0 |
-| `c_stack` | `T` | set by your coefficients | Your coefficients | at least 0 |
-| `c_wind` | `T` | set by your coefficients | Your coefficients | at least 0 |
-| `shelter` | `T` | none | How much nearby objects slow the wind | at least 0 |
+  - `c` (`T`; unit: flow unit per Paⁿ): Flow coefficient. Limits: At least 0.
+  - `n` (`T`; unit: none): Exponent. Limits: Greater than 0 and at most 1.
+  - `dt` (`T`; unit: K): Indoor minus outdoor temperature. Limits: Can be negative.
+  - `wind` (`T`; unit: m/s): Wind speed. Limits: At least 0.
+  - `c_stack` (`T`; unit: set by your coefficients): Your coefficients. Limits: At least 0.
+  - `c_wind` (`T`; unit: set by your coefficients): Your coefficients. Limits: At least 0.
+  - `shelter` (`T`; unit: none): How much nearby objects slow the wind. Limits: At least 0.
 
 - **Result:** `T`. An air flow, in the flow unit of `c`.
 
@@ -1016,7 +1058,10 @@ pub fn enhanced_flow<T: Float>(
 
 ```rust
 use ricemath_energy_basic::enhanced_flow;
-println!("{:?}", enhanced_flow(0.05_f64, 0.65, 20.0, 5.0, 0.0001, 0.0001, 0.8));
+println!(
+    "{:?}",
+    enhanced_flow(0.05_f64, 0.65, 20.0, 5.0, 0.0001, 0.0001, 0.8),
+);
 ```
 
 ```text
@@ -1031,15 +1076,16 @@ Ok(4.633774606207578e-5)
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
-pub fn air_changes_per_hour<T: Float>(flow: T, volume: T) -> Result<T, Error>
+pub fn air_changes_per_hour<T: Float>(
+    flow: T,
+    volume: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `flow` | `T` | m³/s | Air flow per second | at least 0, for example in m^3/s |
-| `volume` | `T` | m³ | Volume of the building | greater than 0, same volume unit, for example in m^3 |
+  - `flow` (`T`; unit: m³/s): Air flow per second. Limits: At least 0, for example in m^3/s.
+  - `volume` (`T`; unit: m³): Volume of the building. Limits: Greater than 0, same volume unit, for example in m^3.
 
 - **Result:** `T`. Air changes per hour.
 
@@ -1067,15 +1113,16 @@ Ok(0.6)
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
-pub fn power_law_fit<T: Float>(dp: &[T], q: &[T]) -> Result<PowerLawFit<T>, Error>
+pub fn power_law_fit<T: Float>(
+    dp: &[T],
+    q: &[T],
+) -> Result<PowerLawFit<T>, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `dp` | `&[T]` | Pa | Measured pressure differences | at least 2, all finite and greater than 0, not all equal |
-| `q` | `&[T]` | m³/s | Measured flows in the same order | same length, all finite and greater than 0 |
+  - `dp` (`&[T]`; unit: Pa): Measured pressure differences. Limits: At least 2, all finite and greater than 0, not all equal.
+  - `q` (`&[T]`; unit: m³/s): Measured flows in the same order. Limits: Same length, all finite and greater than 0.
 
 `PowerLawFit<T>` is a struct with three public fields:
 
@@ -1116,10 +1163,8 @@ pub fn rc1_time_constant<T: Float>(r: T, c: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `r` | `T` | K/W | Thermal resistance | greater than 0, for example in K/W |
-| `c` | `T` | J/K | Heat capacity | greater than 0, for example in J/K |
+  - `r` (`T`; unit: K/W): Thermal resistance. Limits: Greater than 0, for example in K/W.
+  - `c` (`T`; unit: J/K): Heat capacity. Limits: Greater than 0, for example in J/K.
 
 - **Result:** `T`. A time, in seconds when you use the units above.
 
@@ -1152,11 +1197,9 @@ pub fn rc1_steady<T: Float>(r: T, t_out: T, q: T) -> Result<T, Error>
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `r` | `T` | K/W | Thermal resistance | greater than 0, for example in K/W |
-| `t_out` | `T` | temperature unit, for example °C | Outside temperature | finite |
-| `q` | `T` | W | Heat input | finite, for example in W; negative means cooling |
+  - `r` (`T`; unit: K/W): Thermal resistance. Limits: Greater than 0, for example in K/W.
+  - `t_out` (`T`; unit: temperature unit, for example °C): Outside temperature. Limits: Finite.
+  - `q` (`T`; unit: W): Heat input. Limits: Finite, for example in W; negative means cooling.
 
 - **Result:** `T`. A temperature, in the unit of `t_out`.
 
@@ -1184,19 +1227,24 @@ Ok(10.0)
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
-pub fn rc1_step<T: Float>(r: T, c: T, dt: T, t0: T, t_out: T, q: T) -> Result<T, Error>
+pub fn rc1_step<T: Float>(
+    r: T,
+    c: T,
+    dt: T,
+    t0: T,
+    t_out: T,
+    q: T,
+) -> Result<T, Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `r` | `T` | K/W | Thermal resistance | greater than 0, for example in K/W |
-| `c` | `T` | J/K | Heat capacity | greater than 0, for example in J/K |
-| `dt` | `T` | s | Length of the step | at least 0, for example in s |
-| `t0` | `T` | temperature unit, for example °C | Start temperature | finite |
-| `t_out` | `T` | temperature unit, for example °C | Outside temperature | finite |
-| `q` | `T` | W | Heat input | for example in W |
+  - `r` (`T`; unit: K/W): Thermal resistance. Limits: Greater than 0, for example in K/W.
+  - `c` (`T`; unit: J/K): Heat capacity. Limits: Greater than 0, for example in J/K.
+  - `dt` (`T`; unit: s): Length of the step. Limits: At least 0, for example in s.
+  - `t0` (`T`; unit: temperature unit, for example °C): Start temperature. Limits: Finite.
+  - `t_out` (`T`; unit: temperature unit, for example °C): Outside temperature. Limits: Finite.
+  - `q` (`T`; unit: W): Heat input. Limits: For example in W.
 
 - **Result:** `T`. The temperature at the end of the step, in the unit of `t0`.
 
@@ -1236,14 +1284,12 @@ pub fn rc1_heat_for_setpoint<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `r` | `T` | K/W | Thermal resistance | greater than 0, for example in K/W |
-| `c` | `T` | J/K | Heat capacity | greater than 0, for example in J/K |
-| `dt` | `T` | s | Length of the step | greater than 0, for example in s |
-| `t0` | `T` | temperature unit, for example °C | Start temperature | finite |
-| `t_out` | `T` | temperature unit, for example °C | Outside temperature | finite |
-| `t_set` | `T` | temperature unit, for example °C | Wanted temperature at the end | finite |
+  - `r` (`T`; unit: K/W): Thermal resistance. Limits: Greater than 0, for example in K/W.
+  - `c` (`T`; unit: J/K): Heat capacity. Limits: Greater than 0, for example in J/K.
+  - `dt` (`T`; unit: s): Length of the step. Limits: Greater than 0, for example in s.
+  - `t0` (`T`; unit: temperature unit, for example °C): Start temperature. Limits: Finite.
+  - `t_out` (`T`; unit: temperature unit, for example °C): Outside temperature. Limits: Finite.
+  - `t_set` (`T`; unit: temperature unit, for example °C): Wanted temperature at the end. Limits: Finite.
 
 - **Result:** `T`. A constant heat input, for example in W. A negative value means cooling.
 
@@ -1256,7 +1302,10 @@ pub fn rc1_heat_for_setpoint<T: Float>(
 
 ```rust
 use ricemath_energy_basic::rc1_heat_for_setpoint;
-println!("{:?}", rc1_heat_for_setpoint(0.005_f64, 2.0e7, 3600.0, 10.0, 0.0, 20.0));
+println!(
+    "{:?}",
+    rc1_heat_for_setpoint(0.005_f64, 2.0e7, 3600.0, 10.0, 0.0, 20.0),
+);
 ```
 
 ```text
@@ -1281,12 +1330,10 @@ pub fn two_node_steady<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `net` | `&TwoNode<T>` | see TwoNode | The model, a `TwoNode` value | see TwoNode |
-| `t_out` | `T` | temperature unit, for example °C | Outside temperature | finite |
-| `q_air` | `T` | W | Heat input to the air | for example in W |
-| `q_mass` | `T` | W | Heat input to the mass | for example in W |
+  - `net` (`&TwoNode<T>`; unit: see TwoNode): The model, a `TwoNode` value. Limits: See TwoNode.
+  - `t_out` (`T`; unit: temperature unit, for example °C): Outside temperature. Limits: Finite.
+  - `q_air` (`T`; unit: W): Heat input to the air. Limits: For example in W.
+  - `q_mass` (`T`; unit: W): Heat input to the mass. Limits: For example in W.
 
 `TwoNode<T>` is a struct with five public fields. Each field has the type `T`:
 
@@ -1309,7 +1356,13 @@ Each node must have a path to the outside.
 
 ```rust
 use ricemath_energy_basic::{TwoNode, two_node_steady};
-let net = TwoNode { c_air: 5.0e5_f64, c_mass: 2.0e7, g_air_out: 100.0, g_air_mass: 300.0, g_mass_out: 20.0 };
+let net = TwoNode {
+    c_air: 5.0e5_f64,
+    c_mass: 2.0e7,
+    g_air_out: 100.0,
+    g_air_mass: 300.0,
+    g_mass_out: 20.0,
+};
 println!("{:?}", two_node_steady(&net, 0.0, 1000.0, 500.0));
 ```
 
@@ -1325,14 +1378,14 @@ Ok([12.368421052631579, 13.157894736842104])
 - **Call:** this works for `T` = `f32` and `T` = `f64`.
 
 ```rust
-pub fn two_node_time_constants<T: Float>(net: &TwoNode<T>) -> Result<[T; 2], Error>
+pub fn two_node_time_constants<T: Float>(
+    net: &TwoNode<T>,
+) -> Result<[T; 2], Error>
 ```
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `net` | `&TwoNode<T>` | see TwoNode | The model, a `TwoNode` value | see TwoNode |
+  - `net` (`&TwoNode<T>`; unit: see TwoNode): The model, a `TwoNode` value. Limits: See TwoNode.
 
 - **Result:** `[T; 2]`. A pair `[long, short]` of times, in seconds when you use J/K and W/K.
 
@@ -1345,7 +1398,13 @@ pub fn two_node_time_constants<T: Float>(net: &TwoNode<T>) -> Result<[T; 2], Err
 
 ```rust
 use ricemath_energy_basic::{TwoNode, two_node_time_constants};
-let net = TwoNode { c_air: 5.0e5_f64, c_mass: 2.0e7, g_air_out: 100.0, g_air_mass: 300.0, g_mass_out: 20.0 };
+let net = TwoNode {
+    c_air: 5.0e5_f64,
+    c_mass: 2.0e7,
+    g_air_out: 100.0,
+    g_air_mass: 300.0,
+    g_mass_out: 20.0,
+};
 println!("{:?}", two_node_time_constants(&net));
 ```
 
@@ -1373,14 +1432,12 @@ pub fn two_node_step<T: Float>(
 
 - **Inputs:**
 
-| Name | Type | Unit | Meaning | Limits |
-|---|---|---|---|---|
-| `net` | `&TwoNode<T>` | see TwoNode | The model, a `TwoNode` value | see TwoNode |
-| `dt` | `T` | s | Length of the step | at least 0, for example in s |
-| `state` | `[T; 2]` | temperature unit, for example °C | The start temperatures `[air, mass]` | finite |
-| `t_out` | `T` | temperature unit, for example °C | Outside temperature | finite |
-| `q_air` | `T` | W | Heat inputs | for example in W |
-| `q_mass` | `T` | W | Heat inputs | for example in W |
+  - `net` (`&TwoNode<T>`; unit: see TwoNode): The model, a `TwoNode` value. Limits: See TwoNode.
+  - `dt` (`T`; unit: s): Length of the step. Limits: At least 0, for example in s.
+  - `state` (`[T; 2]`; unit: temperature unit, for example °C): The start temperatures `[air, mass]`. Limits: Finite.
+  - `t_out` (`T`; unit: temperature unit, for example °C): Outside temperature. Limits: Finite.
+  - `q_air` (`T`; unit: W): Heat inputs. Limits: For example in W.
+  - `q_mass` (`T`; unit: W): Heat inputs. Limits: For example in W.
 
 - **Result:** `[T; 2]`. A pair `[air, mass]` of temperatures at the end of the step.
 
@@ -1393,8 +1450,17 @@ pub fn two_node_step<T: Float>(
 
 ```rust
 use ricemath_energy_basic::{TwoNode, two_node_step};
-let net = TwoNode { c_air: 5.0e5_f64, c_mass: 2.0e7, g_air_out: 100.0, g_air_mass: 300.0, g_mass_out: 20.0 };
-println!("{:?}", two_node_step(&net, 3600.0, [10.0, 10.0], 0.0, 1000.0, 500.0));
+let net = TwoNode {
+    c_air: 5.0e5_f64,
+    c_mass: 2.0e7,
+    g_air_out: 100.0,
+    g_air_mass: 300.0,
+    g_mass_out: 20.0,
+};
+println!(
+    "{:?}",
+    two_node_step(&net, 3600.0, [10.0, 10.0], 0.0, 1000.0, 500.0),
+);
 ```
 
 ```text

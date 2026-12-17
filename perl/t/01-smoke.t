@@ -2,6 +2,10 @@ package main;
 use strict;
 use warnings;
 use Test2::V0;
+use FindBin qw($Bin);
+use lib "$Bin/lib";
+use Native;
+BEGIN { Native::skip_all_without_library() }
 use version                          ();
 use Math::RiceMath::EnergyBasic      qw(balance_point degree_day_energy);
 use Math::RiceMath::EnergyBasic::FFI ();

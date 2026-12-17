@@ -6,6 +6,9 @@ Each release below is in a package registry. The date is the day of the release.
 
 Changes after the last release. These parts are in this repository only. They are in no package registry. Build them from a checkout:
 
+- Rust batch functions: optional `simd` selects AVX2 at run time on x86-64 with `std`.
+  ARM64 uses NEON with or without `std`. Results keep the scalar bits.
+  Other targets use scalar kernels. x86-64 without `std` also uses scalar kernels.
 - Go package: `go get` does not work yet. Build it from a checkout, as `docs/go.md` shows.
 - C library: build it from a checkout, as `docs/c-api.md` shows.
 - Perl, MATLAB and Octave, and Excel: each is in this repository. Build each from a checkout, as `docs/perl.md`, `docs/matlab.md` and `docs/excel.md` show.

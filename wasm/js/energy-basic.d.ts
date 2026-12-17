@@ -17,6 +17,9 @@ export interface TwoNode {
   gAirMass: number;
   gMassOut: number;
 }
+export interface FiveRoneC { hVe: number; hIs: number; hW: number; hMs: number; hEm: number; cM: number; }
+export interface FiveRoneCInput { tSup: number; tExt: number; phiAir: number; phiSurface: number; phiMass: number; }
+export interface RcNetwork { capacitance: number[]; gOut: number[]; g: number[][]; }
 export interface PowerLawFit { c: number; n: number; rSquared: number; }
 export interface DegreeDayRegression { intercept: number; slope: number; rSquared: number; }
 export interface VariableBaseFit extends DegreeDayRegression { base: number; }
@@ -38,6 +41,14 @@ export interface Functions {
   stackFlows(leaks: [number, number, number][], rhoOut: number, g: number, tIn: number, tOut: number, out: number[]): number;
   rc1Simulate(r: number, c: number, dt: number, t0: number, tOut: number[], q: number[], out?: number[]): number[];
   rc1HeatForSetpoints(r: number, c: number, dt: number, t0: number, tOut: number[], tSet: number[], out?: number[]): number[];
+  fiveR1cStepCn(b: FiveRoneC, dt: number, mass: number, input: FiveRoneCInput): [number, number, number, number];
+  fiveR1cStepExact(b: FiveRoneC, dt: number, mass: number, input: FiveRoneCInput): [number, number, number, number];
+  fiveR1cDemandCn(b: FiveRoneC, dt: number, mass: number, input: FiveRoneCInput, setAir: number): number;
+  iso13790GainSplit(phiInt: number, phiSol: number, airFraction: number, aM: number, aT: number, hW: number, hSurface: number): [number, number, number];
+  rcNetworkSteady(net: RcNetwork, tOut: number, heat: number[]): number[];
+  rcNetworkTimeConstants(net: RcNetwork): number[];
+  rcNetworkStepExact(net: RcNetwork, dt: number, state: number[], tOut: number, heat: number[]): number[];
+  rcNetworkStepCn(net: RcNetwork, dt: number, state: number[], tOut: number, heat: number[]): number[];
   twoNodeSimulate(net: TwoNode, dt: number, state: [number, number], tOut: number[], qAir: number[], qMass: number[], out?: [number, number][]): [number, number][];
   temperatureBins(temps: number[], lowest: number, width: number, hours: number[]): number[];
   degreeDaysFromBins(temps: number[], hours: number[], base: number, kind: number | "heating" | "cooling"): number;

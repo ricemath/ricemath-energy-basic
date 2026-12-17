@@ -18,6 +18,9 @@ STRUCTS = {
     "RmEnergybasicTwoNode": "rm_energybasic_two_node",
     "RmEnergybasicPowerLawFit": "rm_energybasic_fit_result",
     "RmEnergybasicErrorDetail": "rm_energybasic_error_detail",
+    "RmEnergybasicFiveRoneC": "rm_energybasic_five_r_one_c",
+    "RmEnergybasicFiveRoneCInput": "rm_energybasic_five_r_one_c_input",
+    "RmEnergybasicFiveRoneCState": "rm_energybasic_five_r_one_c_state",
 }
 FIELDS = {
     "T": "{r} {a}", "i32": "int32_t {a}", "u32": "uint32_t {a}",
@@ -52,6 +55,9 @@ COMMENT = """/*
  * detail may be null; this never gives null_pointer. On success it is all zero.
  * detail.field is the core name (c_air, t_max); code gives the C argument.
  * Use one caller-owned detail struct for each call in progress.
+ * 5R1C structs follow the core field order. rc_network n is 1 to 8.
+ * capacitance, g_out, state and heat hold n values; g holds n * n
+ * values in row-major order; out holds n values.
  */"""
 EXPORT = re.compile(
     r'(direct|general)! \{ "([^"\n]*)", (\w+), (\w+), ([\w:]+), '
@@ -98,6 +104,96 @@ def structs(source: str) -> list[str]:
     return result
 
 
+def pair(name: str, twin: str, line: str) -> None:
+    """Require the f32 export name to be the f64 name plus `_f32`."""
+    require(twin == name + "_f32" and name.startswith("rm_energybasic_"), line)
+
+
+def prototypes(doc: str, name: str, twin: str, params: str) -> list[str]:
+    """Render one f64 prototype and its f32 twin from a parameter template."""
+    lines = [f"/* {doc} */"]
+    for real, suffix, function in (("double", "", name), ("float", "_f32", twin)):
+        body = params.format(r=real, s=suffix)
+        lines.append(f"int32_t {function}({body}, rm_energybasic_error_detail *detail);")
+    return lines
+
+
+def five_prototypes(line: str) -> list[str]:
+    """Render a 5R1C step that reads a building and an input and writes a state."""
+    match = parse(
+        r'five_export! \{ "([^"]*)", (\w+), (\w+), [\w:]+ \}',
+        line,
+    )
+    doc, name, twin = match.groups()
+    pair(name, twin, line)
+    params = (
+        "const rm_energybasic_five_r_one_c{s} *building, {r} dt, {r} mass, "
+        "const rm_energybasic_five_r_one_c_input{s} *input, "
+        "rm_energybasic_five_r_one_c_state{s} *out"
+    )
+    return prototypes(doc, name, twin, params)
+
+
+def demand_prototypes(line: str) -> list[str]:
+    """Render the 5R1C demand export."""
+    match = parse(r"demand_export! \{ (\w+), (\w+) \}", line)
+    name, twin = match.groups()
+    pair(name, twin, line)
+    params = (
+        "const rm_energybasic_five_r_one_c{s} *building, {r} dt, {r} mass, "
+        "const rm_energybasic_five_r_one_c_input{s} *input, {r} set_air, {r} *out"
+    )
+    doc = (
+        "Heat flow that holds the air at set_air over one Crank-Nicolson step "
+        "of the 5R1C model."
+    )
+    return prototypes(doc, name, twin, params)
+
+
+def split_prototypes(line: str) -> list[str]:
+    """Render the gain-split export, which writes three shares."""
+    match = parse(r"split_export! \{ (\w+), (\w+) \}", line)
+    name, twin = match.groups()
+    pair(name, twin, line)
+    params = (
+        "{r} phi_int, {r} phi_sol, {r} air_fraction, {r} a_m, {r} a_t, "
+        "{r} h_w, {r} h_surface, {r} out[3]"
+    )
+    doc = "Splits internal and solar gains into the air, surface and mass shares."
+    return prototypes(doc, name, twin, params)
+
+
+def rc_prototypes(line: str) -> list[str]:
+    """Render one N-node network export from its documented argument list."""
+    match = parse(
+        r'rc_export! \{ "([^"]*)", (\w+), (\w+), \(([^()]*)\), \w+, \(\) \}',
+        line,
+    )
+    doc, name, twin, args = match.groups()
+    pair(name, twin, line)
+    kinds = {"p": "const {r} *{a}", "r": "{r} {a}", "o": "{r} *{a}"}
+    parts = ["size_t n"]
+    for arg in args.split(", "):
+        parsed = parse(r"(\w+): ([pro])", arg)
+        arg_name, kind = parsed.groups()
+        parts.append(kinds[kind].format(r="{r}", a=arg_name))
+    return prototypes(doc, name, twin, ", ".join(parts))
+
+
+def x24_export(line: str) -> list[str]:
+    """Render a 5R1C or N-node export line, rejecting an unknown macro."""
+    if line.startswith("five_export! "):
+        return five_prototypes(line)
+    if line.startswith("demand_export! "):
+        return demand_prototypes(line)
+    if line.startswith("split_export! "):
+        return split_prototypes(line)
+    if line.startswith("rc_export! "):
+        return rc_prototypes(line)
+    message = f"unsupported: {line}"
+    raise SystemExit(message)
+
+
 def exports(source: str) -> list[str]:
     """Parse every export invocation and verify the macro's emitted detail pointer."""
     for macro in ("direct", "general"):
@@ -112,6 +208,9 @@ def exports(source: str) -> list[str]:
             continue
         # This existing private helper emits Rust bodies, not C exports.
         if line.startswith("network_body! { "):
+            continue
+        if line.startswith(("five_export! ", "demand_export! ", "split_export! ", "rc_export! ")):
+            result.extend(x24_export(line))
             continue
         match = parse(EXPORT.pattern, line)
         macro, doc, name, twin, _body, args, output = match.groups()
@@ -140,7 +239,7 @@ def generate(source: str) -> str:
     """Build the complete header without reading any other API definitions."""
     constants = []
     for line in source.splitlines():
-        if line.startswith("pub const RM_"):
+        if line.startswith("pub const RM_") and ": usize " not in line:
             match = parse(r"pub const (RM_\w+): (i32|u32) = (\d+);", line)
             name, kind, value = match.groups()
             constants.append(f"#define {name} {value}{'u' if kind == 'u32' else ''}")

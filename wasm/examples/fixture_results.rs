@@ -48,8 +48,67 @@ fn append_list(args: &mut Vec<f64>, values: Vec<f64>, width: usize) -> Result<()
     args.extend(values);
     Ok(())
 }
+/// Calls 60 to 67 from the rows of `tests/data/iso13790.tsv` and `tests/data/rc_network.tsv`.
+fn x24_arguments(file: &str, kind: &str, fields: &[&str]) -> Result<(String, Vec<f64>, String)> {
+    if file.starts_with("iso13790") {
+        let function = match kind {
+            "cn" => "iso13790_5r1c_step_cn",
+            "exact" => "iso13790_5r1c_step_exact",
+            "demand" => "iso13790_5r1c_demand_cn",
+            _ => "iso13790_gain_split",
+        };
+        let mut args = if kind == "split" {
+            Vec::new()
+        } else {
+            numbers(column(fields, 1)?)?
+        };
+        let mut rest = numbers(column(fields, 2)?)?;
+        if kind == "cn" || kind == "exact" {
+            rest.truncate(7);
+        }
+        args.extend(rest);
+        return Ok((function.into(), args, "ok".into()));
+    }
+    let parts: Vec<_> = column(fields, 2)?.split('|').collect();
+    let part = |i: usize| -> Result<Vec<f64>> { numbers(column(&parts, i)?) };
+    let (cap, g_out, g) = (part(0)?, part(1)?, part(2)?);
+    let mut args = vec![cap.len().to_string().parse()?];
+    args.extend(cap);
+    args.extend(g_out);
+    args.extend(g);
+    let (t_out, heat) = (part(4)?, part(3)?);
+    match kind {
+        "steady" => {
+            args.extend(t_out);
+            args.extend(heat);
+        }
+        "tau" => {}
+        _ => {
+            args.extend(part(6)?);
+            args.extend(part(5)?);
+            args.extend(t_out);
+            args.extend(heat);
+        }
+    }
+    Ok((
+        format!(
+            "rc_network_{}",
+            match kind {
+                "steady" => "steady",
+                "tau" => "time_constants",
+                "exact" => "step_exact",
+                _ => "step_cn",
+            }
+        ),
+        args,
+        "ok".into(),
+    ))
+}
 fn extra_arguments(file: &str, fields: &[&str]) -> Result<(String, Vec<f64>, String)> {
     let name = column(fields, 0)?;
+    if file.starts_with("iso13790") || file.starts_with("rc_network") {
+        return x24_arguments(file, name, fields);
+    }
     let mut args;
     let expected;
     let kind = |text: &str| if text == "cooling" { 1.0 } else { 0.0 };
@@ -219,6 +278,16 @@ fixtures! {
     "variable_base" => "data",
     "wind_profile" => "data",
 }
+const X24_FILES: [(&str, &str); 2] = [
+    (
+        "iso13790.tsv",
+        include_str!("../../tests/data/iso13790.tsv"),
+    ),
+    (
+        "rc_network.tsv",
+        include_str!("../../tests/data/rc_network.tsv"),
+    ),
+];
 fn main() -> Result<()> {
     let mut out = io::stdout().lock();
     let mut counts = [0; 2];
@@ -233,8 +302,19 @@ fn main() -> Result<()> {
         *counts.get_mut(usize::from(single)).ok_or("missing count")? += count;
         valid &= ok;
     }
+    // The 5R1C and N-node rows are opt-in: the ports that replay the default stream
+    // (Python, Perl, MATLAB, Excel) do not bind these functions yet.
+    let x24 = std::env::args().any(|arg| arg == "--x24");
+    for (file, text) in X24_FILES.into_iter().filter(|_| x24) {
+        let (count, ok) = emit::<f64>(file, text, &mut out)?;
+        let (count32, ok32) = emit::<f32>(file, text, &mut out)?;
+        counts[0] += count;
+        counts[1] += count32;
+        valid &= ok && ok32;
+    }
     writeln!(out, "END {}", counts.iter().sum::<usize>())?;
-    if !valid || counts != [6766, 6758] {
+    let extra = if x24 { 76 } else { 0 };
+    if !valid || counts != [6766 + extra, 6758 + extra] {
         return Err(format!("fixture validation failed: counts {counts:?}").into());
     }
     Ok(())

@@ -2,7 +2,7 @@
 //! A lane has the bits, or the [`Error`], of the scalar function. All slices must have one
 //! length; if not, [`BatchError`] is returned and nothing is written. Chunks have at most 64 lanes.
 
-mod kernel;
+pub(crate) mod kernel;
 
 use core::fmt;
 
@@ -54,6 +54,7 @@ fn same(name: &'static str, expected: usize, got: usize) -> Result<(), BatchErro
 }
 
 fn run2<T: Float>(
+    op: kernel::Operation,
     f: fn(T, T) -> Result<T, Error>,
     names: [&'static str; 3],
     a: &[T],
@@ -64,12 +65,13 @@ fn run2<T: Float>(
     same(names[2], a.len(), out.len())?;
     let chunks = a.chunks(kernel::CHUNK).zip(b.chunks(kernel::CHUNK));
     for ((ca, cb), o) in chunks.zip(out.chunks_mut(kernel::CHUNK)) {
-        kernel::lanes2(f, ca, cb, o);
+        kernel::lanes2(op, f, ca, cb, o);
     }
     Ok(())
 }
 
 fn run3<T: Float>(
+    op: kernel::Operation,
     f: fn(T, T, T) -> Result<T, Error>,
     names: [&'static str; 4],
     ins: [&[T]; 3],
@@ -85,7 +87,7 @@ fn run3<T: Float>(
         .zip(b.chunks(kernel::CHUNK))
         .zip(c.chunks(kernel::CHUNK));
     for (((ca, cb), cc), o) in chunks.zip(out.chunks_mut(kernel::CHUNK)) {
-        kernel::lanes3(f, ca, cb, cc, o);
+        kernel::lanes3(op, f, ca, cb, cc, o);
     }
     Ok(())
 }
@@ -118,6 +120,7 @@ pub fn balance_point_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     run3(
+        kernel::Operation::Balance,
         balance_point::<T>,
         ["t_set", "gains", "ua", "out"],
         [t_set, gains, ua],
@@ -154,6 +157,7 @@ pub fn degree_day_energy_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     run3(
+        kernel::Operation::Energy,
         degree_day_energy::<T>,
         ["ua", "degree_days", "efficiency", "out"],
         [ua, degree_days, efficiency],
@@ -190,6 +194,7 @@ pub fn ua_from_energy_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     run3(
+        kernel::Operation::Ua,
         ua_from_energy::<T>,
         ["energy", "degree_days", "efficiency", "out"],
         [energy, degree_days, efficiency],
@@ -224,6 +229,7 @@ pub fn air_changes_per_hour_batch<T: Float>(
     out: &mut [Result<T, Error>],
 ) -> Result<(), BatchError> {
     run2(
+        kernel::Operation::Ach,
         air_changes_per_hour::<T>,
         ["flow", "volume", "out"],
         flow,

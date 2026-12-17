@@ -15,9 +15,9 @@ done
 apt_options=(-o "Dir::Etc::sourcelist=$apt_sources" -o Dir::Etc::sourceparts=-)
 sudo apt-get "${apt_options[@]}" update
 sudo apt-get "${apt_options[@]}" install -y binutils build-essential clang-tidy cppcheck \
-  gcc-mingw-w64-x86-64 libffi-platypus-perl octave-dev libperl-critic-perl \
-  libtest2-suite-perl octave perltidy python3-venv wine wine64
-rustup target add thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
+  gcc-aarch64-linux-gnu gcc-mingw-w64-x86-64 qemu-user-static libffi-platypus-perl octave-dev libperl-critic-perl \
+  libtest2-suite-perl octave perltidy python3-venv r-base r-cran-testthat wine wine64
+rustup target add aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 sudo npm install --global typescript@5.9.3
 python3 -m pip install --user --break-system-packages ruff==0.17.6 pytest==9.2.0 miss_hit==0.9.44 \
   maturin==1.16.0 pip==25.1.1 setuptools==78.1.1 wheel==0.46.3

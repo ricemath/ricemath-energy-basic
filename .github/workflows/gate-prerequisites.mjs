@@ -7,11 +7,11 @@ import test, { after } from 'node:test';
 
 const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
 const tools = (
-  'c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint ' +
-  'mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove ' +
-  'python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'
+  'aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint ' +
+  'mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove R Rscript ' +
+  'python3 qemu-aarch64-static ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'
 ).split(' ');
-const targets = ['thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
+const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
 const temporaryRoots = [];
 after(() => {
@@ -43,6 +43,8 @@ function fixture({
       body = `case "$*" in *FFI::Platypus*) exit 1;; esac`;
     } else if (name === 'perl' && missingModule === 'Test2::V0') {
       body = `case "$*" in *Test2::V0*) exit 1;; esac`;
+    } else if (name === 'Rscript' && missingModule === 'testthat') {
+      body = 'exit 1';
     } else if (name === 'python3' && missingModule === 'pytest') {
       body = 'exit 1';
     }
@@ -76,6 +78,7 @@ test('rustup failure is reported', () => rejects({ rustupFails: true }, 'cannot 
 for (const name of ['FFI::Platypus', 'Test2::V0', 'pytest']) {
   test(`missing module ${name} fails before builds`, () => rejects({ missingModule: name }, `required ${name === 'pytest' ? 'Python' : 'Perl'} module ${name} is missing`));
 }
+test('missing R package testthat fails before builds', () => rejects({ missingModule: 'testthat' }, 'required R package testthat is missing'));
 for (const name of ['rustfmt', 'clippy']) {
   test(`missing component ${name} fails before builds`, () => rejects({ missingComponent: name }, `required Rust component ${name} is not installed`));
 }
@@ -254,22 +257,36 @@ test('package check fails when cargo fails', () => {
   assert.equal(result.status, 1, result.stderr);
   assert.match(result.stderr, /cargo package --list failed \(exit 1\): stub failure/);
 });
-test('release workflow publishes only from a version tag with the organization token', () => {
-  const workflow = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
-  assert.equal(workflowCheck(workflow).status, 0);
+function releaseWorkflowAsserts(workflow) {
   assert.match(workflow, /^name: release$/m);
   assert.match(workflow, /^on:\n  push:\n    tags: \["v\*"\]\npermissions:\n  contents: read\njobs:\n/m);
   assert.equal(workflow.match(/^on:/gm).length, 1);
   assert.doesNotMatch(workflow, /pull_request|workflow_dispatch|schedule:|branches:/);
-  assert.deepEqual(workflow.match(/secrets\.\w+/g), ['secrets.CARGO_REGISTRY_TOKEN']);
+  assert.doesNotMatch(workflow, /id-token/);
+  assert.doesNotMatch(workflow, /crates-io-auth-action/);
+  assert.equal(workflow.match(/secrets\./g).length, 1);
   const [check, publish] = workflow.split(/^  publish-crate:$/m);
   assert.ok(publish, 'job publish-crate must exist');
   assert.match(check, /^  check:$/m);
-  assert.doesNotMatch(check, /secrets\./);
-  assert.doesNotMatch(workflow, /id-token/);
   assert.match(publish, /^    needs: check$/m);
   assert.match(publish, /^    environment: crates-io$/m);
   assert.match(publish, /^    permissions:\n      contents: read\n    steps:$/m);
+  assert.match(publish, /run: cargo publish --locked\n        if: steps\.exists\.outputs\.found == 'false'\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}\n?$/);
+  return { check, publish };
+}
+test('release workflow with the token at job level or in a second step fails the check', () => {
+  const workflow = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
+  const tokenLine = '          CARGO_REGISTRY_TOKEN: ${{ secrets.CARGO_REGISTRY_TOKEN }}\n';
+  const jobLevel = workflow.replace('    environment: crates-io\n',
+    '    environment: crates-io\n    env:\n  ' + tokenLine);
+  assert.throws(() => releaseWorkflowAsserts(jobLevel));
+  const secondStep = `${workflow}      - run: echo second\n        env:\n  ${tokenLine}`;
+  assert.throws(() => releaseWorkflowAsserts(secondStep));
+});
+test('release workflow publishes only from a version tag with the organisation token', () => {
+  const workflow = readFileSync(new URL('./release.yml', import.meta.url), 'utf8');
+  assert.equal(workflowCheck(workflow).status, 0);
+  const { check, publish } = releaseWorkflowAsserts(workflow);
   for (const step of ['bash .github/workflows/gate-setup.sh', 'nice -n 10 tools/gate.sh',
     'test "${GITHUB_REF_NAME}" = "v${v}"', 'cargo publish --dry-run --locked']) {
     assert.ok(check.includes(step), `check must run ${step}`);
@@ -277,12 +294,10 @@ test('release workflow publishes only from a version tag with the organization t
   assert.ok(check.indexOf('tools/gate.sh') < check.indexOf('GITHUB_REF_NAME'));
   assert.match(publish, /id: exists/);
   assert.match(publish, /https:\/\/index\.crates\.io\/ri\/ce\/ricemath-energy-basic/);
-  assert.doesNotMatch(workflow, /crates-io-auth-action/);
-  assert.match(publish, /run: cargo publish --locked\n        if: steps\.exists\.outputs\.found == 'false'\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ secrets\.CARGO_REGISTRY_TOKEN \}\}/);
   for (const line of workflow.split('\n').filter((text) => text.includes('uses:'))) {
     assert.match(line, /uses: [\w./-]+@[0-9a-f]{40} # v\S+$/);
   }
-  assert.doesNotMatch(workflow, /has never run/);
+  assert.match(workflow, /^# Publishes to crates\.io when a v\* tag is pushed\./);
 });
 
 const setup = readFileSync(new URL('./gate-setup.sh', import.meta.url), 'utf8');
@@ -310,6 +325,8 @@ const providers = {
   'build-essential': ['c++', 'cc', 'g++', 'gcc'],
   'clang-tidy': ['clang-tidy'],
   cppcheck: ['cppcheck'],
+  'gcc-aarch64-linux-gnu': ['aarch64-linux-gnu-gcc'],
+  'qemu-user-static': ['qemu-aarch64-static', '"$QEMU_AARCH64"'],
   'gcc-mingw-w64-x86-64': ['x86_64-w64-mingw32-gcc'],
   'libffi-platypus-perl': ['FFI::Platypus'],
   'libperl-critic-perl': ['perlcritic'],
@@ -317,6 +334,8 @@ const providers = {
   'octave-dev': ['mkoctfile'],
   octave: ['octave'],
   perltidy: ['perltidy'],
+  'r-base': ['R', 'Rscript'],
+  'r-cran-testthat': [],
   'python3-venv': ['venv', 'ensurepip'],
   wine: ['wine'],
   wine64: [],

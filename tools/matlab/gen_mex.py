@@ -15,6 +15,11 @@ COPYRIGHT = "% Copyright (c) 2026 Kevin J. Rice\n"
 MISSING = ("neutral_level", "stack_flows", "rc1_simulate", "rc1_heat_for_setpoints",
            "two_node_simulate", "temperature_bins", "degree_days_from_bins", "bin_energy")
 
+# C exports of the 5R1C row. A later MATLAB row binds them; this generator leaves them out.
+LATER = ("iso13790_5r1c_step_cn", "iso13790_5r1c_step_exact", "iso13790_5r1c_demand_cn",
+         "iso13790_gain_split", "rc_network_steady", "rc_network_time_constants",
+         "rc_network_step_exact", "rc_network_step_cn")
+
 # C buffer length and returned scalar count.
 BUFFERS = {"stack_flows": ("mxGetNumberOfElements(a[0]) / 3", "n + 1"),
            "rc1_simulate": ("mxGetNumberOfElements(a[4])", "n"),
@@ -114,7 +119,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
     skipped = [name for name in MISSING if name not in dict(exports)]
     entries, code = [], []
     for name, signature in exports:
-        if name.endswith("_f32") or name == "error_kind":
+        if name.endswith("_f32") or name == "error_kind" or name in LATER:
             continue
         params = signature.split(", ")
         for suffix, ctype in (("", "double"), ("_f32", "float")):

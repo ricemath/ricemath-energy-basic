@@ -4,12 +4,15 @@ use warnings;
 use Test2::V0;
 use FindBin qw($Bin);
 use lib "$Bin/lib";
-use Replay;
+use Native;
 
 # Given no results variable outside a git clone, when this test starts, then it skips.
-my $in_clone = -e "$Bin/../../.git";
-plan( skip_all => 'repository checkout required: RICEMATH_ENERGY_BASIC_RESULTS is not set' )
-    if !$in_clone && !$ENV{RICEMATH_ENERGY_BASIC_RESULTS};
+# Given no C library, when this test starts, then it skips with the reason.
+BEGIN {
+    Native::skip_all_without_library();
+    Native::skip_all_without_results( -e "$Bin/../../.git" );
+}
+use Replay;
 
 # Given no results variable, when this test starts, then it fails and names the variable.
 my $lines = Replay::fixture_lines();
