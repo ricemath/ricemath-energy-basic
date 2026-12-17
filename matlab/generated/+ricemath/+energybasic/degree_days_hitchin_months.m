@@ -1,5 +1,5 @@
 function [value, err] = degree_days_hitchin_months(months, base, k, kind)
-% DEGREE_DAYS_HITCHIN_MONTHS Reads n pairs [mean temperature, days]; writes their Hitchin degree-day sum..
+% DEGREE_DAYS_HITCHIN_MONTHS Reads n pairs [mean temperature, days]; writes their Hitchin degree-day sum.
 % Usage: value = ricemath.energybasic.degree_days_hitchin_months(months, base, k, kind)
 % Reads n pairs [mean temperature, days]; writes their Hitchin degree-day sum.
 % Inputs: months, base, k, kind; real arrays, in the consistent units described above.

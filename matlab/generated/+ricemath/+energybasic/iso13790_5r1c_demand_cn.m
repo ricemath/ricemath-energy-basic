@@ -1,5 +1,5 @@
 function [value, err] = iso13790_5r1c_demand_cn(building, dt, mass, input, set_air)
-% ISO13790_5R1C_DEMAND_CN Heat flow that holds the air at set_air over one Crank-Nicolson step of the 5R1C model..
+% ISO13790_5R1C_DEMAND_CN Heat flow that holds the air at set_air over one Crank-Nicolson step of the 5R1C model.
 % Usage: value = ricemath.energybasic.iso13790_5r1c_demand_cn(building, dt, mass, input, set_air)
 % Heat flow that holds the air at set_air over one Crank-Nicolson step of the 5R1C model.
 % Inputs: building, dt, mass, input, set_air; real arrays, in the consistent units described above.

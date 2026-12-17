@@ -1,5 +1,5 @@
 function [value, err] = cdd_monthly_hitchin(t_mean, base, k, days)
-% CDD_MONTHLY_HITCHIN See the core `cdd_monthly_hitchin` contract..
+% CDD_MONTHLY_HITCHIN See the core `cdd_monthly_hitchin` contract.
 % Usage: value = ricemath.energybasic.cdd_monthly_hitchin(t_mean, base, k, days)
 % See the core `cdd_monthly_hitchin` contract.
 % Inputs: t_mean, base, k, days; real arrays, in the consistent units described above.

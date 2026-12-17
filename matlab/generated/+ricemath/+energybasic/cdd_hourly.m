@@ -1,5 +1,5 @@
 function [value, err] = cdd_hourly(temps, base)
-% CDD_HOURLY Reads n hourly temperatures in time order; writes one cooling degree-day sum..
+% CDD_HOURLY Reads n hourly temperatures in time order; writes one cooling degree-day sum.
 % Usage: value = ricemath.energybasic.cdd_hourly(temps, base)
 % Reads n hourly temperatures in time order; writes one cooling degree-day sum.
 % Inputs: temps, base; real arrays, in the consistent units described above.

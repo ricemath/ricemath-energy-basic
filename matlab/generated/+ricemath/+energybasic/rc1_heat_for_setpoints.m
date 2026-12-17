@@ -1,5 +1,5 @@
 function [value, err] = rc1_heat_for_setpoints(r, c, dt, t0, t_out, t_set)
-% RC1_HEAT_FOR_SETPOINTS Calls core `rc1_heat_for_setpoints`; output buffers follow core write semantics; lengths count records..
+% RC1_HEAT_FOR_SETPOINTS Calls core `rc1_heat_for_setpoints`; output buffers follow core write semantics; lengths count records.
 % Usage: value = ricemath.energybasic.rc1_heat_for_setpoints(r, c, dt, t0, t_out, t_set)
 % Calls core `rc1_heat_for_setpoints`; output buffers follow core write semantics; lengths count
 % records.

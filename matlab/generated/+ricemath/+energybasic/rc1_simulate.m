@@ -1,5 +1,5 @@
 function [value, err] = rc1_simulate(r, c, dt, t0, t_out, q)
-% RC1_SIMULATE Calls core `rc1_simulate`; output buffers follow core write semantics; lengths count records..
+% RC1_SIMULATE Calls core `rc1_simulate`; output buffers follow core write semantics; lengths count records.
 % Usage: value = ricemath.energybasic.rc1_simulate(r, c, dt, t0, t_out, q)
 % Calls core `rc1_simulate`; output buffers follow core write semantics; lengths count records.
 % Inputs: r, c, dt, t0, t_out, q; real arrays, in the consistent units described above.

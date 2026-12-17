@@ -89,6 +89,13 @@ function args = wrapper_args(name, values)
             args = [{values(1:5)}, args(6:end)];
         case {'two_node_step', 'two_node_simulate'}
             args = [{values(1:5)}, args(6), {values(7:8)}, args(9:end)];
+        case {'iso13790_5r1c_step_cn', 'iso13790_5r1c_step_exact'}
+            args = {values(1:6), values(7), values(8), values(9:13)};
+        case 'iso13790_5r1c_demand_cn'
+            args = {values(1:6), values(7), values(8), values(9:13), values(14)};
+        case {'rc_network_steady', 'rc_network_time_constants', 'rc_network_step_exact', ...
+              'rc_network_step_cn'}
+            args = network_args(name, values);
         case 'power_law_fit'
             lengths = values(1:2);
             assert(sum(lengths), numel(values) - 2);
@@ -97,6 +104,21 @@ function args = wrapper_args(name, values)
             args = [{values(2:end)}, args(1)];
         case 'degree_day_sum'
             args = [{values(4:end)}, args(1:3)];
+    end
+end
+
+function args = network_args(name, values)
+    % Native rows hold n, capacitance, g_out, row-major g, then the call-specific inputs.
+    n = values(1);
+    cursor = 2 + 2 * n + n * n;
+    args = {values(2:1 + n), values(2 + n:1 + 2 * n), ...
+            reshape(values(2 + 2 * n:cursor - 1), n, n).'};
+    rest = values(cursor:end);
+    switch name
+        case 'rc_network_steady'
+            args = [args, {rest(1), rest(2:end)}];
+        case {'rc_network_step_exact', 'rc_network_step_cn'}
+            args = [args, {rest(1), rest(2:1 + n), rest(2 + n), rest(3 + n:end)}];
     end
 end
 

@@ -1,5 +1,5 @@
 function [value, err] = rc_network_steady(capacitance, g_out, g, t_out, heat)
-% RC_NETWORK_STEADY Steady node temperatures of an N-node network..
+% RC_NETWORK_STEADY Steady node temperatures of an N-node network.
 % Usage: value = ricemath.energybasic.rc_network_steady(capacitance, g_out, g, t_out, heat)
 % Steady node temperatures of an N-node network.
 % Inputs: capacitance, g_out, g, t_out, heat; real arrays, in the consistent units described above.

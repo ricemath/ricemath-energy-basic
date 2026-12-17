@@ -1,5 +1,5 @@
 function [value, err] = stack_flows(leaks, rho_out, g, t_in, t_out)
-% STACK_FLOWS Calls core `stack_flows`; output buffers follow core write semantics; lengths count records..
+% STACK_FLOWS Calls core `stack_flows`; output buffers follow core write semantics; lengths count records.
 % Usage: value = ricemath.energybasic.stack_flows(leaks, rho_out, g, t_in, t_out)
 % Calls core `stack_flows`; output buffers follow core write semantics; lengths count records.
 % Inputs: leaks, rho_out, g, t_in, t_out; real arrays, in the consistent units described above.

@@ -1,5 +1,5 @@
 function [value, err] = wind_pressure_at_height(rho, cp, speed_ref, z_ref, z, alpha)
-% WIND_PRESSURE_AT_HEIGHT Returns the core `wind_pressure_at_height` result in caller units..
+% WIND_PRESSURE_AT_HEIGHT Returns the core `wind_pressure_at_height` result in caller units.
 % Usage: value = ricemath.energybasic.wind_pressure_at_height(rho, cp, speed_ref, z_ref, z, alpha)
 % Returns the core `wind_pressure_at_height` result in caller units.
 % Inputs: rho, cp, speed_ref, z_ref, z, alpha; real arrays, in the consistent units described above.

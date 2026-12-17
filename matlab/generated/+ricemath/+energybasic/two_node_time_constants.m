@@ -1,5 +1,5 @@
 function [value, err] = two_node_time_constants(net)
-% TWO_NODE_TIME_CONSTANTS Reads one network; writes one pair [long, short] of time constants..
+% TWO_NODE_TIME_CONSTANTS Reads one network; writes one pair [long, short] of time constants.
 % Usage: value = ricemath.energybasic.two_node_time_constants(net)
 % Reads one network; writes one pair [long, short] of time constants.
 % Inputs: net; real arrays, in the consistent units described above.

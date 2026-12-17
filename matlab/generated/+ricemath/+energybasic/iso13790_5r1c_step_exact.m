@@ -1,5 +1,5 @@
 function [value, err] = iso13790_5r1c_step_exact(building, dt, mass, input)
-% ISO13790_5R1C_STEP_EXACT Exact step of the 5R1C mass node; reads one building and one input, writes one state..
+% ISO13790_5R1C_STEP_EXACT Exact step of the 5R1C mass node; reads one building and one input, writes one state.
 % Usage: value = ricemath.energybasic.iso13790_5r1c_step_exact(building, dt, mass, input)
 % Exact step of the 5R1C mass node; reads one building and one input, writes one state.
 % Inputs: building, dt, mass, input; real arrays, in the consistent units described above.

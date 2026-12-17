@@ -1,5 +1,5 @@
 function [value, err] = temperature_bins(temps, lowest, width, out)
-% TEMPERATURE_BINS Calls core `temperature_bins`; output buffers follow core write semantics; lengths count records..
+% TEMPERATURE_BINS Calls core `temperature_bins`; output buffers follow core write semantics; lengths count records.
 % Usage: value = ricemath.energybasic.temperature_bins(temps, lowest, width, out)
 % Calls core `temperature_bins`; output buffers follow core write semantics; lengths count
 % records.

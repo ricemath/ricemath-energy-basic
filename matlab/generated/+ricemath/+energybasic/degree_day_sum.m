@@ -1,5 +1,5 @@
 function [value, err] = degree_day_sum(days, base, kind, method)
-% DEGREE_DAY_SUM Reads n daily pairs `[t_min, t_max]`; writes one degree-day sum selected by kind and method..
+% DEGREE_DAY_SUM Reads n daily pairs `[t_min, t_max]`; writes one degree-day sum selected by kind and method.
 % Usage: value = ricemath.energybasic.degree_day_sum(days, base, kind, method)
 % Reads n daily pairs `[t_min, t_max]`; writes one degree-day sum selected by kind and method.
 % Inputs: days, base, kind, method; real arrays, in the consistent units described above.

@@ -1,5 +1,5 @@
 function [value, err] = ach_from_decay(c0, c1, c_out, dt)
-% ACH_FROM_DECAY See the core `ach_from_decay` contract..
+% ACH_FROM_DECAY See the core `ach_from_decay` contract.
 % Usage: value = ricemath.energybasic.ach_from_decay(c0, c1, c_out, dt)
 % See the core `ach_from_decay` contract.
 % Inputs: c0, c1, c_out, dt; real arrays, in the consistent units described above.
