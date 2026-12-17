@@ -81,160 +81,152 @@ macro_rules! part {
                     phi_mass: real(args)?,
                 })
             }
-            pub fn call(function: u32, mut args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
-                let args = &mut args;
-                let mut detail = Box::new(EMPTY_DETAIL);
-                match function {
-                    60 | 61 => {
-                        let b = building(args)?;
-                        let dt = real(args)?;
-                        let mass = real(args)?;
-                        let i = input(args)?;
-                        done(args)?;
-                        let z = <$t>::from_f64(0.0);
-                        let mut s = RmEnergybasicFiveRoneCState {
-                            mass_end: z,
-                            mass_mean: z,
-                            surface: z,
-                            air: z,
-                        };
-                        // SAFETY: all pointers are distinct live locals.
-                        let code = unsafe {
-                            if function == 60 {
-                                capi::$step_cn(
-                                    &raw const b,
-                                    dt,
-                                    mass,
-                                    &raw const i,
-                                    &raw mut s,
-                                    &raw mut *detail,
-                                )
-                            } else {
-                                capi::$step_exact(
-                                    &raw const b,
-                                    dt,
-                                    mass,
-                                    &raw const i,
-                                    &raw mut s,
-                                    &raw mut *detail,
-                                )
-                            }
-                        };
-                        status(code, detail)?;
-                        out.extend([s.mass_end, s.mass_mean, s.surface, s.air].map(|v| v.to_f64()));
+            type Detail = Box<capi::RmEnergybasicErrorDetail>;
+            fn five(
+                function: u32,
+                args: &mut &[f64],
+                out: &mut Vec<f64>,
+                mut detail: Detail,
+            ) -> Result<(), Fault> {
+                let (b, dt, mass, i) = (building(args)?, real(args)?, real(args)?, input(args)?);
+                done(args)?;
+                let z = <$t>::from_f64(0.0);
+                let mut s = RmEnergybasicFiveRoneCState {
+                    mass_end: z,
+                    mass_mean: z,
+                    surface: z,
+                    air: z,
+                };
+                // SAFETY: all pointers are distinct live locals.
+                let code = unsafe {
+                    if function == 60 {
+                        capi::$step_cn(
+                            &raw const b,
+                            dt,
+                            mass,
+                            &raw const i,
+                            &raw mut s,
+                            &raw mut *detail,
+                        )
+                    } else {
+                        capi::$step_exact(
+                            &raw const b,
+                            dt,
+                            mass,
+                            &raw const i,
+                            &raw mut s,
+                            &raw mut *detail,
+                        )
                     }
-                    62 => {
-                        let (b, dt, mass, i) =
-                            (building(args)?, real(args)?, real(args)?, input(args)?);
-                        let set_air = real(args)?;
-                        done(args)?;
-                        let mut v = <$t>::from_f64(0.0);
-                        // SAFETY: all pointers are distinct live locals.
-                        let code = unsafe {
-                            capi::$demand(
-                                &raw const b,
-                                dt,
-                                mass,
-                                &raw const i,
-                                set_air,
-                                &raw mut v,
-                                &raw mut *detail,
-                            )
-                        };
-                        status(code, detail)?;
-                        out.push(v.to_f64());
-                    }
-                    63 => {
-                        let a = reals(args, 7)?;
-                        done(args)?;
-                        let [p, q, r, s, t, u, w] = a[..] else {
-                            return Err(Fault::BadCall("wrong argument count"));
-                        };
-                        let mut v = [<$t>::from_f64(0.0); 3];
-                        // SAFETY: out is a live local array of three values.
-                        let code = unsafe {
-                            capi::$split(p, q, r, s, t, u, w, &raw mut v, &raw mut *detail)
-                        };
-                        status(code, detail)?;
-                        out.extend(v.map(|x| x.to_f64()));
-                    }
-                    64..=67 => {
-                        let n = nodes(args)?;
-                        let cap = reals(args, n)?;
-                        let g_out = reals(args, n)?;
-                        let g = reals(args, n * n)?;
-                        let mut v = vec![<$t>::from_f64(0.0); n];
-                        // SAFETY: every buffer holds the length the C function documents.
-                        let code = unsafe {
-                            match function {
-                                64 => {
-                                    let t_out = real(args)?;
-                                    let heat = reals(args, n)?;
-                                    done(args)?;
-                                    capi::$steady(
-                                        n,
-                                        cap.as_ptr(),
-                                        g_out.as_ptr(),
-                                        g.as_ptr(),
-                                        t_out,
-                                        heat.as_ptr(),
-                                        v.as_mut_ptr(),
-                                        &raw mut *detail,
-                                    )
-                                }
-                                65 => {
-                                    done(args)?;
-                                    capi::$tau(
-                                        n,
-                                        cap.as_ptr(),
-                                        g_out.as_ptr(),
-                                        g.as_ptr(),
-                                        v.as_mut_ptr(),
-                                        &raw mut *detail,
-                                    )
-                                }
-                                _ => {
-                                    let dt = real(args)?;
-                                    let state = reals(args, n)?;
-                                    let t_out = real(args)?;
-                                    let heat = reals(args, n)?;
-                                    done(args)?;
-                                    if function == 66 {
-                                        capi::$rc_exact(
-                                            n,
-                                            cap.as_ptr(),
-                                            g_out.as_ptr(),
-                                            g.as_ptr(),
-                                            dt,
-                                            state.as_ptr(),
-                                            t_out,
-                                            heat.as_ptr(),
-                                            v.as_mut_ptr(),
-                                            &raw mut *detail,
-                                        )
-                                    } else {
-                                        capi::$rc_cn(
-                                            n,
-                                            cap.as_ptr(),
-                                            g_out.as_ptr(),
-                                            g.as_ptr(),
-                                            dt,
-                                            state.as_ptr(),
-                                            t_out,
-                                            heat.as_ptr(),
-                                            v.as_mut_ptr(),
-                                            &raw mut *detail,
-                                        )
-                                    }
-                                }
-                            }
-                        };
-                        status(code, detail)?;
-                        out.extend(v.iter().map(|x| x.to_f64()));
-                    }
-                    _ => return Err(Fault::BadCall("unknown function number")),
-                }
+                };
+                status(code, detail)?;
+                out.extend([s.mass_end, s.mass_mean, s.surface, s.air].map(|v| v.to_f64()));
                 Ok(())
+            }
+            fn demand(
+                args: &mut &[f64],
+                out: &mut Vec<f64>,
+                mut detail: Detail,
+            ) -> Result<(), Fault> {
+                let (b, dt, mass, i) = (building(args)?, real(args)?, real(args)?, input(args)?);
+                let set_air = real(args)?;
+                done(args)?;
+                let mut v = <$t>::from_f64(0.0);
+                // SAFETY: all pointers are distinct live locals.
+                let code = unsafe {
+                    capi::$demand(
+                        &raw const b,
+                        dt,
+                        mass,
+                        &raw const i,
+                        set_air,
+                        &raw mut v,
+                        &raw mut *detail,
+                    )
+                };
+                status(code, detail)?;
+                out.push(v.to_f64());
+                Ok(())
+            }
+            fn split(
+                args: &mut &[f64],
+                out: &mut Vec<f64>,
+                mut detail: Detail,
+            ) -> Result<(), Fault> {
+                let a = reals(args, 7)?;
+                done(args)?;
+                let [p, q, r, s, t, u, w] = a[..] else {
+                    return Err(Fault::BadCall("wrong argument count"));
+                };
+                let mut v = [<$t>::from_f64(0.0); 3];
+                let vp = &raw mut v;
+                // SAFETY: `vp` points to a live local array of three values.
+                let code = unsafe { capi::$split(p, q, r, s, t, u, w, vp, &raw mut *detail) };
+                status(code, detail)?;
+                out.extend(v.map(|x| x.to_f64()));
+                Ok(())
+            }
+            fn network(
+                function: u32,
+                args: &mut &[f64],
+                out: &mut Vec<f64>,
+                mut detail: Detail,
+            ) -> Result<(), Fault> {
+                let n = nodes(args)?;
+                let cap = reals(args, n)?;
+                let g_out = reals(args, n)?;
+                let g = reals(args, n * n)?;
+                let mut v = vec![<$t>::from_f64(0.0); n];
+                let (c, o, m, r) = (cap.as_ptr(), g_out.as_ptr(), g.as_ptr(), v.as_mut_ptr());
+                let d = &raw mut *detail;
+                let code = match function {
+                    64 => {
+                        let t_out = real(args)?;
+                        let heat = reals(args, n)?;
+                        done(args)?;
+                        // SAFETY: every buffer holds the length the C function documents.
+                        unsafe { capi::$steady(n, c, o, m, t_out, heat.as_ptr(), r, d) }
+                    }
+                    65 => {
+                        done(args)?;
+                        // SAFETY: every buffer holds the length the C function documents.
+                        unsafe { capi::$tau(n, c, o, m, r, d) }
+                    }
+                    _ => {
+                        let dt = real(args)?;
+                        let state = reals(args, n)?;
+                        let t_out = real(args)?;
+                        let heat = reals(args, n)?;
+                        done(args)?;
+                        let (s, h) = (state.as_ptr(), heat.as_ptr());
+                        // SAFETY: every buffer holds the length the C function documents.
+                        unsafe {
+                            if function == 66 {
+                                capi::$rc_exact(n, c, o, m, dt, s, t_out, h, r, d)
+                            } else {
+                                capi::$rc_cn(n, c, o, m, dt, s, t_out, h, r, d)
+                            }
+                        }
+                    }
+                };
+                status(code, detail)?;
+                out.extend(v.iter().map(|x| x.to_f64()));
+                Ok(())
+            }
+            pub(super) fn call(
+                function: u32,
+                mut args: &[f64],
+                out: &mut Vec<f64>,
+            ) -> Result<(), Fault> {
+                let args = &mut args;
+                let detail = Box::new(EMPTY_DETAIL);
+                match function {
+                    60 | 61 => five(function, args, out, detail),
+                    62 => demand(args, out, detail),
+                    63 => split(args, out, detail),
+                    64..=67 => network(function, args, out, detail),
+                    _ => Err(Fault::BadCall("unknown function number")),
+                }
             }
         }
     };
