@@ -302,7 +302,10 @@ fn main() -> Result<()> {
         *counts.get_mut(usize::from(single)).ok_or("missing count")? += count;
         valid &= ok;
     }
-    for (file, text) in X24_FILES {
+    // The 5R1C and N-node rows are opt-in: the ports that replay the default stream
+    // (Python, Perl, MATLAB, Excel) do not bind these functions yet.
+    let x24 = std::env::args().any(|arg| arg == "--x24");
+    for (file, text) in X24_FILES.into_iter().filter(|_| x24) {
         let (count, ok) = emit::<f64>(file, text, &mut out)?;
         let (count32, ok32) = emit::<f32>(file, text, &mut out)?;
         counts[0] += count;
@@ -310,7 +313,8 @@ fn main() -> Result<()> {
         valid &= ok && ok32;
     }
     writeln!(out, "END {}", counts.iter().sum::<usize>())?;
-    if !valid || counts != [6766 + 76, 6758 + 76] {
+    let extra = if x24 { 76 } else { 0 };
+    if !valid || counts != [6766 + extra, 6758 + extra] {
         return Err(format!("fixture validation failed: counts {counts:?}").into());
     }
     Ok(())

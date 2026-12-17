@@ -94,14 +94,6 @@ FUNCTIONS: dict[str, tuple[Callable[..., Any], Callable[[list[float]], tuple]]] 
 # These native catalog functions have not yet been added to the Python public API.
 # Keep the original Python replay exhaustive while validating the expanded stream.
 EXTRA_FUNCTIONS = {
-    "iso13790_5r1c_step_cn",
-    "iso13790_5r1c_step_exact",
-    "iso13790_5r1c_demand_cn",
-    "iso13790_gain_split",
-    "rc_network_steady",
-    "rc_network_time_constants",
-    "rc_network_step_exact",
-    "rc_network_step_cn",
     "wind_speed_power_law",
     "ach_from_constant_injection",
     "two_node_simulate",
@@ -182,7 +174,7 @@ def test_fixture_rows_replay() -> None:
 
 
 def test_every_function_covered() -> None:
-    """Given native output, when counted, then all Python decoders and 13676 rows are covered."""
+    """Given native output, when counted, then all Python decoders and 13524 rows are covered."""
     lines = fixture_lines()
     assert lines, "native fixture output must not be empty"
     assert lines[-1].startswith("END "), "END must be last"
@@ -190,10 +182,10 @@ def test_every_function_covered() -> None:
     end = int(lines[-1].removeprefix("END "))
     rows = [line.split("\t") for line in lines[:-1]]
     assert all(len(row) == 8 and row[0] == "R" for row in rows)
-    assert len(rows) == end == 13676
+    assert len(rows) == end == 13524
     assert len(FUNCTIONS) == 36
     assert {row[2] for row in rows} == set(FUNCTIONS) | EXTRA_FUNCTIONS
-    assert Counter(row[1] for row in rows) == {"f64": 6842, "f32": 6834}
+    assert Counter(row[1] for row in rows) == {"f64": 6766, "f32": 6758}
     for precision in ("f64", "f32"):
         assert {row[2] for row in rows if row[1] == precision} == set(FUNCTIONS) | EXTRA_FUNCTIONS
 
