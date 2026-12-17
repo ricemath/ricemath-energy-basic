@@ -190,7 +190,7 @@ def test_every_function_covered() -> None:
     end = int(lines[-1].removeprefix("END "))
     rows = [line.split("\t") for line in lines[:-1]]
     assert all(len(row) == 8 and row[0] == "R" for row in rows)
-    assert len(rows) == end == 13524
+    assert len(rows) == end == 13676
     assert len(FUNCTIONS) == 36
     assert {row[2] for row in rows} == set(FUNCTIONS) | EXTRA_FUNCTIONS
     assert Counter(row[1] for row in rows) == {"f64": 6766, "f32": 6758}
