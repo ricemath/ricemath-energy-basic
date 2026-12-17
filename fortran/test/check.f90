@@ -80,23 +80,16 @@ contains
     if (text == '-' .or. text == '()' .or. len(text) == 0) return
     start = 1
     do i = 1, len(text) + 1
-      if (i > len(text)) then
-        call one(text(start:len(text)))
-      else if (text(i:i) == ';') then
-        call one(text(start:i - 1))
+      if (i > len(text) .or. text(min(i, len(text)):min(i, len(text))) == ';') then
+        n = n + 1
+        read (text(start:i - 1), *, iostat=ios) v(n)
+        if (ios /= 0) then
+          print '(2a)', 'check: cannot read number ', text(start:i - 1)
+          stop 2
+        end if
         start = i + 1
       end if
     end do
-  contains
-    subroutine one(item)
-      character(len=*), intent(in) :: item
-      n = n + 1
-      read (item, *, iostat=ios) v(n)
-      if (ios /= 0) then
-        print '(2a)', 'check: cannot read number ', item
-        stop 2
-      end if
-    end subroutine one
   end subroutine numbers
 
   subroutine replay_row(text, s, e, rows, failed, skipped, errrows)

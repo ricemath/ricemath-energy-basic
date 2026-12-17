@@ -294,7 +294,7 @@ module ricemath_energybasic
       real(c_double), value :: base
       real(c_double), value :: k
       integer(c_int32_t), value :: kind
-      real(c_double), intent(out) :: out
+      real(c_double), intent(out) :: out(*)
       type(c_ptr), value :: detail
       integer(c_int32_t) :: status
     end function c_degree_days_hitchin_months
@@ -2697,22 +2697,20 @@ contains
         ))
   end subroutine ach_from_decay_series_f32
   subroutine degree_days_hitchin_months(months, &
-      n, &
       base, &
       k, &
       kind, &
       out, &
       status)
     real(c_double), intent(in) :: months(:)
-    integer, intent(in) :: n
     real(c_double), intent(in) :: base
     real(c_double), intent(in) :: k
     integer, intent(in) :: kind
-    real(c_double), intent(out) :: out
+    real(c_double), intent(out) :: out(:)
     integer, intent(out) :: status
     status = int(c_degree_days_hitchin_months( &
         months, &
-        int(n, c_size_t), &
+        int(size(months), c_size_t), &
         base, &
         k, &
         int(kind, c_int32_t), &
@@ -2721,14 +2719,12 @@ contains
         ))
   end subroutine degree_days_hitchin_months
   subroutine degree_days_hitchin_months_f32(months, &
-      n, &
       base, &
       k, &
       kind, &
       out, &
       status)
     real(c_float), intent(in) :: months(:)
-    integer, intent(in) :: n
     real(c_float), intent(in) :: base
     real(c_float), intent(in) :: k
     integer, intent(in) :: kind
@@ -2736,7 +2732,7 @@ contains
     integer, intent(out) :: status
     status = int(c_degree_days_hitchin_months_f32( &
         months, &
-        int(n, c_size_t), &
+        int(size(months), c_size_t), &
         base, &
         k, &
         int(kind, c_int32_t), &
@@ -2899,86 +2895,76 @@ contains
         ))
   end subroutine power_law_fit_f32
   subroutine hdd_hourly(temps, &
-      n, &
       base, &
       out, &
       status)
     real(c_double), intent(in) :: temps(:)
-    integer, intent(in) :: n
     real(c_double), intent(in) :: base
     real(c_double), intent(out) :: out
     integer, intent(out) :: status
     status = int(c_hdd_hourly( &
         temps, &
-        int(n, c_size_t), &
+        int(size(temps), c_size_t), &
         base, &
         out, &
         c_null_ptr &
         ))
   end subroutine hdd_hourly
   subroutine hdd_hourly_f32(temps, &
-      n, &
       base, &
       out, &
       status)
     real(c_float), intent(in) :: temps(:)
-    integer, intent(in) :: n
     real(c_float), intent(in) :: base
     real(c_float), intent(out) :: out
     integer, intent(out) :: status
     status = int(c_hdd_hourly_f32( &
         temps, &
-        int(n, c_size_t), &
+        int(size(temps), c_size_t), &
         base, &
         out, &
         c_null_ptr &
         ))
   end subroutine hdd_hourly_f32
   subroutine cdd_hourly(temps, &
-      n, &
       base, &
       out, &
       status)
     real(c_double), intent(in) :: temps(:)
-    integer, intent(in) :: n
     real(c_double), intent(in) :: base
     real(c_double), intent(out) :: out
     integer, intent(out) :: status
     status = int(c_cdd_hourly( &
         temps, &
-        int(n, c_size_t), &
+        int(size(temps), c_size_t), &
         base, &
         out, &
         c_null_ptr &
         ))
   end subroutine cdd_hourly
   subroutine cdd_hourly_f32(temps, &
-      n, &
       base, &
       out, &
       status)
     real(c_float), intent(in) :: temps(:)
-    integer, intent(in) :: n
     real(c_float), intent(in) :: base
     real(c_float), intent(out) :: out
     integer, intent(out) :: status
     status = int(c_cdd_hourly_f32( &
         temps, &
-        int(n, c_size_t), &
+        int(size(temps), c_size_t), &
         base, &
         out, &
         c_null_ptr &
         ))
   end subroutine cdd_hourly_f32
   subroutine degree_day_sum(days, &
-      n, &
       base, &
       kind, &
       method, &
       out, &
       status)
     real(c_double), intent(in) :: days(:)
-    integer, intent(in) :: n
     real(c_double), intent(in) :: base
     integer, intent(in) :: kind
     integer, intent(in) :: method
@@ -2986,7 +2972,7 @@ contains
     integer, intent(out) :: status
     status = int(c_degree_day_sum( &
         days, &
-        int(n, c_size_t), &
+        int(size(days) / 2, c_size_t), &
         base, &
         int(kind, c_int32_t), &
         int(method, c_int32_t), &
@@ -2995,14 +2981,12 @@ contains
         ))
   end subroutine degree_day_sum
   subroutine degree_day_sum_f32(days, &
-      n, &
       base, &
       kind, &
       method, &
       out, &
       status)
     real(c_float), intent(in) :: days(:)
-    integer, intent(in) :: n
     real(c_float), intent(in) :: base
     integer, intent(in) :: kind
     integer, intent(in) :: method
@@ -3010,7 +2994,7 @@ contains
     integer, intent(out) :: status
     status = int(c_degree_day_sum_f32( &
         days, &
-        int(n, c_size_t), &
+        int(size(days) / 2, c_size_t), &
         base, &
         int(kind, c_int32_t), &
         int(method, c_int32_t), &

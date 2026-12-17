@@ -93,6 +93,17 @@ for name, ps in funcs:
                 cargs.append(nm); cdecl.append(f'type({tn}), intent({it}) :: {nm}')
                 wargs.append(nm); wdecl.append(f'type({tn}), intent({it}) :: {nm}'); call.append(nm); i += 1
                 continue
+            if nxt == 'size_t n' and nm in ('temps', 'days', 'months'):
+                cargs += [nm, 'n']
+                cdecl += [f'{decl(ct)}, intent({it}) :: {nm}(*)', 'integer(c_size_t), value :: n']
+                wargs.append(nm); wdecl.append(f'{decl(ct)}, intent({it}) :: {nm}(:)')
+                div = ' / 2' if nm == 'days' else ''
+                call += [nm, f'int(size({nm}){div}, c_size_t)']; i += 2
+                continue
+            if name == 'degree_days_hitchin_months' and nm == 'out':
+                cargs.append(nm); cdecl.append(f'{decl(ct)}, intent(out) :: {nm}(*)')
+                wargs.append(nm); wdecl.append(f'{decl(ct)}, intent(out) :: {nm}(:)'); call.append(nm); i += 1
+                continue
             if nxt == f'size_t {nm}_len':
                 cargs += [nm, nm + '_len']
                 cdecl += [f'{decl(ct)}, intent({it}) :: {nm}(*)', f'integer(c_size_t), value :: {nm}_len']
