@@ -6,6 +6,13 @@
 
 typedef int32_t (*Invoke)(const mxArray **, size_t, void *, rm_energybasic_error_detail *);
 typedef struct { const char *name; int count; Invoke wide; Invoke narrow; const char *forms; size_t output; size_t (*output_size)(const mxArray **); } Binding;
+
+static int32_t bad_shape(rm_energybasic_error_detail *d, const char *field)
+{
+    (void)snprintf(d->field, sizeof(d->field), "%s", field);
+    (void)snprintf(d->reason, sizeof(d->reason), "length must match the node count");
+    return RM_ENERGYBASIC_INVALID_INPUT;
+}
 #include "ricemath_energybasic_mex_table.h"
 
 static void fail(const char *reason)
@@ -21,6 +28,9 @@ static int valid_form(const mxArray *arg, char form)
     if (form == 'v') { return vector; }
     if (form == 'l') { return vector && n % 3 == 0; }
     if (form == 'p') { return vector && n % 2 == 0; }
+    if (form == 'b') { return vector && n == 6; }
+    if (form == 'u') { return vector && n == 5; }
+    if (form == 'm') { return mxGetNumberOfDimensions(arg) == 2; }
     if (form == 'n') { return vector && n == 5; }
     if (form == 't') { return vector && n == 2; }
     if (n != 1) { return 0; }
