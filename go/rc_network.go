@@ -2,8 +2,7 @@ package energybasic
 
 import "sort"
 
-// RcNetwork is a thermal network: Capacitance in J/K (> 0), GOut the conductance of each node
-// to the outside in W/K (>= 0), G the symmetric conductances between nodes in W/K (zero diagonal).
+// RcNetwork holds Capacitance (J/K), GOut to the outside and symmetric G between nodes (W/K, zero diagonal).
 type RcNetwork[T Float] struct {
 	Capacitance, GOut []T
 	G                 [][]T
@@ -17,7 +16,10 @@ func rcMat[T Float](n int) [][]T {
 	return m
 }
 
-func rcEach[T Float](name string, v []T, r rule) error {
+func rcVec[T Float](name string, v []T, n int, r rule) error {
+	if len(v) != n {
+		return &InvalidInputError{Name: name, Reason: "length must match the node count"}
+	}
 	for _, x := range v {
 		if err := check(name, x, r); err != nil {
 			return err
@@ -26,32 +28,20 @@ func rcEach[T Float](name string, v []T, r rule) error {
 	return nil
 }
 
-func rcVec[T Float](name string, v []T, n int) error {
-	if len(v) != n {
-		return &InvalidInputError{Name: name, Reason: "length must match the node count"}
-	}
-	return rcEach(name, v, finiteRule)
-}
-
 func rcNetCheck[T Float](net *RcNetwork[T]) error {
-	if net == nil || len(net.Capacitance) == 0 {
-		return &InvalidInputError{Name: "net", Reason: "must have at least one node"}
+	if net == nil || len(net.Capacitance) == 0 || len(net.G) != len(net.Capacitance) {
+		return &InvalidInputError{Name: "net", Reason: "must have one row of g per node"}
 	}
-	n := len(net.Capacitance)
-	bad := len(net.GOut) != n || len(net.G) != n
-	for _, row := range net.G {
-		bad = bad || len(row) != n
-	}
-	if bad {
-		return &InvalidInputError{Name: "net", Reason: "field lengths must match the node count"}
-	}
-	if err := rcFirstError(rcEach("capacitance", net.Capacitance, positiveRule), rcEach("g_out", net.GOut, nonNegativeRule)); err != nil {
+	n := len(net.G)
+	if err := rcFirstError(rcVec("capacitance", net.Capacitance, n, positiveRule), rcVec("g_out", net.GOut, n, nonNegativeRule)); err != nil {
 		return err
 	}
-	for i, row := range net.G {
-		if err := rcEach("g", row, nonNegativeRule); err != nil {
+	for _, row := range net.G {
+		if err := rcVec("g", row, n, nonNegativeRule); err != nil {
 			return err
 		}
+	}
+	for i, row := range net.G {
 		for j, v := range row {
 			if v != net.G[j][i] || i == j && v > 0 {
 				return &InvalidInputError{Name: "g", Reason: "must be symmetric with a zero diagonal"}
@@ -68,10 +58,9 @@ func rcPaths[T Float](net *RcNetwork[T]) error {
 		reached[i] = g > 0
 	}
 	for range reached {
-		before := append([]bool(nil), reached...)
 		for i, row := range net.G {
 			for j, g := range row {
-				reached[i] = reached[i] || before[j] && g > 0
+				reached[i] = reached[i] || reached[j] && g > 0
 			}
 		}
 	}
@@ -87,16 +76,12 @@ func rcPaths[T Float](net *RcNetwork[T]) error {
 func rcScaled[T Float](net *RcNetwork[T]) [][]T {
 	k := rcMat[T](len(net.GOut))
 	for i, row := range net.G {
-		k[i][i] = net.GOut[i]
+		sum := net.GOut[i]
 		for j, g := range row {
-			k[i][i] += g
-			k[i][j] -= g
+			sum += g
+			k[i][j] = -g / sqrt(net.Capacitance[i]) / sqrt(net.Capacitance[j])
 		}
-	}
-	for i := range k {
-		for j := range k[i] {
-			k[i][j] = k[i][j] / sqrt(net.Capacitance[i]) / sqrt(net.Capacitance[j])
-		}
+		k[i][i] = sum / sqrt(net.Capacitance[i]) / sqrt(net.Capacitance[i])
 	}
 	return k
 }
@@ -164,7 +149,7 @@ func rcStepCheck[T Float](net *RcNetwork[T], dt T, state []T, tOut T, heat []T) 
 		return err
 	}
 	n := len(net.Capacitance)
-	return rcFirstError(check("dt", dt, nonNegativeRule), rcVec("state", state, n), check("t_out", tOut, finiteRule), rcVec("heat", heat, n))
+	return rcFirstError(check("dt", dt, nonNegativeRule), rcVec("state", state, n, finiteRule), check("t_out", tOut, finiteRule), rcVec("heat", heat, n, finiteRule))
 }
 
 // rcModes advances each decoupled mode with f(lambda, start, source) and returns the temperatures.
@@ -188,21 +173,18 @@ func rcModes[T Float](net *RcNetwork[T], state []T, tOut T, heat []T, f func(lam
 	return rcFiniteAll(y)
 }
 
-// RcNetworkSteady returns the steady temperatures for the outside temperature tOut and the heat
-// flow (W) into each node. InvalidInputError names the first bad field or argument; NoValueError
-// means a node has no path to the outside or a result is not finite.
+// RcNetworkSteady returns the steady node temperatures; NoValueError means a node has no path to the outside.
 func RcNetworkSteady[T Float](net *RcNetwork[T], tOut T, heat []T) ([]T, error) {
 	if err := rcNetCheck(net); err != nil {
 		return nil, err
 	}
-	if err := rcFirstError(check("t_out", tOut, finiteRule), rcVec("heat", heat, len(net.Capacitance)), rcPaths(net)); err != nil {
+	if err := rcFirstError(check("t_out", tOut, finiteRule), rcVec("heat", heat, len(net.Capacitance), finiteRule), rcPaths(net)); err != nil {
 		return nil, err
 	}
 	return rcModes(net, make([]T, len(heat)), tOut, heat, func(lambda, _, source T) T { return source / lambda })
 }
 
-// RcNetworkTimeConstants returns the time constants in s, the longest first. Errors are those of
-// RcNetworkSteady; NoValueError also means a numerically singular network.
+// RcNetworkTimeConstants returns the time constants in s, the longest first.
 func RcNetworkTimeConstants[T Float](net *RcNetwork[T]) ([]T, error) {
 	if err := rcNetCheck(net); err != nil {
 		return nil, err
@@ -223,8 +205,7 @@ func RcNetworkTimeConstants[T Float](net *RcNetwork[T]) ([]T, error) {
 	return rcFiniteAll(tau)
 }
 
-// RcNetworkStepExact returns the node temperatures after dt >= 0 s by the exact solution; tOut
-// and heat (W) are constant over dt. A node without a path to the outside is allowed.
+// RcNetworkStepExact returns the node temperatures after dt >= 0 s by the exact solution (tOut, heat in W constant).
 func RcNetworkStepExact[T Float](net *RcNetwork[T], dt T, state []T, tOut T, heat []T) ([]T, error) {
 	if err := rcStepCheck(net, dt, state, tOut, heat); err != nil {
 		return nil, err

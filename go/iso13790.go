@@ -1,7 +1,6 @@
 package energybasic
 
-// FiveRoneC holds the fixed properties of a building in the ISO 13790 5R1C model (W/K, J/K):
-// HVe >= 0, HIs > 0, HW >= 0, HMs > 0, HEm >= 0, CM > 0.
+// FiveRoneC holds the 5R1C building properties (W/K, J/K); HIs, HMs, CM > 0, the others >= 0.
 type FiveRoneC[T Float] struct {
 	HVe, HIs, HW, HMs, HEm, CM T
 }
@@ -51,9 +50,7 @@ func fiveState[T Float](b *FiveRoneC[T], in *FiveRoneCInput[T], r fiveReduced[T]
 	return FiveRoneCState[T]{massEnd, massMean, surface, air}, nil
 }
 
-// Iso13790FiveRoneCStepCn does one step of the 5R1C model by the Crank-Nicolson scheme of
-// ISO 13790. mass is the mass temperature at the start; dt >= 0 in s. InvalidInputError names
-// the first bad field or argument; NoValueError means a result is not finite.
+// Iso13790FiveRoneCStepCn does one Crank-Nicolson step; mass is the start mass temperature, dt >= 0 s.
 func Iso13790FiveRoneCStepCn[T Float](building *FiveRoneC[T], dt, mass T, input *FiveRoneCInput[T]) (FiveRoneCState[T], error) {
 	r, err := fiveReduce(building, dt, mass, input)
 	if err != nil {
@@ -77,7 +74,6 @@ func fivePhi[T Float](x T) (T, T) {
 }
 
 // Iso13790FiveRoneCStepExact does one step by the exact solution of the mass node equation.
-// Inputs and errors are those of Iso13790FiveRoneCStepCn.
 func Iso13790FiveRoneCStepExact[T Float](building *FiveRoneC[T], dt, mass T, input *FiveRoneCInput[T]) (FiveRoneCState[T], error) {
 	r, err := fiveReduce(building, dt, mass, input)
 	if err != nil {
@@ -88,8 +84,7 @@ func Iso13790FiveRoneCStepExact[T Float](building *FiveRoneC[T], dt, mass T, inp
 	return fiveState(building, input, r, mass+r.net*ratio*first, mass+r.net*ratio*second)
 }
 
-// Iso13790FiveRoneCDemandCn returns the extra heat flow (W) to the air node that gives the air
-// temperature setAir in a Crank-Nicolson step; positive is heating. setAir must be finite.
+// Iso13790FiveRoneCDemandCn returns the extra air node heat flow (W) that gives setAir in a Crank-Nicolson step.
 func Iso13790FiveRoneCDemandCn[T Float](building *FiveRoneC[T], dt, mass T, input *FiveRoneCInput[T], setAir T) (T, error) {
 	free, err := Iso13790FiveRoneCStepCn(building, dt, mass, input)
 	if err == nil {
@@ -104,8 +99,7 @@ func Iso13790FiveRoneCDemandCn[T Float](building *FiveRoneC[T], dt, mass T, inpu
 	return finite((setAir-free.Air)/slope, "overflow")
 }
 
-// Iso13790GainSplit splits internal and solar gains (W) into [air, surface, mass] by the rule
-// of ISO 13790. airFraction is 0 to 1, 0 < aM <= aT (m2), hW >= 0 (W/K), hSurface > 0 (W/(m2 K)).
+// Iso13790GainSplit splits gains (W) into [air, surface, mass]; airFraction is 0 to 1, 0 < aM <= aT (m2).
 func Iso13790GainSplit[T Float](phiInt, phiSol, airFraction, aM, aT, hW, hSurface T) ([3]T, error) {
 	err := rcFirstError(check("phi_int", phiInt, finiteRule), check("phi_sol", phiSol, finiteRule),
 		check("air_fraction", airFraction, nonNegativeRule), check("a_m", aM, positiveRule), check("a_t", aT, positiveRule),
