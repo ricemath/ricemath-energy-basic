@@ -1,0 +1,1 @@
+- .gitignore has no conflict markers on this head (already resolved in 719abc51). Gate output shows all builds finished and only 'gate timed out'; no code failure seen. No code change made.
