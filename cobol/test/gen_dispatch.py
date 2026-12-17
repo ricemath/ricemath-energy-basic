@@ -51,6 +51,5 @@ lines += ["               WHEN OTHER CONTINUE", "           END-EVALUATE."]
 lines += ["       CALL-SMOKE.", "           EVALUATE FN-NAME"]
 lines += branches(smoke, False)
 lines += ["               WHEN OTHER CONTINUE", "           END-EVALUATE."]
-lines.append("      * smoke functions: " + " ".join(smoke))
 Path("cobol/test/dispatch.cpy").write_text("\n".join(lines) + "\n", encoding="utf-8")
 print(len(fixed), "replayed,", len(smoke), "called once")
