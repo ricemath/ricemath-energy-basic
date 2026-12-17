@@ -1,1 +1,2 @@
 Removed tracked ada obj dirs, .scratch, built .so from index; added ignore rules. Running gate.
+- 2026-12-17T16:15:32Z launcher: no commit for 61 s; 91 s elapsed. Files changed so far: .gitignore, .scratch/assemble.py, .scratch/examples.txt, .scratch/fill.py, .scratch/gen.py, .scratch/genf.py, .scratch/sections.md, .scratch/sections_filled.md, ada/obj/lib/ricemath_energy_basic-f32_balance.ads.stderr, ada/obj/lib/ricemath_energy_basic-f32_balance.ads.stdout, ada/obj/lib/ricemath_energy_basic-f32_balance.ali, ada/obj/lib/ricemath_energy_basic-f32_balance.o.
