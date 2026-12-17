@@ -3,11 +3,11 @@
 #![cfg_attr(not(feature = "std"), no_std)]
 
 use core::ffi::c_char;
+use ricemath_energy_basic::iso13790::{self, FiveRoneC, FiveRoneCInput};
+use ricemath_energy_basic::rc_network::{self, RcNetwork};
 use ricemath_energy_basic::{
     DailyMethod, DegreeDayKind, Float, PowerLawFit, TwoNode, fit, power_law, rc2, series,
 };
-use ricemath_energy_basic::iso13790::{self, FiveRoneC, FiveRoneCInput};
-use ricemath_energy_basic::rc_network::{self, RcNetwork};
 use ricemath_energy_basic::{Error, balance, daily, infiltration, monthly, rc1, sine};
 
 // Core functions return errors and do not panic. A static library is the last Rust
@@ -659,8 +659,21 @@ fn five_in<T: Float>(
     i: &RmEnergybasicFiveRoneCInput<T>,
 ) -> (FiveRoneC<T>, FiveRoneCInput<T>) {
     (
-        FiveRoneC { h_ve: b.h_ve, h_is: b.h_is, h_w: b.h_w, h_ms: b.h_ms, h_em: b.h_em, c_m: b.c_m },
-        FiveRoneCInput { t_sup: i.t_sup, t_ext: i.t_ext, phi_air: i.phi_air, phi_surface: i.phi_surface, phi_mass: i.phi_mass },
+        FiveRoneC {
+            h_ve: b.h_ve,
+            h_is: b.h_is,
+            h_w: b.h_w,
+            h_ms: b.h_ms,
+            h_em: b.h_em,
+            c_m: b.c_m,
+        },
+        FiveRoneCInput {
+            t_sup: i.t_sup,
+            t_ext: i.t_ext,
+            phi_air: i.phi_air,
+            phi_surface: i.phi_surface,
+            phi_mass: i.phi_mass,
+        },
     )
 }
 
@@ -751,8 +764,15 @@ split_export! { rm_energybasic_iso13790_gain_split, rm_energybasic_iso13790_gain
 /// Largest node count of the C and WebAssembly `rc_network` functions.
 pub const RM_ENERGYBASIC_RC_NETWORK_MAX_NODES: usize = 8;
 
-#[expect(clippy::indexing_slicing, reason = "slice_in checked the lengths N and N * N")]
-unsafe fn rc_net<T: Float, const N: usize>(cap: *const T, g_out: *const T, g: *const T) -> Result<RcNetwork<T, N>, Fail> {
+#[expect(
+    clippy::indexing_slicing,
+    reason = "slice_in checked the lengths N and N * N"
+)]
+unsafe fn rc_net<T: Float, const N: usize>(
+    cap: *const T,
+    g_out: *const T,
+    g: *const T,
+) -> Result<RcNetwork<T, N>, Fail> {
     not_null(cap, "capacitance")?;
     not_null(g_out, "g_out")?;
     not_null(g, "g")?;
@@ -770,7 +790,10 @@ unsafe fn rc_net<T: Float, const N: usize>(cap: *const T, g_out: *const T, g: *c
 }
 
 #[expect(clippy::indexing_slicing, reason = "slice_in checked the length N")]
-unsafe fn rc_vec<T: Float, const N: usize>(p: *const T, name: &'static str) -> Result<[T; N], Fail> {
+unsafe fn rc_vec<T: Float, const N: usize>(
+    p: *const T,
+    name: &'static str,
+) -> Result<[T; N], Fail> {
     not_null(p, name)?;
     // SAFETY: p is nonnull and the caller guarantees N readable values.
     let s = unsafe { slice_in(p, N, "n")? };
@@ -798,7 +821,14 @@ macro_rules! rc_dispatch {
     };
 }
 
-unsafe fn rc_steady_n<T: Float, const N: usize>(cap: *const T, g_out: *const T, g: *const T, t_out: T, heat: *const T, out: *mut T) -> Result<(), Fail> {
+unsafe fn rc_steady_n<T: Float, const N: usize>(
+    cap: *const T,
+    g_out: *const T,
+    g: *const T,
+    t_out: T,
+    heat: *const T,
+    out: *mut T,
+) -> Result<(), Fail> {
     // SAFETY: the caller of the export guarantees the buffers; the helper checks nulls.
     let net = unsafe { rc_net::<T, N>(cap, g_out, g)? };
     // SAFETY: as above.
@@ -808,7 +838,12 @@ unsafe fn rc_steady_n<T: Float, const N: usize>(cap: *const T, g_out: *const T, 
     unsafe { rc_write(out, v) }
 }
 
-unsafe fn rc_tau_n<T: Float, const N: usize>(cap: *const T, g_out: *const T, g: *const T, out: *mut T) -> Result<(), Fail> {
+unsafe fn rc_tau_n<T: Float, const N: usize>(
+    cap: *const T,
+    g_out: *const T,
+    g: *const T,
+    out: *mut T,
+) -> Result<(), Fail> {
     // SAFETY: the caller of the export guarantees the buffers; the helper checks nulls.
     let net = unsafe { rc_net::<T, N>(cap, g_out, g)? };
     let v = rc_network::rc_network_time_constants(&net)?;
@@ -816,8 +851,21 @@ unsafe fn rc_tau_n<T: Float, const N: usize>(cap: *const T, g_out: *const T, g: 
     unsafe { rc_write(out, v) }
 }
 
-#[expect(clippy::too_many_arguments, reason = "the C signature lists every input")]
-unsafe fn rc_step_n<T: Float, const N: usize>(cap: *const T, g_out: *const T, g: *const T, dt: T, state: *const T, t_out: T, heat: *const T, out: *mut T, exact: bool) -> Result<(), Fail> {
+#[expect(
+    clippy::too_many_arguments,
+    reason = "the C signature lists every input"
+)]
+unsafe fn rc_step_n<T: Float, const N: usize>(
+    cap: *const T,
+    g_out: *const T,
+    g: *const T,
+    dt: T,
+    state: *const T,
+    t_out: T,
+    heat: *const T,
+    out: *mut T,
+    exact: bool,
+) -> Result<(), Fail> {
     // SAFETY: the caller of the export guarantees the buffers; the helper checks nulls.
     let net = unsafe { rc_net::<T, N>(cap, g_out, g)? };
     // SAFETY: as above.
