@@ -4,6 +4,7 @@ import contextlib
 import io
 import re
 import tomllib
+import types
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -30,7 +31,7 @@ def test_every_example_prints_the_output_on_the_page() -> None:
     for code, expected in found:
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
-            exec(compile(code, "readme_example", "exec"), {})
+            types.FunctionType(compile(code, "readme_example", "exec"), {})()
         assert out.getvalue() == expected, code
 
 
