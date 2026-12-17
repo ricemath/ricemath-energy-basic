@@ -2,33 +2,43 @@ package energybasic
 
 import "sort"
 
-// RcNetwork is a thermal network of len(Capacitance) nodes. Capacitance is in J/K (> 0),
-// GOut the conductance of each node to the outside in W/K (>= 0), and G the symmetric
-// matrix of conductances between nodes in W/K (>= 0, zero diagonal).
+// RcNetwork is a thermal network of len(Capacitance) nodes: capacitance in J/K (> 0), GOut the
+// conductance of each node to the outside in W/K (>= 0), G the symmetric conductances between
+// nodes in W/K (>= 0, zero diagonal).
 type RcNetwork[T Float] struct {
-	Capacitance []T
-	GOut        []T
-	G           [][]T
+	Capacitance, GOut []T
+	G                 [][]T
 }
 
-type rcMatrix[T Float] [][]T
-
-func rcNewMatrix[T Float](n int) rcMatrix[T] {
-	m := make(rcMatrix[T], n)
+func rcMat[T Float](n int) [][]T {
+	m := make([][]T, n)
 	for i := range m {
 		m[i] = make([]T, n)
 	}
 	return m
 }
 
-func rcNetCheck[T Float](net *RcNetwork[T]) error {
-	if net == nil {
-		return &InvalidInputError{Name: "net", Reason: "must not be nil"}
+func rcEach[T Float](name string, v []T, r rule) error {
+	for _, x := range v {
+		if err := check(name, x, r); err != nil {
+			return err
+		}
 	}
-	n := len(net.Capacitance)
-	if n == 0 {
+	return nil
+}
+
+func rcVec[T Float](name string, v []T, n int) error {
+	if len(v) != n {
+		return &InvalidInputError{Name: name, Reason: "length must match the node count"}
+	}
+	return rcEach(name, v, finiteRule)
+}
+
+func rcNetCheck[T Float](net *RcNetwork[T]) error {
+	if net == nil || len(net.Capacitance) == 0 {
 		return &InvalidInputError{Name: "net", Reason: "must have at least one node"}
 	}
+	n := len(net.Capacitance)
 	if len(net.GOut) != n || len(net.G) != n {
 		return &InvalidInputError{Name: "net", Reason: "field lengths must match the node count"}
 	}
@@ -37,22 +47,14 @@ func rcNetCheck[T Float](net *RcNetwork[T]) error {
 			return &InvalidInputError{Name: "net", Reason: "g must be square"}
 		}
 	}
-	for _, c := range net.Capacitance {
-		if err := check("capacitance", c, positiveRule); err != nil {
+	if err := rcFirstError(rcEach("capacitance", net.Capacitance, positiveRule), rcEach("g_out", net.GOut, nonNegativeRule)); err != nil {
+		return err
+	}
+	for i, row := range net.G {
+		if err := rcEach("g", row, nonNegativeRule); err != nil {
 			return err
 		}
-	}
-	for _, g := range net.GOut {
-		if err := check("g_out", g, nonNegativeRule); err != nil {
-			return err
-		}
-	}
-	for i := 0; i < n; i++ {
-		for j := 0; j < n; j++ {
-			v := net.G[i][j]
-			if err := check("g", v, nonNegativeRule); err != nil {
-				return err
-			}
+		for j, v := range row {
 			if v != net.G[j][i] || i == j && v > 0 {
 				return &InvalidInputError{Name: "g", Reason: "must be symmetric with a zero diagonal"}
 			}
@@ -61,31 +63,16 @@ func rcNetCheck[T Float](net *RcNetwork[T]) error {
 	return nil
 }
 
-func rcCheckAll[T Float](name string, v []T, n int) error {
-	if len(v) != n {
-		return &InvalidInputError{Name: name, Reason: "length must match the node count"}
-	}
-	for _, x := range v {
-		if err := check(name, x, finiteRule); err != nil {
-			return err
-		}
-	}
-	return nil
-}
-
 func rcPaths[T Float](net *RcNetwork[T]) error {
-	n := len(net.Capacitance)
-	reached := make([]bool, n)
+	reached := make([]bool, len(net.GOut))
 	for i, g := range net.GOut {
 		reached[i] = g > 0
 	}
-	for k := 0; k < n; k++ {
+	for range reached {
 		before := append([]bool(nil), reached...)
-		for i := range reached {
-			for j, g := range net.G[i] {
-				if before[j] && g > 0 {
-					reached[i] = true
-				}
+		for i, row := range net.G {
+			for j, g := range row {
+				reached[i] = reached[i] || before[j] && g > 0
 			}
 		}
 	}
@@ -98,22 +85,20 @@ func rcPaths[T Float](net *RcNetwork[T]) error {
 }
 
 // rcConductance returns K of C du/dt = q - K u with u = T - tOut.
-func rcConductance[T Float](net *RcNetwork[T]) rcMatrix[T] {
-	n := len(net.Capacitance)
-	k := rcNewMatrix[T](n)
-	for i := 0; i < n; i++ {
-		diagonal := net.GOut[i]
-		for j := 0; j < n; j++ {
-			diagonal += net.G[i][j]
-			k[i][j] = -net.G[i][j]
+func rcConductance[T Float](net *RcNetwork[T]) [][]T {
+	k := rcMat[T](len(net.GOut))
+	for i, row := range net.G {
+		k[i][i] = net.GOut[i]
+		for j, g := range row {
+			k[i][i] += g
+			k[i][j] -= g
 		}
-		k[i][i] = diagonal
 	}
 	return k
 }
 
 // rcSolve solves a x = b for a symmetric positive definite a without pivoting; it changes a and b.
-func rcSolve[T Float](a rcMatrix[T], b []T) []T {
+func rcSolve[T Float](a [][]T, b []T) []T {
 	n := len(b)
 	for p := 0; p < n; p++ {
 		for i := p + 1; i < n; i++ {
@@ -135,60 +120,47 @@ func rcSolve[T Float](a rcMatrix[T], b []T) []T {
 	return x
 }
 
-func rcRotate[T Float](m rcMatrix[T], p, q int, c, s T) {
+func rcRotate[T Float](m [][]T, p, q int, c, s T) {
 	for _, row := range m {
 		a, b := row[p], row[q]
-		row[p] = c*a - s*b
-		row[q] = s*a + c*b
+		row[p], row[q] = c*a-s*b, s*a+c*b
 	}
 }
 
 // rcEigen returns the eigenvalues and eigenvectors (columns) of a symmetric matrix by Jacobi rotations.
-func rcEigen[T Float](a rcMatrix[T]) ([]T, rcMatrix[T]) {
+func rcEigen[T Float](a [][]T) ([]T, [][]T) {
 	n := len(a)
-	v := rcNewMatrix[T](n)
-	for i := 0; i < n; i++ {
+	v := rcMat[T](n)
+	for i := range v {
 		v[i][i] = 1
 	}
 	minPositive := T(0x1p-126)
 	if !is32[T]() {
 		minPositive = T(0x1p-1022)
 	}
-	for sweep := 0; sweep < 60; sweep++ {
-		rotated := false
+	for sweep, rotated := 0, true; sweep < 60 && rotated; sweep++ {
+		rotated = false
 		for p := 0; p < n; p++ {
 			for q := p + 1; q < n; q++ {
 				off := a[p][q]
-				size := sqrt(abs(a[p][p])) * sqrt(abs(a[q][q]))
-				if abs(off) <= epsilon[T]()*size || abs(off) < minPositive {
+				if abs(off) <= epsilon[T]()*sqrt(abs(a[p][p]))*sqrt(abs(a[q][q])) || abs(off) < minPositive {
 					continue
 				}
 				rotated = true
 				theta := (a[q][q] - a[p][p]) / (2 * off)
-				root := abs(theta) + sqrt(theta*theta+1)
-				sign := T(1)
+				t := 1 / (abs(theta) + sqrt(theta*theta+1))
 				if theta < 0 {
-					sign = -1
+					t = -t
 				}
-				t := sign / root
 				c := 1 / sqrt(t*t+1)
-				s := t * c
-				app := a[p][p] - t*off
-				aqq := a[q][q] + t*off
-				rcRotate(a, p, q, c, s)
+				app, aqq := a[p][p]-t*off, a[q][q]+t*off
+				rcRotate(a, p, q, c, t*c)
 				for j := 0; j < n; j++ {
-					a[p][j] = a[j][p]
-					a[q][j] = a[j][q]
+					a[p][j], a[q][j] = a[j][p], a[j][q]
 				}
-				a[p][p] = app
-				a[q][q] = aqq
-				a[p][q] = 0
-				a[q][p] = 0
-				rcRotate(v, p, q, c, s)
+				a[p][p], a[q][q], a[p][q], a[q][p] = app, aqq, 0, 0
+				rcRotate(v, p, q, c, t*c)
 			}
-		}
-		if !rotated {
-			break
 		}
 	}
 	values := make([]T, n)
@@ -199,13 +171,11 @@ func rcEigen[T Float](a rcMatrix[T]) ([]T, rcMatrix[T]) {
 }
 
 // rcScaled returns C^-1/2 K C^-1/2.
-func rcScaled[T Float](net *RcNetwork[T]) rcMatrix[T] {
-	k := rcConductance(net)
-	n := len(k)
-	s := rcNewMatrix[T](n)
-	for i := 0; i < n; i++ {
-		for j := 0; j < n; j++ {
-			s[i][j] = k[i][j] / sqrt(net.Capacitance[i]) / sqrt(net.Capacitance[j])
+func rcScaled[T Float](net *RcNetwork[T]) [][]T {
+	s := rcConductance(net)
+	for i := range s {
+		for j := range s[i] {
+			s[i][j] = s[i][j] / sqrt(net.Capacitance[i]) / sqrt(net.Capacitance[j])
 		}
 	}
 	return s
@@ -225,7 +195,7 @@ func rcStepCheck[T Float](net *RcNetwork[T], dt T, state []T, tOut T, heat []T) 
 		return err
 	}
 	n := len(net.Capacitance)
-	return rcFirstError(check("dt", dt, nonNegativeRule), rcCheckAll("state", state, n), check("t_out", tOut, finiteRule), rcCheckAll("heat", heat, n))
+	return rcFirstError(check("dt", dt, nonNegativeRule), rcVec("state", state, n), check("t_out", tOut, finiteRule), rcVec("heat", heat, n))
 }
 
 // RcNetworkSteady returns the steady temperatures of the nodes for the outside temperature tOut
@@ -236,7 +206,7 @@ func RcNetworkSteady[T Float](net *RcNetwork[T], tOut T, heat []T) ([]T, error) 
 	if err := rcNetCheck(net); err != nil {
 		return nil, err
 	}
-	if err := rcFirstError(check("t_out", tOut, finiteRule), rcCheckAll("heat", heat, len(net.Capacitance))); err != nil {
+	if err := rcFirstError(check("t_out", tOut, finiteRule), rcVec("heat", heat, len(net.Capacitance))); err != nil {
 		return nil, err
 	}
 	if err := rcPaths(net); err != nil {
@@ -258,9 +228,8 @@ func RcNetworkTimeConstants[T Float](net *RcNetwork[T]) ([]T, error) {
 	if err := rcPaths(net); err != nil {
 		return nil, err
 	}
-	values, _ := rcEigen(rcScaled(net))
-	tau := make([]T, len(values))
-	for i, x := range values {
+	tau, _ := rcEigen(rcScaled(net))
+	for i, x := range tau {
 		tau[i] = 1 / x
 	}
 	sort.Slice(tau, func(i, j int) bool { return tau[i] > tau[j] })
@@ -274,23 +243,19 @@ func RcNetworkTimeConstants[T Float](net *RcNetwork[T]) ([]T, error) {
 
 // RcNetworkStepExact returns the node temperatures after dt >= 0 s by the exact solution.
 // state holds the start temperatures; tOut and heat (W) are constant over dt. A node without a
-// path to the outside is allowed. InvalidInputError names the first bad field or argument;
-// NoValueError means a result is not finite.
+// path to the outside is allowed. Errors are those of RcNetworkSteady.
 func RcNetworkStepExact[T Float](net *RcNetwork[T], dt T, state []T, tOut T, heat []T) ([]T, error) {
 	if err := rcStepCheck(net, dt, state, tOut, heat); err != nil {
 		return nil, err
 	}
-	n := len(state)
 	values, v := rcEigen(rcScaled(net))
-	y := make([]T, n)
+	y := make([]T, len(state))
 	for mode, lambda := range values {
-		var start, source T
-		for i := 0; i < n; i++ {
-			e := v[i][mode]
-			start += e * sqrt(net.Capacitance[i]) * (state[i] - tOut)
-			source += e * heat[i] / sqrt(net.Capacitance[i])
+		var start, source, x T
+		for i := range y {
+			start += v[i][mode] * sqrt(net.Capacitance[i]) * (state[i] - tOut)
+			source += v[i][mode] * heat[i] / sqrt(net.Capacitance[i])
 		}
-		var x T
 		if lambda > 0 {
 			x = lambda * dt
 		}
@@ -315,13 +280,11 @@ func RcNetworkStepCn[T Float](net *RcNetwork[T], dt T, state []T, tOut T, heat [
 	if err := rcStepCheck(net, dt, state, tOut, heat); err != nil {
 		return nil, err
 	}
-	n := len(state)
 	k := rcConductance(net)
-	left := rcNewMatrix[T](n)
-	right := make([]T, n)
-	for i := 0; i < n; i++ {
+	left, right := rcMat[T](len(state)), make([]T, len(state))
+	for i := range state {
 		flow := heat[i]
-		for j := 0; j < n; j++ {
+		for j := range state {
 			flow -= k[i][j] * (state[j] - tOut)
 			left[i][j] = T(.5) * dt * k[i][j]
 		}
