@@ -1,0 +1,203 @@
+package energybasic
+
+import "sort"
+
+// RcNetwork holds Capacitance (J/K), GOut to the outside and symmetric G between nodes (W/K, zero diagonal).
+type RcNetwork[T Float] struct {
+	Capacitance, GOut []T
+	G                 [][]T
+}
+
+func rcVec[T Float](name string, v []T, n int, r rule) error {
+	if len(v) != n {
+		return &InvalidInputError{Name: name, Reason: "length must match the node count"}
+	}
+	for _, x := range v {
+		if err := check(name, x, r); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
+func rcNetCheck[T Float](net *RcNetwork[T]) error {
+	if net == nil || len(net.Capacitance) == 0 || len(net.G) != len(net.Capacitance) {
+		return &InvalidInputError{Name: "net", Reason: "must have one row of g per node"}
+	}
+	n := len(net.G)
+	if err := rcFirstError(rcVec("capacitance", net.Capacitance, n, positiveRule), rcVec("g_out", net.GOut, n, nonNegativeRule)); err != nil {
+		return err
+	}
+	for i, row := range net.G {
+		if err := rcVec("g", row, n, nonNegativeRule); err != nil {
+			return err
+		}
+		for j, v := range row[:i+1] {
+			if v != net.G[j][i] || i == j && v > 0 {
+				return &InvalidInputError{Name: "g", Reason: "must be symmetric with a zero diagonal"}
+			}
+		}
+	}
+	return nil
+}
+
+func rcPaths[T Float](net *RcNetwork[T]) error {
+	reached := make([]bool, len(net.GOut))
+	for range reached {
+		for i, row := range net.G {
+			reached[i] = reached[i] || net.GOut[i] > 0
+			for j, g := range row {
+				reached[i] = reached[i] || reached[j] && g > 0
+			}
+		}
+	}
+	for _, r := range reached {
+		if !r {
+			return &NoValueError{Reason: "a node has no path to the outside"}
+		}
+	}
+	return nil
+}
+
+func rcScaled[T Float](net *RcNetwork[T]) [][]T {
+	k := make([][]T, len(net.GOut))
+	for i, row := range net.G {
+		k[i] = make([]T, len(row))
+		sum := net.GOut[i]
+		for j, g := range row {
+			sum += g
+			k[i][j] = -g / sqrt(net.Capacitance[i]) / sqrt(net.Capacitance[j])
+		}
+		k[i][i] = sum / sqrt(net.Capacitance[i]) / sqrt(net.Capacitance[i])
+	}
+	return k
+}
+
+func rcRotate[T Float](m [][]T, p, q int, c, s T) {
+	for _, row := range m {
+		row[p], row[q] = c*row[p]-s*row[q], s*row[p]+c*row[q]
+	}
+}
+
+// rcEigen returns the eigenvalues and eigenvectors (columns) of a symmetric matrix by Jacobi rotations.
+func rcEigen[T Float](a [][]T) ([]T, [][]T) {
+	n := len(a)
+	v := make([][]T, n)
+	for i := range v {
+		v[i] = make([]T, n)
+		v[i][i] = 1
+	}
+	for sweep, rotated := 0, true; sweep < 60 && rotated; sweep++ {
+		rotated = false
+		for p := 0; p < n; p++ {
+			for q := p + 1; q < n; q++ {
+				off := a[p][q]
+				if abs(off) <= epsilon[T]()*sqrt(abs(a[p][p]))*sqrt(abs(a[q][q])) {
+					continue
+				}
+				rotated = true
+				theta := (a[q][q] - a[p][p]) / (2 * off)
+				t := 1 / (abs(theta) + sqrt(theta*theta+1))
+				if theta < 0 {
+					t = -t
+				}
+				c := 1 / sqrt(t*t+1)
+				app, aqq := a[p][p]-t*off, a[q][q]+t*off
+				rcRotate(a, p, q, c, t*c)
+				for j := 0; j < n; j++ {
+					a[p][j], a[q][j] = a[j][p], a[j][q]
+				}
+				a[p][p], a[q][q], a[p][q], a[q][p] = app, aqq, 0, 0
+				rcRotate(v, p, q, c, t*c)
+			}
+		}
+	}
+	values := make([]T, n)
+	for i := range values {
+		values[i] = a[i][i]
+	}
+	return values, v
+}
+
+func rcFiniteAll[T Float](v []T) ([]T, error) {
+	for _, x := range v {
+		if !isFinite(x) {
+			return nil, &NoValueError{Reason: "overflow"}
+		}
+	}
+	return v, nil
+}
+
+// rcModes checks the inputs, then advances each decoupled mode with f(lambda, start, source) over dt
+// and returns the temperatures. paths asks that every node has a path to the outside.
+func rcModes[T Float](net *RcNetwork[T], dt T, state []T, tOut T, heat []T, paths bool, f func(lambda, start, source T) T) ([]T, error) {
+	if err := rcNetCheck(net); err != nil {
+		return nil, err
+	}
+	n := len(net.Capacitance)
+	if err := rcFirstError(check("dt", dt, nonNegativeRule), rcVec("state", state, n, finiteRule), check("t_out", tOut, finiteRule), rcVec("heat", heat, n, finiteRule)); err != nil {
+		return nil, err
+	}
+	if err := rcPaths(net); paths && err != nil {
+		return nil, err
+	}
+	values, v := rcEigen(rcScaled(net))
+	y := make([]T, n)
+	for mode, lambda := range values {
+		var start, source T
+		for i := range y {
+			start += v[i][mode] * sqrt(net.Capacitance[i]) * (state[i] - tOut)
+			source += v[i][mode] * heat[i] / sqrt(net.Capacitance[i])
+		}
+		z := f(max(lambda, 0), start, source)
+		for i := range y {
+			y[i] += v[i][mode] * z
+		}
+	}
+	for i := range y {
+		y[i] = tOut + y[i]/sqrt(net.Capacitance[i])
+	}
+	return rcFiniteAll(y)
+}
+
+// RcNetworkSteady returns the steady node temperatures; NoValueError means a node has no path to the outside.
+func RcNetworkSteady[T Float](net *RcNetwork[T], tOut T, heat []T) ([]T, error) {
+	return rcModes(net, 0, make([]T, len(heat)), tOut, heat, true, func(lambda, _, source T) T { return source / lambda })
+}
+
+// RcNetworkTimeConstants returns the time constants in s, the longest first.
+func RcNetworkTimeConstants[T Float](net *RcNetwork[T]) ([]T, error) {
+	if err := rcNetCheck(net); err != nil {
+		return nil, err
+	}
+	if err := rcPaths(net); err != nil {
+		return nil, err
+	}
+	tau, _ := rcEigen(rcScaled(net))
+	for i, x := range tau {
+		if x <= 0 {
+			return nil, &NoValueError{Reason: "the network is numerically singular"}
+		}
+		tau[i] = 1 / x
+	}
+	sort.Slice(tau, func(i, j int) bool { return tau[i] > tau[j] })
+	return rcFiniteAll(tau)
+}
+
+// RcNetworkStepExact returns the node temperatures after dt >= 0 s by the exact solution (tOut, heat in W constant).
+func RcNetworkStepExact[T Float](net *RcNetwork[T], dt T, state []T, tOut T, heat []T) ([]T, error) {
+	return rcModes(net, dt, state, tOut, heat, false, func(lambda, start, source T) T {
+		gain := T(1)
+		if x := lambda * dt; x > 0 {
+			gain = -expM1(-x) / x
+		}
+		return exp(-lambda*dt)*start + gain*dt*source
+	})
+}
+
+// RcNetworkStepCn returns the node temperatures after dt by the Crank-Nicolson scheme.
+func RcNetworkStepCn[T Float](net *RcNetwork[T], dt T, state []T, tOut T, heat []T) ([]T, error) {
+	return rcModes(net, dt, state, tOut, heat, false, func(lambda, start, source T) T {
+		return ((1-T(.5)*dt*lambda)*start + dt*source) / (1 + T(.5)*dt*lambda)
+	})
+}
