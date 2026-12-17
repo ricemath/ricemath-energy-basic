@@ -2111,6 +2111,346 @@
         "type": "number",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "FIVE_R1C_STEP_CN",
+      "name": "FIVE_R1C_STEP_CN",
+      "description": "Steps the ISO 13790 5R1C model with the Crank-Nicolson scheme.",
+      "parameters": [
+        {
+          "name": "building",
+          "description": "Six fields: h_ve, h_is, h_w, h_ms, h_em (W/K) and c_m (J/K).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dt",
+          "description": "Time step, finite and positive, in s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass",
+          "description": "Mass temperature at the start of the step, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "input",
+          "description": "Five fields: t_sup, t_ext (degrees) and phi_air, phi_surface, phi_mass (W).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FIVE_R1C_STEP_EXACT",
+      "name": "FIVE_R1C_STEP_EXACT",
+      "description": "Steps the ISO 13790 5R1C model with the exact mass node solution.",
+      "parameters": [
+        {
+          "name": "building",
+          "description": "Six fields: h_ve, h_is, h_w, h_ms, h_em (W/K) and c_m (J/K).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dt",
+          "description": "Time step, finite and positive, in s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass",
+          "description": "Mass temperature at the start of the step, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "input",
+          "description": "Five fields: t_sup, t_ext (degrees) and phi_air, phi_surface, phi_mass (W).",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "FIVE_R1C_DEMAND_CN",
+      "name": "FIVE_R1C_DEMAND_CN",
+      "description": "Returns the heat flow that holds the air at a set point over one Crank-Nicolson 5R1C step.",
+      "parameters": [
+        {
+          "name": "building",
+          "description": "Six fields: h_ve, h_is, h_w, h_ms, h_em (W/K) and c_m (J/K).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dt",
+          "description": "Time step, finite and positive, in s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "mass",
+          "description": "Mass temperature at the start of the step, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "input",
+          "description": "Five fields: t_sup, t_ext (degrees) and phi_air, phi_surface, phi_mass (W).",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "set_air",
+          "description": "Air set temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "scalar"
+      }
+    },
+    {
+      "id": "ISO13790_GAIN_SPLIT",
+      "name": "ISO13790_GAIN_SPLIT",
+      "description": "Splits internal and solar gains into the air, surface and mass shares.",
+      "parameters": [
+        {
+          "name": "phi_int",
+          "description": "Internal gains, finite, in W.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phi_sol",
+          "description": "Solar gains, finite, in W.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "air_fraction",
+          "description": "Share of the internal gains that goes to the air, from 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_m",
+          "description": "Effective mass area in m2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_t",
+          "description": "Total internal surface area in m2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_w",
+          "description": "Window conductance in W/K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_surface",
+          "description": "Surface coefficient in W/(m2 K).",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RC_NETWORK_STEADY",
+      "name": "RC_NETWORK_STEADY",
+      "description": "Returns the steady node temperatures of an N-node RC network.",
+      "parameters": [
+        {
+          "name": "capacitance",
+          "description": "Node heat capacities, one row or column of 1 to 8 values, in J/K.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "g_out",
+          "description": "Node conductances to outside, one row or column, in W/K.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "g",
+          "description": "Symmetric node-to-node conductance matrix with zero diagonal, in W/K.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_out",
+          "description": "Outside temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "heat",
+          "description": "Node heat inputs, one row or column, in W.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RC_NETWORK_TIME_CONSTANTS",
+      "name": "RC_NETWORK_TIME_CONSTANTS",
+      "description": "Returns the time constants of an N-node RC network.",
+      "parameters": [
+        {
+          "name": "capacitance",
+          "description": "Node heat capacities, one row or column of 1 to 8 values, in J/K.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "g_out",
+          "description": "Node conductances to outside, one row or column, in W/K.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "g",
+          "description": "Symmetric node-to-node conductance matrix with zero diagonal, in W/K.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RC_NETWORK_STEP_EXACT",
+      "name": "RC_NETWORK_STEP_EXACT",
+      "description": "Steps an N-node RC network with the exact solution.",
+      "parameters": [
+        {
+          "name": "capacitance",
+          "description": "Node heat capacities, one row or column of 1 to 8 values, in J/K.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "g_out",
+          "description": "Node conductances to outside, one row or column, in W/K.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "g",
+          "description": "Symmetric node-to-node conductance matrix with zero diagonal, in W/K.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dt",
+          "description": "Time step, finite, in s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "state",
+          "description": "Node temperatures at the start of the step, one row or column, in degrees.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_out",
+          "description": "Outside temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "heat",
+          "description": "Node heat inputs, one row or column, in W.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RC_NETWORK_STEP_CN",
+      "name": "RC_NETWORK_STEP_CN",
+      "description": "Steps an N-node RC network with the Crank-Nicolson scheme.",
+      "parameters": [
+        {
+          "name": "capacitance",
+          "description": "Node heat capacities, one row or column of 1 to 8 values, in J/K.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "g_out",
+          "description": "Node conductances to outside, one row or column, in W/K.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "g",
+          "description": "Symmetric node-to-node conductance matrix with zero diagonal, in W/K.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "dt",
+          "description": "Time step, finite, in s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "state",
+          "description": "Node temperatures at the start of the step, one row or column, in degrees.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "t_out",
+          "description": "Outside temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "heat",
+          "description": "Node heat inputs, one row or column, in W.",
+          "type": "number",
+          "dimensionality": "matrix"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }
