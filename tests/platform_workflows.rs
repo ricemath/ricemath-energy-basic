@@ -38,7 +38,10 @@ fn rust_sources(dir: &Path, out: &mut Vec<std::path::PathBuf>) {
 fn given_workflows_when_read_then_jobs_call_shared_workflows() {
     // Given release-ci.yml and wheels.yml, when they are read, then build and test jobs call the shared workflows.
     let release = read_repo(".github/workflows/release-ci.yml");
-    assert!(release.contains(SHARED_TESTS), "release-ci must call the shared test workflow");
+    assert!(
+        release.contains(SHARED_TESTS),
+        "release-ci must call the shared test workflow"
+    );
     assert!(release.contains("crate-name: ricemath-energy-basic"));
     assert!(release.contains("c-library-package: ricemath-energy-basic-capi"));
     assert!(release.contains("wasm-package: ricemath-energy-basic-wasm"));
@@ -51,7 +54,10 @@ fn given_workflows_when_read_then_jobs_call_shared_workflows() {
     let (build, publish) = wheels
         .split_once("\n  publish:\n")
         .expect("wheels.yml keeps a publish job");
-    assert!(build.contains(SHARED_WHEELS), "the build job must call the shared wheel workflow");
+    assert!(
+        build.contains(SHARED_WHEELS),
+        "the build job must call the shared wheel workflow"
+    );
     for key in [
         "python-package: pyrmathenergybasic",
         "c-library-package: ricemath-energy-basic-capi",
@@ -81,8 +87,13 @@ fn given_gitattributes_when_text_is_checked_out_then_line_ends_are_lf() {
     // Given .gitattributes, when git checks out a text file, then the file uses LF line ends.
     let text = read_repo(".gitattributes");
     assert!(text.lines().any(|line| line == "* text=auto eol=lf"));
-    for kind in ["a", "dll", "dylib", "gz", "lib", "pdf", "png", "so", "wasm", "whl", "zip"] {
-        assert!(text.contains(&format!("*.{kind} binary")), "missing binary type {kind}");
+    for kind in [
+        "a", "dll", "dylib", "gz", "lib", "pdf", "png", "so", "wasm", "whl", "zip",
+    ] {
+        assert!(
+            text.contains(&format!("*.{kind} binary")),
+            "missing binary type {kind}"
+        );
     }
     let found = Command::new("git")
         .args(["check-attr", "text", "eol", "--", "README.md"])
@@ -115,7 +126,11 @@ fn given_no_python_when_tool_tests_run_then_only_those_tests_skip() {
         let calls_tool = source.lines().any(tool_command);
         let library = path.components().any(|part| part.as_os_str() == "src");
         if calls_tool {
-            assert!(!library, "{} is a library test and must not call Python or git", path.display());
+            assert!(
+                !library,
+                "{} is a library test and must not call Python or git",
+                path.display()
+            );
             assert!(
                 source.contains("skipped:"),
                 "{} must skip with a reason when Python or git is missing",
@@ -130,7 +145,10 @@ fn given_no_python_when_tool_tests_run_then_only_those_tests_skip() {
             );
         }
     }
-    assert!(tool_tests >= 1, "the documentation checker test must be able to skip");
+    assert!(
+        tool_tests >= 1,
+        "the documentation checker test must be able to skip"
+    );
     let _ = ricemath_energy_basic::VERSION;
 }
 
