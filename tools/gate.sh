@@ -5,7 +5,7 @@
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export RICEMATH_JS_TOOLS="$JS_TOOLS"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
 export CARGO_NET_OFFLINE=true
@@ -39,7 +39,7 @@ if ! command -v "$QEMU_AARCH64" >/dev/null 2>&1; then
   QEMU_AARCH64=qemu-aarch64-static
 fi
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
-  mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove \
+  mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove R Rscript \
   python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier "$QEMU_AARCH64" aarch64-linux-gnu-gcc; do
   require_tool "$tool"
 done
@@ -48,6 +48,7 @@ for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
 done
 perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
 perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
+Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
 python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
 for package in @types/node typescript-eslint; do
   [ -d "$JS_TOOLS/node_modules/$package" ] || fail "required Office.js package $package is missing"
@@ -552,6 +553,19 @@ cp -r "$perl_src/." "$perl_build/"
 tar -xzf "$perl_build/Math-RiceMath-EnergyBasic-v0.1.1.tar.gz" -C "$perl_unpack"
 (cd "$perl_unpack/Math-RiceMath-EnergyBasic-v0.1.1" && perl Makefile.PL && RICEMATH_ENERGYBASIC_LIB="$perl_lib" make test)
 rm -rf "$perl_build" "$perl_unpack"
+
+step "R: generated files match the C header (r/)"
+python3 -I r/tools/gen_r.py --check
+
+step "R: install the package, example output as in r/README.md, testthat"
+rm -rf target/r
+mkdir -p target/r/pkg target/r/lib
+cp -r r/. target/r/pkg/
+cargo run --offline --locked $J --quiet -p ricemath-energy-basic-wasm --example fixture_results > target/r/fixture_results.tsv
+RICEMATH_ENERGY_BASIC_INCLUDE="$PWD/capi/include" RICEMATH_ENERGY_BASIC_STATICLIB="$PWD/target/release/libricemath_energy_basic_capi.a" R CMD INSTALL --library=target/r/lib target/r/pkg
+R_LIBS="$PWD/target/r/lib" Rscript r/examples/example.R > target/r/example.actual
+diff -u r/examples/example.out target/r/example.actual
+RICEMATH_ENERGY_BASIC_RESULTS="$PWD/target/r/fixture_results.tsv" R_LIBS="$PWD/target/r/lib" Rscript -e 'library(testthat); library(ricemath.energybasic); test_dir("r/tests/testthat", package = "ricemath.energybasic", load_package = "installed", stop_on_failure = TRUE)'
 
 step "MATLAB: generated files match the C header"
 python3 -I tools/matlab/gen_mex.py --check

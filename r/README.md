@@ -37,6 +37,9 @@ The output is:
 
 <!-- expected output of r/examples/example.R -->
 ```text
+[1] 8.5
+[1] 26
+invalid_input (t_max): must be at least t_min 
 ```
 
 ## Read an error
