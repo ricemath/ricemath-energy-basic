@@ -54,6 +54,9 @@ is
    function Solve (A0 : Matrix; B0 : Vector; N : Positive) return Vector;
    function Scaled (Net : Network) return Matrix;
    function Eigen (A0 : Matrix; N : Positive) return Eigen_Pair;
+   procedure Rotate
+     (M : in out Matrix; N : Positive; P, Q : Positive; C, S : Real);
+   procedure Sort_Down (V : in out Vector; N : Positive);
    function Finite_Vector (V : Vector; N : Natural) return Vector_Result;
    function Mode_Z (Lambda, Start, Source, Dt : Real) return Real;
 
@@ -134,7 +137,8 @@ is
    begin
       if E.Kind = Ok then
          E := Check_Items
-           (Name_Capacitance'Access, Net.Capacitance, Net.Count, Strict_Positive);
+           (Name_Capacitance'Access, Net.Capacitance, Net.Count,
+            Strict_Positive);
       end if;
       if E.Kind = Ok then
          E := Check_Items

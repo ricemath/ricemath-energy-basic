@@ -4,775 +4,775 @@ TAP version 13
 # Subtest: missing tool aarch64-linux-gnu-gcc fails before builds
 ok 1 - missing tool aarch64-linux-gnu-gcc fails before builds
   ---
-  duration_ms: 27.19622
+  duration_ms: 22.828143
   type: 'test'
   ...
 # Subtest: missing tool c++ fails before builds
 ok 2 - missing tool c++ fails before builds
   ---
-  duration_ms: 13.150491
+  duration_ms: 12.490039
   type: 'test'
   ...
 # Subtest: missing tool cargo fails before builds
 ok 3 - missing tool cargo fails before builds
   ---
-  duration_ms: 13.98511
+  duration_ms: 14.282866
   type: 'test'
   ...
 # Subtest: missing tool cc fails before builds
 ok 4 - missing tool cc fails before builds
   ---
-  duration_ms: 12.359317
+  duration_ms: 12.197955
   type: 'test'
   ...
 # Subtest: missing tool clang-tidy fails before builds
 ok 5 - missing tool clang-tidy fails before builds
   ---
-  duration_ms: 15.265201
+  duration_ms: 13.254021
   type: 'test'
   ...
 # Subtest: missing tool cppcheck fails before builds
 ok 6 - missing tool cppcheck fails before builds
   ---
-  duration_ms: 12.757834
+  duration_ms: 13.302481
   type: 'test'
   ...
 # Subtest: missing tool g++ fails before builds
 ok 7 - missing tool g++ fails before builds
   ---
-  duration_ms: 10.057599
+  duration_ms: 13.045959
   type: 'test'
   ...
 # Subtest: missing tool gcc fails before builds
 ok 8 - missing tool gcc fails before builds
   ---
-  duration_ms: 10.061532
+  duration_ms: 11.073857
   type: 'test'
   ...
 # Subtest: missing tool go fails before builds
 ok 9 - missing tool go fails before builds
   ---
-  duration_ms: 11.534771
+  duration_ms: 11.647679
   type: 'test'
   ...
 # Subtest: missing tool gofumpt fails before builds
 ok 10 - missing tool gofumpt fails before builds
   ---
-  duration_ms: 12.349743
+  duration_ms: 14.585867
   type: 'test'
   ...
 # Subtest: missing tool goimports fails before builds
 ok 11 - missing tool goimports fails before builds
   ---
-  duration_ms: 11.443843
+  duration_ms: 11.656503
   type: 'test'
   ...
 # Subtest: missing tool golangci-lint fails before builds
 ok 12 - missing tool golangci-lint fails before builds
   ---
-  duration_ms: 12.968681
+  duration_ms: 14.271488
   type: 'test'
   ...
 # Subtest: missing tool mh_lint fails before builds
 ok 13 - missing tool mh_lint fails before builds
   ---
-  duration_ms: 15.591361
+  duration_ms: 14.47472
   type: 'test'
   ...
 # Subtest: missing tool mh_metric fails before builds
 ok 14 - missing tool mh_metric fails before builds
   ---
-  duration_ms: 17.458291
+  duration_ms: 15.6661
   type: 'test'
   ...
 # Subtest: missing tool mh_style fails before builds
 ok 15 - missing tool mh_style fails before builds
   ---
-  duration_ms: 13.038248
+  duration_ms: 18.135284
   type: 'test'
   ...
 # Subtest: missing tool mkoctfile fails before builds
 ok 16 - missing tool mkoctfile fails before builds
   ---
-  duration_ms: 11.813599
+  duration_ms: 16.165517
   type: 'test'
   ...
 # Subtest: missing tool nm fails before builds
 ok 17 - missing tool nm fails before builds
   ---
-  duration_ms: 13.607566
+  duration_ms: 11.27572
   type: 'test'
   ...
 # Subtest: missing tool node fails before builds
 ok 18 - missing tool node fails before builds
   ---
-  duration_ms: 16.193427
+  duration_ms: 15.027452
   type: 'test'
   ...
 # Subtest: missing tool octave fails before builds
 ok 19 - missing tool octave fails before builds
   ---
-  duration_ms: 10.859449
+  duration_ms: 11.568552
   type: 'test'
   ...
 # Subtest: missing tool perl fails before builds
 ok 20 - missing tool perl fails before builds
   ---
-  duration_ms: 11.68296
+  duration_ms: 13.55305
   type: 'test'
   ...
 # Subtest: missing tool perlcritic fails before builds
 ok 21 - missing tool perlcritic fails before builds
   ---
-  duration_ms: 14.148801
+  duration_ms: 13.142602
   type: 'test'
   ...
 # Subtest: missing tool perltidy fails before builds
 ok 22 - missing tool perltidy fails before builds
   ---
-  duration_ms: 15.300455
+  duration_ms: 12.85357
   type: 'test'
   ...
 # Subtest: missing tool prove fails before builds
 ok 23 - missing tool prove fails before builds
   ---
-  duration_ms: 18.82245
+  duration_ms: 11.248603
   type: 'test'
   ...
 # Subtest: missing tool R fails before builds
 ok 24 - missing tool R fails before builds
   ---
-  duration_ms: 14.223215
+  duration_ms: 14.230898
   type: 'test'
   ...
 # Subtest: missing tool Rscript fails before builds
 ok 25 - missing tool Rscript fails before builds
   ---
-  duration_ms: 14.457538
+  duration_ms: 13.255158
   type: 'test'
   ...
 # Subtest: missing tool python3 fails before builds
 ok 26 - missing tool python3 fails before builds
   ---
-  duration_ms: 14.328546
+  duration_ms: 16.692838
   type: 'test'
   ...
 # Subtest: missing tool qemu-aarch64-static fails before builds
 ok 27 - missing tool qemu-aarch64-static fails before builds
   ---
-  duration_ms: 12.98857
+  duration_ms: 14.911485
   type: 'test'
   ...
 # Subtest: missing tool ruff fails before builds
 ok 28 - missing tool ruff fails before builds
   ---
-  duration_ms: 12.618387
+  duration_ms: 15.64656
   type: 'test'
   ...
 # Subtest: missing tool rustup fails before builds
 ok 29 - missing tool rustup fails before builds
   ---
-  duration_ms: 12.027056
+  duration_ms: 17.612016
   type: 'test'
   ...
 # Subtest: missing tool staticcheck fails before builds
 ok 30 - missing tool staticcheck fails before builds
   ---
-  duration_ms: 16.150721
+  duration_ms: 13.56729
   type: 'test'
   ...
 # Subtest: missing tool tsc fails before builds
 ok 31 - missing tool tsc fails before builds
   ---
-  duration_ms: 14.916929
+  duration_ms: 13.175276
   type: 'test'
   ...
 # Subtest: missing tool wine fails before builds
 ok 32 - missing tool wine fails before builds
   ---
-  duration_ms: 16.552313
+  duration_ms: 12.772515
   type: 'test'
   ...
 # Subtest: missing tool x86_64-w64-mingw32-gcc fails before builds
 ok 33 - missing tool x86_64-w64-mingw32-gcc fails before builds
   ---
-  duration_ms: 15.983288
+  duration_ms: 17.212589
   type: 'test'
   ...
 # Subtest: missing target aarch64-unknown-linux-gnu fails before builds
 ok 34 - missing target aarch64-unknown-linux-gnu fails before builds
   ---
-  duration_ms: 33.203934
+  duration_ms: 27.69575
   type: 'test'
   ...
 # Subtest: missing target thumbv7em-none-eabihf fails before builds
 ok 35 - missing target thumbv7em-none-eabihf fails before builds
   ---
-  duration_ms: 23.555696
+  duration_ms: 24.836073
   type: 'test'
   ...
 # Subtest: missing target wasm32-unknown-unknown fails before builds
 ok 36 - missing target wasm32-unknown-unknown fails before builds
   ---
-  duration_ms: 27.543927
+  duration_ms: 27.021893
   type: 'test'
   ...
 # Subtest: missing target x86_64-pc-windows-gnu fails before builds
 ok 37 - missing target x86_64-pc-windows-gnu fails before builds
   ---
-  duration_ms: 32.552066
+  duration_ms: 24.0136
   type: 'test'
   ...
 # Subtest: rustup failure is reported
 ok 38 - rustup failure is reported
   ---
-  duration_ms: 14.964992
+  duration_ms: 19.706179
   type: 'test'
   ...
 # Subtest: missing module FFI::Platypus fails before builds
 ok 39 - missing module FFI::Platypus fails before builds
   ---
-  duration_ms: 27.882533
+  duration_ms: 28.471148
   type: 'test'
   ...
 # Subtest: missing module Test2::V0 fails before builds
 ok 40 - missing module Test2::V0 fails before builds
   ---
-  duration_ms: 34.981226
+  duration_ms: 22.939749
   type: 'test'
   ...
 # Subtest: missing module pytest fails before builds
 ok 41 - missing module pytest fails before builds
   ---
-  duration_ms: 38.159505
+  duration_ms: 34.889936
   type: 'test'
   ...
 # Subtest: missing R package testthat fails before builds
 ok 42 - missing R package testthat fails before builds
   ---
-  duration_ms: 33.020971
+  duration_ms: 39.952771
   type: 'test'
   ...
 # Subtest: missing component rustfmt fails before builds
 ok 43 - missing component rustfmt fails before builds
   ---
-  duration_ms: 29.359792
+  duration_ms: 35.155564
   type: 'test'
   ...
 # Subtest: missing component clippy fails before builds
 ok 44 - missing component clippy fails before builds
   ---
-  duration_ms: 44.949742
+  duration_ms: 37.393369
   type: 'test'
   ...
 # Subtest: missing Office.js prerequisite eslint fails before builds
 ok 45 - missing Office.js prerequisite eslint fails before builds
   ---
-  duration_ms: 14.667698
+  duration_ms: 14.659286
   type: 'test'
   ...
 # Subtest: missing Office.js prerequisite prettier fails before builds
 ok 46 - missing Office.js prerequisite prettier fails before builds
   ---
-  duration_ms: 14.466307
+  duration_ms: 11.007095
   type: 'test'
   ...
 # Subtest: missing Office.js prerequisite @types/node fails before builds
 ok 47 - missing Office.js prerequisite @types/node fails before builds
   ---
-  duration_ms: 30.744823
+  duration_ms: 34.663874
   type: 'test'
   ...
 # Subtest: missing Office.js prerequisite typescript-eslint fails before builds
 ok 48 - missing Office.js prerequisite typescript-eslint fails before builds
   ---
-  duration_ms: 46.035608
+  duration_ms: 29.451006
   type: 'test'
   ...
 # Subtest: workflow check accepts no workflow folder
 ok 49 - workflow check accepts no workflow folder
   ---
-  duration_ms: 89.071758
+  duration_ms: 46.75953
   type: 'test'
   ...
 # Subtest: workflow check rejects an unpinned action
 ok 50 - workflow check rejects an unpinned action
   ---
-  duration_ms: 93.518148
+  duration_ms: 81.710558
   type: 'test'
   ...
 # Subtest: workflow check accepts a full hash with its tag
 ok 51 - workflow check accepts a full hash with its tag
   ---
-  duration_ms: 53.867107
+  duration_ms: 65.255331
   type: 'test'
   ...
 # Subtest: workflow check rejects actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \# v4
 ok 52 - workflow check rejects actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \# v4
   ---
-  duration_ms: 61.315041
+  duration_ms: 63.166453
   type: 'test'
   ...
 # Subtest: workflow check rejects actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
 ok 53 - workflow check rejects actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
   ---
-  duration_ms: 66.374062
+  duration_ms: 63.33379
   type: 'test'
   ...
 # Subtest: workflow check rejects actions/checkout@gggggggggggggggggggggggggggggggggggggggg \# v4
 ok 54 - workflow check rejects actions/checkout@gggggggggggggggggggggggggggggggggggggggg \# v4
   ---
-  duration_ms: 48.395965
+  duration_ms: 65.675741
   type: 'test'
   ...
 # Subtest: all prerequisites present allows the first build check
 ok 55 - all prerequisites present allows the first build check
   ---
-  duration_ms: 69.976109
+  duration_ms: 84.228989
   type: 'test'
   ...
 # Subtest: only repository-file guards may skip a check
 ok 56 - only repository-file guards may skip a check
   ---
-  duration_ms: 0.867826
+  duration_ms: 0.925102
   type: 'test'
   ...
 # Subtest: workflow check accepts a folder without yml files
 ok 57 - workflow check accepts a folder without yml files
   ---
-  duration_ms: 56.280833
+  duration_ms: 63.077955
   type: 'test'
   ...
 # Subtest: real release files pass with empty owner fields
 ok 58 - real release files pass with empty owner fields
   ---
-  duration_ms: 95.104872
+  duration_ms: 73.185451
   type: 'test'
   ...
 # Subtest: citation with filled doi fails release check
 ok 59 - citation with filled doi fails release check
   ---
-  duration_ms: 73.223495
+  duration_ms: 63.072417
   type: 'test'
   ...
 # Subtest: citation with filled date-released fails release check
 ok 60 - citation with filled date-released fails release check
   ---
-  duration_ms: 58.718075
+  duration_ms: 73.393686
   type: 'test'
   ...
 # Subtest: citation with filled orcid fails release check
 ok 61 - citation with filled orcid fails release check
   ---
-  duration_ms: 74.67846
+  duration_ms: 43.888411
   type: 'test'
   ...
 # Subtest: Zenodo with invalid doi fails release check
 ok 62 - Zenodo with invalid doi fails release check
   ---
-  duration_ms: 102.478977
+  duration_ms: 56.414991
   type: 'test'
   ...
 # Subtest: Zenodo with invalid publication_date fails release check
 ok 63 - Zenodo with invalid publication_date fails release check
   ---
-  duration_ms: 80.954804
+  duration_ms: 57.193164
   type: 'test'
   ...
 # Subtest: Zenodo with invalid orcid fails release check
 ok 64 - Zenodo with invalid orcid fails release check
   ---
-  duration_ms: 78.300888
+  duration_ms: 76.332766
   type: 'test'
   ...
 # Subtest: Zenodo with invalid title fails release check
 ok 65 - Zenodo with invalid title fails release check
   ---
-  duration_ms: 60.228185
+  duration_ms: 60.82309
   type: 'test'
   ...
 # Subtest: Zenodo with invalid license fails release check
 ok 66 - Zenodo with invalid license fails release check
   ---
-  duration_ms: 56.592806
+  duration_ms: 44.556041
   type: 'test'
   ...
 # Subtest: invalid Zenodo JSON fails release check
 ok 67 - invalid Zenodo JSON fails release check
   ---
-  duration_ms: 63.833649
+  duration_ms: 47.272224
   type: 'test'
   ...
 # Subtest: citation permits explicitly empty owner fields
 ok 68 - citation permits explicitly empty owner fields
   ---
-  duration_ms: 61.267461
+  duration_ms: 52.673807
   type: 'test'
   ...
 # Subtest: citation rejects an author ORCID
 ok 69 - citation rejects an author ORCID
   ---
-  duration_ms: 60.907701
+  duration_ms: 42.388466
   type: 'test'
   ...
 # Subtest: citation rejects invalid cff-version
 ok 70 - citation rejects invalid cff-version
   ---
-  duration_ms: 70.806132
+  duration_ms: 59.618537
   type: 'test'
   ...
 # Subtest: citation rejects invalid title
 ok 71 - citation rejects invalid title
   ---
-  duration_ms: 65.514739
+  duration_ms: 42.66494
   type: 'test'
   ...
 # Subtest: citation rejects invalid license
 ok 72 - citation rejects invalid license
   ---
-  duration_ms: 63.307471
+  duration_ms: 68.163767
   type: 'test'
   ...
 # Subtest: CI runs setup, prerequisites and offline gate for pushes and pull requests
 ok 73 - CI runs setup, prerequisites and offline gate for pushes and pull requests
   ---
-  duration_ms: 62.896406
+  duration_ms: 107.106415
   type: 'test'
   ...
 # Subtest: package check passes the file list of this repository
 ok 74 - package check passes the file list of this repository
   ---
-  duration_ms: 225.78963
+  duration_ms: 238.480354
   type: 'test'
   ...
 # Subtest: package check rejects an extra path and names it
 ok 75 - package check rejects an extra path and names it
   ---
-  duration_ms: 188.494476
+  duration_ms: 185.484768
   type: 'test'
   ...
 # Subtest: package check rejects a list without LICENSE-MIT
 ok 76 - package check rejects a list without LICENSE-MIT
   ---
-  duration_ms: 191.486969
+  duration_ms: 179.68577
   type: 'test'
   ...
 # Subtest: package check fails when cargo fails
 ok 77 - package check fails when cargo fails
   ---
-  duration_ms: 95.22971
+  duration_ms: 88.969417
   type: 'test'
   ...
 # Subtest: release workflow with the token at job level or in a second step fails the check
 ok 78 - release workflow with the token at job level or in a second step fails the check
   ---
-  duration_ms: 5.124742
+  duration_ms: 2.852963
   type: 'test'
   ...
 # Subtest: release workflow publishes only from a version tag with the organisation token
 ok 79 - release workflow publishes only from a version tag with the organisation token
   ---
-  duration_ms: 83.777375
+  duration_ms: 83.697807
   type: 'test'
   ...
 # Subtest: setup installs pinned Python wheel prerequisites
 ok 80 - setup installs pinned Python wheel prerequisites
   ---
-  duration_ms: 0.483489
+  duration_ms: 0.638785
   type: 'test'
   ...
 # Subtest: setup fetches every gate Cargo lockfile
 ok 81 - setup fetches every gate Cargo lockfile
   ---
-  duration_ms: 0.266282
+  duration_ms: 0.340517
   type: 'test'
   ...
 # Subtest: ci.yml supplies every gate prerequisite with fixed package versions
 ok 82 - ci.yml supplies every gate prerequisite with fixed package versions
   ---
-  duration_ms: 4.425856
+  duration_ms: 4.930704
   type: 'test'
   ...
 # Subtest: release.yml supplies every gate prerequisite with fixed package versions
 ok 83 - release.yml supplies every gate prerequisite with fixed package versions
   ---
-  duration_ms: 1.021116
+  duration_ms: 1.390079
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite binutils
 ok 84 - setup check names removed prerequisite binutils
   ---
-  duration_ms: 1.341338
+  duration_ms: 1.235149
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite build-essential
 ok 85 - setup check names removed prerequisite build-essential
   ---
-  duration_ms: 0.701986
+  duration_ms: 0.703586
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite clang-tidy
 ok 86 - setup check names removed prerequisite clang-tidy
   ---
-  duration_ms: 0.697082
+  duration_ms: 0.736288
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite cppcheck
 ok 87 - setup check names removed prerequisite cppcheck
   ---
-  duration_ms: 2.171987
+  duration_ms: 2.567822
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite gcc-aarch64-linux-gnu
 ok 88 - setup check names removed prerequisite gcc-aarch64-linux-gnu
   ---
-  duration_ms: 0.727638
+  duration_ms: 0.79778
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite qemu-user-static
 ok 89 - setup check names removed prerequisite qemu-user-static
   ---
-  duration_ms: 0.954075
+  duration_ms: 0.921709
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite gcc-mingw-w64-x86-64
 ok 90 - setup check names removed prerequisite gcc-mingw-w64-x86-64
   ---
-  duration_ms: 0.93059
+  duration_ms: 1.249443
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite libffi-platypus-perl
 ok 91 - setup check names removed prerequisite libffi-platypus-perl
   ---
-  duration_ms: 0.936921
+  duration_ms: 1.682264
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite libperl-critic-perl
 ok 92 - setup check names removed prerequisite libperl-critic-perl
   ---
-  duration_ms: 0.962298
+  duration_ms: 0.903974
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite libtest2-suite-perl
 ok 93 - setup check names removed prerequisite libtest2-suite-perl
   ---
-  duration_ms: 0.951437
+  duration_ms: 0.725317
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite octave-dev
 ok 94 - setup check names removed prerequisite octave-dev
   ---
-  duration_ms: 0.827358
+  duration_ms: 0.738323
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite octave
 ok 95 - setup check names removed prerequisite octave
   ---
-  duration_ms: 0.532401
+  duration_ms: 1.113684
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite perltidy
 ok 96 - setup check names removed prerequisite perltidy
   ---
-  duration_ms: 0.530326
+  duration_ms: 0.785402
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite r-base
 ok 97 - setup check names removed prerequisite r-base
   ---
-  duration_ms: 0.561251
+  duration_ms: 0.993533
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite r-cran-testthat
 ok 98 - setup check names removed prerequisite r-cran-testthat
   ---
-  duration_ms: 0.516865
+  duration_ms: 0.901659
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite python3-venv
 ok 99 - setup check names removed prerequisite python3-venv
   ---
-  duration_ms: 0.561562
+  duration_ms: 1.023275
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite wine
 ok 100 - setup check names removed prerequisite wine
   ---
-  duration_ms: 1.093679
+  duration_ms: 2.23625
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite wine64
 ok 101 - setup check names removed prerequisite wine64
   ---
-  duration_ms: 0.418878
+  duration_ms: 1.038594
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite ruff
 ok 102 - setup check names removed prerequisite ruff
   ---
-  duration_ms: 0.440839
+  duration_ms: 1.039004
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite pytest
 ok 103 - setup check names removed prerequisite pytest
   ---
-  duration_ms: 0.417336
+  duration_ms: 1.043874
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite miss_hit
 ok 104 - setup check names removed prerequisite miss_hit
   ---
-  duration_ms: 0.437485
+  duration_ms: 0.98798
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite maturin
 ok 105 - setup check names removed prerequisite maturin
   ---
-  duration_ms: 0.405311
+  duration_ms: 0.985636
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite pip
 ok 106 - setup check names removed prerequisite pip
   ---
-  duration_ms: 0.446122
+  duration_ms: 0.909638
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite setuptools
 ok 107 - setup check names removed prerequisite setuptools
   ---
-  duration_ms: 0.499122
+  duration_ms: 0.991396
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite wheel
 ok 108 - setup check names removed prerequisite wheel
   ---
-  duration_ms: 0.472939
+  duration_ms: 1.029111
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite typescript
 ok 109 - setup check names removed prerequisite typescript
   ---
-  duration_ms: 0.518326
+  duration_ms: 1.004534
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite eslint
 ok 110 - setup check names removed prerequisite eslint
   ---
-  duration_ms: 0.536958
+  duration_ms: 1.10214
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite prettier
 ok 111 - setup check names removed prerequisite prettier
   ---
-  duration_ms: 0.516993
+  duration_ms: 1.082585
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite @types/node
 ok 112 - setup check names removed prerequisite @types/node
   ---
-  duration_ms: 0.541201
+  duration_ms: 1.00379
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite typescript-eslint
 ok 113 - setup check names removed prerequisite typescript-eslint
   ---
-  duration_ms: 0.492038
+  duration_ms: 0.968199
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite gofumpt
 ok 114 - setup check names removed prerequisite gofumpt
   ---
-  duration_ms: 0.528299
+  duration_ms: 1.015822
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite goimports
 ok 115 - setup check names removed prerequisite goimports
   ---
-  duration_ms: 1.383238
+  duration_ms: 2.118905
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite staticcheck
 ok 116 - setup check names removed prerequisite staticcheck
   ---
-  duration_ms: 0.641953
+  duration_ms: 0.997671
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite golangci-lint
 ok 117 - setup check names removed prerequisite golangci-lint
   ---
-  duration_ms: 0.527107
+  duration_ms: 1.10532
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite aarch64-unknown-linux-gnu
 ok 118 - setup check names removed prerequisite aarch64-unknown-linux-gnu
   ---
-  duration_ms: 0.497004
+  duration_ms: 0.985252
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite thumbv7em-none-eabihf
 ok 119 - setup check names removed prerequisite thumbv7em-none-eabihf
   ---
-  duration_ms: 0.460647
+  duration_ms: 0.97554
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite wasm32-unknown-unknown
 ok 120 - setup check names removed prerequisite wasm32-unknown-unknown
   ---
-  duration_ms: 0.479356
+  duration_ms: 0.969411
   type: 'test'
   ...
 # Subtest: setup check names removed prerequisite x86_64-pc-windows-gnu
 ok 121 - setup check names removed prerequisite x86_64-pc-windows-gnu
   ---
-  duration_ms: 0.457707
+  duration_ms: 0.979845
   type: 'test'
   ...
 # Subtest: setup check rejects a new gate tool without a provider
 ok 122 - setup check rejects a new gate tool without a provider
   ---
-  duration_ms: 0.514733
+  duration_ms: 1.030044
   type: 'test'
   ...
 # Subtest: setup check names missing workflow tool node
 ok 123 - setup check names missing workflow tool node
   ---
-  duration_ms: 0.555626
+  duration_ms: 1.253312
   type: 'test'
   ...
 # Subtest: setup check names missing workflow tool go
 ok 124 - setup check names missing workflow tool go
   ---
-  duration_ms: 0.443349
+  duration_ms: 0.877435
   type: 'test'
   ...
 # Subtest: setup check names missing workflow tool cargo
 ok 125 - setup check names missing workflow tool cargo
   ---
-  duration_ms: 0.641136
+  duration_ms: 1.138428
   type: 'test'
   ...
 # Subtest: setup check rejects removed cargo fetch --locked
 ok 126 - setup check rejects removed cargo fetch --locked
   ---
-  duration_ms: 0.782772
+  duration_ms: 1.342835
   type: 'test'
   ...
 # Subtest: setup check rejects removed cargo fetch --locked --manifest-path capi/Cargo.toml
 ok 127 - setup check rejects removed cargo fetch --locked --manifest-path capi/Cargo.toml
   ---
-  duration_ms: 0.422851
+  duration_ms: 0.753046
   type: 'test'
   ...
 # Subtest: setup check rejects removed cargo fetch --locked --manifest-path python/pyo3/Cargo.toml
 ok 128 - setup check rejects removed cargo fetch --locked --manifest-path python/pyo3/Cargo.toml
   ---
-  duration_ms: 0.404416
+  duration_ms: 0.774611
   type: 'test'
   ...
 # Subtest: setup check rejects a new Rust target without an install
 ok 129 - setup check rejects a new Rust target without an install
   ---
-  duration_ms: 0.663571
+  duration_ms: 1.05187
   type: 'test'
   ...
 1..129
@@ -783,7 +783,7 @@ ok 129 - setup check rejects a new Rust target without an install
 # cancelled 0
 # skipped 0
 # todo 0
-# duration_ms 3980.725092
+# duration_ms 3666.334371
 
 == workflow actions are pinned by full commit hash
 
@@ -824,14 +824,14 @@ public function rustdoc sections: ok
 == cargo fmt --check
 
 == cargo clippy -D warnings
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 5.28s
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.11s
 
 == lint standard v1
 lint standard v1: ok, 5 baseline exceptions
 lint standard v1: self-test ok (a clean copy passes; 12 mutations fail)
 
 == C lint v1
-    Finished `release` profile [optimized] target(s) in 0.27s
+    Finished `release` profile [optimized] target(s) in 0.10s
 [1/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-137746-040e0e4337c04ed4b2816a819ff7bf94/demand-f6192578b5074ff38ea50d640de4cc5b-20261217-105400/work/capi/examples/example.c.
 1512 warnings generated.
 [2/2] Processing file /home/kevin/.cache/skybuild-keeper-runs/run-137746-040e0e4337c04ed4b2816a819ff7bf94/demand-f6192578b5074ff38ea50d640de4cc5b-20261217-105400/work/capi/tests/smoke.c.
@@ -847,43 +847,43 @@ All checks passed!
 == shell lint v1
 
 == cargo test
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.80s
+    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.03s
      Running unittests src/lib.rs (target/debug/build/ricemath-energy-basic/b3db2fc6aa7f2c88/out/ricemath_energy_basic-b3db2fc6aa7f2c88)
 
 running 13 tests
 test daily::tests::cases_of_the_met_office_method ... ok
 test daily::tests::errors ... ok
-test daily::tests::heating_minus_cooling_is_base_minus_mean ... ok
 test error::tests::checks ... ok
+test daily::tests::heating_minus_cooling_is_base_minus_mean ... ok
 test error::tests::days_and_values ... ok
 test error::tests::errors_display ... ok
 test float::tests::conversions_constants_and_flags ... ok
 test float::tests::libm_functions_are_used ... ok
-test rc1::tests::errors ... ok
 test rc1::tests::step_limits ... ok
+test rc1::tests::errors ... ok
 test rc2::mutant_tests::diff_exp_at_delta_one_uses_the_difference_of_exponentials ... ok
 test tests::version_is_set ... ok
 test float::tests::from_f64_f32_matches_the_hardware_rounding ... ok
 
-test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
 
      Running tests/balance.rs (target/debug/build/ricemath-energy-basic/63643e5391233cd9/out/balance-63643e5391233cd9)
 
 running 6 tests
 test f32_agrees_with_f64 ... ok
 test invalid_inputs_are_named_in_argument_order ... ok
-test nonfinite_results_give_no_value ... ok
 test inverse_and_zero_identities ... ok
+test nonfinite_results_give_no_value ... ok
 test replay_f32 ... ok
 test replay_f64 ... ok
 
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.14s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
 
      Running tests/batch.rs (target/debug/build/ricemath-energy-basic/06c30ce894768c5a/out/batch-06c30ce894768c5a)
 
 running 4 tests
-test wrong_length_errors_and_writes_nothing ... ok
 test dispatch_matches_processor_and_feature ... ok
+test wrong_length_errors_and_writes_nothing ... ok
 test lanes_equal_scalar_f64 ... ok
 test lanes_equal_scalar_f32 ... ok
 
@@ -903,36 +903,36 @@ test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 running 1 test
 test routes_o_x_p ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
 
      Running tests/daily.rs (target/debug/build/ricemath-energy-basic/98363c5519d5f305/out/daily-98363c5519d5f305)
 
 running 7 tests
-test f32_agrees_with_f64 ... ok
-test heating_minus_cooling_is_base_minus_mean ... ok
-test inputs_are_checked_in_order ... ok
 test met_office_against_mean ... ok
+test inputs_are_checked_in_order ... ok
+test heating_minus_cooling_is_base_minus_mean ... ok
 test met_office_cases_join ... ok
-test replay_f32 ... ok
+test f32_agrees_with_f64 ... ok
 test replay_f64 ... ok
+test replay_f32 ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
 
      Running tests/doc_examples.rs (target/debug/build/ricemath-energy-basic/16d4c19e482e981d/out/doc_examples-16d4c19e482e981d)
 
 running 15 tests
 test air_leakage_from_stack_and_wind_pressure_block_1 ... ok
 test balance_temperature_and_degree_day_energy_block_1 ... ok
-test blower_door_power_law_fit_block_1 ... ok
 test building_rc_thermal_model_block_1 ... ok
 test daily_heating_and_cooling_degree_days_block_1 ... ok
 test degree_days_from_hourly_and_daily_temperatures_block_1 ... ok
 test infiltration_and_air_changes_per_hour_block_1 ... ok
+test blower_door_power_law_fit_block_1 ... ok
 test monthly_degree_days_erbs_block_1 ... ok
 test package_and_repository_metadata_meet_search_limits ... ok
+test readme_rust_blocks_match_runnable_examples ... ok
 test readme_quick_start_block_1 ... ok
 test readme_fits_the_narrow_column ... ok
-test readme_rust_blocks_match_runnable_examples ... ok
 test readme_has_ordered_sections_and_complete_root_function_index ... ok
 test guide_pages_have_sections_and_matching_runnable_blocks ... ok
 test readme_and_guide_links_resolve_and_index_covers_tasks ... ok
@@ -942,26 +942,26 @@ test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
      Running tests/fit.rs (target/debug/build/ricemath-energy-basic/916679fa0166efa8/out/fit-916679fa0166efa8)
 
 running 7 tests
-test exact_power_law_recovers_c_n_and_r2 ... ok
-test rejected_inputs ... ok
 test f32_agrees_with_f64 ... ok
+test rejected_inputs ... ok
+test exact_power_law_recovers_c_n_and_r2 ... ok
 test reversed_points_match ... ok
 test scaling_flows_keeps_n_and_doubles_c ... ok
-test replay_f64 ... ok
 test replay_f32 ... ok
+test replay_f64 ... ok
 
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
+test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
 
      Running tests/fn_docs.rs (target/debug/build/ricemath-energy-basic/fd7e5ac1297258e1/out/fn_docs-fd7e5ac1297258e1)
 
 running 5 tests
 test given_example_headings_when_checked_then_do_not_count_as_sections ... ok
-test given_attributes_and_non_items_when_checked_then_only_checks_public_items ... ok
 test given_crate_when_checker_runs_then_all_public_functions_pass ... ok
+test given_attributes_and_non_items_when_checked_then_only_checks_public_items ... ok
 test given_missing_sections_when_checked_then_reports_location_and_all_sections ... ok
 test given_result_when_checked_then_requires_errors_only_for_return_type ... ok
 
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.35s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
 
      Running tests/hitchin.rs (target/debug/build/ricemath-energy-basic/9bc1c2d79f644519/out/hitchin-9bc1c2d79f644519)
 
@@ -980,14 +980,14 @@ test sign_stack_scaling_and_air_change_identities ... ok
 test replay_f64 ... ok
 test replay_f32 ... ok
 
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
+test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
 
      Running tests/iso13790.rs (target/debug/build/ricemath-energy-basic/a222618d1a833c88/out/iso13790-a222618d1a833c88)
 
 running 3 tests
 test demand_reaches_set_point_and_bad_inputs_are_named ... ok
-test replay_f32 ... ok
 test replay_f64 ... ok
+test replay_f32 ... ok
 
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
@@ -995,26 +995,26 @@ test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 8 tests
 test f32_agrees_with_f64 ... ok
-test inputs_are_checked_in_order ... ok
 test heating_minus_cooling_is_days_times_gap ... ok
+test inputs_are_checked_in_order ... ok
 test large_gap_is_the_full_degree_days ... ok
 test sigma_zero_is_invalid ... ok
 test value_rises_with_base ... ok
 test replay_f64 ... ok
 test replay_f32 ... ok
 
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
 
      Running tests/mutants_1_float_daily.rs (target/debug/build/ricemath-energy-basic/f4ff26d9dac7549d/out/mutants_1_float_daily-f4ff26d9dac7549d)
 
 running 7 tests
 test float_sin_cos_is_nan_are_real ... ok
-test mean_methods_return_positive_zero_for_a_negative_zero_gap ... ok
-test power_law_fit_degenerate_inputs ... ok
 test power_law_flow_zero_pressure_is_positive_zero ... ok
-test rc1_accepts_a_longer_output_and_rejects_a_shorter_one ... ok
+test power_law_fit_degenerate_inputs ... ok
+test mean_methods_return_positive_zero_for_a_negative_zero_gap ... ok
 test two_node_without_a_path_outside_has_no_value ... ok
 test power_law_fit_r_squared_never_exceeds_one ... ok
+test rc1_accepts_a_longer_output_and_rejects_a_shorter_one ... ok
 
 test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
@@ -1029,12 +1029,12 @@ test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fini
 
 running 11 tests
 test decay_series_with_outdoor_level ... ok
-test flow_at_zero_pressure_is_positive_zero ... ok
 test neutral_level_all_zero_coefficients_has_no_value ... ok
+test flow_at_zero_pressure_is_positive_zero ... ok
 test neutral_level_stops_at_tolerance_below_root ... ok
 test neutral_level_with_lowest_leak_last ... ok
-test regression_r_squared_not_above_one ... ok
 test temperature_bins_overflow_checks ... ok
+test regression_r_squared_not_above_one ... ok
 test variable_base_fit_accepts_two_steps ... ok
 test variable_base_fit_avoids_no_spread_region ... ok
 test variable_base_fit_grid_position ... ok
@@ -1045,9 +1045,9 @@ test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
      Running tests/mutants_4_fit_power_law.rs (target/debug/build/ricemath-energy-basic/9dc10fc46ce66970/out/mutants_4_fit_power_law-9dc10fc46ce66970)
 
 running 3 tests
-test variable_base_fit_window_stays_below_base_hi ... ok
 test variable_base_fit_moves_away_from_no_spread ... ok
 test variable_base_fit_tie_keeps_first_grid_base ... ok
+test variable_base_fit_window_stays_below_base_hi ... ok
 
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
@@ -1057,7 +1057,7 @@ running 2 tests
 test route_p_properties ... ok
 test fixture_routes ... ok
 
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
+test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
      Running tests/power_law.rs (target/debug/build/ricemath-energy-basic/310647644d14ddad/out/power_law-310647644d14ddad)
 
@@ -1066,8 +1066,8 @@ test f32_agrees_with_f64 ... ok
 test inputs_are_checked_in_order ... ok
 test flow_is_odd_in_dp ... ok
 test later_inputs_and_overflow ... ok
-test negative_sum_and_bad_exponent ... ok
 test leakage_area_half_exponent_is_orifice ... ok
+test negative_sum_and_bad_exponent ... ok
 test stack_pressure_zero_when_temperatures_match ... ok
 test superpose_with_zero_wind_is_stack ... ok
 test replay_f64 ... ok
@@ -1078,21 +1078,21 @@ test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; fin
      Running tests/rc1.rs (target/debug/build/ricemath-energy-basic/640aaf89256ee45d/out/rc1-640aaf89256ee45d)
 
 running 6 tests
-test inputs_are_checked_in_order ... ok
 test f32_agrees_with_f64 ... ok
-test setpoint_and_steady_state ... ok
+test inputs_are_checked_in_order ... ok
 test two_steps_equal_one_double_step ... ok
-test replay_f32 ... ok
+test setpoint_and_steady_state ... ok
 test replay_f64 ... ok
+test replay_f32 ... ok
 
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
+test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
 
      Running tests/rc1_series.rs (target/debug/build/ricemath-energy-basic/e4bcee7c82ed0286/out/rc1_series-e4bcee7c82ed0286)
 
 running 3 tests
 test route_p_and_errors ... ok
-test oracle_replay_f64 ... ok
 test oracle_replay_f32 ... ok
+test oracle_replay_f64 ... ok
 
 test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
@@ -1105,20 +1105,20 @@ test f32_agrees_with_f64 ... ok
 test long_step_reaches_steady_state ... ok
 test route_p_errors ... ok
 test two_steps_equal_one_double_step ... ok
-test replay_f32 ... ok
 test replay_f64 ... ok
+test replay_f32 ... ok
 
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
 
      Running tests/rc2_series.rs (target/debug/build/ricemath-energy-basic/a8ede362e037bac9/out/rc2_series-a8ede362e037bac9)
 
 running 4 tests
-test validates_lengths_values_and_output_atomically ... ok
 test constant_inputs_approach_steady_and_steps_match ... ok
-test replay_f32 ... ok
+test validates_lengths_values_and_output_atomically ... ok
 test replay_f64 ... ok
+test replay_f32 ... ok
 
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.33s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.90s
 
      Running tests/rc_network.rs (target/debug/build/ricemath-energy-basic/24c2bf0d6c10d01b/out/rc_network-24c2bf0d6c10d01b)
 
@@ -1128,7 +1128,7 @@ test two_nodes_equal_the_two_node_model ... ok
 test replay_f32 ... ok
 test replay_f64 ... ok
 
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
      Running tests/readme_for_users.rs (target/debug/build/ricemath-energy-basic/b83714ebef27371a/out/readme_for_users-b83714ebef27371a)
 
@@ -1142,2264 +1142,23 @@ test no_repository_work_text ... ok
 test sections_are_in_order ... ok
 test each_example_runs_and_prints_the_text_block ... ok
 
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 7.95s
+test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.51s
 
      Running tests/release.rs (target/debug/build/ricemath-energy-basic/753bc4ff768c80d3/out/release-753bc4ff768c80d3)
 
 running 1 test
 test release_version_and_readme_list_all_public_functions ... ok
 
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
+test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
 
      Running tests/replay_guard.rs (target/debug/build/ricemath-energy-basic/097c2524f0913a12/out/replay_guard-097c2524f0913a12)
 
 running 9 tests
-test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
-test replay_rejects_a_missing_input_check - should panic ... ok
 test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
 test replay_rejects_a_wrong_error_name - should panic ... ok
-test replay_rejects_the_plain_form_of_the_setpoint_heat - should panic ... ok
-test hard_cases_have_rows ... ok
-test fixture_files_are_complete ... ok
-test oracle_passes_replay_f32 ... ok
-test oracle_passes_replay_f64 ... ok
-
-test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.75s
-
-     Running tests/series.rs (target/debug/build/ricemath-energy-basic/5f29f77cc53871d2/out/series-5f29f77cc53871d2)
-
-running 7 tests
-test empty_slices_and_reversed_days_are_invalid ... ok
-test equal_hours_give_the_difference_to_the_base ... ok
-test heating_minus_cooling_is_base_minus_mean ... ok
-test f32_agrees_with_f64_for_31_days ... ok
-test sum_over_one_day_equals_the_daily_function ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
-
-     Running tests/sine.rs (target/debug/build/ricemath-energy-basic/922629d0c78f31e0/out/sine-922629d0c78f31e0)
-
-running 7 tests
-test f32_agrees_with_f64_at_same_inputs ... ok
-test repeated_minimum_matches_single_within_two_ulp ... ok
-test invalid_inputs_report_first_argument_in_order ... ok
-test outside_and_at_endpoints_equal_mean_method ... ok
-test heating_minus_cooling_is_base_minus_mean ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
-
-     Running tests/sine_cutoff.rs (target/debug/build/ricemath-energy-basic/7450a4a06405abe5/out/sine_cutoff-7450a4a06405abe5)
-
-running 4 tests
-test cutoff_outside_range ... ok
-test ordering_continuity_and_double_average ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/sverif.rs (target/debug/build/ricemath-energy-basic/3981f2af477473b4/out/sverif-3981f2af477473b4)
-
-running 33 tests
-test balance_overflow_is_no_value ... ok
-test balance_range_ends_match_the_range_note ... ok
-test both_error_variants_are_reachable_with_text ... ok
-test degree_day_energy_and_ua_round_trip ... ok
-test degree_day_energy_is_monotone ... ok
-test erbs_is_continuous_in_h_and_hdd_minus_cdd_is_exact ... ok
-test every_float_argument_edge_values_follow_the_range_note ... ok
-test fit_of_equal_pressures_is_no_value_and_exact_data_is_exact ... ok
-test daily_methods_are_non_negative_and_hdd_minus_cdd_is_base_minus_mean ... ok
-test constant_day_gives_the_positive_part_for_every_method ... ok
-test fixture_replay_helper_accepts_the_mean_method ... ok
-test infiltration_flows_are_monotone_in_wind_ela_and_temperature_difference ... ok
-test empty_slices_and_inverted_day_name_the_input ... ok
-test every_oracle_function_has_three_to_six_fresh_sets_per_variant ... ok
-test each_binding_surface_matches_the_header_arity ... ok
-test daily_methods_are_monotone_in_base ... ok
-test every_spec_function_exists_in_src_and_in_each_binding ... ok
-test met_office_has_no_jump_beside_each_case_switch ... ok
-test n_range_ends_in_power_law_and_infiltration ... ok
-test nan_and_inf_name_the_argument ... ok
-test neutral_level_errors_name_the_argument_or_are_no_value ... ok
-test rc1_zero_step_two_steps_and_round_trip ... ok
-test sine_just_below_t_max_is_small_and_stable ... ok
-test power_law_and_leakage_area_are_inverse_at_the_reference_pressure ... ok
-test two_node_stiff_cases_are_finite_or_name_the_argument ... ok
-test wind_profile_is_the_identity_at_the_reference_height ... ok
-test wind_profile_roughness_and_overflow_errors ... ok
-test series_functions_match_the_daily_methods ... ok
-test superposition_stack_and_wind_identities ... ok
-test no_test_tolerance_is_wider_than_the_largest_fixture_k ... ok
-test spec_signatures_are_all_in_src ... ok
-test fresh_points_f32 ... ok
-test fresh_points_f64 ... ok
-
-test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.85s
-
-     Running tests/tracer_gas.rs (target/debug/build/ricemath-energy-basic/8e495e0739903fff/out/tracer_gas-8e495e0739903fff)
-
-running 7 tests
-test rising_series_gives_a_negative_rate ... ok
-test route_p_exact_decay_gives_the_rate_back ... ok
-test route_p_decay_is_additive_over_equal_steps ... ok
-test route_p_two_point_series_equals_two_point_decay ... ok
-test series_input_errors_by_name ... ok
-test fixture_routes_f64 ... ok
-test fixture_routes_f32 ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/triangle.rs (target/debug/build/ricemath-energy-basic/0a73d05e77cc3b8f/out/triangle-0a73d05e77cc3b8f)
-
-running 4 tests
-test route_p_f32 ... ok
-test route_p_f64 ... ok
-test routes_o_x_f32 ... ok
-test routes_o_x_f64 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-
-     Running tests/validation_report.rs (target/debug/build/ricemath-energy-basic/c7cf6fbe7b0dbd11/out/validation_report-c7cf6fbe7b0dbd11)
-
-running 3 tests
-test every_fixture_row_has_the_same_k ... ok
-test report_equals_the_committed_file ... ok
-test worst_is_within_k_and_every_row_is_counted ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.98s
-
-     Running tests/variable_base.rs (target/debug/build/ricemath-energy-basic/7a70d408d3e9b082/out/variable_base-7a70d408d3e9b082)
-
-running 4 tests
-test route_p_f64 ... ok
-test route_p_f32 ... ok
-test routes_o_x_f32 ... ok
-test routes_o_x_f64 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
-
-     Running tests/wind_profile.rs (target/debug/build/ricemath-energy-basic/2f7eefbc95c95e1a/out/wind_profile-2f7eefbc95c95e1a)
-
-running 3 tests
-test route_p_identities_and_square_scaling ... ok
-test fixture_routes_f64 ... ok
-test fixture_routes_f32 ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running unittests src/lib.rs (target/debug/build/ricemath-energy-basic-capi/36f3500694a3c7bc/out/ricemath_energy_basic_capi-36f3500694a3c7bc)
-
-running 70 tests
-test tests::core_fault_details ... ok
-test tests::exact_values ... ok
-test tests::export_narrow::ach_from_constant_injection ... ok
-test tests::export_narrow::ach_from_decay ... ok
-test tests::export_narrow::ach_from_decay_series ... ok
-test tests::export_narrow::cdd_double_triangle ... ok
-test tests::export_narrow::cdd_monthly_hitchin ... ok
-test tests::export_narrow::cdd_single_triangle ... ok
-test tests::export_narrow::degree_day_regression ... ok
-test tests::export_narrow::degree_days_hitchin_months ... ok
-test tests::export_narrow::hdd_double_triangle ... ok
-test tests::export_narrow::hdd_monthly_hitchin ... ok
-test tests::export_narrow::hdd_single_triangle ... ok
-test tests::export_wide::ach_from_constant_injection ... ok
-test tests::export_wide::ach_from_decay ... ok
-test tests::export_narrow::variable_base_fit ... ok
-test tests::export_wide::ach_from_decay_series ... ok
-test tests::export_wide::cdd_double_triangle ... ok
-test tests::export_wide::cdd_monthly_hitchin ... ok
-test tests::export_wide::cdd_single_triangle ... ok
-test tests::export_wide::degree_day_regression ... ok
-test tests::export_wide::degree_days_hitchin_months ... ok
-test tests::export_wide::hdd_double_triangle ... ok
-test tests::export_wide::hdd_monthly_hitchin ... ok
-test tests::export_wide::hdd_single_triangle ... ok
-test tests::errors_preserve_output ... ok
-test tests::export_wide::variable_base_fit ... ok
-test tests::general_f32::layouts ... ok
-test tests::general_f32::nulls_precede_core_checks ... ok
-test tests::error_metadata_and_version ... ok
-test tests::general_f64::errors_preserve_outputs_and_details ... ok
-test tests::general_f32::bits_match_core ... ok
-test tests::general_f64::bits_match_core ... ok
-test tests::detail_layout ... ok
-test tests::general_f64::nulls_precede_core_checks ... ok
-test tests::details_f32 ... ok
-test tests::null_outputs_precede_input_checks ... ok
-test tests::panic_details ... ok
-test tests::concurrent_details ... ok
-test tests::remaining_narrow::bin_energy ... ok
-test tests::remaining_narrow::degree_days_from_bins ... ok
-test tests::remaining_narrow::neutral_level ... ok
-test tests::remaining_narrow::rc1_heat_for_setpoints ... ok
-test tests::remaining_narrow::rc1_simulate ... ok
-test tests::general_f64::layouts ... ok
-test tests::remaining_narrow::temperature_bins ... ok
-test tests::remaining_narrow::stack_flows ... ok
-test tests::remaining_narrow::two_node_simulate ... ok
-test tests::remaining_narrow::wind_pressure_at_height ... ok
-test tests::remaining_narrow::wind_speed_log_law ... ok
-test tests::remaining_narrow::wind_speed_power_law ... ok
-test tests::remaining_narrow::wind_speed_site ... ok
-test tests::remaining_wide::bin_energy ... ok
-test tests::remaining_wide::degree_days_from_bins ... ok
-test tests::remaining_wide::rc1_heat_for_setpoints ... ok
-test tests::remaining_wide::rc1_simulate ... ok
-test tests::remaining_wide::temperature_bins ... ok
-test tests::remaining_wide::stack_flows ... ok
-test tests::remaining_wide::two_node_simulate ... ok
-test tests::remaining_wide::wind_pressure_at_height ... ok
-test tests::remaining_wide::wind_speed_log_law ... ok
-test tests::remaining_wide::wind_speed_power_law ... ok
-test tests::remaining_wide::wind_speed_site ... ok
-test tests::details_f64 ... ok
-test tests::scalar_bits_match_core ... ok
-test tests::text_truncation ... ok
-test tests::slice_length_accepts_exact_byte_limit ... ok
-test tests::slice_length_rejects_excess_bytes_and_multiplication_overflow ... ok
-test tests::general_f32::errors_preserve_outputs_and_details ... ok
-test tests::remaining_wide::neutral_level ... ok
-
-test result: ok. 70 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
-
-     Running tests/c_release_workflow.rs (target/debug/build/ricemath-energy-basic-capi/8df5367159015049/out/c_release_workflow-8df5367159015049)
-
-running 3 tests
-test page_describes_prebuilt_archives_and_checksum_verification ... ok
-test workflow_builds_five_targets_and_releases_only_tag_pushes ... ok
-test workflow_check_rejects_manual_release_and_unpinned_actions ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/mutants_1_slice_length.rs (target/debug/build/ricemath-energy-basic-capi/cb32634cdcf5dc36/out/mutants_1_slice_length-cb32634cdcf5dc36)
-
-running 3 tests
-test short_slices_f32_match_core ... ok
-test packed_status_kinds_have_exact_names ... ok
-test short_slices_f64_match_core ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-
-     Running tests/page_examples.rs (target/debug/build/ricemath-energy-basic-capi/e9b761e3ddb1f7a3/out/page_examples-e9b761e3ddb1f7a3)
-
-running 1 test
-test page_examples_print_what_the_page_shows ... ok
-
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.14s
-
-     Running tests/replay.rs (target/debug/build/ricemath-energy-basic-capi/b5a415cfec5e0f1e/out/replay-b5a415cfec5e0f1e)
-
-running 6 tests
-test added_narrow::replay_added_exports ... ok
-test added_wide::replay_added_exports ... ok
-test wide::replay_all_fixtures ... ok
-test narrow::replay_all_fixtures ... ok
-test remaining_narrow::replay_requested_exports ... ok
-test remaining_wide::replay_requested_exports ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 3.78s
-
-     Running tests/threads.rs (target/debug/build/ricemath-energy-basic-capi/d750313305b13632/out/threads-d750313305b13632)
-
-running 1 test
-test concurrent_calls_match_serial ... ok
-
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/x24.rs (target/debug/build/ricemath-energy-basic-capi/d9be484538795b49/out/x24-d9be484538795b49)
-
-running 6 tests
-test wide::rc_network_rejects_bad_calls ... ok
-test narrow::iso13790_rows_match_core ... ok
-test wide::iso13790_rows_match_core ... ok
-test wide::rc_network_rows_match_core ... ok
-test narrow::rc_network_rejects_bad_calls ... ok
-test narrow::rc_network_rows_match_core ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
-
-     Running unittests src/lib.rs (target/debug/build/ricemath-energy-basic-wasm/d6bfbd8495dab21b/out/ricemath_energy_basic_wasm-d6bfbd8495dab21b)
-
-running 36 tests
-test tests::air_changes_per_hour ... ok
-test tests::balance_point ... ok
-test tests::bad_calls_clear_results_and_explain_fault ... ok
-test tests::cdd_double_sine ... ok
-test tests::cdd_double_sine_horizontal ... ok
-test tests::cdd_double_sine_vertical ... ok
-test tests::cdd_mean ... ok
-test tests::cdd_monthly_erbs ... ok
-test tests::cdd_single_sine ... ok
-test tests::cdd_single_sine_horizontal ... ok
-test tests::cdd_single_sine_vertical ... ok
-test tests::degree_day_energy ... ok
-test tests::enhanced_flow ... ok
-test tests::hdd_double_sine ... ok
-test tests::hdd_mean ... ok
-test tests::hdd_met_office ... ok
-test tests::hdd_monthly_erbs ... ok
-test tests::hdd_single_sine ... ok
-test tests::hdd_single_triangle ... ok
-test tests::leakage_area ... ok
-test tests::power_law_flow ... ok
-test tests::rc1_heat_for_setpoint ... ok
-test tests::rc1_steady ... ok
-test tests::rc1_step ... ok
-test tests::rc1_time_constant ... ok
-test tests::sherman_grimsrud_flow ... ok
-test tests::stack_pressure ... ok
-test tests::superpose_flows ... ok
-test tests::ua_from_energy ... ok
-test tests::c_error_detail_and_state_reset ... ok
-test tests::cdd_met_office ... ok
-test tests::wind_pressure ... ok
-test tests::network_slice_selector_bits_match_core ... ok
-test tests::extended_call_errors_and_empty_slices ... ok
-test tests::c_example_results_match_document ... ok
-test tests::names_layout_status_and_version ... ok
-
-test result: ok. 36 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-
-   Doc-tests ricemath_energy_basic
-
-running 74 tests
-test src/batch.rs - batch::air_changes_per_hour_batch (line 217) ... ok
-test src/balance.rs - balance::balance_point (line 63) ... ok
-test src/batch/kernel.rs - batch::kernel::batch_kernel (line 18) ... ok
-test src/batch.rs - batch::ua_from_energy_batch (line 181) ... ok
-test src/balance.rs - balance::degree_day_energy (line 105) ... ok
-test src/balance.rs - balance::ua_from_energy (line 149) ... ok
-test src/batch.rs - batch::degree_day_energy_batch (line 144) ... ok
-test src/batch.rs - batch::balance_point_batch (line 107) ... ok
-test src/daily.rs - daily::cdd_double_triangle (line 124) ... ok
-test src/daily.rs - daily::cdd_mean (line 209) ... ok
-test src/daily.rs - daily::cdd_single_triangle (line 82) ... ok
-test src/daily.rs - daily::hdd_double_triangle (line 100) ... ok
-test src/daily.rs - daily::cdd_met_office (line 301) ... ok
-test src/fit.rs - fit::power_law_fit (line 77) ... ok
-test src/daily.rs - daily::hdd_met_office (line 250) ... ok
-test src/daily.rs - daily::hdd_single_triangle (line 66) ... ok
-test src/daily.rs - daily::hdd_mean (line 172) ... ok
-test src/fit.rs - fit::degree_day_regression (line 256) ... ok
-test src/fit.rs - fit::variable_base_fit (line 319) ... ok
-test src/infiltration.rs - infiltration::ach_from_constant_injection (line 358) ... ok
-test src/infiltration.rs - infiltration::ach_from_decay (line 233) ... ok
-test src/infiltration.rs - infiltration::ach_from_decay_series (line 283) ... ok
-test src/infiltration.rs - infiltration::enhanced_flow (line 122) ... ok
-test src/infiltration.rs - infiltration::air_changes_per_hour (line 187) ... ok
-test src/iso13790.rs - iso13790::iso13790_5r1c_demand_cn (line 248) ... ok
-test src/infiltration.rs - infiltration::sherman_grimsrud_flow (line 70) ... ok
-test src/iso13790.rs - iso13790::iso13790_5r1c_step_cn (line 149) ... ok
-test src/iso13790.rs - iso13790::iso13790_5r1c_step_exact (line 201) ... ok
-test src/lib.rs - (line 24) ... ok
-test src/iso13790.rs - iso13790::iso13790_gain_split (line 295) ... ok
-test src/monthly.rs - monthly::cdd_monthly_hitchin (line 178) ... ok
-test src/monthly.rs - monthly::degree_days_hitchin_months (line 193) ... ok
-test src/monthly.rs - monthly::cdd_monthly_erbs (line 117) ... ok
-test src/monthly.rs - monthly::hdd_monthly_erbs (line 74) ... ok
-test src/monthly.rs - monthly::hdd_monthly_hitchin (line 164) ... ok
-test src/power_law.rs - power_law::leakage_area (line 350) ... ok
-test src/power_law.rs - power_law::power_law_flow (line 299) ... ok
-test src/power_law.rs - power_law::neutral_level (line 441) ... ok
-test src/power_law.rs - power_law::stack_flows (line 514) ... ok
-test src/power_law.rs - power_law::superpose_flows (line 396) ... ok
-test src/power_law.rs - power_law::wind_pressure_at_height (line 255) ... ok
-test src/power_law.rs - power_law::stack_pressure (line 68) ... ok
-test src/power_law.rs - power_law::wind_pressure (line 115) ... ok
-test src/power_law.rs - power_law::wind_speed_power_law (line 150) ... ok
-test src/power_law.rs - power_law::wind_speed_log_law (line 178) ... ok
-test src/rc1.rs - rc1::rc1_heat_for_setpoint (line 158) ... ok
-test src/power_law.rs - power_law::wind_speed_site (line 212) ... ok
-test src/rc1.rs - rc1::rc1_steady (line 79) ... ok
-test src/rc1.rs - rc1::rc1_heat_for_setpoints (line 285) ... ok
-test src/rc1.rs - rc1::rc1_step (line 115) ... ok
-test src/rc1.rs - rc1::rc1_time_constant (line 47) ... ok
-test src/rc1.rs - rc1::rc1_simulate (line 207) ... ok
-test src/rc2.rs - rc2::two_node_simulate (line 289) ... ok
-test src/rc_network.rs - rc_network::rc_network_steady (line 249) ... ok
-test src/rc2.rs - rc2::two_node_step (line 222) ... ok
-test src/rc2.rs - rc2::two_node_steady (line 134) ... ok
-test src/rc2.rs - rc2::two_node_time_constants (line 180) ... ok
-test src/rc_network.rs - rc_network::rc_network_time_constants (line 285) ... ok
-test src/rc_network.rs - rc_network::rc_network_step_cn (line 390) ... ok
-test src/rc_network.rs - rc_network::rc_network_step_exact (line 326) ... ok
-test src/series.rs - series::degree_days_from_bins (line 240) ... ok
-test src/series.rs - series::bin_energy (line 273) ... ok
-test src/series.rs - series::temperature_bins (line 196) ... ok
-test src/series.rs - series::hdd_hourly (line 61) ... ok
-test src/sine.rs - sine::cdd_double_sine (line 220) ... ok
-test src/sine.rs - sine::cdd_double_sine_horizontal (line 358) ... ok
-test src/series.rs - series::cdd_hourly (line 93) ... ok
-test src/sine.rs - sine::cdd_double_sine_vertical (line 400) ... ok
-test src/sine.rs - sine::cdd_single_sine (line 151) ... ok
-test src/sine.rs - sine::cdd_single_sine_vertical (line 320) ... ok
-test src/sine.rs - sine::cdd_single_sine_horizontal (line 281) ... ok
-test src/series.rs - series::degree_day_sum (line 126) ... ok
-test src/sine.rs - sine::hdd_single_sine (line 118) ... ok
-test src/sine.rs - sine::hdd_double_sine (line 185) ... ok
-
-test result: ok. 74 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
-
-all doctests ran in 1.11s; merged doctests compilation took 1.08s
-   Doc-tests ricemath_energy_basic_capi
-
-running 0 tests
-
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-   Doc-tests ricemath_energy_basic_wasm
-
-running 0 tests
-
-test result: ok. 0 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-
-== SIMD: AVX2 dispatch, scalar fallback, and lint checks
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 1.30s
-     Running unittests src/lib.rs (target/debug/build/ricemath-energy-basic/d729b8333a871137/out/ricemath_energy_basic-d729b8333a871137)
-
-running 18 tests
-test daily::tests::heating_minus_cooling_is_base_minus_mean ... ok
-test daily::tests::errors ... ok
-test daily::tests::cases_of_the_met_office_method ... ok
-test float::tests::conversions_constants_and_flags ... ok
-test float::tests::libm_functions_are_used ... ok
-test rc1::tests::errors ... ok
-test rc1::tests::step_limits ... ok
-test error::tests::checks ... ok
-test simd::batch_cases::dispatch_matches_processor_and_feature ... ok
-test error::tests::days_and_values ... ok
-test tests::version_is_set ... ok
-test rc2::mutant_tests::diff_exp_at_delta_one_uses_the_difference_of_exponentials ... ok
-test simd::batch_cases::wrong_length_errors_and_writes_nothing ... ok
-test error::tests::errors_display ... ok
-test float::tests::from_f64_f32_matches_the_hardware_rounding ... ok
-test simd::batch_cases::lanes_equal_scalar_f32 ... ok
-test simd::tests::forced_scalar_matches_all_batch_lanes ... ok
-test simd::batch_cases::lanes_equal_scalar_f64 ... ok
-
-test result: ok. 18 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
-
-     Running tests/balance.rs (target/debug/build/ricemath-energy-basic/7d98838f25365ed3/out/balance-7d98838f25365ed3)
-
-running 6 tests
-test f32_agrees_with_f64 ... ok
-test invalid_inputs_are_named_in_argument_order ... ok
-test inverse_and_zero_identities ... ok
-test nonfinite_results_give_no_value ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
-
-     Running tests/batch.rs (target/debug/build/ricemath-energy-basic/f115705ea4c6b628/out/batch-f115705ea4c6b628)
-
-running 4 tests
-test dispatch_matches_processor_and_feature ... ok
-test wrong_length_errors_and_writes_nothing ... ok
-test lanes_equal_scalar_f32 ... ok
-test lanes_equal_scalar_f64 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
-
-     Running tests/benchmarks_doc.rs (target/debug/build/ricemath-energy-basic/ac2180dd912534a2/out/benchmarks_doc-ac2180dd912534a2)
-
-running 3 tests
-test readme_shows_feature_and_same_bits ... ok
-test doc_has_header_and_command ... ok
-test table_has_three_measurements_for_each_function ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
-
-     Running tests/bins.rs (target/debug/build/ricemath-energy-basic/f4665bc7f9bd3733/out/bins-f4665bc7f9bd3733)
-
-running 1 test
-test routes_o_x_p ... ok
-
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
-
-     Running tests/daily.rs (target/debug/build/ricemath-energy-basic/3285926475696b82/out/daily-3285926475696b82)
-
-running 7 tests
-test f32_agrees_with_f64 ... ok
-test heating_minus_cooling_is_base_minus_mean ... ok
-test met_office_against_mean ... ok
-test met_office_cases_join ... ok
-test inputs_are_checked_in_order ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
-
-     Running tests/doc_examples.rs (target/debug/build/ricemath-energy-basic/6f8c675a996ba0d4/out/doc_examples-6f8c675a996ba0d4)
-
-running 15 tests
-test air_leakage_from_stack_and_wind_pressure_block_1 ... ok
-test balance_temperature_and_degree_day_energy_block_1 ... ok
-test blower_door_power_law_fit_block_1 ... ok
-test building_rc_thermal_model_block_1 ... ok
-test daily_heating_and_cooling_degree_days_block_1 ... ok
-test degree_days_from_hourly_and_daily_temperatures_block_1 ... ok
-test infiltration_and_air_changes_per_hour_block_1 ... ok
-test monthly_degree_days_erbs_block_1 ... ok
-test package_and_repository_metadata_meet_search_limits ... ok
-test readme_quick_start_block_1 ... ok
-test readme_rust_blocks_match_runnable_examples ... ok
-test readme_fits_the_narrow_column ... ok
-test readme_has_ordered_sections_and_complete_root_function_index ... ok
-test guide_pages_have_sections_and_matching_runnable_blocks ... ok
-test readme_and_guide_links_resolve_and_index_covers_tasks ... ok
-
-test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
-
-     Running tests/fit.rs (target/debug/build/ricemath-energy-basic/039a5bf80e4d603f/out/fit-039a5bf80e4d603f)
-
-running 7 tests
-test exact_power_law_recovers_c_n_and_r2 ... ok
-test rejected_inputs ... ok
-test scaling_flows_keeps_n_and_doubles_c ... ok
-test reversed_points_match ... ok
-test f32_agrees_with_f64 ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
-
-     Running tests/fn_docs.rs (target/debug/build/ricemath-energy-basic/9d3cd89a737341be/out/fn_docs-9d3cd89a737341be)
-
-running 5 tests
-test given_example_headings_when_checked_then_do_not_count_as_sections ... ok
-test given_attributes_and_non_items_when_checked_then_only_checks_public_items ... ok
-test given_crate_when_checker_runs_then_all_public_functions_pass ... ok
-test given_missing_sections_when_checked_then_reports_location_and_all_sections ... ok
-test given_result_when_checked_then_requires_errors_only_for_return_type ... ok
-
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.38s
-
-     Running tests/hitchin.rs (target/debug/build/ricemath-energy-basic/3cf92624aafc9590/out/hitchin-3cf92624aafc9590)
-
-running 2 tests
-test properties_and_months ... ok
-test references ... ok
-
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/infiltration.rs (target/debug/build/ricemath-energy-basic/e6417ab44edaeb6d/out/infiltration-e6417ab44edaeb6d)
-
-running 5 tests
-test f32_agrees_with_f64 ... ok
-test input_order_and_overflow_errors ... ok
-test sign_stack_scaling_and_air_change_identities ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
-
-     Running tests/iso13790.rs (target/debug/build/ricemath-energy-basic/34de93375051bf8d/out/iso13790-34de93375051bf8d)
-
-running 3 tests
-test demand_reaches_set_point_and_bad_inputs_are_named ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-
-     Running tests/monthly.rs (target/debug/build/ricemath-energy-basic/342648922b830a61/out/monthly-342648922b830a61)
-
-running 8 tests
-test f32_agrees_with_f64 ... ok
-test heating_minus_cooling_is_days_times_gap ... ok
-test inputs_are_checked_in_order ... ok
-test large_gap_is_the_full_degree_days ... ok
-test sigma_zero_is_invalid ... ok
-test value_rises_with_base ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
-
-     Running tests/mutants_1_float_daily.rs (target/debug/build/ricemath-energy-basic/e6ff3ade70f4a61b/out/mutants_1_float_daily-e6ff3ade70f4a61b)
-
-running 7 tests
-test mean_methods_return_positive_zero_for_a_negative_zero_gap ... ok
-test float_sin_cos_is_nan_are_real ... ok
-test power_law_flow_zero_pressure_is_positive_zero ... ok
-test two_node_without_a_path_outside_has_no_value ... ok
-test power_law_fit_degenerate_inputs ... ok
-test power_law_fit_r_squared_never_exceeds_one ... ok
-test rc1_accepts_a_longer_output_and_rejects_a_shorter_one ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-
-     Running tests/mutants_2_monthly_series.rs (target/debug/build/ricemath-energy-basic/4f3e65ad712295d1/out/mutants_2_monthly_series-4f3e65ad712295d1)
-
-running 1 test
-test cutoff_upper_equal_to_min_uses_arcsine_branch ... ok
-
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
-
-     Running tests/mutants_3_fit_power_law.rs (target/debug/build/ricemath-energy-basic/043de4190c8fed54/out/mutants_3_fit_power_law-043de4190c8fed54)
-
-running 11 tests
-test neutral_level_all_zero_coefficients_has_no_value ... ok
-test decay_series_with_outdoor_level ... ok
-test flow_at_zero_pressure_is_positive_zero ... ok
-test neutral_level_with_lowest_leak_last ... ok
-test neutral_level_stops_at_tolerance_below_root ... ok
-test regression_r_squared_not_above_one ... ok
-test temperature_bins_overflow_checks ... ok
-test variable_base_fit_accepts_two_steps ... ok
-test variable_base_fit_avoids_no_spread_region ... ok
-test variable_base_fit_grid_position ... ok
-test variable_base_fit_kink_far_from_start ... ok
-
-test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
-
-     Running tests/mutants_4_fit_power_law.rs (target/debug/build/ricemath-energy-basic/83e6020f39bccdd0/out/mutants_4_fit_power_law-83e6020f39bccdd0)
-
-running 3 tests
-test variable_base_fit_moves_away_from_no_spread ... ok
-test variable_base_fit_tie_keeps_first_grid_base ... ok
-test variable_base_fit_window_stays_below_base_hi ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/neutral_level.rs (target/debug/build/ricemath-energy-basic/fee2e17657762792/out/neutral_level-fee2e17657762792)
-
-running 2 tests
-test route_p_properties ... ok
-test fixture_routes ... ok
-
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
-
-     Running tests/power_law.rs (target/debug/build/ricemath-energy-basic/1480aff37829d6d8/out/power_law-1480aff37829d6d8)
-
-running 10 tests
-test f32_agrees_with_f64 ... ok
-test flow_is_odd_in_dp ... ok
-test inputs_are_checked_in_order ... ok
-test later_inputs_and_overflow ... ok
-test leakage_area_half_exponent_is_orifice ... ok
-test negative_sum_and_bad_exponent ... ok
-test stack_pressure_zero_when_temperatures_match ... ok
-test superpose_with_zero_wind_is_stack ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
-
-     Running tests/rc1.rs (target/debug/build/ricemath-energy-basic/4db6c666537a140f/out/rc1-4db6c666537a140f)
-
-running 6 tests
-test f32_agrees_with_f64 ... ok
-test inputs_are_checked_in_order ... ok
-test setpoint_and_steady_state ... ok
-test two_steps_equal_one_double_step ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.10s
-
-     Running tests/rc1_series.rs (target/debug/build/ricemath-energy-basic/cb3d1737e7fe4b40/out/rc1_series-cb3d1737e7fe4b40)
-
-running 3 tests
-test route_p_and_errors ... ok
-test oracle_replay_f32 ... ok
-test oracle_replay_f64 ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/rc2.rs (target/debug/build/ricemath-energy-basic/a4b88e0f2f8f2576/out/rc2-a4b88e0f2f8f2576)
-
-running 8 tests
-test decoupled_air_matches_rc1 ... ok
-test dt_zero_keeps_the_state ... ok
-test f32_agrees_with_f64 ... ok
-test long_step_reaches_steady_state ... ok
-test route_p_errors ... ok
-test two_steps_equal_one_double_step ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
-
-     Running tests/rc2_series.rs (target/debug/build/ricemath-energy-basic/b0bcf848478e7465/out/rc2_series-b0bcf848478e7465)
-
-running 4 tests
-test constant_inputs_approach_steady_and_steps_match ... ok
-test validates_lengths_values_and_output_atomically ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.31s
-
-     Running tests/rc_network.rs (target/debug/build/ricemath-energy-basic/b66375edbc9a736d/out/rc_network-b66375edbc9a736d)
-
-running 4 tests
-test bad_networks_are_refused ... ok
-test two_nodes_equal_the_two_node_model ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
-
-     Running tests/readme_for_users.rs (target/debug/build/ricemath-energy-basic/cb8b8179bcd75b0b/out/readme_for_users-cb8b8179bcd75b0b)
-
-running 8 tests
-test introduction_comes_before_install ... ok
-test first_line_is_the_crate_name ... ok
-test languages_line_and_description_come_before_install ... ok
-test no_repository_work_text ... ok
-test sections_are_in_order ... ok
-test footer_and_release_notes_are_present ... ok
-test each_function_section_has_all_parts ... ok
-test each_example_runs_and_prints_the_text_block ... ok
-
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
-
-     Running tests/release.rs (target/debug/build/ricemath-energy-basic/4e7cbb4cdd43116f/out/release-4e7cbb4cdd43116f)
-
-running 1 test
-test release_version_and_readme_list_all_public_functions ... ok
-
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/replay_guard.rs (target/debug/build/ricemath-energy-basic/3c6bc0b01d9846e2/out/replay_guard-3c6bc0b01d9846e2)
-
-running 9 tests
-test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
-test replay_rejects_the_plain_form_of_the_setpoint_heat - should panic ... ok
 test replay_rejects_a_missing_input_check - should panic ... ok
-test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
-test replay_rejects_a_wrong_error_name - should panic ... ok
-test hard_cases_have_rows ... ok
-test fixture_files_are_complete ... ok
-test oracle_passes_replay_f32 ... ok
-test oracle_passes_replay_f64 ... ok
-
-test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.69s
-
-     Running tests/series.rs (target/debug/build/ricemath-energy-basic/c4cfb912a43a87a0/out/series-c4cfb912a43a87a0)
-
-running 7 tests
-test empty_slices_and_reversed_days_are_invalid ... ok
-test equal_hours_give_the_difference_to_the_base ... ok
-test f32_agrees_with_f64_for_31_days ... ok
-test heating_minus_cooling_is_base_minus_mean ... ok
-test sum_over_one_day_equals_the_daily_function ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
-
-     Running tests/sine.rs (target/debug/build/ricemath-energy-basic/d4c196ae38eb004b/out/sine-d4c196ae38eb004b)
-
-running 7 tests
-test f32_agrees_with_f64_at_same_inputs ... ok
-test heating_minus_cooling_is_base_minus_mean ... ok
-test invalid_inputs_report_first_argument_in_order ... ok
-test outside_and_at_endpoints_equal_mean_method ... ok
-test repeated_minimum_matches_single_within_two_ulp ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
-
-     Running tests/sine_cutoff.rs (target/debug/build/ricemath-energy-basic/110a93a996e9a021/out/sine_cutoff-110a93a996e9a021)
-
-running 4 tests
-test cutoff_outside_range ... ok
-test ordering_continuity_and_double_average ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
-
-     Running tests/sverif.rs (target/debug/build/ricemath-energy-basic/116e97e4a4aca7df/out/sverif-116e97e4a4aca7df)
-
-running 33 tests
-test balance_overflow_is_no_value ... ok
-test both_error_variants_are_reachable_with_text ... ok
-test degree_day_energy_and_ua_round_trip ... ok
-test degree_day_energy_is_monotone ... ok
-test balance_range_ends_match_the_range_note ... ok
-test erbs_is_continuous_in_h_and_hdd_minus_cdd_is_exact ... ok
-test empty_slices_and_inverted_day_name_the_input ... ok
-test fit_of_equal_pressures_is_no_value_and_exact_data_is_exact ... ok
-test constant_day_gives_the_positive_part_for_every_method ... ok
-test every_oracle_function_has_three_to_six_fresh_sets_per_variant ... ok
-test daily_methods_are_non_negative_and_hdd_minus_cdd_is_base_minus_mean ... ok
-test infiltration_flows_are_monotone_in_wind_ela_and_temperature_difference ... ok
-test met_office_has_no_jump_beside_each_case_switch ... ok
-test n_range_ends_in_power_law_and_infiltration ... ok
-test nan_and_inf_name_the_argument ... ok
-test neutral_level_errors_name_the_argument_or_are_no_value ... ok
-test every_float_argument_edge_values_follow_the_range_note ... ok
-test power_law_and_leakage_area_are_inverse_at_the_reference_pressure ... ok
-test rc1_zero_step_two_steps_and_round_trip ... ok
-test series_functions_match_the_daily_methods ... ok
-test sine_just_below_t_max_is_small_and_stable ... ok
-test each_binding_surface_matches_the_header_arity ... ok
-test superposition_stack_and_wind_identities ... ok
-test two_node_stiff_cases_are_finite_or_name_the_argument ... ok
-test wind_profile_is_the_identity_at_the_reference_height ... ok
-test wind_profile_roughness_and_overflow_errors ... ok
-test fixture_replay_helper_accepts_the_mean_method ... ok
-test no_test_tolerance_is_wider_than_the_largest_fixture_k ... ok
-test spec_signatures_are_all_in_src ... ok
-test daily_methods_are_monotone_in_base ... ok
-test every_spec_function_exists_in_src_and_in_each_binding ... ok
-test fresh_points_f64 ... ok
-test fresh_points_f32 ... ok
-
-test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.64s
-
-     Running tests/tracer_gas.rs (target/debug/build/ricemath-energy-basic/81cef40b58710001/out/tracer_gas-81cef40b58710001)
-
-running 7 tests
-test fixture_routes_f64 ... ok
-test fixture_routes_f32 ... ok
-test route_p_decay_is_additive_over_equal_steps ... ok
-test rising_series_gives_a_negative_rate ... ok
-test route_p_exact_decay_gives_the_rate_back ... ok
-test route_p_two_point_series_equals_two_point_decay ... ok
-test series_input_errors_by_name ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/triangle.rs (target/debug/build/ricemath-energy-basic/8fb024b0125dc846/out/triangle-8fb024b0125dc846)
-
-running 4 tests
-test route_p_f32 ... ok
-test route_p_f64 ... ok
-test routes_o_x_f32 ... ok
-test routes_o_x_f64 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-
-     Running tests/validation_report.rs (target/debug/build/ricemath-energy-basic/779638c5400b5d62/out/validation_report-779638c5400b5d62)
-
-running 3 tests
-test every_fixture_row_has_the_same_k ... ok
-test worst_is_within_k_and_every_row_is_counted ... ok
-test report_equals_the_committed_file ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s
-
-     Running tests/variable_base.rs (target/debug/build/ricemath-energy-basic/14547432702106ac/out/variable_base-14547432702106ac)
-
-running 4 tests
-test route_p_f64 ... ok
-test route_p_f32 ... ok
-test routes_o_x_f32 ... ok
-test routes_o_x_f64 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
-
-     Running tests/wind_profile.rs (target/debug/build/ricemath-energy-basic/27de37d3a2364081/out/wind_profile-27de37d3a2364081)
-
-running 3 tests
-test route_p_identities_and_square_scaling ... ok
-test fixture_routes_f64 ... ok
-test fixture_routes_f32 ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-   Doc-tests ricemath_energy_basic
-
-running 74 tests
-test src/balance.rs - balance::ua_from_energy (line 149) ... ok
-test src/balance.rs - balance::degree_day_energy (line 105) ... ok
-test src/batch.rs - batch::balance_point_batch (line 107) ... ok
-test src/balance.rs - balance::balance_point (line 63) ... ok
-test src/batch.rs - batch::air_changes_per_hour_batch (line 217) ... ok
-test src/batch/kernel.rs - batch::kernel::batch_kernel (line 18) ... ok
-test src/batch.rs - batch::ua_from_energy_batch (line 181) ... ok
-test src/batch.rs - batch::degree_day_energy_batch (line 144) ... ok
-test src/daily.rs - daily::cdd_single_triangle (line 82) ... ok
-test src/daily.rs - daily::cdd_mean (line 209) ... ok
-test src/daily.rs - daily::cdd_double_triangle (line 124) ... ok
-test src/daily.rs - daily::cdd_met_office (line 301) ... ok
-test src/daily.rs - daily::hdd_single_triangle (line 66) ... ok
-test src/daily.rs - daily::hdd_mean (line 172) ... ok
-test src/daily.rs - daily::hdd_met_office (line 250) ... ok
-test src/daily.rs - daily::hdd_double_triangle (line 100) ... ok
-test src/fit.rs - fit::power_law_fit (line 77) ... ok
-test src/infiltration.rs - infiltration::ach_from_constant_injection (line 358) ... ok
-test src/fit.rs - fit::variable_base_fit (line 319) ... ok
-test src/fit.rs - fit::degree_day_regression (line 256) ... ok
-test src/infiltration.rs - infiltration::ach_from_decay (line 233) ... ok
-test src/infiltration.rs - infiltration::ach_from_decay_series (line 283) ... ok
-test src/infiltration.rs - infiltration::air_changes_per_hour (line 187) ... ok
-test src/infiltration.rs - infiltration::enhanced_flow (line 122) ... ok
-test src/infiltration.rs - infiltration::sherman_grimsrud_flow (line 70) ... ok
-test src/iso13790.rs - iso13790::iso13790_5r1c_demand_cn (line 248) ... ok
-test src/iso13790.rs - iso13790::iso13790_5r1c_step_cn (line 149) ... ok
-test src/iso13790.rs - iso13790::iso13790_5r1c_step_exact (line 201) ... ok
-test src/iso13790.rs - iso13790::iso13790_gain_split (line 295) ... ok
-test src/monthly.rs - monthly::cdd_monthly_erbs (line 117) ... ok
-test src/lib.rs - (line 24) ... ok
-test src/monthly.rs - monthly::hdd_monthly_hitchin (line 164) ... ok
-test src/monthly.rs - monthly::hdd_monthly_erbs (line 74) ... ok
-test src/monthly.rs - monthly::degree_days_hitchin_months (line 193) ... ok
-test src/monthly.rs - monthly::cdd_monthly_hitchin (line 178) ... ok
-test src/power_law.rs - power_law::leakage_area (line 350) ... ok
-test src/power_law.rs - power_law::power_law_flow (line 299) ... ok
-test src/power_law.rs - power_law::neutral_level (line 441) ... ok
-test src/power_law.rs - power_law::stack_flows (line 514) ... ok
-test src/power_law.rs - power_law::stack_pressure (line 68) ... ok
-test src/power_law.rs - power_law::superpose_flows (line 396) ... ok
-test src/power_law.rs - power_law::wind_pressure (line 115) ... ok
-test src/power_law.rs - power_law::wind_speed_log_law (line 178) ... ok
-test src/power_law.rs - power_law::wind_pressure_at_height (line 255) ... ok
-test src/power_law.rs - power_law::wind_speed_power_law (line 150) ... ok
-test src/power_law.rs - power_law::wind_speed_site (line 212) ... ok
-test src/rc1.rs - rc1::rc1_heat_for_setpoint (line 158) ... ok
-test src/rc1.rs - rc1::rc1_heat_for_setpoints (line 285) ... ok
-test src/rc1.rs - rc1::rc1_step (line 115) ... ok
-test src/rc1.rs - rc1::rc1_time_constant (line 47) ... ok
-test src/rc2.rs - rc2::two_node_simulate (line 289) ... ok
-test src/rc1.rs - rc1::rc1_simulate (line 207) ... ok
-test src/rc2.rs - rc2::two_node_step (line 222) ... ok
-test src/rc1.rs - rc1::rc1_steady (line 79) ... ok
-test src/rc2.rs - rc2::two_node_steady (line 134) ... ok
-test src/rc2.rs - rc2::two_node_time_constants (line 180) ... ok
-test src/rc_network.rs - rc_network::rc_network_steady (line 249) ... ok
-test src/rc_network.rs - rc_network::rc_network_step_exact (line 326) ... ok
-test src/rc_network.rs - rc_network::rc_network_step_cn (line 390) ... ok
-test src/rc_network.rs - rc_network::rc_network_time_constants (line 285) ... ok
-test src/series.rs - series::cdd_hourly (line 93) ... ok
-test src/series.rs - series::degree_day_sum (line 126) ... ok
-test src/series.rs - series::bin_energy (line 273) ... ok
-test src/series.rs - series::degree_days_from_bins (line 240) ... ok
-test src/series.rs - series::hdd_hourly (line 61) ... ok
-test src/series.rs - series::temperature_bins (line 196) ... ok
-test src/sine.rs - sine::cdd_double_sine_vertical (line 400) ... ok
-test src/sine.rs - sine::cdd_single_sine (line 151) ... ok
-test src/sine.rs - sine::cdd_double_sine (line 220) ... ok
-test src/sine.rs - sine::cdd_single_sine_horizontal (line 281) ... ok
-test src/sine.rs - sine::cdd_double_sine_horizontal (line 358) ... ok
-test src/sine.rs - sine::hdd_single_sine (line 118) ... ok
-test src/sine.rs - sine::cdd_single_sine_vertical (line 320) ... ok
-test src/sine.rs - sine::hdd_double_sine (line 185) ... ok
-
-test result: ok. 74 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
-
-all doctests ran in 1.12s; merged doctests compilation took 1.05s
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.99s
-     Running unittests src/lib.rs (target/debug/build/ricemath-energy-basic/469093fe37c6fd06/out/ricemath_energy_basic-469093fe37c6fd06)
-
-running 12 tests
-test daily::tests::cases_of_the_met_office_method ... ok
-test error::tests::checks ... ok
-test daily::tests::errors ... ok
-test error::tests::days_and_values ... ok
-test daily::tests::heating_minus_cooling_is_base_minus_mean ... ok
-test float::tests::conversions_constants_and_flags ... ok
-test rc1::tests::errors ... ok
-test rc1::tests::step_limits ... ok
-test rc2::mutant_tests::diff_exp_at_delta_one_uses_the_difference_of_exponentials ... ok
-test tests::version_is_set ... ok
-test float::tests::libm_functions_are_used ... ok
-test float::tests::from_f64_f32_matches_the_hardware_rounding ... ok
-
-test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
-
-     Running tests/balance.rs (target/debug/build/ricemath-energy-basic/3b3645c5477e2a0c/out/balance-3b3645c5477e2a0c)
-
-running 6 tests
-test f32_agrees_with_f64 ... ok
-test inverse_and_zero_identities ... ok
-test nonfinite_results_give_no_value ... ok
-test invalid_inputs_are_named_in_argument_order ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
-
-     Running tests/batch.rs (target/debug/build/ricemath-energy-basic/fb5b38fb89ee1a41/out/batch-fb5b38fb89ee1a41)
-
-running 4 tests
-test dispatch_matches_processor_and_feature ... ok
-test wrong_length_errors_and_writes_nothing ... ok
-test lanes_equal_scalar_f32 ... ok
-test lanes_equal_scalar_f64 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
-
-     Running tests/benchmarks_doc.rs (target/debug/build/ricemath-energy-basic/efc4fa7383b327aa/out/benchmarks_doc-efc4fa7383b327aa)
-
-running 3 tests
-test doc_has_header_and_command ... ok
-test readme_shows_feature_and_same_bits ... ok
-test table_has_three_measurements_for_each_function ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-
-     Running tests/bins.rs (target/debug/build/ricemath-energy-basic/cdb55196bd5bdc0d/out/bins-cdb55196bd5bdc0d)
-
-running 1 test
-test routes_o_x_p ... ok
-
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
-
-     Running tests/daily.rs (target/debug/build/ricemath-energy-basic/1a50750751c3c1a2/out/daily-1a50750751c3c1a2)
-
-running 7 tests
-test f32_agrees_with_f64 ... ok
-test heating_minus_cooling_is_base_minus_mean ... ok
-test inputs_are_checked_in_order ... ok
-test met_office_against_mean ... ok
-test met_office_cases_join ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
-
-     Running tests/doc_examples.rs (target/debug/build/ricemath-energy-basic/732c99c107d704de/out/doc_examples-732c99c107d704de)
-
-running 15 tests
-test balance_temperature_and_degree_day_energy_block_1 ... ok
-test degree_days_from_hourly_and_daily_temperatures_block_1 ... ok
-test blower_door_power_law_fit_block_1 ... ok
-test building_rc_thermal_model_block_1 ... ok
-test infiltration_and_air_changes_per_hour_block_1 ... ok
-test monthly_degree_days_erbs_block_1 ... ok
-test daily_heating_and_cooling_degree_days_block_1 ... ok
-test package_and_repository_metadata_meet_search_limits ... ok
-test air_leakage_from_stack_and_wind_pressure_block_1 ... ok
-test readme_quick_start_block_1 ... ok
-test readme_rust_blocks_match_runnable_examples ... ok
-test guide_pages_have_sections_and_matching_runnable_blocks ... ok
-test readme_has_ordered_sections_and_complete_root_function_index ... ok
-test readme_fits_the_narrow_column ... ok
-test readme_and_guide_links_resolve_and_index_covers_tasks ... ok
-
-test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-
-     Running tests/fit.rs (target/debug/build/ricemath-energy-basic/f1d8ecd980f3ec7e/out/fit-f1d8ecd980f3ec7e)
-
-running 7 tests
-test exact_power_law_recovers_c_n_and_r2 ... ok
-test f32_agrees_with_f64 ... ok
-test rejected_inputs ... ok
-test reversed_points_match ... ok
-test scaling_flows_keeps_n_and_doubles_c ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
-
-     Running tests/fn_docs.rs (target/debug/build/ricemath-energy-basic/65bdf5da81f697db/out/fn_docs-65bdf5da81f697db)
-
-running 5 tests
-test given_example_headings_when_checked_then_do_not_count_as_sections ... ok
-test given_crate_when_checker_runs_then_all_public_functions_pass ... ok
-test given_attributes_and_non_items_when_checked_then_only_checks_public_items ... ok
-test given_missing_sections_when_checked_then_reports_location_and_all_sections ... ok
-test given_result_when_checked_then_requires_errors_only_for_return_type ... ok
-
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.33s
-
-     Running tests/hitchin.rs (target/debug/build/ricemath-energy-basic/3b308311ad6110a7/out/hitchin-3b308311ad6110a7)
-
-running 2 tests
-test properties_and_months ... ok
-test references ... ok
-
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
-
-     Running tests/infiltration.rs (target/debug/build/ricemath-energy-basic/d98c6a9b2f07f6f6/out/infiltration-d98c6a9b2f07f6f6)
-
-running 5 tests
-test input_order_and_overflow_errors ... ok
-test f32_agrees_with_f64 ... ok
-test sign_stack_scaling_and_air_change_identities ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
-
-     Running tests/iso13790.rs (target/debug/build/ricemath-energy-basic/edc35e56b0d52647/out/iso13790-edc35e56b0d52647)
-
-running 3 tests
-test demand_reaches_set_point_and_bad_inputs_are_named ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/monthly.rs (target/debug/build/ricemath-energy-basic/7321bdf4a9a1d410/out/monthly-7321bdf4a9a1d410)
-
-running 8 tests
-test heating_minus_cooling_is_days_times_gap ... ok
-test f32_agrees_with_f64 ... ok
-test inputs_are_checked_in_order ... ok
-test large_gap_is_the_full_degree_days ... ok
-test sigma_zero_is_invalid ... ok
-test value_rises_with_base ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.11s
-
-     Running tests/mutants_1_float_daily.rs (target/debug/build/ricemath-energy-basic/e4cdc178dfd4837e/out/mutants_1_float_daily-e4cdc178dfd4837e)
-
-running 7 tests
-test mean_methods_return_positive_zero_for_a_negative_zero_gap ... ok
-test power_law_flow_zero_pressure_is_positive_zero ... ok
-test power_law_fit_degenerate_inputs ... ok
-test two_node_without_a_path_outside_has_no_value ... ok
-test rc1_accepts_a_longer_output_and_rejects_a_shorter_one ... ok
-test power_law_fit_r_squared_never_exceeds_one ... ok
-test float_sin_cos_is_nan_are_real ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-
-     Running tests/mutants_2_monthly_series.rs (target/debug/build/ricemath-energy-basic/91c527c98e087279/out/mutants_2_monthly_series-91c527c98e087279)
-
-running 1 test
-test cutoff_upper_equal_to_min_uses_arcsine_branch ... ok
-
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
-
-     Running tests/mutants_3_fit_power_law.rs (target/debug/build/ricemath-energy-basic/d24461f13855f383/out/mutants_3_fit_power_law-d24461f13855f383)
-
-running 11 tests
-test decay_series_with_outdoor_level ... ok
-test flow_at_zero_pressure_is_positive_zero ... ok
-test neutral_level_all_zero_coefficients_has_no_value ... ok
-test neutral_level_with_lowest_leak_last ... ok
-test regression_r_squared_not_above_one ... ok
-test variable_base_fit_accepts_two_steps ... ok
-test neutral_level_stops_at_tolerance_below_root ... ok
-test temperature_bins_overflow_checks ... ok
-test variable_base_fit_grid_position ... ok
-test variable_base_fit_kink_far_from_start ... ok
-test variable_base_fit_avoids_no_spread_region ... ok
-
-test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-
-     Running tests/mutants_4_fit_power_law.rs (target/debug/build/ricemath-energy-basic/1b9465250dacb321/out/mutants_4_fit_power_law-1b9465250dacb321)
-
-running 3 tests
-test variable_base_fit_moves_away_from_no_spread ... ok
-test variable_base_fit_tie_keeps_first_grid_base ... ok
-test variable_base_fit_window_stays_below_base_hi ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-
-     Running tests/neutral_level.rs (target/debug/build/ricemath-energy-basic/7b44d984563a9e6c/out/neutral_level-7b44d984563a9e6c)
-
-running 2 tests
-test route_p_properties ... ok
-test fixture_routes ... ok
-
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.04s
-
-     Running tests/power_law.rs (target/debug/build/ricemath-energy-basic/15d19a394dfb1267/out/power_law-15d19a394dfb1267)
-
-running 10 tests
-test inputs_are_checked_in_order ... ok
-test f32_agrees_with_f64 ... ok
-test flow_is_odd_in_dp ... ok
-test leakage_area_half_exponent_is_orifice ... ok
-test later_inputs_and_overflow ... ok
-test negative_sum_and_bad_exponent ... ok
-test stack_pressure_zero_when_temperatures_match ... ok
-test superpose_with_zero_wind_is_stack ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.13s
-
-     Running tests/rc1.rs (target/debug/build/ricemath-energy-basic/b645b99f6eb605b5/out/rc1-b645b99f6eb605b5)
-
-running 6 tests
-test f32_agrees_with_f64 ... ok
-test two_steps_equal_one_double_step ... ok
-test inputs_are_checked_in_order ... ok
-test setpoint_and_steady_state ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
-
-     Running tests/rc1_series.rs (target/debug/build/ricemath-energy-basic/fe0edb6adcef8271/out/rc1_series-fe0edb6adcef8271)
-
-running 3 tests
-test route_p_and_errors ... ok
-test oracle_replay_f32 ... ok
-test oracle_replay_f64 ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/rc2.rs (target/debug/build/ricemath-energy-basic/1f6c500cac9e5901/out/rc2-1f6c500cac9e5901)
-
-running 8 tests
-test decoupled_air_matches_rc1 ... ok
-test f32_agrees_with_f64 ... ok
-test dt_zero_keeps_the_state ... ok
-test two_steps_equal_one_double_step ... ok
-test route_p_errors ... ok
-test long_step_reaches_steady_state ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
-
-     Running tests/rc2_series.rs (target/debug/build/ricemath-energy-basic/d18168ee40b7bda3/out/rc2_series-d18168ee40b7bda3)
-
-running 4 tests
-test constant_inputs_approach_steady_and_steps_match ... ok
-test validates_lengths_values_and_output_atomically ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.40s
-
-     Running tests/rc_network.rs (target/debug/build/ricemath-energy-basic/770cf58fea3e648a/out/rc_network-770cf58fea3e648a)
-
-running 4 tests
-test bad_networks_are_refused ... ok
-test two_nodes_equal_the_two_node_model ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
-
-     Running tests/readme_for_users.rs (target/debug/build/ricemath-energy-basic/bd74ed8d95946a4d/out/readme_for_users-bd74ed8d95946a4d)
-
-running 8 tests
-test first_line_is_the_crate_name ... ok
-test introduction_comes_before_install ... ok
-test languages_line_and_description_come_before_install ... ok
-test footer_and_release_notes_are_present ... ok
-test each_function_section_has_all_parts ... ok
-test no_repository_work_text ... ok
-test sections_are_in_order ... ok
-test each_example_runs_and_prints_the_text_block ... ok
-
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.48s
-
-     Running tests/release.rs (target/debug/build/ricemath-energy-basic/c508dc4b66c25aa6/out/release-c508dc4b66c25aa6)
-
-running 1 test
-test release_version_and_readme_list_all_public_functions ... ok
-
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
-
-     Running tests/replay_guard.rs (target/debug/build/ricemath-energy-basic/541a31baa9ea27de/out/replay_guard-541a31baa9ea27de)
-
-running 9 tests
-test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
-test replay_rejects_a_wrong_error_name - should panic ... ok
-test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
-test replay_rejects_a_missing_input_check - should panic ... ok
-test hard_cases_have_rows ... ok
-test fixture_files_are_complete ... ok
 test replay_rejects_the_plain_form_of_the_setpoint_heat - should panic ... ok
-test oracle_passes_replay_f32 ... ok
-test oracle_passes_replay_f64 ... ok
-
-test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.76s
-
-     Running tests/series.rs (target/debug/build/ricemath-energy-basic/a4e6acbb8e0d7dc9/out/series-a4e6acbb8e0d7dc9)
-
-running 7 tests
-test empty_slices_and_reversed_days_are_invalid ... ok
-test equal_hours_give_the_difference_to_the_base ... ok
-test f32_agrees_with_f64_for_31_days ... ok
-test sum_over_one_day_equals_the_daily_function ... ok
-test heating_minus_cooling_is_base_minus_mean ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
-
-     Running tests/sine.rs (target/debug/build/ricemath-energy-basic/1ffca714a69c5263/out/sine-1ffca714a69c5263)
-
-running 7 tests
-test invalid_inputs_report_first_argument_in_order ... ok
-test heating_minus_cooling_is_base_minus_mean ... ok
-test f32_agrees_with_f64_at_same_inputs ... ok
-test outside_and_at_endpoints_equal_mean_method ... ok
-test repeated_minimum_matches_single_within_two_ulp ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.09s
-
-     Running tests/sine_cutoff.rs (target/debug/build/ricemath-energy-basic/991deaffbad7e947/out/sine_cutoff-991deaffbad7e947)
-
-running 4 tests
-test cutoff_outside_range ... ok
-test ordering_continuity_and_double_average ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/sverif.rs (target/debug/build/ricemath-energy-basic/bacd695fd0631309/out/sverif-bacd695fd0631309)
-
-running 33 tests
-test daily_methods_are_non_negative_and_hdd_minus_cdd_is_base_minus_mean ... ok
-test degree_day_energy_is_monotone ... ok
-test degree_day_energy_and_ua_round_trip ... ok
-test balance_range_ends_match_the_range_note ... ok
-test balance_overflow_is_no_value ... ok
-test both_error_variants_are_reachable_with_text ... ok
-test constant_day_gives_the_positive_part_for_every_method ... ok
-test erbs_is_continuous_in_h_and_hdd_minus_cdd_is_exact ... ok
-test empty_slices_and_inverted_day_name_the_input ... ok
-test fit_of_equal_pressures_is_no_value_and_exact_data_is_exact ... ok
-test every_float_argument_edge_values_follow_the_range_note ... ok
-test every_oracle_function_has_three_to_six_fresh_sets_per_variant ... ok
-test infiltration_flows_are_monotone_in_wind_ela_and_temperature_difference ... ok
-test n_range_ends_in_power_law_and_infiltration ... ok
-test met_office_has_no_jump_beside_each_case_switch ... ok
-test nan_and_inf_name_the_argument ... ok
-test neutral_level_errors_name_the_argument_or_are_no_value ... ok
-test power_law_and_leakage_area_are_inverse_at_the_reference_pressure ... ok
-test rc1_zero_step_two_steps_and_round_trip ... ok
-test series_functions_match_the_daily_methods ... ok
-test daily_methods_are_monotone_in_base ... ok
-test sine_just_below_t_max_is_small_and_stable ... ok
-test each_binding_surface_matches_the_header_arity ... ok
-test superposition_stack_and_wind_identities ... ok
-test two_node_stiff_cases_are_finite_or_name_the_argument ... ok
-test wind_profile_is_the_identity_at_the_reference_height ... ok
-test wind_profile_roughness_and_overflow_errors ... ok
-test fixture_replay_helper_accepts_the_mean_method ... ok
-test spec_signatures_are_all_in_src ... ok
-test no_test_tolerance_is_wider_than_the_largest_fixture_k ... ok
-test every_spec_function_exists_in_src_and_in_each_binding ... ok
-test fresh_points_f32 ... ok
-test fresh_points_f64 ... ok
-
-test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.39s
-
-     Running tests/tracer_gas.rs (target/debug/build/ricemath-energy-basic/5d79e464638aa1d9/out/tracer_gas-5d79e464638aa1d9)
-
-running 7 tests
-test rising_series_gives_a_negative_rate ... ok
-test route_p_decay_is_additive_over_equal_steps ... ok
-test route_p_exact_decay_gives_the_rate_back ... ok
-test series_input_errors_by_name ... ok
-test route_p_two_point_series_equals_two_point_decay ... ok
-test fixture_routes_f64 ... ok
-test fixture_routes_f32 ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
-
-     Running tests/triangle.rs (target/debug/build/ricemath-energy-basic/e574eb0415362980/out/triangle-e574eb0415362980)
-
-running 4 tests
-test route_p_f32 ... ok
-test route_p_f64 ... ok
-test routes_o_x_f64 ... ok
-test routes_o_x_f32 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
-
-     Running tests/validation_report.rs (target/debug/build/ricemath-energy-basic/78056bd97a27b8ed/out/validation_report-78056bd97a27b8ed)
-
-running 3 tests
-test every_fixture_row_has_the_same_k ... ok
-test worst_is_within_k_and_every_row_is_counted ... ok
-test report_equals_the_committed_file ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.99s
-
-     Running tests/variable_base.rs (target/debug/build/ricemath-energy-basic/6a9fa2fb137508d8/out/variable_base-6a9fa2fb137508d8)
-
-running 4 tests
-test route_p_f32 ... ok
-test route_p_f64 ... ok
-test routes_o_x_f32 ... ok
-test routes_o_x_f64 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.16s
-
-     Running tests/wind_profile.rs (target/debug/build/ricemath-energy-basic/48608b80faf3ff01/out/wind_profile-48608b80faf3ff01)
-
-running 3 tests
-test route_p_identities_and_square_scaling ... ok
-test fixture_routes_f32 ... ok
-test fixture_routes_f64 ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
-
-   Doc-tests ricemath_energy_basic
-
-running 74 tests
-test src/batch.rs - batch::degree_day_energy_batch (line 144) ... ok
-test src/batch.rs - batch::air_changes_per_hour_batch (line 217) ... ok
-test src/balance.rs - balance::degree_day_energy (line 105) ... ok
-test src/balance.rs - balance::balance_point (line 63) ... ok
-test src/balance.rs - balance::ua_from_energy (line 149) ... ok
-test src/batch/kernel.rs - batch::kernel::batch_kernel (line 18) ... ok
-test src/batch.rs - batch::balance_point_batch (line 107) ... ok
-test src/batch.rs - batch::ua_from_energy_batch (line 181) ... ok
-test src/daily.rs - daily::cdd_met_office (line 301) ... ok
-test src/daily.rs - daily::cdd_mean (line 209) ... ok
-test src/daily.rs - daily::cdd_double_triangle (line 124) ... ok
-test src/daily.rs - daily::cdd_single_triangle (line 82) ... ok
-test src/daily.rs - daily::hdd_double_triangle (line 100) ... ok
-test src/daily.rs - daily::hdd_single_triangle (line 66) ... ok
-test src/daily.rs - daily::hdd_met_office (line 250) ... ok
-test src/daily.rs - daily::hdd_mean (line 172) ... ok
-test src/fit.rs - fit::degree_day_regression (line 256) ... ok
-test src/fit.rs - fit::power_law_fit (line 77) ... ok
-test src/fit.rs - fit::variable_base_fit (line 319) ... ok
-test src/infiltration.rs - infiltration::enhanced_flow (line 122) ... ok
-test src/infiltration.rs - infiltration::ach_from_constant_injection (line 358) ... ok
-test src/infiltration.rs - infiltration::ach_from_decay_series (line 283) ... ok
-test src/infiltration.rs - infiltration::ach_from_decay (line 233) ... ok
-test src/infiltration.rs - infiltration::sherman_grimsrud_flow (line 70) ... ok
-test src/infiltration.rs - infiltration::air_changes_per_hour (line 187) ... ok
-test src/iso13790.rs - iso13790::iso13790_5r1c_demand_cn (line 248) ... ok
-test src/iso13790.rs - iso13790::iso13790_5r1c_step_cn (line 149) ... ok
-test src/monthly.rs - monthly::degree_days_hitchin_months (line 193) ... ok
-test src/monthly.rs - monthly::cdd_monthly_hitchin (line 178) ... ok
-test src/iso13790.rs - iso13790::iso13790_5r1c_step_exact (line 201) ... ok
-test src/iso13790.rs - iso13790::iso13790_gain_split (line 295) ... ok
-test src/monthly.rs - monthly::cdd_monthly_erbs (line 117) ... ok
-test src/monthly.rs - monthly::hdd_monthly_erbs (line 74) ... ok
-test src/monthly.rs - monthly::hdd_monthly_hitchin (line 164) ... ok
-test src/power_law.rs - power_law::leakage_area (line 350) ... ok
-test src/lib.rs - (line 24) ... ok
-test src/power_law.rs - power_law::power_law_flow (line 299) ... ok
-test src/power_law.rs - power_law::superpose_flows (line 396) ... ok
-test src/power_law.rs - power_law::stack_flows (line 514) ... ok
-test src/power_law.rs - power_law::wind_pressure (line 115) ... ok
-test src/power_law.rs - power_law::neutral_level (line 441) ... ok
-test src/power_law.rs - power_law::stack_pressure (line 68) ... ok
-test src/power_law.rs - power_law::wind_speed_log_law (line 178) ... ok
-test src/power_law.rs - power_law::wind_speed_power_law (line 150) ... ok
-test src/power_law.rs - power_law::wind_speed_site (line 212) ... ok
-test src/power_law.rs - power_law::wind_pressure_at_height (line 255) ... ok
-test src/rc1.rs - rc1::rc1_heat_for_setpoint (line 158) ... ok
-test src/rc1.rs - rc1::rc1_heat_for_setpoints (line 285) ... ok
-test src/rc1.rs - rc1::rc1_steady (line 79) ... ok
-test src/rc1.rs - rc1::rc1_simulate (line 207) ... ok
-test src/rc1.rs - rc1::rc1_time_constant (line 47) ... ok
-test src/rc2.rs - rc2::two_node_time_constants (line 180) ... ok
-test src/rc2.rs - rc2::two_node_steady (line 134) ... ok
-test src/rc2.rs - rc2::two_node_step (line 222) ... ok
-test src/rc2.rs - rc2::two_node_simulate (line 289) ... ok
-test src/rc1.rs - rc1::rc1_step (line 115) ... ok
-test src/rc_network.rs - rc_network::rc_network_step_cn (line 390) ... ok
-test src/rc_network.rs - rc_network::rc_network_steady (line 249) ... ok
-test src/rc_network.rs - rc_network::rc_network_time_constants (line 285) ... ok
-test src/series.rs - series::bin_energy (line 273) ... ok
-test src/rc_network.rs - rc_network::rc_network_step_exact (line 326) ... ok
-test src/series.rs - series::cdd_hourly (line 93) ... ok
-test src/series.rs - series::degree_days_from_bins (line 240) ... ok
-test src/series.rs - series::hdd_hourly (line 61) ... ok
-test src/series.rs - series::degree_day_sum (line 126) ... ok
-test src/sine.rs - sine::cdd_double_sine (line 220) ... ok
-test src/series.rs - series::temperature_bins (line 196) ... ok
-test src/sine.rs - sine::cdd_single_sine (line 151) ... ok
-test src/sine.rs - sine::cdd_double_sine_vertical (line 400) ... ok
-test src/sine.rs - sine::cdd_single_sine_horizontal (line 281) ... ok
-test src/sine.rs - sine::cdd_double_sine_horizontal (line 358) ... ok
-test src/sine.rs - sine::cdd_single_sine_vertical (line 320) ... ok
-test src/sine.rs - sine::hdd_double_sine (line 185) ... ok
-test src/sine.rs - sine::hdd_single_sine (line 118) ... ok
-
-test result: ok. 74 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
-
-all doctests ran in 1.02s; merged doctests compilation took 0.99s
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.52s
-
-== ARM64 NEON: clippy and batch tests under QEMU
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 1.07s
-    Blocking waiting for file lock on package cache
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.56s
-     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-energy-basic/31607e34f2b02abf/out/batch-31607e34f2b02abf)
-
-running 4 tests
-test dispatch_matches_processor_and_feature ... ok
-test wrong_length_errors_and_writes_nothing ... ok
-test lanes_equal_scalar_f32 ... ok
-test lanes_equal_scalar_f64 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.58s
-
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.06s
-     Running unittests src/lib.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-energy-basic/dc4f7ccded7f4ee2/out/ricemath_energy_basic-dc4f7ccded7f4ee2)
-
-running 19 tests
-test daily::tests::errors ... ok
-test daily::tests::cases_of_the_met_office_method ... ok
-test daily::tests::heating_minus_cooling_is_base_minus_mean ... ok
-test error::tests::checks ... ok
-test error::tests::days_and_values ... ok
-test error::tests::errors_display ... ok
-test float::tests::conversions_constants_and_flags ... ok
-test rc1::tests::errors ... ok
-test rc1::tests::step_limits ... ok
-test rc2::mutant_tests::diff_exp_at_delta_one_uses_the_difference_of_exponentials ... ok
-test float::tests::libm_functions_are_used ... ok
-test simd::batch_cases::dispatch_matches_processor_and_feature ... ok
-test simd::aarch64::tests::complete_vectors_leave_tail_for_scalar ... ok
-test tests::version_is_set ... ok
-test simd::batch_cases::wrong_length_errors_and_writes_nothing ... ok
-test float::tests::from_f64_f32_matches_the_hardware_rounding ... ok
-test simd::batch_cases::lanes_equal_scalar_f32 ... ok
-test simd::batch_cases::lanes_equal_scalar_f64 ... ok
-test simd::tests::forced_scalar_matches_all_batch_lanes ... ok
-
-test result: ok. 19 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.05s
-
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.51s
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.14s
-     Running tests/batch.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-energy-basic/f0269110a39c1242/out/batch-f0269110a39c1242)
-
-running 4 tests
-test dispatch_matches_processor_and_feature ... ok
-test wrong_length_errors_and_writes_nothing ... ok
-test lanes_equal_scalar_f32 ... ok
-test lanes_equal_scalar_f64 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.53s
-
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.05s
-     Running unittests src/lib.rs (target/aarch64-unknown-linux-gnu/debug/build/ricemath-energy-basic/99cd00daee6b0bae/out/ricemath_energy_basic-99cd00daee6b0bae)
-
-running 13 tests
-test daily::tests::cases_of_the_met_office_method ... ok
-test daily::tests::errors ... ok
-test daily::tests::heating_minus_cooling_is_base_minus_mean ... ok
-test float::tests::conversions_constants_and_flags ... ok
-test error::tests::days_and_values ... ok
-test error::tests::checks ... ok
-test float::tests::libm_functions_are_used ... ok
-test rc1::tests::errors ... ok
-test rc1::tests::step_limits ... ok
-test rc2::mutant_tests::diff_exp_at_delta_one_uses_the_difference_of_exponentials ... ok
-test tests::version_is_set ... ok
-test simd::aarch64::tests::complete_vectors_leave_tail_for_scalar ... ok
-test float::tests::from_f64_f32_matches_the_hardware_rounding ... ok
-
-test result: ok. 13 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.56s
-
-
-== cargo test --no-default-features (no_std mode on the host)
-    Finished `test` profile [unoptimized + debuginfo] target(s) in 0.28s
-     Running unittests src/lib.rs (target/debug/build/ricemath-energy-basic/ad14070d56b018c0/out/ricemath_energy_basic-ad14070d56b018c0)
-
-running 12 tests
-test daily::tests::cases_of_the_met_office_method ... ok
-test daily::tests::errors ... ok
-test daily::tests::heating_minus_cooling_is_base_minus_mean ... ok
-test error::tests::checks ... ok
-test float::tests::libm_functions_are_used ... ok
-test rc1::tests::step_limits ... ok
-test float::tests::conversions_constants_and_flags ... ok
-test rc2::mutant_tests::diff_exp_at_delta_one_uses_the_difference_of_exponentials ... ok
-test error::tests::days_and_values ... ok
-test tests::version_is_set ... ok
-test rc1::tests::errors ... ok
-test float::tests::from_f64_f32_matches_the_hardware_rounding ... ok
-
-test result: ok. 12 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
-
-     Running tests/balance.rs (target/debug/build/ricemath-energy-basic/1812181ddd05900b/out/balance-1812181ddd05900b)
-
-running 6 tests
-test f32_agrees_with_f64 ... ok
-test invalid_inputs_are_named_in_argument_order ... ok
-test nonfinite_results_give_no_value ... ok
-test inverse_and_zero_identities ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
-
-     Running tests/batch.rs (target/debug/build/ricemath-energy-basic/ae023b7628efba0d/out/batch-ae023b7628efba0d)
-
-running 4 tests
-test wrong_length_errors_and_writes_nothing ... ok
-test dispatch_matches_processor_and_feature ... ok
-test lanes_equal_scalar_f64 ... ok
-test lanes_equal_scalar_f32 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
-
-     Running tests/benchmarks_doc.rs (target/debug/build/ricemath-energy-basic/a0768b0d2cd209c2/out/benchmarks_doc-a0768b0d2cd209c2)
-
-running 3 tests
-test doc_has_header_and_command ... ok
-test table_has_three_measurements_for_each_function ... ok
-test readme_shows_feature_and_same_bits ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
-
-     Running tests/bins.rs (target/debug/build/ricemath-energy-basic/32deb9826c477ec0/out/bins-32deb9826c477ec0)
-
-running 1 test
-test routes_o_x_p ... ok
-
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-
-     Running tests/daily.rs (target/debug/build/ricemath-energy-basic/edbb468fa3d7186c/out/daily-edbb468fa3d7186c)
-
-running 7 tests
-test met_office_against_mean ... ok
-test met_office_cases_join ... ok
-test f32_agrees_with_f64 ... ok
-test inputs_are_checked_in_order ... ok
-test heating_minus_cooling_is_base_minus_mean ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
-
-     Running tests/doc_examples.rs (target/debug/build/ricemath-energy-basic/63a1027aff93c2a8/out/doc_examples-63a1027aff93c2a8)
-
-running 15 tests
-test balance_temperature_and_degree_day_energy_block_1 ... ok
-test infiltration_and_air_changes_per_hour_block_1 ... ok
-test degree_days_from_hourly_and_daily_temperatures_block_1 ... ok
-test air_leakage_from_stack_and_wind_pressure_block_1 ... ok
-test package_and_repository_metadata_meet_search_limits ... ok
-test building_rc_thermal_model_block_1 ... ok
-test monthly_degree_days_erbs_block_1 ... ok
-test daily_heating_and_cooling_degree_days_block_1 ... ok
-test guide_pages_have_sections_and_matching_runnable_blocks ... ok
-test readme_quick_start_block_1 ... ok
-test blower_door_power_law_fit_block_1 ... ok
-test readme_rust_blocks_match_runnable_examples ... ok
-test readme_fits_the_narrow_column ... ok
-test readme_has_ordered_sections_and_complete_root_function_index ... ok
-test readme_and_guide_links_resolve_and_index_covers_tasks ... ok
-
-test result: ok. 15 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.02s
-
-     Running tests/fit.rs (target/debug/build/ricemath-energy-basic/8c3a1183e20758d8/out/fit-8c3a1183e20758d8)
-
-running 7 tests
-test exact_power_law_recovers_c_n_and_r2 ... ok
-test reversed_points_match ... ok
-test scaling_flows_keeps_n_and_doubles_c ... ok
-test f32_agrees_with_f64 ... ok
-test rejected_inputs ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
-
-     Running tests/fn_docs.rs (target/debug/build/ricemath-energy-basic/0b76015802a0a7e0/out/fn_docs-0b76015802a0a7e0)
-
-running 5 tests
-test given_example_headings_when_checked_then_do_not_count_as_sections ... ok
-test given_crate_when_checker_runs_then_all_public_functions_pass ... ok
-test given_attributes_and_non_items_when_checked_then_only_checks_public_items ... ok
-test given_missing_sections_when_checked_then_reports_location_and_all_sections ... ok
-test given_result_when_checked_then_requires_errors_only_for_return_type ... ok
-
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.36s
-
-     Running tests/hitchin.rs (target/debug/build/ricemath-energy-basic/c1e176d7e7f75dcd/out/hitchin-c1e176d7e7f75dcd)
-
-running 2 tests
-test properties_and_months ... ok
-test references ... ok
-
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-
-     Running tests/infiltration.rs (target/debug/build/ricemath-energy-basic/cfe1db1a5933e306/out/infiltration-cfe1db1a5933e306)
-
-running 5 tests
-test f32_agrees_with_f64 ... ok
-test input_order_and_overflow_errors ... ok
-test sign_stack_scaling_and_air_change_identities ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 5 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
-
-     Running tests/iso13790.rs (target/debug/build/ricemath-energy-basic/8e10b8bbfcc1c4a3/out/iso13790-8e10b8bbfcc1c4a3)
-
-running 3 tests
-test demand_reaches_set_point_and_bad_inputs_are_named ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-
-     Running tests/monthly.rs (target/debug/build/ricemath-energy-basic/b06a9092309a5883/out/monthly-b06a9092309a5883)
-
-running 8 tests
-test f32_agrees_with_f64 ... ok
-test inputs_are_checked_in_order ... ok
-test heating_minus_cooling_is_days_times_gap ... ok
-test large_gap_is_the_full_degree_days ... ok
-test sigma_zero_is_invalid ... ok
-test value_rises_with_base ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
-
-     Running tests/mutants_1_float_daily.rs (target/debug/build/ricemath-energy-basic/9b55da4730c6ce34/out/mutants_1_float_daily-9b55da4730c6ce34)
-
-running 7 tests
-test float_sin_cos_is_nan_are_real ... ok
-test power_law_fit_degenerate_inputs ... ok
-test mean_methods_return_positive_zero_for_a_negative_zero_gap ... ok
-test power_law_flow_zero_pressure_is_positive_zero ... ok
-test rc1_accepts_a_longer_output_and_rejects_a_shorter_one ... ok
-test two_node_without_a_path_outside_has_no_value ... ok
-test power_law_fit_r_squared_never_exceeds_one ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/mutants_2_monthly_series.rs (target/debug/build/ricemath-energy-basic/fcd52cf3fd20e0a3/out/mutants_2_monthly_series-fcd52cf3fd20e0a3)
-
-running 1 test
-test cutoff_upper_equal_to_min_uses_arcsine_branch ... ok
-
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/mutants_3_fit_power_law.rs (target/debug/build/ricemath-energy-basic/4258e1406fde8e74/out/mutants_3_fit_power_law-4258e1406fde8e74)
-
-running 11 tests
-test decay_series_with_outdoor_level ... ok
-test flow_at_zero_pressure_is_positive_zero ... ok
-test neutral_level_stops_at_tolerance_below_root ... ok
-test neutral_level_with_lowest_leak_last ... ok
-test temperature_bins_overflow_checks ... ok
-test regression_r_squared_not_above_one ... ok
-test neutral_level_all_zero_coefficients_has_no_value ... ok
-test variable_base_fit_accepts_two_steps ... ok
-test variable_base_fit_kink_far_from_start ... ok
-test variable_base_fit_avoids_no_spread_region ... ok
-test variable_base_fit_grid_position ... ok
-
-test result: ok. 11 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-
-     Running tests/mutants_4_fit_power_law.rs (target/debug/build/ricemath-energy-basic/213e6c6a99bc7271/out/mutants_4_fit_power_law-213e6c6a99bc7271)
-
-running 3 tests
-test variable_base_fit_tie_keeps_first_grid_base ... ok
-test variable_base_fit_window_stays_below_base_hi ... ok
-test variable_base_fit_moves_away_from_no_spread ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/neutral_level.rs (target/debug/build/ricemath-energy-basic/5be95838c9bddaff/out/neutral_level-5be95838c9bddaff)
-
-running 2 tests
-test route_p_properties ... ok
-test fixture_routes ... ok
-
-test result: ok. 2 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-
-     Running tests/power_law.rs (target/debug/build/ricemath-energy-basic/dc7f373223832625/out/power_law-dc7f373223832625)
-
-running 10 tests
-test flow_is_odd_in_dp ... ok
-test f32_agrees_with_f64 ... ok
-test inputs_are_checked_in_order ... ok
-test later_inputs_and_overflow ... ok
-test leakage_area_half_exponent_is_orifice ... ok
-test negative_sum_and_bad_exponent ... ok
-test stack_pressure_zero_when_temperatures_match ... ok
-test superpose_with_zero_wind_is_stack ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 10 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.07s
-
-     Running tests/rc1.rs (target/debug/build/ricemath-energy-basic/e7e954423f9e4817/out/rc1-e7e954423f9e4817)
-
-running 6 tests
-test f32_agrees_with_f64 ... ok
-test inputs_are_checked_in_order ... ok
-test setpoint_and_steady_state ... ok
-test two_steps_equal_one_double_step ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 6 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.06s
-
-     Running tests/rc1_series.rs (target/debug/build/ricemath-energy-basic/ad0cb1700b705453/out/rc1_series-ad0cb1700b705453)
-
-running 3 tests
-test oracle_replay_f64 ... ok
-test route_p_and_errors ... ok
-test oracle_replay_f32 ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/rc2.rs (target/debug/build/ricemath-energy-basic/79ffce168a4b1987/out/rc2-79ffce168a4b1987)
-
-running 8 tests
-test dt_zero_keeps_the_state ... ok
-test decoupled_air_matches_rc1 ... ok
-test f32_agrees_with_f64 ... ok
-test long_step_reaches_steady_state ... ok
-test route_p_errors ... ok
-test two_steps_equal_one_double_step ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
-
-     Running tests/rc2_series.rs (target/debug/build/ricemath-energy-basic/fadad6290502d520/out/rc2_series-fadad6290502d520)
-
-running 4 tests
-test constant_inputs_approach_steady_and_steps_match ... ok
-test validates_lengths_values_and_output_atomically ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 1.22s
-
-     Running tests/rc_network.rs (target/debug/build/ricemath-energy-basic/2085c5eaaeb84932/out/rc_network-2085c5eaaeb84932)
-
-running 4 tests
-test bad_networks_are_refused ... ok
-test two_nodes_equal_the_two_node_model ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-     Running tests/readme_for_users.rs (target/debug/build/ricemath-energy-basic/0ec5a04aa98a565d/out/readme_for_users-0ec5a04aa98a565d)
-
-running 8 tests
-test first_line_is_the_crate_name ... ok
-test introduction_comes_before_install ... ok
-test languages_line_and_description_come_before_install ... ok
-test footer_and_release_notes_are_present ... ok
-test each_function_section_has_all_parts ... ok
-test no_repository_work_text ... ok
-test sections_are_in_order ... ok
-test each_example_runs_and_prints_the_text_block ... ok
-
-test result: ok. 8 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.47s
-
-     Running tests/release.rs (target/debug/build/ricemath-energy-basic/7a6fb51d034b236a/out/release-7a6fb51d034b236a)
-
-running 1 test
-test release_version_and_readme_list_all_public_functions ... ok
-
-test result: ok. 1 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-
-     Running tests/replay_guard.rs (target/debug/build/ricemath-energy-basic/cfcfd6264a542da0/out/replay_guard-cfcfd6264a542da0)
-
-running 9 tests
-test replay_rejects_a_value_off_by_a_small_factor - should panic ... ok
-test replay_rejects_the_plain_form_of_the_setpoint_heat - should panic ... ok
-test replay_rejects_a_wrong_error_name - should panic ... ok
-test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
-test replay_rejects_a_missing_input_check - should panic ... ok
 test hard_cases_have_rows ... ok
+test replay_rejects_an_f32_value_off_by_a_small_factor - should panic ... ok
 test fixture_files_are_complete ... ok
 test oracle_passes_replay_f64 ... ok
-test oracle_passes_replay_f32 ... ok
-
-test result: ok. 9 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.93s
-
-     Running tests/series.rs (target/debug/build/ricemath-energy-basic/bc91a192c0e284b8/out/series-bc91a192c0e284b8)
-
-running 7 tests
-test sum_over_one_day_equals_the_daily_function ... ok
-test empty_slices_and_reversed_days_are_invalid ... ok
-test heating_minus_cooling_is_base_minus_mean ... ok
-test f32_agrees_with_f64_for_31_days ... ok
-test equal_hours_give_the_difference_to_the_base ... ok
-test replay_f32 ... ok
-test replay_f64 ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
-
-     Running tests/sine.rs (target/debug/build/ricemath-energy-basic/6b09b923a912555e/out/sine-6b09b923a912555e)
-
-running 7 tests
-test heating_minus_cooling_is_base_minus_mean ... ok
-test repeated_minimum_matches_single_within_two_ulp ... ok
-test f32_agrees_with_f64_at_same_inputs ... ok
-test outside_and_at_endpoints_equal_mean_method ... ok
-test invalid_inputs_report_first_argument_in_order ... ok
-test replay_f64 ... ok
-test replay_f32 ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.12s
-
-     Running tests/sine_cutoff.rs (target/debug/build/ricemath-energy-basic/ed3a7cc8d9e0318a/out/sine_cutoff-ed3a7cc8d9e0318a)
-
-running 4 tests
-test cutoff_outside_range ... ok
-test replay_f32 ... ok
-test ordering_continuity_and_double_average ... ok
-test replay_f64 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.03s
-
-     Running tests/sverif.rs (target/debug/build/ricemath-energy-basic/ca45e25844fbd61a/out/sverif-ca45e25844fbd61a)
-
-running 33 tests
-test degree_day_energy_is_monotone ... ok
-test degree_day_energy_and_ua_round_trip ... ok
-test balance_range_ends_match_the_range_note ... ok
-test both_error_variants_are_reachable_with_text ... ok
-test balance_overflow_is_no_value ... ok
-test empty_slices_and_inverted_day_name_the_input ... ok
-test constant_day_gives_the_positive_part_for_every_method ... ok
-test erbs_is_continuous_in_h_and_hdd_minus_cdd_is_exact ... ok
-test every_oracle_function_has_three_to_six_fresh_sets_per_variant ... ok
-test fit_of_equal_pressures_is_no_value_and_exact_data_is_exact ... ok
-test every_float_argument_edge_values_follow_the_range_note ... ok
-test daily_methods_are_non_negative_and_hdd_minus_cdd_is_base_minus_mean ... ok
-test infiltration_flows_are_monotone_in_wind_ela_and_temperature_difference ... ok
-test met_office_has_no_jump_beside_each_case_switch ... ok
-test n_range_ends_in_power_law_and_infiltration ... ok
-test nan_and_inf_name_the_argument ... ok
-test neutral_level_errors_name_the_argument_or_are_no_value ... ok
-test power_law_and_leakage_area_are_inverse_at_the_reference_pressure ... ok
-test rc1_zero_step_two_steps_and_round_trip ... ok
-test series_functions_match_the_daily_methods ... ok
-test sine_just_below_t_max_is_small_and_stable ... ok
-test daily_methods_are_monotone_in_base ... ok
-test each_binding_surface_matches_the_header_arity ... ok
-test two_node_stiff_cases_are_finite_or_name_the_argument ... ok
-test superposition_stack_and_wind_identities ... ok
-test wind_profile_is_the_identity_at_the_reference_height ... ok
-test wind_profile_roughness_and_overflow_errors ... ok
-test fixture_replay_helper_accepts_the_mean_method ... ok
-test spec_signatures_are_all_in_src ... ok
-test no_test_tolerance_is_wider_than_the_largest_fixture_k ... ok
-test every_spec_function_exists_in_src_and_in_each_binding ... ok
-test fresh_points_f32 ... ok
-test fresh_points_f64 ... ok
-
-test result: ok. 33 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 2.50s
-
-     Running tests/tracer_gas.rs (target/debug/build/ricemath-energy-basic/cafb48279db22b96/out/tracer_gas-cafb48279db22b96)
-
-running 7 tests
-test rising_series_gives_a_negative_rate ... ok
-test route_p_decay_is_additive_over_equal_steps ... ok
-test route_p_exact_decay_gives_the_rate_back ... ok
-test route_p_two_point_series_equals_two_point_decay ... ok
-test fixture_routes_f64 ... ok
-test series_input_errors_by_name ... ok
-test fixture_routes_f32 ... ok
-
-test result: ok. 7 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.05s
-
-     Running tests/triangle.rs (target/debug/build/ricemath-energy-basic/9005ffffd3daa75c/out/triangle-9005ffffd3daa75c)
-
-running 4 tests
-test route_p_f32 ... ok
-test route_p_f64 ... ok
-test routes_o_x_f32 ... ok
-test routes_o_x_f64 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.01s
-
-     Running tests/validation_report.rs (target/debug/build/ricemath-energy-basic/e90c7a506b3c4ab1/out/validation_report-e90c7a506b3c4ab1)
-
-running 3 tests
-test every_fixture_row_has_the_same_k ... ok
-test report_equals_the_committed_file ... ok
-test worst_is_within_k_and_every_row_is_counted ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.98s
-
-     Running tests/variable_base.rs (target/debug/build/ricemath-energy-basic/09fa7050243337cd/out/variable_base-09fa7050243337cd)
-
-running 4 tests
-test route_p_f32 ... ok
-test route_p_f64 ... ok
-test routes_o_x_f32 ... ok
-test routes_o_x_f64 ... ok
-
-test result: ok. 4 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.08s
-
-     Running tests/wind_profile.rs (target/debug/build/ricemath-energy-basic/9081a93c5a064bbd/out/wind_profile-9081a93c5a064bbd)
-
-running 3 tests
-test route_p_identities_and_square_scaling ... ok
-test fixture_routes_f32 ... ok
-test fixture_routes_f64 ... ok
-
-test result: ok. 3 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.00s
-
-   Doc-tests ricemath_energy_basic
-
-running 74 tests
-test src/batch.rs - batch::balance_point_batch (line 107) ... ok
-test src/batch.rs - batch::degree_day_energy_batch (line 144) ... ok
-test src/batch/kernel.rs - batch::kernel::batch_kernel (line 18) ... ok
-test src/batch.rs - batch::air_changes_per_hour_batch (line 217) ... ok
-test src/balance.rs - balance::balance_point (line 63) ... ok
-test src/batch.rs - batch::ua_from_energy_batch (line 181) ... ok
-test src/daily.rs - daily::cdd_double_triangle (line 124) ... ok
-test src/balance.rs - balance::ua_from_energy (line 149) ... ok
-test src/balance.rs - balance::degree_day_energy (line 105) ... ok
-test src/daily.rs - daily::cdd_mean (line 209) ... ok
-test src/daily.rs - daily::cdd_met_office (line 301) ... ok
-test src/daily.rs - daily::cdd_single_triangle (line 82) ... ok
-test src/daily.rs - daily::hdd_mean (line 172) ... ok
-test src/daily.rs - daily::hdd_double_triangle (line 100) ... ok
-test src/daily.rs - daily::hdd_single_triangle (line 66) ... ok
-test src/daily.rs - daily::hdd_met_office (line 250) ... ok
-test src/fit.rs - fit::degree_day_regression (line 256) ... ok
-test src/fit.rs - fit::power_law_fit (line 77) ... ok
-test src/fit.rs - fit::variable_base_fit (line 319) ... ok
-test src/infiltration.rs - infiltration::ach_from_decay (line 233) ... ok
-test src/infiltration.rs - infiltration::ach_from_decay_series (line 283) ... ok
-test src/infiltration.rs - infiltration::ach_from_constant_injection (line 358) ... ok
-test src/infiltration.rs - infiltration::sherman_grimsrud_flow (line 70) ... ok
-test src/infiltration.rs - infiltration::enhanced_flow (line 122) ... ok
-test src/iso13790.rs - iso13790::iso13790_5r1c_step_cn (line 149) ... ok
-test src/iso13790.rs - iso13790::iso13790_5r1c_step_exact (line 201) ... ok
-test src/iso13790.rs - iso13790::iso13790_5r1c_demand_cn (line 248) ... ok
-test src/infiltration.rs - infiltration::air_changes_per_hour (line 187) ... ok
-test src/lib.rs - (line 24) ... ok
-test src/iso13790.rs - iso13790::iso13790_gain_split (line 295) ... ok
-test src/monthly.rs - monthly::cdd_monthly_erbs (line 117) ... ok
-test src/monthly.rs - monthly::cdd_monthly_hitchin (line 178) ... ok
-test src/monthly.rs - monthly::hdd_monthly_hitchin (line 164) ... ok
-test src/monthly.rs - monthly::hdd_monthly_erbs (line 74) ... ok
-test src/power_law.rs - power_law::neutral_level (line 441) ... ok
-test src/power_law.rs - power_law::leakage_area (line 350) ... ok
-test src/power_law.rs - power_law::power_law_flow (line 299) ... ok
-test src/monthly.rs - monthly::degree_days_hitchin_months (line 193) ... ok
-test src/power_law.rs - power_law::stack_pressure (line 68) ... ok
-test src/power_law.rs - power_law::stack_flows (line 514) ... ok
-test src/power_law.rs - power_law::superpose_flows (line 396) ... ok
-test src/power_law.rs - power_law::wind_pressure_at_height (line 255) ... ok
-test src/power_law.rs - power_law::wind_pressure (line 115) ... ok
-test src/power_law.rs - power_law::wind_speed_site (line 212) ... ok
-test src/rc1.rs - rc1::rc1_heat_for_setpoint (line 158) ... ok
-test src/power_law.rs - power_law::wind_speed_log_law (line 178) ... ok
-test src/power_law.rs - power_law::wind_speed_power_law (line 150) ... ok
-test src/rc1.rs - rc1::rc1_heat_for_setpoints (line 285) ... ok
-test src/rc1.rs - rc1::rc1_simulate (line 207) ... ok
-test src/rc2.rs - rc2::two_node_steady (line 134) ... ok
-test src/rc1.rs - rc1::rc1_step (line 115) ... ok
-test src/rc1.rs - rc1::rc1_time_constant (line 47) ... ok
-test src/rc2.rs - rc2::two_node_step (line 222) ... ok
-test src/rc2.rs - rc2::two_node_simulate (line 289) ... ok
-test src/rc1.rs - rc1::rc1_steady (line 79) ... ok
-test src/rc_network.rs - rc_network::rc_network_step_cn (line 390) ... ok
-test src/rc_network.rs - rc_network::rc_network_time_constants (line 285) ... ok
-test src/rc_network.rs - rc_network::rc_network_steady (line 249) ... ok
-test src/rc2.rs - rc2::two_node_time_constants (line 180) ... ok
-test src/series.rs - series::bin_energy (line 273) ... ok
-test src/series.rs - series::degree_day_sum (line 126) ... ok
-test src/series.rs - series::cdd_hourly (line 93) ... ok
-test src/sine.rs - sine::cdd_double_sine (line 220) ... ok
-test src/sine.rs - sine::cdd_single_sine (line 151) ... ok
-test src/sine.rs - sine::cdd_double_sine_horizontal (line 358) ... ok
-test src/sine.rs - sine::cdd_double_sine_vertical (line 400) ... ok
-test src/sine.rs - sine::cdd_single_sine_vertical (line 320) ... ok
-test src/rc_network.rs - rc_network::rc_network_step_exact (line 326) ... ok
-test src/series.rs - series::hdd_hourly (line 61) ... ok
-test src/series.rs - series::temperature_bins (line 196) ... ok
-test src/series.rs - series::degree_days_from_bins (line 240) ... ok
-test src/sine.rs - sine::cdd_single_sine_horizontal (line 281) ... ok
-test src/sine.rs - sine::hdd_double_sine (line 185) ... ok
-test src/sine.rs - sine::hdd_single_sine (line 118) ... ok
-
-test result: ok. 74 passed; 0 failed; 0 ignored; 0 measured; 0 filtered out; finished in 0.15s
-
-all doctests ran in 1.14s; merged doctests compilation took 0.99s
-
-== cargo doc, warnings are errors
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.07s
-   Generated /home/kevin/.cache/skybuild-keeper-runs/run-137746-040e0e4337c04ed4b2816a819ff7bf94/demand-f6192578b5074ff38ea50d640de4cc5b-20261217-105400/work/target/doc/ricemath_energy_basic/index.html and 2 other files
-
-== no_std build for a microcontroller target (thumbv7em-none-eabihf)
-    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.17s
-
-== C library: header is generated
-
-== C library: release build
-    Finished `release` profile [optimized] target(s) in 0.01s
-
-== C library: header names equal the exported symbols
-
-== C library: header is valid C99 and C++11
-
-== C library: no_std static library (thumbv7em-none-eabihf)
-    Finished `release` profile [optimized] target(s) in 0.12s
-
-== C library: C99 smoke test
-291 checks
-
-== C library: example of docs/c-api.md, static and shared library, output as in the document
-
-== WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)
-    Finished `release` profile [optimized] target(s) in 0.22s
-types check: 3 exports, 3 declarations, 75 members match
-wasm replay: 13676 fixture rows with equal bits (f64 6842, f32 6834), 3 wrapper checks
-
-== WebAssembly: example of docs/wasm.md, output as in the document
-TAP version 13
-# Subtest: first Node example prints the output in its comments
-ok 1 - first Node example prints the output in its comments
-  ---
-  duration_ms: 116.92448
-  type: 'test'
-  ...
-# Subtest: every js example of the page prints the output in its comments
-ok 2 - every js example of the page prints the output in its comments
-  ---
-  duration_ms: 3073.889174
-  type: 'test'
-  ...
-# Subtest: sections are in order and every link starts with https://
-ok 3 - sections are in order and every link starts with https://
-  ---
-  duration_ms: 1.823472
-  type: 'test'
-  ...
-# Subtest: no line names the old repository
-ok 4 - no line names the old repository
-  ---
-  duration_ms: 0.921955
-  type: 'test'
-  ...
-# Subtest: the checks fail and name the line for bad text
-ok 5 - the checks fail and name the line for bad text
-  ---
-  duration_ms: 0.456968
-  type: 'test'
-  ...
-1..5
-# tests 5
-# suites 0
-# pass 5
-# fail 0
-# cancelled 0
-# skipped 0
-# todo 0
-# duration_ms 3326.594061
-
-== Python: ruff check and ruff format --check (python/)
-I001 [*] Import block is un-sorted or un-formatted
-  --> python/tests/test_backend_select.py:3:1
-   |
- 1 |   """Backend selection: the compiled pyo3 module when present, else the ctypes layer."""
- 2 |
- 3 | / import importlib
- 4 | | import os
- 5 | | import subprocess
- 6 | | import sys
- 7 | | from pathlib import Path
- 8 | |
- 9 | | import pyrmathenergybasic as energy
-10 | | import pytest
-   | |_____________^
-11 |
-12 |   PACKAGE = Path(__file__).resolve().parents[1]
-   |
-help: Organize imports
-   |
-8  |
-   - import pyrmathenergybasic as energy
-9  | import pytest
-10 |
-11 + import pyrmathenergybasic as energy
-12 +
-13 | PACKAGE = Path(__file__).resolve().parents[1]
-   |
-
-I001 [*] Import block is un-sorted or un-formatted
-  --> python/tests/test_pyo3_parity.py:16:1
-   |
-15 |   sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pyo3" / "tests"))
-16 | / import pyrmathenergybasic as ctypes_layer
-17 | | from pyrmathenergybasic import _scalar
-18 | | from test_package_layout import built
-   | |_____________________________________^
-help: Organize imports
-   |
-15 | sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pyo3" / "tests"))
-16 + from test_package_layout import built
-17 +
-18 | import pyrmathenergybasic as ctypes_layer
-19 | from pyrmathenergybasic import _scalar
-   - from test_package_layout import built
-20 |
-   |
-
-Found 2 errors.
-[*] 2 fixable with `--fix`.
-
-== Python: package tests under pytest (ctypes over the C library)
-s....................................................................... [ 22%]
-........................................................................ [ 45%]
-........................................................................ [ 67%]
-........................................................................ [ 90%]
-...............................                                          [100%]
-318 passed, 1 skipped in 13.75s
-
-== Python: maturin wheel build, install and replay through pyo3
-🍹 Building a mixed python/rust project
-🐍 Found CPython 3.14 at /usr/bin/python3
-🔗 Found pyo3 bindings with abi3-py3.11 support
-📡 Using build options features, bindings from pyproject.toml
-📦 Including files matching "pyrmathenergybasic/_lib/*"
-📦 Built wheel for abi3 Python ≥ 3.11 to ../target/wheels/pyrmathenergybasic-0.1.1-cp311-abi3-manylinux_2_34_x86_64.whl
-...........                                                              [100%]
-11 passed in 6.63s
-
-== Python: pyo3 module build, clippy and tests (python/pyo3)
-.......                                                                  [100%]
-7 passed in 9.26s
-
-== Go: build, vet, standard library only (go/)
-
-== Go: gofumpt -l and goimports -l print nothing
-
-== Go: staticcheck and golangci-lint
-0 issues.
-
-== Go: tests with the race detector, benchmarks once
-ok  	ricemath.com/energy-basic	8.125s
-ok  	ricemath.com/energy-basic/cgo	1.441s
-?   	ricemath.com/energy-basic/internal/fixture	[no test files]
-?   	ricemath.com/energy-basic/internal/repotest	[no test files]
-PASS
-ok  	ricemath.com/energy-basic	0.012s
-goos: linux
-goarch: amd64
-pkg: ricemath.com/energy-basic/cgo
-cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
-BenchmarkHddSingleSineGo-88     	       1	      1903 ns/op
-BenchmarkHddSingleSineCgo-88    	       1	      9826 ns/op
-BenchmarkBalancePointGo-88      	       1	      1771 ns/op
-BenchmarkBalancePointCgo-88     	       1	      8783 ns/op
-PASS
-ok  	ricemath.com/energy-basic/cgo	0.039s
-?   	ricemath.com/energy-basic/internal/fixture	[no test files]
-?   	ricemath.com/energy-basic/internal/repotest	[no test files]
-
-== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
-
-== Go: the module alone (a copy of go/ outside the repository)
-ok  	ricemath.com/energy-basic	1.471s
-?   	ricemath.com/energy-basic/cgo	[no test files]
-?   	ricemath.com/energy-basic/internal/fixture	[no test files]
-?   	ricemath.com/energy-basic/internal/repotest	[no test files]
-
-== Ada: build with warnings as errors (ada/)
-ricemath_energy_basic-generic_rc_network.adb:137:80: (style) this line is too long [-gnatyM]
-ricemath_energy_basic-generic_rc_network.adb:257:04: (style) subprogram body has no previous spec [-gnatys]
-ricemath_energy_basic-generic_rc_network.adb:372:04: (style) subprogram body has no previous spec [-gnatys]
-gprbuild: *** compilation phase failed
