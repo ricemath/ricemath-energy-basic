@@ -1,0 +1,1 @@
+Plan: R package r/ with wrappers generated from the capi header (r/tools/gen_r.py), replay of fixtures via wasm fixture_results.tsv, gate steps, r/README.md user page. First: check conda R can link the Rust static lib.
