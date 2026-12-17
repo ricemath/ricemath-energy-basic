@@ -126,9 +126,9 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
   seen.add(name);
 }
 assert.equal(rows, end, 'R count equals END');
-assert.equal(rows, 13524, 'complete fixture set');
-assert.deepEqual(counts, { f64: 6766, f32: 6758 });
-assert.equal(m.functionNames.length, 60);
+assert.equal(rows, 13524 + 154, 'complete fixture set');
+assert.deepEqual(counts, { f64: 6766 + 77, f32: 6758 + 77 });
+assert.equal(m.functionNames.length, 68);
 for (const name of m.functionNames) assert.ok(seen.has(name), `no R line for ${name}`);
 assert.equal(differences, 0, 'native/wasm differences');
 
