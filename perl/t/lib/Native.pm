@@ -2,7 +2,6 @@ package Native;
 use strict;
 use warnings;
 
-
 # Given a test that needs FFI::Platypus and the C library, when either is absent, then the test skips with the reason.
 # Given RICEMATH_PERL_REQUIRE_NATIVE is set, when a needed part is absent, then the test dies instead of skipping.
 
