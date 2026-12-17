@@ -12,7 +12,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path[:0] = [str(Path(__file__).resolve().parent)]
 
-import readme  # noqa: E402
+import readme
 
 HEADER = ROOT / "capi/include/ricemath_energybasic.h"
 PROTO = re.compile(

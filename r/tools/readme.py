@@ -6,7 +6,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent.parent / "tools"))
 
-import check_pages  # noqa: E402
+import check_pages
 
 SOURCE = "https://github.com/ricemath/ricemath-energy-basic/tree/main/r"
 ISSUES = "https://github.com/ricemath/ricemath-energy-basic/issues"
