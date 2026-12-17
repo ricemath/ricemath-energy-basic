@@ -17,7 +17,8 @@ __pycache__/
 /ada/obj/
 /ada/tests/obj/
 /.scratch/
-/python/pyrmathenergybasic/_lib/*.so
 *.o
 *.ali
 *.log
+# built shared libraries placed by the wheel build
+python/*/_lib/*.so
