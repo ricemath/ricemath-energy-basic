@@ -1067,12 +1067,7 @@ export function five_r1c_step_cn(
   input: number[][],
 ): number[][] {
   return call(() => [
-    engine().f64.fiveR1cStepCn(
-      fiveROneC(building),
-      dt,
-      mass,
-      fiveROneCInput(input),
-    ),
+    engine().f64.fiveR1cStepCn(fiveROneC(building), dt, mass, fiveROneCInput(input)),
   ]);
 }
 
@@ -1091,12 +1086,7 @@ export function five_r1c_step_exact(
   input: number[][],
 ): number[][] {
   return call(() => [
-    engine().f64.fiveR1cStepExact(
-      fiveROneC(building),
-      dt,
-      mass,
-      fiveROneCInput(input),
-    ),
+    engine().f64.fiveR1cStepExact(fiveROneC(building), dt, mass, fiveROneCInput(input)),
   ]);
 }
 
@@ -1117,13 +1107,7 @@ export function five_r1c_demand_cn(
   set_air: number,
 ): number {
   return call(() =>
-    engine().f64.fiveR1cDemandCn(
-      fiveROneC(building),
-      dt,
-      mass,
-      fiveROneCInput(input),
-      set_air,
-    ),
+    engine().f64.fiveR1cDemandCn(fiveROneC(building), dt, mass, fiveROneCInput(input), set_air),
   );
 }
 

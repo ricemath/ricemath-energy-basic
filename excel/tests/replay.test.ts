@@ -40,6 +40,22 @@ function networkInputs(name: string, v: number[]): unknown[] {
   if (name === "rc_network_steady") return [...net, first, row()];
   return [...net, first, row(), take(1)[0], row()];
 }
+function assertExcelError(
+  invoke: () => unknown,
+  status: string | undefined,
+  field: string | undefined,
+  label: string,
+): void {
+  const kind = Number(status) & 255;
+  assert.throws(
+    invoke,
+    (error: unknown): boolean =>
+      error instanceof Error &&
+      error.message.includes(kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!") &&
+      (field === "-" || error.message.includes(field ?? "")),
+    label,
+  );
+}
 function inputs(name: string, v: number[]): unknown[] {
   const column = (values: number[]): number[][] => [values];
   if (name.startsWith("five_r1c_"))
@@ -167,15 +183,7 @@ await test("Given native fixture results, When every R line runs, Then bits and 
         `${name} ${id}`,
       );
     } else {
-      const kind = Number(status) & 255;
-      assert.throws(
-        invoke,
-        (error: unknown): boolean =>
-          error instanceof Error &&
-          error.message.includes(kind === 1 || kind === 2 ? "#NUM!" : "#VALUE!") &&
-          (field === "-" || error.message.includes(field ?? "")),
-        `${name} ${id}`,
-      );
+      assertExcelError(invoke, status, field, `${name} ${id}`);
     }
     seen.add(name);
   }
