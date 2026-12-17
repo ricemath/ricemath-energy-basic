@@ -39,4 +39,9 @@ not a new AIM-2 function, until the blockers above are resolved.
 Go: this file lists nothing built for this part.
 C and wasm/JavaScript/TypeScript: this file lists nothing built for this part.
 
+<<<<<<< HEAD
 Ada and Perl: neutral_level and stack_flows are built in Rust. Perl binds them (perl/lib/Math/RiceMath/EnergyBasic.pm). Ada has no binding (ada/src has no neutral_level or stack_flows). No Ada port was made under this row because ada/ is outside its allowed scope. No AIM-2 function is built for Ada or Perl.
+=======
+Python (ctypes and pyo3): this file lists nothing built for this part.
+MATLAB/Octave and Excel (Office.js and XLL): this file lists nothing built for this part.
+>>>>>>> ef998f2d09fe9f0fcf6962f03acc6b421e376882

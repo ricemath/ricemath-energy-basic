@@ -1,6 +1,6 @@
 """Standard-library Python bindings for ricemath-energy-basic."""
 
-from . import _general, _scalar
+from . import _building, _general, _scalar
 from ._native import LIB, LibraryNotFoundError
 
 try:
@@ -8,6 +8,7 @@ try:
 except ImportError:
     # No compiled module (a checkout without a wheel build): the ctypes layer serves every name.
     from . import _native as _backend
+    from ._building import FiveRoneC, FiveRoneCInput, FiveRoneCState, RcNetwork
     from ._general import DailyMethod, DegreeDayKind, PowerLawFit, TwoNode
 
     BACKEND = "ctypes"
@@ -16,6 +17,10 @@ else:
     DegreeDayKind = _backend.DegreeDayKind
     PowerLawFit = _backend.PowerLawFit
     TwoNode = _backend.TwoNode
+    FiveRoneC = _backend.FiveRoneC
+    FiveRoneCInput = _backend.FiveRoneCInput
+    FiveRoneCState = _backend.FiveRoneCState
+    RcNetwork = _backend.RcNetwork
     BACKEND = "pyo3"
 EnergyBasicError = _backend.EnergyBasicError
 InvalidInputError = _backend.InvalidInputError
@@ -35,13 +40,18 @@ __all__ = [  # pyright: ignore[reportUnsupportedDunderAll]
     "DailyMethod",
     "DegreeDayKind",
     "EnergyBasicError",
+    "FiveRoneC",
+    "FiveRoneCInput",
+    "FiveRoneCState",
     "InvalidInputError",
     "LibraryNotFoundError",
     "NoValueError",
     "PowerLawFit",
+    "RcNetwork",
     "TwoNode",
 ] + [name + suffix for name in GENERAL for suffix in ("", "_f32")]
 __all__ += [name + suffix for name, _ in _scalar.SCALARS for suffix in ("", "_f32")]
+__all__ += [f[0] + suffix for f in _building.FUNCTIONS for suffix in ("", "_f32")]
 __version__ = LIB.rm_energybasic_version().decode()
 if BACKEND == "ctypes":
     for _name in GENERAL:
@@ -52,6 +62,11 @@ if BACKEND == "ctypes":
     for _name, _parameters in _scalar.SCALARS:
         for _suffix in ("", "_f32"):
             globals()[_name + _suffix] = getattr(_scalar, _name + _suffix)
+    for _name, *_ in _building.FUNCTIONS:
+        for _suffix in ("", "_f32"):
+            _function = getattr(_building, _name + _suffix)
+            _function.__doc__ = f"{_function.__doc__} Calls rm_energybasic_{_name + _suffix}."
+            globals()[_name + _suffix] = _function
 else:
     for _name in __all__:
         if _name not in globals():

@@ -13,3 +13,12 @@ __pycache__/
 /wasm/js/LICENSE-APACHE
 /wasm/js/NOTICE
 /wasm/js/*.tgz
+# build and scratch output
+/ada/obj/
+/ada/tests/obj/
+/.scratch/
+*.o
+*.ali
+*.log
+# built shared libraries placed by the wheel build
+python/*/_lib/*.so
