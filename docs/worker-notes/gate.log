@@ -3360,3 +3360,46 @@ s....................................................................... [ 22%]
 11 passed in 6.63s
 
 == Python: pyo3 module build, clippy and tests (python/pyo3)
+.......                                                                  [100%]
+7 passed in 9.26s
+
+== Go: build, vet, standard library only (go/)
+
+== Go: gofumpt -l and goimports -l print nothing
+
+== Go: staticcheck and golangci-lint
+0 issues.
+
+== Go: tests with the race detector, benchmarks once
+ok  	ricemath.com/energy-basic	8.125s
+ok  	ricemath.com/energy-basic/cgo	1.441s
+?   	ricemath.com/energy-basic/internal/fixture	[no test files]
+?   	ricemath.com/energy-basic/internal/repotest	[no test files]
+PASS
+ok  	ricemath.com/energy-basic	0.012s
+goos: linux
+goarch: amd64
+pkg: ricemath.com/energy-basic/cgo
+cpu: Intel(R) Xeon(R) CPU E5-2699 v4 @ 2.20GHz
+BenchmarkHddSingleSineGo-88     	       1	      1903 ns/op
+BenchmarkHddSingleSineCgo-88    	       1	      9826 ns/op
+BenchmarkBalancePointGo-88      	       1	      1771 ns/op
+BenchmarkBalancePointCgo-88     	       1	      8783 ns/op
+PASS
+ok  	ricemath.com/energy-basic/cgo	0.039s
+?   	ricemath.com/energy-basic/internal/fixture	[no test files]
+?   	ricemath.com/energy-basic/internal/repotest	[no test files]
+
+== Go: cross builds linux/arm64 darwin/arm64 windows/amd64 js/wasm, big-endian linux/s390x
+
+== Go: the module alone (a copy of go/ outside the repository)
+ok  	ricemath.com/energy-basic	1.471s
+?   	ricemath.com/energy-basic/cgo	[no test files]
+?   	ricemath.com/energy-basic/internal/fixture	[no test files]
+?   	ricemath.com/energy-basic/internal/repotest	[no test files]
+
+== Ada: build with warnings as errors (ada/)
+ricemath_energy_basic-generic_rc_network.adb:137:80: (style) this line is too long [-gnatyM]
+ricemath_energy_basic-generic_rc_network.adb:257:04: (style) subprogram body has no previous spec [-gnatys]
+ricemath_energy_basic-generic_rc_network.adb:372:04: (style) subprogram body has no previous spec [-gnatys]
+gprbuild: *** compilation phase failed
