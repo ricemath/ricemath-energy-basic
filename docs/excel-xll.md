@@ -153,7 +153,7 @@ The gate runs clang-tidy with `excel-xll/.clang-tidy` and the Windows GNU target
 and cppcheck with `--platform=win64`, `--std=c11`,
 `--enable=warning,style,performance,portability`, `--error-exitcode=1` and
 `--inline-suppr`. Both check the XLL and harness; the harness includes
-`replay.c` and `docs.c` so they are checked without another gate step.
+`replay.h` and `docs.h` so they are checked without another gate step.
 An exception must use `// NOLINT(<check>): <reason>` or
 `// cppcheck-suppress <id> ; <reason>`.
 
