@@ -1582,6 +1582,13 @@ Rules for all functions:
 
 - **Errors:** `#NUM!` when an input is not valid or the result has no finite value. `#VALUE!` when a range has the wrong shape.
 
+- **Example:**
+
+  ```text
+  =ENERGYBASIC.FIVE_R1C_STEP_CN({100,50,40,300,60,3600000},3600,20,{20,0,100,50,200})
+  18.5125568852, 19.2562784426, 17.4827237485, 19.8275745828
+  ```
+
 ### `FIVE_R1C_STEP_EXACT`
 
 - **In plain words:** Steps the ISO 13790 5R1C model with the exact mass node solution.
@@ -1596,6 +1603,13 @@ Rules for all functions:
   | `input` | Five fields: t_sup, t_ext (degrees) and phi_air, phi_surface, phi_mass (W). |
 
 - **Errors:** `#NUM!` when an input is not valid or the result has no finite value. `#VALUE!` when a range has the wrong shape.
+
+- **Example:**
+
+  ```text
+  =ENERGYBASIC.FIVE_R1C_STEP_EXACT({100,50,40,300,60,3600000},3600,20,{20,0,100,50,200})
+  18.5142094560, 19.2423829525, 17.4715577297, 19.8238525766
+  ```
 
 ### `FIVE_R1C_DEMAND_CN`
 
@@ -1612,6 +1626,13 @@ Rules for all functions:
   | `set_air` | Air set temperature, finite, in degrees. |
 
 - **Errors:** `#NUM!` when an input is not valid or the result has no finite value. `#VALUE!` when a range has the wrong shape.
+
+- **Example:**
+
+  ```text
+  =ENERGYBASIC.FIVE_R1C_DEMAND_CN({100,50,40,300,60,3600000},3600,20,{20,0,100,50,200},21)
+  167.533718690
+  ```
 
 ### `ISO13790_GAIN_SPLIT`
 
@@ -1631,6 +1652,13 @@ Rules for all functions:
 
 - **Errors:** `#NUM!` when an input is not valid or the result has no finite value. `#VALUE!` when a range has the wrong shape.
 
+- **Example:**
+
+  ```text
+  =ENERGYBASIC.ISO13790_GAIN_SPLIT(500,300,0.5,50,100,40,3.45)
+  250.000000000, 211.231884058, 275.000000000
+  ```
+
 ### `RC_NETWORK_STEADY`
 
 - **In plain words:** Returns the steady node temperatures of an N-node RC network.
@@ -1647,6 +1675,13 @@ Rules for all functions:
 
 - **Errors:** `#NUM!` when an input is not valid or the result has no finite value. `#VALUE!` when a range has the wrong shape.
 
+- **Example:**
+
+  ```text
+  =ENERGYBASIC.RC_NETWORK_STEADY({1000000;2000000},{10;20},{0,30;30,0},0,{100;0})
+  4.54545454545, 2.72727272727
+  ```
+
 ### `RC_NETWORK_TIME_CONSTANTS`
 
 - **In plain words:** Returns the time constants of an N-node RC network.
@@ -1660,6 +1695,13 @@ Rules for all functions:
   | `g` | Symmetric node-to-node conductance matrix with zero diagonal, in W/K. |
 
 - **Errors:** `#NUM!` when an input is not valid or the result has no finite value. `#VALUE!` when a range has the wrong shape.
+
+- **Example:**
+
+  ```text
+  =ENERGYBASIC.RC_NETWORK_TIME_CONSTANTS({1000000;2000000},{10;20},{0,30;30,0})
+  100000.000000, 18181.8181818
+  ```
 
 ### `RC_NETWORK_STEP_EXACT`
 
@@ -1679,6 +1721,13 @@ Rules for all functions:
 
 - **Errors:** `#NUM!` when an input is not valid or the result has no finite value. `#VALUE!` when a range has the wrong shape.
 
+- **Example:**
+
+  ```text
+  =ENERGYBASIC.RC_NETWORK_STEP_EXACT({1000000;2000000},{10;20},{0,30;30,0},3600,{10;10},0,{100;0})
+  9.98200213457, 9.65540186755
+  ```
+
 ### `RC_NETWORK_STEP_CN`
 
 - **In plain words:** Steps an N-node RC network with the Crank-Nicolson scheme.
@@ -1696,6 +1745,13 @@ Rules for all functions:
   | `heat` | Node heat inputs, one row or column, in W. |
 
 - **Errors:** `#NUM!` when an input is not valid or the result has no finite value. `#VALUE!` when a range has the wrong shape.
+
+- **Example:**
+
+  ```text
+  =ENERGYBASIC.RC_NETWORK_STEP_CN({1000000;2000000},{10;20},{0,30;30,0},3600,{10;10},0,{100;0})
+  9.98262396070, 9.65505344205
+  ```
 
 ## Errors
 
