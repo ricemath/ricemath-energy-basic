@@ -1,0 +1,834 @@
+
+== gate prerequisite regression tests
+TAP version 13
+# Subtest: missing tool aarch64-linux-gnu-gcc fails before builds
+ok 1 - missing tool aarch64-linux-gnu-gcc fails before builds
+  ---
+  duration_ms: 33.25861
+  type: 'test'
+  ...
+# Subtest: missing tool c++ fails before builds
+ok 2 - missing tool c++ fails before builds
+  ---
+  duration_ms: 13.354628
+  type: 'test'
+  ...
+# Subtest: missing tool cargo fails before builds
+ok 3 - missing tool cargo fails before builds
+  ---
+  duration_ms: 10.576875
+  type: 'test'
+  ...
+# Subtest: missing tool cc fails before builds
+ok 4 - missing tool cc fails before builds
+  ---
+  duration_ms: 10.425564
+  type: 'test'
+  ...
+# Subtest: missing tool clang-tidy fails before builds
+ok 5 - missing tool clang-tidy fails before builds
+  ---
+  duration_ms: 12.757714
+  type: 'test'
+  ...
+# Subtest: missing tool cppcheck fails before builds
+ok 6 - missing tool cppcheck fails before builds
+  ---
+  duration_ms: 11.452815
+  type: 'test'
+  ...
+# Subtest: missing tool g++ fails before builds
+ok 7 - missing tool g++ fails before builds
+  ---
+  duration_ms: 10.484401
+  type: 'test'
+  ...
+# Subtest: missing tool gcc fails before builds
+ok 8 - missing tool gcc fails before builds
+  ---
+  duration_ms: 12.194127
+  type: 'test'
+  ...
+# Subtest: missing tool go fails before builds
+ok 9 - missing tool go fails before builds
+  ---
+  duration_ms: 21.583592
+  type: 'test'
+  ...
+# Subtest: missing tool gofumpt fails before builds
+ok 10 - missing tool gofumpt fails before builds
+  ---
+  duration_ms: 15.063444
+  type: 'test'
+  ...
+# Subtest: missing tool goimports fails before builds
+ok 11 - missing tool goimports fails before builds
+  ---
+  duration_ms: 18.523787
+  type: 'test'
+  ...
+# Subtest: missing tool golangci-lint fails before builds
+ok 12 - missing tool golangci-lint fails before builds
+  ---
+  duration_ms: 14.789266
+  type: 'test'
+  ...
+# Subtest: missing tool mh_lint fails before builds
+ok 13 - missing tool mh_lint fails before builds
+  ---
+  duration_ms: 16.116921
+  type: 'test'
+  ...
+# Subtest: missing tool mh_metric fails before builds
+ok 14 - missing tool mh_metric fails before builds
+  ---
+  duration_ms: 19.148913
+  type: 'test'
+  ...
+# Subtest: missing tool mh_style fails before builds
+ok 15 - missing tool mh_style fails before builds
+  ---
+  duration_ms: 15.792605
+  type: 'test'
+  ...
+# Subtest: missing tool mkoctfile fails before builds
+ok 16 - missing tool mkoctfile fails before builds
+  ---
+  duration_ms: 17.967445
+  type: 'test'
+  ...
+# Subtest: missing tool nm fails before builds
+ok 17 - missing tool nm fails before builds
+  ---
+  duration_ms: 16.13291
+  type: 'test'
+  ...
+# Subtest: missing tool node fails before builds
+ok 18 - missing tool node fails before builds
+  ---
+  duration_ms: 16.219569
+  type: 'test'
+  ...
+# Subtest: missing tool octave fails before builds
+ok 19 - missing tool octave fails before builds
+  ---
+  duration_ms: 13.199042
+  type: 'test'
+  ...
+# Subtest: missing tool perl fails before builds
+ok 20 - missing tool perl fails before builds
+  ---
+  duration_ms: 14.903207
+  type: 'test'
+  ...
+# Subtest: missing tool perlcritic fails before builds
+ok 21 - missing tool perlcritic fails before builds
+  ---
+  duration_ms: 14.142183
+  type: 'test'
+  ...
+# Subtest: missing tool perltidy fails before builds
+ok 22 - missing tool perltidy fails before builds
+  ---
+  duration_ms: 11.646376
+  type: 'test'
+  ...
+# Subtest: missing tool prove fails before builds
+ok 23 - missing tool prove fails before builds
+  ---
+  duration_ms: 13.673271
+  type: 'test'
+  ...
+# Subtest: missing tool R fails before builds
+ok 24 - missing tool R fails before builds
+  ---
+  duration_ms: 14.783219
+  type: 'test'
+  ...
+# Subtest: missing tool Rscript fails before builds
+ok 25 - missing tool Rscript fails before builds
+  ---
+  duration_ms: 13.359836
+  type: 'test'
+  ...
+# Subtest: missing tool python3 fails before builds
+ok 26 - missing tool python3 fails before builds
+  ---
+  duration_ms: 12.644729
+  type: 'test'
+  ...
+# Subtest: missing tool qemu-aarch64-static fails before builds
+ok 27 - missing tool qemu-aarch64-static fails before builds
+  ---
+  duration_ms: 11.549272
+  type: 'test'
+  ...
+# Subtest: missing tool ruff fails before builds
+ok 28 - missing tool ruff fails before builds
+  ---
+  duration_ms: 10.487051
+  type: 'test'
+  ...
+# Subtest: missing tool rustup fails before builds
+ok 29 - missing tool rustup fails before builds
+  ---
+  duration_ms: 14.772189
+  type: 'test'
+  ...
+# Subtest: missing tool staticcheck fails before builds
+ok 30 - missing tool staticcheck fails before builds
+  ---
+  duration_ms: 16.542311
+  type: 'test'
+  ...
+# Subtest: missing tool tsc fails before builds
+ok 31 - missing tool tsc fails before builds
+  ---
+  duration_ms: 12.785744
+  type: 'test'
+  ...
+# Subtest: missing tool wine fails before builds
+ok 32 - missing tool wine fails before builds
+  ---
+  duration_ms: 13.431851
+  type: 'test'
+  ...
+# Subtest: missing tool x86_64-w64-mingw32-gcc fails before builds
+ok 33 - missing tool x86_64-w64-mingw32-gcc fails before builds
+  ---
+  duration_ms: 14.007537
+  type: 'test'
+  ...
+# Subtest: missing target aarch64-unknown-linux-gnu fails before builds
+ok 34 - missing target aarch64-unknown-linux-gnu fails before builds
+  ---
+  duration_ms: 30.228479
+  type: 'test'
+  ...
+# Subtest: missing target thumbv7em-none-eabihf fails before builds
+ok 35 - missing target thumbv7em-none-eabihf fails before builds
+  ---
+  duration_ms: 20.415918
+  type: 'test'
+  ...
+# Subtest: missing target wasm32-unknown-unknown fails before builds
+ok 36 - missing target wasm32-unknown-unknown fails before builds
+  ---
+  duration_ms: 28.528811
+  type: 'test'
+  ...
+# Subtest: missing target x86_64-pc-windows-gnu fails before builds
+ok 37 - missing target x86_64-pc-windows-gnu fails before builds
+  ---
+  duration_ms: 31.466413
+  type: 'test'
+  ...
+# Subtest: rustup failure is reported
+ok 38 - rustup failure is reported
+  ---
+  duration_ms: 22.144222
+  type: 'test'
+  ...
+# Subtest: missing module FFI::Platypus fails before builds
+ok 39 - missing module FFI::Platypus fails before builds
+  ---
+  duration_ms: 29.799369
+  type: 'test'
+  ...
+# Subtest: missing module Test2::V0 fails before builds
+ok 40 - missing module Test2::V0 fails before builds
+  ---
+  duration_ms: 39.130815
+  type: 'test'
+  ...
+# Subtest: missing module pytest fails before builds
+ok 41 - missing module pytest fails before builds
+  ---
+  duration_ms: 29.645229
+  type: 'test'
+  ...
+# Subtest: missing R package testthat fails before builds
+ok 42 - missing R package testthat fails before builds
+  ---
+  duration_ms: 28.075814
+  type: 'test'
+  ...
+# Subtest: missing component rustfmt fails before builds
+ok 43 - missing component rustfmt fails before builds
+  ---
+  duration_ms: 34.68444
+  type: 'test'
+  ...
+# Subtest: missing component clippy fails before builds
+ok 44 - missing component clippy fails before builds
+  ---
+  duration_ms: 35.41281
+  type: 'test'
+  ...
+# Subtest: missing Office.js prerequisite eslint fails before builds
+ok 45 - missing Office.js prerequisite eslint fails before builds
+  ---
+  duration_ms: 19.244478
+  type: 'test'
+  ...
+# Subtest: missing Office.js prerequisite prettier fails before builds
+ok 46 - missing Office.js prerequisite prettier fails before builds
+  ---
+  duration_ms: 16.295384
+  type: 'test'
+  ...
+# Subtest: missing Office.js prerequisite @types/node fails before builds
+ok 47 - missing Office.js prerequisite @types/node fails before builds
+  ---
+  duration_ms: 47.963837
+  type: 'test'
+  ...
+# Subtest: missing Office.js prerequisite typescript-eslint fails before builds
+ok 48 - missing Office.js prerequisite typescript-eslint fails before builds
+  ---
+  duration_ms: 109.933814
+  type: 'test'
+  ...
+# Subtest: workflow check accepts no workflow folder
+ok 49 - workflow check accepts no workflow folder
+  ---
+  duration_ms: 66.721261
+  type: 'test'
+  ...
+# Subtest: workflow check rejects an unpinned action
+ok 50 - workflow check rejects an unpinned action
+  ---
+  duration_ms: 107.528192
+  type: 'test'
+  ...
+# Subtest: workflow check accepts a full hash with its tag
+ok 51 - workflow check accepts a full hash with its tag
+  ---
+  duration_ms: 64.875085
+  type: 'test'
+  ...
+# Subtest: workflow check rejects actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \# v4
+ok 52 - workflow check rejects actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa \# v4
+  ---
+  duration_ms: 103.427807
+  type: 'test'
+  ...
+# Subtest: workflow check rejects actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+ok 53 - workflow check rejects actions/checkout@aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  ---
+  duration_ms: 71.045379
+  type: 'test'
+  ...
+# Subtest: workflow check rejects actions/checkout@gggggggggggggggggggggggggggggggggggggggg \# v4
+ok 54 - workflow check rejects actions/checkout@gggggggggggggggggggggggggggggggggggggggg \# v4
+  ---
+  duration_ms: 55.064946
+  type: 'test'
+  ...
+# Subtest: all prerequisites present allows the first build check
+ok 55 - all prerequisites present allows the first build check
+  ---
+  duration_ms: 85.246268
+  type: 'test'
+  ...
+# Subtest: only repository-file guards may skip a check
+ok 56 - only repository-file guards may skip a check
+  ---
+  duration_ms: 1.133644
+  type: 'test'
+  ...
+# Subtest: workflow check accepts a folder without yml files
+ok 57 - workflow check accepts a folder without yml files
+  ---
+  duration_ms: 57.483692
+  type: 'test'
+  ...
+# Subtest: real release files pass with empty owner fields
+ok 58 - real release files pass with empty owner fields
+  ---
+  duration_ms: 65.423941
+  type: 'test'
+  ...
+# Subtest: citation with filled doi fails release check
+ok 59 - citation with filled doi fails release check
+  ---
+  duration_ms: 65.268236
+  type: 'test'
+  ...
+# Subtest: citation with filled date-released fails release check
+ok 60 - citation with filled date-released fails release check
+  ---
+  duration_ms: 68.59322
+  type: 'test'
+  ...
+# Subtest: citation with filled orcid fails release check
+ok 61 - citation with filled orcid fails release check
+  ---
+  duration_ms: 62.136577
+  type: 'test'
+  ...
+# Subtest: Zenodo with invalid doi fails release check
+ok 62 - Zenodo with invalid doi fails release check
+  ---
+  duration_ms: 54.061607
+  type: 'test'
+  ...
+# Subtest: Zenodo with invalid publication_date fails release check
+ok 63 - Zenodo with invalid publication_date fails release check
+  ---
+  duration_ms: 74.017163
+  type: 'test'
+  ...
+# Subtest: Zenodo with invalid orcid fails release check
+ok 64 - Zenodo with invalid orcid fails release check
+  ---
+  duration_ms: 56.837536
+  type: 'test'
+  ...
+# Subtest: Zenodo with invalid title fails release check
+ok 65 - Zenodo with invalid title fails release check
+  ---
+  duration_ms: 48.430998
+  type: 'test'
+  ...
+# Subtest: Zenodo with invalid license fails release check
+ok 66 - Zenodo with invalid license fails release check
+  ---
+  duration_ms: 78.175602
+  type: 'test'
+  ...
+# Subtest: invalid Zenodo JSON fails release check
+ok 67 - invalid Zenodo JSON fails release check
+  ---
+  duration_ms: 45.835566
+  type: 'test'
+  ...
+# Subtest: citation permits explicitly empty owner fields
+ok 68 - citation permits explicitly empty owner fields
+  ---
+  duration_ms: 63.676055
+  type: 'test'
+  ...
+# Subtest: citation rejects an author ORCID
+ok 69 - citation rejects an author ORCID
+  ---
+  duration_ms: 43.240682
+  type: 'test'
+  ...
+# Subtest: citation rejects invalid cff-version
+ok 70 - citation rejects invalid cff-version
+  ---
+  duration_ms: 49.980499
+  type: 'test'
+  ...
+# Subtest: citation rejects invalid title
+ok 71 - citation rejects invalid title
+  ---
+  duration_ms: 53.029071
+  type: 'test'
+  ...
+# Subtest: citation rejects invalid license
+ok 72 - citation rejects invalid license
+  ---
+  duration_ms: 91.707799
+  type: 'test'
+  ...
+# Subtest: CI runs setup, prerequisites and offline gate for pushes and pull requests
+ok 73 - CI runs setup, prerequisites and offline gate for pushes and pull requests
+  ---
+  duration_ms: 129.659348
+  type: 'test'
+  ...
+# Subtest: package check passes the file list of this repository
+ok 74 - package check passes the file list of this repository
+  ---
+  duration_ms: 225.354558
+  type: 'test'
+  ...
+# Subtest: package check rejects an extra path and names it
+ok 75 - package check rejects an extra path and names it
+  ---
+  duration_ms: 230.882185
+  type: 'test'
+  ...
+# Subtest: package check rejects a list without LICENSE-MIT
+ok 76 - package check rejects a list without LICENSE-MIT
+  ---
+  duration_ms: 164.050716
+  type: 'test'
+  ...
+# Subtest: package check fails when cargo fails
+ok 77 - package check fails when cargo fails
+  ---
+  duration_ms: 102.086605
+  type: 'test'
+  ...
+# Subtest: release workflow with the token at job level or in a second step fails the check
+ok 78 - release workflow with the token at job level or in a second step fails the check
+  ---
+  duration_ms: 3.941094
+  type: 'test'
+  ...
+# Subtest: release workflow publishes only from a version tag with the organisation token
+ok 79 - release workflow publishes only from a version tag with the organisation token
+  ---
+  duration_ms: 77.473666
+  type: 'test'
+  ...
+# Subtest: setup installs pinned Python wheel prerequisites
+ok 80 - setup installs pinned Python wheel prerequisites
+  ---
+  duration_ms: 0.660486
+  type: 'test'
+  ...
+# Subtest: setup fetches every gate Cargo lockfile
+ok 81 - setup fetches every gate Cargo lockfile
+  ---
+  duration_ms: 0.598687
+  type: 'test'
+  ...
+# Subtest: ci.yml supplies every gate prerequisite with fixed package versions
+ok 82 - ci.yml supplies every gate prerequisite with fixed package versions
+  ---
+  duration_ms: 4.620222
+  type: 'test'
+  ...
+# Subtest: release.yml supplies every gate prerequisite with fixed package versions
+ok 83 - release.yml supplies every gate prerequisite with fixed package versions
+  ---
+  duration_ms: 1.094953
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite binutils
+ok 84 - setup check names removed prerequisite binutils
+  ---
+  duration_ms: 1.010447
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite build-essential
+ok 85 - setup check names removed prerequisite build-essential
+  ---
+  duration_ms: 0.608088
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite clang-tidy
+ok 86 - setup check names removed prerequisite clang-tidy
+  ---
+  duration_ms: 0.752597
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite cppcheck
+ok 87 - setup check names removed prerequisite cppcheck
+  ---
+  duration_ms: 0.739868
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite gcc-aarch64-linux-gnu
+ok 88 - setup check names removed prerequisite gcc-aarch64-linux-gnu
+  ---
+  duration_ms: 2.197193
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite qemu-user-static
+ok 89 - setup check names removed prerequisite qemu-user-static
+  ---
+  duration_ms: 0.787785
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite gcc-mingw-w64-x86-64
+ok 90 - setup check names removed prerequisite gcc-mingw-w64-x86-64
+  ---
+  duration_ms: 0.753194
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite libffi-platypus-perl
+ok 91 - setup check names removed prerequisite libffi-platypus-perl
+  ---
+  duration_ms: 0.756625
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite libperl-critic-perl
+ok 92 - setup check names removed prerequisite libperl-critic-perl
+  ---
+  duration_ms: 0.839473
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite libtest2-suite-perl
+ok 93 - setup check names removed prerequisite libtest2-suite-perl
+  ---
+  duration_ms: 0.772096
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite octave-dev
+ok 94 - setup check names removed prerequisite octave-dev
+  ---
+  duration_ms: 0.692185
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite octave
+ok 95 - setup check names removed prerequisite octave
+  ---
+  duration_ms: 0.700158
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite perltidy
+ok 96 - setup check names removed prerequisite perltidy
+  ---
+  duration_ms: 0.703414
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite r-base
+ok 97 - setup check names removed prerequisite r-base
+  ---
+  duration_ms: 0.700594
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite r-cran-testthat
+ok 98 - setup check names removed prerequisite r-cran-testthat
+  ---
+  duration_ms: 0.713951
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite python3-venv
+ok 99 - setup check names removed prerequisite python3-venv
+  ---
+  duration_ms: 0.582598
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite wine
+ok 100 - setup check names removed prerequisite wine
+  ---
+  duration_ms: 1.366013
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite wine64
+ok 101 - setup check names removed prerequisite wine64
+  ---
+  duration_ms: 0.598085
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite ruff
+ok 102 - setup check names removed prerequisite ruff
+  ---
+  duration_ms: 0.634417
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite pytest
+ok 103 - setup check names removed prerequisite pytest
+  ---
+  duration_ms: 0.558138
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite miss_hit
+ok 104 - setup check names removed prerequisite miss_hit
+  ---
+  duration_ms: 0.5785
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite maturin
+ok 105 - setup check names removed prerequisite maturin
+  ---
+  duration_ms: 0.575816
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite pip
+ok 106 - setup check names removed prerequisite pip
+  ---
+  duration_ms: 0.534133
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite setuptools
+ok 107 - setup check names removed prerequisite setuptools
+  ---
+  duration_ms: 0.588006
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite wheel
+ok 108 - setup check names removed prerequisite wheel
+  ---
+  duration_ms: 0.56897
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite typescript
+ok 109 - setup check names removed prerequisite typescript
+  ---
+  duration_ms: 0.585974
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite eslint
+ok 110 - setup check names removed prerequisite eslint
+  ---
+  duration_ms: 1.825993
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite prettier
+ok 111 - setup check names removed prerequisite prettier
+  ---
+  duration_ms: 0.580721
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite @types/node
+ok 112 - setup check names removed prerequisite @types/node
+  ---
+  duration_ms: 0.569533
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite typescript-eslint
+ok 113 - setup check names removed prerequisite typescript-eslint
+  ---
+  duration_ms: 0.59838
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite gofumpt
+ok 114 - setup check names removed prerequisite gofumpt
+  ---
+  duration_ms: 0.58579
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite goimports
+ok 115 - setup check names removed prerequisite goimports
+  ---
+  duration_ms: 1.28166
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite staticcheck
+ok 116 - setup check names removed prerequisite staticcheck
+  ---
+  duration_ms: 0.580506
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite golangci-lint
+ok 117 - setup check names removed prerequisite golangci-lint
+  ---
+  duration_ms: 0.644436
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite aarch64-unknown-linux-gnu
+ok 118 - setup check names removed prerequisite aarch64-unknown-linux-gnu
+  ---
+  duration_ms: 0.580274
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite thumbv7em-none-eabihf
+ok 119 - setup check names removed prerequisite thumbv7em-none-eabihf
+  ---
+  duration_ms: 0.555579
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite wasm32-unknown-unknown
+ok 120 - setup check names removed prerequisite wasm32-unknown-unknown
+  ---
+  duration_ms: 0.560743
+  type: 'test'
+  ...
+# Subtest: setup check names removed prerequisite x86_64-pc-windows-gnu
+ok 121 - setup check names removed prerequisite x86_64-pc-windows-gnu
+  ---
+  duration_ms: 0.573655
+  type: 'test'
+  ...
+# Subtest: setup check rejects a new gate tool without a provider
+ok 122 - setup check rejects a new gate tool without a provider
+  ---
+  duration_ms: 0.621015
+  type: 'test'
+  ...
+# Subtest: setup check names missing workflow tool node
+ok 123 - setup check names missing workflow tool node
+  ---
+  duration_ms: 0.605708
+  type: 'test'
+  ...
+# Subtest: setup check names missing workflow tool go
+ok 124 - setup check names missing workflow tool go
+  ---
+  duration_ms: 0.493909
+  type: 'test'
+  ...
+# Subtest: setup check names missing workflow tool cargo
+ok 125 - setup check names missing workflow tool cargo
+  ---
+  duration_ms: 1.424068
+  type: 'test'
+  ...
+# Subtest: setup check rejects removed cargo fetch --locked
+ok 126 - setup check rejects removed cargo fetch --locked
+  ---
+  duration_ms: 0.626209
+  type: 'test'
+  ...
+# Subtest: setup check rejects removed cargo fetch --locked --manifest-path capi/Cargo.toml
+ok 127 - setup check rejects removed cargo fetch --locked --manifest-path capi/Cargo.toml
+  ---
+  duration_ms: 0.265751
+  type: 'test'
+  ...
+# Subtest: setup check rejects removed cargo fetch --locked --manifest-path python/pyo3/Cargo.toml
+ok 128 - setup check rejects removed cargo fetch --locked --manifest-path python/pyo3/Cargo.toml
+  ---
+  duration_ms: 0.378309
+  type: 'test'
+  ...
+# Subtest: setup check rejects a new Rust target without an install
+ok 129 - setup check rejects a new Rust target without an install
+  ---
+  duration_ms: 0.569581
+  type: 'test'
+  ...
+1..129
+# tests 129
+# suites 0
+# pass 129
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3946.073845
+
+== workflow actions are pinned by full commit hash
+
+== wheels workflow: py-v tag trigger, pinned publish job, id-token only in publish
+
+== workflows name no retired macOS runner (macos-13, macos-14)
+check_runners: self-test OK
+
+== npm workflow: publish only on a tag, dry run otherwise
+self-test ok
+
+== release files: CITATION.cff and .zenodo.json
+
+== crates.io package: file list and size
+crates.io package: 92 files, archive 638263 bytes
+
+== fixtures match tests/fixtures/MANIFEST (standard-library check)
+check_fixtures: 5 files match tests/fixtures/MANIFEST
+
+== user pages: plain words, Languages line, footer (standard-library check)
+ok   good page
+ok   missing function
+ok   changed words
+ok   missing footer
+ok   banned text
+ok   banned text in technical notes
+ok   missing languages
+ok   missing release notes
+ok   unlisted function
+check_pages: ok
+
+== each public function is in a spec, each spec names a function module (standard-library check)
+check_specs: 20 specs, 60 functions, 60 implemented, all consistent
+
+== public function rustdoc sections (standard-library check)
+public function rustdoc sections: ok
+
+== cargo fmt --check
+
+== cargo clippy -D warnings
+    Finished `dev` profile [unoptimized + debuginfo] target(s) in 0.29s
+
+== lint standard v1
+lint standard v1: ok, 5 baseline exceptions
+lint standard v1: self-test ok (a clean copy passes; 12 mutations fail)
+
+== C lint v1
+    Finished `release` profile [optimized] target(s) in 0.11s

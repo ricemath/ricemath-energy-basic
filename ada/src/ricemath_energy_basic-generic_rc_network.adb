@@ -29,7 +29,7 @@ is
    Why_Singular     : aliased constant String :=
      "the network is numerically singular";
 
-   type Rule is (Finite, Positive, Non_Negative);
+   type Rule is (Finite, Strict_Positive, Non_Negative);
    type Flags is array (1 .. Max_Nodes) of Boolean;
 
    type Eigen_Pair is record
@@ -70,12 +70,12 @@ is
       Good : constant Boolean :=
         (case R is
            when Finite       => H.Is_Finite (V),
-           when Positive     => H.Is_Finite (V) and then V > 0.0,
+           when Strict_Positive     => H.Is_Finite (V) and then V > 0.0,
            when Non_Negative => H.Is_Finite (V) and then V >= 0.0);
       Why  : constant Text :=
         (case R is
            when Finite       => Why_Finite'Access,
-           when Positive     => Why_Positive'Access,
+           when Strict_Positive     => Why_Positive'Access,
            when Non_Negative => Why_Non_Negative'Access);
    begin
       if Good then
@@ -134,7 +134,7 @@ is
    begin
       if E.Kind = Ok then
          E := Check_Items
-           (Name_Capacitance'Access, Net.Capacitance, Net.Count, Positive);
+           (Name_Capacitance'Access, Net.Capacitance, Net.Count, Strict_Positive);
       end if;
       if E.Kind = Ok then
          E := Check_Items
