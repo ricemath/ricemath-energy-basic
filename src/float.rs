@@ -326,15 +326,85 @@ mod tests {
         }
     }
 
-    #[expect(
-        clippy::cast_possible_truncation,
-        reason = "the rounding of f64 to the nearest f32 is the purpose of this test"
-    )]
+    // Integer round-ties-to-even of one f64 bit pattern. Not an f64-to-f32 cast:
+    // that cast is the body of `from_f64`, which this reference is checked against.
+    fn f64_bits_to_f32_bits(bits: u64) -> u32 {
+        let sign = u32::try_from(bits >> 63).expect("the sign bit is 0 or 1") << 31;
+        let exp = (bits >> 52) & 0x7ff;
+        let frac = bits & 0x000f_ffff_ffff_ffff;
+        if exp == 0 {
+            // Every f64 subnormal is smaller than the smallest f32 subnormal.
+            return sign;
+        }
+        if exp == 0x7ff {
+            return f32_bits_non_finite(sign, frac);
+        }
+        finite_to_f32(sign, exp, frac)
+    }
+
+    fn f32_bits_non_finite(sign: u32, frac: u64) -> u32 {
+        if frac == 0 {
+            return sign | 0x7f80_0000;
+        }
+        // High 23 fraction bits, with the quiet bit set, as the hardware cast does.
+        let payload = u32::try_from(frac >> 29).expect("23 fraction bits fit in u32");
+        sign | 0x7f80_0000 | payload | 0x0040_0000
+    }
+
+    fn finite_to_f32(sign: u32, exp: u64, frac: u64) -> u32 {
+        let unbiased = i32::try_from(exp).expect("the biased exponent fits in i32") - 1023;
+        if unbiased >= 128 {
+            return sign | 0x7f80_0000;
+        }
+        if unbiased < -150 {
+            return sign;
+        }
+        let wide = frac | (1_u64 << 52);
+        let (shift, exp_field) = if unbiased < -126 {
+            let extra = -126 - unbiased;
+            (
+                u32::try_from(29 + extra).expect("the subnormal shift fits in u32"),
+                0,
+            )
+        } else {
+            (
+                29,
+                u32::try_from(unbiased + 127).expect("the f32 exponent fits in u32"),
+            )
+        };
+        round_to_f32(sign, wide, shift, exp_field)
+    }
+
+    fn round_to_f32(sign: u32, wide: u64, shift: u32, mut exp_field: u32) -> u32 {
+        let kept = wide >> shift;
+        let rest = shift - 1;
+        let round_bit = (wide >> rest) & 1;
+        let sticky = wide & ((1_u64 << rest) - 1);
+        let mut mantissa = kept;
+        // Ties to even: round up when the remainder is above half, or exactly half and the kept bit is odd.
+        if round_bit == 1 && (sticky != 0 || (mantissa & 1) == 1) {
+            mantissa += 1;
+        }
+        if mantissa >= (1 << 24) {
+            mantissa >>= 1;
+            exp_field += 1;
+        } else if exp_field == 0 && mantissa >= (1 << 23) {
+            // A subnormal that rounds up to the smallest normal.
+            exp_field = 1;
+        }
+        if exp_field >= 255 {
+            return sign | 0x7f80_0000;
+        }
+        let frac_bits =
+            u32::try_from(mantissa & 0x007f_ffff).expect("the f32 fraction fits in u32");
+        sign | (exp_field << 23) | frac_bits
+    }
+
     fn check_rounding(b: u64) {
         let v = f64::from_bits(b);
         assert_eq!(
             <f32 as Float>::from_f64(v).to_bits(),
-            (v as f32).to_bits(),
+            f64_bits_to_f32_bits(b),
             "{b:#x}"
         );
     }
