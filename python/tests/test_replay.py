@@ -182,7 +182,7 @@ def test_fixture_rows_replay() -> None:
 
 
 def test_every_function_covered() -> None:
-    """Given native output, when counted, then all Python decoders and 13524 rows are covered."""
+    """Given native output, when counted, then all Python decoders and 13676 rows are covered."""
     lines = fixture_lines()
     assert lines, "native fixture output must not be empty"
     assert lines[-1].startswith("END "), "END must be last"
@@ -193,7 +193,7 @@ def test_every_function_covered() -> None:
     assert len(rows) == end == 13676
     assert len(FUNCTIONS) == 36
     assert {row[2] for row in rows} == set(FUNCTIONS) | EXTRA_FUNCTIONS
-    assert Counter(row[1] for row in rows) == {"f64": 6766, "f32": 6758}
+    assert Counter(row[1] for row in rows) == {"f64": 6842, "f32": 6834}
     for precision in ("f64", "f32"):
         assert {row[2] for row in rows if row[1] == precision} == set(FUNCTIONS) | EXTRA_FUNCTIONS
 
