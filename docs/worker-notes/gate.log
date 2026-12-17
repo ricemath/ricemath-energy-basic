@@ -3245,3 +3245,99 @@ all doctests ran in 0.98s; merged doctests compilation took 0.94s
 == WebAssembly: module builds; types check and fixture replay under Node, same bits as the native build (f64 and f32)
     Finished `release` profile [optimized] target(s) in 0.03s
 types check: 3 exports, 3 declarations, 75 members match
+wasm replay: 13676 fixture rows with equal bits (f64 6842, f32 6834), 3 wrapper checks
+
+== WebAssembly: example of docs/wasm.md, output as in the document
+TAP version 13
+# Subtest: first Node example prints the output in its comments
+ok 1 - first Node example prints the output in its comments
+  ---
+  duration_ms: 80.157013
+  type: 'test'
+  ...
+# Subtest: every js example of the page prints the output in its comments
+ok 2 - every js example of the page prints the output in its comments
+  ---
+  duration_ms: 2408.608619
+  type: 'test'
+  ...
+# Subtest: sections are in order and every link starts with https://
+ok 3 - sections are in order and every link starts with https://
+  ---
+  duration_ms: 2.11308
+  type: 'test'
+  ...
+# Subtest: no line names the old repository
+ok 4 - no line names the old repository
+  ---
+  duration_ms: 1.08853
+  type: 'test'
+  ...
+# Subtest: the checks fail and name the line for bad text
+ok 5 - the checks fail and name the line for bad text
+  ---
+  duration_ms: 0.558458
+  type: 'test'
+  ...
+1..5
+# tests 5
+# suites 0
+# pass 5
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 2611.848152
+
+== Python: ruff check and ruff format --check (python/)
+I001 [*] Import block is un-sorted or un-formatted
+  --> python/tests/test_backend_select.py:3:1
+   |
+ 1 |   """Backend selection: the compiled pyo3 module when present, else the ctypes layer."""
+ 2 |
+ 3 | / import importlib
+ 4 | | import os
+ 5 | | import subprocess
+ 6 | | import sys
+ 7 | | from pathlib import Path
+ 8 | |
+ 9 | | import pyrmathenergybasic as energy
+10 | | import pytest
+   | |_____________^
+11 |
+12 |   PACKAGE = Path(__file__).resolve().parents[1]
+   |
+help: Organize imports
+   |
+8  |
+   - import pyrmathenergybasic as energy
+9  | import pytest
+10 |
+11 + import pyrmathenergybasic as energy
+12 +
+13 | PACKAGE = Path(__file__).resolve().parents[1]
+   |
+
+I001 [*] Import block is un-sorted or un-formatted
+  --> python/tests/test_pyo3_parity.py:16:1
+   |
+15 |   sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pyo3" / "tests"))
+16 | / import pyrmathenergybasic as ctypes_layer
+17 | | from pyrmathenergybasic import _scalar
+18 | | from test_package_layout import built
+   | |_____________________________________^
+help: Organize imports
+   |
+15 | sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pyo3" / "tests"))
+16 + from test_package_layout import built
+17 +
+18 | import pyrmathenergybasic as ctypes_layer
+19 | from pyrmathenergybasic import _scalar
+   - from test_package_layout import built
+20 |
+   |
+
+Found 2 errors.
+[*] 2 fixable with `--fix`.
+
+== Python: package tests under pytest (ctypes over the C library)
