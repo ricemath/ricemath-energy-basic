@@ -1,12 +1,16 @@
 """Given the X24 rows of the Rust results, the ctypes and pyo3 functions give equal bits."""
 
+import importlib.util
 import os
 import struct
+import sys
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 
 import pytest
-from test_pyo3_parity import native  # noqa: F401
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pyo3" / "tests"))
+from test_package_layout import built
 
 # isort: split
 
@@ -15,6 +19,16 @@ from pyrmathenergybasic import _building, _native
 
 NAMES = {f[0] for f in _building.FUNCTIONS}
 STATE = ("mass_end", "mass_mean", "surface", "air")
+
+
+@pytest.fixture(scope="module")
+def native() -> ModuleType:
+    """Load the built pyo3 module."""
+    path = next((built()["site"] / "pyrmathenergybasic").glob("_native_pyo3*.so"))
+    spec = importlib.util.spec_from_file_location("_native_pyo3", path)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 @pytest.fixture(scope="module")
@@ -76,7 +90,7 @@ def test_public_functions_match_rust(rows: list[list[str]]) -> None:
 
 
 def test_pyo3_functions_match_rust(
-    native: ModuleType,  # noqa: F811
+    native: ModuleType,
     rows: list[list[str]],
 ) -> None:
     """Given the pyo3 module, each X24 row has the bits of the Rust result."""
@@ -108,7 +122,7 @@ def bad(module: ModuleType) -> list[tuple[str, tuple]]:
     ]
 
 
-def test_errors_match(native: ModuleType) -> None:  # noqa: F811
+def test_errors_match(native: ModuleType) -> None:
     """Given bad input, both layers raise the same error."""
     layer = SimpleNamespace(**vars(_building), EnergyBasicError=_native.EnergyBasicError)
     assert [outcome(layer, *c) for c in bad(layer)] == [outcome(native, *c) for c in bad(native)]
