@@ -1,7 +1,7 @@
 Package: ricemath.energybasic
 Title: Degree Days, Air Infiltration and Simple Thermal Models for Buildings
 Version: 0.1.1
-Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"), email = "justanyone@gmail.com")
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"))
 Description: Small building energy calculations through the C library of
     ricemath-energy-basic: degree days, degree-day energy, air infiltration,
     blower-door fits and one-node and two-node thermal models.
