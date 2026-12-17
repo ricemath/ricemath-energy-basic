@@ -5,7 +5,7 @@ use Carp qw(croak);
 use Test2::V0;
 use FindBin qw($Bin);
 use File::Spec;
-use File::Temp                  qw(tempfile);
+use File::Temp qw(tempfile);
 use lib "$Bin/lib";
 use Native;
 BEGIN { Native::skip_all_without_library() }
