@@ -5,6 +5,9 @@ use Carp qw(croak);
 use Test2::V0;
 use FindBin qw($Bin);
 use File::Spec;
+use lib "$Bin/lib";
+use Native;
+BEGIN { Native::skip_all_without_library() }
 use Math::RiceMath::EnergyBasic ();
 
 sub read_text {

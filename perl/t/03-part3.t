@@ -5,6 +5,10 @@ use Carp qw(croak);
 use Test2::V0;
 use JSON::PP                    qw(decode_json);
 use Scalar::Util                qw(refaddr);
+use FindBin                     qw($Bin);
+use lib "$Bin/lib";
+use Native;
+BEGIN { Native::skip_all_without_library() }
 use Math::RiceMath::EnergyBasic ();
 
 # Given two valid cases per function, when called in each precision, then Rust bits agree.

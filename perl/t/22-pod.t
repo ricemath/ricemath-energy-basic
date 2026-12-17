@@ -9,6 +9,9 @@ use File::Find;
 use File::Spec;
 use File::Temp qw(tempfile);
 use Pod::Checker;
+use lib "$Bin/lib";
+use Native;
+BEGIN { Native::skip_all_without_library() }
 use Math::RiceMath::EnergyBasic ();
 
 sub read_text {

@@ -50,14 +50,20 @@ if ( defined $cargo ) {
     close $cfh;
 }
 
-unshift @INC, "$perl_dir/lib";
-require Math::RiceMath::EnergyBasic;
-ok( version::is_strict($Math::RiceMath::EnergyBasic::VERSION), 'VERSION is strict' );
-if ( defined $cargo_version ) {
-    ( my $plain = $Math::RiceMath::EnergyBasic::VERSION ) =~ s{\Av}{}xms;
-    is( $plain, $cargo_version, 'VERSION equals Cargo.toml without the leading v' );
+unshift @INC, "$perl_dir/lib", "$perl_dir/t/lib";
+require Native;
+my $why = Native::reason();
+my $module_tests = defined $cargo_version ? 3 : 2;
+SKIP: {
+    skip( $why, $module_tests ) if defined $why;
+    require Math::RiceMath::EnergyBasic;
+    ok( version::is_strict($Math::RiceMath::EnergyBasic::VERSION), 'VERSION is strict' );
+    if ( defined $cargo_version ) {
+        ( my $plain = $Math::RiceMath::EnergyBasic::VERSION ) =~ s{\Av}{}xms;
+        is( $plain, $cargo_version, 'VERSION equals Cargo.toml without the leading v' );
+    }
+    ok( Math::RiceMath::EnergyBasic->can('import'), 'the module loads' );
 }
-ok( Math::RiceMath::EnergyBasic->can('import'), 'the module loads' );
 
 # Repository only: the publish workflow is not in the tarball.
 my $workflow_root

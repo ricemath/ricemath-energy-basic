@@ -6,6 +6,9 @@ use Test2::V0;
 use FindBin qw($Bin);
 use File::Spec;
 use File::Temp                  qw(tempfile);
+use lib "$Bin/lib";
+use Native;
+BEGIN { Native::skip_all_without_library() }
 use Math::RiceMath::EnergyBasic ();
 
 # Given each example block of docs/perl.md, when the program runs, then its output equals the text block after it.

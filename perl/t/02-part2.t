@@ -5,6 +5,9 @@ use Carp qw(croak);
 use Test2::V0;
 use FindBin                     qw($Bin);
 use JSON::PP                    qw(decode_json);
+use lib "$Bin/lib";
+use Native;
+BEGIN { Native::skip_all_without_library() }
 use Math::RiceMath::EnergyBasic ();
 
 # Expected bits below come from one direct Rust core run, separately for f64 and f32.
