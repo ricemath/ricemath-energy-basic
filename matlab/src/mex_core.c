@@ -20,6 +20,9 @@ static void fail(const char *reason)
     mexErrMsgIdAndTxt("ricemath:energybasic:invalid_input", "%s", reason);
 }
 
+static int valid_count(double value) {
+    return value >= 0 && value < (double)SIZE_MAX && value == (double)(size_t)value;
+}
 static int valid_form(const mxArray *arg, char form)
 {
     const size_t n = mxGetNumberOfElements(arg);
@@ -37,9 +40,7 @@ static int valid_form(const mxArray *arg, char form)
     const double value = mxGetScalar(arg);
     if (form == 'i') { return value >= 0 && value <= 2 && value == (double)(int32_t)value; }
     /* The strict bound avoids converting a rounded SIZE_MAX to size_t. */
-    if (form == 'z') {
-        return value >= 0 && value < (double)SIZE_MAX && value == (double)(size_t)value;
-    }
+    if (form == 'z') { return valid_count(value); }
     return 1;
 }
 
