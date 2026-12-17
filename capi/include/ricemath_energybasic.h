@@ -26,6 +26,9 @@
  * detail may be null; this never gives null_pointer. On success it is all zero.
  * detail.field is the core name (c_air, t_max); code gives the C argument.
  * Use one caller-owned detail struct for each call in progress.
+ * 5R1C structs follow the core field order. rc_network n is 1 to 8.
+ * capacitance, g_out, state and heat hold n values; g holds n * n
+ * values in row-major order; out holds n values.
  */
 #ifdef __cplusplus
 extern "C" {
@@ -51,6 +54,12 @@ typedef struct rm_energybasic_two_node { double c_air; double c_mass; double g_a
 typedef struct rm_energybasic_two_node_f32 { float c_air; float c_mass; float g_air_out; float g_air_mass; float g_mass_out; } rm_energybasic_two_node_f32;
 typedef struct rm_energybasic_fit_result { double c; double n; double r_squared; } rm_energybasic_fit_result;
 typedef struct rm_energybasic_fit_result_f32 { float c; float n; float r_squared; } rm_energybasic_fit_result_f32;
+typedef struct rm_energybasic_five_r_one_c { double h_ve; double h_is; double h_w; double h_ms; double h_em; double c_m; } rm_energybasic_five_r_one_c;
+typedef struct rm_energybasic_five_r_one_c_f32 { float h_ve; float h_is; float h_w; float h_ms; float h_em; float c_m; } rm_energybasic_five_r_one_c_f32;
+typedef struct rm_energybasic_five_r_one_c_input { double t_sup; double t_ext; double phi_air; double phi_surface; double phi_mass; } rm_energybasic_five_r_one_c_input;
+typedef struct rm_energybasic_five_r_one_c_input_f32 { float t_sup; float t_ext; float phi_air; float phi_surface; float phi_mass; } rm_energybasic_five_r_one_c_input_f32;
+typedef struct rm_energybasic_five_r_one_c_state { double mass_end; double mass_mean; double surface; double air; } rm_energybasic_five_r_one_c_state;
+typedef struct rm_energybasic_five_r_one_c_state_f32 { float mass_end; float mass_mean; float surface; float air; } rm_energybasic_five_r_one_c_state_f32;
 /* Reads matching temperature and energy slices; writes intercept, slope and R squared. */
 int32_t rm_energybasic_degree_day_regression(const double *t_mean, size_t t_mean_len, const double *energy, size_t energy_len, double base, int32_t kind, double *intercept, double *slope, double *r_squared, rm_energybasic_error_detail *detail);
 int32_t rm_energybasic_degree_day_regression_f32(const float *t_mean, size_t t_mean_len, const float *energy, size_t energy_len, float base, int32_t kind, float *intercept, float *slope, float *r_squared, rm_energybasic_error_detail *detail);
@@ -195,6 +204,30 @@ int32_t rm_energybasic_hdd_monthly_hitchin_f32(float t_mean, float base, float k
 /* See the core `cdd_monthly_hitchin` contract. */
 int32_t rm_energybasic_cdd_monthly_hitchin(double t_mean, double base, double k, double days, double *out, rm_energybasic_error_detail *detail);
 int32_t rm_energybasic_cdd_monthly_hitchin_f32(float t_mean, float base, float k, float days, float *out, rm_energybasic_error_detail *detail);
+/* Crank-Nicolson step of the 5R1C model; reads one building and one input, writes one state. */
+int32_t rm_energybasic_iso13790_5r1c_step_cn(const rm_energybasic_five_r_one_c *building, double dt, double mass, const rm_energybasic_five_r_one_c_input *input, rm_energybasic_five_r_one_c_state *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_iso13790_5r1c_step_cn_f32(const rm_energybasic_five_r_one_c_f32 *building, float dt, float mass, const rm_energybasic_five_r_one_c_input_f32 *input, rm_energybasic_five_r_one_c_state_f32 *out, rm_energybasic_error_detail *detail);
+/* Exact step of the 5R1C mass node; reads one building and one input, writes one state. */
+int32_t rm_energybasic_iso13790_5r1c_step_exact(const rm_energybasic_five_r_one_c *building, double dt, double mass, const rm_energybasic_five_r_one_c_input *input, rm_energybasic_five_r_one_c_state *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_iso13790_5r1c_step_exact_f32(const rm_energybasic_five_r_one_c_f32 *building, float dt, float mass, const rm_energybasic_five_r_one_c_input_f32 *input, rm_energybasic_five_r_one_c_state_f32 *out, rm_energybasic_error_detail *detail);
+/* Heat flow that holds the air at set_air over one Crank-Nicolson step of the 5R1C model. */
+int32_t rm_energybasic_iso13790_5r1c_demand_cn(const rm_energybasic_five_r_one_c *building, double dt, double mass, const rm_energybasic_five_r_one_c_input *input, double set_air, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_iso13790_5r1c_demand_cn_f32(const rm_energybasic_five_r_one_c_f32 *building, float dt, float mass, const rm_energybasic_five_r_one_c_input_f32 *input, float set_air, float *out, rm_energybasic_error_detail *detail);
+/* Splits internal and solar gains into the air, surface and mass shares. */
+int32_t rm_energybasic_iso13790_gain_split(double phi_int, double phi_sol, double air_fraction, double a_m, double a_t, double h_w, double h_surface, double out[3], rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_iso13790_gain_split_f32(float phi_int, float phi_sol, float air_fraction, float a_m, float a_t, float h_w, float h_surface, float out[3], rm_energybasic_error_detail *detail);
+/* Steady node temperatures of an N-node network. */
+int32_t rm_energybasic_rc_network_steady(size_t n, const double *capacitance, const double *g_out, const double *g, double t_out, const double *heat, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_rc_network_steady_f32(size_t n, const float *capacitance, const float *g_out, const float *g, float t_out, const float *heat, float *out, rm_energybasic_error_detail *detail);
+/* Time constants of an N-node network. */
+int32_t rm_energybasic_rc_network_time_constants(size_t n, const double *capacitance, const double *g_out, const double *g, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_rc_network_time_constants_f32(size_t n, const float *capacitance, const float *g_out, const float *g, float *out, rm_energybasic_error_detail *detail);
+/* Exact step of an N-node network. */
+int32_t rm_energybasic_rc_network_step_exact(size_t n, const double *capacitance, const double *g_out, const double *g, double dt, const double *state, double t_out, const double *heat, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_rc_network_step_exact_f32(size_t n, const float *capacitance, const float *g_out, const float *g, float dt, const float *state, float t_out, const float *heat, float *out, rm_energybasic_error_detail *detail);
+/* Crank-Nicolson step of an N-node network. */
+int32_t rm_energybasic_rc_network_step_cn(size_t n, const double *capacitance, const double *g_out, const double *g, double dt, const double *state, double t_out, const double *heat, double *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_rc_network_step_cn_f32(size_t n, const float *capacitance, const float *g_out, const float *g, float dt, const float *state, float t_out, const float *heat, float *out, rm_energybasic_error_detail *detail);
 /* Returns the core `wind_speed_power_law` result in caller units. */
 int32_t rm_energybasic_wind_speed_power_law(double speed_ref, double z_ref, double z, double alpha, double *out, rm_energybasic_error_detail *detail);
 int32_t rm_energybasic_wind_speed_power_law_f32(float speed_ref, float z_ref, float z, float alpha, float *out, rm_energybasic_error_detail *detail);
