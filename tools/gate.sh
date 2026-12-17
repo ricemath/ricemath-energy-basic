@@ -522,7 +522,12 @@ for f in $(perl_files); do
   perl -Iperl/lib -c "$f"
 done
 for f in $(perl_files | grep '\.pm$'); do
-  podchecker -warnings -warnings "$f"
+  # podchecker exits 2 when a file has no POD at all; such a file has nothing to check.
+  if grep -qE '^=[a-zA-Z]' "$f"; then
+    podchecker -warnings -warnings "$f"
+  else
+    echo "$f does not contain any pod commands."
+  fi
 done
 
 step "Perl: perlcritic severity 3 with perl/.perlcriticrc"
@@ -543,7 +548,7 @@ step "Perl: tests under prove"
 cargo build --offline --locked $J --release -p ricemath-energy-basic-capi
 mkdir -p target/perl
 cargo run --offline --locked $J --quiet -p ricemath-energy-basic-wasm --example fixture_results > target/perl/fixture_results.tsv
-RICEMATH_ENERGY_BASIC_LIB="$PWD/target/release/libricemath_energy_basic_capi.so" RICEMATH_ENERGY_BASIC_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
+RICEMATH_PERL_REQUIRE_NATIVE=1 RICEMATH_ENERGY_BASIC_LIB="$PWD/target/release/libricemath_energy_basic_capi.so" RICEMATH_ENERGY_BASIC_RESULTS="$PWD/target/perl/fixture_results.tsv" prove -I perl/lib -r perl/t
 
 step "Perl: standalone CPAN tarball test outside the repository"
 perl_src="$PWD/perl"
