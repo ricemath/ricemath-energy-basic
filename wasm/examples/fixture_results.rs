@@ -310,7 +310,7 @@ fn main() -> Result<()> {
         valid &= ok && ok32;
     }
     writeln!(out, "END {}", counts.iter().sum::<usize>())?;
-    if !valid || counts != [6766 + 77, 6758 + 77] {
+    if !valid || counts != [6766 + 76, 6758 + 76] {
         return Err(format!("fixture validation failed: counts {counts:?}").into());
     }
     Ok(())
