@@ -239,7 +239,7 @@ def generate(source: str) -> str:
     """Build the complete header without reading any other API definitions."""
     constants = []
     for line in source.splitlines():
-        if line.startswith("pub const RM_"):
+        if line.startswith("pub const RM_") and ": usize " not in line:
             match = parse(r"pub const (RM_\w+): (i32|u32) = (\d+);", line)
             name, kind, value = match.groups()
             constants.append(f"#define {name} {value}{'u' if kind == 'u32' else ''}")
