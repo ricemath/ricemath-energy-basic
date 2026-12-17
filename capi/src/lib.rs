@@ -791,14 +791,13 @@ fn matrix_from<T: Copy, const N: usize>(
     let mut out = [[first; N]; N];
     for (i, row) in out.iter_mut().enumerate() {
         for (j, slot) in row.iter_mut().enumerate() {
-            let index = i.checked_mul(N).and_then(|base| base.checked_add(j)).ok_or_else(
-                || {
-                    Error::InvalidInput {
-                        name,
-                        reason: "the checked length was short",
-                    }
-                },
-            )?;
+            let index = i
+                .checked_mul(N)
+                .and_then(|base| base.checked_add(j))
+                .ok_or_else(|| Error::InvalidInput {
+                    name,
+                    reason: "the checked length was short",
+                })?;
             *slot = item(items, index, name)?;
         }
     }

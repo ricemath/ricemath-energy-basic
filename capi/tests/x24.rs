@@ -262,7 +262,10 @@ macro_rules! suite {
             #[test]
             fn iso13790_rows_match_core() -> Result<(), RowError> {
                 let mut rows = 0_u32;
-                for line in include_str!("../../tests/data/iso13790.tsv").lines().skip(1) {
+                for line in include_str!("../../tests/data/iso13790.tsv")
+                    .lines()
+                    .skip(1)
+                {
                     let fields: Vec<_> = line.split('\t').collect();
                     iso_row(&fields)?;
                     rows += 1;
@@ -295,14 +298,19 @@ macro_rules! suite {
                 })
             }
 
-            fn rc_call<const N: usize>(row: &NetIn<'_, $t>, got: &mut [$t]) -> Result<i32, RowError> {
+            fn rc_call<const N: usize>(
+                row: &NetIn<'_, $t>,
+                got: &mut [$t],
+            ) -> Result<i32, RowError> {
                 let out = got.as_mut_ptr();
                 let (p, q, r) = (row.cap.as_ptr(), row.g_out.as_ptr(), row.g.as_ptr());
                 let heat = row.heat.as_ptr();
                 let state = row.state.as_ptr();
                 match row.kind {
                     // SAFETY: each buffer length is the node count, or its square for `g`.
-                    "steady" => Ok(unsafe { $steady(N, p, q, r, row.t_out, heat, out, null_mut()) }),
+                    "steady" => {
+                        Ok(unsafe { $steady(N, p, q, r, row.t_out, heat, out, null_mut()) })
+                    }
                     // SAFETY: the three input buffers and `out` stay live for this call.
                     "tau" => Ok(unsafe { $tau(N, p, q, r, out, null_mut()) }),
                     // SAFETY: state and heat have one value per node.
@@ -310,7 +318,9 @@ macro_rules! suite {
                         $rexact(N, p, q, r, row.dt, state, row.t_out, heat, out, null_mut())
                     }),
                     // SAFETY: state and heat have one value per node.
-                    _ => Ok(unsafe { $rcn(N, p, q, r, row.dt, state, row.t_out, heat, out, null_mut()) }),
+                    _ => Ok(unsafe {
+                        $rcn(N, p, q, r, row.dt, state, row.t_out, heat, out, null_mut())
+                    }),
                 }
             }
 
@@ -376,7 +386,10 @@ macro_rules! suite {
             #[test]
             fn rc_network_rows_match_core() -> Result<(), RowError> {
                 let mut rows = 0_u32;
-                for line in include_str!("../../tests/data/rc_network.tsv").lines().skip(1) {
+                for line in include_str!("../../tests/data/rc_network.tsv")
+                    .lines()
+                    .skip(1)
+                {
                     let fields: Vec<_> = line.split('\t').collect();
                     rc_row(&fields)?;
                     rows += 1;
@@ -407,7 +420,14 @@ macro_rules! suite {
                 assert_eq!(out.first().copied(), Some(<$t>::from_f64(0.0)));
                 // SAFETY: a null capacitance pointer is the case under test.
                 let missing = unsafe {
-                    $tau(1, null(), one.as_ptr(), one.as_ptr(), out.as_mut_ptr(), null_mut())
+                    $tau(
+                        1,
+                        null(),
+                        one.as_ptr(),
+                        one.as_ptr(),
+                        out.as_mut_ptr(),
+                        null_mut(),
+                    )
                 };
                 assert_ne!(missing, 0);
                 // SAFETY: a zero node count is the case under test.
