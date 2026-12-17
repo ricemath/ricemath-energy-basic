@@ -13,3 +13,11 @@ __pycache__/
 /wasm/js/LICENSE-APACHE
 /wasm/js/NOTICE
 /wasm/js/*.tgz
+# build and scratch output
+/ada/obj/
+/ada/tests/obj/
+/.scratch/
+/python/pyrmathenergybasic/_lib/*.so
+*.o
+*.ali
+*.log
