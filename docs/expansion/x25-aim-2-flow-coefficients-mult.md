@@ -35,3 +35,5 @@ No new public function was added to the crate by this row. No source file, test,
 
 Only `stack_flows` and `neutral_level` are the multi-zone stack effect. Other languages should bind those,
 not a new AIM-2 function, until the blockers above are resolved.
+
+Go: this file lists nothing built for this part.
