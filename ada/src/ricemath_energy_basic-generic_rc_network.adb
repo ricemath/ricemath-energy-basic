@@ -476,8 +476,8 @@ is
       Left  : Matrix := [others => [others => 0.0]];
       Right : Vector := [others => 0.0];
       Flow  : Real;
-      Delta : Vector;
-      Out   : Vector := [others => 0.0];
+      Step_Delta : Vector;
+      Step_Out   : Vector := [others => 0.0];
    begin
       if E.Kind /= Ok then
          return Fail (E);
@@ -493,11 +493,11 @@ is
          Left (I, I) := Left (I, I) + Net.Capacitance (I);
          Right (I) := Dt * Flow;
       end loop;
-      Delta := Solve (Left, Right, N);
+      Step_Delta := Solve (Left, Right, N);
       for I in 1 .. N loop
-         Out (I) := State (I) + Delta (I);
+         Step_Out (I) := State (I) + Step_Delta (I);
       end loop;
-      return Finite_Vector (Out, N);
+      return Finite_Vector (Step_Out, N);
    end Step_Cn;
 
 end Ricemath_Energy_Basic.Generic_Rc_Network;
