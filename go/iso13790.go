@@ -1,23 +1,15 @@
 package energybasic
 
 // FiveRoneC holds the 5R1C building properties (W/K, J/K); HIs, HMs, CM > 0, the others >= 0.
-type FiveRoneC[T Float] struct {
-	HVe, HIs, HW, HMs, HEm, CM T
-}
+type FiveRoneC[T Float] struct{ HVe, HIs, HW, HMs, HEm, CM T }
 
 // FiveRoneCInput holds the temperatures and heat flows (W) of one step, constant over the step.
-type FiveRoneCInput[T Float] struct {
-	TSup, TExt, PhiAir, PhiSurface, PhiMass T
-}
+type FiveRoneCInput[T Float] struct{ TSup, TExt, PhiAir, PhiSurface, PhiMass T }
 
 // FiveRoneCState holds the temperatures that one step gives.
-type FiveRoneCState[T Float] struct {
-	MassEnd, MassMean, Surface, Air T
-}
+type FiveRoneCState[T Float] struct{ MassEnd, MassMean, Surface, Air T }
 
-type fiveReduced[T Float] struct {
-	airShare, airSum, surfaceSum, drive, g, net T
-}
+type fiveReduced[T Float] struct{ airShare, airSum, surfaceSum, drive, g, net T }
 
 func fiveReduce[T Float](b *FiveRoneC[T], dt, mass T, in *FiveRoneCInput[T]) (fiveReduced[T], error) {
 	if b == nil || in == nil {
@@ -102,8 +94,7 @@ func Iso13790GainSplit[T Float](phiInt, phiSol, airFraction, aM, aT, hW, hSurfac
 		check("h_w", hW, nonNegativeRule), check("h_surface", hSurface, positiveRule))
 	if err == nil && airFraction > 1 {
 		err = &InvalidInputError{Name: "air_fraction", Reason: "must be at most 1"}
-	}
-	if err == nil && aM > aT {
+	} else if err == nil && aM > aT {
 		err = &InvalidInputError{Name: "a_m", Reason: "must be at most a_t"}
 	}
 	if err != nil {

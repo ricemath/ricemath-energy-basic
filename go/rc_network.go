@@ -43,11 +43,9 @@ func rcNetCheck[T Float](net *RcNetwork[T]) error {
 
 func rcPaths[T Float](net *RcNetwork[T]) error {
 	reached := make([]bool, len(net.GOut))
-	for i, g := range net.GOut {
-		reached[i] = g > 0
-	}
 	for range reached {
 		for i, row := range net.G {
+			reached[i] = reached[i] || net.GOut[i] > 0
 			for j, g := range row {
 				reached[i] = reached[i] || reached[j] && g > 0
 			}
