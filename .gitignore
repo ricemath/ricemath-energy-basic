@@ -13,3 +13,5 @@ __pycache__/
 /wasm/js/LICENSE-APACHE
 /wasm/js/NOTICE
 /wasm/js/*.tgz
+# built shared libraries placed by the wheel build
+python/*/_lib/*.so
