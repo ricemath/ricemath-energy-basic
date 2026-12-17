@@ -1,5 +1,0 @@
-* text=auto eol=lf
-
-*.a binary
-*.o binary
-*.so binary
