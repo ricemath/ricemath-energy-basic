@@ -8,7 +8,7 @@ import test, { after } from 'node:test';
 const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
 const tools = (
   'aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint ' +
-  'mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove ' +
+  'mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove R Rscript ' +
   'python3 qemu-aarch64-static ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'
 ).split(' ');
 const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
@@ -43,6 +43,8 @@ function fixture({
       body = `case "$*" in *FFI::Platypus*) exit 1;; esac`;
     } else if (name === 'perl' && missingModule === 'Test2::V0') {
       body = `case "$*" in *Test2::V0*) exit 1;; esac`;
+    } else if (name === 'Rscript' && missingModule === 'testthat') {
+      body = 'exit 1';
     } else if (name === 'python3' && missingModule === 'pytest') {
       body = 'exit 1';
     }
@@ -76,6 +78,7 @@ test('rustup failure is reported', () => rejects({ rustupFails: true }, 'cannot 
 for (const name of ['FFI::Platypus', 'Test2::V0', 'pytest']) {
   test(`missing module ${name} fails before builds`, () => rejects({ missingModule: name }, `required ${name === 'pytest' ? 'Python' : 'Perl'} module ${name} is missing`));
 }
+test('missing R package testthat fails before builds', () => rejects({ missingModule: 'testthat' }, 'required R package testthat is missing'));
 for (const name of ['rustfmt', 'clippy']) {
   test(`missing component ${name} fails before builds`, () => rejects({ missingComponent: name }, `required Rust component ${name} is not installed`));
 }
