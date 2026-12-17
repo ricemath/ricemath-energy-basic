@@ -103,11 +103,15 @@ Each function takes plain Python numbers. The package does not convert units: us
 - Air infiltration: [`sherman_grimsrud_flow`](#sherman_grimsrud_flow), [`enhanced_flow`](#enhanced_flow), [`air_changes_per_hour`](#air_changes_per_hour)
 - Blower-door fit: [`power_law_fit`](#power_law_fit)
 - One-node thermal model: [`rc1_time_constant`](#rc1_time_constant), [`rc1_steady`](#rc1_steady), [`rc1_step`](#rc1_step), [`rc1_heat_for_setpoint`](#rc1_heat_for_setpoint)
+- 5R1C building model: [`iso13790_5r1c_step_cn`](#iso13790_5r1c_step_cn), [`iso13790_5r1c_step_exact`](#iso13790_5r1c_step_exact), [`iso13790_5r1c_demand_cn`](#iso13790_5r1c_demand_cn), [`iso13790_gain_split`](#iso13790_gain_split)
+- Networks of 1 to 8 nodes: [`rc_network_steady`](#rc_network_steady), [`rc_network_time_constants`](#rc_network_time_constants), [`rc_network_step_exact`](#rc_network_step_exact), [`rc_network_step_cn`](#rc_network_step_cn)
 - Two-node thermal model: [`two_node_steady`](#two_node_steady), [`two_node_time_constants`](#two_node_time_constants), [`two_node_step`](#two_node_step)
 
 ### Result classes
 
 - `TwoNode`: a frozen dataclass with the fields `c_air`, `c_mass` (heat capacities, J/K), `g_air_out`, `g_air_mass` and `g_mass_out` (conductances, W/K). It describes a room with an air node and a mass node. The three two-node functions use it.
+- `FiveRoneC`, `FiveRoneCInput` and `FiveRoneCState`: the building, the step inputs and the step result of the 5R1C model.
+- `RcNetwork`: `capacitance`, `g_out` (one value for each node) and `g` (a list of rows), for the network functions.
 - `PowerLawFit`: a frozen dataclass with the fields `c` (flow at a pressure difference of 1), `n` (exponent) and `r_squared` (fit quality, 0 to 1). `power_law_fit` returns it.
 - `DegreeDayKind`: `HEATING` (0) or `COOLING` (1). `degree_day_sum` takes it as `kind`.
 - `DailyMethod`: `MEAN` (0), `MET_OFFICE` (1) or `SINGLE_SINE` (2). `degree_day_sum` takes it as `method`.
@@ -1349,6 +1353,290 @@ Output:
 ```
 
 - **Method:** It uses the exact solution of the two linked equations over the step.
+
+### `iso13790_5r1c_step_cn`
+
+- **In plain words:** Steps the 5R1C building model once with the Crank-Nicolson scheme.
+- **Call:** `iso13790_5r1c_step_cn(building: FiveRoneC, dt: float, mass: float, inputs: FiveRoneCInput) -> FiveRoneCState`
+- **Float32 form:** `iso13790_5r1c_step_cn_f32` has the same arguments. It does its sums in 32-bit numbers.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `building` | `FiveRoneC` | W/K, J/K | the building | conductances and capacitance greater than 0 |
+| `dt` | `float` | s | length of the step | at least 0 |
+| `mass` | `float` | any temperature unit | mass temperature at the start | finite |
+| `inputs` | `FiveRoneCInput` | temperature, W | supply and outside temperatures and three heat flows | finite |
+
+- **Result:** `FiveRoneCState`: mass temperature at the end and as a mean, surface and air temperatures.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is out of its limits. Correct the value and call again. A sequence of the wrong length raises `ValueError`.
+  - `NoValueError` (also an `ArithmeticError`). Cause: no finite result exists for these inputs.
+- **Example:**
+
+```python
+import pyrmathenergybasic as energy
+
+b = energy.FiveRoneC(60, 1500, 25, 1100, 90, 1.65e7)
+i = energy.FiveRoneCInput(-5, -5, 200, 300, 250)
+print(energy.iso13790_5r1c_step_cn(b, 3600, 20, i))
+```
+
+Output:
+
+```text
+FiveRoneCState(mass_end=19.257545534524358, mass_mean=19.62877276726218, surface=18.323021175404826, air=17.554187027632842)
+```
+
+- **Method:** Node balances, with the mass node stepped by Crank-Nicolson.
+
+### `iso13790_5r1c_step_exact`
+
+- **In plain words:** Steps the 5R1C building model once with the exact solution of the mass node.
+- **Call:** `iso13790_5r1c_step_exact(building: FiveRoneC, dt: float, mass: float, inputs: FiveRoneCInput) -> FiveRoneCState`
+- **Float32 form:** `iso13790_5r1c_step_exact_f32` has the same arguments. It does its sums in 32-bit numbers.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `building` | `FiveRoneC` | W/K, J/K | the building | conductances and capacitance greater than 0 |
+| `dt` | `float` | s | length of the step | at least 0 |
+| `mass` | `float` | any temperature unit | mass temperature at the start | finite |
+| `inputs` | `FiveRoneCInput` | temperature, W | supply and outside temperatures and three heat flows | finite |
+
+- **Result:** `FiveRoneCState`: as for the Crank-Nicolson step.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is out of its limits. Correct the value and call again. A sequence of the wrong length raises `ValueError`.
+  - `NoValueError` (also an `ArithmeticError`). Cause: no finite result exists for these inputs.
+- **Example:**
+
+```python
+import pyrmathenergybasic as energy
+
+b = energy.FiveRoneC(60, 1500, 25, 1100, 90, 1.65e7)
+i = energy.FiveRoneCInput(-5, -5, 200, 300, 250)
+print(energy.iso13790_5r1c_step_exact(b, 3600, 20, i))
+```
+
+Output:
+
+```text
+FiveRoneCState(mass_end=19.257626109456158, mass_mean=19.626560194549025, surface=18.32096330289763, air=17.552208304068234)
+```
+
+- **Method:** Exact solution of the mass node equation.
+
+### `iso13790_5r1c_demand_cn`
+
+- **In plain words:** Tells you the heat flow to the air that holds the air at a set temperature over one step.
+- **Call:** `iso13790_5r1c_demand_cn(building: FiveRoneC, dt: float, mass: float, inputs: FiveRoneCInput, set_air: float) -> float`
+- **Float32 form:** `iso13790_5r1c_demand_cn_f32` has the same arguments. It does its sums in 32-bit numbers.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `building` | `FiveRoneC` | W/K, J/K | the building | conductances and capacitance greater than 0 |
+| `dt` | `float` | s | length of the step | at least 0 |
+| `mass` | `float` | any temperature unit | mass temperature at the start | finite |
+| `inputs` | `FiveRoneCInput` | temperature, W | supply and outside temperatures and three heat flows | finite |
+| `set_air` | `float` | any temperature unit | wanted air temperature | finite |
+
+- **Result:** `float`: the added heat flow in W; a negative value is cooling.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is out of its limits. Correct the value and call again. A sequence of the wrong length raises `ValueError`.
+  - `NoValueError` (also an `ArithmeticError`). Cause: no finite result exists for these inputs.
+- **Example:**
+
+```python
+import pyrmathenergybasic as energy
+
+b = energy.FiveRoneC(60, 1500, 25, 1100, 90, 1.65e7)
+i = energy.FiveRoneCInput(-5, -5, 200, 300, 250)
+print(energy.iso13790_5r1c_demand_cn(b, 3600, 20, i, 21))
+```
+
+Output:
+
+```text
+2284.3347288388436
+```
+
+- **Method:** The air temperature is linear in the heat flow.
+
+### `iso13790_gain_split`
+
+- **In plain words:** Splits internal and solar gains into the air, surface and mass shares.
+- **Call:** `iso13790_gain_split(phi_int: float, phi_sol: float, air_fraction: float, a_m: float, a_t: float, h_w: float, h_surface: float) -> tuple[float, float, float]`
+- **Float32 form:** `iso13790_gain_split_f32` has the same arguments. It does its sums in 32-bit numbers.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `phi_int` | `float` | W | internal gains | finite |
+| `phi_sol` | `float` | W | solar gains | finite |
+| `air_fraction` | `float` | - | part of the internal gains to the air | 0 to 1 |
+| `a_m` | `float` | m2 | effective mass area | at most `a_t` |
+| `a_t` | `float` | m2 | total surface area | greater than 0 |
+| `h_w` | `float` | W/K | window conductance | at least 0 |
+| `h_surface` | `float` | W/(m2 K) | surface coefficient | greater than 0 |
+
+- **Result:** `tuple[float, float, float]`: the air, surface and mass shares in W.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is out of its limits. Correct the value and call again. A sequence of the wrong length raises `ValueError`.
+  - `NoValueError` (also an `ArithmeticError`). Cause: no finite result exists for these inputs.
+- **Example:**
+
+```python
+import pyrmathenergybasic as energy
+
+print(energy.iso13790_gain_split(400, 600, 0.5, 100, 400, 25, 9.1))
+```
+
+Output:
+
+```text
+(200.0, 594.5054945054945, 200.0)
+```
+
+- **Method:** A split in proportion to the areas; all coefficients are your inputs.
+
+### `rc_network_steady`
+
+- **In plain words:** Tells you the final temperature of each node of a network when nothing changes.
+- **Call:** `rc_network_steady(net: RcNetwork, t_out: float, heat: Sequence[float]) -> tuple[float, ...]`
+- **Float32 form:** `rc_network_steady_f32` has the same arguments. It does its sums in 32-bit numbers.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `net` | `RcNetwork` | J/K, W/K | 1 to 8 nodes; `g` is symmetric with a zero diagonal | capacitances greater than 0, conductances at least 0 |
+| `t_out` | `float` | any temperature unit | outside temperature | finite |
+| `heat` | `Sequence[float]` | W | heat input of each node | finite |
+
+- **Result:** `tuple[float, ...]`: one temperature for each node.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is out of its limits. Correct the value and call again. A sequence of the wrong length raises `ValueError`.
+  - `NoValueError` (also an `ArithmeticError`). Cause: no finite result exists for these inputs.
+- **Example:**
+
+```python
+import pyrmathenergybasic as energy
+
+net = energy.RcNetwork([2e5, 4e6], [50, 12], [[0, 300], [300, 0]])
+print(energy.rc_network_steady(net, -5, [500, 100]))
+```
+
+Output:
+
+```text
+(4.687499999999995, 4.635416666666661)
+```
+
+- **Method:** It solves the linear node balances.
+
+### `rc_network_time_constants`
+
+- **In plain words:** Tells you the time constants of a network.
+- **Call:** `rc_network_time_constants(net: RcNetwork) -> tuple[float, ...]`
+- **Float32 form:** `rc_network_time_constants_f32` has the same arguments. It does its sums in 32-bit numbers.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `net` | `RcNetwork` | J/K, W/K | 1 to 8 nodes; `g` is symmetric with a zero diagonal | capacitances greater than 0, conductances at least 0 |
+
+- **Result:** `tuple[float, ...]`: one time in s for each node, the longest first.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is out of its limits. Correct the value and call again. A sequence of the wrong length raises `ValueError`.
+  - `NoValueError` (also an `ArithmeticError`). Cause: no finite result exists for these inputs.
+- **Example:**
+
+```python
+import pyrmathenergybasic as energy
+
+net = energy.RcNetwork([2e5, 4e6], [50, 12], [[0, 300], [300, 0]])
+print(energy.rc_network_time_constants(net))
+```
+
+Output:
+
+```text
+(75615.63423683662, 551.0324298300802)
+```
+
+- **Method:** The inverses of the eigenvalues of the model.
+
+### `rc_network_step_exact`
+
+- **In plain words:** Tells you the node temperatures after some time, with constant inputs.
+- **Call:** `rc_network_step_exact(net: RcNetwork, dt: float, state: Sequence[float], t_out: float, heat: Sequence[float]) -> tuple[float, ...]`
+- **Float32 form:** `rc_network_step_exact_f32` has the same arguments. It does its sums in 32-bit numbers.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `net` | `RcNetwork` | J/K, W/K | 1 to 8 nodes; `g` is symmetric with a zero diagonal | capacitances greater than 0, conductances at least 0 |
+| `dt` | `float` | s | length of the step | at least 0 |
+| `state` | `Sequence[float]` | any temperature unit | start temperature of each node | finite |
+| `t_out` | `float` | any temperature unit | outside temperature | finite |
+| `heat` | `Sequence[float]` | W | heat input of each node | finite |
+
+- **Result:** `tuple[float, ...]`: one temperature for each node.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is out of its limits. Correct the value and call again. A sequence of the wrong length raises `ValueError`.
+  - `NoValueError` (also an `ArithmeticError`). Cause: no finite result exists for these inputs.
+- **Example:**
+
+```python
+import pyrmathenergybasic as energy
+
+net = energy.RcNetwork([2e5, 4e6], [50, 12], [[0, 300], [300, 0]])
+print(energy.rc_network_step_exact(net, 3600, [20, 15], -5, [500, 100]))
+```
+
+Output:
+
+```text
+(13.449877919094778, 14.770225893803321)
+```
+
+- **Method:** The matrix exponential.
+
+### `rc_network_step_cn`
+
+- **In plain words:** Steps a network once with the Crank-Nicolson scheme.
+- **Call:** `rc_network_step_cn(net: RcNetwork, dt: float, state: Sequence[float], t_out: float, heat: Sequence[float]) -> tuple[float, ...]`
+- **Float32 form:** `rc_network_step_cn_f32` has the same arguments. It does its sums in 32-bit numbers.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `net` | `RcNetwork` | J/K, W/K | 1 to 8 nodes; `g` is symmetric with a zero diagonal | capacitances greater than 0, conductances at least 0 |
+| `dt` | `float` | s | length of the step | at least 0 |
+| `state` | `Sequence[float]` | any temperature unit | start temperature of each node | finite |
+| `t_out` | `float` | any temperature unit | outside temperature | finite |
+| `heat` | `Sequence[float]` | W | heat input of each node | finite |
+
+- **Result:** `tuple[float, ...]`: one temperature for each node.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: an input is not finite or is out of its limits. Correct the value and call again. A sequence of the wrong length raises `ValueError`.
+  - `NoValueError` (also an `ArithmeticError`). Cause: no finite result exists for these inputs.
+- **Example:**
+
+```python
+import pyrmathenergybasic as energy
+
+net = energy.RcNetwork([2e5, 4e6], [50, 12], [[0, 300], [300, 0]])
+print(energy.rc_network_step_cn(net, 3600, [20, 15], -5, [500, 100]))
+```
+
+Output:
+
+```text
+(10.18318926046665, 14.911198307754294)
+```
+
+- **Method:** The Crank-Nicolson scheme.
 
 ## Errors
 
