@@ -10,7 +10,7 @@ use ricemath_energy_basic::rc_network::{self, RcNetwork as Network};
 
 /// Makes a frozen class of float fields.
 macro_rules! record {
-    ($doc:literal, $name:ident, $($f:ident),+) => {
+    ($(#[$lint:meta])* $doc:literal, $name:ident, $($f:ident),+) => {
         #[doc = $doc]
         #[pyclass(frozen, eq, get_all, module = "pyrmathenergybasic._native_pyo3")]
         #[derive(Debug, PartialEq)]
@@ -18,6 +18,7 @@ macro_rules! record {
             $(#[doc = stringify!($f)] $f: f64,)+
         }
         #[pymethods]
+        $(#[$lint])*
         impl $name {
             #[new]
             #[pyo3(signature = ($($f),+))]
@@ -137,15 +138,15 @@ mod wide {
 
     /// Return the state after one Crank-Nicolson step.
     #[pyfunction]
-    #[pyo3(signature = (building, dt, mass, input))]
+    #[pyo3(signature = (building, dt, mass, inputs))]
     fn iso13790_5r1c_step_cn(
         py: Python<'_>,
         building: &Bound<'_, PyAny>,
         dt: f64,
         mass: f64,
-        input: &Bound<'_, PyAny>,
+        inputs: &Bound<'_, PyAny>,
     ) -> PyResult<FiveRoneCState> {
-        let (b, i) = parts(building, input)?;
+        let (b, i) = parts(building, inputs)?;
         match py.detach(|| iso13790::iso13790_5r1c_step_cn(&b, dt, mass, &i)) {
             Ok(s) => Ok(FiveRoneCState::new(
                 s.mass_end,
@@ -163,15 +164,15 @@ mod wide {
 
     /// Return the state after one exact step.
     #[pyfunction]
-    #[pyo3(signature = (building, dt, mass, input))]
+    #[pyo3(signature = (building, dt, mass, inputs))]
     fn iso13790_5r1c_step_exact(
         py: Python<'_>,
         building: &Bound<'_, PyAny>,
         dt: f64,
         mass: f64,
-        input: &Bound<'_, PyAny>,
+        inputs: &Bound<'_, PyAny>,
     ) -> PyResult<FiveRoneCState> {
-        let (b, i) = parts(building, input)?;
+        let (b, i) = parts(building, inputs)?;
         match py.detach(|| iso13790::iso13790_5r1c_step_exact(&b, dt, mass, &i)) {
             Ok(s) => Ok(FiveRoneCState::new(
                 s.mass_end,
@@ -189,16 +190,16 @@ mod wide {
 
     /// Return the heat flow that holds the air at `set_air`.
     #[pyfunction]
-    #[pyo3(signature = (building, dt, mass, input, set_air))]
+    #[pyo3(signature = (building, dt, mass, inputs, set_air))]
     fn iso13790_5r1c_demand_cn(
         py: Python<'_>,
         building: &Bound<'_, PyAny>,
         dt: f64,
         mass: f64,
-        input: &Bound<'_, PyAny>,
+        inputs: &Bound<'_, PyAny>,
         set_air: f64,
     ) -> PyResult<f64> {
-        let (b, i) = parts(building, input)?;
+        let (b, i) = parts(building, inputs)?;
         match py.detach(|| iso13790::iso13790_5r1c_demand_cn(&b, dt, mass, &i, set_air)) {
             Ok(v) => Ok(v),
             Err(e) => {
@@ -479,7 +480,6 @@ mod wide {
         module.add_function(wrap_pyfunction!(rc_network_step_cn, module)?)?;
         Ok(())
     }
-    use super::dispatch;
 }
 
 pub(super) use narrow::add as add_f32;
@@ -518,15 +518,15 @@ mod narrow {
 
     /// Return the state after one Crank-Nicolson step.
     #[pyfunction]
-    #[pyo3(signature = (building, dt, mass, input))]
+    #[pyo3(signature = (building, dt, mass, inputs))]
     fn iso13790_5r1c_step_cn_f32(
         py: Python<'_>,
         building: &Bound<'_, PyAny>,
         dt: f32,
         mass: f32,
-        input: &Bound<'_, PyAny>,
+        inputs: &Bound<'_, PyAny>,
     ) -> PyResult<FiveRoneCState> {
-        let (b, i) = parts(building, input)?;
+        let (b, i) = parts(building, inputs)?;
         match py.detach(|| iso13790::iso13790_5r1c_step_cn(&b, dt, mass, &i)) {
             Ok(s) => Ok(FiveRoneCState::new(
                 f64::from(s.mass_end),
@@ -544,15 +544,15 @@ mod narrow {
 
     /// Return the state after one exact step.
     #[pyfunction]
-    #[pyo3(signature = (building, dt, mass, input))]
+    #[pyo3(signature = (building, dt, mass, inputs))]
     fn iso13790_5r1c_step_exact_f32(
         py: Python<'_>,
         building: &Bound<'_, PyAny>,
         dt: f32,
         mass: f32,
-        input: &Bound<'_, PyAny>,
+        inputs: &Bound<'_, PyAny>,
     ) -> PyResult<FiveRoneCState> {
-        let (b, i) = parts(building, input)?;
+        let (b, i) = parts(building, inputs)?;
         match py.detach(|| iso13790::iso13790_5r1c_step_exact(&b, dt, mass, &i)) {
             Ok(s) => Ok(FiveRoneCState::new(
                 f64::from(s.mass_end),
@@ -570,16 +570,16 @@ mod narrow {
 
     /// Return the heat flow that holds the air at `set_air`.
     #[pyfunction]
-    #[pyo3(signature = (building, dt, mass, input, set_air))]
+    #[pyo3(signature = (building, dt, mass, inputs, set_air))]
     fn iso13790_5r1c_demand_cn_f32(
         py: Python<'_>,
         building: &Bound<'_, PyAny>,
         dt: f32,
         mass: f32,
-        input: &Bound<'_, PyAny>,
+        inputs: &Bound<'_, PyAny>,
         set_air: f32,
     ) -> PyResult<f32> {
-        let (b, i) = parts(building, input)?;
+        let (b, i) = parts(building, inputs)?;
         match py.detach(|| iso13790::iso13790_5r1c_demand_cn(&b, dt, mass, &i, set_air)) {
             Ok(v) => Ok(v),
             Err(e) => {
@@ -860,6 +860,4 @@ mod narrow {
         module.add_function(wrap_pyfunction!(rc_network_step_cn_f32, module)?)?;
         Ok(())
     }
-    use super::dispatch;
 }
-use dispatch;

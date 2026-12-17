@@ -77,7 +77,7 @@ def _five(name: str, a: dict, *, single: bool) -> object:
         real(a["dt"]),
         real(a["mass"]),
         ct.byref(
-            _STRUCTS[FiveRoneCInput, single](*_read(a["input"], FiveRoneCInput)),
+            _STRUCTS[FiveRoneCInput, single](*_read(a["inputs"], FiveRoneCInput)),
         ),
     ]
     demand = "set_air" in a
@@ -122,9 +122,14 @@ def _network(name: str, a: dict, *, single: bool) -> tuple:
 
 
 FUNCTIONS = [
-    ("iso13790_5r1c_step_cn", "building dt mass input", _five, "Return the state after one step."),
-    ("iso13790_5r1c_step_exact", "building dt mass input", _five, "Return the exact step state."),
-    ("iso13790_5r1c_demand_cn", "building dt mass input set_air", _five, "Return the heat demand."),
+    ("iso13790_5r1c_step_cn", "building dt mass inputs", _five, "Return the state after one step."),
+    ("iso13790_5r1c_step_exact", "building dt mass inputs", _five, "Return the exact step state."),
+    (
+        "iso13790_5r1c_demand_cn",
+        "building dt mass inputs set_air",
+        _five,
+        "Return the heat demand.",
+    ),
     (
         "iso13790_gain_split",
         "phi_int phi_sol air_fraction a_m a_t h_w h_surface",
@@ -138,7 +143,7 @@ FUNCTIONS = [
 ]
 _TYPES = {
     "building": FiveRoneC,
-    "input": FiveRoneCInput,
+    "inputs": FiveRoneCInput,
     "net": RcNetwork,
     "state": Sequence[float],
     "heat": Sequence[float],
@@ -154,7 +159,7 @@ def _declare(name: str, parameters: str, run: Callable, *, single: bool) -> None
         types += [pointer if p in ("state", "heat") else real for p in parameters.split()[1:]]
         types.append(pointer)
     else:
-        structs = {"building": FiveRoneC, "input": FiveRoneCInput}
+        structs = {"building": FiveRoneC, "inputs": FiveRoneCInput}
         types = [
             ct.POINTER(_STRUCTS[structs[p], single]) if p in structs else real
             for p in parameters.split()

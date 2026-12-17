@@ -286,22 +286,22 @@ class RcNetwork:
     g: Sequence[Sequence[float]]
 
 def iso13790_5r1c_step_cn(
-    building: FiveRoneC, dt: float, mass: float, input: FiveRoneCInput
+    building: FiveRoneC, dt: float, mass: float, inputs: FiveRoneCInput
 ) -> FiveRoneCState: ...
 def iso13790_5r1c_step_cn_f32(
-    building: FiveRoneC, dt: float, mass: float, input: FiveRoneCInput
+    building: FiveRoneC, dt: float, mass: float, inputs: FiveRoneCInput
 ) -> FiveRoneCState: ...
 def iso13790_5r1c_step_exact(
-    building: FiveRoneC, dt: float, mass: float, input: FiveRoneCInput
+    building: FiveRoneC, dt: float, mass: float, inputs: FiveRoneCInput
 ) -> FiveRoneCState: ...
 def iso13790_5r1c_step_exact_f32(
-    building: FiveRoneC, dt: float, mass: float, input: FiveRoneCInput
+    building: FiveRoneC, dt: float, mass: float, inputs: FiveRoneCInput
 ) -> FiveRoneCState: ...
 def iso13790_5r1c_demand_cn(
-    building: FiveRoneC, dt: float, mass: float, input: FiveRoneCInput, set_air: float
+    building: FiveRoneC, dt: float, mass: float, inputs: FiveRoneCInput, set_air: float
 ) -> float: ...
 def iso13790_5r1c_demand_cn_f32(
-    building: FiveRoneC, dt: float, mass: float, input: FiveRoneCInput, set_air: float
+    building: FiveRoneC, dt: float, mass: float, inputs: FiveRoneCInput, set_air: float
 ) -> float: ...
 def iso13790_gain_split(
     phi_int: float,

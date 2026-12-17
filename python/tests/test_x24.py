@@ -1,7 +1,7 @@
 """Given the X24 rows of the Rust results, the ctypes and pyo3 functions give equal bits."""
 
+import os
 import struct
-import subprocess
 from pathlib import Path
 from types import ModuleType, SimpleNamespace
 
@@ -13,7 +13,6 @@ from test_pyo3_parity import native  # noqa: F401
 import pyrmathenergybasic as energy
 from pyrmathenergybasic import _building, _native
 
-ROOT = Path(__file__).resolve().parents[2]
 NAMES = {f[0] for f in _building.FUNCTIONS}
 STATE = ("mass_end", "mass_mean", "surface", "air")
 
@@ -21,11 +20,9 @@ STATE = ("mass_end", "mass_mean", "surface", "air")
 @pytest.fixture(scope="module")
 def rows() -> list[list[str]]:
     """Return the X24 rows that the Rust core computes."""
-    command = "cargo run --offline --locked -j 2 --quiet -p ricemath-energy-basic-wasm"
-    command += " --example fixture_results -- --x24"
-    output = subprocess.run(
-        command.split(), cwd=ROOT, capture_output=True, text=True, check=True
-    ).stdout
+    path = os.environ.get("RICEMATH_ENERGY_BASIC_X24_RESULTS")
+    assert path, "RICEMATH_ENERGY_BASIC_X24_RESULTS must name the Rust results with --x24"
+    output = Path(path).read_text(encoding="utf-8")
     found = [line.split("\t") for line in output.splitlines() if line.startswith("R\t")]
     return [row for row in found if row[2] in NAMES]
 
