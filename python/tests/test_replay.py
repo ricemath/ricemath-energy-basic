@@ -94,6 +94,14 @@ FUNCTIONS: dict[str, tuple[Callable[..., Any], Callable[[list[float]], tuple]]] 
 # These native catalog functions have not yet been added to the Python public API.
 # Keep the original Python replay exhaustive while validating the expanded stream.
 EXTRA_FUNCTIONS = {
+    "iso13790_5r1c_step_cn",
+    "iso13790_5r1c_step_exact",
+    "iso13790_5r1c_demand_cn",
+    "iso13790_gain_split",
+    "rc_network_steady",
+    "rc_network_time_constants",
+    "rc_network_step_exact",
+    "rc_network_step_cn",
     "wind_speed_power_law",
     "ach_from_constant_injection",
     "two_node_simulate",
