@@ -63,8 +63,8 @@ is
      (B : Building; Item : Input; R : Reduced; Mass_End, Mass_Mean : Real)
       return State_Result;
 
-   function Invalid (Name, Reason : Text) return Error is
-     (Kind => Invalid_Input, Name => Name, Reason => Reason);
+   function Invalid (Name, Reason : Text) return Error
+   is (Kind => Invalid_Input, Name => Name, Reason => Reason);
 
    --  The check of src/error.rs.
    function Check (Name : Text; V : Real; R : Rule) return Error is
@@ -129,9 +129,10 @@ is
      (B : Building; Dt, Mass : Real; Item : Input; R : out Reduced)
       return Error
    is
-      E : Error := Check_Building (B);
-      Air_Sum, Air_Share, H_Tr1, H_Tr2, Surface_Sum, Drive, Through, G, Phi
-        : Real;
+      E                                                                     :
+        Error := Check_Building (B);
+      Air_Sum, Air_Share, H_Tr1, H_Tr2, Surface_Sum, Drive, Through, G, Phi :
+        Real;
    begin
       if E.Kind = Ok then
          E := Check (Name_Dt'Access, Dt, Non_Negative);
@@ -151,7 +152,10 @@ is
       H_Tr1 := Air_Share * B.H_Ve;
       H_Tr2 := H_Tr1 + B.H_W;
       Surface_Sum := H_Tr2 + B.H_Ms;
-      Drive := Item.Phi_Surface + B.H_W * Item.T_Ext + H_Tr1 * Item.T_Sup
+      Drive :=
+        Item.Phi_Surface
+        + B.H_W * Item.T_Ext
+        + H_Tr1 * Item.T_Sup
         + Air_Share * Item.Phi_Air;
       Through := B.H_Ms / Surface_Sum;
       G := Through * H_Tr2 + B.H_Em;
@@ -160,8 +164,8 @@ is
       return (Kind => Ok);
    end Reduce;
 
-   function Fail_State (E : Error) return State_Result is
-     (Value => (others => 0.0), Error => E);
+   function Fail_State (E : Error) return State_Result
+   is (Value => (others => 0.0), Error => E);
 
    function Make_State
      (Mass_End, Mass_Mean, Surface, Air : Real) return State_Result
@@ -171,8 +175,9 @@ is
    begin
       for V of Values loop
          if not H.Is_Finite (V) then
-            return Fail_State
-              ((Kind => No_Value, No_Value_Reason => Why_Overflow'Access));
+            return
+              Fail_State
+                ((Kind => No_Value, No_Value_Reason => Why_Overflow'Access));
          end if;
       end loop;
       return
@@ -186,8 +191,9 @@ is
       Surface : constant Real :=
         (B.H_Ms * Mass_Mean + R.Drive) / R.Surface_Sum;
       Air     : constant Real :=
-        R.Air_Share * Surface + (B.H_Ve * Item.T_Sup + Item.Phi_Air)
-        / R.Air_Sum;
+        R.Air_Share
+        * Surface
+        + (B.H_Ve * Item.T_Sup + Item.Phi_Air) / R.Air_Sum;
    begin
       return Make_State (Mass_End, Mass_Mean, Surface, Air);
    end Temperatures;
@@ -220,18 +226,17 @@ is
          return Fail_State (E);
       end if;
       Change := R.Net * (Dt / (B.C_M + 0.5 * R.G * Dt));
-      return Temperatures
-        (B, Item, R, Mass + Change, Mass + 0.5 * Change);
+      return Temperatures (B, Item, R, Mass + Change, Mass + 0.5 * Change);
    end Step_Cn;
 
    function Step_Exact
      (B : Building; Dt, Mass : Real; Item : Input) return State_Result
    is
-      R      : Reduced;
-      E      : constant Error := Reduce (B, Dt, Mass, Item, R);
-      Ratio  : Real;
+      R       : Reduced;
+      E       : constant Error := Reduce (B, Dt, Mass, Item, R);
+      Ratio   : Real;
       Weights : Pair;
-      Change : Real;
+      Change  : Real;
    begin
       if E.Kind /= Ok then
          return Fail_State (E);
@@ -239,19 +244,23 @@ is
       Ratio := Dt / B.C_M;
       Weights := Phi (R.G * Ratio);
       Change := R.Net * Ratio;
-      return Temperatures
-        (B, Item, R, Mass + Change * Weights (1),
-         Mass + Change * Weights (2));
+      return
+        Temperatures
+          (B,
+           Item,
+           R,
+           Mass + Change * Weights (1),
+           Mass + Change * Weights (2));
    end Step_Exact;
 
-   function Fail_Value (E : Error) return Result is (Value => 0.0, Error => E);
+   function Fail_Value (E : Error) return Result
+   is (Value => 0.0, Error => E);
 
    function Demand_Cn
      (B : Building; Dt, Mass : Real; Item : Input; Set_Air : Real)
       return Result
    is
-      Free          : constant State_Result :=
-        Step_Cn (B, Dt, Mass, Item);
+      Free          : constant State_Result := Step_Cn (B, Dt, Mass, Item);
       R             : Reduced;
       E             : Error;
       Mass_Slope    : Real;
@@ -270,17 +279,22 @@ is
       if E.Kind /= Ok then
          return Fail_Value (E);
       end if;
-      Mass_Slope := B.H_Ms / R.Surface_Sum * R.Air_Share * 0.5 * Dt
+      Mass_Slope :=
+        B.H_Ms
+        / R.Surface_Sum
+        * R.Air_Share
+        * 0.5
+        * Dt
         / (B.C_M + 0.5 * R.G * Dt);
-      Surface_Slope :=
-        (B.H_Ms * Mass_Slope + R.Air_Share) / R.Surface_Sum;
+      Surface_Slope := (B.H_Ms * Mass_Slope + R.Air_Share) / R.Surface_Sum;
       Slope := 1.0 / R.Air_Sum + R.Air_Share * Surface_Slope;
       Power := (Set_Air - Free.Value.Air) / Slope;
       if H.Is_Finite (Power) then
          return (Value => Power, Error => (Kind => Ok));
       end if;
-      return Fail_Value
-        ((Kind => No_Value, No_Value_Reason => Why_Overflow'Access));
+      return
+        Fail_Value
+          ((Kind => No_Value, No_Value_Reason => Why_Overflow'Access));
    end Demand_Cn;
 
    function Gain_Split
@@ -291,7 +305,7 @@ is
       Rest         : Real;
       Mass_Part    : Real;
       Surface_Part : Real;
-      Split          : Triple;
+      Split        : Triple;
    begin
       if E.Kind = Ok then
          E := Check (Name_Phi_Sol'Access, Phi_Sol, Finite);
@@ -323,8 +337,7 @@ is
       Rest := (1.0 - Air_Fraction) * Phi_Int + Phi_Sol;
       Mass_Part := A_M / A_T;
       Surface_Part := 1.0 - Mass_Part - H_W / (H_Surface * A_T);
-      Split :=
-        [Air_Fraction * Phi_Int, Surface_Part * Rest, Mass_Part * Rest];
+      Split := [Air_Fraction * Phi_Int, Surface_Part * Rest, Mass_Part * Rest];
       for V of Split loop
          if not H.Is_Finite (V) then
             return

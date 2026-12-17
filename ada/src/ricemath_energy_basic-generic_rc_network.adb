@@ -19,8 +19,7 @@ is
    Why_Non_Negative : aliased constant String :=
      "must be finite and at least 0";
    Why_Overflow     : aliased constant String := "overflow";
-   Why_Nodes        : aliased constant String :=
-     "must have at least one node";
+   Why_Nodes        : aliased constant String := "must have at least one node";
    Why_Too_Many     : aliased constant String := "must have at most 8 nodes";
    Why_Symmetric    : aliased constant String :=
      "must be symmetric with a zero diagonal";
@@ -60,26 +59,26 @@ is
    function Finite_Vector (V : Vector; N : Natural) return Vector_Result;
    function Mode_Z (Lambda, Start, Source, Dt : Real) return Real;
 
-   function Invalid (Name, Reason : Text) return Error is
-     (Kind => Invalid_Input, Name => Name, Reason => Reason);
+   function Invalid (Name, Reason : Text) return Error
+   is (Kind => Invalid_Input, Name => Name, Reason => Reason);
 
-   function None (Reason : Text) return Error is
-     (Kind => No_Value, No_Value_Reason => Reason);
+   function None (Reason : Text) return Error
+   is (Kind => No_Value, No_Value_Reason => Reason);
 
-   function Fail (E : Error) return Vector_Result is
-     (Count => 0, Values => [others => 0.0], Error => E);
+   function Fail (E : Error) return Vector_Result
+   is (Count => 0, Values => [others => 0.0], Error => E);
 
    function Check (Name : Text; V : Real; R : Rule) return Error is
       Good : constant Boolean :=
         (case R is
-           when Finite       => H.Is_Finite (V),
-           when Strict_Positive     => H.Is_Finite (V) and then V > 0.0,
-           when Non_Negative => H.Is_Finite (V) and then V >= 0.0);
+           when Finite          => H.Is_Finite (V),
+           when Strict_Positive => H.Is_Finite (V) and then V > 0.0,
+           when Non_Negative    => H.Is_Finite (V) and then V >= 0.0);
       Why  : constant Text :=
         (case R is
-           when Finite       => Why_Finite'Access,
-           when Strict_Positive     => Why_Positive'Access,
-           when Non_Negative => Why_Non_Negative'Access);
+           when Finite          => Why_Finite'Access,
+           when Strict_Positive => Why_Positive'Access,
+           when Non_Negative    => Why_Non_Negative'Access);
    begin
       if Good then
          return (Kind => Ok);
@@ -136,13 +135,16 @@ is
       E : Error := Check_Count (Net.Count);
    begin
       if E.Kind = Ok then
-         E := Check_Items
-           (Name_Capacitance'Access, Net.Capacitance, Net.Count,
-            Strict_Positive);
+         E :=
+           Check_Items
+             (Name_Capacitance'Access,
+              Net.Capacitance,
+              Net.Count,
+              Strict_Positive);
       end if;
       if E.Kind = Ok then
-         E := Check_Items
-           (Name_G_Out'Access, Net.G_Out, Net.Count, Non_Negative);
+         E :=
+           Check_Items (Name_G_Out'Access, Net.G_Out, Net.Count, Non_Negative);
       end if;
       if E.Kind = Ok then
          E := Check_G (Net);
@@ -273,21 +275,21 @@ is
 
    --  Eigenvalues and eigenvectors (columns) by Jacobi rotations.
    function Eigen (A0 : Matrix; N : Positive) return Eigen_Pair is
-      A, V     : Matrix := [others => [others => 0.0]];
-      Values   : Vector := [others => 0.0];
-      Off      : Real;
-      Size     : Real;
-      Theta    : Real;
-      Root     : Real;
-      T_Rot    : Real;
-      C        : Real;
-      S        : Real;
-      App      : Real;
-      Aqq      : Real;
-      X        : Real;
-      Y        : Real;
-      Rotated  : Boolean;
-      Sweep    : Natural := 0;
+      A, V    : Matrix := [others => [others => 0.0]];
+      Values  : Vector := [others => 0.0];
+      Off     : Real;
+      Size    : Real;
+      Theta   : Real;
+      Root    : Real;
+      T_Rot   : Real;
+      C       : Real;
+      S       : Real;
+      App     : Real;
+      Aqq     : Real;
+      X       : Real;
+      Y       : Real;
+      Rotated : Boolean;
+      Sweep   : Natural := 0;
    begin
       A := A0;
       for I in 1 .. N loop
@@ -300,8 +302,7 @@ is
             for Q in P + 1 .. N loop
                Off := A (P, Q);
                Size := H.Sqrt (abs A (P, P)) * H.Sqrt (abs A (Q, Q));
-               if abs Off > H.Epsilon * Size
-                 and then abs Off >= H.Min_Positive
+               if abs Off > H.Epsilon * Size and then abs Off >= H.Min_Positive
                then
                   Rotated := True;
                   Theta := (A (Q, Q) - A (P, P)) / (2.0 * Off);
@@ -455,8 +456,8 @@ is
          Start := 0.0;
          Source := 0.0;
          for I in 1 .. N loop
-            Start := Start + Pair.Vectors (I, Mode) * Root (I)
-              * (State (I) - T_Out);
+            Start :=
+              Start + Pair.Vectors (I, Mode) * Root (I) * (State (I) - T_Out);
             Source := Source + Pair.Vectors (I, Mode) * Heat (I) / Root (I);
          end loop;
          Z := Mode_Z (Pair.Values (Mode), Start, Source, Dt);
@@ -474,12 +475,12 @@ is
      (Net : Network; Dt : Real; State : Vector; T_Out : Real; Heat : Vector)
       return Vector_Result
    is
-      E     : constant Error := Check_Step (Net, Dt, State, T_Out, Heat);
-      N     : Positive;
-      K     : Matrix;
-      Left  : Matrix := [others => [others => 0.0]];
-      Right : Vector := [others => 0.0];
-      Flow  : Real;
+      E          : constant Error := Check_Step (Net, Dt, State, T_Out, Heat);
+      N          : Positive;
+      K          : Matrix;
+      Left       : Matrix := [others => [others => 0.0]];
+      Right      : Vector := [others => 0.0];
+      Flow       : Real;
       Step_Delta : Vector;
       Step_Out   : Vector := [others => 0.0];
    begin
