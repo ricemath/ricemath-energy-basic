@@ -41,29 +41,21 @@ func fiveReduce[T Float](b *FiveRoneC[T], dt, mass T, in *FiveRoneCInput[T]) (fi
 	return fiveReduced[T]{airShare, airSum, surfaceSum, drive, g, phi - g*mass}, nil
 }
 
-func fiveState[T Float](b *FiveRoneC[T], in *FiveRoneCInput[T], r fiveReduced[T], massEnd, massMean T) (FiveRoneCState[T], error) {
+// fiveStep does one step; weights gives the weights of the mass change at the end and in the mean from g*dt/CM.
+func fiveStep[T Float](b *FiveRoneC[T], dt, mass T, in *FiveRoneCInput[T], weights func(T) (T, T)) (FiveRoneCState[T], error) {
+	r, err := fiveReduce(b, dt, mass, in)
+	if err != nil {
+		return FiveRoneCState[T]{}, err
+	}
+	ratio := dt / b.CM
+	first, second := weights(r.g * ratio)
+	massEnd, massMean := mass+r.net*ratio*first, mass+r.net*ratio*second
 	surface := (b.HMs*massMean + r.drive) / r.surfaceSum
 	air := r.airShare*surface + (b.HVe*in.TSup+in.PhiAir)/r.airSum
 	if _, err := rcFiniteAll([]T{massEnd, massMean, surface, air}); err != nil {
 		return FiveRoneCState[T]{}, err
 	}
 	return FiveRoneCState[T]{massEnd, massMean, surface, air}, nil
-}
-
-func fiveStepCn[T Float](b *FiveRoneC[T], dt, mass T, in *FiveRoneCInput[T]) (FiveRoneCState[T], fiveReduced[T], error) {
-	r, err := fiveReduce(b, dt, mass, in)
-	if err != nil {
-		return FiveRoneCState[T]{}, r, err
-	}
-	change := r.net * (dt / (b.CM + T(.5)*r.g*dt))
-	s, err := fiveState(b, in, r, mass+change, mass+T(.5)*change)
-	return s, r, err
-}
-
-// Iso13790FiveRoneCStepCn does one Crank-Nicolson step; mass is the start mass temperature, dt >= 0 s.
-func Iso13790FiveRoneCStepCn[T Float](building *FiveRoneC[T], dt, mass T, input *FiveRoneCInput[T]) (FiveRoneCState[T], error) {
-	s, _, err := fiveStepCn(building, dt, mass, input)
-	return s, err
 }
 
 // fivePhi returns (1-exp(-x))/x and (x-1+exp(-x))/x^2 for x >= 0.
@@ -79,26 +71,26 @@ func fivePhi[T Float](x T) (T, T) {
 	return first, (1 - first) / x
 }
 
+// Iso13790FiveRoneCStepCn does one Crank-Nicolson step; mass is the start mass temperature, dt >= 0 s.
+func Iso13790FiveRoneCStepCn[T Float](building *FiveRoneC[T], dt, mass T, input *FiveRoneCInput[T]) (FiveRoneCState[T], error) {
+	return fiveStep(building, dt, mass, input, func(x T) (T, T) { return 1 / (1 + T(.5)*x), T(.5) / (1 + T(.5)*x) })
+}
+
 // Iso13790FiveRoneCStepExact does one step by the exact solution of the mass node equation.
 func Iso13790FiveRoneCStepExact[T Float](building *FiveRoneC[T], dt, mass T, input *FiveRoneCInput[T]) (FiveRoneCState[T], error) {
-	r, err := fiveReduce(building, dt, mass, input)
-	if err != nil {
-		return FiveRoneCState[T]{}, err
-	}
-	ratio := dt / building.CM
-	first, second := fivePhi(r.g * ratio)
-	return fiveState(building, input, r, mass+r.net*ratio*first, mass+r.net*ratio*second)
+	return fiveStep(building, dt, mass, input, fivePhi[T])
 }
 
 // Iso13790FiveRoneCDemandCn returns the extra air node heat flow (W) that gives setAir in a Crank-Nicolson step.
 func Iso13790FiveRoneCDemandCn[T Float](building *FiveRoneC[T], dt, mass T, input *FiveRoneCInput[T], setAir T) (T, error) {
-	free, r, err := fiveStepCn(building, dt, mass, input)
+	free, err := Iso13790FiveRoneCStepCn(building, dt, mass, input)
 	if err == nil {
 		err = check("set_air", setAir, finiteRule)
 	}
 	if err != nil {
 		return 0, err
 	}
+	r, _ := fiveReduce(building, dt, mass, input)
 	massSlope := building.HMs / r.surfaceSum * r.airShare * T(.5) * dt / (building.CM + T(.5)*r.g*dt)
 	slope := 1/r.airSum + r.airShare*(building.HMs*massSlope+r.airShare)/r.surfaceSum
 	return finite((setAir-free.Air)/slope, "overflow")
