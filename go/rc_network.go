@@ -36,13 +36,11 @@ func rcNetCheck[T Float](net *RcNetwork[T]) error {
 	if err := rcFirstError(rcVec("capacitance", net.Capacitance, n, positiveRule), rcVec("g_out", net.GOut, n, nonNegativeRule)); err != nil {
 		return err
 	}
-	for _, row := range net.G {
+	for i, row := range net.G {
 		if err := rcVec("g", row, n, nonNegativeRule); err != nil {
 			return err
 		}
-	}
-	for i, row := range net.G {
-		for j, v := range row {
+		for j, v := range row[:i+1] {
 			if v != net.G[j][i] || i == j && v > 0 {
 				return &InvalidInputError{Name: "g", Reason: "must be symmetric with a zero diagonal"}
 			}
@@ -51,7 +49,6 @@ func rcNetCheck[T Float](net *RcNetwork[T]) error {
 	return nil
 }
 
-// rcPaths fails when a node has no path of positive conductances to the outside.
 func rcPaths[T Float](net *RcNetwork[T]) error {
 	reached := make([]bool, len(net.GOut))
 	for i, g := range net.GOut {
@@ -72,7 +69,6 @@ func rcPaths[T Float](net *RcNetwork[T]) error {
 	return nil
 }
 
-// rcScaled returns C^-1/2 K C^-1/2 for C du/dt = q - K u with u = T - tOut.
 func rcScaled[T Float](net *RcNetwork[T]) [][]T {
 	k := rcMat[T](len(net.GOut))
 	for i, row := range net.G {
@@ -96,10 +92,6 @@ func rcRotate[T Float](m [][]T, p, q int, c, s T) {
 func rcEigen[T Float](a [][]T) ([]T, [][]T) {
 	n := len(a)
 	v := rcMat[T](n)
-	minPositive := T(0x1p-126)
-	if !is32[T]() {
-		minPositive = T(0x1p-1022)
-	}
 	for i := range v {
 		v[i][i] = 1
 	}
@@ -108,7 +100,7 @@ func rcEigen[T Float](a [][]T) ([]T, [][]T) {
 		for p := 0; p < n; p++ {
 			for q := p + 1; q < n; q++ {
 				off := a[p][q]
-				if abs(off) <= epsilon[T]()*sqrt(abs(a[p][p]))*sqrt(abs(a[q][q])) || abs(off) < minPositive {
+				if abs(off) <= epsilon[T]()*sqrt(abs(a[p][p]))*sqrt(abs(a[q][q])) {
 					continue
 				}
 				rotated = true
