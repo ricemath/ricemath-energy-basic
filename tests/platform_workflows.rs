@@ -1,6 +1,6 @@
 //! Checks for the shared platform workflows, line ends and tool-test skips.
 
-use std::ffi::c_char;
+use core::ffi::c_char;
 use std::fs;
 use std::path::Path;
 use std::process::Command;
@@ -11,6 +11,18 @@ const SHARED_WHEELS: &str = "ricemath/ricemath-beams/.github/workflows/platform-
 fn read_repo(path: &str) -> String {
     let full = Path::new(env!("CARGO_MANIFEST_DIR")).join(path);
     fs::read_to_string(&full).unwrap_or_else(|_| panic!("read {}", full.display()))
+}
+
+fn require_has(text: &str, parts: &[&str]) {
+    for part in parts {
+        assert!(text.contains(part), "missing {part}");
+    }
+}
+
+fn require_lacks(text: &str, parts: &[&str]) {
+    for part in parts {
+        assert!(!text.contains(part), "unexpected {part}");
+    }
 }
 
 fn tool_command(line: &str) -> bool {
@@ -38,47 +50,49 @@ fn rust_sources(dir: &Path, out: &mut Vec<std::path::PathBuf>) {
 fn given_workflows_when_read_then_jobs_call_shared_workflows() {
     // Given release-ci.yml and wheels.yml, when they are read, then build and test jobs call the shared workflows.
     let release = read_repo(".github/workflows/release-ci.yml");
-    assert!(
-        release.contains(SHARED_TESTS),
-        "release-ci must call the shared test workflow"
+    require_has(
+        &release,
+        &[
+            SHARED_TESTS,
+            "crate-name: ricemath-energy-basic",
+            "c-library-package: ricemath-energy-basic-capi",
+            "wasm-package: ricemath-energy-basic-wasm",
+            "tags: ['v*']",
+            "workflow_dispatch:",
+            "contents: read",
+        ],
     );
-    assert!(release.contains("crate-name: ricemath-energy-basic"));
-    assert!(release.contains("c-library-package: ricemath-energy-basic-capi"));
-    assert!(release.contains("wasm-package: ricemath-energy-basic-wasm"));
-    assert!(release.contains("tags: ['v*']"));
-    assert!(release.contains("workflow_dispatch:"));
-    assert!(release.contains("contents: read"));
-    assert!(!release.contains("secrets:"));
+    require_lacks(&release, &["secrets:"]);
 
     let wheels = read_repo(".github/workflows/wheels.yml");
     let (build, publish) = wheels
         .split_once("\n  publish:\n")
         .expect("wheels.yml keeps a publish job");
-    assert!(
-        build.contains(SHARED_WHEELS),
-        "the build job must call the shared wheel workflow"
+    require_has(
+        build,
+        &[
+            SHARED_WHEELS,
+            "python-package: pyrmathenergybasic",
+            "c-library-package: ricemath-energy-basic-capi",
+            "replay-package: ricemath-energy-basic-wasm",
+            "replay-results-variable: RICEMATH_ENERGY_BASIC_RESULTS",
+            "library-stem: ricemath_energy_basic_capi",
+        ],
     );
-    for key in [
-        "python-package: pyrmathenergybasic",
-        "c-library-package: ricemath-energy-basic-capi",
-        "replay-package: ricemath-energy-basic-wasm",
-        "replay-results-variable: RICEMATH_ENERGY_BASIC_RESULTS",
-        "library-stem: ricemath_energy_basic_capi",
-    ] {
-        assert!(build.contains(key), "missing {key}");
-    }
-    assert!(!build.contains("secrets."));
-    assert!(!build.contains("id-token"));
-    assert!(publish.contains("needs: wheels"));
-    assert!(publish.contains("name: pypi"));
-    assert!(publish.contains("url: https://pypi.org/p/pyrmathenergybasic"));
-    assert!(publish.contains("id-token: write"));
-    assert!(publish.contains("contents: read"));
-    assert!(publish.contains("pattern: wheels-*"));
-    assert!(publish.contains("packages-dir: dist"));
-    assert!(publish.contains(
-        "pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3"
-    ));
+    require_lacks(build, &["secrets.", "id-token"]);
+    require_has(
+        publish,
+        &[
+            "needs: wheels",
+            "name: pypi",
+            "url: https://pypi.org/p/pyrmathenergybasic",
+            "id-token: write",
+            "contents: read",
+            "pattern: wheels-*",
+            "packages-dir: dist",
+            "pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3",
+        ],
+    );
     assert_eq!(wheels.matches("id-token: write").count(), 1);
 }
 
