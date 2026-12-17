@@ -1,8 +1,0 @@
-ENERGY-X25-AIM-2-FLOW-COEFFICIENTS-MULT-MLXL: nothing built for this part
-
-The expansion note lists no AIM-2 function as built, so no MATLAB/Octave or
-Excel function was added. One line was added to
-docs/expansion/x25-aim-2-flow-coefficients-mult.md saying so. tools/gate.sh was
-not run: the run was refused at the permission prompt.
-
-Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
