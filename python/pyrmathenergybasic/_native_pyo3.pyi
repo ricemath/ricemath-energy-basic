@@ -6,9 +6,13 @@ __all__ = [
     "DailyMethod",
     "DegreeDayKind",
     "EnergyBasicError",
+    "FiveRoneC",
+    "FiveRoneCInput",
+    "FiveRoneCState",
     "InvalidInputError",
     "NoValueError",
     "PowerLawFit",
+    "RcNetwork",
     "TwoNode",
     "air_changes_per_hour",
     "air_changes_per_hour_f32",
@@ -52,6 +56,14 @@ __all__ = [
     "hdd_monthly_erbs_f32",
     "hdd_single_sine",
     "hdd_single_sine_f32",
+    "iso13790_5r1c_demand_cn",
+    "iso13790_5r1c_demand_cn_f32",
+    "iso13790_5r1c_step_cn",
+    "iso13790_5r1c_step_cn_f32",
+    "iso13790_5r1c_step_exact",
+    "iso13790_5r1c_step_exact_f32",
+    "iso13790_gain_split",
+    "iso13790_gain_split_f32",
     "leakage_area",
     "leakage_area_f32",
     "power_law_fit",
@@ -66,6 +78,14 @@ __all__ = [
     "rc1_step_f32",
     "rc1_time_constant",
     "rc1_time_constant_f32",
+    "rc_network_steady",
+    "rc_network_steady_f32",
+    "rc_network_step_cn",
+    "rc_network_step_cn_f32",
+    "rc_network_step_exact",
+    "rc_network_step_exact_f32",
+    "rc_network_time_constants",
+    "rc_network_time_constants_f32",
     "sherman_grimsrud_flow",
     "sherman_grimsrud_flow_f32",
     "stack_pressure",
@@ -233,3 +253,94 @@ def degree_day_sum_f32(
 ) -> float: ...
 def raise_for_status(code: int, field: str, reason: str) -> None: ...
 def raise_core_error(kind: str, field: str, reason: str) -> None: ...
+
+class FiveRoneC:
+    h_ve: float
+    h_is: float
+    h_w: float
+    h_ms: float
+    h_em: float
+    c_m: float
+    def __init__(
+        self, h_ve: float, h_is: float, h_w: float, h_ms: float, h_em: float, c_m: float
+    ) -> None: ...
+
+class FiveRoneCInput:
+    t_sup: float
+    t_ext: float
+    phi_air: float
+    phi_surface: float
+    phi_mass: float
+    def __init__(
+        self, t_sup: float, t_ext: float, phi_air: float, phi_surface: float, phi_mass: float
+    ) -> None: ...
+
+class FiveRoneCState:
+    mass_end: float
+    mass_mean: float
+    surface: float
+    air: float
+    def __init__(self, mass_end: float, mass_mean: float, surface: float, air: float) -> None: ...
+
+class RcNetwork:
+    capacitance: Sequence[float]
+    g_out: Sequence[float]
+    g: Sequence[Sequence[float]]
+    def __init__(
+        self, capacitance: Sequence[float], g_out: Sequence[float], g: Sequence[Sequence[float]]
+    ) -> None: ...
+
+def iso13790_5r1c_step_cn(
+    building: FiveRoneC, dt: float, mass: float, input: FiveRoneCInput
+) -> FiveRoneCState: ...
+def iso13790_5r1c_step_cn_f32(
+    building: FiveRoneC, dt: float, mass: float, input: FiveRoneCInput
+) -> FiveRoneCState: ...
+def iso13790_5r1c_step_exact(
+    building: FiveRoneC, dt: float, mass: float, input: FiveRoneCInput
+) -> FiveRoneCState: ...
+def iso13790_5r1c_step_exact_f32(
+    building: FiveRoneC, dt: float, mass: float, input: FiveRoneCInput
+) -> FiveRoneCState: ...
+def iso13790_5r1c_demand_cn(
+    building: FiveRoneC, dt: float, mass: float, input: FiveRoneCInput, set_air: float
+) -> float: ...
+def iso13790_5r1c_demand_cn_f32(
+    building: FiveRoneC, dt: float, mass: float, input: FiveRoneCInput, set_air: float
+) -> float: ...
+def iso13790_gain_split(
+    phi_int: float,
+    phi_sol: float,
+    air_fraction: float,
+    a_m: float,
+    a_t: float,
+    h_w: float,
+    h_surface: float,
+) -> tuple[float, float, float]: ...
+def iso13790_gain_split_f32(
+    phi_int: float,
+    phi_sol: float,
+    air_fraction: float,
+    a_m: float,
+    a_t: float,
+    h_w: float,
+    h_surface: float,
+) -> tuple[float, float, float]: ...
+def rc_network_steady(net: RcNetwork, t_out: float, heat: Sequence[float]) -> tuple[float, ...]: ...
+def rc_network_steady_f32(
+    net: RcNetwork, t_out: float, heat: Sequence[float]
+) -> tuple[float, ...]: ...
+def rc_network_time_constants(net: RcNetwork) -> tuple[float, ...]: ...
+def rc_network_time_constants_f32(net: RcNetwork) -> tuple[float, ...]: ...
+def rc_network_step_exact(
+    net: RcNetwork, dt: float, state: Sequence[float], t_out: float, heat: Sequence[float]
+) -> tuple[float, ...]: ...
+def rc_network_step_exact_f32(
+    net: RcNetwork, dt: float, state: Sequence[float], t_out: float, heat: Sequence[float]
+) -> tuple[float, ...]: ...
+def rc_network_step_cn(
+    net: RcNetwork, dt: float, state: Sequence[float], t_out: float, heat: Sequence[float]
+) -> tuple[float, ...]: ...
+def rc_network_step_cn_f32(
+    net: RcNetwork, dt: float, state: Sequence[float], t_out: float, heat: Sequence[float]
+) -> tuple[float, ...]: ...

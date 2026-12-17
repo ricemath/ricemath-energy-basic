@@ -621,7 +621,14 @@ Output:
 ```python
 import pyrmathenergybasic as energy
 
-print(energy.degree_day_sum([(5, 15), (8, 18), (10, 20)], 18, energy.DegreeDayKind.HEATING, energy.DailyMethod.MET_OFFICE))
+print(
+    energy.degree_day_sum(
+        [(5, 15), (8, 18), (10, 20)],
+        18,
+        energy.DegreeDayKind.HEATING,
+        energy.DailyMethod.MET_OFFICE,
+    )
+)
 ```
 
 Output:
