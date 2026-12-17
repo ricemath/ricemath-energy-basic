@@ -8,14 +8,6 @@ type RcNetwork[T Float] struct {
 	G                 [][]T
 }
 
-func rcMat[T Float](n int) [][]T {
-	m := make([][]T, n)
-	for i := range m {
-		m[i] = make([]T, n)
-	}
-	return m
-}
-
 func rcVec[T Float](name string, v []T, n int, r rule) error {
 	if len(v) != n {
 		return &InvalidInputError{Name: name, Reason: "length must match the node count"}
@@ -70,8 +62,9 @@ func rcPaths[T Float](net *RcNetwork[T]) error {
 }
 
 func rcScaled[T Float](net *RcNetwork[T]) [][]T {
-	k := rcMat[T](len(net.GOut))
+	k := make([][]T, len(net.GOut))
 	for i, row := range net.G {
+		k[i] = make([]T, len(row))
 		sum := net.GOut[i]
 		for j, g := range row {
 			sum += g
@@ -91,8 +84,9 @@ func rcRotate[T Float](m [][]T, p, q int, c, s T) {
 // rcEigen returns the eigenvalues and eigenvectors (columns) of a symmetric matrix by Jacobi rotations.
 func rcEigen[T Float](a [][]T) ([]T, [][]T) {
 	n := len(a)
-	v := rcMat[T](n)
+	v := make([][]T, n)
 	for i := range v {
+		v[i] = make([]T, n)
 		v[i][i] = 1
 	}
 	for sweep, rotated := 0, true; sweep < 60 && rotated; sweep++ {
@@ -146,10 +140,8 @@ func rcModes[T Float](net *RcNetwork[T], dt T, state []T, tOut T, heat []T, path
 	if err := rcFirstError(check("dt", dt, nonNegativeRule), rcVec("state", state, n, finiteRule), check("t_out", tOut, finiteRule), rcVec("heat", heat, n, finiteRule)); err != nil {
 		return nil, err
 	}
-	if paths {
-		if err := rcPaths(net); err != nil {
-			return nil, err
-		}
+	if err := rcPaths(net); paths && err != nil {
+		return nil, err
 	}
 	values, v := rcEigen(rcScaled(net))
 	y := make([]T, n)

@@ -58,7 +58,6 @@ func fiveStep[T Float](b *FiveRoneC[T], dt, mass T, in *FiveRoneCInput[T], weigh
 	return FiveRoneCState[T]{massEnd, massMean, surface, air}, nil
 }
 
-// fivePhi returns (1-exp(-x))/x and (x-1+exp(-x))/x^2 for x >= 0.
 func fivePhi[T Float](x T) (T, T) {
 	if x < 1 {
 		sum := T(1)

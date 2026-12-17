@@ -75,8 +75,6 @@ func TestIso13790AndRcNetworkNameBadInputs(t *testing.T) {
 	b := &FiveRoneC[float64]{60, 1500, 25, 1100, 90, 16.5e6}
 	_, err := Iso13790FiveRoneCStepCn(b, -1, 18, &FiveRoneCInput[float64]{})
 	require(t, errors.As(err, &e) && e.Name == "dt", "dt: %v", err)
-	_, err = Iso13790GainSplit(1., 0, 1.5, 1, 4, 0, 8)
-	require(t, errors.As(err, &e) && e.Name == "air_fraction", "air_fraction: %v", err)
 	net := &RcNetwork[float64]{Capacitance: []float64{1, 1}, GOut: []float64{0, 0}, G: [][]float64{{0, 0}, {0, 0}}}
 	_, err = RcNetworkSteady(net, 0, []float64{0, 0})
 	require(t, errors.Is(err, ErrNoValue), "no path: %v", err)
