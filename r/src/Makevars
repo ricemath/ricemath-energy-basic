@@ -1,0 +1,3 @@
+# Set both variables before R CMD INSTALL. See README.md.
+PKG_CPPFLAGS = -I"$(RICEMATH_ENERGY_BASIC_INCLUDE)"
+PKG_LIBS = "$(RICEMATH_ENERGY_BASIC_STATICLIB)" -lpthread -ldl -lm

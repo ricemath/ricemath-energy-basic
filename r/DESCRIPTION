@@ -1,0 +1,16 @@
+Package: ricemath.energybasic
+Title: Degree Days, Air Infiltration and Simple Thermal Models for Buildings
+Version: 0.1.1
+Authors@R: person("Kevin J.", "Rice", role = c("aut", "cre", "cph"), email = "justanyone@gmail.com")
+Description: Small building energy calculations through the C library of
+    ricemath-energy-basic: degree days, degree-day energy, air infiltration,
+    blower-door fits and one-node and two-node thermal models.
+License: MIT + file LICENSE
+URL: https://github.com/ricemath/ricemath-energy-basic
+BugReports: https://github.com/ricemath/ricemath-energy-basic/issues
+Depends: R (>= 4.1)
+Imports: stats
+Suggests: testthat (>= 3.0.0)
+SystemRequirements: the static C library of capi/ (built with cargo)
+Encoding: UTF-8
+Config/testthat/edition: 3
