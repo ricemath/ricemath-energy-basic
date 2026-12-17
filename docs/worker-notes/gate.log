@@ -3398,3 +3398,10 @@ ok  	ricemath.com/energy-basic	1.198s
 ?   	ricemath.com/energy-basic/internal/repotest	[no test files]
 
 == Ada: build with warnings as errors (ada/)
+ricemath_energy_basic-generic_iso13790.ads:57:18: error: formal parameter "Building" cannot be used before end of specification
+ricemath_energy_basic-generic_iso13790.ads:57:53: error: formal parameter "Input" cannot be used before end of specification
+ricemath_energy_basic-generic_iso13790.ads:61:18: error: formal parameter "Building" cannot be used before end of specification
+ricemath_energy_basic-generic_iso13790.ads:61:53: error: formal parameter "Input" cannot be used before end of specification
+ricemath_energy_basic-generic_iso13790.ads:65:18: error: formal parameter "Building" cannot be used before end of specification
+ricemath_energy_basic-generic_iso13790.ads:65:53: error: formal parameter "Input" cannot be used before end of specification
+gprbuild: *** compilation phase failed
