@@ -190,8 +190,8 @@ def x24_export(line: str) -> list[str]:
         return split_prototypes(line)
     if line.startswith("rc_export! "):
         return rc_prototypes(line)
-    require(False, line)
-    return []
+    message = f"unsupported: {line}"
+    raise SystemExit(message)
 
 
 def exports(source: str) -> list[str]:
