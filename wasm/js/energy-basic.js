@@ -29,6 +29,20 @@ function network(net) {
   return [net.cAir, net.cMass, net.gAirOut, net.gAirMass, net.gMassOut];
 }
 
+/** @typedef {{hVe: number, hIs: number, hW: number, hMs: number, hEm: number, cM: number}} FiveRoneC */
+/** @typedef {{tSup: number, tExt: number, phiAir: number, phiSurface: number, phiMass: number}} FiveRoneCInput */
+/** @typedef {{capacitance: number[], gOut: number[], g: number[][]}} RcNet */
+
+/** @param {FiveRoneC} b @param {FiveRoneCInput} i @param {number} dt @param {number} mass @returns {number[]} */
+function five(b, dt, mass, i) {
+  return [b.hVe, b.hIs, b.hW, b.hMs, b.hEm, b.cM, dt, mass, i.tSup, i.tExt, i.phiAir, i.phiSurface, i.phiMass];
+}
+
+/** @param {RcNet} net @returns {number[]} */
+function rcNet(net) {
+  return [net.capacitance.length, ...net.capacitance, ...net.gOut, ...net.g.flat()];
+}
+
 /** @param {number[] | number[][]} values @returns {number[]} */
 function list(values) {
   return [values.length, ...values.flat()];
@@ -44,6 +58,14 @@ const members = [
     hours.splice(0, hours.length, ...values);
     return hours;
   }],
+  ["fiveR1cStepCn", (call) => (b, dt, mass, i) => Array.from(call("iso13790_5r1c_step_cn", five(b, dt, mass, i)))],
+  ["fiveR1cStepExact", (call) => (b, dt, mass, i) => Array.from(call("iso13790_5r1c_step_exact", five(b, dt, mass, i)))],
+  ["fiveR1cDemandCn", (call) => (b, dt, mass, i, setAir) => call("iso13790_5r1c_demand_cn", [...five(b, dt, mass, i), setAir])[0]],
+  ["iso13790GainSplit", (call) => (...args) => Array.from(call("iso13790_gain_split", args))],
+  ["rcNetworkSteady", (call) => (net, tOut, heat) => Array.from(call("rc_network_steady", [...rcNet(net), tOut, ...heat]))],
+  ["rcNetworkTimeConstants", (call) => (net) => Array.from(call("rc_network_time_constants", rcNet(net)))],
+  ["rcNetworkStepExact", (call) => (net, dt, state, tOut, heat) => Array.from(call("rc_network_step_exact", [...rcNet(net), dt, ...state, tOut, ...heat]))],
+  ["rcNetworkStepCn", (call) => (net, dt, state, tOut, heat) => Array.from(call("rc_network_step_cn", [...rcNet(net), dt, ...state, tOut, ...heat]))],
   ["twoNodeSimulate", (call) => (net, dt, state, tOut, qAir, qMass, out = tOut.map(() => [0, 0])) => {
     const values = Array.from(call("two_node_simulate", [...network(net), dt, ...state, ...list(tOut), ...list(qAir), ...list(qMass), ...list(out)]));
     out.splice(0, out.length, ...Array.from({ length: values.length / 2 }, (_, i) => values.slice(i * 2, i * 2 + 2)));
