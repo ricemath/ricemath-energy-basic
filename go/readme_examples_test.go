@@ -19,7 +19,7 @@ type readmeExample struct {
 // readmeExamples returns each go block that a text block follows. Blocks inside a list are indented.
 func readmeExamples(t *testing.T) []readmeExample {
 	t.Helper()
-	pattern := regexp.MustCompile("(?m)(?:^)( *)```go\n((?s:.*?))^ *```\n\n *```text\n((?s:.*?))^ *```\n")
+	pattern := regexp.MustCompile("(?m)^( *)```go\n((?s:.*?))^ *```\n\n *```text\n((?s:.*?))^ *```\n")
 	matches := pattern.FindAllStringSubmatch(readModuleFile(t, "README.md"), -1)
 	found := make([]readmeExample, 0, len(matches))
 	for _, match := range matches {
