@@ -41,7 +41,7 @@ func x24Iso[T Float](f []string) (got, expected []T, failure error) {
 	return []T{s.MassEnd, s.MassMean, s.Surface, s.Air}, want, err
 }
 
-func x24Net[T Float](f []string) (got, expected []T, failure error) {
+func x24Net[T Float](f []string) (out, expected []T, failure error) {
 	p := strings.Split(f[2], "|")
 	c, flat, heat, tOut, state, dt := args[T](p[0]), args[T](p[2]), args[T](p[3]), args[T](p[4])[0], args[T](p[5]), args[T](p[6])[0]
 	net := &RcNetwork[T]{Capacitance: c, GOut: args[T](p[1]), G: make([][]T, len(c))}
