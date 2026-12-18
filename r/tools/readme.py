@@ -19,59 +19,59 @@ NETWORK = (
 
 # name: (what it does, inputs and units, result) for the functions that functions.md leaves out.
 EXTRA = {
-    "hdd_single_triangle": ("Counts the heating degree days of one day when the temperature "
-        "goes up and down in straight lines.", f"`t_min`, `t_max` and `base`. {ONE_UNIT}",
+    "hdd_single_triangle": (("Counts the heating degree days of one day when the temperature "
+        "goes up and down in straight lines."), f"`t_min`, `t_max` and `base`. {ONE_UNIT}",
         "Degree days."),
-    "cdd_single_triangle": ("Counts the cooling degree days of one day when the temperature "
-        "goes up and down in straight lines.", f"`t_min`, `t_max` and `base`. {ONE_UNIT}",
+    "cdd_single_triangle": (("Counts the cooling degree days of one day when the temperature "
+        "goes up and down in straight lines."), f"`t_min`, `t_max` and `base`. {ONE_UNIT}",
         "Degree days."),
-    "hdd_double_triangle": ("Like `hdd_single_triangle`, but the second half of the day ends "
-        "at the lowest temperature of the next day.",
+    "hdd_double_triangle": (("Like `hdd_single_triangle`, but the second half of the day ends "
+        "at the lowest temperature of the next day."),
         f"`t_min`, `t_max`, `t_min_next` and `base`. {ONE_UNIT}", "Degree days."),
-    "cdd_double_triangle": ("Like `cdd_single_triangle`, but the second half of the day ends "
-        "at the lowest temperature of the next day.",
+    "cdd_double_triangle": (("Like `cdd_single_triangle`, but the second half of the day ends "
+        "at the lowest temperature of the next day."),
         f"`t_min`, `t_max`, `t_min_next` and `base`. {ONE_UNIT}", "Degree days."),
-    "cdd_single_sine_horizontal": ("Counts cooling degree days, and treats temperatures above "
-        "`upper` as equal to `upper`.", f"`t_min`, `t_max`, `base` and `upper`. {ONE_UNIT}",
+    "cdd_single_sine_horizontal": (("Counts cooling degree days, and treats temperatures above "
+        "`upper` as equal to `upper`."), f"`t_min`, `t_max`, `base` and `upper`. {ONE_UNIT}",
         "Degree days."),
-    "cdd_single_sine_vertical": ("Counts cooling degree days, and counts nothing while the "
-        "temperature is above `upper`.", f"`t_min`, `t_max`, `base` and `upper`. {ONE_UNIT}",
+    "cdd_single_sine_vertical": (("Counts cooling degree days, and counts nothing while the "
+        "temperature is above `upper`."), f"`t_min`, `t_max`, `base` and `upper`. {ONE_UNIT}",
         "Degree days."),
-    "cdd_double_sine_horizontal": ("Like `cdd_single_sine_horizontal`, with the lowest "
-        "temperature of the next day too.",
+    "cdd_double_sine_horizontal": (("Like `cdd_single_sine_horizontal`, with the lowest "
+        "temperature of the next day too."),
         f"`t_min`, `t_max`, `t_min_next`, `base` and `upper`. {ONE_UNIT}", "Degree days."),
-    "cdd_double_sine_vertical": ("Like `cdd_single_sine_vertical`, with the lowest "
-        "temperature of the next day too.",
+    "cdd_double_sine_vertical": (("Like `cdd_single_sine_vertical`, with the lowest "
+        "temperature of the next day too."),
         f"`t_min`, `t_max`, `t_min_next`, `base` and `upper`. {ONE_UNIT}", "Degree days."),
-    "degree_day_sum": ("Adds the degree days of many days.", "`days` (matrix with columns "
-        f"lowest and highest temperature), `base`, `kind` and `method`. {ONE_UNIT}",
+    "degree_day_sum": ("Adds the degree days of many days.", ("`days` (matrix with columns "
+        f"lowest and highest temperature), `base`, `kind` and `method`. {ONE_UNIT}"),
         "Degree days."),
-    "hdd_monthly_hitchin": ("Estimates the heating degree days of a month from its mean "
-        "temperature, by the Hitchin formula.", f"`t_mean`, `base`, `k` (spread factor of the "
-        f"formula, per degree) and `days` (days in the month). {ONE_UNIT}", "Degree days."),
-    "cdd_monthly_hitchin": ("Estimates the cooling degree days of a month from its mean "
-        "temperature, by the Hitchin formula.", f"`t_mean`, `base`, `k` (spread factor of the "
-        f"formula, per degree) and `days` (days in the month). {ONE_UNIT}", "Degree days."),
-    "degree_days_hitchin_months": ("Adds the Hitchin degree days of many months.", "`months` "
-        f"(matrix with columns mean temperature and days), `base`, `k` and `kind`. {ONE_UNIT}",
+    "hdd_monthly_hitchin": (("Estimates the heating degree days of a month from its mean "
+        "temperature, by the Hitchin formula."), (f"`t_mean`, `base`, `k` (spread factor of the "
+        f"formula, per degree) and `days` (days in the month). {ONE_UNIT}"), "Degree days."),
+    "cdd_monthly_hitchin": (("Estimates the cooling degree days of a month from its mean "
+        "temperature, by the Hitchin formula."), (f"`t_mean`, `base`, `k` (spread factor of the "
+        f"formula, per degree) and `days` (days in the month). {ONE_UNIT}"), "Degree days."),
+    "degree_days_hitchin_months": ("Adds the Hitchin degree days of many months.", ("`months` "
+        f"(matrix with columns mean temperature and days), `base`, `k` and `kind`. {ONE_UNIT}"),
         "Degree days."),
     "degree_days_from_bins": ("Counts degree days from hours in temperature bins.",
         f"`bin_temps`, `hours` (hours in each bin), `base` and `kind`. {ONE_UNIT}",
         "Degree days."),
     "bin_energy": ("Gives the heating energy from hours in temperature bins.",
-        "`bin_temps`, `hours`, `ua` (heat loss coefficient), `balance` (balance point) and "
-        f"`efficiency`. {FLOWS}", "Energy."),
-    "temperature_bins": ("Adds each temperature to its bin.", "`temps`, `lowest` (lower edge "
+        ("`bin_temps`, `hours`, `ua` (heat loss coefficient), `balance` (balance point) and "
+        f"`efficiency`. {FLOWS}"), "Energy."),
+    "temperature_bins": ("Adds each temperature to its bin.", ("`temps`, `lowest` (lower edge "
         "of the first bin), `width` (width of a bin) and `hours` (the counts so far, one for "
-        f"each bin). {ONE_UNIT}", "The new counts."),
-    "degree_day_regression": ("Fits a straight line of energy against degree days at one base "
-        "temperature.", f"`t_mean`, `energy`, `base` and `kind`. {FLOWS}",
+        f"each bin). {ONE_UNIT}"), "The new counts."),
+    "degree_day_regression": (("Fits a straight line of energy against degree days at one base "
+        "temperature."), f"`t_mean`, `energy`, `base` and `kind`. {FLOWS}",
         "A list with `intercept`, `slope` and `r_squared`."),
     "variable_base_fit": ("Tries several base temperatures and keeps the best line.",
         f"`t_mean`, `energy`, `kind`, `base_lo`, `base_hi` and `steps` (a count). {FLOWS}",
         "A list with `base`, `intercept`, `slope` and `r_squared`."),
-    "rc1_heat_for_setpoints": ("Gives the heat for each time step that reaches each wanted "
-        "temperature.", f"`r`, `c`, `dt`, `t0`, `t_out` and `t_set` (one value per step). {FLOWS}",
+    "rc1_heat_for_setpoints": (("Gives the heat for each time step that reaches each wanted "
+        "temperature."), f"`r`, `c`, `dt`, `t0`, `t_out` and `t_set` (one value per step). {FLOWS}",
         "One heat input for each step."),
     "rc1_simulate": ("Gives the node temperature after each time step.",
         f"`r`, `c`, `dt`, `t0`, `t_out` and `q` (one value per step). {FLOWS}",
@@ -79,29 +79,29 @@ EXTRA = {
     "two_node_simulate": ("Gives the air and mass temperatures after each time step.",
         f"{NETWORK} `dt`, `state` (air, mass), `t_out`, `q_air` and `q_mass`. {FLOWS}",
         "A matrix with the columns `air` and `mass`."),
-    "neutral_level": ("Finds the height where the stack effect moves no air.", "`leaks` (matrix "
+    "neutral_level": ("Finds the height where the stack effect moves no air.", ("`leaks` (matrix "
         "with columns height, coefficient and exponent), `rho_out` (outside air density), `g`, "
-        "`t_in` and `t_out` (absolute temperatures).", "A height."),
-    "stack_flows": ("Gives the air flow through each leak from the stack effect.", "`leaks` "
+        "`t_in` and `t_out` (absolute temperatures)."), "A height."),
+    "stack_flows": ("Gives the air flow through each leak from the stack effect.", ("`leaks` "
         "(matrix with columns height, coefficient and exponent), `rho_out`, `g`, `t_in` and "
-        "`t_out` (absolute temperatures).", "A list with `flows` and `inflow`."),
-    "ach_from_decay": ("Gives the air change rate from the fall of a tracer gas.", "`c0` and "
+        "`t_out` (absolute temperatures)."), "A list with `flows` and `inflow`."),
+    "ach_from_decay": ("Gives the air change rate from the fall of a tracer gas.", ("`c0` and "
         "`c1` (first and last concentration), `c_out` (outside concentration) and `dt` (time "
-        "between them).", "Air changes for each time unit."),
+        "between them)."), "Air changes for each time unit."),
     "ach_from_decay_series": ("Gives the air change rate from many tracer gas readings.",
         "`times`, `conc` (concentrations) and `c_out`.", "Air changes for each time unit."),
-    "ach_from_constant_injection": ("Gives the air change rate when tracer gas goes in at a "
-        "constant rate.", "`rate` (gas volume for each time unit), `conc` and `c_out` (volume "
-        "fractions) and `volume` of the room.", "Air changes for each time unit."),
+    "ach_from_constant_injection": (("Gives the air change rate when tracer gas goes in at a "
+        "constant rate."), ("`rate` (gas volume for each time unit), `conc` and `c_out` (volume "
+        "fractions) and `volume` of the room."), "Air changes for each time unit."),
     "wind_speed_power_law": ("Changes a wind speed to another height, by a power law.",
         "`speed_ref`, `z_ref` (its height), `z` and `alpha` (exponent).", "Wind speed."),
     "wind_speed_log_law": ("Changes a wind speed to another height, by a logarithm law.",
         "`speed_ref`, `z_ref`, `z` and `z0` (roughness length).", "Wind speed."),
     "wind_speed_site": ("Changes a weather station wind speed to the wind speed at a building.",
-        "`speed_met`, `z_met`, `alpha_met`, `delta_met` (station height, exponent and boundary "
-        "layer height), `z`, `alpha` and `delta` (the same for the building).", "Wind speed."),
-    "wind_pressure_at_height": ("Gives the wind pressure at a height.", "`rho` (air density), "
-        f"`cp` (pressure coefficient), `speed_ref`, `z_ref`, `z` and `alpha`. {FLOWS}",
+        ("`speed_met`, `z_met`, `alpha_met`, `delta_met` (station height, exponent and boundary "
+        "layer height), `z`, `alpha` and `delta` (the same for the building)."), "Wind speed."),
+    "wind_pressure_at_height": ("Gives the wind pressure at a height.", ("`rho` (air density), "
+        f"`cp` (pressure coefficient), `speed_ref`, `z_ref`, `z` and `alpha`. {FLOWS}"),
         "Pressure difference."),
 }
 
