@@ -20,7 +20,7 @@ func x24Replay[T Float](t *testing.T, name string, count int, tol float64, run f
 	}
 }
 
-func x24Iso[T Float](f []string) ([]T, []T, error) {
+func x24Iso[T Float](f []string) (got, expected []T, failure error) {
 	a, b, want := args[T](f[2]), args[T](f[1]), args[T](f[3])
 	if f[0] == "split" {
 		s, err := Iso13790GainSplit(a[0], a[1], a[2], a[3], a[4], a[5], a[6])
@@ -41,7 +41,7 @@ func x24Iso[T Float](f []string) ([]T, []T, error) {
 	return []T{s.MassEnd, s.MassMean, s.Surface, s.Air}, want, err
 }
 
-func x24Net[T Float](f []string) ([]T, []T, error) {
+func x24Net[T Float](f []string) (got, expected []T, failure error) {
 	p := strings.Split(f[2], "|")
 	c, flat, heat, tOut, state, dt := args[T](p[0]), args[T](p[2]), args[T](p[3]), args[T](p[4])[0], args[T](p[5]), args[T](p[6])[0]
 	net := &RcNetwork[T]{Capacitance: c, GOut: args[T](p[1]), G: make([][]T, len(c))}

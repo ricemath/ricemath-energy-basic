@@ -80,7 +80,7 @@ func rcRotate[T Float](m [][]T, p, q int, c, s T) {
 }
 
 // rcEigen returns the eigenvalues and eigenvectors (columns) of a symmetric matrix by Jacobi rotations.
-func rcEigen[T Float](a [][]T) ([]T, [][]T) {
+func rcEigen[T Float](a [][]T) (eigenvalues []T, eigenvectors [][]T) {
 	n := len(a)
 	v := make([][]T, n)
 	for i := range v {
