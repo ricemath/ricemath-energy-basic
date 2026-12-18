@@ -50,7 +50,7 @@ func fiveStep[T Float](b *FiveRoneC[T], dt, mass T, in *FiveRoneCInput[T], weigh
 	return FiveRoneCState[T]{massEnd, massMean, surface, air}, nil
 }
 
-func fivePhi[T Float](x T) (T, T) {
+func fivePhi[T Float](x T) (phi, share T) {
 	if x < 1 {
 		sum := T(1)
 		for n := 20; n >= 3; n-- {
@@ -81,7 +81,10 @@ func Iso13790FiveRoneCDemandCn[T Float](building *FiveRoneC[T], dt, mass T, inpu
 	if err != nil {
 		return 0, err
 	}
-	r, _ := fiveReduce(building, dt, mass, input)
+	r, err := fiveReduce(building, dt, mass, input)
+	if err != nil {
+		return 0, err
+	}
 	massSlope := building.HMs / r.surfaceSum * r.airShare * T(.5) * dt / (building.CM + T(.5)*r.g*dt)
 	slope := 1/r.airSum + r.airShare*(building.HMs*massSlope+r.airShare)/r.surfaceSum
 	return finite((setAir-free.Air)/slope, "overflow")

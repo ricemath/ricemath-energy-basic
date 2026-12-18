@@ -4,6 +4,7 @@ Run `python3 -I r/tools/gen_r.py` to write them and add `--check` to compare the
 The files are r/src/wrappers.c, r/R/functions.R, r/NAMESPACE, r/man/*.Rd and r/README.md.
 """
 
+import importlib
 import re
 import sys
 from dataclasses import dataclass
@@ -12,7 +13,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent.parent
 sys.path[:0] = [str(Path(__file__).resolve().parent)]
 
-import readme
+readme = importlib.import_module("readme")
 
 HEADER = ROOT / "capi/include/ricemath_energybasic.h"
 PROTO = re.compile(
@@ -103,67 +104,76 @@ def functions() -> list[Function]:
     ]
 
 
-def c_wrapper(function: Function) -> str:
-    """Return the C wrapper of one function."""
-    single = function.name.endswith("_f32")
-    real = "float" if single else "double"
-    args = ", ".join(f"SEXP s_{p.name}" for p in function.inputs)
-    lines = [f"static SEXP R_{function.name}({args})", "{"]
-    lines += ["    rm_energybasic_error_detail detail = {0};", "    int protected_count = 0;"]
-    call: list[str] = []
-    outputs: list[tuple[str, str]] = []
-    for p in function.params:
-        n = p.name
-        length = f"(size_t)XLENGTH(v_{n})" + (f" / {p.width}" if p.width > 1 else "")
-        if p.role == "scalar":
-            lines.append(f"    {real} {n} = ({real})scalar(s_{n}, \"{n}\");")
-            call.append(n)
-        elif p.role == "int":
-            ctype = "size_t" if n == "steps" else "int32_t"
-            low = "0.0" if n == "steps" else "(double)INT32_MIN"
-            high = "9007199254740992.0" if n == "steps" else "(double)INT32_MAX"
-            lines.append(f"    {ctype} {n} = ({ctype})whole(s_{n}, \"{n}\", {low}, {high});")
-            call.append(n)
-        elif p.role in ("array", "buffer"):
-            lines.append(f"    SEXP v_{n} = PROTECT(numbers(s_{n}, \"{n}\"));")
-            lines.append("    protected_count++;")
-            if p.role == "array" and not single:
-                lines.append(f"    const double *{n} = REAL(v_{n});")
-            else:
-                lines.append(f"    {real} *{n} = copy_{real}(v_{n});")
-            if p.width == 2 and p.role == "buffer":
-                call.append(f"(void *){n}")
-            elif p.name == "state":
-                lines.append(f"    if (XLENGTH(v_{n}) != 2) Rf_error(\"state must have 2 values\");")
-                call.append(n)
-            else:
-                call.append(n)
-            if p.name != "state":
-                call.append(length)
-            if p.role == "buffer":
-                outputs.append((f"(size_t)XLENGTH(v_{n})", f"{n}[i]"))
-        elif p.role == "net":
-            suffix = "_f32" if single else ""
-            lines.append(f"    SEXP v_net = PROTECT(numbers(s_{n}, \"{n}\"));")
-            lines.append("    protected_count++;")
-            lines.append("    if (XLENGTH(v_net) != 5) Rf_error(\"net must have 5 values\");")
-            fields = ", ".join(f"({real})REAL(v_net)[{i}]" for i in range(len(NET)))
-            lines.append(f"    rm_energybasic_two_node{suffix} net = {{{fields}}};")
-            call.append("&net")
-        elif p.role == "pair":
-            lines.append(f"    {real} {n}[2] = {{0, 0}};")
-            call.append(n)
-            outputs.append(("2", f"{n}[i]"))
-        elif p.role == "out":
-            lines.append(f"    {real} {n} = 0;")
-            call.append(f"&{n}")
-            outputs.append(("1", n))
-        else:
-            lines.append(f"    {p.ctype} {n} = {{0, 0, 0}};")
-            call.append(f"&{n}")
-            outputs += [("1", f"{n}.{f}") for f in ("c", "n", "r_squared")]
-    call.append("&detail")
-    lines.append(f"    int32_t status = rm_energybasic_{function.name}({', '.join(call)});")
+Outputs = list[tuple[str, str]]
+
+
+def _int_lines(p: Param, lines: list[str], call: list[str]) -> None:
+    """Add the lines of an integer input."""
+    n = p.name
+    ctype = "size_t" if n == "steps" else "int32_t"
+    low = "0.0" if n == "steps" else "(double)INT32_MIN"
+    high = "9007199254740992.0" if n == "steps" else "(double)INT32_MAX"
+    lines.append(f'    {ctype} {n} = ({ctype})whole(s_{n}, "{n}", {low}, {high});')
+    call.append(n)
+
+
+def _array_lines(
+    p: Param, real: str, lines: list[str], call: list[str], outputs: Outputs
+) -> None:
+    """Add the lines of an array or buffer input."""
+    n = p.name
+    single = real == "float"
+    length = f"(size_t)XLENGTH(v_{n})" + (f" / {p.width}" if p.width > 1 else "")
+    lines.append(f'    SEXP v_{n} = PROTECT(numbers(s_{n}, "{n}"));')
+    lines.append("    protected_count++;")
+    if p.role == "array" and not single:
+        lines.append(f"    const double *{n} = REAL(v_{n});")
+    else:
+        lines.append(f"    {real} *{n} = copy_{real}(v_{n});")
+    if p.width == 2 and p.role == "buffer":
+        call.append(f"(void *){n}")
+    elif p.name == "state":
+        lines.append(f'    if (XLENGTH(v_{n}) != 2) Rf_error("state must have 2 values");')
+        call.append(n)
+    else:
+        call.append(n)
+    if p.name != "state":
+        call.append(length)
+    if p.role == "buffer":
+        outputs.append((f"(size_t)XLENGTH(v_{n})", f"{n}[i]"))
+
+
+def _net_lines(p: Param, real: str, lines: list[str], call: list[str]) -> None:
+    """Add the lines of the two node network input."""
+    n = p.name
+    suffix = "_f32" if real == "float" else ""
+    lines.append(f'    SEXP v_net = PROTECT(numbers(s_{n}, "{n}"));')
+    lines.append("    protected_count++;")
+    lines.append('    if (XLENGTH(v_net) != 5) Rf_error("net must have 5 values");')
+    fields = ", ".join(f"({real})REAL(v_net)[{i}]" for i in range(len(NET)))
+    lines.append(f"    rm_energybasic_two_node{suffix} net = {{{fields}}};")
+    call.append("&net")
+
+
+def _result_lines(p: Param, real: str, lines: list[str], call: list[str], outputs: Outputs) -> None:
+    """Add the lines of a pair, an out value or a fit result."""
+    n = p.name
+    if p.role == "pair":
+        lines.append(f"    {real} {n}[2] = {{0, 0}};")
+        call.append(n)
+        outputs.append(("2", f"{n}[i]"))
+    elif p.role == "out":
+        lines.append(f"    {real} {n} = 0;")
+        call.append(f"&{n}")
+        outputs.append(("1", n))
+    else:
+        lines.append(f"    {p.ctype} {n} = {{0, 0, 0}};")
+        call.append(f"&{n}")
+        outputs += [("1", f"{n}.{f}") for f in ("c", "n", "r_squared")]
+
+
+def _tail_lines(lines: list[str], outputs: Outputs) -> None:
+    """Add the status check and the result copy."""
     lines.append("    if (status != 0) {")
     lines.append("        UNPROTECT(protected_count);")
     lines.append("        return failure(status, &detail);")
@@ -178,6 +188,32 @@ def c_wrapper(function: Function) -> str:
             lines.append(f"    for (size_t i = 0; i < {size}; i++) *to++ = (double){value};")
     lines.append("    UNPROTECT(protected_count + 1);")
     lines += ["    return result;", "}"]
+
+
+def c_wrapper(function: Function) -> str:
+    """Return the C wrapper of one function."""
+    single = function.name.endswith("_f32")
+    real = "float" if single else "double"
+    args = ", ".join(f"SEXP s_{p.name}" for p in function.inputs)
+    lines = [f"static SEXP R_{function.name}({args})", "{"]
+    lines += ["    rm_energybasic_error_detail detail = {0};", "    int protected_count = 0;"]
+    call: list[str] = []
+    outputs: Outputs = []
+    for p in function.params:
+        if p.role == "scalar":
+            lines.append(f'    {real} {p.name} = ({real})scalar(s_{p.name}, "{p.name}");')
+            call.append(p.name)
+        elif p.role == "int":
+            _int_lines(p, lines, call)
+        elif p.role in ("array", "buffer"):
+            _array_lines(p, real, lines, call, outputs)
+        elif p.role == "net":
+            _net_lines(p, real, lines, call)
+        else:
+            _result_lines(p, real, lines, call, outputs)
+    call.append("&detail")
+    lines.append(f"    int32_t status = rm_energybasic_{function.name}({', '.join(call)});")
+    _tail_lines(lines, outputs)
     return "\n".join(lines) + "\n"
 
 
