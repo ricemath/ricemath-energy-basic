@@ -1,10 +1,5 @@
 //! The 5R1C model of ISO 13790 and the N-node network.
 
-#![expect(
-    clippy::similar_names,
-    reason = "h_is and h_ms are public Python field names, the same as in the core struct FiveRoneC"
-)]
-
 use super::{error_at, reals_f32, reals_f64};
 use pyo3::exceptions::PyValueError;
 use pyo3::prelude::*;
