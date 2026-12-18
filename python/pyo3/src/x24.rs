@@ -1,14 +1,9 @@
 //! The 5R1C model of ISO 13790 and the N-node network.
 
-#![expect(
-    clippy::similar_names,
-    reason = "h_is and h_ms are public Python field names, the same as in the core struct FiveRoneC"
-)]
-
 use super::{error_at, reals_f32, reals_f64};
-use pyo3::exceptions::PyValueError;
+use pyo3::exceptions::{PyTypeError, PyValueError};
 use pyo3::prelude::*;
-use pyo3::types::PyTuple;
+use pyo3::types::{PyDict, PyTuple};
 use ricemath_energy_basic::Error;
 use ricemath_energy_basic::iso13790::{self, FiveRoneC as Building, FiveRoneCInput as Input};
 use ricemath_energy_basic::rc_network::{self, RcNetwork as Network};
@@ -33,16 +28,96 @@ macro_rules! record {
         }
     };
 }
-record!(
-    "A 5R1C building.",
-    FiveRoneC,
-    h_ve,
-    h_is,
-    h_w,
-    h_ms,
-    h_em,
-    c_m
-);
+
+/// Extracts `N` named float arguments from Python positional and keyword arguments.
+fn extract_named_f64<const N: usize>(
+    cls: &str,
+    names: &[&str; N],
+    args: &Bound<'_, PyTuple>,
+    kwargs: Option<&Bound<'_, PyDict>>,
+) -> PyResult<[f64; N]> {
+    if args.len() > N {
+        return Err(PyTypeError::new_err(format!(
+            "{cls}() takes {N} positional arguments but {} were given",
+            args.len()
+        )));
+    }
+    let mut values = [None; N];
+    for (slot, item) in values.iter_mut().zip(args.iter()) {
+        *slot = Some(item.extract::<f64>()?);
+    }
+    if let Some(map) = kwargs {
+        for (key, value) in map.iter() {
+            let name: String = key.extract()?;
+            let Some(pos) = names.iter().position(|&expected| expected == name) else {
+                return Err(PyTypeError::new_err(format!(
+                    "{cls}() got an unexpected keyword argument '{name}'"
+                )));
+            };
+            let Some(slot) = values.get_mut(pos) else {
+                return Err(PyTypeError::new_err(format!(
+                    "{cls}() got an unexpected keyword argument '{name}'"
+                )));
+            };
+            if slot.is_some() {
+                return Err(PyTypeError::new_err(format!(
+                    "{cls}() got multiple values for argument '{name}'"
+                )));
+            }
+            *slot = Some(value.extract::<f64>()?);
+        }
+    }
+    let mut out = [0.0; N];
+    for ((dst, src), &name) in out.iter_mut().zip(values).zip(names.iter()) {
+        let Some(v) = src else {
+            return Err(PyTypeError::new_err(format!(
+                "{cls}() missing required argument '{name}'"
+            )));
+        };
+        *dst = v;
+    }
+    Ok(out)
+}
+
+/// A 5R1C building.
+#[pyclass(frozen, eq, get_all, module = "pyrmathenergybasic._native_pyo3")]
+#[derive(Debug, PartialEq)]
+pub(super) struct FiveRoneC {
+    /// `h_ve`
+    h_ve: f64,
+    /// `h_is`
+    h_is: f64,
+    /// `h_w`
+    h_w: f64,
+    /// `h_ms`
+    h_ms: f64,
+    /// `h_em`
+    h_em: f64,
+    /// `c_m`
+    c_m: f64,
+}
+
+#[pymethods]
+impl FiveRoneC {
+    #[new]
+    #[pyo3(
+        signature = (*args, **kwargs),
+        text_signature = "(h_ve, h_is, h_w, h_ms, h_em, c_m)"
+    )]
+    fn new(args: &Bound<'_, PyTuple>, kwargs: Option<&Bound<'_, PyDict>>) -> PyResult<Self> {
+        const NAMES: [&str; 6] = ["h_ve", "h_is", "h_w", "h_ms", "h_em", "c_m"];
+        let [h_ve, air_surface, h_w, mass_surface, h_em, c_m] =
+            extract_named_f64("FiveRoneC", &NAMES, args, kwargs)?;
+        Ok(Self {
+            h_ve,
+            h_is: air_surface,
+            h_w,
+            h_ms: mass_surface,
+            h_em,
+            c_m,
+        })
+    }
+}
 record!(
     "The inputs of one 5R1C step.",
     FiveRoneCInput,
