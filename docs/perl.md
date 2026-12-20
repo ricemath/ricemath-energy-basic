@@ -6,7 +6,7 @@ This library does the small sums that a building energy study needs. You give it
 
 ## Install
 
-`Math::RiceMath::EnergyBasic` version 0.1.1 is in the `perl/` folder of this repository. The CPAN release is published from a release tag. Install it with `cpanm` as shown below, or build it from a checkout.
+`Math::RiceMath::EnergyBasic` version 0.1.2 is in the `perl/` folder of this repository. The CPAN release is published from a release tag. Install it with `cpanm` as shown below, or build it from a checkout.
 
 - **Perl:** version 5.20 or later.
 - **Platforms:** Linux (shared library `.so`) and macOS (`.dylib`). The loader uses Unix shared library names. Windows is not supported.
@@ -1755,7 +1755,7 @@ The library was compared with high-precision reference values. The report covers
 
 Newest first. These notes list only what a Perl user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/CHANGELOG.md).
 
-- **Unreleased (this repository only):** the Perl module `Math::RiceMath::EnergyBasic` 0.1.1 is in `perl/`. It is not on CPAN. Build it from a checkout, as the Install section shows. This page now has a section for each function.
+- **Unreleased (this repository only):** the Perl module `Math::RiceMath::EnergyBasic` 0.1.2 is in `perl/`. It is not on CPAN. Build it from a checkout, as the Install section shows. This page now has a section for each function.
 - **Rust 0.1.1 (2026-12-08) and 0.1.0 (2026-12-07):** the library that the Perl module calls. The first release has the 32 functions: degree days, monthly degree days, balance point, infiltration, power-law flow and fit, and one-node and two-node thermal models. The results have the same bits as the Rust library.
 
 ## Help

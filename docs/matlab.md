@@ -9,7 +9,7 @@ This page is for the package `ricemath.energybasic`. It gives MATLAB and Octave 
 ## Install
 
 - **Where it is:** this repository only. It is in no package registry and not on MATLAB File Exchange. You build it from a checkout.
-- **Versions:** the package is version 0.1.1. The Octave build needs Octave 8 or later with the development tools (`mkoctfile`), Rust and Python 3. The MATLAB build needs a C compiler that `mex` knows.
+- **Versions:** the package is version 0.1.2. The Octave build needs Octave 8 or later with the development tools (`mkoctfile`), Rust and Python 3. The MATLAB build needs a C compiler that `mex` knows.
 - **Platforms:** the Octave build is tested on Linux. For another operating system, adjust the library name and the link flags. The compiled gateway fits one host (operating system, processor type and Octave version).
 - **Licence:** you need no MATLAB licence for the Octave build.
 - **Import line:** after the build, add the paths and call the package by its full name, `ricemath.energybasic.<function>`.
@@ -42,7 +42,7 @@ pkg('install', '-local', archive);
 pkg('load', 'ricemath-energybasic');
 ```
 
-`build_pkg` creates `ricemath-energybasic-0.1.1.tar.gz` and temporary staging under `out_dir`, removes staging on exit, and rejects output directories inside the checkout (including paths through symlinks). It copies `matlab/src`, the generated `+ricemath` tree, the supplied MEX, `DESCRIPTION`, both
+`build_pkg` creates `ricemath-energybasic-0.1.2.tar.gz` and temporary staging under `out_dir`, removes staging on exit, and rejects output directories inside the checkout (including paths through symlinks). It copies `matlab/src`, the generated `+ricemath` tree, the supplied MEX, `DESCRIPTION`, both
 licence files, an MIT `COPYING` file, and an `INDEX` made from the generator's `--list`. Python is needed only while building this archive. Installation needs no compiler. The MEX is specific to the host OS, architecture and Octave ABI; rebuild it for another host. Use an output directory outside
 this checkout. `pkg install -local` normally updates your user package list; the package test redirects both list and prefixes to temporary storage in a separate Octave process and removes them afterwards.
 
@@ -1135,7 +1135,7 @@ pkg('install', '-local', archive);
 pkg('load', 'ricemath-energybasic');
 ```
 
-`build_pkg` creates `ricemath-energybasic-0.1.1.tar.gz` and temporary staging under `out_dir`, removes staging on exit, and rejects output directories inside the checkout (including paths through symlinks). It copies `matlab/src`, the generated `+ricemath` tree, the supplied MEX, `DESCRIPTION`, both
+`build_pkg` creates `ricemath-energybasic-0.1.2.tar.gz` and temporary staging under `out_dir`, removes staging on exit, and rejects output directories inside the checkout (including paths through symlinks). It copies `matlab/src`, the generated `+ricemath` tree, the supplied MEX, `DESCRIPTION`, both
 licence files, an MIT `COPYING` file, and an `INDEX` made from the generator's `--list`. Python is needed only while building this archive. Installation needs no compiler. The MEX is specific to the host OS, architecture and Octave ABI; rebuild it for another host. Use an output directory outside
 this checkout. `pkg install -local` normally updates your user package list; the package test redirects both list and prefixes to temporary storage in a separate Octave process and removes them afterwards.
 

@@ -4,7 +4,7 @@ use warnings;
 use Symbol qw(qualify_to_ref);
 use Exporter 'import';
 use Math::RiceMath::EnergyBasic::FFI;
-our $VERSION = 'v0.1.1';
+our $VERSION = 'v0.1.2';
 our @EXPORT_OK;
 my @table = (
     [ 'balance_point',               [qw(t_set gains ua)] ],
@@ -89,7 +89,7 @@ Math::RiceMath::EnergyBasic - Building degree days, energy, air flow and thermal
 
 =head1 VERSION
 
-Version v0.1.1.
+Version v0.1.2.
 
 =head1 SYNOPSIS
 

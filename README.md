@@ -1491,7 +1491,7 @@ Handbook coefficients, shelter factors and discharge coefficients are caller inp
 The sealed `Float` trait supports `f32` and `f64`. Choose the type with a suffix such as `5.0_f32`
 or `5.0_f64`; every argument in a call uses that type. There are no unit types or automatic conversions.
 For stack pressure, temperatures must be absolute (e.g. K).
-Disable default features with `ricemath-energy-basic = { version = "0.1.1", default-features = false }`
+Disable default features with `ricemath-energy-basic = { version = "0.1.2", default-features = false }`
 for `no_std`. The library allocates nothing and uses `libm` for transcendental math.
 
 ## Accuracy
@@ -1524,6 +1524,12 @@ The library holds no table from a handbook or a standard. You give each coeffici
 ## Release notes
 
 Newest first. The dates are the days of the release. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/CHANGELOG.md).
+
+### Rust 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- New batch functions `balance_point_batch`, `degree_day_energy_batch`, `ua_from_energy_batch` and `air_changes_per_hour_batch`: one call for many inputs. Each result has the same bits as the function for one input, or its error. `batch_kernel` gives the name of the code that they use. `BatchError` tells you that a slice has the wrong length; then nothing is written.
+- No change to the other functions or their results.
 
 ### Rust 0.1.1 (2026-12-08)
 

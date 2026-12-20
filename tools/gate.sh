@@ -399,8 +399,8 @@ if command -v maturin >/dev/null 2>&1; then
   cp LICENSE-MIT LICENSE-APACHE python/
   (cd python && maturin build --release --offline --locked -q -o ../target/wheels)
   [ "$(find target/wheels -name '*.whl' | wc -l)" = 1 ] || fail "expected exactly one wheel in target/wheels"
-  WHEELS=$(find target/wheels -name 'pyrmathenergybasic-0.1.1-*abi3*.whl')
-  [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected one pyrmathenergybasic-0.1.1 abi3 wheel"
+  WHEELS=$(find target/wheels -name 'pyrmathenergybasic-0.1.2-*abi3*.whl')
+  [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected one pyrmathenergybasic-0.1.2 abi3 wheel"
   case "$WHEELS" in *-any.whl) fail "the wheel must be platform specific, not -any" ;; esac
   python3 -I -m zipfile -l "$WHEELS" | grep -q 'pyrmathenergybasic/_lib/' || fail "the wheel does not hold pyrmathenergybasic/_lib/"
   python3 -I -m zipfile -l "$WHEELS" | grep -q 'pyrmathenergybasic/_native_pyo3' || fail "the wheel does not hold the pyo3 module"
@@ -558,8 +558,8 @@ perl_build=$(mktemp -d)
 perl_unpack=$(mktemp -d)
 cp -r "$perl_src/." "$perl_build/"
 (cd "$perl_build" && perl Makefile.PL && make distcheck && make dist)
-tar -xzf "$perl_build/Math-RiceMath-EnergyBasic-v0.1.1.tar.gz" -C "$perl_unpack"
-(cd "$perl_unpack/Math-RiceMath-EnergyBasic-v0.1.1" && perl Makefile.PL && RICEMATH_ENERGYBASIC_LIB="$perl_lib" make test)
+tar -xzf "$perl_build/Math-RiceMath-EnergyBasic-v0.1.2.tar.gz" -C "$perl_unpack"
+(cd "$perl_unpack/Math-RiceMath-EnergyBasic-v0.1.2" && perl Makefile.PL && RICEMATH_ENERGYBASIC_LIB="$perl_lib" make test)
 rm -rf "$perl_build" "$perl_unpack"
 
 step "R: generated files match the C header (r/)"
