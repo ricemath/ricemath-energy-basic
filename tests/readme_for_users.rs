@@ -96,6 +96,7 @@ fn footer_and_release_notes_are_present() {
     assert!(README.contains("Copyright (c) 2026"));
     assert!(README.contains("MIT licence"));
     assert!(README.trim_end().ends_with("<!-- user-page -->"));
+    assert!(README.contains("### Rust 0.1.2 (2026-12-14)"));
     assert!(README.contains("### Rust 0.1.1 (2026-12-08)"));
     assert!(README.contains("### Rust 0.1.0 (2026-12-07)"));
 }
