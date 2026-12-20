@@ -6,7 +6,7 @@ package Ricemath_Energy_Basic
   with SPARK_Mode => Off  --  Error texts use unconstrained strings.
 is
 
-   Version : constant String := "0.1.1";
+   Version : constant String := "0.1.2";
 
    type Text is not null access constant String;
 
