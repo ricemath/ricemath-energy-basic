@@ -4,7 +4,7 @@ build-backend = "maturin"
 
 [project]
 name = "pyrmathenergybasic"
-version = "0.1.1"
+version = "0.1.2"
 description = "Building energy sums for Python: degree days, heat models and air leakage."
 keywords = ["building energy", "degree days", "heating", "cooling", "air leakage", "infiltration", "thermal model", "HVAC"]
 readme = "README.md"

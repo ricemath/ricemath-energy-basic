@@ -13,6 +13,15 @@ Changes after the last release. These parts are in this repository only. They ar
 - C library: build it from a checkout, as `docs/c-api.md` shows.
 - Perl, MATLAB and Octave, and Excel: each is in this repository. Build each from a checkout, as `docs/perl.md`, `docs/matlab.md` and `docs/excel.md` show.
 
+## Rust 0.1.2 and Python 0.1.2 (2026-12-14)
+
+Crate `ricemath-energy-basic` on crates.io and package `pyrmathenergybasic` on PyPI.
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- Rust: new batch functions `balance_point_batch`, `degree_day_energy_batch`, `ua_from_energy_batch` and `air_changes_per_hour_batch`. Each one computes its function for many inputs in one call. Each result has the same bits as the function for one input, or its error.
+- Rust: if a slice has the wrong length, a batch call gives `BatchError` and writes nothing. `batch_kernel` gives the name of the code that the batch functions use.
+- No change to the other functions or their results. The Python package has no batch functions.
+
 ## JavaScript and TypeScript 0.1.1 (2026-12-12)
 
 Package `@ricemath/energy-basic` on npm.

@@ -1714,6 +1714,11 @@ The library was compared with high-precision reference values. The comparison co
 
 Newest first. These notes list what a Python user can see. The [full CHANGELOG.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/CHANGELOG.md) has all releases.
 
+### 0.1.2 (2026-12-14)
+
+- New pages. Each function has a section in plain words with its inputs, its result, its errors and an example.
+- No change to the functions or their results.
+
 ### 0.1.1 (2026-12-11)
 
 Package `pyrmathenergybasic` on PyPI.

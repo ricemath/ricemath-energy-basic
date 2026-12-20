@@ -54,7 +54,7 @@ for my $command (
     unlike( $output, qr/(?:not[ ]found|Not[ ]in[ ]MANIFEST)/xms, 'no missing distribution files' );
 }
 my @archives = glob 'Math-RiceMath-EnergyBasic-*.tar.gz';
-is( \@archives, ['Math-RiceMath-EnergyBasic-v0.1.1.tar.gz'], 'the v0.1.1 tarball is built' );
+is( \@archives, ['Math-RiceMath-EnergyBasic-v0.1.2.tar.gz'], 'the v0.1.2 tarball is built' );
 if (@archives) {
     my $tar = Archive::Tar->new;
     ok( $tar->read( $archives[0], 1 ), 'distribution tarball can be read' );
