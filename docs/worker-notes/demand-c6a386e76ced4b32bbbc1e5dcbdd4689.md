@@ -15,3 +15,4 @@ The user page now documents each additional input and result directly, without i
 Final focused checks pass for the executable README example, array boundaries and error metadata. Java generators pass ruff; the page checker passes. Awaiting the full gate result without changing the task plan or fixtures.
 Full gate progress: Rust standard, SIMD and ARM64 checks passed; continuing to the Java and remaining language checks. Final javadoc is warning-free.
 Added a negative-count guard before converting Java long search counts to C size_t, with a regression test. The exhaustive replay remains the focused compatibility check; no fixture or core source was changed.
+The full gate has passed Rust host/no_std, ARM64, documentation and microcontroller checks; continuing through Java and all existing language checks.
