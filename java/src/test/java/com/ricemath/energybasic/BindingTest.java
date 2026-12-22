@@ -3,7 +3,6 @@ package com.ricemath.energybasic;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.lang.reflect.Method;
-import java.lang.reflect.InvocationTargetException;
 import java.util.HashSet;
 import java.util.Set;
 import java.util.regex.Pattern;
@@ -63,13 +62,74 @@ public final class BindingTest {
             check(error.field().equals("t_min"), "field");
             check(!error.reason().isEmpty() && error.getMessage().contains("INVALID_INPUT"), "message");
             check(error.position() == 0, "position");
+            check(error.set() == 0 && error.expected() == 0 && error.found() == 0
+                && error.index() == 0 && error.expectedValue() == 0 && error.foundValue() == 0,
+                "unset detail fields must be zero");
         }
         check(EnergyBasic.balancePoint(20.0, 500.0, 250.0) == 18.0, "recovery");
         check(EnergyBasic.balancePoint(20f, 500f, 250f) == 18f, "float example");
     }
+    static void boundaries() {
+        check(!EnergyBasic.version().isBlank(), "version");
+        check(EnergyBasic.errorKind(0) == EnergyBasicException.Kind.OK, "success kind");
+        check(EnergyBasic.errorKind(257) == EnergyBasicException.Kind.INVALID_INPUT, "decoded kind");
+        check(EnergyBasic.errorKindName(257).equals("invalid_input"), "kind name");
+        try {
+            EnergyBasic.powerLawFit(new double[]{1, 2}, new double[]{1});
+            throw new AssertionError("accepted mismatched fit slices");
+        } catch (EnergyBasicException error) {
+            check(error.kind() == EnergyBasicException.Kind.INVALID_INPUT, "slice error");
+        }
+        double[] hours = {2, 3};
+        EnergyBasic.temperatureBins(new double[]{0.1, 1.1}, 0.0, 1.0, hours);
+        check(hours[0] == 3 && hours[1] == 4, "initialized buffer must accumulate");
+        float[] singleHours = {2, 3};
+        EnergyBasic.temperatureBins(new float[]{0.1f, 1.1f}, 0f, 1f, singleHours);
+        check(singleHours[0] == 3 && singleHours[1] == 4, "float buffer must accumulate");
+        try {
+            EnergyBasic.degreeDaySum(new double[]{1}, 18.0, 0, 0);
+            throw new AssertionError("accepted incomplete day pair");
+        } catch (IllegalArgumentException expected) {
+            check(expected.getMessage().contains("records"), "shape diagnostic");
+        }
+        try {
+            EnergyBasic.rcNetworkSteady(new double[]{1, 1}, new double[]{1, 1},
+                new double[]{0}, 10.0, new double[]{0, 0}, new double[2]);
+            throw new AssertionError("accepted short matrix");
+        } catch (IllegalArgumentException expected) {
+            check(expected.getMessage().contains("g"), "matrix diagnostic");
+        }
+    }
+    static void pageExample() throws Exception {
+        String page = Files.readString(Path.of("java/README.md"));
+        String code = page.split("```java\n", 2)[1].split("```", 2)[0];
+        String expected = page.split("```text\n", 2)[1].split("```", 2)[0].strip();
+        Path directory = Files.createTempDirectory(Path.of("target/java"), "example-");
+        Path source = directory.resolve("Example.java");
+        Path compiled = directory.resolve("Example.class");
+        try {
+            Files.writeString(source, code);
+            var compiler = javax.tools.ToolProvider.getSystemJavaCompiler();
+            check(compiler.run(null, null, null, "--release", "22", "-Xlint:all", "-Werror",
+                "-cp", System.getProperty("java.class.path"), source.toString()) == 0, "README example compile");
+            Path executable = Path.of(System.getProperty("java.home"), "bin", "java");
+            var command = new java.util.ArrayList<String>(List.of(executable.toString(), "--enable-native-access=ALL-UNNAMED"));
+            String library = System.getProperty("ricemath.energy-basic.lib");
+            if (library != null) command.add("-Dricemath.energy-basic.lib=" + library);
+            command.addAll(List.of("-cp", System.getProperty("java.class.path") + java.io.File.pathSeparator + directory, "Example"));
+            Process process = new ProcessBuilder(command).start();
+            if (!process.waitFor(5, java.util.concurrent.TimeUnit.SECONDS)) {
+                process.destroyForcibly(); throw new AssertionError("README example timeout");
+            }
+            String output = new String(process.getInputStream().readAllBytes(), java.nio.charset.StandardCharsets.UTF_8).strip();
+            check(process.exitValue() == 0 && output.equals(expected), "README example output: " + output);
+        } finally {
+            Files.deleteIfExists(compiled); Files.deleteIfExists(source); Files.delete(directory);
+        }
+    }
     /** Run the checks. @param args unused @throws Exception on failure */
     public static void main(String[] args) throws Exception {
-        coverage(); errors();
+        coverage(); errors(); boundaries(); pageExample();
         try (var pool = Executors.newFixedThreadPool(4)) {
             Callable<Void> job = () -> {
                 for (int i = 0; i < 1000; i++) errors();
@@ -77,6 +137,6 @@ public final class BindingTest {
             };
             for (var result : pool.invokeAll(List.of(job, job, job, job))) result.get();
         }
-        System.out.println("errors, example and four threads passed");
+        System.out.println("errors, array boundaries, compiled README example and four threads passed");
     }
 }

@@ -122,7 +122,11 @@ def extra_contract(name, params):
         key = parameter.split()[-1]
         inputs.append(f"`{key}`: {PARAMETERS[key]}.")
     result = RESULTS.get(name)
-    if result is None and (name.endswith("Triangle") or name.endswith("Horizontal") or name.endswith("Vertical")):
+    if result is None and (
+        name.endswith("Triangle")
+        or name.endswith("Horizontal")
+        or name.endswith("Vertical")
+    ):
         result = "Degree days, in the input temperature unit times days."
     if result is None:
         raise ValueError(f"Missing user result description: {name}")
