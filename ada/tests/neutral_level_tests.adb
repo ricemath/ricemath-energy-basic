@@ -79,8 +79,8 @@ package body Neutral_Level_Tests with SPARK_Mode => Off is
                         elsif Status = "NoValue" then
                            Assert (Level.Error.Kind = No_Value and Total.Error.Kind = No_Value, Line);
                         else
-                           Assert (Bad (Level.Error, Status (14 .. Status'Last)) and then
-                                   Bad (Total.Error, Status (14 .. Status'Last)), Line);
+                           Assert (Bad (Level.Error, Status (Status'First + 13 .. Status'Last)) and then
+                                   Bad (Total.Error, Status (Status'First + 13 .. Status'Last)), Line);
                         end if;
                      end;
                   end;
