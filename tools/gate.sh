@@ -40,7 +40,7 @@ if ! command -v "$QEMU_AARCH64" >/dev/null 2>&1; then
 fi
 for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove R Rscript \
-  java javac javadoc jar python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier "$QEMU_AARCH64" aarch64-linux-gnu-gcc; do
+  python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier "$QEMU_AARCH64" aarch64-linux-gnu-gcc; do
   require_tool "$tool"
 done
 for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu aarch64-unknown-linux-gnu; do
@@ -328,6 +328,10 @@ cargo build --offline --locked $J --release -p ricemath-energy-basic-capi
 mkdir -p target/capi
 
 step "Java: header-derived wrappers, strict Java 22 compilation, documentation and replay"
+require_tool javac
+require_tool java
+require_tool javadoc
+require_tool jar
 python3 -I java/tools/gen_binding.py --check
 mkdir -p target/java target/java-doc
 javac --release 22 -parameters -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/energybasic/*.java java/src/test/java/com/ricemath/energybasic/*.java
