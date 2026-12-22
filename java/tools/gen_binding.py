@@ -106,7 +106,8 @@ class Binding:
         self.signature.append((kind, name))
         if ctype == "size_t":
             self.setup.append(
-                f'if ({name} < 0) throw new IllegalArgumentException("{name} must not be negative");'
+                f'if ({name} < 0) throw new IllegalArgumentException("{name} '
+                'must not be negative");'
             )
         self.args.append(name)
         self.layouts.append(
@@ -120,7 +121,8 @@ class Binding:
             self.signature.append((record_name(ctype), name))
             values = ", ".join(name + "." + camel(n) + "()" for _, n in fields)
             self.setup.append(
-                f"MemorySegment {name}Memory = NativeAccess.array(arena, new {self.num}[] {{{values}}});"
+                f"MemorySegment {name}Memory = NativeAccess.array(arena, "
+                f"new {self.num}[] {{{values}}});"
             )
         else:
             self.allocate(name, len(fields))
@@ -176,7 +178,8 @@ class Binding:
         if self.network:
             self.setup.extend(
                 [
-                    'if (capacitance.length < 1 || capacitance.length > 8) throw new IllegalArgumentException("network size must be 1 to 8");',
+                    'if (capacitance.length < 1 || capacitance.length > 8) '
+                    'throw new IllegalArgumentException("network size must be 1 to 8");',
                     "int n = capacitance.length;",
                 ]
             )
@@ -287,10 +290,15 @@ def generate() -> str:
         [
             "    /** Return the library version.\n     * @return the version text */",
             '    public static String version() { return NativeAccess.textCall("version"); }',
-            "    /** Decode an error code.\n     * @param code C detail code\n     * @return the error kind */",
-            '    public static EnergyBasicException.Kind errorKind(int code) { return EnergyBasicException.Kind.fromCode(NativeAccess.call("error_kind", new MemoryLayout[] {ValueLayout.JAVA_INT}, code)); }',
-            "    /** Decode an error name.\n     * @param code C detail code\n     * @return the error name */",
-            '    public static String errorKindName(int code) { return NativeAccess.textCall("error_kind_name", code); }',
+            "    /** Decode an error code.\n     * @param code C detail code\n"
+            "     * @return the error kind */",
+            '    public static EnergyBasicException.Kind errorKind(int code) { return '
+            'EnergyBasicException.Kind.fromCode(NativeAccess.call("error_kind", '
+            'new MemoryLayout[] {ValueLayout.JAVA_INT}, code)); }',
+            "    /** Decode an error name.\n     * @param code C detail code\n"
+            "     * @return the error name */",
+            '    public static String errorKindName(int code) { return '
+            'NativeAccess.textCall("error_kind_name", code); }',
             "}",
         ]
     )
