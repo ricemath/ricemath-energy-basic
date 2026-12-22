@@ -7,6 +7,8 @@ import java.nio.file.Path;
 import java.io.IOException;
 import java.util.concurrent.ConcurrentHashMap;
 
+// FFM downcalls and bounded access to static C strings require restricted methods.
+@SuppressWarnings("restricted")
 final class NativeAccess {
     static final ValueLayout.OfLong SIZE_T = ValueLayout.JAVA_LONG;
     private static final Linker LINKER = Linker.nativeLinker();
