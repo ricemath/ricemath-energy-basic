@@ -29,3 +29,4 @@ The gate stopped at the existing Go standalone-copy step: git archive did not pr
 - 2026-12-22T17:49:15Z launcher: no commit for 60 s; 1491 s elapsed. Files changed so far: AGENTS.md, README.md, docs/ada.md, docs/c-api.md, docs/excel.md, docs/matlab.md, docs/pages/functions.md, docs/pages/under-construction.md, docs/perl.md, docs/worker-notes/demand-c6a386e76ced4b32bbbc1e5dcbdd4689.md, go/README.md, java/README.md.
 The full gate is rerunning with cached builds after the Go standalone-copy correction; all Java checks remain green. Waiting for the remaining language checks.
 The full gate is rerunning with cached builds after the Go standalone-copy correction; all Java checks remain green. Waiting for the remaining language checks.
+The full gate is rerunning with cached builds after the Go standalone-copy correction; all Java checks remain green. Waiting for the remaining language checks.
