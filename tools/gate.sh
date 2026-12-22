@@ -319,6 +319,19 @@ step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-energy-basic-capi
 mkdir -p target/capi
 
+step "Java: header coverage, strict Java 22 compilation, documentation and replay"
+require_tool javac
+require_tool java
+require_tool javadoc
+require_tool jar
+mkdir -p target/java target/java-doc
+javac --release 22 -parameters -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/energybasic/*.java java/src/test/java/com/ricemath/energybasic/*.java
+javadoc --release 22 -quiet -Xdoclint:all -Werror -d target/java-doc java/src/main/java/com/ricemath/energybasic/*.java
+cargo run --offline --locked $J --quiet -p ricemath-energy-basic-wasm --example fixture_results -- --x24 > target/java/reference.tsv
+java --enable-native-access=ALL-UNNAMED -Dricemath.energy-basic.lib="$PWD/target/release/libricemath_energy_basic_capi.so" -cp target/java com.ricemath.energybasic.BindingTest
+java --enable-native-access=ALL-UNNAMED -Dricemath.energy-basic.lib="$PWD/target/release/libricemath_energy_basic_capi.so" -cp target/java com.ricemath.energybasic.ReplayTest target/java/reference.tsv
+java --enable-native-access=ALL-UNNAMED -cp target/java com.ricemath.energybasic.LoaderTest "$PWD/target/release/libricemath_energy_basic_capi.so"
+
 step "C library: header names equal the exported symbols"
 sed -n 's/.*[ *]\(rm_energybasic_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_energybasic.h | sort > target/capi/header.names
 nm -g --defined-only target/release/libricemath_energy_basic_capi.a 2>/dev/null | awk '$2 == "T" && $3 ~ /^rm_energybasic_/ { print $3 }' | sort > target/capi/symbols.names
@@ -454,7 +467,7 @@ done
 
 step "Go: the module alone (a copy of go/ outside the repository)"
 tmp=$(mktemp -d)
-git archive --format=tar HEAD go | tar -xf - -C "$tmp"
+cp -R go "$tmp/go"
 (
   cd "$tmp/go"
   unset RICEMATH_REPO_TESTS
