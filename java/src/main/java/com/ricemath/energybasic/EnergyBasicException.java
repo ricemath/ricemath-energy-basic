@@ -21,14 +21,23 @@ public final class EnergyBasicException extends RuntimeException {
             };
         }
     }
+    /** Snapshot of C detail code. */
     private final int code;
+    /** Snapshot of C detail set. */
     private final int set;
+    /** Snapshot of C detail expected. */
     private final long expected;
+    /** Snapshot of C detail found. */
     private final long found;
+    /** Snapshot of C detail index. */
     private final long index;
+    /** Snapshot of C detail expectedValue. */
     private final double expectedValue;
+    /** Snapshot of C detail foundValue. */
     private final double foundValue;
+    /** Snapshot of C detail field. */
     private final String field;
+    /** Snapshot of C detail reason. */
     private final String reason;
     EnergyBasicException(MemorySegment detail) {
         super(Kind.fromCode(detail.get(ValueLayout.JAVA_INT, 0)) + ": " + detail.getString(48)

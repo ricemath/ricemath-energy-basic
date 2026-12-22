@@ -9,3 +9,4 @@ Reduced repeated scalar calls to one shared implementation. Kept the Java source
 The existing page checker passes. The 82 scalar wrappers share native allocation and error handling; 2969 nonblank Java-directory lines remain, below the reported 3000-line cap.
 Reviewed the final diff: no fixture, core numerical code or public Java signature changed. Waiting for the complete project gate before the final clean verification.
 Restarted the full gate with direct output after finalizing the generator removal. Prerequisite, fixture integrity, page, spec, formatting and core lint checks pass so far.
+Full gate found Javadoc requires comments on serialized private exception fields. Restored those comments and warning-free Javadoc passes again; rerunning the gate with a concise live output stream.
