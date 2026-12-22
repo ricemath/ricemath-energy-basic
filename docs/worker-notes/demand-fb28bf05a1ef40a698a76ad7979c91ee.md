@@ -8,3 +8,4 @@ Verified the restored provenance has no diff against e7fc3ae1. The full gate pas
 The gate passed core and SIMD tests, including AArch64 emulation; it continues through the remaining platform and binding checks.
 - 2026-12-22T18:56:59Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: PROVENANCE.md, docs/worker-notes/demand-fb28bf05a1ef40a698a76ad7979c91ee.md.
 The microcontroller build, C ABI checks, 291 C smoke checks, and WebAssembly build passed. The gate is now checking WebAssembly replay and the remaining bindings.
+WebAssembly replay passed 13,676 rows with equal bits. Ruff reported two existing Python import-order issues; the gate continued into Python tests. I am checking the final gate result before deciding whether these affect completion.
