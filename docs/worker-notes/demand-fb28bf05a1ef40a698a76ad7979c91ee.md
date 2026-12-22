@@ -6,3 +6,4 @@ The retained finding identifies the single provenance row added by the input-fet
 The bounded git display truncates long lines even in subprocess output; used the system git read-only blob command to restore exact bytes and verified equality. The gate has passed workflow checks and is running compiled checks.
 Verified the restored provenance has no diff against e7fc3ae1. The full gate passed core tests and doctests and is checking SIMD and bindings; no test code was changed.
 The gate passed core and SIMD tests, including AArch64 emulation; it continues through the remaining platform and binding checks.
+- 2026-12-22T18:56:59Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: PROVENANCE.md, docs/worker-notes/demand-fb28bf05a1ef40a698a76ad7979c91ee.md.
