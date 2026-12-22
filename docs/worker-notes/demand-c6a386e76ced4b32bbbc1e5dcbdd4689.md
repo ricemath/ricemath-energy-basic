@@ -41,3 +41,4 @@ The full gate is rerunning with cached builds after the Go standalone-copy corre
 The full gate is rerunning with cached builds after the Go standalone-copy correction; all Java checks remain green. Waiting for the remaining language checks.
 The full gate is rerunning with cached builds after the Go standalone-copy correction; all Java checks remain green. Waiting for the remaining language checks.
 The full gate is rerunning with cached builds after the Go standalone-copy correction; all Java checks remain green. Waiting for the remaining language checks.
+Completed: tools/gate.sh exited 0 and ended with GATE GREEN. Java coverage, all 13,676 replay rows, errors, four-thread calls, loader paths and the executable user page all pass.
