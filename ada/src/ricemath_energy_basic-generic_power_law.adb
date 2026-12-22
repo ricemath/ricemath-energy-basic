@@ -236,6 +236,12 @@ is
       return (Value => 0.0, Error => (Kind => Ok));
    end Power_Law_Flow;
 
+   procedure Neutral_Inputs
+     (Leaks : Leak_Array; Rho_Out, G, T_In, T_Out : Real;
+      Lo, Hi : out Real; E : out Error);
+   function Opening_Flow
+     (L : Leak; Height, Rho_Out, G, T_In, T_Out : Real) return Result;
+
    --  Validate opening rows before the four scalar arguments.
    procedure Neutral_Inputs
      (Leaks : Leak_Array; Rho_Out, G, T_In, T_Out : Real;
