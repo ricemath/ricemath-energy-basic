@@ -31,3 +31,5 @@ The gate is rerunning with system git and the /tmp discovery ceiling. Both chang
 The environment-adjusted gate is progressing through cached Rust checks. The prior Python and Go suites passed; the standalone module check remains the next unresolved checkpoint.
 Rust, microcontroller, and C sections passed in the latest run. Waiting for WebAssembly replay and the binding sections; no further source edits have been made.
 WebAssembly replay and documentation examples passed. Python suites are running; the environment-adjusted standalone Go check is the remaining previously failing gate step.
+Latest Python package suite passed 318 tests with one skip, and the wheel rebuilt successfully. Waiting for installed-wheel, PyO3, and Go verification.
+The standalone Go check still fails on VCS status despite Git's discovery ceiling. Go appears to discover /tmp/.git itself before invoking git; investigating a safe temporary-directory choice rather than changing the gate or Go code.
