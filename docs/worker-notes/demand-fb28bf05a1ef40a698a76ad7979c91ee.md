@@ -17,3 +17,4 @@ The gate rerun has passed core, SIMD, no_std, C, and WebAssembly checks again. N
 The gate is running the Python package tests. Its Ruff step still reports the two pre-existing import-order findings, outside the workflow test update; no lint configuration was changed.
 Python package tests passed: 318 passed and 1 skipped. The gate is building and testing the installed wheel next.
 Installed-wheel replay passed all 11 tests; PyO3 checks passed all 7 tests. The gate is running Go and the remaining binding checks.
+Go lint reported zero issues, race tests passed, and the gate is cross-compiling the Go module. The correction remains limited to provenance restoration and obsolete wheel-workflow assertions.
