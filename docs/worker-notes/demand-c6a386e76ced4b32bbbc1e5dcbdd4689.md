@@ -8,3 +8,4 @@ All 139 exports, 13676 bit-exact replay rows, loader cases and four-thread check
 Reduced repeated scalar calls to one shared implementation. Kept the Java source and user page directly, removing both one-use generators; header coverage and full replay remain the maintenance checks.
 The existing page checker passes. The 82 scalar wrappers share native allocation and error handling; 2969 nonblank Java-directory lines remain, below the reported 3000-line cap.
 Reviewed the final diff: no fixture, core numerical code or public Java signature changed. Waiting for the complete project gate before the final clean verification.
+Restarted the full gate with direct output after finalizing the generator removal. Prerequisite, fixture integrity, page, spec, formatting and core lint checks pass so far.
