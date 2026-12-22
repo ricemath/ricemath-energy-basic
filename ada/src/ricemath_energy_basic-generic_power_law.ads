@@ -10,6 +10,11 @@ is
       Value : Real := 0.0;
       Error : Ricemath_Energy_Basic.Error;
    end record;
+   type Leak is record
+      Z, C, N : Real;
+   end record;
+   type Leak_Array is array (Positive range <>) of Leak;
+   type Real_Array is array (Positive range <>) of Real;
    --  rho_out*g*height*((t_in-t_out)/t_in); Pa for kg/m3, m/s2, m, K.
    --  Invalid_Input: rho_out, g, height, t_in, t_out. No_Value: overflow.
    function Stack_Pressure
@@ -38,6 +43,22 @@ is
    --  sign(dp)*c*|dp|^n; units of c times pressure^n.
    --  Invalid_Input: c, n (0 < n <= 1), dp. No_Value: overflow.
    function Power_Law_Flow (C, N, Dp : Real) return Result;
+   --  Neutral height for openings (z, c, n), using one-density balance.
+   --  Heights are finite, c >= 0, 0 < n <= 1; other inputs positive.
+   --  Units: m, m3/s/Pa**n, kg/m3, m/s2, K; result in m.
+   --  Invalid_Input: leaks, z, c, n, rho_out, g, t_in, t_out, in order.
+   --  No_Value: no unique neutral level or overflow. Bisect at most 200 times
+   --  to width 4*epsilon*(abs(min z)+abs(max z)); return the midpoint.
+   function Neutral_Level
+     (Leaks : Leak_Array; Rho_Out, G, T_In, T_Out : Real) return Result;
+   --  Write outward-positive flows to the first Leaks'Length slots of
+   --  Out_Flows; return positive total inflow, in the coefficient flow units.
+   --  Inputs/errors as Neutral_Level; Invalid_Input named "out" if short.
+   --  Validate inputs before buffer length. Leave the tail untouched;
+   --  arithmetic failure may leave a written prefix.
+   function Stack_Flows
+     (Leaks : Leak_Array; Rho_Out, G, T_In, T_Out : Real;
+      Out_Flows : in out Real_Array) return Result;
    --  c*dp_ref^n*sqrt(rho/(2*dp_ref))/cd; m2 for SI.
    --  Invalid_Input: c, n, dp_ref, rho, cd. No_Value: overflow.
    function Leakage_Area (C, N, Dp_Ref, Rho, Cd : Real) return Result;
