@@ -96,6 +96,11 @@ package body Neutral_Level_Tests with SPARK_Mode => Off is
          Short : P.Real_Array (1 .. 1) := [others => 99.0];
          Level : constant P.Result := P.Neutral_Level (Leaks, 1.0, 1.0, 2.0, 1.0);
          Total : constant P.Result := P.Stack_Flows (Leaks, 1.0, 1.0, 2.0, 1.0, Flows);
+         Reverse_Flows : P.Real_Array (1 .. 2) := [others => 0.0];
+         Reverse_Total : constant P.Result :=
+           P.Stack_Flows (Leaks, 1.0, 1.0, 1.0, 2.0, Reverse_Flows);
+         Overflow : constant P.Leak_Array :=
+           [(0.0, H.Max, 1.0), (4.0, H.Max, 1.0)];
          Zero : constant P.Leak_Array := [(0.0, 0.0, 0.5), (4.0, 0.0, 0.5)];
       begin
          Assert (Level.Error.Kind = Ok and then abs (Level.Value - 2.0) <= 32.0 * H.Epsilon, "page level = 2");
@@ -103,6 +108,15 @@ package body Neutral_Level_Tests with SPARK_Mode => Off is
                  abs (Flows (5) + 1.0) <= 32.0 * H.Epsilon and then
                  abs (Flows (6) - 1.0) <= 32.0 * H.Epsilon, "page inflow = 1, flows = -1, 1");
          Assert (Flows (7) = 99.0, "tail untouched");
+         Assert (Reverse_Total.Error.Kind = Ok and then
+                 Reverse_Flows (1) > 0.0 and then Reverse_Flows (2) < 0.0,
+                 "reversed temperatures reverse flow direction");
+         Assert (P.Neutral_Level (Overflow, 1.0, H.Max, 2.0, 1.0).Error.Kind = No_Value,
+                 "flow overflow is No_Value");
+         Assert (P.Stack_Flows (Leaks, 1.0, 1.0, 2.0, 2.0, Flows).Error.Kind = No_Value,
+                 "equal temperatures have no unique level");
+         Assert (abs (Flows (5) + 1.0) <= 32.0 * H.Epsilon and Flows (7) = 99.0,
+                 "failed solve leaves output untouched");
          Assert (Bad (P.Stack_Flows (Leaks, 1.0, 1.0, 2.0, 1.0, Short).Error, "out"), "short buffer");
          Assert (Short (1) = 99.0, "invalid buffer untouched");
          Assert (Bad (P.Neutral_Level (Leaks, 0.0, 1.0, 2.0, 1.0).Error, "rho_out"), "invalid level");
