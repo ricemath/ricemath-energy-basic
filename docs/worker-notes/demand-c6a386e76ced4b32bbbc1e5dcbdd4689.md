@@ -12,3 +12,4 @@ The gate prerequisite suite now passes all 129 cases; fixed a page-checker line-
 Expanded user documentation with per-input meanings and physical units for the additional C functions; checking the full gate while tightening the executable documentation tests.
 Added checks for zeroed absent error fields, error metadata, malformed arrays, initialized output buffers and compilation/execution of the README's exact example. The gate is running through the existing Rust and binding suites.
 The user page now documents each additional input and result directly, without internal C-header wording. Mandatory Java loader tests cover explicit files, environment, jar resources, system lookup and useful failure messages.
+Final focused checks pass for the executable README example, array boundaries and error metadata. Java generators pass ruff; the page checker passes. Awaiting the full gate result without changing the task plan or fixtures.
