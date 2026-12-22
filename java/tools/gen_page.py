@@ -293,26 +293,11 @@ Not in this language: air_changes_per_hour_batch, balance_point_batch, batch_ker
             body = re.split(r"^## ", body, flags=re.MULTILINE)[0].strip()
             parts.append(f"### {name}\n\n`{name}({params})` → `{ret}`.\n\n{body}\n")
             documented.add(name)
-    header = (ROOT / "capi/include/ricemath_energybasic.h").read_text()
     for name, (ret, params) in methods.items():
         if name in documented:
             continue
-        c_name = re.sub(r"([A-Z])", lambda m: "_" + m[1].lower(), name)
-        comment = re.search(
-            r"/\* ([^*]*(?:\*(?!/)[^*]*)*)\*/\n[^\n]*rm_energybasic_"
-            + re.escape(c_name)
-            + r"\(",
-            header,
-        )
-        desc = (
-            comment[1].strip()
-            if comment
-            else "Returns the library version text."
-            if name == "version"
-            else "Returns the decoded error category or its C name."
-        )
         parts.append(
-            f"### {name}\n\n`{name}({params})` → `{ret}`.\n\n{desc}\n\n{extra_contract(name, params)}\n"
+            f"### {name}\n\n`{name}({params})` → `{ret}`.\n\n{extra_contract(name, params)}\n"
         )
     parts += [
         "## Release notes\n\n0.1.0: Java 22 bindings for all C header functions, with double and single precision.\n",

@@ -451,8 +451,6 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 `degreeDayRegression(double[] tMean, double[] energy, double base, int kind)` → `DegreeDayRegressionResult`.
 
-Reads matching temperature and energy slices; writes intercept, slope and R squared.
-
 **Inputs:** `tMean`: mean temperatures in one temperature unit. `energy`: energy for each matching temperature, in one energy unit. `base`: base temperature in the same temperature unit. `kind`: 0 for heating or 1 for cooling.
 
 **Result:** A record with intercept (energy), slope (energy per degree day), and dimensionless rSquared.
@@ -460,8 +458,6 @@ Reads matching temperature and energy slices; writes intercept, slope and R squa
 ### variableBaseFit
 
 `variableBaseFit(double[] tMean, double[] energy, int kind, double baseLo, double baseHi, long steps)` → `VariableBaseFitResult`.
-
-Reads matching temperature and energy slices; writes base, intercept, slope and R squared.
 
 **Inputs:** `tMean`: mean temperatures in one temperature unit. `energy`: energy for each matching temperature, in one energy unit. `kind`: 0 for heating or 1 for cooling. `baseLo`: lower base temperature for the search. `baseHi`: upper base temperature for the search. `steps`: positive number of search intervals.
 
@@ -471,8 +467,6 @@ Reads matching temperature and energy slices; writes base, intercept, slope and 
 
 `achFromDecaySeries(double[] times, double[] conc, double cOut)` → `double`.
 
-Reads matching time and concentration slices; writes the decay rate per time unit.
-
 **Inputs:** `times`: measurement times in one time unit. `conc`: concentrations at those times, in one concentration unit. `cOut`: background concentration in that same unit.
 
 **Result:** The decay rate per input time unit, from a concentration series.
@@ -480,8 +474,6 @@ Reads matching time and concentration slices; writes the decay rate per time uni
 ### degreeDaysHitchinMonths
 
 `degreeDaysHitchinMonths(double[] months, double base, double k, int kind)` → `double`.
-
-Reads n pairs [mean temperature, days]; writes their Hitchin degree-day sum.
 
 **Inputs:** `months`: flat pairs of mean temperature and number of days. `base`: base temperature in the same temperature unit. `k`: positive Hitchin coefficient, inverse temperature units. `kind`: 0 for heating or 1 for cooling.
 
@@ -491,8 +483,6 @@ Reads n pairs [mean temperature, days]; writes their Hitchin degree-day sum.
 
 `cddSingleSineHorizontal(double tMin, double tMax, double base, double upper)` → `double`.
 
-Cooling degree days with the temperature capped at `upper` (horizontal cutoff). One temperature unit throughout; the result is in degree days.
-
 **Inputs:** `tMin`: daily minimum temperature. `tMax`: daily maximum temperature, at least the minimum. `base`: base temperature in the same temperature unit. `upper`: upper temperature cutoff, at least the base temperature.
 
 **Result:** Degree days, in the input temperature unit times days.
@@ -500,8 +490,6 @@ Cooling degree days with the temperature capped at `upper` (horizontal cutoff). 
 ### cddSingleSineVertical
 
 `cddSingleSineVertical(double tMin, double tMax, double base, double upper)` → `double`.
-
-Cooling degree days with no contribution while temperature exceeds `upper`. One temperature unit throughout; the result is in degree days.
 
 **Inputs:** `tMin`: daily minimum temperature. `tMax`: daily maximum temperature, at least the minimum. `base`: base temperature in the same temperature unit. `upper`: upper temperature cutoff, at least the base temperature.
 
@@ -511,8 +499,6 @@ Cooling degree days with no contribution while temperature exceeds `upper`. One 
 
 `cddDoubleSineHorizontal(double tMin, double tMax, double tMinNext, double base, double upper)` → `double`.
 
-Mean of horizontal cutoffs for `(t_min, t_max)` and `(t_min_next, t_max)`. One temperature unit throughout; the result is in degree days.
-
 **Inputs:** `tMin`: daily minimum temperature. `tMax`: daily maximum temperature, at least the minimum. `tMinNext`: next day's minimum temperature, no greater than the maximum. `base`: base temperature in the same temperature unit. `upper`: upper temperature cutoff, at least the base temperature.
 
 **Result:** Degree days, in the input temperature unit times days.
@@ -520,8 +506,6 @@ Mean of horizontal cutoffs for `(t_min, t_max)` and `(t_min_next, t_max)`. One t
 ### cddDoubleSineVertical
 
 `cddDoubleSineVertical(double tMin, double tMax, double tMinNext, double base, double upper)` → `double`.
-
-Mean of vertical cutoffs for `(t_min, t_max)` and `(t_min_next, t_max)`. One temperature unit throughout; the result is in degree days.
 
 **Inputs:** `tMin`: daily minimum temperature. `tMax`: daily maximum temperature, at least the minimum. `tMinNext`: next day's minimum temperature, no greater than the maximum. `base`: base temperature in the same temperature unit. `upper`: upper temperature cutoff, at least the base temperature.
 
@@ -531,8 +515,6 @@ Mean of vertical cutoffs for `(t_min, t_max)` and `(t_min_next, t_max)`. One tem
 
 `hddSingleTriangle(double tMin, double tMax, double base)` → `double`.
 
-See the core `hdd_single_triangle` contract.
-
 **Inputs:** `tMin`: daily minimum temperature. `tMax`: daily maximum temperature, at least the minimum. `base`: base temperature in the same temperature unit.
 
 **Result:** Degree days, in the input temperature unit times days.
@@ -540,8 +522,6 @@ See the core `hdd_single_triangle` contract.
 ### hddDoubleTriangle
 
 `hddDoubleTriangle(double tMin, double tMax, double tMinNext, double base)` → `double`.
-
-See the core `hdd_double_triangle` contract.
 
 **Inputs:** `tMin`: daily minimum temperature. `tMax`: daily maximum temperature, at least the minimum. `tMinNext`: next day's minimum temperature, no greater than the maximum. `base`: base temperature in the same temperature unit.
 
@@ -551,8 +531,6 @@ See the core `hdd_double_triangle` contract.
 
 `cddSingleTriangle(double tMin, double tMax, double base)` → `double`.
 
-See the core `cdd_single_triangle` contract.
-
 **Inputs:** `tMin`: daily minimum temperature. `tMax`: daily maximum temperature, at least the minimum. `base`: base temperature in the same temperature unit.
 
 **Result:** Degree days, in the input temperature unit times days.
@@ -560,8 +538,6 @@ See the core `cdd_single_triangle` contract.
 ### cddDoubleTriangle
 
 `cddDoubleTriangle(double tMin, double tMax, double tMinNext, double base)` → `double`.
-
-See the core `cdd_double_triangle` contract.
 
 **Inputs:** `tMin`: daily minimum temperature. `tMax`: daily maximum temperature, at least the minimum. `tMinNext`: next day's minimum temperature, no greater than the maximum. `base`: base temperature in the same temperature unit.
 
@@ -571,8 +547,6 @@ See the core `cdd_double_triangle` contract.
 
 `achFromDecay(double c0, double c1, double cOut, double dt)` → `double`.
 
-See the core `ach_from_decay` contract.
-
 **Inputs:** `c0`: initial concentration. `c1`: final concentration, in the same units as the initial concentration. `cOut`: background concentration in that same unit. `dt`: elapsed time in the time unit used for the model.
 
 **Result:** The decay rate per input time unit. Multiply by 3600 for a rate per hour if dt is in seconds.
@@ -580,8 +554,6 @@ See the core `ach_from_decay` contract.
 ### achFromConstantInjection
 
 `achFromConstantInjection(double rate, double conc, double cOut, double volume)` → `double`.
-
-See the core `ach_from_constant_injection` contract.
 
 **Inputs:** `rate`: tracer injection rate, in concentration times volume per time. `conc`: concentrations at those times, in one concentration unit. `cOut`: background concentration in that same unit. `volume`: space volume in the injection rate's volume unit.
 
@@ -591,8 +563,6 @@ See the core `ach_from_constant_injection` contract.
 
 `hddMonthlyHitchin(double tMean, double base, double k, double days)` → `double`.
 
-See the core `hdd_monthly_hitchin` contract.
-
 **Inputs:** `tMean`: mean temperatures in one temperature unit. `base`: base temperature in the same temperature unit. `k`: positive Hitchin coefficient, inverse temperature units. `days`: number of days in the month.
 
 **Result:** Heating degree days for the month, in temperature days.
@@ -600,8 +570,6 @@ See the core `hdd_monthly_hitchin` contract.
 ### cddMonthlyHitchin
 
 `cddMonthlyHitchin(double tMean, double base, double k, double days)` → `double`.
-
-See the core `cdd_monthly_hitchin` contract.
 
 **Inputs:** `tMean`: mean temperatures in one temperature unit. `base`: base temperature in the same temperature unit. `k`: positive Hitchin coefficient, inverse temperature units. `days`: number of days in the month.
 
@@ -611,8 +579,6 @@ See the core `cdd_monthly_hitchin` contract.
 
 `iso137905r1cStepCn(FiveROneC building, double dt, double mass, FiveROneCInput input)` → `FiveROneCState`.
 
-Returns the decoded error category or its C name.
-
 **Inputs:** `building`: FiveROneC record of conductances and heat capacity (W/K and J/K, for example). `dt`: elapsed time in the time unit used for the model. `mass`: initial mass temperature. `input`: FiveROneCInput record of temperatures and heat flows (K and W, for example).
 
 **Result:** A FiveROneCState record with end and mean mass temperatures, surface temperature and air temperature.
@@ -620,8 +586,6 @@ Returns the decoded error category or its C name.
 ### iso137905r1cStepExact
 
 `iso137905r1cStepExact(FiveROneC building, double dt, double mass, FiveROneCInput input)` → `FiveROneCState`.
-
-Returns the decoded error category or its C name.
 
 **Inputs:** `building`: FiveROneC record of conductances and heat capacity (W/K and J/K, for example). `dt`: elapsed time in the time unit used for the model. `mass`: initial mass temperature. `input`: FiveROneCInput record of temperatures and heat flows (K and W, for example).
 
@@ -631,8 +595,6 @@ Returns the decoded error category or its C name.
 
 `iso137905r1cDemandCn(FiveROneC building, double dt, double mass, FiveROneCInput input, double setAir)` → `double`.
 
-Returns the decoded error category or its C name.
-
 **Inputs:** `building`: FiveROneC record of conductances and heat capacity (W/K and J/K, for example). `dt`: elapsed time in the time unit used for the model. `mass`: initial mass temperature. `input`: FiveROneCInput record of temperatures and heat flows (K and W, for example). `setAir`: wanted air temperature.
 
 **Result:** The extra heat flow needed for the wanted air temperature, in power units.
@@ -640,8 +602,6 @@ Returns the decoded error category or its C name.
 ### iso13790GainSplit
 
 `iso13790GainSplit(double phiInt, double phiSol, double airFraction, double aM, double aT, double hW, double hSurface, double[] out)` → `void`.
-
-Splits internal and solar gains into the air, surface and mass shares.
 
 **Inputs:** `phiInt`: internal heat gains in power units. `phiSol`: solar heat gains in the same power unit. `airFraction`: dimensionless share of internal gains sent to air. `aM`: effective mass area in one area unit. `aT`: total internal area in the same area unit. `hW`: window conductance in power per temperature unit. `hSurface`: surface heat-transfer coefficient in power per area per temperature unit. `out`: writable output array; see the result description below.
 
@@ -651,8 +611,6 @@ Splits internal and solar gains into the air, surface and mass shares.
 
 `rcNetworkSteady(double[] capacitance, double[] gOut, double[] g, double tOut, double[] heat, double[] out)` → `void`.
 
-Steady node temperatures of an N-node network.
-
 **Inputs:** `capacitance`: node heat capacities, positive, in energy per temperature unit. `gOut`: nonnegative node-to-outside conductances, in power per temperature unit. `g`: symmetric row-major conductance matrix with zero diagonal; for stack methods, gravitational acceleration. `tOut`: outside temperature, or time-ordered outside temperatures for a simulation; stack methods require an absolute temperature. `heat`: heat flows to the nodes, in power units. `out`: writable output array; see the result description below.
 
 **Result:** Writes steady node temperatures into the first n elements of out.
@@ -660,8 +618,6 @@ Steady node temperatures of an N-node network.
 ### rcNetworkTimeConstants
 
 `rcNetworkTimeConstants(double[] capacitance, double[] gOut, double[] g, double[] out)` → `void`.
-
-Time constants of an N-node network.
 
 **Inputs:** `capacitance`: node heat capacities, positive, in energy per temperature unit. `gOut`: nonnegative node-to-outside conductances, in power per temperature unit. `g`: symmetric row-major conductance matrix with zero diagonal; for stack methods, gravitational acceleration. `out`: writable output array; see the result description below.
 
@@ -671,8 +627,6 @@ Time constants of an N-node network.
 
 `rcNetworkStepExact(double[] capacitance, double[] gOut, double[] g, double dt, double[] state, double tOut, double[] heat, double[] out)` → `void`.
 
-Exact step of an N-node network.
-
 **Inputs:** `capacitance`: node heat capacities, positive, in energy per temperature unit. `gOut`: nonnegative node-to-outside conductances, in power per temperature unit. `g`: symmetric row-major conductance matrix with zero diagonal; for stack methods, gravitational acceleration. `dt`: elapsed time in the time unit used for the model. `state`: initial node temperatures, in node order. `tOut`: outside temperature, or time-ordered outside temperatures for a simulation; stack methods require an absolute temperature. `heat`: heat flows to the nodes, in power units. `out`: writable output array; see the result description below.
 
 **Result:** Writes node temperatures after dt into the first n elements of out.
@@ -680,8 +634,6 @@ Exact step of an N-node network.
 ### rcNetworkStepCn
 
 `rcNetworkStepCn(double[] capacitance, double[] gOut, double[] g, double dt, double[] state, double tOut, double[] heat, double[] out)` → `void`.
-
-Crank-Nicolson step of an N-node network.
 
 **Inputs:** `capacitance`: node heat capacities, positive, in energy per temperature unit. `gOut`: nonnegative node-to-outside conductances, in power per temperature unit. `g`: symmetric row-major conductance matrix with zero diagonal; for stack methods, gravitational acceleration. `dt`: elapsed time in the time unit used for the model. `state`: initial node temperatures, in node order. `tOut`: outside temperature, or time-ordered outside temperatures for a simulation; stack methods require an absolute temperature. `heat`: heat flows to the nodes, in power units. `out`: writable output array; see the result description below.
 
@@ -691,8 +643,6 @@ Crank-Nicolson step of an N-node network.
 
 `windSpeedPowerLaw(double speedRef, double zRef, double z, double alpha)` → `double`.
 
-Returns the core `wind_speed_power_law` result in caller units.
-
 **Inputs:** `speedRef`: wind speed at the reference height, in length per time. `zRef`: reference height in one length unit. `z`: wanted height in the same length unit. `alpha`: dimensionless power-law wind exponent.
 
 **Result:** The wind speed at z, in the reference speed unit.
@@ -700,8 +650,6 @@ Returns the core `wind_speed_power_law` result in caller units.
 ### windSpeedLogLaw
 
 `windSpeedLogLaw(double speedRef, double zRef, double z, double z0)` → `double`.
-
-Returns the core `wind_speed_log_law` result in caller units.
 
 **Inputs:** `speedRef`: wind speed at the reference height, in length per time. `zRef`: reference height in one length unit. `z`: wanted height in the same length unit. `z0`: roughness length in the same length unit as the heights.
 
@@ -711,8 +659,6 @@ Returns the core `wind_speed_log_law` result in caller units.
 
 `windSpeedSite(double speedMet, double zMet, double alphaMet, double deltaMet, double z, double alpha, double delta)` → `double`.
 
-Returns the core `wind_speed_site` result in caller units.
-
 **Inputs:** `speedMet`: wind speed at the weather station. `zMet`: measurement height at the weather station. `alphaMet`: dimensionless wind exponent at the weather station. `deltaMet`: boundary-layer height at the weather station. `z`: wanted height in the same length unit. `alpha`: dimensionless power-law wind exponent. `delta`: boundary-layer height at the site, in the same length unit as all heights.
 
 **Result:** The site wind speed at z, in the weather station speed unit.
@@ -720,8 +666,6 @@ Returns the core `wind_speed_site` result in caller units.
 ### windPressureAtHeight
 
 `windPressureAtHeight(double rho, double cp, double speedRef, double zRef, double z, double alpha)` → `double`.
-
-Returns the core `wind_pressure_at_height` result in caller units.
 
 **Inputs:** `rho`: air density, for example kg/m³. `cp`: dimensionless wind pressure coefficient. `speedRef`: wind speed at the reference height, in length per time. `zRef`: reference height in one length unit. `z`: wanted height in the same length unit. `alpha`: dimensionless power-law wind exponent.
 
@@ -731,8 +675,6 @@ Returns the core `wind_pressure_at_height` result in caller units.
 
 `neutralLevel(double[] leaks, double rhoOut, double g, double tIn, double tOut)` → `double`.
 
-Returns the core `neutral_level` result; lengths count records.
-
 **Inputs:** `leaks`: flat triples of height, nonnegative flow coefficient and flow exponent. `rhoOut`: outside air density, for example kg/m³. `g`: symmetric row-major conductance matrix with zero diagonal; for stack methods, gravitational acceleration. `tIn`: absolute inside temperature, in the same unit as tOut. `tOut`: outside temperature, or time-ordered outside temperatures for a simulation; stack methods require an absolute temperature.
 
 **Result:** The neutral pressure height, in the leak height unit.
@@ -740,8 +682,6 @@ Returns the core `neutral_level` result; lengths count records.
 ### degreeDaysFromBins
 
 `degreeDaysFromBins(double[] binTemps, double[] hours, double base, int kind)` → `double`.
-
-Returns the core `degree_days_from_bins` result; lengths count records.
 
 **Inputs:** `binTemps`: temperature represented by each bin. `hours`: number of hours in each matching bin, nonnegative. `base`: base temperature in the same temperature unit. `kind`: 0 for heating or 1 for cooling.
 
@@ -751,8 +691,6 @@ Returns the core `degree_days_from_bins` result; lengths count records.
 
 `binEnergy(double[] binTemps, double[] hours, double ua, double balance, double efficiency)` → `double`.
 
-Returns the core `bin_energy` result; lengths count records.
-
 **Inputs:** `binTemps`: temperature represented by each bin. `hours`: number of hours in each matching bin, nonnegative. `ua`: heat-loss coefficient, in power per temperature unit. `balance`: balance temperature in the bin temperature unit. `efficiency`: positive dimensionless efficiency.
 
 **Result:** Energy over the bins; W/K and temperature hours give Wh.
@@ -760,8 +698,6 @@ Returns the core `bin_energy` result; lengths count records.
 ### rc1Simulate
 
 `rc1Simulate(double r, double c, double dt, double t0, double[] tOut, double[] q, double[] out)` → `void`.
-
-Calls core `rc1_simulate`; output buffers follow core write semantics; lengths count records.
 
 **Inputs:** `r`: positive thermal resistance, in temperature per power unit. `c`: positive heat capacity, in energy per temperature unit. `dt`: elapsed time in the time unit used for the model. `t0`: initial node temperature. `tOut`: outside temperature, or time-ordered outside temperatures for a simulation; stack methods require an absolute temperature. `q`: time-ordered heat input, in power units. `out`: writable output array; see the result description below.
 
@@ -771,8 +707,6 @@ Calls core `rc1_simulate`; output buffers follow core write semantics; lengths c
 
 `rc1HeatForSetpoints(double r, double c, double dt, double t0, double[] tOut, double[] tSet, double[] out)` → `void`.
 
-Calls core `rc1_heat_for_setpoints`; output buffers follow core write semantics; lengths count records.
-
 **Inputs:** `r`: positive thermal resistance, in temperature per power unit. `c`: positive heat capacity, in energy per temperature unit. `dt`: elapsed time in the time unit used for the model. `t0`: initial node temperature. `tOut`: outside temperature, or time-ordered outside temperatures for a simulation; stack methods require an absolute temperature. `tSet`: wanted temperatures at the end of each time step. `out`: writable output array; see the result description below.
 
 **Result:** Writes one heat flow per step into out, in power units. All series must have matching lengths.
@@ -780,8 +714,6 @@ Calls core `rc1_heat_for_setpoints`; output buffers follow core write semantics;
 ### temperatureBins
 
 `temperatureBins(double[] temps, double lowest, double width, double[] out)` → `void`.
-
-Calls core `temperature_bins`; output buffers follow core write semantics; lengths count records.
 
 **Inputs:** `temps`: hourly temperatures in one temperature unit. `lowest`: lower edge of the first temperature bin. `width`: positive temperature width of each bin. `out`: writable output array; see the result description below.
 
@@ -791,8 +723,6 @@ Calls core `temperature_bins`; output buffers follow core write semantics; lengt
 
 `stackFlows(double[] leaks, double rhoOut, double g, double tIn, double tOut, double[] out)` → `double`.
 
-Calls core `stack_flows`; output buffers follow core write semantics; lengths count records.
-
 **Inputs:** `leaks`: flat triples of height, nonnegative flow coefficient and flow exponent. `rhoOut`: outside air density, for example kg/m³. `g`: symmetric row-major conductance matrix with zero diagonal; for stack methods, gravitational acceleration. `tIn`: absolute inside temperature, in the same unit as tOut. `tOut`: outside temperature, or time-ordered outside temperatures for a simulation; stack methods require an absolute temperature. `out`: writable output array; see the result description below.
 
 **Result:** Returns total inflow in volume per time and writes each signed leak flow into out. The output needs one element per leak.
@@ -800,8 +730,6 @@ Calls core `stack_flows`; output buffers follow core write semantics; lengths co
 ### twoNodeSimulate
 
 `twoNodeSimulate(TwoNode net, double dt, double[] state, double[] tOut, double[] qAir, double[] qMass, double[] out)` → `void`.
-
-Calls core `two_node_simulate`; output buffers follow core write semantics; lengths count records.
 
 **Inputs:** `net`: TwoNode record of two heat capacities and three conductances. `dt`: elapsed time in the time unit used for the model. `state`: initial node temperatures, in node order. `tOut`: outside temperature, or time-ordered outside temperatures for a simulation; stack methods require an absolute temperature. `qAir`: time-ordered heat input to the air node, in power units. `qMass`: time-ordered heat input to the mass node, in power units. `out`: writable output array; see the result description below.
 
@@ -811,8 +739,6 @@ Calls core `two_node_simulate`; output buffers follow core write semantics; leng
 
 `version()` → `String`.
 
-Returns the library version text.
-
 **Inputs:** None.
 
 **Result:** The C library version string. It has no inputs and no physical units.
@@ -821,8 +747,6 @@ Returns the library version text.
 
 `errorKind(int code)` → `EnergyBasicException.Kind`.
 
-Returns the decoded error category or its C name.
-
 **Inputs:** `code`: C error-detail code, dimensionless.
 
 **Result:** The Kind enum for the C detail code; zero gives OK. No physical units apply.
@@ -830,8 +754,6 @@ Returns the decoded error category or its C name.
 ### errorKindName
 
 `errorKindName(int code)` → `String`.
-
-Returns the decoded error category or its C name.
 
 **Inputs:** `code`: C error-detail code, dimensionless.
 
