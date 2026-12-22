@@ -27,7 +27,7 @@ def test_wheels_workflow_maturin_no_publish() -> None:
     # The build job is the text before the separate tag-only publish job.
     text = whole.split("\n  publish:\n")[0]
     assert '"$py/python" -m maturin build --release --locked --out ../wheelhouse' in text
-    assert "python -m maturin build --release --locked --out wheelhouse" in text
+    assert text.count("-m maturin build --release --locked --out ../wheelhouse") == 2
     assert "pypa/cibuildwheel" not in text
     assert "gh-action-pypi-publish" not in text
     assert "secrets." not in text
