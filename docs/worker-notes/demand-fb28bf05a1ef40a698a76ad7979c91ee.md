@@ -24,3 +24,5 @@ The system-git rerun is progressing through core and platform checks. No reposit
 The rerun passed Rust, no_std, C, and WebAssembly checks again and is moving through Python. No new implementation issue appeared.
 WebAssembly replay again passed all 13,676 fixture rows. Waiting for the documentation examples and Python/Go sections of the system-git gate rerun.
 Documentation examples passed in the rerun. The gate is repeating the Python suites; the two existing Ruff import-order reports remain unchanged.
+The rerun passed Python package tests (318), installed-wheel tests (11), and PyO3 tests (7). Provenance still matches the pre-task base and git diff --check is clean. Go checks are next.
+System git fixed archive corruption, but standalone Go now reports a VCS-status error in the temporary module. Investigating the environment cause without editing project files.
