@@ -17,3 +17,4 @@ WebAssembly checks pass; the full gate has reached Python binding tests. Final w
 Python, Go (including race and cross-build checks) and Ada suites pass. Final gate is running the remaining language checks; Java directory contains 2978 nonblank lines.
 - 2026-12-22T18:18:00Z launcher: no commit for 60 s; 848 s elapsed. Files changed so far: AGENTS.md, README.md, docs/ada.md, docs/c-api.md, docs/excel.md, docs/matlab.md, docs/pages/functions.md, docs/pages/under-construction.md, docs/perl.md, docs/worker-notes/demand-c6a386e76ced4b32bbbc1e5dcbdd4689.md, go/README.md, java/README.md.
 Perl syntax, lint, tests and standalone package checks pass. Full gate is now installing and testing the R binding; no further source changes needed.
+R checks pass. Full gate now runs MATLAB lint, MEX build and Octave tests; waiting for the remaining platform checks.
