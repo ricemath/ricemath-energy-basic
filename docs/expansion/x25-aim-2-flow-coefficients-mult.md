@@ -39,6 +39,6 @@ not a new AIM-2 function, until the blockers above are resolved.
 Go: this file lists nothing built for this part.
 C and wasm/JavaScript/TypeScript: this file lists nothing built for this part.
 
-Ada and Perl: neutral_level and stack_flows are built in Rust. Perl binds them (perl/lib/Math/RiceMath/EnergyBasic.pm). Ada has no binding (ada/src has no neutral_level or stack_flows). No Ada port was made under this row because ada/ is outside its allowed scope. No AIM-2 function is built for Ada or Perl.
+Ada and Perl: neutral_level and stack_flows are built in Rust. Perl binds them (perl/lib/Math/RiceMath/EnergyBasic.pm). Ada now implements both natively as Neutral_Level and Stack_Flows in ada/src/ricemath_energy_basic-generic_power_law.ads and .adb, for Float and Long_Float. See docs/ada.md for inputs and examples.
 Python (ctypes and pyo3): this file lists nothing built for this part.
 MATLAB/Octave and Excel (Office.js and XLL): this file lists nothing built for this part.
