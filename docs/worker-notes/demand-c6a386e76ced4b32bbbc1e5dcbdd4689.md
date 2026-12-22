@@ -21,3 +21,4 @@ R checks pass. Full gate now runs MATLAB lint, MEX build and Octave tests; waiti
 Octave tests are still running without a new failure; waiting for the full gate result. No source changes since the passing Java checks.
 - 2026-12-22T18:21:31Z launcher: no commit for 60 s; 1059 s elapsed. Files changed so far: AGENTS.md, README.md, docs/ada.md, docs/c-api.md, docs/excel.md, docs/matlab.md, docs/pages/functions.md, docs/pages/under-construction.md, docs/perl.md, docs/worker-notes/demand-c6a386e76ced4b32bbbc1e5dcbdd4689.md, go/README.md, java/README.md.
 Octave remains in progress with no reported failure. Java checks are green and the final source changes are complete; continue waiting for the required full gate.
+MATLAB and Octave checks pass. The full gate has reached Excel TypeScript, lint, manifest and WebAssembly checks.
