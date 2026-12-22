@@ -3,3 +3,4 @@ Address the reported generator complexity and the 3000-line change budget.
 Keep the public Java API and replay coverage, then run focused checks and the declared gate.
 Identified repeated per-call scaffolding and an oversized generator; refactor shared scalar invocation while retaining typed methods and all validation.
 Shared scalar invocation compiles with strict Java 22 checks and warning-free Javadoc; focused coverage, replay, loader and concurrency tests run next.
+- 2026-12-22T18:08:24Z launcher: no commit for 60 s; 272 s elapsed. Files changed so far: AGENTS.md, README.md, docs/ada.md, docs/c-api.md, docs/excel.md, docs/matlab.md, docs/pages/functions.md, docs/pages/under-construction.md, docs/perl.md, docs/worker-notes/demand-c6a386e76ced4b32bbbc1e5dcbdd4689.md, go/README.md, java/README.md.
