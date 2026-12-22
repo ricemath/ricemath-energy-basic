@@ -133,6 +133,11 @@ Calls are safe from several threads when their Java output arrays are distinct.
 The header has no callback parameter, so no callback interface is required.
 Every header function is available; there are no excluded functions.
 
+The Rust batch helpers `air_changes_per_hour_batch`, `balance_point_batch`, `batch_kernel`,
+`degree_day_energy_batch` and `ua_from_energy_batch` have no C exports. Use scalar methods in a Java loop.
+
+Not in this language: air_changes_per_hour_batch, balance_point_batch, batch_kernel, degree_day_energy_batch, ua_from_energy_batch
+
 ## Functions
 """.replace("LANGUAGES", languages)]
     documented = set()
