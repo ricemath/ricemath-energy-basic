@@ -15,3 +15,4 @@ The focused packaging check exposed an incorrect native-command assertion in my 
 Focused packaging tests pass (3 tests, 0.06 s). Waiting for the full gate rerun; the provenance base comparison remains clean.
 The gate rerun has passed core, SIMD, no_std, C, and WebAssembly checks again. No workflow or library implementation change was needed for the retained finding.
 The gate is running the Python package tests. Its Ruff step still reports the two pre-existing import-order findings, outside the workflow test update; no lint configuration was changed.
+Python package tests passed: 318 passed and 1 skipped. The gate is building and testing the installed wheel next.
