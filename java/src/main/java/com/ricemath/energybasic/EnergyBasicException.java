@@ -8,6 +8,7 @@ public final class EnergyBasicException extends RuntimeException {
     private static final long serialVersionUID = 1L;
     /** C error categories. */
     public enum Kind {
+        /** Success, when decoding a zero code. */ OK,
         /** Invalid input. */ INVALID_INPUT,
         /** No finite result. */ NO_VALUE,
         /** Null pointer. */ NULL_POINTER,
@@ -15,7 +16,7 @@ public final class EnergyBasicException extends RuntimeException {
         /** Unrecognized error. */ UNKNOWN_ERROR;
         static Kind fromCode(int code) {
             return switch (code & 255) {
-                case 1 -> INVALID_INPUT; case 2 -> NO_VALUE; case 3 -> NULL_POINTER;
+                case 0 -> OK; case 1 -> INVALID_INPUT; case 2 -> NO_VALUE; case 3 -> NULL_POINTER;
                 case 4 -> PANIC; default -> UNKNOWN_ERROR;
             };
         }

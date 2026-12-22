@@ -10,16 +10,25 @@ def generate():
     """Return the Java user page with the common page frame."""
     common = (ROOT / "docs/pages/functions.md").read_text()
     frame = (ROOT / "python/README.md").read_text()
-    languages = next(line for line in frame.splitlines() if line.startswith("**Languages:**"))
-    footer = frame[frame.rfind("\n---\n"):].strip()
-    source = (ROOT / "java/src/main/java/com/ricemath/energybasic/EnergyBasic.java").read_text()
+    languages = next(
+        line for line in frame.splitlines() if line.startswith("**Languages:**")
+    )
+    footer = frame[frame.rfind("\n---\n") :].strip()
+    source = (
+        ROOT / "java/src/main/java/com/ricemath/energybasic/EnergyBasic.java"
+    ).read_text()
     methods = {}
-    for result, name, params in re.findall(r"public static ([\w.]+) (\w+)\((.*?)\)", source):
+    for result, name, params in re.findall(
+        r"public static ([\w.]+) (\w+)\((.*?)\)", source
+    ):
         if "float" not in params and "F32" not in params:
             methods[name] = (result, params)
+
     def camel(name):
         return re.sub(r"_([a-z0-9])", lambda m: m[1].upper(), name)
-    parts = ["""# ricemath-energy-basic for Java
+
+    parts = [
+        """# ricemath-energy-basic for Java
 
 LANGUAGES
 
@@ -139,15 +148,16 @@ The Rust batch helpers `air_changes_per_hour_batch`, `balance_point_batch`, `bat
 Not in this language: air_changes_per_hour_batch, balance_point_batch, batch_kernel, degree_day_energy_batch, ua_from_energy_batch
 
 ## Functions
-""".replace("LANGUAGES", languages)]
+""".replace("LANGUAGES", languages)
+    ]
     documented = set()
-    for block in re.split(r"^### ", common, flags=re.M)[1:]:
+    for block in re.split(r"^### ", common, flags=re.MULTILINE)[1:]:
         head, _, body = block.partition("\n")
         name = camel(head.strip())
         if name in methods:
             ret, params = methods[name]
             # Copy public plain words and contracts without enclosing section headings.
-            body = re.split(r"^## ", body, flags=re.M)[0].strip()
+            body = re.split(r"^## ", body, flags=re.MULTILINE)[0].strip()
             parts.append(f"### {name}\n\n`{name}({params})` → `{ret}`.\n\n{body}\n")
             documented.add(name)
     header = (ROOT / "capi/include/ricemath_energybasic.h").read_text()
@@ -155,10 +165,26 @@ Not in this language: air_changes_per_hour_batch, balance_point_batch, batch_ker
         if name in documented:
             continue
         c_name = re.sub(r"([A-Z])", lambda m: "_" + m[1].lower(), name)
-        comment = re.search(r"/\* ([^*]*(?:\*(?!/)[^*]*)*)\*/\n[^\n]*rm_energybasic_" + re.escape(c_name) + r"\(", header)
-        desc = comment[1].strip() if comment else "Returns the library version text." if name == "version" else "Returns the decoded error category or its C name."
-        parts.append(f"### {name}\n\n`{name}({params})` → `{ret}`.\n\n{desc}\n\nInputs use the units and flat array order described above. The result is in the same consistent units.\n")
-    parts += ["## Release notes\n\n0.1.0: Java 22 bindings for all C header functions, with double and single precision.\n", footer + "\n"]
+        comment = re.search(
+            r"/\* ([^*]*(?:\*(?!/)[^*]*)*)\*/\n[^\n]*rm_energybasic_"
+            + re.escape(c_name)
+            + r"\(",
+            header,
+        )
+        desc = (
+            comment[1].strip()
+            if comment
+            else "Returns the library version text."
+            if name == "version"
+            else "Returns the decoded error category or its C name."
+        )
+        parts.append(
+            f"### {name}\n\n`{name}({params})` → `{ret}`.\n\n{desc}\n\nInputs use the units and flat array order described above. The result is in the same consistent units.\n"
+        )
+    parts += [
+        "## Release notes\n\n0.1.0: Java 22 bindings for all C header functions, with double and single precision.\n",
+        footer + "\n",
+    ]
     return "\n".join(parts)
 
 

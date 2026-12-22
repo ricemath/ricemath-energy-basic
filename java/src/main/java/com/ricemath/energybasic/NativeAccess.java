@@ -17,6 +17,9 @@ final class NativeAccess {
     private NativeAccess() {}
 
     private static SymbolLookup load() {
+        if (ValueLayout.ADDRESS.byteSize() != 8) {
+            throw new UnsupportedOperationException("The Java binding requires a 64-bit JVM");
+        }
         String file = System.mapLibraryName("ricemath_energy_basic_capi");
         String configured = System.getProperty("ricemath.energy-basic.lib");
         if (configured == null || configured.isBlank()) configured = System.getenv("RICEMATH_ENERGY_BASIC_LIB");
