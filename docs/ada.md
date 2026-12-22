@@ -858,6 +858,62 @@ R : constant F64_Power_Law.Power_Law.Result := F64_Power_Law.Power_Law.Power_Law
   (C => 0.02, N => 0.65, Dp => 4.0);
 ```
 
+### Neutral_Level
+
+**In plain words:** Finds the height where the pressure inside equals the pressure outside. Give it the heights and flow laws of the openings in one zone.
+
+**Ada call:** `Generic_Power_Law.Neutral_Level` (use `F64_Power_Law.Power_Law.Neutral_Level` for Long_Float; use `F32_Power_Law.Power_Law.Neutral_Level` for Float).
+
+```ada
+function Neutral_Level
+  (Leaks : Leak_Array; Rho_Out, G, T_In, T_Out : Real) return Result;
+```
+
+**Inputs:** `Leaks` is a nonempty `Leak_Array` of records `(Z, C, N)`. `Z` is a finite height in m. `C` is a finite flow coefficient, at least 0, in m³/s/Paⁿ. `N` is finite, greater than 0 and at most 1. `Rho_Out` is density in kg/m³, `G` is gravity in m/s², and `T_In` and `T_Out` are absolute temperatures in K. These four inputs must be finite and greater than 0. Use one density for the volume balance.
+
+**Errors:** `Invalid_Input` names `leaks` if empty, then `z`, `c`, or `n` in opening order, then `rho_out`, `g`, `t_in`, or `t_out`. `No_Value` means equal temperatures, equal heights, no active opening, or arithmetic overflow.
+
+**Result:** The neutral height in m, in `Result.Value`. Check `Result.Error.Kind` before using it. The method bisects between the lowest and highest opening for at most 200 steps. It stops at a width of `4 * epsilon * (abs lowest + abs highest)` and returns the midpoint.
+
+**Example:** Two equal openings at 0 m and 4 m give a neutral height of 2 m. The tests check this example for both float types.
+
+```ada
+package P renames Ricemath_Energy_Basic.F64_Power_Law.Power_Law;
+Leaks : constant P.Leak_Array := [(0.0, 1.0, 1.0), (4.0, 1.0, 1.0)];
+R : constant P.Result := P.Neutral_Level (Leaks, 1.0, 1.0, 2.0, 1.0);
+--  R.Error.Kind = Ok; R.Value = 2.0 within rounding error.
+```
+
+### Stack_Flows
+
+**In plain words:** Finds the air flow through each opening from the stack effect. It also gives the total air flow into the zone.
+
+**Ada call:** `Generic_Power_Law.Stack_Flows` (use `F64_Power_Law.Power_Law.Stack_Flows` for Long_Float; use `F32_Power_Law.Power_Law.Stack_Flows` for Float).
+
+```ada
+function Stack_Flows
+  (Leaks : Leak_Array; Rho_Out, G, T_In, T_Out : Real;
+   Out_Flows : in out Real_Array) return Result;
+```
+
+**Inputs:** `Leaks` is a nonempty `Leak_Array` of records `(Z, C, N)`. `Z` is a finite height in m. `C` is a finite flow coefficient, at least 0, in m³/s/Paⁿ. `N` is finite, greater than 0 and at most 1. `Rho_Out` is density in kg/m³, `G` is gravity in m/s², and `T_In` and `T_Out` are absolute temperatures in K. These four inputs must be finite and greater than 0. Use one density for the volume balance.
+
+**Errors:** `Invalid_Input` names `leaks` if empty, then `z`, `c`, or `n` in opening order, then `rho_out`, `g`, `t_in`, or `t_out`. `No_Value` means equal temperatures, equal heights, no active opening, or arithmetic overflow.
+
+`Out_Flows` is caller storage with at least one slot per opening. Inputs are checked before its length. A short array gives `Invalid_Input` named `out`. Invalid inputs and a failed neutral-height solve write no flows. An arithmetic failure while writing may leave a written prefix.
+
+**Result:** `Result.Value` is total inflow in m³/s as a positive magnitude. The first `Leaks'Length` slots of `Out_Flows` hold flows in opening order, positive outward and negative inward. Extra slots keep their values. Both arrays may start at any positive index.
+
+**Example:** The same two openings give flows of -1 and 1 m³/s, and total inflow of 1 m³/s. The tests check these outputs for both float types.
+
+```ada
+package P renames Ricemath_Energy_Basic.F64_Power_Law.Power_Law;
+Leaks : constant P.Leak_Array := [(0.0, 1.0, 1.0), (4.0, 1.0, 1.0)];
+Flows : P.Real_Array (1 .. 2) := [others => 0.0];
+R : constant P.Result := P.Stack_Flows (Leaks, 1.0, 1.0, 2.0, 1.0, Flows);
+--  R.Error.Kind = Ok; R.Value = 1.0; Flows = [-1.0, 1.0], within rounding error.
+```
+
 ### Leakage_Area
 
 **In plain words:** Tells you the size of one hole that leaks as much air as all the gaps of a building, when you know the coefficient and exponent of the building. Use it to state the leakage of a building as one area.
@@ -1426,6 +1482,133 @@ function Cdd_Double_Sine_Vertical (T_Min, T_Max, T_Min_Next, Base, Upper : Real)
 ```ada
 R : constant F64_Sine_Series.Sine.Result := F64_Sine_Series.Sine.Cdd_Double_Sine_Vertical
   (T_Min => 2.0, T_Max => 10.0, T_Min_Next => 4.0, Base => 15.5, Upper => 25.0);
+```
+
+## RC network functions
+
+Use `F64_Rc_Network.Net` for `Long_Float` or `F32_Rc_Network.Net` for `Float`.
+`Network` holds up to eight nodes. Capacitances are in J/K and conductances are in W/K.
+`Vector_Result` holds `Count`, `Values` and `Error`; check `Error.Kind` before using the values.
+The examples below use this one-node network:
+
+```ada
+package N renames F64_Rc_Network.Net;
+Net : constant N.Network :=
+  (Count => 1, Capacitance => [1 => 1000.0, others => 0.0],
+   G_Out => [1 => 10.0, others => 0.0], G => [others => [others => 0.0]]);
+Heat : constant N.Vector := [1 => 100.0, others => 0.0];
+State : constant N.Vector := [others => 20.0];
+```
+
+### Network_Steady
+
+**Ada call:** `Generic_Rc_Network.Steady` gives steady node temperatures.
+Units: `T_Out` and the result are temperatures; `Heat` is in W.
+A node without a path outside gives `No_Value`.
+
+**Example:**
+
+```ada
+R : constant N.Vector_Result := N.Steady (Net, 10.0, Heat);
+```
+
+### Network_Time_Constants
+
+**Ada call:** `Generic_Rc_Network.Time_Constants` gives the time constants, longest first.
+Units: the result values are in s.
+
+**Example:**
+
+```ada
+R : constant N.Vector_Result := N.Time_Constants (Net);
+```
+
+### Network_Step_Exact
+
+**Ada call:** `Generic_Rc_Network.Step_Exact` advances the node temperatures exactly.
+Units: `Dt` is a nonnegative time in s, `State` and `T_Out` are temperatures, and `Heat` is in W.
+A node may have no path outside.
+
+**Example:**
+
+```ada
+R : constant N.Vector_Result := N.Step_Exact (Net, 60.0, State, 10.0, Heat);
+```
+
+### Network_Step_Cn
+
+**Ada call:** `Generic_Rc_Network.Step_Cn` advances the node temperatures with Crank-Nicolson.
+Units and inputs are the same as `Step_Exact`.
+
+**Example:**
+
+```ada
+R : constant N.Vector_Result := N.Step_Cn (Net, 60.0, State, 10.0, Heat);
+```
+
+## Five-resistance thermal model
+
+Use `F64_Iso13790.Model` for `Long_Float` or `F32_Iso13790.Model` for `Float`.
+Building conductances are in W/K and `C_M` is in J/K. Input heat flows are in W.
+Check the result's `Error.Kind` before using its values.
+The step examples use these caller-supplied coefficients and inputs:
+
+```ada
+package M renames F64_Iso13790.Model;
+B : constant M.Building :=
+  (H_Ve => 10.0, H_Is => 20.0, H_W => 10.0,
+   H_Ms => 30.0, H_Em => 10.0, C_M => 10000.0);
+Item : constant M.Input :=
+  (T_Sup => 10.0, T_Ext => 10.0, Phi_Air => 100.0,
+   Phi_Surface => 0.0, Phi_Mass => 0.0);
+```
+
+### Model_Step_Cn
+
+**Ada call:** `Generic_Iso13790.Step_Cn` takes one Crank-Nicolson step.
+Units: `Dt` is a nonnegative time in s and `Mass` is the starting mass temperature.
+The result gives the end and mean mass temperatures, surface temperature and air temperature.
+`Invalid_Input` names the first bad field; overflow gives `No_Value`.
+
+**Example:**
+
+```ada
+R : constant M.State_Result := M.Step_Cn (B, 60.0, 20.0, Item);
+```
+
+### Model_Step_Exact
+
+**Ada call:** `Generic_Iso13790.Step_Exact` solves the mass-node equation exactly.
+Units, inputs and errors are the same as `Step_Cn`.
+
+**Example:**
+
+```ada
+R : constant M.State_Result := M.Step_Exact (B, 60.0, 20.0, Item);
+```
+
+### Model_Demand_Cn
+
+**Ada call:** `Generic_Iso13790.Demand_Cn` gives the extra air-node heat that reaches `Set_Air` in one Crank-Nicolson step.
+Units: the result is in W; `Set_Air` is a temperature in the same unit as `Mass`.
+
+**Example:**
+
+```ada
+R : constant M.Result := M.Demand_Cn (B, 60.0, 20.0, Item, 21.0);
+```
+
+### Model_Gain_Split
+
+**Ada call:** `Generic_Iso13790.Gain_Split` splits gains between air, surface and mass.
+Units: `Phi_Int`, `Phi_Sol` and the result values are in W; `Air_Fraction` is dimensionless,
+`A_M` and `A_T` are areas in m², and `H_W` and `H_Surface` are in W/K.
+The three result values are ordered air, surface and mass.
+
+**Example:**
+
+```ada
+R : constant M.Triple_Result := M.Gain_Split (100.0, 200.0, 0.5, 50.0, 100.0, 10.0, 20.0);
 ```
 
 ## Release notes

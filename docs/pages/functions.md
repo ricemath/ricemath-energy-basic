@@ -313,6 +313,16 @@ The three two-node functions use a `TwoNode` value. It has `c_air` and `c_mass` 
 **It fails when:** An input is not finite, a capacity is not greater than 0, a conductance is below 0, or `dt` is below 0. It also fails when a node has no path to the outside, or a result is not finite.
 **Method:** It uses the exact solution of the two linked equations over the step.
 
+## Native Ada stack functions
+
+The native Ada power-law package provides both functions for `Float` and `Long_Float`:
+
+- [`neutral_level`](../ada.md#neutral_level): `F32_Power_Law.Power_Law.Neutral_Level` and `F64_Power_Law.Power_Law.Neutral_Level` find the height where inside and outside pressures are equal.
+- [`stack_flows`](../ada.md#stack_flows): `F32_Power_Law.Power_Law.Stack_Flows` and `F64_Power_Law.Power_Law.Stack_Flows` give each opening's flow and the total inflow.
+
+The linked Ada entries give the inputs, units, limits, errors and checked examples.
+
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

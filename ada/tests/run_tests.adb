@@ -11,6 +11,7 @@ with Daily_Fit_Tests;
 with Doc_Tests;
 with Infil_Monthly_Tests;
 with Power_Law_Tests;
+with Neutral_Level_Tests;
 with Rc_Tests;
 with Sine_Series_Tests;
 with Ada.Strings.Fixed;
@@ -242,6 +243,13 @@ procedure Run_Tests is
       Sine_Series_Tests.Properties;
    end Test_Sine_Series;
 
+   procedure Test_Neutral_Level (F : in out Fixture) is
+      pragma Unreferenced (F);
+   begin
+      Neutral_Level_Tests.Replay;
+      Neutral_Level_Tests.Properties;
+   end Test_Neutral_Level;
+
    procedure Test_Docs (F : in out Fixture) is
       pragma Unreferenced (F);
    begin
@@ -273,6 +281,7 @@ procedure Run_Tests is
       S.Add_Test (Caller.Create ("Rc1 and rc2", Test_Rc'Unrestricted_Access));
       S.Add_Test (Caller.Create ("Sine and series", Test_Sine_Series'Unrestricted_Access));
       S.Add_Test (Caller.Create ("Ada page, example and Alire fields", Test_Docs'Unrestricted_Access));
+      S.Add_Test (Caller.Create ("Neutral level and stack flows", Test_Neutral_Level'Unrestricted_Access));
       return S;
    end Suite;
 
