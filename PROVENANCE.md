@@ -39,8 +39,8 @@ Each citation has a locator (`missing` in every row) and a `read` value. `none` 
 | Daily degree days | [spec/daily.yaml](https://github.com/ricemath/ricemath-energy-basic/blob/main/spec/daily.yaml) | UK Met Office degree-day equations; CIBSE TM41, *Degree-days: theory and application* | missing | none |
 | Hourly sums | [spec/series.yaml](https://github.com/ricemath/ricemath-energy-basic/blob/main/spec/series.yaml) | UK Met Office degree-day equations | missing | none |
 | Sine degree days | [spec/sine.yaml](https://github.com/ricemath/ricemath-energy-basic/blob/main/spec/sine.yaml) | Baskerville, G. L. and Emin, P. (1969); Allen, J. C. (1976) | missing | none |
-| Monthly degree days | [spec/monthly.yaml](https://github.com/ricemath/ricemath-energy-basic/blob/main/spec/monthly.yaml) | Erbs, D. G., Klein, S. A. and Beckman, W. A. (1983); Duffie, J. A. and Beckman, W. A., *Solar Engineering of Therma <<cut 31 chars by kit>>
-| Infiltration | [spec/infiltration.yaml](https://github.com/ricemath/ricemath-energy-basic/blob/main/spec/infiltration.yaml) | Sherman, M. H. and Grimsrud, D. T. (1980); ASHRAE Handbook, *Fundamentals*, chapter on ventilation and infiltrat <<cut 22 chars by kit>>
+| Monthly degree days | [spec/monthly.yaml](https://github.com/ricemath/ricemath-energy-basic/blob/main/spec/monthly.yaml) | Erbs, D. G., Klein, S. A. and Beckman, W. A. (1983); Duffie, J. A. and Beckman, W. A., *Solar Engineering of Thermal Processes* | missing | none |
+| Infiltration | [spec/infiltration.yaml](https://github.com/ricemath/ricemath-energy-basic/blob/main/spec/infiltration.yaml) | Sherman, M. H. and Grimsrud, D. T. (1980); ASHRAE Handbook, *Fundamentals*, chapter on ventilation and infiltration | missing | none |
 | Flow superposition | [spec/power_law.yaml](https://github.com/ricemath/ricemath-energy-basic/blob/main/spec/power_law.yaml) | Walker, I. S. and Wilson, D. J. (1998); orifice and power-law relations | missing | none |
 | Blower-door regression | [spec/fit.yaml](https://github.com/ricemath/ricemath-energy-basic/blob/main/spec/fit.yaml) | ASTM E779 and ISO 9972, fan pressurization test context; no claim of standards compliance | missing | none |
 | Balance and energy | [spec/balance.yaml](https://github.com/ricemath/ricemath-energy-basic/blob/main/spec/balance.yaml) | degree-day energy mathematics | missing | none |
@@ -49,5 +49,3 @@ Each citation has a locator (`missing` in every row) and a `read` value. `none` 
 | Sine cutoffs | [spec/sine_cutoff.yaml](https://github.com/ricemath/ricemath-energy-basic/blob/main/spec/sine_cutoff.yaml) | supplied equations, no source text read | missing | none |
 
 The validation tools mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause) are in the table above. Their spec entries also say `read: none`; their locators describe validation routes.
-
-KIT NOTE, NOT FILE CONTENT: this output was shortened by the kit; the file on disk is whole; show a part with sed -n A,Bp FILE (kit removed 5 bytes)
