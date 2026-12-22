@@ -49,4 +49,3 @@ Each citation has a locator (`missing` in every row) and a `read` value. `none` 
 | Sine cutoffs | [spec/sine_cutoff.yaml](https://github.com/ricemath/ricemath-energy-basic/blob/main/spec/sine_cutoff.yaml) | supplied equations, no source text read | missing | none |
 
 The validation tools mpmath 1.4.1, numpy 2.5.5 and scipy 1.18.1 (BSD-3-Clause) are in the table above. Their spec entries also say `read: none`; their locators describe validation routes.
-| https://raw.githubusercontent.com/ricemath/ricemath-roots/15fc77b485c44db343662499f8178473234f911f/docs/ci-template.md | 2026-12-22 | fd27fba2d1f377fa133f9e04ce338f3efc3375f7e29fa2ee2d6e354e838ae625 | docs/sources/ci-template/ci-template.md |
