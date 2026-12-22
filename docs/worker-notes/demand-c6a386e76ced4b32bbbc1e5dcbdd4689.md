@@ -18,3 +18,4 @@ Added a negative-count guard before converting Java long search counts to C size
 The full gate has passed Rust host/no_std, ARM64, documentation and microcontroller checks; continuing through Java and all existing language checks.
 All Java gate checks passed; the full gate continues through the existing language checks. No further source changes are needed at this point.
 All Java gate checks passed; the full gate continues through the existing language checks. No further source changes are needed at this point.
+The full gate exposed two pre-existing Python import-order lint failures. Applied import-only fixes in the allowed python/ scope; the complete Python lint and formatting checks now pass.
