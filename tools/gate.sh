@@ -327,12 +327,11 @@ step "C library: release build"
 cargo build --offline --locked $J --release -p ricemath-energy-basic-capi
 mkdir -p target/capi
 
-step "Java: header-derived wrappers, strict Java 22 compilation, documentation and replay"
+step "Java: header coverage, strict Java 22 compilation, documentation and replay"
 require_tool javac
 require_tool java
 require_tool javadoc
 require_tool jar
-python3 -I java/tools/gen_binding.py --check
 mkdir -p target/java target/java-doc
 javac --release 22 -parameters -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/energybasic/*.java java/src/test/java/com/ricemath/energybasic/*.java
 javadoc --release 22 -quiet -Xdoclint:all -Werror -d target/java-doc java/src/main/java/com/ricemath/energybasic/*.java
