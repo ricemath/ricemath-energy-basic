@@ -89,6 +89,7 @@ Records are nested in `EnergyBasic`. Their fields follow the C header order.
 `FiveROneCInput` has `tSup`, `tExt`, `phiAir`, `phiSurface`, `phiMass`.
 `FiveROneCState` has `massEnd`, `massMean`, `surface`, `air`.
 Regression and variable-base methods return records with the named scalar outputs.
+The C input names in the descriptions below use underscores; the Java signatures give their camel-case names.
 Array results use caller-provided output arrays, which the method fills.
 A partial result is copied back if the C method writes part of a buffer before an error.
 
@@ -452,7 +453,9 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 Reads matching temperature and energy slices; writes intercept, slope and R squared.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `tMean`: mean temperatures in one temperature unit. `energy`: energy for each matching temperature, in one energy unit. `base`: base temperature in the same temperature unit. `kind`: 0 for heating or 1 for cooling.
+
+**Result:** A record with intercept (energy), slope (energy per degree day), and dimensionless rSquared.
 
 ### variableBaseFit
 
@@ -460,7 +463,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 Reads matching temperature and energy slices; writes base, intercept, slope and R squared.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `tMean`: mean temperatures in one temperature unit. `energy`: energy for each matching temperature, in one energy unit. `kind`: 0 for heating or 1 for cooling. `baseLo`: lower base temperature for the search. `baseHi`: upper base temperature for the search. `steps`: positive number of search intervals.
+
+**Result:** A record with baseOut (temperature), intercept (energy), slope (energy per degree day), and dimensionless rSquared.
 
 ### achFromDecaySeries
 
@@ -468,7 +473,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 Reads matching time and concentration slices; writes the decay rate per time unit.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `times`: measurement times in one time unit. `conc`: concentrations at those times, in one concentration unit. `cOut`: background concentration in that same unit.
+
+**Result:** The decay rate per input time unit, from a concentration series.
 
 ### degreeDaysHitchinMonths
 
@@ -476,7 +483,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 Reads n pairs [mean temperature, days]; writes their Hitchin degree-day sum.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `months`: flat pairs of mean temperature and number of days. `base`: base temperature in the same temperature unit. `k`: positive Hitchin coefficient, inverse temperature units. `kind`: 0 for heating or 1 for cooling.
+
+**Result:** The sum of the monthly degree days, in temperature days.
 
 ### cddSingleSineHorizontal
 
@@ -484,7 +493,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 Cooling degree days with the temperature capped at `upper` (horizontal cutoff). One temperature unit throughout; the result is in degree days.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `tMin`: daily minimum temperature. `tMax`: daily maximum temperature, at least the minimum. `base`: base temperature in the same temperature unit. `upper`: upper temperature cutoff, at least the base temperature.
+
+**Result:** Degree days, in the input temperature unit times days.
 
 ### cddSingleSineVertical
 
@@ -492,7 +503,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 Cooling degree days with no contribution while temperature exceeds `upper`. One temperature unit throughout; the result is in degree days.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `tMin`: daily minimum temperature. `tMax`: daily maximum temperature, at least the minimum. `base`: base temperature in the same temperature unit. `upper`: upper temperature cutoff, at least the base temperature.
+
+**Result:** Degree days, in the input temperature unit times days.
 
 ### cddDoubleSineHorizontal
 
@@ -500,7 +513,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 Mean of horizontal cutoffs for `(t_min, t_max)` and `(t_min_next, t_max)`. One temperature unit throughout; the result is in degree days.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `tMin`: daily minimum temperature. `tMax`: daily maximum temperature, at least the minimum. `tMinNext`: next day's minimum temperature, no greater than the maximum. `base`: base temperature in the same temperature unit. `upper`: upper temperature cutoff, at least the base temperature.
+
+**Result:** Degree days, in the input temperature unit times days.
 
 ### cddDoubleSineVertical
 
@@ -508,7 +523,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 Mean of vertical cutoffs for `(t_min, t_max)` and `(t_min_next, t_max)`. One temperature unit throughout; the result is in degree days.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `tMin`: daily minimum temperature. `tMax`: daily maximum temperature, at least the minimum. `tMinNext`: next day's minimum temperature, no greater than the maximum. `base`: base temperature in the same temperature unit. `upper`: upper temperature cutoff, at least the base temperature.
+
+**Result:** Degree days, in the input temperature unit times days.
 
 ### hddSingleTriangle
 
@@ -516,7 +533,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 See the core `hdd_single_triangle` contract.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `tMin`: daily minimum temperature. `tMax`: daily maximum temperature, at least the minimum. `base`: base temperature in the same temperature unit.
+
+**Result:** Degree days, in the input temperature unit times days.
 
 ### hddDoubleTriangle
 
@@ -524,7 +543,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 See the core `hdd_double_triangle` contract.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `tMin`: daily minimum temperature. `tMax`: daily maximum temperature, at least the minimum. `tMinNext`: next day's minimum temperature, no greater than the maximum. `base`: base temperature in the same temperature unit.
+
+**Result:** Degree days, in the input temperature unit times days.
 
 ### cddSingleTriangle
 
@@ -532,7 +553,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 See the core `cdd_single_triangle` contract.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `tMin`: daily minimum temperature. `tMax`: daily maximum temperature, at least the minimum. `base`: base temperature in the same temperature unit.
+
+**Result:** Degree days, in the input temperature unit times days.
 
 ### cddDoubleTriangle
 
@@ -540,7 +563,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 See the core `cdd_double_triangle` contract.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `tMin`: daily minimum temperature. `tMax`: daily maximum temperature, at least the minimum. `tMinNext`: next day's minimum temperature, no greater than the maximum. `base`: base temperature in the same temperature unit.
+
+**Result:** Degree days, in the input temperature unit times days.
 
 ### achFromDecay
 
@@ -548,7 +573,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 See the core `ach_from_decay` contract.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `c0`: initial concentration. `c1`: final concentration, in the same units as the initial concentration. `cOut`: background concentration in that same unit. `dt`: elapsed time in the time unit used for the model.
+
+**Result:** The decay rate per input time unit. Multiply by 3600 for a rate per hour if dt is in seconds.
 
 ### achFromConstantInjection
 
@@ -556,7 +583,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 See the core `ach_from_constant_injection` contract.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `rate`: tracer injection rate, in concentration times volume per time. `conc`: concentrations at those times, in one concentration unit. `cOut`: background concentration in that same unit. `volume`: space volume in the injection rate's volume unit.
+
+**Result:** The air replacement rate per input time unit.
 
 ### hddMonthlyHitchin
 
@@ -564,7 +593,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 See the core `hdd_monthly_hitchin` contract.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `tMean`: mean temperatures in one temperature unit. `base`: base temperature in the same temperature unit. `k`: positive Hitchin coefficient, inverse temperature units. `days`: number of days in the month.
+
+**Result:** Heating degree days for the month, in temperature days.
 
 ### cddMonthlyHitchin
 
@@ -572,7 +603,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 See the core `cdd_monthly_hitchin` contract.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `tMean`: mean temperatures in one temperature unit. `base`: base temperature in the same temperature unit. `k`: positive Hitchin coefficient, inverse temperature units. `days`: number of days in the month.
+
+**Result:** Cooling degree days for the month, in temperature days.
 
 ### iso137905r1cStepCn
 
@@ -580,7 +613,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 Returns the decoded error category or its C name.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `building`: FiveROneC record of conductances and heat capacity (W/K and J/K, for example). `dt`: elapsed time in the time unit used for the model. `mass`: initial mass temperature. `input`: FiveROneCInput record of temperatures and heat flows (K and W, for example).
+
+**Result:** A FiveROneCState record with end and mean mass temperatures, surface temperature and air temperature.
 
 ### iso137905r1cStepExact
 
@@ -588,7 +623,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 Returns the decoded error category or its C name.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `building`: FiveROneC record of conductances and heat capacity (W/K and J/K, for example). `dt`: elapsed time in the time unit used for the model. `mass`: initial mass temperature. `input`: FiveROneCInput record of temperatures and heat flows (K and W, for example).
+
+**Result:** A FiveROneCState record with end and mean mass temperatures, surface temperature and air temperature.
 
 ### iso137905r1cDemandCn
 
@@ -596,7 +633,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 Returns the decoded error category or its C name.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `building`: FiveROneC record of conductances and heat capacity (W/K and J/K, for example). `dt`: elapsed time in the time unit used for the model. `mass`: initial mass temperature. `input`: FiveROneCInput record of temperatures and heat flows (K and W, for example). `setAir`: wanted air temperature.
+
+**Result:** The extra heat flow needed for the wanted air temperature, in power units.
 
 ### iso13790GainSplit
 
@@ -604,7 +643,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 Splits internal and solar gains into the air, surface and mass shares.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `phiInt`: internal heat gains in power units. `phiSol`: solar heat gains in the same power unit. `airFraction`: dimensionless share of internal gains sent to air. `aM`: effective mass area in one area unit. `aT`: total internal area in the same area unit. `hW`: window conductance in power per temperature unit. `hSurface`: surface heat-transfer coefficient in power per area per temperature unit. `out`: writable output array; see the result description below.
+
+**Result:** Writes air, surface and mass gain shares into out[0], out[1] and out[2], in power units.
 
 ### rcNetworkSteady
 
@@ -612,7 +653,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 Steady node temperatures of an N-node network.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `capacitance`: node heat capacities, positive, in energy per temperature unit. `gOut`: nonnegative node-to-outside conductances, in power per temperature unit. `g`: symmetric row-major conductance matrix with zero diagonal; for stack methods, gravitational acceleration. `tOut`: outside temperature, or time-ordered outside temperatures for a simulation; stack methods require an absolute temperature. `heat`: heat flows to the nodes, in power units. `out`: writable output array; see the result description below.
+
+**Result:** Writes steady node temperatures into the first n elements of out.
 
 ### rcNetworkTimeConstants
 
@@ -620,7 +663,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 Time constants of an N-node network.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `capacitance`: node heat capacities, positive, in energy per temperature unit. `gOut`: nonnegative node-to-outside conductances, in power per temperature unit. `g`: symmetric row-major conductance matrix with zero diagonal; for stack methods, gravitational acceleration. `out`: writable output array; see the result description below.
+
+**Result:** Writes n time constants into out, in the model's time unit.
 
 ### rcNetworkStepExact
 
@@ -628,7 +673,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 Exact step of an N-node network.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `capacitance`: node heat capacities, positive, in energy per temperature unit. `gOut`: nonnegative node-to-outside conductances, in power per temperature unit. `g`: symmetric row-major conductance matrix with zero diagonal; for stack methods, gravitational acceleration. `dt`: elapsed time in the time unit used for the model. `state`: initial node temperatures, in node order. `tOut`: outside temperature, or time-ordered outside temperatures for a simulation; stack methods require an absolute temperature. `heat`: heat flows to the nodes, in power units. `out`: writable output array; see the result description below.
+
+**Result:** Writes node temperatures after dt into the first n elements of out.
 
 ### rcNetworkStepCn
 
@@ -636,7 +683,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 Crank-Nicolson step of an N-node network.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `capacitance`: node heat capacities, positive, in energy per temperature unit. `gOut`: nonnegative node-to-outside conductances, in power per temperature unit. `g`: symmetric row-major conductance matrix with zero diagonal; for stack methods, gravitational acceleration. `dt`: elapsed time in the time unit used for the model. `state`: initial node temperatures, in node order. `tOut`: outside temperature, or time-ordered outside temperatures for a simulation; stack methods require an absolute temperature. `heat`: heat flows to the nodes, in power units. `out`: writable output array; see the result description below.
+
+**Result:** Writes Crank-Nicolson node temperatures after dt into the first n elements of out.
 
 ### windSpeedPowerLaw
 
@@ -644,7 +693,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 Returns the core `wind_speed_power_law` result in caller units.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `speedRef`: wind speed at the reference height, in length per time. `zRef`: reference height in one length unit. `z`: wanted height in the same length unit. `alpha`: dimensionless power-law wind exponent.
+
+**Result:** The wind speed at z, in the reference speed unit.
 
 ### windSpeedLogLaw
 
@@ -652,7 +703,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 Returns the core `wind_speed_log_law` result in caller units.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `speedRef`: wind speed at the reference height, in length per time. `zRef`: reference height in one length unit. `z`: wanted height in the same length unit. `z0`: roughness length in the same length unit as the heights.
+
+**Result:** The wind speed at z, in the reference speed unit.
 
 ### windSpeedSite
 
@@ -660,7 +713,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 Returns the core `wind_speed_site` result in caller units.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `speedMet`: wind speed at the weather station. `zMet`: measurement height at the weather station. `alphaMet`: dimensionless wind exponent at the weather station. `deltaMet`: boundary-layer height at the weather station. `z`: wanted height in the same length unit. `alpha`: dimensionless power-law wind exponent. `delta`: boundary-layer height at the site, in the same length unit as all heights.
+
+**Result:** The site wind speed at z, in the weather station speed unit.
 
 ### windPressureAtHeight
 
@@ -668,7 +723,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 Returns the core `wind_pressure_at_height` result in caller units.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `rho`: air density, for example kg/m³. `cp`: dimensionless wind pressure coefficient. `speedRef`: wind speed at the reference height, in length per time. `zRef`: reference height in one length unit. `z`: wanted height in the same length unit. `alpha`: dimensionless power-law wind exponent.
+
+**Result:** Wind pressure at z; kg/m³ and m/s give Pa.
 
 ### neutralLevel
 
@@ -676,7 +733,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 Returns the core `neutral_level` result; lengths count records.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `leaks`: flat triples of height, nonnegative flow coefficient and flow exponent. `rhoOut`: outside air density, for example kg/m³. `g`: symmetric row-major conductance matrix with zero diagonal; for stack methods, gravitational acceleration. `tIn`: absolute inside temperature, in the same unit as tOut. `tOut`: outside temperature, or time-ordered outside temperatures for a simulation; stack methods require an absolute temperature.
+
+**Result:** The neutral pressure height, in the leak height unit.
 
 ### degreeDaysFromBins
 
@@ -684,7 +743,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 Returns the core `degree_days_from_bins` result; lengths count records.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `binTemps`: temperature represented by each bin. `hours`: number of hours in each matching bin, nonnegative. `base`: base temperature in the same temperature unit. `kind`: 0 for heating or 1 for cooling.
+
+**Result:** Degree days from bin temperatures and hours, in temperature days.
 
 ### binEnergy
 
@@ -692,7 +753,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 Returns the core `bin_energy` result; lengths count records.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `binTemps`: temperature represented by each bin. `hours`: number of hours in each matching bin, nonnegative. `ua`: heat-loss coefficient, in power per temperature unit. `balance`: balance temperature in the bin temperature unit. `efficiency`: positive dimensionless efficiency.
+
+**Result:** Energy over the bins; W/K and temperature hours give Wh.
 
 ### rc1Simulate
 
@@ -700,7 +763,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 Calls core `rc1_simulate`; output buffers follow core write semantics; lengths count records.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `r`: positive thermal resistance, in temperature per power unit. `c`: positive heat capacity, in energy per temperature unit. `dt`: elapsed time in the time unit used for the model. `t0`: initial node temperature. `tOut`: outside temperature, or time-ordered outside temperatures for a simulation; stack methods require an absolute temperature. `q`: time-ordered heat input, in power units. `out`: writable output array; see the result description below.
+
+**Result:** Writes one end temperature per input step into out. All input and output series must have matching lengths.
 
 ### rc1HeatForSetpoints
 
@@ -708,7 +773,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 Calls core `rc1_heat_for_setpoints`; output buffers follow core write semantics; lengths count records.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `r`: positive thermal resistance, in temperature per power unit. `c`: positive heat capacity, in energy per temperature unit. `dt`: elapsed time in the time unit used for the model. `t0`: initial node temperature. `tOut`: outside temperature, or time-ordered outside temperatures for a simulation; stack methods require an absolute temperature. `tSet`: wanted temperatures at the end of each time step. `out`: writable output array; see the result description below.
+
+**Result:** Writes one heat flow per step into out, in power units. All series must have matching lengths.
 
 ### temperatureBins
 
@@ -716,7 +783,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 Calls core `temperature_bins`; output buffers follow core write semantics; lengths count records.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `temps`: hourly temperatures in one temperature unit. `lowest`: lower edge of the first temperature bin. `width`: positive temperature width of each bin. `out`: writable output array; see the result description below.
+
+**Result:** Adds one hour per temperature to the appropriate bin in out. Initialize out to nonnegative hours; use zeros for a new count.
 
 ### stackFlows
 
@@ -724,7 +793,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 Calls core `stack_flows`; output buffers follow core write semantics; lengths count records.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `leaks`: flat triples of height, nonnegative flow coefficient and flow exponent. `rhoOut`: outside air density, for example kg/m³. `g`: symmetric row-major conductance matrix with zero diagonal; for stack methods, gravitational acceleration. `tIn`: absolute inside temperature, in the same unit as tOut. `tOut`: outside temperature, or time-ordered outside temperatures for a simulation; stack methods require an absolute temperature. `out`: writable output array; see the result description below.
+
+**Result:** Returns total inflow in volume per time and writes each signed leak flow into out. The output needs one element per leak.
 
 ### twoNodeSimulate
 
@@ -732,7 +803,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 Calls core `two_node_simulate`; output buffers follow core write semantics; lengths count records.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `net`: TwoNode record of two heat capacities and three conductances. `dt`: elapsed time in the time unit used for the model. `state`: initial node temperatures, in node order. `tOut`: outside temperature, or time-ordered outside temperatures for a simulation; stack methods require an absolute temperature. `qAir`: time-ordered heat input to the air node, in power units. `qMass`: time-ordered heat input to the mass node, in power units. `out`: writable output array; see the result description below.
+
+**Result:** Writes end temperatures as flat air/mass pairs in out. The output needs twice the number of time steps; all input series must match.
 
 ### version
 
@@ -740,7 +813,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 Returns the library version text.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** None.
+
+**Result:** The C library version string. It has no inputs and no physical units.
 
 ### errorKind
 
@@ -748,7 +823,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 Returns the decoded error category or its C name.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `code`: C error-detail code, dimensionless.
+
+**Result:** The Kind enum for the C detail code; zero gives OK. No physical units apply.
 
 ### errorKindName
 
@@ -756,7 +833,9 @@ Inputs use the units and flat array order described above. The result is in the 
 
 Returns the decoded error category or its C name.
 
-Inputs use the units and flat array order described above. The result is in the same consistent units.
+**Inputs:** `code`: C error-detail code, dimensionless.
+
+**Result:** The C error-category name string, such as invalid_input. No physical units apply.
 
 ## Release notes
 

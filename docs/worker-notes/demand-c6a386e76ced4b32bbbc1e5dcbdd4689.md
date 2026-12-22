@@ -9,3 +9,4 @@ All 139 header entries now have Java methods; added native loading, error-detail
 Coverage, error recovery, four-thread calls and warning-free javadoc passed. Added exhaustive native-stream replay and wired Java checks and page navigation into the gate.
 The first full gate failed because prerequisite regression mocks lack Java tools; moved mandatory Java tool checks to the Java gate step, preserving the existing prerequisite contract.
 The gate prerequisite suite now passes all 129 cases; fixed a page-checker line-length regression found by repository lint. Java replay already passes all 13,676 rows, including 5R1C and N-node models.
+Expanded user documentation with per-input meanings and physical units for the additional C functions; checking the full gate while tightening the executable documentation tests.
