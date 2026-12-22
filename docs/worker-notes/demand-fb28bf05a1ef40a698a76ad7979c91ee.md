@@ -14,3 +14,4 @@ The first gate stopped at test_wheels_workflow_maturin_no_publish: it still expe
 The focused packaging check exposed an incorrect native-command assertion in my update. Corrected it to check both existing maturin commands; all three packaging tests now pass. The second gate is still before the Python tests.
 Focused packaging tests pass (3 tests, 0.06 s). Waiting for the full gate rerun; the provenance base comparison remains clean.
 The gate rerun has passed core, SIMD, no_std, C, and WebAssembly checks again. No workflow or library implementation change was needed for the retained finding.
+The gate is running the Python package tests. Its Ruff step still reports the two pre-existing import-order findings, outside the workflow test update; no lint configuration was changed.
