@@ -19,7 +19,7 @@ LANGUAGES = (
     + BASE + "python/README.md) | [JavaScript and TypeScript](" + BASE + "wasm/js/README.md) | [C]("
     + BASE + "docs/c-api.md) | [R](" + BASE
     + "r/README.md) | [Perl](" + BASE
-    + "docs/perl.md) | [Java (under construction)](" + UC + "java) | [Ada]("
+    + "docs/perl.md) | [Java](" + BASE + "java/README.md) | [Ada]("
     + BASE + "docs/ada.md) | [Kotlin (under construction)](" + UC + "kotlin) | [Fortran (under "
     "construction)](" + UC + "fortran) | [MATLAB and Octave](" + BASE
     + "docs/matlab.md) | [C# and .NET (under construction)](" + UC + "csharp) | [Excel](" + BASE
@@ -39,7 +39,7 @@ BANNED = (
     "factory-progress", "dev-0", "PLAN.md", "mutants", "lint standard", "fixture", "route O",
     "route X", "not yet published", "names no overlap",
 )
-PAGES = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md")
+PAGES = ("README.md", "python/README.md", "wasm/js/README.md", "go/README.md", "r/README.md", "java/README.md")
 PAGE_GLOBS = ("docs/*.md", "docs/pages/*.md")
 PLAIN = "**In plain words:**"
 SPECIAL = ("functions.md", "under-construction.md")
