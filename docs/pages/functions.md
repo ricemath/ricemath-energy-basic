@@ -173,20 +173,6 @@ Every function works in one consistent set of units. The library does not conver
 **It fails when:** An input is not finite, `c` is below 0, or `n` is not in the range 0 to 1 (0 excluded). It also fails when the flow is too large to hold.
 **Method:** It raises the size of the pressure difference to the power `n` and multiplies by `c`.
 
-### neutral_level
-**In plain words:** Finds the height where the pressure inside equals the pressure outside. Give it the heights and flow laws of the openings in one zone.
-**Inputs:** Openings `(z, c, n)`, density, gravity and indoor and outdoor absolute temperatures. Heights must be finite, coefficients at least 0, and exponents greater than 0 and at most 1. The scalar inputs must be finite and greater than 0.
-**Result:** Neutral height in the height unit of the openings. With SI inputs, it is in m.
-**It fails when:** An input is invalid, the opening list is empty, no opening is active, the temperatures or heights are equal, or arithmetic overflows.
-**Languages:** Native Ada: `F32_Power_Law.Power_Law.Neutral_Level` and `F64_Power_Law.Power_Law.Neutral_Level`. See [Ada inputs and example](../ada.md#neutral_level).
-
-### stack_flows
-**In plain words:** Finds the air flow through each opening from the stack effect. It also gives the total air flow into the zone.
-**Inputs:** The inputs of `neutral_level`, followed by caller storage for one flow per opening.
-**Result:** Positive total inflow and outward-positive flows per opening. For SI coefficients, flows are in m³/s. Extra output slots keep their values.
-**It fails when:** A neutral-level input is invalid, the output is too short, there is no unique neutral level, or arithmetic overflows. A flow failure can leave a written prefix.
-**Languages:** Native Ada: `F32_Power_Law.Power_Law.Stack_Flows` and `F64_Power_Law.Power_Law.Stack_Flows`. See [Ada inputs and example](../ada.md#stack_flows).
-
 ### leakage_area
 **In plain words:** Tells you the size of one hole that leaks as much air as all the gaps of a building, when you know the coefficient and exponent of the building. Use it to state the leakage of a building as one area.
 **Inputs:** `c` (flow coefficient, at least 0), `n` (exponent, greater than 0 and at most 1), `dp_ref` (reference pressure difference, greater than 0, for example 4 Pa), `rho` (air density, greater than 0) and `cd` (discharge coefficient, greater than 0; use 1 for an effective leakage area).
@@ -326,6 +312,16 @@ The three two-node functions use a `TwoNode` value. It has `c_air` and `c_mass` 
 **Result:** A pair `[air, mass]` of temperatures at the end of the step.
 **It fails when:** An input is not finite, a capacity is not greater than 0, a conductance is below 0, or `dt` is below 0. It also fails when a node has no path to the outside, or a result is not finite.
 **Method:** It uses the exact solution of the two linked equations over the step.
+
+## Native Ada stack functions
+
+The native Ada power-law package provides both functions for `Float` and `Long_Float`:
+
+- [`neutral_level`](../ada.md#neutral_level): `F32_Power_Law.Power_Law.Neutral_Level` and `F64_Power_Law.Power_Law.Neutral_Level` find the height where inside and outside pressures are equal.
+- [`stack_flows`](../ada.md#stack_flows): `F32_Power_Law.Power_Law.Stack_Flows` and `F64_Power_Law.Power_Law.Stack_Flows` give each opening's flow and the total inflow.
+
+The linked Ada entries give the inputs, units, limits, errors and checked examples.
+
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
