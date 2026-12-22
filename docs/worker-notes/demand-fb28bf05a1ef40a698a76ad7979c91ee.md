@@ -12,3 +12,4 @@ WebAssembly replay passed 13,676 rows with equal bits. Ruff reported two existin
 - 2026-12-22T18:59:31Z launcher: no commit for 60 s; 424 s elapsed. Files changed so far: PROVENANCE.md, docs/worker-notes/demand-fb28bf05a1ef40a698a76ad7979c91ee.md.
 The first gate stopped at test_wheels_workflow_maturin_no_publish: it still expected the replaced maturin action and old matrix. Updated only those obsolete workflow assertions under task step 3; running its focused tests and then the gate again.
 The focused packaging check exposed an incorrect native-command assertion in my update. Corrected it to check both existing maturin commands; all three packaging tests now pass. The second gate is still before the Python tests.
+Focused packaging tests pass (3 tests, 0.06 s). Waiting for the full gate rerun; the provenance base comparison remains clean.
