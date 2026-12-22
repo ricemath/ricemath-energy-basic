@@ -19,3 +19,4 @@ Python package tests passed: 318 passed and 1 skipped. The gate is building and 
 Installed-wheel replay passed all 11 tests; PyO3 checks passed all 7 tests. The gate is running Go and the remaining binding checks.
 Go lint reported zero issues, race tests passed, and the gate is cross-compiling the Go module. The correction remains limited to provenance restoration and obsolete wheel-workflow assertions.
 The gate stopped when the bounded git wrapper corrupted git archive output used by the standalone Go-module check. Rerunning the unchanged gate with /usr/bin first in PATH so its read-only git archive uses system git.
+The gate rerun uses system git to preserve archive bytes. Earlier completed checks include Python packaging, installed-wheel replay, PyO3 tests, and Go race tests.
