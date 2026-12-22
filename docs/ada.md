@@ -1484,6 +1484,133 @@ R : constant F64_Sine_Series.Sine.Result := F64_Sine_Series.Sine.Cdd_Double_Sine
   (T_Min => 2.0, T_Max => 10.0, T_Min_Next => 4.0, Base => 15.5, Upper => 25.0);
 ```
 
+## RC network functions
+
+Use `F64_Rc_Network.Net` for `Long_Float` or `F32_Rc_Network.Net` for `Float`.
+`Network` holds up to eight nodes. Capacitances are in J/K and conductances are in W/K.
+`Vector_Result` holds `Count`, `Values` and `Error`; check `Error.Kind` before using the values.
+The examples below use this one-node network:
+
+```ada
+package N renames F64_Rc_Network.Net;
+Net : constant N.Network :=
+  (Count => 1, Capacitance => [1 => 1000.0, others => 0.0],
+   G_Out => [1 => 10.0, others => 0.0], G => [others => [others => 0.0]]);
+Heat : constant N.Vector := [1 => 100.0, others => 0.0];
+State : constant N.Vector := [others => 20.0];
+```
+
+### Network_Steady
+
+**Ada call:** `Generic_Rc_Network.Steady` gives steady node temperatures.
+Units: `T_Out` and the result are temperatures; `Heat` is in W.
+A node without a path outside gives `No_Value`.
+
+**Example:**
+
+```ada
+R : constant N.Vector_Result := N.Steady (Net, 10.0, Heat);
+```
+
+### Network_Time_Constants
+
+**Ada call:** `Generic_Rc_Network.Time_Constants` gives the time constants, longest first.
+Units: the result values are in s.
+
+**Example:**
+
+```ada
+R : constant N.Vector_Result := N.Time_Constants (Net);
+```
+
+### Network_Step_Exact
+
+**Ada call:** `Generic_Rc_Network.Step_Exact` advances the node temperatures exactly.
+Units: `Dt` is a nonnegative time in s, `State` and `T_Out` are temperatures, and `Heat` is in W.
+A node may have no path outside.
+
+**Example:**
+
+```ada
+R : constant N.Vector_Result := N.Step_Exact (Net, 60.0, State, 10.0, Heat);
+```
+
+### Network_Step_Cn
+
+**Ada call:** `Generic_Rc_Network.Step_Cn` advances the node temperatures with Crank-Nicolson.
+Units and inputs are the same as `Step_Exact`.
+
+**Example:**
+
+```ada
+R : constant N.Vector_Result := N.Step_Cn (Net, 60.0, State, 10.0, Heat);
+```
+
+## Five-resistance thermal model
+
+Use `F64_Iso13790.Model` for `Long_Float` or `F32_Iso13790.Model` for `Float`.
+Building conductances are in W/K and `C_M` is in J/K. Input heat flows are in W.
+Check the result's `Error.Kind` before using its values.
+The step examples use these caller-supplied coefficients and inputs:
+
+```ada
+package M renames F64_Iso13790.Model;
+B : constant M.Building :=
+  (H_Ve => 10.0, H_Is => 20.0, H_W => 10.0,
+   H_Ms => 30.0, H_Em => 10.0, C_M => 10000.0);
+Item : constant M.Input :=
+  (T_Sup => 10.0, T_Ext => 10.0, Phi_Air => 100.0,
+   Phi_Surface => 0.0, Phi_Mass => 0.0);
+```
+
+### Model_Step_Cn
+
+**Ada call:** `Generic_Iso13790.Step_Cn` takes one Crank-Nicolson step.
+Units: `Dt` is a nonnegative time in s and `Mass` is the starting mass temperature.
+The result gives the end and mean mass temperatures, surface temperature and air temperature.
+`Invalid_Input` names the first bad field; overflow gives `No_Value`.
+
+**Example:**
+
+```ada
+R : constant M.State_Result := M.Step_Cn (B, 60.0, 20.0, Item);
+```
+
+### Model_Step_Exact
+
+**Ada call:** `Generic_Iso13790.Step_Exact` solves the mass-node equation exactly.
+Units, inputs and errors are the same as `Step_Cn`.
+
+**Example:**
+
+```ada
+R : constant M.State_Result := M.Step_Exact (B, 60.0, 20.0, Item);
+```
+
+### Model_Demand_Cn
+
+**Ada call:** `Generic_Iso13790.Demand_Cn` gives the extra air-node heat that reaches `Set_Air` in one Crank-Nicolson step.
+Units: the result is in W; `Set_Air` is a temperature in the same unit as `Mass`.
+
+**Example:**
+
+```ada
+R : constant M.Result := M.Demand_Cn (B, 60.0, 20.0, Item, 21.0);
+```
+
+### Model_Gain_Split
+
+**Ada call:** `Generic_Iso13790.Gain_Split` splits gains between air, surface and mass.
+Units: `Phi_Int`, `Phi_Sol` and the result values are in W; `Air_Fraction` is dimensionless,
+`A_M` and `A_T` are areas in m², and `H_W` and `H_Surface` are in W/K.
+The three result values are ordered air, surface and mass.
+
+**Example:**
+
+```ada
+R : constant M.Triple_Result := M.Gain_Split (100.0, 200.0, 0.5, 50.0, 100.0, 10.0, 20.0);
+```
+
 ## Release notes
 
 - 0.1.1: the first Ada release. It has every scalar function of the Rust crate, the one-node and two-node thermal models, and the degree-day series functions. It does not have the batch functions.
