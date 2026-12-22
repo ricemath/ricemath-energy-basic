@@ -2,6 +2,7 @@
 
 import re
 import sys
+from dataclasses import dataclass, field
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -20,226 +21,250 @@ def record_name(ctype):
     return name[0].upper() + name[1:]
 
 
-STRUCTS = {}
-for ctype, fields in re.findall(
-    r"typedef struct (rm_energybasic_\w+) \{ (.*?) \}", HEADER
-):
-    if "error_detail" not in ctype:
-        STRUCTS[ctype] = re.findall(r"(double|float) (\w+);", fields)
+STRUCTS = {
+    ctype: re.findall(r"(double|float) (\w+);", fields)
+    for ctype, fields in re.findall(
+        r"typedef struct (rm_energybasic_\w+) \{ (.*?) \}", HEADER
+    )
+    if "error_detail" not in ctype
+}
+
+
+def parameters(text):
+    """Parse the header's parameter declarations in argument order."""
+    parsed = []
+    for declaration in text.split(", "):
+        match = re.fullmatch(r"(const )?(\w+) (\*?)(\w+)(?:\[(\d+)\])?", declaration)
+        if not match:
+            raise ValueError(declaration)
+        const, ctype, pointer, name, width = match.groups()
+        parsed.append((bool(const), ctype, bool(pointer or width), name, int(width or 0)))
+    return parsed
+
+
+def documentation(description, signature, result=False):
+    """Render complete parameter and result documentation without repeated prose."""
+    tags = [f"     * @param {name} the {name} input" for _, name in signature]
+    if result:
+        tags.append("     * @return the calculation result")
+    return ["    /** " + description, *tags[:-1], tags[-1] + " */"]
+
+
+def record(ctype, fields):
+    """Render a documented record in C field order."""
+    signature = [(kind, camel(name)) for kind, name in fields]
+    return documentation("C record in header field order.", signature) + [
+        f"    public record {record_name(ctype)}("
+        + ", ".join(kind + " " + name for kind, name in signature) + ") {}"
+    ]
+
+
+@dataclass
+class Binding:
+    """Accumulate one function's signature and ordered native operations."""
+
+    name: str
+    signature: list = field(default_factory=list)
+    setup: list = field(default_factory=list)
+    args: list = field(default_factory=list)
+    layouts: list = field(default_factory=list)
+    finish: list = field(default_factory=list)
+    outputs: list = field(default_factory=list)
+
+    @property
+    def base(self):
+        """Return the shared overload name."""
+        return self.name.removesuffix("_f32")
+
+    @property
+    def num(self):
+        """Return the Java precision type."""
+        return "float" if self.name.endswith("_f32") else "double"
+
+    @property
+    def layout(self):
+        """Return the native precision layout."""
+        return "ValueLayout.JAVA_" + self.num.upper()
+
+    @property
+    def size(self):
+        """Return the native precision width."""
+        return 4 if self.num == "float" else 8
+
+    @property
+    def network(self):
+        """Identify functions with an inferred network size."""
+        return self.base.startswith("rc_network_")
+
+    def scalar(self, ctype, name):
+        """Add a scalar argument and its ABI layout."""
+        kind = {"int32_t": "int", "size_t": "long"}.get(ctype, ctype)
+        self.signature.append((kind, name))
+        if ctype == "size_t":
+            self.setup.append(
+                f'if ({name} < 0) throw new IllegalArgumentException("{name} must not be negative");'
+            )
+        self.args.append(name)
+        self.layouts.append({"int": "ValueLayout.JAVA_INT", "long": "NativeAccess.SIZE_T"}.get(kind, self.layout))
+
+    def struct(self, const, ctype, name):
+        """Marshal a struct input or collect a struct result."""
+        fields = STRUCTS[ctype]
+        if const:
+            self.signature.append((record_name(ctype), name))
+            values = ", ".join(name + "." + camel(n) + "()" for _, n in fields)
+            self.setup.append(
+                f"MemorySegment {name}Memory = NativeAccess.array(arena, new {self.num}[] {{{values}}});"
+            )
+        else:
+            self.allocate(name, len(fields))
+            values = ", ".join(
+                f"{name}Memory.get({self.layout}, {k * self.size})" for k in range(len(fields))
+            )
+            self.outputs.append((record_name(ctype), f"new {record_name(ctype)}({values})", name))
+        self.args.append(name + "Memory")
+
+    def allocate(self, name, count=1):
+        """Allocate native result storage inside the call arena."""
+        self.setup.append(f"MemorySegment {name}Memory = arena.allocate({self.size * count}, {self.size});")
+
+    def buffer(self, const, name, width, sized):
+        """Validate array shapes and marshal an input or output buffer."""
+        self.signature.append((self.num + "[]", name))
+        record_width = {"leaks": 3, "days": 2, "months": 2}.get(name, 1)
+        if name == "out" and self.base == "two_node_simulate":
+            record_width = 2
+        if width:
+            self.setup.append(f'NativeAccess.minimum({name}.length, {width}, "{name}");')
+        if self.network:
+            need = "n * n" if name == "g" else "n"
+            self.setup.append(f'NativeAccess.minimum({name}.length, {need}, "{name}");')
+        if record_width > 1:
+            self.setup.append(f'NativeAccess.multiple({name}.length, {record_width}, "{name}");')
+        self.setup.append(f"MemorySegment {name}Memory = NativeAccess.array(arena, {name});")
+        self.args.append(name + "Memory")
+        if sized:
+            self.args.append(f"(long) ({name}.length / {record_width})")
+            self.layouts.append("NativeAccess.SIZE_T")
+        if not const:
+            self.finish.append(f"NativeAccess.copy({name}Memory, {name});")
+
+    def pointer(self, param, sized):
+        """Dispatch pointer marshalling by the header type and shape."""
+        const, ctype, _, original, width = param
+        name = camel(original)
+        self.layouts.append("ValueLayout.ADDRESS")
+        if ctype in STRUCTS:
+            self.struct(const, ctype, name)
+        elif sized or width or const or self.network:
+            self.buffer(const, name, width, sized)
+        else:
+            self.allocate(name)
+            self.args.append(name + "Memory")
+            self.outputs.append((self.num, f"{name}Memory.get({self.layout}, 0)", name))
+
+    def collect(self, params):
+        """Walk declarations in C argument order, consuming slice lengths."""
+        if self.network:
+            self.setup.extend([
+                'if (capacitance.length < 1 || capacitance.length > 8) throw new IllegalArgumentException("network size must be 1 to 8");',
+                "int n = capacitance.length;",
+            ])
+        index = 0
+        while index < len(params):
+            param = params[index]
+            index += 1
+            const, ctype, pointer, original, _ = param
+            name = camel(original)
+            if original == "detail":
+                self.args.append("detail")
+                self.layouts.append("ValueLayout.ADDRESS")
+            elif self.network and original == "n":
+                self.args.append("(long) n")
+                self.layouts.append("NativeAccess.SIZE_T")
+            elif not pointer:
+                self.scalar(ctype, name)
+            else:
+                sized = index < len(params) and params[index][1] == "size_t"
+                index += int(sized)
+                self.pointer(param, sized)
+
+    def result(self):
+        """Choose a scalar, record or void return without changing output order."""
+        if len(self.outputs) > 1:
+            suffix = "F32" if self.num == "float" else "Result"
+            name = record_name("rm_energybasic_" + self.base) + suffix
+            fields = [(kind, name) for kind, _, name in self.outputs]
+            declaration = record("rm_energybasic_" + name, fields)
+            expression = "new " + name + "(" + ", ".join(expr for _, expr, _ in self.outputs) + ")"
+            return declaration, name, expression
+        if self.outputs:
+            kind, expression, _ = self.outputs[0]
+            return [], kind, expression
+        return [], "void", None
+
+    def render(self, params):
+        """Render a typed method, sharing the common scalar-only call path."""
+        self.collect(params)
+        declarations, result_type, expression = self.result()
+        lines = declarations + documentation(
+            f"Calls the C {self.base} calculation in caller units.", self.signature, bool(expression)
+        )
+        signature = ", ".join(kind + " " + name for kind, name in self.signature)
+        lines.append(f"    public static {result_type} {camel(self.base)}({signature}) {{")
+        if self.simple(params):
+            arguments = ", ".join(name for _, name in self.signature)
+            lines.append(f'        return NativeAccess.{self.num}Result("{self.name}", {arguments});')
+        else:
+            lines.extend(self.body(expression))
+        return lines + ["    }"]
+
+    def simple(self, params):
+        """Recognize numeric inputs followed by one numeric output and detail."""
+        return (
+            all(not pointer for _, _, pointer, _, _ in params[:-2])
+            and params[-2][1:3] == (self.num, True)
+            and not params[-2][4]
+            and not self.setup[:-1]
+            and len(self.outputs) == 1
+        )
+
+    def body(self, expression):
+        """Render array and record calls with partial output copy-back."""
+        lines = ["        try (Arena arena = Arena.ofConfined()) {"]
+        lines.extend("            " + statement for statement in self.setup)
+        lines.append("            MemorySegment detail = arena.allocate(208, 8);")
+        lines.append(f'            int code = NativeAccess.call("{self.name}", new MemoryLayout[] {{'
+                     + ", ".join(self.layouts) + "}, " + ", ".join(self.args) + ");")
+        lines.extend("            " + statement for statement in self.finish)
+        lines.append("            if (code != 0) throw new EnergyBasicException(detail);")
+        if expression:
+            lines.append("            return " + expression + ";")
+        return lines + ["        }"]
 
 
 def generate():
     """Return the Java class, including every fallible C function."""
     lines = [
-        "package com.ricemath.energybasic;",
-        "",
-        "import java.lang.foreign.*;",
-        "",
+        "package com.ricemath.energybasic;", "", "import java.lang.foreign.*;", "",
         "/** Building energy calculations. Keep one consistent set of units in each call.",
         " * Arrays use the C header's flat record order; output buffers are updated in place.",
         " * Every call owns a confined arena and releases it before returning.",
-        " */",
-        "public final class EnergyBasic {",
-        "    private EnergyBasic() {}",
+        " */", "public final class EnergyBasic {", "    private EnergyBasic() {}",
     ]
     for ctype, fields in STRUCTS.items():
-        name = record_name(ctype)
-        lines += ["    /** C record in header field order."]
-        lines += [
-            f"     * @param {camel(n)} the {n.replace('_', ' ')} value in caller units"
-            for _, n in fields
-        ]
-        lines += [
-            "     */",
-            f"    public record {name}("
-            + ", ".join(t + " " + camel(n) for t, n in fields)
-            + ") {}",
-        ]
-    for name, params in re.findall(
-        r"^int32_t rm_energybasic_(\w+)\((.*?)\);", HEADER, re.MULTILINE
-    ):
-        if name == "error_kind":
-            continue
-        single = name.endswith("_f32")
-        base = name.removesuffix("_f32")
-        num = "float" if single else "double"
-        layout = "ValueLayout.JAVA_FLOAT" if single else "ValueLayout.JAVA_DOUBLE"
-        size = 4 if single else 8
-        ps = []
-        for p in params.split(", "):
-            m = re.fullmatch(r"(const )?(\w+) (\*?)(\w+)(?:\[(\d+)\])?", p)
-            if not m:
-                raise ValueError(p)
-            const, ct, ptr, pn, width = m.groups()
-            ps.append((bool(const), ct, bool(ptr or width), pn, int(width or 0)))
-        signature, setup, args, layouts, finish, outputs = [], [], [], [], [], []
-        network = base.startswith("rc_network_")
-        if network:
-            setup += [
-                'if (capacitance.length < 1 || capacitance.length > 8) throw new IllegalArgumentException("network size must be 1 to 8");',
-                "int n = capacitance.length;",
-                'NativeAccess.minimum(gOut.length, n, "gOut");',
-                'NativeAccess.minimum(g.length, n * n, "g");',
-            ]
-        i = 0
-        while i < len(ps):
-            const, ct, ptr, pn, width = ps[i]
-            jn = camel(pn)
-            i += 1
-            if pn == "detail":
-                args.append("detail")
-                layouts.append("ValueLayout.ADDRESS")
-                continue
-            if network and pn == "n":
-                args.append("(long) n")
-                layouts.append("NativeAccess.SIZE_T")
-                continue
-            if not ptr:
-                jt = "int" if ct == "int32_t" else "long" if ct == "size_t" else ct
-                signature.append((jt, jn))
-                if ct == "size_t":
-                    setup.append(
-                        f'if ({jn} < 0) throw new IllegalArgumentException("{jn} must not be negative");'
-                    )
-                args.append(jn)
-                layouts.append(
-                    "ValueLayout.JAVA_INT"
-                    if jt == "int"
-                    else "NativeAccess.SIZE_T"
-                    if jt == "long"
-                    else layout
-                )
-                continue
-            layouts.append("ValueLayout.ADDRESS")
-            if ct in STRUCTS:
-                fields = STRUCTS[ct]
-                if const:
-                    signature.append((record_name(ct), jn))
-                    setup.append(
-                        f"MemorySegment {jn}Memory = NativeAccess.array(arena, new {num}[] {{"
-                        + ", ".join(jn + "." + camel(n) + "()" for _, n in fields)
-                        + "});"
-                    )
-                else:
-                    setup.append(
-                        f"MemorySegment {jn}Memory = arena.allocate({size * len(fields)}, {size});"
-                    )
-                    outputs.append(
-                        (
-                            record_name(ct),
-                            "new "
-                            + record_name(ct)
-                            + "("
-                            + ", ".join(
-                                f"{jn}Memory.get({layout}, {k * size})"
-                                for k in range(len(fields))
-                            )
-                            + ")",
-                            jn,
-                        )
-                    )
-                args.append(jn + "Memory")
-                continue
-            sized = i < len(ps) and ps[i][1] == "size_t"
-            if sized:
-                i += 1
-            is_buffer = sized or width or const or network
-            if is_buffer:
-                signature.append((num + "[]", jn))
-                record_width = (
-                    3
-                    if pn == "leaks"
-                    else 2
-                    if pn in ("days", "months")
-                    or (pn == "out" and base == "two_node_simulate")
-                    else 1
-                )
-                if width:
-                    setup.append(f'NativeAccess.minimum({jn}.length, {width}, "{jn}");')
-                if network:
-                    need = "n * n" if pn == "g" else "n"
-                    setup.append(f'NativeAccess.minimum({jn}.length, {need}, "{jn}");')
-                if record_width > 1:
-                    setup.append(
-                        f'NativeAccess.multiple({jn}.length, {record_width}, "{jn}");'
-                    )
-                setup.append(
-                    f"MemorySegment {jn}Memory = NativeAccess.array(arena, {jn});"
-                )
-                args.append(jn + "Memory")
-                if sized:
-                    args.append(f"(long) ({jn}.length / {record_width})")
-                    layouts.append("NativeAccess.SIZE_T")
-                if not const:
-                    finish.append(f"NativeAccess.copy({jn}Memory, {jn});")
-            else:
-                setup.append(
-                    f"MemorySegment {jn}Memory = arena.allocate({size}, {size});"
-                )
-                args.append(jn + "Memory")
-                outputs.append((num, f"{jn}Memory.get({layout}, 0)", jn))
-        # Return a record for independent scalar outputs; preserve array results as buffers.
-        if len(outputs) > 1:
-            rn = record_name("rm_energybasic_" + base) + ("F32" if single else "Result")
-            lines += (
-                ["    /** Calculation results."]
-                + [
-                    f"     * @param {n} the {n} result in caller units"
-                    for _, _, n in outputs
-                ]
-                + ["     */"]
-            )
-            lines += [
-                f"    public record {rn}("
-                + ", ".join(t + " " + n for t, _, n in outputs)
-                + ") {}"
-            ]
-            ret = rn
-            result = "new " + rn + "(" + ", ".join(expr for _, expr, _ in outputs) + ")"
-        elif outputs:
-            ret, result, _ = outputs[0]
-        else:
-            ret, result = "void", None
-        lines += [
-            f"    /** Calls the C {base} calculation in caller units.",
-            "     * See the Java user page for inputs, units and result.",
-        ]
-        lines += [f"     * @param {n} the {n} input" for _, n in signature]
-        if result:
-            lines.append("     * @return the calculation result")
-        lines += [
-            "     * @throws EnergyBasicException if the C library rejects the call",
-            "     */",
-        ]
-        lines += [
-            f"    public static {ret} {camel(base)}("
-            + ", ".join(t + " " + n for t, n in signature)
-            + ") {",
-            "        try (Arena arena = Arena.ofConfined()) {",
-        ]
-        lines += ["            " + s for s in setup]
-        lines += [
-            "            MemorySegment detail = arena.allocate(208, 8);",
-            f'            int code = NativeAccess.call("{name}", new MemoryLayout[] {{'
-            + ", ".join(layouts)
-            + "}, "
-            + ", ".join(args)
-            + ");",
-        ]
-        lines += ["            " + s for s in finish]
-        lines += ["            if (code != 0) throw new EnergyBasicException(detail);"]
-        if result:
-            lines.append("            return " + result + ";")
-        lines += ["        }", "    }"]
-    lines += [
-        "    /** Return the library version.\n     * @return the version text\n     */",
+        lines.extend(record(ctype, fields))
+    for name, params in re.findall(r"^int32_t rm_energybasic_(\w+)\((.*?)\);", HEADER, re.MULTILINE):
+        if name != "error_kind":
+            lines.extend(Binding(name).render(parameters(params)))
+    lines.extend([
+        "    /** Return the library version.\n     * @return the version text */",
         '    public static String version() { return NativeAccess.textCall("version"); }',
-        "    /** Decode an error code.\n     * @param code C detail code\n     * @return the error kind\n     */",
+        "    /** Decode an error code.\n     * @param code C detail code\n     * @return the error kind */",
         '    public static EnergyBasicException.Kind errorKind(int code) { return EnergyBasicException.Kind.fromCode(NativeAccess.call("error_kind", new MemoryLayout[] {ValueLayout.JAVA_INT}, code)); }',
-        "    /** Decode an error name.\n     * @param code C detail code\n     * @return the error name\n     */",
-        '    public static String errorKindName(int code) { return NativeAccess.textCall("error_kind_name", code); }',
-        "}",
-    ]
+        "    /** Decode an error name.\n     * @param code C detail code\n     * @return the error name */",
+        '    public static String errorKindName(int code) { return NativeAccess.textCall("error_kind_name", code); }', "}",
+    ])
     return "\n".join(lines) + "\n"
 
 
