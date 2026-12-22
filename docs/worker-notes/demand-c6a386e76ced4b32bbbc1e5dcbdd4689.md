@@ -25,3 +25,4 @@ Java, C and WebAssembly gate steps have passed. Python lint now passes after the
 Python package tests passed (318 tests), installed wheel replay passed (11 tests), and pyo3 checks passed (7 tests). The gate is continuing through Go and the remaining bindings.
 Full gate stopped with a failure; the returned process output identifies the remaining check to resolve.
 - 2026-12-22T17:47:43Z launcher: no commit for 60 s; 1399 s elapsed. Files changed so far: AGENTS.md, README.md, docs/ada.md, docs/c-api.md, docs/excel.md, docs/matlab.md, docs/pages/functions.md, docs/pages/under-construction.md, docs/perl.md, docs/worker-notes/demand-c6a386e76ced4b32bbbc1e5dcbdd4689.md, go/README.md, java/README.md.
+The gate stopped at the existing Go standalone-copy step: git archive did not produce a usable tar stream in this checkout. Replaced it with a direct copy of go/ so the standalone check tests the current work tree, then restarted the full gate with cached builds.
