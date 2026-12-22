@@ -60,6 +60,32 @@ final class NativeAccess {
             throw new IllegalStateException("Native invocation failed: " + name, error);
         }
     }
+    // Numeric calls share output allocation, ABI layouts, error decoding and arena lifetime.
+    private static Number numericResult(String name, ValueLayout layout, Object[] inputs) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment output = arena.allocate(layout);
+            MemorySegment detail = arena.allocate(208, 8);
+            MemoryLayout[] layouts = new MemoryLayout[inputs.length + 2];
+            Object[] arguments = java.util.Arrays.copyOf(inputs, inputs.length + 2);
+            for (int i = 0; i < inputs.length; i++) {
+                layouts[i] = inputs[i] instanceof Integer ? ValueLayout.JAVA_INT : layout;
+            }
+            layouts[inputs.length] = ValueLayout.ADDRESS;
+            layouts[inputs.length + 1] = ValueLayout.ADDRESS;
+            arguments[inputs.length] = output;
+            arguments[inputs.length + 1] = detail;
+            if (call(name, layouts, arguments) != 0) throw new EnergyBasicException(detail);
+            // Separate branches avoid Java's conditional numeric promotion of Float to Double.
+            if (layout == ValueLayout.JAVA_FLOAT) return output.get(ValueLayout.JAVA_FLOAT, 0);
+            return output.get(ValueLayout.JAVA_DOUBLE, 0);
+        }
+    }
+    static double doubleResult(String name, Object... inputs) {
+        return numericResult(name, ValueLayout.JAVA_DOUBLE, inputs).doubleValue();
+    }
+    static float floatResult(String name, Object... inputs) {
+        return numericResult(name, ValueLayout.JAVA_FLOAT, inputs).floatValue();
+    }
     static String textCall(String name, int... codes) {
         var descriptor = codes.length == 0 ? FunctionDescriptor.of(ValueLayout.ADDRESS)
             : FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.JAVA_INT);
