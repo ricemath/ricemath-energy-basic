@@ -27,3 +27,4 @@ Documentation examples passed in the rerun. The gate is repeating the Python sui
 The rerun passed Python package tests (318), installed-wheel tests (11), and PyO3 tests (7). Provenance still matches the pre-task base and git diff --check is clean. Go checks are next.
 System git fixed archive corruption, but standalone Go now reports a VCS-status error in the temporary module. Investigating the environment cause without editing project files.
 Found an unrelated /tmp/.git directory above the temporary standalone Go module. Set GIT_CEILING_DIRECTORIES=/tmp for the gate invocation so Go stops repository discovery at /tmp, while the project checkout remains unaffected.
+The gate is rerunning with system git and the /tmp discovery ceiling. Both changes are environment-only workarounds for sandbox metadata; all source edits remain within the task correction.
