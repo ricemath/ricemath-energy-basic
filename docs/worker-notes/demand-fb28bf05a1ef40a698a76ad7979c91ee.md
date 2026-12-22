@@ -30,3 +30,4 @@ Found an unrelated /tmp/.git directory above the temporary standalone Go module.
 The gate is rerunning with system git and the /tmp discovery ceiling. Both changes are environment-only workarounds for sandbox metadata; all source edits remain within the task correction.
 The environment-adjusted gate is progressing through cached Rust checks. The prior Python and Go suites passed; the standalone module check remains the next unresolved checkpoint.
 Rust, microcontroller, and C sections passed in the latest run. Waiting for WebAssembly replay and the binding sections; no further source edits have been made.
+WebAssembly replay and documentation examples passed. Python suites are running; the environment-adjusted standalone Go check is the remaining previously failing gate step.
