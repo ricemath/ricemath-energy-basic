@@ -858,6 +858,62 @@ R : constant F64_Power_Law.Power_Law.Result := F64_Power_Law.Power_Law.Power_Law
   (C => 0.02, N => 0.65, Dp => 4.0);
 ```
 
+### Neutral_Level
+
+**In plain words:** Finds the height where the pressure inside equals the pressure outside. Give it the heights and flow laws of the openings in one zone.
+
+**Ada call:** `Generic_Power_Law.Neutral_Level` (use `F64_Power_Law.Power_Law.Neutral_Level` for Long_Float; use `F32_Power_Law.Power_Law.Neutral_Level` for Float).
+
+```ada
+function Neutral_Level
+  (Leaks : Leak_Array; Rho_Out, G, T_In, T_Out : Real) return Result;
+```
+
+**Inputs:** `Leaks` is a nonempty `Leak_Array` of records `(Z, C, N)`. `Z` is a finite height in m. `C` is a finite flow coefficient, at least 0, in m³/s/Paⁿ. `N` is finite, greater than 0 and at most 1. `Rho_Out` is density in kg/m³, `G` is gravity in m/s², and `T_In` and `T_Out` are absolute temperatures in K. These four inputs must be finite and greater than 0. Use one density for the volume balance.
+
+**Errors:** `Invalid_Input` names `leaks` if empty, then `z`, `c`, or `n` in opening order, then `rho_out`, `g`, `t_in`, or `t_out`. `No_Value` means equal temperatures, equal heights, no active opening, or arithmetic overflow.
+
+**Result:** The neutral height in m, in `Result.Value`. Check `Result.Error.Kind` before using it. The method bisects between the lowest and highest opening for at most 200 steps. It stops at a width of `4 * epsilon * (abs lowest + abs highest)` and returns the midpoint.
+
+**Example:** Two equal openings at 0 m and 4 m give a neutral height of 2 m. The tests check this example for both float types.
+
+```ada
+package P renames Ricemath_Energy_Basic.F64_Power_Law.Power_Law;
+Leaks : constant P.Leak_Array := [(0.0, 1.0, 1.0), (4.0, 1.0, 1.0)];
+R : constant P.Result := P.Neutral_Level (Leaks, 1.0, 1.0, 2.0, 1.0);
+--  R.Error.Kind = Ok; R.Value = 2.0 within rounding error.
+```
+
+### Stack_Flows
+
+**In plain words:** Finds the air flow through each opening from the stack effect. It also gives the total air flow into the zone.
+
+**Ada call:** `Generic_Power_Law.Stack_Flows` (use `F64_Power_Law.Power_Law.Stack_Flows` for Long_Float; use `F32_Power_Law.Power_Law.Stack_Flows` for Float).
+
+```ada
+function Stack_Flows
+  (Leaks : Leak_Array; Rho_Out, G, T_In, T_Out : Real;
+   Out_Flows : in out Real_Array) return Result;
+```
+
+**Inputs:** `Leaks` is a nonempty `Leak_Array` of records `(Z, C, N)`. `Z` is a finite height in m. `C` is a finite flow coefficient, at least 0, in m³/s/Paⁿ. `N` is finite, greater than 0 and at most 1. `Rho_Out` is density in kg/m³, `G` is gravity in m/s², and `T_In` and `T_Out` are absolute temperatures in K. These four inputs must be finite and greater than 0. Use one density for the volume balance.
+
+**Errors:** `Invalid_Input` names `leaks` if empty, then `z`, `c`, or `n` in opening order, then `rho_out`, `g`, `t_in`, or `t_out`. `No_Value` means equal temperatures, equal heights, no active opening, or arithmetic overflow.
+
+`Out_Flows` is caller storage with at least one slot per opening. Inputs are checked before its length. A short array gives `Invalid_Input` named `out`. Invalid inputs and a failed neutral-height solve write no flows. An arithmetic failure while writing may leave a written prefix.
+
+**Result:** `Result.Value` is total inflow in m³/s as a positive magnitude. The first `Leaks'Length` slots of `Out_Flows` hold flows in opening order, positive outward and negative inward. Extra slots keep their values. Both arrays may start at any positive index.
+
+**Example:** The same two openings give flows of -1 and 1 m³/s, and total inflow of 1 m³/s. The tests check these outputs for both float types.
+
+```ada
+package P renames Ricemath_Energy_Basic.F64_Power_Law.Power_Law;
+Leaks : constant P.Leak_Array := [(0.0, 1.0, 1.0), (4.0, 1.0, 1.0)];
+Flows : P.Real_Array (1 .. 2) := [others => 0.0];
+R : constant P.Result := P.Stack_Flows (Leaks, 1.0, 1.0, 2.0, 1.0, Flows);
+--  R.Error.Kind = Ok; R.Value = 1.0; Flows = [-1.0, 1.0], within rounding error.
+```
+
 ### Leakage_Area
 
 **In plain words:** Tells you the size of one hole that leaks as much air as all the gaps of a building, when you know the coefficient and exponent of the building. Use it to state the leakage of a building as one area.

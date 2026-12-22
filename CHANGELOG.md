@@ -6,6 +6,7 @@ Each release below is in a package registry. The date is the day of the release.
 
 Changes after the last release. These parts are in this repository only. They are in no package registry. Build them from a checkout:
 
+- Ada: native `Neutral_Level` and `Stack_Flows` for Float and Long_Float, with checked inputs and per-opening flows.
 - Rust batch functions: optional `simd` selects AVX2 at run time on x86-64 with `std`.
   ARM64 uses NEON with or without `std`. Results keep the scalar bits.
   Other targets use scalar kernels. x86-64 without `std` also uses scalar kernels.
