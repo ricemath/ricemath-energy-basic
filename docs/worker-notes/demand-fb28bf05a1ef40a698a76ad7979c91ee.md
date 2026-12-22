@@ -23,3 +23,4 @@ The gate rerun uses system git to preserve archive bytes. Earlier completed chec
 The system-git rerun is progressing through core and platform checks. No repository settings, workflows, gate code, or library code were changed for the environment retry.
 The rerun passed Rust, no_std, C, and WebAssembly checks again and is moving through Python. No new implementation issue appeared.
 WebAssembly replay again passed all 13,676 fixture rows. Waiting for the documentation examples and Python/Go sections of the system-git gate rerun.
+Documentation examples passed in the rerun. The gate is repeating the Python suites; the two existing Ruff import-order reports remain unchanged.
