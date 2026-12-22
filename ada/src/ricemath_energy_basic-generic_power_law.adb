@@ -237,40 +237,50 @@ is
    end Power_Law_Flow;
 
    procedure Neutral_Inputs
-     (Leaks : Leak_Array; Rho_Out, G, T_In, T_Out : Real;
-      Lo, Hi : out Real; E : out Error);
+     (Leaks                   : Leak_Array;
+      Rho_Out, G, T_In, T_Out : Real;
+      Lo, Hi                  : out Real;
+      E                       : out Error);
    function Opening_Flow
      (L : Leak; Height, Rho_Out, G, T_In, T_Out : Real) return Result;
 
    --  Validate opening rows before the four scalar arguments.
    procedure Neutral_Inputs
-     (Leaks : Leak_Array; Rho_Out, G, T_In, T_Out : Real;
-      Lo, Hi : out Real; E : out Error)
-   is
+     (Leaks                   : Leak_Array;
+      Rho_Out, G, T_In, T_Out : Real;
+      Lo, Hi                  : out Real;
+      E                       : out Error) is
    begin
       Lo := 0.0;
       Hi := 0.0;
       if Leaks'Length = 0 then
-         E := (Kind => Invalid_Input, Name => N_Leaks'Access,
-               Reason => Why_Empty'Access);
+         E :=
+           (Kind   => Invalid_Input,
+            Name   => N_Leaks'Access,
+            Reason => Why_Empty'Access);
          return;
       end if;
       Lo := Leaks (Leaks'First).Z;
       Hi := Lo;
       for L of Leaks loop
-         E := Pick (Check (N_Z'Access, L.Z, Finite),
-                    Pick (Check (N_C'Access, L.C, Non_Negative),
-                          Check_N (L.N)));
+         E :=
+           Pick
+             (Check (N_Z'Access, L.Z, Finite),
+              Pick (Check (N_C'Access, L.C, Non_Negative), Check_N (L.N)));
          if E.Kind /= Ok then
             return;
          end if;
          Lo := (if L.Z < Lo then L.Z else Lo);
          Hi := (if L.Z > Hi then L.Z else Hi);
       end loop;
-      E := Pick (Check (N_Rho_Out'Access, Rho_Out, Positive),
-                 Pick (Check (N_G'Access, G, Positive),
-                       Pick (Check (N_T_In'Access, T_In, Positive),
-                             Check (N_T_Out'Access, T_Out, Positive))));
+      E :=
+        Pick
+          (Check (N_Rho_Out'Access, Rho_Out, Positive),
+           Pick
+             (Check (N_G'Access, G, Positive),
+              Pick
+                (Check (N_T_In'Access, T_In, Positive),
+                 Check (N_T_Out'Access, T_Out, Positive))));
    end Neutral_Inputs;
 
    --  Check the height difference before passing it to Stack_Pressure.
@@ -293,10 +303,10 @@ is
      (Leaks : Leak_Array; Rho_Out, G, T_In, T_Out : Real) return Result
    is
       Lo, Hi, Mid, Sum, Tolerance : Real;
-      Factor : constant Real := 4.0 * H.Epsilon;
-      E : Error;
-      V : Result;
-      Active : Boolean := False;
+      Factor                      : constant Real := 4.0 * H.Epsilon;
+      E                           : Error;
+      V                           : Result;
+      Active                      : Boolean := False;
    begin
       Neutral_Inputs (Leaks, Rho_Out, G, T_In, T_Out, Lo, Hi, E);
       if E.Kind /= Ok then
@@ -306,8 +316,9 @@ is
          Active := Active or else L.C > 0.0;
       end loop;
       if T_In = T_Out or else Lo = Hi or else not Active then
-         return (Value => 0.0, Error =>
-                   (Kind => No_Value, No_Value_Reason => Why_Unique'Access));
+         return
+           (Value => 0.0,
+            Error => (Kind => No_Value, No_Value_Reason => Why_Unique'Access));
       end if;
       Tolerance := Factor * abs Lo + Factor * abs Hi;
       for Iteration in 1 .. 200 loop
@@ -335,30 +346,33 @@ is
    end Neutral_Level;
 
    function Stack_Flows
-     (Leaks : Leak_Array; Rho_Out, G, T_In, T_Out : Real;
-      Out_Flows : in out Real_Array) return Result
+     (Leaks                   : Leak_Array;
+      Rho_Out, G, T_In, T_Out : Real;
+      Out_Flows               : in out Real_Array) return Result
    is
-      Lo, Hi : Real;
-      E : Error;
+      Lo, Hi   : Real;
+      E        : Error;
       Level, V : Result;
-      Inflow : Real := 0.0;
+      Inflow   : Real := 0.0;
    begin
       Neutral_Inputs (Leaks, Rho_Out, G, T_In, T_Out, Lo, Hi, E);
       if E.Kind /= Ok then
          return Finish (E, 0.0);
       end if;
       if Out_Flows'Length < Leaks'Length then
-         return (Value => 0.0, Error =>
-                   (Kind => Invalid_Input, Name => N_Out'Access,
-                    Reason => Why_Out'Access));
+         return
+           (Value => 0.0,
+            Error =>
+              (Kind   => Invalid_Input,
+               Name   => N_Out'Access,
+               Reason => Why_Out'Access));
       end if;
       Level := Neutral_Level (Leaks, Rho_Out, G, T_In, T_Out);
       if Level.Error.Kind /= Ok then
          return Level;
       end if;
       for I in Leaks'Range loop
-         V := Opening_Flow (Leaks (I), Level.Value,
-                            Rho_Out, G, T_In, T_Out);
+         V := Opening_Flow (Leaks (I), Level.Value, Rho_Out, G, T_In, T_Out);
          if V.Error.Kind /= Ok then
             return V;
          end if;

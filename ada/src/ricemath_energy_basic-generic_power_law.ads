@@ -57,8 +57,9 @@ is
    --  Validate inputs before buffer length. Leave the tail untouched;
    --  arithmetic failure may leave a written prefix.
    function Stack_Flows
-     (Leaks : Leak_Array; Rho_Out, G, T_In, T_Out : Real;
-      Out_Flows : in out Real_Array) return Result;
+     (Leaks                   : Leak_Array;
+      Rho_Out, G, T_In, T_Out : Real;
+      Out_Flows               : in out Real_Array) return Result;
    --  c*dp_ref^n*sqrt(rho/(2*dp_ref))/cd; m2 for SI.
    --  Invalid_Input: c, n, dp_ref, rho, cd. No_Value: overflow.
    function Leakage_Area (C, N, Dp_Ref, Rho, Cd : Real) return Result;
