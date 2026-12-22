@@ -10,3 +10,4 @@ The gate passed core and SIMD tests, including AArch64 emulation; it continues t
 The microcontroller build, C ABI checks, 291 C smoke checks, and WebAssembly build passed. The gate is now checking WebAssembly replay and the remaining bindings.
 WebAssembly replay passed 13,676 rows with equal bits. Ruff reported two existing Python import-order issues; the gate continued into Python tests. I am checking the final gate result before deciding whether these affect completion.
 - 2026-12-22T18:59:31Z launcher: no commit for 60 s; 424 s elapsed. Files changed so far: PROVENANCE.md, docs/worker-notes/demand-fb28bf05a1ef40a698a76ad7979c91ee.md.
+The first gate stopped at test_wheels_workflow_maturin_no_publish: it still expected the replaced maturin action and old matrix. Updated only those obsolete workflow assertions under task step 3; running its focused tests and then the gate again.
