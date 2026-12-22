@@ -1,0 +1,3 @@
+Read the plan and repository constraints before changing the Java binding.
+Address the reported generator complexity and the 3000-line change budget.
+Keep the public Java API and replay coverage, then run focused checks and the declared gate.
