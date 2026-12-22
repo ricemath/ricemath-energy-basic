@@ -14,7 +14,7 @@ def generate():
     footer = frame[frame.rfind("\n---\n"):].strip()
     source = (ROOT / "java/src/main/java/com/ricemath/energybasic/EnergyBasic.java").read_text()
     methods = {}
-    for result, name, params in re.findall(r"public static (\w+) (\w+)\((.*?)\)", source):
+    for result, name, params in re.findall(r"public static ([\w.]+) (\w+)\((.*?)\)", source):
         if "float" not in params and "F32" not in params:
             methods[name] = (result, params)
     def camel(name):

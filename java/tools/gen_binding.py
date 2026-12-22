@@ -137,11 +137,11 @@ def generate():
             lines.append("            return " + result + ";")
         lines += ["        }", "    }"]
     lines += [
-        "    /** Return the library version. @return the version text */",
+        "    /** Return the library version.\n     * @return the version text\n     */",
         "    public static String version() { return NativeAccess.textCall(\"version\"); }",
-        "    /** Decode an error code. @param code C detail code @return the error kind */",
-        "    public static EnergyBasicException.Kind errorKind(int code) { return EnergyBasicException.Kind.fromCode(code); }",
-        "    /** Decode an error name. @param code C detail code @return the error name */",
+        "    /** Decode an error code.\n     * @param code C detail code\n     * @return the error kind\n     */",
+        "    public static EnergyBasicException.Kind errorKind(int code) { return EnergyBasicException.Kind.fromCode(NativeAccess.call(\"error_kind\", new MemoryLayout[] {ValueLayout.JAVA_INT}, code)); }",
+        "    /** Decode an error name.\n     * @param code C detail code\n     * @return the error name\n     */",
         "    public static String errorKindName(int code) { return NativeAccess.textCall(\"error_kind_name\", code); }",
         "}",
     ]

@@ -20,14 +20,23 @@ public final class EnergyBasicException extends RuntimeException {
             };
         }
     }
+    /** Snapshot of C detail code. */
     private final int code;
+    /** Snapshot of C detail set. */
     private final int set;
+    /** Snapshot of C detail expected. */
     private final long expected;
+    /** Snapshot of C detail found. */
     private final long found;
+    /** Snapshot of C detail index. */
     private final long index;
+    /** Snapshot of C detail expectedValue. */
     private final double expectedValue;
+    /** Snapshot of C detail foundValue. */
     private final double foundValue;
+    /** Snapshot of C detail field. */
     private final String field;
+    /** Snapshot of C detail reason. */
     private final String reason;
     EnergyBasicException(MemorySegment detail) {
         super(Kind.fromCode(detail.get(ValueLayout.JAVA_INT, 0)) + ": " + detail.getString(48)
@@ -41,26 +50,48 @@ public final class EnergyBasicException extends RuntimeException {
         foundValue = detail.get(ValueLayout.JAVA_DOUBLE, 40);
         field = detail.getString(48); reason = detail.getString(80);
     }
-    /** @return the error category */
+    /** Return the error category.
+     * @return the error category
+     */
     public Kind kind() { return Kind.fromCode(code); }
-    /** @return the C argument position, or -1 if absent */
+    /** Return the C argument position, or -1 if absent.
+     * @return the C argument position, or -1 if absent
+     */
     public int position() { return (code >>> 8) - 1; }
-    /** @return the C detail code, for diagnostics */
+    /** Return the C detail code, for diagnostics.
+     * @return the C detail code, for diagnostics
+     */
     public int code() { return code; }
-    /** @return the presence bits: 1 expected, 2 found, 4 index, 8 expectedValue, 16 foundValue */
+    /** Return the presence bits: 1 expected, 2 found, 4 index, 8 expectedValue, 16 foundValue.
+     * @return the presence bits: 1 expected, 2 found, 4 index, 8 expectedValue, 16 foundValue
+     */
     public int set() { return set; }
-    /** @return the expected count, when set bit 1 is present */
+    /** Return the expected count, when set bit 1 is present.
+     * @return the expected count, when set bit 1 is present
+     */
     public long expected() { return expected; }
-    /** @return the found count, when set bit 2 is present */
+    /** Return the found count, when set bit 2 is present.
+     * @return the found count, when set bit 2 is present
+     */
     public long found() { return found; }
-    /** @return the index, when set bit 4 is present */
+    /** Return the index, when set bit 4 is present.
+     * @return the index, when set bit 4 is present
+     */
     public long index() { return index; }
-    /** @return the expected value, when set bit 8 is present */
+    /** Return the expected value, when set bit 8 is present.
+     * @return the expected value, when set bit 8 is present
+     */
     public double expectedValue() { return expectedValue; }
-    /** @return the found value, when set bit 16 is present */
+    /** Return the found value, when set bit 16 is present.
+     * @return the found value, when set bit 16 is present
+     */
     public double foundValue() { return foundValue; }
-    /** @return the original core field name */
+    /** Return the original core field name.
+     * @return the original core field name
+     */
     public String field() { return field; }
-    /** @return the error reason */
+    /** Return the error reason.
+     * @return the error reason
+     */
     public String reason() { return reason; }
 }

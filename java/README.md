@@ -737,6 +737,14 @@ Returns the library version text.
 
 Inputs use the units and flat array order described above. The result is in the same consistent units.
 
+### errorKind
+
+`errorKind(int code)` → `EnergyBasicException.Kind`.
+
+Returns the decoded error category or its C name.
+
+Inputs use the units and flat array order described above. The result is in the same consistent units.
+
 ### errorKindName
 
 `errorKindName(int code)` → `String`.
