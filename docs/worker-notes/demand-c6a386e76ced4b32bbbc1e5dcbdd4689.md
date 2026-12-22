@@ -3,3 +3,4 @@ Read PLAN.md and repository rules before changing the binding; use only reposito
 Check existing Java work first, then exercise focused tests and tools/gate.sh.
 Preserve the base branch, fixture files, and existing build rules.
 - 2026-12-22T17:26:55Z launcher: no commit for 60 s; 151 s elapsed. Files changed so far: docs/worker-notes/demand-c6a386e76ced4b32bbbc1e5dcbdd4689.md, java/src/test/java/com/ricemath/energybasic/BindingTest.java.
+Started with a coverage/error/thread test that failed because the binding was absent; added header-derived wrappers and confined-arena native support.

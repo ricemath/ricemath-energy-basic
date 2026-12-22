@@ -1,0 +1,93 @@
+package com.ricemath.energybasic;
+
+import java.lang.foreign.*;
+import java.lang.invoke.MethodHandle;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.io.IOException;
+import java.util.concurrent.ConcurrentHashMap;
+
+final class NativeAccess {
+    static final ValueLayout.OfLong SIZE_T = ValueLayout.JAVA_LONG;
+    private static final Linker LINKER = Linker.nativeLinker();
+    private static final SymbolLookup LIBRARY = load();
+    private static final ConcurrentHashMap<String, MethodHandle> HANDLES = new ConcurrentHashMap<>();
+    private NativeAccess() {}
+
+    private static SymbolLookup load() {
+        String file = System.mapLibraryName("ricemath_energy_basic_capi");
+        String configured = System.getProperty("ricemath.energy-basic.lib");
+        if (configured == null || configured.isBlank()) configured = System.getenv("RICEMATH_ENERGY_BASIC_LIB");
+        try {
+            if (configured != null && !configured.isBlank()) {
+                return SymbolLookup.libraryLookup(Path.of(configured).toAbsolutePath(), Arena.global());
+            }
+            String os = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT);
+            String platform = (os.contains("win") ? "windows" : os.contains("mac") ? "macos" : "linux")
+                + "-" + System.getProperty("os.arch");
+            for (String resource : new String[] {"/native/" + platform + "/" + file, "/native/" + file}) {
+                try (var stream = NativeAccess.class.getResourceAsStream(resource)) {
+                    if (stream != null) {
+                        Path extracted = Files.createTempFile("ricemath-energy-basic-", "-" + file);
+                        extracted.toFile().deleteOnExit();
+                        Files.copy(stream, extracted, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
+                        return SymbolLookup.libraryLookup(extracted, Arena.global());
+                    }
+                }
+            }
+            System.loadLibrary("ricemath_energy_basic_capi");
+            return SymbolLookup.loaderLookup();
+        } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError error) {
+            throw new UnsatisfiedLinkError("Cannot load " + file
+                + "; set -Dricemath.energy-basic.lib=/path/" + file
+                + " or RICEMATH_ENERGY_BASIC_LIB. " + error.getMessage());
+        }
+    }
+    static int call(String name, MemoryLayout[] layouts, Object... arguments) {
+        var handle = HANDLES.computeIfAbsent(name, key -> LINKER.downcallHandle(
+            LIBRARY.find("rm_energybasic_" + key).orElseThrow(),
+            FunctionDescriptor.of(ValueLayout.JAVA_INT, layouts)));
+        try {
+            return (int) handle.invokeWithArguments(arguments);
+        } catch (RuntimeException | Error error) {
+            throw error;
+        } catch (Throwable error) {
+            throw new IllegalStateException("Native invocation failed: " + name, error);
+        }
+    }
+    static String textCall(String name, int... codes) {
+        var descriptor = codes.length == 0 ? FunctionDescriptor.of(ValueLayout.ADDRESS)
+            : FunctionDescriptor.of(ValueLayout.ADDRESS, ValueLayout.JAVA_INT);
+        var handle = LINKER.downcallHandle(LIBRARY.find("rm_energybasic_" + name).orElseThrow(), descriptor);
+        try {
+            MemorySegment text = (MemorySegment) (codes.length == 0 ? handle.invoke() : handle.invoke(codes[0]));
+            return text.reinterpret(1024).getString(0);
+        } catch (RuntimeException | Error error) {
+            throw error;
+        } catch (Throwable error) {
+            throw new IllegalStateException("Native text call failed", error);
+        }
+    }
+    static void minimum(int actual, int required, String name) {
+        if (actual < required) throw new IllegalArgumentException(name + " needs at least " + required + " elements");
+    }
+    static void multiple(int actual, int width, String name) {
+        if (actual % width != 0) throw new IllegalArgumentException(name + " needs complete records of " + width);
+    }
+    static MemorySegment array(Arena arena, double[] values) {
+        MemorySegment memory = arena.allocate(Math.max(8L, values.length * 8L), 8);
+        MemorySegment.copy(values, 0, memory, ValueLayout.JAVA_DOUBLE, 0, values.length);
+        return memory;
+    }
+    static MemorySegment array(Arena arena, float[] values) {
+        MemorySegment memory = arena.allocate(Math.max(4L, values.length * 4L), 4);
+        MemorySegment.copy(values, 0, memory, ValueLayout.JAVA_FLOAT, 0, values.length);
+        return memory;
+    }
+    static void copy(MemorySegment memory, double[] values) {
+        MemorySegment.copy(memory, ValueLayout.JAVA_DOUBLE, 0, values, 0, values.length);
+    }
+    static void copy(MemorySegment memory, float[] values) {
+        MemorySegment.copy(memory, ValueLayout.JAVA_FLOAT, 0, values, 0, values.length);
+    }
+}
