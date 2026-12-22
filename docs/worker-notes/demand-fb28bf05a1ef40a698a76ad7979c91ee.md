@@ -26,3 +26,4 @@ WebAssembly replay again passed all 13,676 fixture rows. Waiting for the documen
 Documentation examples passed in the rerun. The gate is repeating the Python suites; the two existing Ruff import-order reports remain unchanged.
 The rerun passed Python package tests (318), installed-wheel tests (11), and PyO3 tests (7). Provenance still matches the pre-task base and git diff --check is clean. Go checks are next.
 System git fixed archive corruption, but standalone Go now reports a VCS-status error in the temporary module. Investigating the environment cause without editing project files.
+Found an unrelated /tmp/.git directory above the temporary standalone Go module. Set GIT_CEILING_DIRECTORIES=/tmp for the gate invocation so Go stops repository discovery at /tmp, while the project checkout remains unaffected.
