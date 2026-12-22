@@ -162,6 +162,7 @@ public final class EnergyBasic {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment tMeanMemory = NativeAccess.array(arena, tMean);
             MemorySegment energyMemory = NativeAccess.array(arena, energy);
+            if (steps < 0) throw new IllegalArgumentException("steps must not be negative");
             MemorySegment baseOutMemory = arena.allocate(8, 8);
             MemorySegment interceptMemory = arena.allocate(8, 8);
             MemorySegment slopeMemory = arena.allocate(8, 8);
@@ -194,6 +195,7 @@ public final class EnergyBasic {
         try (Arena arena = Arena.ofConfined()) {
             MemorySegment tMeanMemory = NativeAccess.array(arena, tMean);
             MemorySegment energyMemory = NativeAccess.array(arena, energy);
+            if (steps < 0) throw new IllegalArgumentException("steps must not be negative");
             MemorySegment baseOutMemory = arena.allocate(4, 4);
             MemorySegment interceptMemory = arena.allocate(4, 4);
             MemorySegment slopeMemory = arena.allocate(4, 4);

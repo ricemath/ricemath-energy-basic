@@ -80,6 +80,12 @@ public final class BindingTest {
         } catch (EnergyBasicException error) {
             check(error.kind() == EnergyBasicException.Kind.INVALID_INPUT, "slice error");
         }
+        try {
+            EnergyBasic.variableBaseFit(new double[]{1, 2}, new double[]{1, 2}, 0, 0.0, 20.0, -1L);
+            throw new AssertionError("accepted negative unsigned search count");
+        } catch (IllegalArgumentException expected) {
+            check(expected.getMessage().contains("steps"), "count diagnostic");
+        }
         double[] hours = {2, 3};
         EnergyBasic.temperatureBins(new double[]{0.1, 1.1}, 0.0, 1.0, hours);
         check(hours[0] == 3 && hours[1] == 4, "initialized buffer must accumulate");

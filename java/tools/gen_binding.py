@@ -97,6 +97,10 @@ def generate():
             if not ptr:
                 jt = "int" if ct == "int32_t" else "long" if ct == "size_t" else ct
                 signature.append((jt, jn))
+                if ct == "size_t":
+                    setup.append(
+                        f'if ({jn} < 0) throw new IllegalArgumentException("{jn} must not be negative");'
+                    )
                 args.append(jn)
                 layouts.append(
                     "ValueLayout.JAVA_INT"
