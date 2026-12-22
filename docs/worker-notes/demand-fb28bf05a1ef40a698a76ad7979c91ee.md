@@ -22,3 +22,4 @@ The gate stopped when the bounded git wrapper corrupted git archive output used 
 The gate rerun uses system git to preserve archive bytes. Earlier completed checks include Python packaging, installed-wheel replay, PyO3 tests, and Go race tests.
 The system-git rerun is progressing through core and platform checks. No repository settings, workflows, gate code, or library code were changed for the environment retry.
 The rerun passed Rust, no_std, C, and WebAssembly checks again and is moving through Python. No new implementation issue appeared.
+WebAssembly replay again passed all 13,676 fixture rows. Waiting for the documentation examples and Python/Go sections of the system-git gate rerun.
