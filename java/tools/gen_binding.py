@@ -10,27 +10,29 @@ OUT = ROOT / "java/src/main/java/com/ricemath/energybasic"
 HEADER = (ROOT / "capi/include/ricemath_energybasic.h").read_text()
 
 
-def camel(name):
+def camel(name: str) -> str:
     """Translate a C identifier to lower camel case."""
     return re.sub(r"_([a-z0-9])", lambda m: m[1].upper(), name)
 
 
-def record_name(ctype):
+def record_name(ctype: str) -> str:
     """Translate a C struct name to a Java record name."""
     name = camel(ctype.removeprefix("rm_energybasic_"))
     return name[0].upper() + name[1:]
 
 
+Parameter = tuple[bool, str, bool, str, int]
+Signature = list[tuple[str, str]]
+Output = tuple[str, str, str]
+
 STRUCTS = {
     ctype: re.findall(r"(double|float) (\w+);", fields)
-    for ctype, fields in re.findall(
-        r"typedef struct (rm_energybasic_\w+) \{ (.*?) \}", HEADER
-    )
+    for ctype, fields in re.findall(r"typedef struct (rm_energybasic_\w+) \{ (.*?) \}", HEADER)
     if "error_detail" not in ctype
 }
 
 
-def parameters(text):
+def parameters(text: str) -> list[Parameter]:
     """Parse the header's parameter declarations in argument order."""
     parsed = []
     for declaration in text.split(", "):
@@ -42,7 +44,7 @@ def parameters(text):
     return parsed
 
 
-def documentation(description, signature, result=False):
+def documentation(description: str, signature: Signature, *, result: bool = False) -> list[str]:
     """Render complete parameter and result documentation without repeated prose."""
     tags = [f"     * @param {name} the {name} input" for _, name in signature]
     if result:
@@ -50,12 +52,14 @@ def documentation(description, signature, result=False):
     return ["    /** " + description, *tags[:-1], tags[-1] + " */"]
 
 
-def record(ctype, fields):
+def record(ctype: str, fields: Signature) -> list[str]:
     """Render a documented record in C field order."""
     signature = [(kind, camel(name)) for kind, name in fields]
-    return documentation("C record in header field order.", signature) + [
+    return [
+        *documentation("C record in header field order.", signature),
         f"    public record {record_name(ctype)}("
-        + ", ".join(kind + " " + name for kind, name in signature) + ") {}"
+        + ", ".join(kind + " " + name for kind, name in signature)
+        + ") {}",
     ]
 
 
@@ -64,39 +68,39 @@ class Binding:
     """Accumulate one function's signature and ordered native operations."""
 
     name: str
-    signature: list = field(default_factory=list)
-    setup: list = field(default_factory=list)
-    args: list = field(default_factory=list)
-    layouts: list = field(default_factory=list)
-    finish: list = field(default_factory=list)
-    outputs: list = field(default_factory=list)
+    signature: Signature = field(default_factory=list)
+    setup: list[str] = field(default_factory=list)
+    args: list[str] = field(default_factory=list)
+    layouts: list[str] = field(default_factory=list)
+    finish: list[str] = field(default_factory=list)
+    outputs: list[Output] = field(default_factory=list)
 
     @property
-    def base(self):
+    def base(self) -> str:
         """Return the shared overload name."""
         return self.name.removesuffix("_f32")
 
     @property
-    def num(self):
+    def num(self) -> str:
         """Return the Java precision type."""
         return "float" if self.name.endswith("_f32") else "double"
 
     @property
-    def layout(self):
+    def layout(self) -> str:
         """Return the native precision layout."""
         return "ValueLayout.JAVA_" + self.num.upper()
 
     @property
-    def size(self):
+    def size(self) -> int:
         """Return the native precision width."""
         return 4 if self.num == "float" else 8
 
     @property
-    def network(self):
+    def network(self) -> bool:
         """Identify functions with an inferred network size."""
         return self.base.startswith("rc_network_")
 
-    def scalar(self, ctype, name):
+    def scalar(self, ctype: str, name: str) -> None:
         """Add a scalar argument and its ABI layout."""
         kind = {"int32_t": "int", "size_t": "long"}.get(ctype, ctype)
         self.signature.append((kind, name))
@@ -105,9 +109,11 @@ class Binding:
                 f'if ({name} < 0) throw new IllegalArgumentException("{name} must not be negative");'
             )
         self.args.append(name)
-        self.layouts.append({"int": "ValueLayout.JAVA_INT", "long": "NativeAccess.SIZE_T"}.get(kind, self.layout))
+        self.layouts.append(
+            {"int": "ValueLayout.JAVA_INT", "long": "NativeAccess.SIZE_T"}.get(kind, self.layout)
+        )
 
-    def struct(self, const, ctype, name):
+    def struct(self, ctype: str, name: str, *, const: bool) -> None:
         """Marshal a struct input or collect a struct result."""
         fields = STRUCTS[ctype]
         if const:
@@ -124,11 +130,13 @@ class Binding:
             self.outputs.append((record_name(ctype), f"new {record_name(ctype)}({values})", name))
         self.args.append(name + "Memory")
 
-    def allocate(self, name, count=1):
+    def allocate(self, name: str, count: int = 1) -> None:
         """Allocate native result storage inside the call arena."""
-        self.setup.append(f"MemorySegment {name}Memory = arena.allocate({self.size * count}, {self.size});")
+        self.setup.append(
+            f"MemorySegment {name}Memory = arena.allocate({self.size * count}, {self.size});"
+        )
 
-    def buffer(self, const, name, width, sized):
+    def buffer(self, name: str, width: int, *, const: bool, sized: bool) -> None:
         """Validate array shapes and marshal an input or output buffer."""
         self.signature.append((self.num + "[]", name))
         record_width = {"leaks": 3, "days": 2, "months": 2}.get(name, 1)
@@ -149,32 +157,34 @@ class Binding:
         if not const:
             self.finish.append(f"NativeAccess.copy({name}Memory, {name});")
 
-    def pointer(self, param, sized):
+    def pointer(self, param: Parameter, *, sized: bool) -> None:
         """Dispatch pointer marshalling by the header type and shape."""
         const, ctype, _, original, width = param
         name = camel(original)
         self.layouts.append("ValueLayout.ADDRESS")
         if ctype in STRUCTS:
-            self.struct(const, ctype, name)
+            self.struct(ctype, name, const=const)
         elif sized or width or const or self.network:
-            self.buffer(const, name, width, sized)
+            self.buffer(name, width, const=const, sized=sized)
         else:
             self.allocate(name)
             self.args.append(name + "Memory")
             self.outputs.append((self.num, f"{name}Memory.get({self.layout}, 0)", name))
 
-    def collect(self, params):
+    def collect(self, params: list[Parameter]) -> None:
         """Walk declarations in C argument order, consuming slice lengths."""
         if self.network:
-            self.setup.extend([
-                'if (capacitance.length < 1 || capacitance.length > 8) throw new IllegalArgumentException("network size must be 1 to 8");',
-                "int n = capacitance.length;",
-            ])
+            self.setup.extend(
+                [
+                    'if (capacitance.length < 1 || capacitance.length > 8) throw new IllegalArgumentException("network size must be 1 to 8");',
+                    "int n = capacitance.length;",
+                ]
+            )
         index = 0
         while index < len(params):
             param = params[index]
             index += 1
-            const, ctype, pointer, original, _ = param
+            _const, ctype, pointer, original, _ = param
             name = camel(original)
             if original == "detail":
                 self.args.append("detail")
@@ -187,9 +197,9 @@ class Binding:
             else:
                 sized = index < len(params) and params[index][1] == "size_t"
                 index += int(sized)
-                self.pointer(param, sized)
+                self.pointer(param, sized=sized)
 
-    def result(self):
+    def result(self) -> tuple[list[str], str, str | None]:
         """Choose a scalar, record or void return without changing output order."""
         if len(self.outputs) > 1:
             suffix = "F32" if self.num == "float" else "Result"
@@ -203,23 +213,27 @@ class Binding:
             return [], kind, expression
         return [], "void", None
 
-    def render(self, params):
+    def render(self, params: list[Parameter]) -> list[str]:
         """Render a typed method, sharing the common scalar-only call path."""
         self.collect(params)
         declarations, result_type, expression = self.result()
         lines = declarations + documentation(
-            f"Calls the C {self.base} calculation in caller units.", self.signature, bool(expression)
+            f"Calls the C {self.base} calculation in caller units.",
+            self.signature,
+            result=bool(expression),
         )
         signature = ", ".join(kind + " " + name for kind, name in self.signature)
         lines.append(f"    public static {result_type} {camel(self.base)}({signature}) {{")
         if self.simple(params):
             arguments = ", ".join(name for _, name in self.signature)
-            lines.append(f'        return NativeAccess.{self.num}Result("{self.name}", {arguments});')
+            lines.append(
+                f'        return NativeAccess.{self.num}Result("{self.name}", {arguments});'
+            )
         else:
             lines.extend(self.body(expression))
-        return lines + ["    }"]
+        return [*lines, "    }"]
 
-    def simple(self, params):
+    def simple(self, params: list[Parameter]) -> bool:
         """Recognize numeric inputs followed by one numeric output and detail."""
         return (
             all(not pointer for _, _, pointer, _, _ in params[:-2])
@@ -229,42 +243,57 @@ class Binding:
             and len(self.outputs) == 1
         )
 
-    def body(self, expression):
+    def body(self, expression: str | None) -> list[str]:
         """Render array and record calls with partial output copy-back."""
         lines = ["        try (Arena arena = Arena.ofConfined()) {"]
         lines.extend("            " + statement for statement in self.setup)
         lines.append("            MemorySegment detail = arena.allocate(208, 8);")
-        lines.append(f'            int code = NativeAccess.call("{self.name}", new MemoryLayout[] {{'
-                     + ", ".join(self.layouts) + "}, " + ", ".join(self.args) + ");")
+        lines.append(
+            f'            int code = NativeAccess.call("{self.name}", new MemoryLayout[] {{'
+            + ", ".join(self.layouts)
+            + "}, "
+            + ", ".join(self.args)
+            + ");"
+        )
         lines.extend("            " + statement for statement in self.finish)
         lines.append("            if (code != 0) throw new EnergyBasicException(detail);")
         if expression:
             lines.append("            return " + expression + ";")
-        return lines + ["        }"]
+        return [*lines, "        }"]
 
 
-def generate():
+def generate() -> str:
     """Return the Java class, including every fallible C function."""
     lines = [
-        "package com.ricemath.energybasic;", "", "import java.lang.foreign.*;", "",
+        "package com.ricemath.energybasic;",
+        "",
+        "import java.lang.foreign.*;",
+        "",
         "/** Building energy calculations. Keep one consistent set of units in each call.",
         " * Arrays use the C header's flat record order; output buffers are updated in place.",
         " * Every call owns a confined arena and releases it before returning.",
-        " */", "public final class EnergyBasic {", "    private EnergyBasic() {}",
+        " */",
+        "public final class EnergyBasic {",
+        "    private EnergyBasic() {}",
     ]
     for ctype, fields in STRUCTS.items():
         lines.extend(record(ctype, fields))
-    for name, params in re.findall(r"^int32_t rm_energybasic_(\w+)\((.*?)\);", HEADER, re.MULTILINE):
+    for name, params in re.findall(
+        r"^int32_t rm_energybasic_(\w+)\((.*?)\);", HEADER, re.MULTILINE
+    ):
         if name != "error_kind":
             lines.extend(Binding(name).render(parameters(params)))
-    lines.extend([
-        "    /** Return the library version.\n     * @return the version text */",
-        '    public static String version() { return NativeAccess.textCall("version"); }',
-        "    /** Decode an error code.\n     * @param code C detail code\n     * @return the error kind */",
-        '    public static EnergyBasicException.Kind errorKind(int code) { return EnergyBasicException.Kind.fromCode(NativeAccess.call("error_kind", new MemoryLayout[] {ValueLayout.JAVA_INT}, code)); }',
-        "    /** Decode an error name.\n     * @param code C detail code\n     * @return the error name */",
-        '    public static String errorKindName(int code) { return NativeAccess.textCall("error_kind_name", code); }', "}",
-    ])
+    lines.extend(
+        [
+            "    /** Return the library version.\n     * @return the version text */",
+            '    public static String version() { return NativeAccess.textCall("version"); }',
+            "    /** Decode an error code.\n     * @param code C detail code\n     * @return the error kind */",
+            '    public static EnergyBasicException.Kind errorKind(int code) { return EnergyBasicException.Kind.fromCode(NativeAccess.call("error_kind", new MemoryLayout[] {ValueLayout.JAVA_INT}, code)); }',
+            "    /** Decode an error name.\n     * @param code C detail code\n     * @return the error name */",
+            '    public static String errorKindName(int code) { return NativeAccess.textCall("error_kind_name", code); }',
+            "}",
+        ]
+    )
     return "\n".join(lines) + "\n"
 
 
@@ -273,6 +302,7 @@ if __name__ == "__main__":
     path = OUT / "EnergyBasic.java"
     if "--check" in sys.argv:
         if path.read_text() != text:
-            raise SystemExit("Java binding is stale")
+            message = "Java binding is stale"
+            raise SystemExit(message)
     else:
         path.write_text(text)
