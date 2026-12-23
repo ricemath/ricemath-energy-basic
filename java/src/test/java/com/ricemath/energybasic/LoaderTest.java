@@ -47,10 +47,8 @@ public final class LoaderTest {
         run(null, missing, library.toString(), null, false);
         run(library, null, null, null, true);
         run(null, null, null, null, false);
-        String os = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT);
-        String platform = (os.contains("win") ? "windows" : os.contains("mac") ? "macos" : "linux")
-            + "-" + System.getProperty("os.arch");
-        for (String directory : List.of("native/", "native/" + platform + "/")) {
+        String platform = NativeAccess.platform();
+        for (String directory : List.of("native/" + platform + "/")) {
             Path jar = Files.createTempFile(Path.of("target/java"), "loader-", ".jar");
             try {
                 try (var output = new JarOutputStream(Files.newOutputStream(jar))) {
@@ -59,8 +57,15 @@ public final class LoaderTest {
                 }
                 run(null, null, null, jar, true);
                 run(null, missing, null, jar, false);
+                Path other = Files.createTempFile(Path.of("target/java"), "loader-other-", ".jar");
+                try (var output = new JarOutputStream(Files.newOutputStream(other))) {
+                    output.putNextEntry(new JarEntry("native/other-arch/" + library.getFileName()));
+                    Files.copy(library, output); output.closeEntry();
+                }
+                try { BindingTest.check(run(null, null, null, other, false).contains(platform), "platform named"); }
+                finally { Files.delete(other); }
             } finally { Files.delete(jar); }
         }
-        System.out.println("loader: property, environment, both jar paths, system path and failure diagnostics passed");
+        System.out.println("loader: property, environment, jar path, system path and failure diagnostics passed");
     }
 }
