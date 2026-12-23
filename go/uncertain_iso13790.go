@@ -2,7 +2,7 @@ package energybasic
 
 import "math"
 
-func iso13790GainSplitRun[T Float](values, std, corr []T) ([3]Result[T], error) {
+func iso13790GainSplitRun[T Float](values, std []T, corr [][]T) ([3]Result[T], error) {
 	names := []string{"phi_int", "phi_sol", "air_fraction", "a_m", "a_t", "h_w", "h_surface"}
 	if len(values) != 7 || len(std) != 7 {
 		return [3]Result[T]{}, &InvalidInputError{Name: "values", Reason: "need one value and one std_dev for each input"}
