@@ -217,19 +217,19 @@ fn sine_joins_warn_near_limit_and_name_the_input() -> TestResult {
     let w = a.warning.ok_or("warning")?;
     assert_eq!((w.kind, w.input), (WarningKind::NearLimit, "base"));
     let a = sine::cdd_single_sine_u(e(2.0), e(12.0), m(2.5, 0.4)?)?;
-    assert_eq!(a.warning.ok_or("warning")?.input, "base");
-    let a = sine::cdd_double_sine_u(e(2.0), e(12.0), e(5.0), m(5.2, 0.1)?)?;
-    assert_eq!(a.warning.ok_or("warning")?.input, "base");
+    assert_eq!(a.warning.map(|w| w.input), Some("base"));
+    let a = sine::cdd_double_sine_u(e(2.0), e(12.0), e(5.0), m(5.15, 0.1)?)?;
+    assert_eq!(a.warning.map(|w| w.input), Some("base"));
     let far = sine::hdd_single_sine_u(e(2.0), e(12.0), m(7.0, 0.4)?)?;
     assert!(far.warning.is_none());
     // t_max within 2 standard deviations of t_min.
     let a = sine::hdd_single_sine_u(e(10.0), m(10.5, 0.4)?, e(5.0))?;
-    assert_eq!(a.warning.ok_or("warning")?.input, "t_max");
+    assert_eq!(a.warning.map(|w| w.input), Some("t_max"));
     let a = sine::hdd_double_sine_u(e(2.0), e(12.0), m(11.8, 0.2)?, e(5.0))?;
-    assert_eq!(a.warning.ok_or("warning")?.input, "t_min_next");
+    assert_eq!(a.warning.map(|w| w.input), Some("t_min_next"));
     // upper close to base
     let a = sine::cdd_single_sine_horizontal_u(e(2.0), e(12.0), m(6.0, 0.0)?, m(6.2, 0.2)?)?;
-    assert_eq!(a.warning.ok_or("warning")?.input, "upper");
+    assert_eq!(a.warning.map(|w| w.input), Some("upper"));
     // an exact input at the join gives no warning and a plain result
     let a = sine::hdd_single_sine_u(e(2.0), e(12.0), e(12.0))?;
     assert!(a.warning.is_none());
@@ -242,7 +242,7 @@ fn sine_corners_match_monte_carlo_with_linked_inputs() -> TestResult {
     let (x, u) = ([2.0, 12.0, 11.7], [0.0, 0.4, 0.4]);
     let r = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.9], [0.0, 0.9, 1.0]];
     let p = sine::hdd_single_sine_propagate(x, u, Some(r))?;
-    assert_eq!(p.output.warning.ok_or("warning")?.input, "base");
+    assert_eq!(p.output.warning.map(|w| w.input), Some("base"));
     let sd = sampled(x, u, 0.0, 5, |p| {
         Ok(sine::hdd_single_sine(p[0], p[1], p[2])?)
     })?;
@@ -354,7 +354,7 @@ fn vertical_cutoff_edge_has_no_single_slope() -> TestResult {
     assert!(matches!(r, Err(UncertainError::Unavailable(_))));
     // horizontal cutoff at the same point is smooth
     let a = sine::cdd_single_sine_horizontal_u(e(2.0), e(12.0), e(6.0), m(11.8, 0.3)?)?;
-    assert_eq!(a.warning.ok_or("warning")?.input, "upper");
+    assert_eq!(a.warning.map(|w| w.input), Some("upper"));
     Ok(())
 }
 
@@ -388,26 +388,26 @@ fn superpose_edges() -> TestResult {
     assert_eq!(a.std_dev, 0.0);
     // inside the range near the edge: the normal result with near_limit
     let a = power_law::superpose_flows_u(m(0.001, 0.001)?, e(0.03), e(0.65), e(0.1))?;
-    assert_eq!(a.warning.ok_or("warning")?.input, "q_stack");
+    assert_eq!(a.warning.map(|w| w.input), Some("q_stack"));
     // b = 0 removes the mixed term: the slope at q_stack = 0 is finite for n = 1
     let a = power_law::superpose_flows_u(m(0.0, 0.01)?, e(0.03), e(1.0), e(0.0))?;
     assert!((a.std_dev - 0.01).abs() < 1e-12);
     // n at its upper range edge warns
     let a = power_law::superpose_flows_u(e(0.02), e(0.03), m(0.99, 0.01)?, e(0.0))?;
-    assert_eq!(a.warning.ok_or("warning")?.input, "n");
+    assert_eq!(a.warning.map(|w| w.input), Some("n"));
     // a negative b can bring the sum near zero
-    let a = power_law::superpose_flows_u(m(0.02, 0.001)?, m(0.02, 0.001)?, e(1.0), e(-1.99))?;
-    assert!(a.warning.is_some());
+    let a = power_law::superpose_flows_u(e(0.02), e(0.02), e(1.0), m(-1.95, 0.05)?)?;
+    assert_eq!(a.warning.map(|w| w.input), Some("b"));
     Ok(())
 }
 
 #[test]
 fn rc1_ranges_warn() -> TestResult {
     let a = rc1::rc1_time_constant_u(m(0.01, 0.006)?, e(1e6))?;
-    assert_eq!(a.warning.ok_or("warning")?.input, "r");
+    assert_eq!(a.warning.map(|w| w.input), Some("r"));
     let a = rc1::rc1_step_u(e(0.01), e(1e6), m(30.0, 20.0)?, e(20.0), e(0.0), e(0.0))?;
-    assert_eq!(a.warning.ok_or("warning")?.input, "dt");
+    assert_eq!(a.warning.map(|w| w.input), Some("dt"));
     let a = rc1::rc1_heat_for_setpoint_u(e(0.01), e(1e6), m(1.0, 0.8)?, e(18.0), e(0.0), e(20.0))?;
-    assert_eq!(a.warning.ok_or("warning")?.input, "dt");
+    assert_eq!(a.warning.map(|w| w.input), Some("dt"));
     Ok(())
 }

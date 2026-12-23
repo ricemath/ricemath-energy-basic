@@ -209,7 +209,19 @@ fn run<T: Float, const N: usize>(
                         _ => high,
                     };
                 if wanted {
-                    *cell = Some(embed(cutoff(true, region, lo, hi, base, upper), at, weight));
+                    // Near a join the gradient of each side is taken at the join itself.
+                    let at_join = if reach[0] {
+                        lo
+                    } else if reach[1] {
+                        hi
+                    } else {
+                        upper
+                    };
+                    *cell = Some(embed(
+                        cutoff(true, region, lo, hi, base, at_join),
+                        at,
+                        weight,
+                    ));
                 }
             }
         } else if cut {
