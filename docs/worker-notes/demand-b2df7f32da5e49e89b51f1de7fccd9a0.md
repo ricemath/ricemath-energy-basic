@@ -5,3 +5,4 @@ Then gate steps, README page, page-list edits.
 generator csharp/tools/gen_binding.py writes src/Native.g.cs, src/EnergyBasic.g.cs, tests/Dispatch.g.cs; README sections reuse java/README function text
 binding builds (0 warnings); next: tests, gate step, README
 tests build; running replay
+- 2026-12-23T13:44:36Z launcher: no commit for 60 s; 453 s elapsed. Files changed so far: README.md, csharp/.editorconfig, csharp/Directory.Build.props, csharp/README.md, csharp/nuget.config, csharp/src/EnergyBasic.cs, csharp/src/EnergyBasic.g.cs, csharp/src/EnergyBasicException.cs, csharp/src/Loader.cs, csharp/src/Native.cs, csharp/src/Native.g.cs, csharp/src/RiceMath.EnergyBasic.csproj.
