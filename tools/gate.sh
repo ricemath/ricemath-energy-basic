@@ -340,6 +340,8 @@ cp target/release/libricemath_energy_basic_capi.so "target/java-jar/native/linux
 jar --create --file target/energy-basic.jar -C target/java com -C target/java-jar native
 env -u RICEMATH_ENERGY_BASIC_LIB -u LD_LIBRARY_PATH java --enable-native-access=ALL-UNNAMED -cp target/energy-basic.jar com.ricemath.energybasic.ReplayTest target/java/reference.tsv
 python3 -I java/check_pom.py
+grep -q "tags: \['v\*'\]" .github/workflows/maven.yml || fail "maven.yml must publish only on a v* tag"
+if grep -Eq '^\s*(-\s*)?uses:\s+ricemath/' .github/workflows/maven.yml; then fail "maven.yml must not use a ricemath workflow"; fi
 
 step "C library: header names equal the exported symbols"
 sed -n 's/.*[ *]\(rm_energybasic_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_energybasic.h | sort > target/capi/header.names

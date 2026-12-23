@@ -8,11 +8,30 @@ Java 22 or newer is required. No third-party Java package is needed.
 
 ## Install
 
-Get the Java sources and the C shared library for your system from the
-[Java directory](https://github.com/ricemath/ricemath-energy-basic/tree/main/java).
-Use a 64-bit JVM. The C library and JVM must have the same architecture.
-The file is `libricemath_energy_basic_capi.so` on Linux,
-`libricemath_energy_basic_capi.dylib` on macOS, or `ricemath_energy_basic_capi.dll` on Windows.
+Add one dependency. The jar holds the C library for each platform, so you install nothing else.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-energy-basic</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-energy-basic:0.1.2'
+```
+
+Platforms in the jar (`native/<os>-<arch>/`): `linux-x86_64`, `linux-aarch64`, `macos-x86_64`,
+`macos-aarch64` and `windows-x86_64`. On another platform the loader error names the platform and the
+property `ricemath.energy-basic.lib`; set it to your own build of the C library
+(`libricemath_energy_basic_capi.so`, `.dylib`, or `ricemath_energy_basic_capi.dll`).
+Use a 64-bit JVM and run it with `--enable-native-access=ALL-UNNAMED`.
+The loader copies the library to a private temporary folder and removes it when the JVM ends.
 
 To compile the sources and make a jar from a checkout:
 
@@ -23,8 +42,8 @@ jar --create --file target/energy-basic.jar -C target/java com/ricemath/energyba
 
 Put the jar on your class path. Set `ricemath.energy-basic.lib` to the shared library file.
 The loader uses that property first, then `RICEMATH_ENERGY_BASIC_LIB`, then a library resource
-in the jar at `/native/<platform>-<arch>/<filename>` or `/native/<filename>`, then `java.library.path`.
-Platform names are `linux`, `macos` and `windows`; the architecture is Java's `os.arch` value.
+in the jar at `/native/<os>-<arch>/<filename>`, then `java.library.path`.
+The os is `linux`, `macos` or `windows`; the arch is `x86_64` or `aarch64`.
 An explicit file that cannot load gives an error. It does not silently select another library.
 The jar command above includes Java classes only; supply the shared library separately.
 
