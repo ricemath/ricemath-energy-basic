@@ -38,7 +38,9 @@ def daily(lo: mp.mpf, hi: mp.mpf, base: mp.mpf, method: str, *, heating: bool) -
 
 def formula(name: str, x: Sequence[mp.mpf]) -> mp.mpf:
     """Evaluate the scalar equation, independently of the crate implementation."""
-    if name.startswith(("hdd_", "cdd_")) and name not in PART2:
+    if name in PART2:
+        return PART2[name](*x)
+    if name.startswith(("hdd_", "cdd_")):
         heating = name.startswith("hdd_")
         method = "triangle" if "triangle" in name else name[4:]
         if "double" in name:
@@ -68,8 +70,6 @@ def scalar_formula(name: str, x: Sequence[mp.mpf]) -> mp.mpf:
     if name == "enhanced_flow":
         a, b, c, d, e, f, h = x
         return mp.sqrt((a * e * abs(c) ** b) ** 2 + (a * f * (h * d) ** (2 * b)) ** 2)
-    if name in PART2:
-        return PART2[name](*x)
     return tracer_formula(name, x)
 
 
@@ -85,21 +85,22 @@ def tracer_formula(name: str, x: Sequence[mp.mpf]) -> mp.mpf:
     return a / ((b - c) * d)
 
 
-def erbs(t, sigma, base, days, sign):
+def erbs(t: mp.mpf, sigma: mp.mpf, base: mp.mpf, days: mp.mpf, sign: int) -> mp.mpf:
     """Erbs monthly degree days: the softplus form of the branches in spec/monthly.yaml."""
     h = sign * (base - t) / (sigma * mp.sqrt(days))
     a = mp.mpf("3.396")
     return sigma * days * mp.sqrt(days) * mp.log(1 + mp.exp(a * h)) / a
 
 
-def hitchin(t, base, k, days, sign):
+def hitchin(t: mp.mpf, base: mp.mpf, k: mp.mpf, days: mp.mpf, sign: int) -> mp.mpf:
     """Hitchin monthly degree days: days * x / (1 - exp(-k x)), x = sign * (base - t)."""
     x = sign * (base - t)
     return days * x / (1 - mp.exp(-k * x))
 
 
-def gain(index, pi, ps, af, am, at, hw, hs):
+def gain(index: int, *x: mp.mpf) -> mp.mpf:
     """ISO 13790 gain split: air, surface and mass parts."""
+    pi, ps, af, am, at, hw, hs = x
     rest = (1 - af) * pi + ps
     mass = am / at
     surface = 1 - mass - hw / (hs * at)
