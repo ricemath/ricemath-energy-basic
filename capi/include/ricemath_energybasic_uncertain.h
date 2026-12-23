@@ -20,7 +20,7 @@
  * Kind 1 is near_limit: the value is valid but an input is near a limit.
  * Kind 2 is unavailable: value and std_dev are NaN.
  * A call that sets a note returns status 0.
- * rm_energybasic_note_text(note) returns static text; do not free.
+ * The note text function returns static text; do not free.
  * The kinds of a note are not error kinds; error numbers 1 to 5 of the plain
  * header are unchanged and this header adds no error number.
  */
