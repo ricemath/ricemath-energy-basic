@@ -456,10 +456,10 @@ fn jump_with_no_available_output_is_rejected_and_isolation_is_per_output() {
         true,
     );
     assert_ne!(c.status, 0);
-    assert_eq!(c.value, vec![-7.0]);
-    assert_eq!(c.std_dev, vec![-8.0]);
+    assert_eq!(c.value[0].to_bits(), (-7.0_f64).to_bits());
+    assert_eq!(c.std_dev[0].to_bits(), (-8.0_f64).to_bits());
     assert_eq!(c.note, vec![-9]);
-    assert!(c.grad.iter().all(|g| *g == -6.0));
+    assert!(c.grad.iter().all(|g| g.to_bits() == (-6.0_f64).to_bits()));
     // The only multi-output export has no jump: all three outputs stay available.
     let v = [100.0, 200.0, 0.5, 80.0, 100.0, 10.0, 3.45];
     let g = call64(
