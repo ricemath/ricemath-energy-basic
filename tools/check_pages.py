@@ -22,7 +22,7 @@ LANGUAGES = (
     + "docs/perl.md) | [Java](" + BASE + "java/README.md) | [Ada]("
     + BASE + "docs/ada.md) | [Kotlin (under construction)](" + UC + "kotlin) | [Fortran (under "
     "construction)](" + UC + "fortran) | [MATLAB and Octave](" + BASE
-    + "docs/matlab.md) | [C# and .NET (under construction)](" + UC + "csharp) | [Excel](" + BASE
+    + "docs/matlab.md) | [C# and .NET](" + BASE + "csharp/README.md) | [Excel](" + BASE
     + "docs/excel.md) | [PHP (under construction)](" + UC + "php) | [Swift (under construction)]("
     + UC + "swift) | [Visual Basic (under construction)](" + UC + "vb)"
 )
@@ -41,7 +41,7 @@ BANNED = (
 )
 PAGES = (
     "README.md", "python/README.md", "wasm/js/README.md",
-    "go/README.md", "r/README.md", "java/README.md",
+    "go/README.md", "r/README.md", "java/README.md", "csharp/README.md",
 )
 PAGE_GLOBS = ("docs/*.md", "docs/pages/*.md")
 PLAIN = "**In plain words:**"
