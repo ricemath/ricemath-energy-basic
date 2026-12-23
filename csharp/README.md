@@ -8,7 +8,16 @@ You can call it from C#, F# and Visual Basic. It needs .NET 10 or newer and no o
 
 ## Install
 
-The assembly `RiceMath.EnergyBasic` calls the C library `ricemath_energy_basic_capi`.
+Add the NuGet package. It has the C library inside, so you install no other file:
+
+```
+dotnet add package RiceMath.EnergyBasic
+```
+
+The package has the C library in `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.
+The platform win-arm64 is not built: the release workflows build no Windows ARM library. On it, build the C library yourself (below) and set the variable.
+
+To build from source instead, the assembly `RiceMath.EnergyBasic` calls the C library `ricemath_energy_basic_capi`.
 You need the assembly and the C library file.
 
 1. Build the C library: `cargo build --release -p ricemath-energy-basic-capi`.
