@@ -47,7 +47,11 @@ public final class LoaderTest {
         run(null, missing, library.toString(), null, false);
         run(library, null, null, null, true);
         run(null, null, null, null, false);
-        String platform = NativeAccess.platform();
+        // Computed here: touching NativeAccess in the parent JVM would load the library without a property.
+        String os = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT);
+        String arch = System.getProperty("os.arch").equals("amd64") ? "x86_64"
+            : System.getProperty("os.arch").equals("arm64") ? "aarch64" : System.getProperty("os.arch");
+        String platform = (os.contains("win") ? "windows" : os.contains("mac") ? "macos" : "linux") + "-" + arch;
         for (String directory : List.of("native/" + platform + "/")) {
             Path jar = Files.createTempFile(Path.of("target/java"), "loader-", ".jar");
             try {
