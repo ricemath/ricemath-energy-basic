@@ -13,6 +13,10 @@ fn e(v: f64) -> Measured<f64> {
 /// Fixed-seed generator for the Monte Carlo checks (xorshift64*, normal by Box-Muller).
 struct Rng(u64);
 impl Rng {
+    #[expect(
+        clippy::cast_precision_loss,
+        reason = "the shifted value has 53 bits, exact in f64"
+    )]
     fn unit(&mut self) -> f64 {
         self.0 ^= self.0 >> 12;
         self.0 ^= self.0 << 25;
@@ -42,7 +46,7 @@ fn plain_bits_and_exact_inputs() -> TestResult {
         a.value.to_bits(),
         power_law::wind_speed_log_law(5.0_f64, 10.0, 20.0, 0.1)?.to_bits()
     );
-    let a = power_law::leakage_area_u(e(0.01_f32 as f64), e(0.65), e(4.0), e(1.2), e(0.6))?;
+    let a = power_law::leakage_area_u(e(f64::from(0.01_f32)), e(0.65), e(4.0), e(1.2), e(0.6))?;
     assert_eq!(a.std_dev, 0.0);
     let g = iso13790::iso13790_gain_split_u(
         e(100.0),

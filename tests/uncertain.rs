@@ -111,6 +111,10 @@ fn tracer_plain_bits() -> TestResult {
     Ok(())
 }
 #[test]
+#[expect(
+    clippy::too_many_lines,
+    reason = "one replay loop over every reference row"
+)]
 fn reference_derivatives_and_deviations() -> TestResult {
     for line in include_str!("data/uncertain_reference.tsv")
         .lines()
