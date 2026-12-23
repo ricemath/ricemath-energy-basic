@@ -1,1 +1,2 @@
 Start: run gate, find failure (flow cusp test), fix.
+- 2026-12-23T12:11:35Z launcher: no commit for 60 s; 181 s elapsed. Files changed so far: docs/worker-notes/demand-d28a4dc1fd3c4dacb59a85e2819be83d.md, src/iso13790/uncertainty.rs, src/monthly/uncertainty.rs, src/power_law/uncertainty.rs, src/propagate.rs, tests/uncertain.rs, tests/uncertain_part2.rs, tools/lint/baseline.txt, tools/lint/ruff-baseline.toml.
