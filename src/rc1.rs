@@ -28,6 +28,9 @@
 use crate::error::{Error, Rule, check, finite};
 use crate::float::Float;
 
+/// Tells you how fast a room or a wall reacts to a change in outside temperature. A large value
+/// means a slow reaction. Use it to judge how fast a simple building part warms or cools.
+///
 /// The time constant `r c` of the node.
 ///
 /// # Usage
@@ -53,12 +56,16 @@ use crate::float::Float;
 /// # See also
 ///
 /// [`rc1_step`] advances temperature; [`crate::two_node_time_constants`] gives two response times.
+/// - Background reading: [Time constant](https://en.wikipedia.org/wiki/Time_constant), [Thermal resistance](https://en.wikipedia.org/wiki/Thermal_resistance), [Heat capacity](https://en.wikipedia.org/wiki/Heat_capacity).
 pub fn rc1_time_constant<T: Float>(r: T, c: T) -> Result<T, Error> {
     check("r", r, Rule::Positive)?;
     check("c", c, Rule::Positive)?;
     finite(r * c, "overflow")
 }
 
+/// Tells you the temperature that a room reaches in the end, when the outside temperature and the
+/// heat input stay the same. Use it to see where a simple model settles.
+///
 /// The steady temperature `t_out + r q` of the node.
 ///
 /// # Usage
@@ -85,6 +92,7 @@ pub fn rc1_time_constant<T: Float>(r: T, c: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`rc1_step`] gives a transient temperature; [`crate::two_node_steady`] separates air and mass.
+/// - Background reading: [Steady state](https://en.wikipedia.org/wiki/Steady_state), [Thermal resistance](https://en.wikipedia.org/wiki/Thermal_resistance).
 pub fn rc1_steady<T: Float>(r: T, t_out: T, q: T) -> Result<T, Error> {
     check("r", r, Rule::Positive)?;
     check("t_out", t_out, Rule::Finite)?;
@@ -92,6 +100,9 @@ pub fn rc1_steady<T: Float>(r: T, t_out: T, q: T) -> Result<T, Error> {
     finite(t_out + r * q, "overflow")
 }
 
+/// Tells you the temperature of a room after some time, when the outside temperature and the heat
+/// input stay the same. Use it to step a simple model forward in time.
+///
 /// The node temperature after one time step `dt` from `t0`, with `t_out` and `q` constant
 /// over the step: `t_ss + (t0 - t_ss) exp(-dt / (r c))`.
 ///
@@ -123,6 +134,7 @@ pub fn rc1_steady<T: Float>(r: T, t_out: T, q: T) -> Result<T, Error> {
 ///
 /// [`rc1_steady`] gives equilibrium; [`rc1_heat_for_setpoint`] solves for heat input;
 /// [`crate::two_node_step`] advances two nodes.
+/// - Background reading: [Lumped-element model](https://en.wikipedia.org/wiki/Lumped-element_model), [Exponential decay](https://en.wikipedia.org/wiki/Exponential_decay).
 pub fn rc1_step<T: Float>(r: T, c: T, dt: T, t0: T, t_out: T, q: T) -> Result<T, Error> {
     check("r", r, Rule::Positive)?;
     check("c", c, Rule::Positive)?;
@@ -136,6 +148,9 @@ pub fn rc1_step<T: Float>(r: T, c: T, dt: T, t0: T, t_out: T, q: T) -> Result<T,
     finite(t0 + (t_ss - t0) * e, "overflow")
 }
 
+/// Tells you how much heat you must add during one step to bring a room to a wanted temperature at
+/// the end of the step. Use it to size a heater for a simple model.
+///
 /// The constant heat input over one time step `dt` that takes the node from `t0` to `t_set`
 /// at the end of the step.
 ///
@@ -165,6 +180,7 @@ pub fn rc1_step<T: Float>(r: T, c: T, dt: T, t0: T, t_out: T, q: T) -> Result<T,
 /// # See also
 ///
 /// [`rc1_step`] applies the resulting heat; [`rc1_steady`] gives equilibrium under constant heat.
+/// - Background reading: [Lumped-element model](https://en.wikipedia.org/wiki/Lumped-element_model), [Heat capacity](https://en.wikipedia.org/wiki/Heat_capacity).
 pub fn rc1_heat_for_setpoint<T: Float>(
     r: T,
     c: T,

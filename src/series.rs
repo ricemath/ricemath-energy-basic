@@ -40,6 +40,9 @@ fn hourly<T: Float>(temps: &[T], base: T, difference: impl Fn(T, T) -> T) -> Res
     finite(acc / T::from_f64(24.0), "overflow")
 }
 
+/// Tells you how many heating degree days a list of hourly temperatures gives. Use it when you have
+/// measured the temperature every hour. The list can be any length.
+///
 /// The heating degree days of hourly temperatures, `sum(max(base - t, 0)) / 24`.
 ///
 /// # Usage
@@ -68,10 +71,14 @@ fn hourly<T: Float>(temps: &[T], base: T, difference: impl Fn(T, T) -> T) -> Res
 /// # See also
 ///
 /// [`cdd_hourly`] counts cooling; [`degree_day_sum`] uses daily extrema.
+/// - Background reading: [Degree day](https://en.wikipedia.org/wiki/Degree_day).
 pub fn hdd_hourly<T: Float>(temps: &[T], base: T) -> Result<T, Error> {
     hourly(temps, base, |t, b| b - t)
 }
 
+/// Tells you how many cooling degree days a list of hourly temperatures gives. Use it when you have
+/// measured the temperature every hour. The list can be any length.
+///
 /// The cooling degree days of hourly temperatures, `sum(max(t - base, 0)) / 24`.
 ///
 /// # Usage
@@ -99,10 +106,15 @@ pub fn hdd_hourly<T: Float>(temps: &[T], base: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`hdd_hourly`] counts heating; [`degree_day_sum`] uses daily extrema.
+/// - Background reading: [Degree day](https://en.wikipedia.org/wiki/Degree_day).
 pub fn cdd_hourly<T: Float>(temps: &[T], base: T) -> Result<T, Error> {
     hourly(temps, base, |t, b| t - b)
 }
 
+/// Tells you the total degree days of many days, when you know the lowest and the highest
+/// temperature of each day. You choose heating or cooling, and you choose the method for one day.
+/// Use it for a month or a year of daily data.
+///
 /// The sum of the daily degree days of many days, `sum(daily(t_min, t_max, base))`.
 ///
 /// # Usage
@@ -136,6 +148,7 @@ pub fn cdd_hourly<T: Float>(temps: &[T], base: T) -> Result<T, Error> {
 ///
 /// [`hdd_hourly`] and [`cdd_hourly`] use hourly data;
 /// [`hdd_single_sine`] and [`cdd_single_sine`] estimate one day with a sine.
+/// - Background reading: [Degree day](https://en.wikipedia.org/wiki/Degree_day).
 pub fn degree_day_sum<T: Float>(
     days: &[[T; 2]],
     base: T,

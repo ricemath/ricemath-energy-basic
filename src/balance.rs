@@ -41,6 +41,10 @@
 use crate::error::{Error, Rule, check, finite};
 use crate::float::Float;
 
+/// Tells you the outside temperature below which a building needs heat. Use it to choose the base
+/// temperature for degree days. You need the wanted indoor temperature, the free heat and the heat
+/// loss coefficient.
+///
 /// Returns the balance-point temperature, `t_set - gains / ua`.
 ///
 /// # Usage
@@ -73,6 +77,7 @@ use crate::float::Float;
 ///
 /// - [`degree_day_energy`]: the energy for degree days counted against this base.
 /// - [`hdd_met_office`](crate::hdd_met_office): heating degree days of a day against a base.
+/// - Background reading: [Balance point temperature](https://en.wikipedia.org/wiki/Balance_point_temperature).
 pub fn balance_point<T: Float>(t_set: T, gains: T, ua: T) -> Result<T, Error> {
     check("t_set", t_set, Rule::Finite)?;
     check("gains", gains, Rule::Finite)?;
@@ -83,6 +88,9 @@ pub fn balance_point<T: Float>(t_set: T, gains: T, ua: T) -> Result<T, Error> {
     )
 }
 
+/// Tells you how much energy a building needs over a period, when you know its heat loss
+/// coefficient and the degree days of the period. Use it to estimate a heating bill.
+///
 /// Returns degree-day energy, `24 * ua * degree_days / efficiency`.
 ///
 /// # Usage
@@ -117,6 +125,7 @@ pub fn balance_point<T: Float>(t_set: T, gains: T, ua: T) -> Result<T, Error> {
 /// - [`ua_from_energy`]: the inverse, `ua` from a measured energy.
 /// - [`balance_point`]: the base temperature for the degree days.
 /// - [`degree_day_sum`](crate::degree_day_sum): the degree days of many days.
+/// - Background reading: [Energy conversion efficiency](https://en.wikipedia.org/wiki/Energy_conversion_efficiency), [Degree day](https://en.wikipedia.org/wiki/Degree_day).
 pub fn degree_day_energy<T: Float>(ua: T, degree_days: T, efficiency: T) -> Result<T, Error> {
     check("ua", ua, Rule::NonNegative)?;
     check("degree_days", degree_days, Rule::NonNegative)?;
@@ -127,6 +136,9 @@ pub fn degree_day_energy<T: Float>(ua: T, degree_days: T, efficiency: T) -> Resu
     )
 }
 
+/// Tells you the heat loss coefficient of a building, when you know the energy that it used and the
+/// degree days of the same period. Use it to learn about a building from its energy meter.
+///
 /// Returns the heat loss coefficient, `energy * efficiency / (24 * degree_days)`.
 ///
 /// # Usage
@@ -160,6 +172,7 @@ pub fn degree_day_energy<T: Float>(ua: T, degree_days: T, efficiency: T) -> Resu
 ///
 /// - [`degree_day_energy`]: the inverse, energy from `ua`.
 /// - [`balance_point`]: uses `ua` to find the base temperature.
+/// - Background reading: [Heat transfer coefficient](https://en.wikipedia.org/wiki/Heat_transfer_coefficient), [Degree day](https://en.wikipedia.org/wiki/Degree_day).
 pub fn ua_from_energy<T: Float>(energy: T, degree_days: T, efficiency: T) -> Result<T, Error> {
     check("energy", energy, Rule::NonNegative)?;
     check("degree_days", degree_days, Rule::Positive)?;

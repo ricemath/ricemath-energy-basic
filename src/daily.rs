@@ -151,6 +151,10 @@ fn positive_part<T: Float>(v: T) -> T {
     if v > T::ZERO { v } else { T::ZERO }
 }
 
+/// Tells you how many heating degree days one day gives, when you know the lowest and the highest
+/// temperature of the day. It is the simplest way to count them. Use it when the day does not cross
+/// the base temperature.
+///
 /// The heating degree days of one day by the mean method, `max(base - (t_min + t_max) / 2, 0)`.
 ///
 /// # Usage
@@ -184,11 +188,16 @@ fn positive_part<T: Float>(v: T) -> T {
 /// - [`hdd_met_office`]: four cases that count a day crossing the base.
 /// - [`hdd_single_sine`](crate::hdd_single_sine): a sine curve through the day.
 /// - [`hdd_hourly`](crate::hdd_hourly): from hourly temperatures.
+/// - Background reading: [Degree day](https://en.wikipedia.org/wiki/Degree_day), [Arithmetic mean](https://en.wikipedia.org/wiki/Arithmetic_mean).
 pub fn hdd_mean<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
     let mean = mean_of(t_min, t_max, base)?;
     finite(positive_part(base - mean), "overflow")
 }
 
+/// Tells you how many cooling degree days one day gives, when you know the lowest and the highest
+/// temperature of the day. It is the simplest way to count them. Use it when the day does not cross
+/// the base temperature.
+///
 /// The cooling degree days of one day by the mean method, `max((t_min + t_max) / 2 - base, 0)`.
 ///
 /// # Usage
@@ -221,11 +230,15 @@ pub fn hdd_mean<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
 /// - [`cdd_met_office`]: four cases that count a day crossing the base.
 /// - [`cdd_single_sine`](crate::cdd_single_sine): a sine curve through the day.
 /// - [`cdd_hourly`](crate::cdd_hourly): from hourly temperatures.
+/// - Background reading: [Degree day](https://en.wikipedia.org/wiki/Degree_day), [Arithmetic mean](https://en.wikipedia.org/wiki/Arithmetic_mean).
 pub fn cdd_mean<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
     let mean = mean_of(t_min, t_max, base)?;
     finite(positive_part(mean - base), "overflow")
 }
 
+/// Tells you how many heating degree days one day gives, also when the temperature crosses the base
+/// during the day. It uses the rule of the UK Met Office. Use it when the mean method is too rough.
+///
 /// The heating degree days of one day by the four-case method of the UK Met Office.
 ///
 /// With `mean = (t_min + t_max) / 2`: `base - mean` when `t_max <= base`;
@@ -262,6 +275,7 @@ pub fn cdd_mean<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
 /// - [`hdd_mean`]: uses only the daily mean.
 /// - [`hdd_single_sine`](crate::hdd_single_sine): a sine curve through the day.
 /// - [`hdd_double_sine`](crate::hdd_double_sine): also uses the next day's minimum.
+/// - Background reading: [Degree day](https://en.wikipedia.org/wiki/Degree_day), [Met Office](https://en.wikipedia.org/wiki/Met_Office).
 pub fn hdd_met_office<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
     let mean = mean_of(t_min, t_max, base)?;
     let quarter = T::from_f64(0.25);
@@ -277,6 +291,9 @@ pub fn hdd_met_office<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error>
     finite(dd, "overflow")
 }
 
+/// Tells you how many cooling degree days one day gives, also when the temperature crosses the base
+/// during the day. It uses the rule of the UK Met Office. Use it when the mean method is too rough.
+///
 /// The cooling degree days of one day by the four-case method of the UK Met Office.
 ///
 /// With `mean = (t_min + t_max) / 2`: `mean - base` when `t_min >= base`;
@@ -313,6 +330,7 @@ pub fn hdd_met_office<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error>
 /// - [`cdd_mean`]: uses only the daily mean.
 /// - [`cdd_single_sine`](crate::cdd_single_sine): a sine curve through the day.
 /// - [`cdd_double_sine`](crate::cdd_double_sine): also uses the next day's minimum.
+/// - Background reading: [Degree day](https://en.wikipedia.org/wiki/Degree_day), [Met Office](https://en.wikipedia.org/wiki/Met_Office).
 pub fn cdd_met_office<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
     let mean = mean_of(t_min, t_max, base)?;
     let quarter = T::from_f64(0.25);

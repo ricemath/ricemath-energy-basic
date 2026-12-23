@@ -97,6 +97,10 @@ fn check_double<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T) -> Result<
     check("base", base, Rule::Finite)
 }
 
+/// Tells you how many heating degree days one day gives, when you assume that the temperature moves
+/// up and down like a smooth wave. Use it when you have only the lowest and the highest temperature
+/// of the day, and you want a better value than the mean method.
+///
 /// Heating degree days: the period mean of `max(base - (mean + amp sin(theta)), 0)`.
 ///
 /// # Usage
@@ -124,12 +128,17 @@ fn check_double<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T) -> Result<
 ///
 /// [`cdd_single_sine`] counts cooling; [`hdd_double_sine`] uses the next minimum;
 /// [`crate::degree_day_sum`] sums multiple days.
+/// - Background reading: [Degree day](https://en.wikipedia.org/wiki/Degree_day), [Sine wave](https://en.wikipedia.org/wiki/Sine_wave).
 pub fn hdd_single_sine<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
     check_day(t_min, t_max)?;
     check("base", base, Rule::Finite)?;
     finite(heating(t_min, t_max, base), "overflow")
 }
 
+/// Tells you how many cooling degree days one day gives, when you assume that the temperature moves
+/// up and down like a smooth wave. Use it when you have only the lowest and the highest temperature
+/// of the day, and you want a better value than the mean method.
+///
 /// Cooling degree days: the period mean of `max(mean + amp sin(theta) - base, 0)`.
 ///
 /// # Usage
@@ -157,12 +166,17 @@ pub fn hdd_single_sine<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error
 ///
 /// [`hdd_single_sine`] counts heating; [`cdd_double_sine`] uses the next minimum;
 /// [`crate::degree_day_sum`] sums multiple days.
+/// - Background reading: [Degree day](https://en.wikipedia.org/wiki/Degree_day), [Sine wave](https://en.wikipedia.org/wiki/Sine_wave).
 pub fn cdd_single_sine<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
     check_day(t_min, t_max)?;
     check("base", base, Rule::Finite)?;
     finite(cooling(t_min, t_max, base), "overflow")
 }
 
+/// Tells you how many heating degree days one day gives, when you also know the lowest temperature
+/// of the next day. The night then has a better shape than in the single sine method. Use it when
+/// you have a series of daily values.
+///
 /// Heating degree days by `0.5 * single(t_min, t_max) + 0.5 * single(t_min_next, t_max)`.
 ///
 /// # Usage
@@ -190,6 +204,7 @@ pub fn cdd_single_sine<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error
 /// # See also
 ///
 /// [`hdd_single_sine`] uses one pair of extrema; [`cdd_double_sine`] counts cooling.
+/// - Background reading: [Degree day](https://en.wikipedia.org/wiki/Degree_day), [Sine wave](https://en.wikipedia.org/wiki/Sine_wave).
 pub fn hdd_double_sine<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T) -> Result<T, Error> {
     check_double(t_min, t_max, t_min_next, base)?;
     finite(
@@ -198,6 +213,10 @@ pub fn hdd_double_sine<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T) -> 
     )
 }
 
+/// Tells you how many cooling degree days one day gives, when you also know the lowest temperature
+/// of the next day. The night then has a better shape than in the single sine method. Use it when
+/// you have a series of daily values.
+///
 /// Cooling degree days by `0.5 * single(t_min, t_max) + 0.5 * single(t_min_next, t_max)`.
 ///
 /// # Usage
@@ -225,6 +244,7 @@ pub fn hdd_double_sine<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T) -> 
 /// # See also
 ///
 /// [`cdd_single_sine`] uses one pair of extrema; [`hdd_double_sine`] counts heating.
+/// - Background reading: [Degree day](https://en.wikipedia.org/wiki/Degree_day), [Sine wave](https://en.wikipedia.org/wiki/Sine_wave).
 pub fn cdd_double_sine<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T) -> Result<T, Error> {
     check_double(t_min, t_max, t_min_next, base)?;
     finite(

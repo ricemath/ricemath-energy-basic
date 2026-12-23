@@ -50,6 +50,10 @@ fn is_zero<T: Float>(value: T) -> bool {
     )
 }
 
+/// Finds the flow coefficient and the exponent of a building from blower-door measurements. Use it
+/// when you have pairs of pressure difference and air flow. The result also says how well the line
+/// fits.
+///
 /// The least-squares fit of `q = c dp^n` through blower-door points, in the logarithms.
 ///
 /// With `x = ln dp` and `y = ln q`, centred sums give `n = Sxy / Sxx`,
@@ -91,6 +95,7 @@ fn is_zero<T: Float>(value: T) -> bool {
 /// - [`power_law_flow`](crate::power_law_flow): the flow from the fitted `c` and `n`.
 /// - [`leakage_area`](crate::leakage_area): a leakage area from `c` and `n`.
 /// - [`enhanced_flow`](crate::enhanced_flow): infiltration from `c` and `n`.
+/// - Background reading: [Blower door](https://en.wikipedia.org/wiki/Blower_door), [Least squares](https://en.wikipedia.org/wiki/Least_squares), [Coefficient of determination](https://en.wikipedia.org/wiki/Coefficient_of_determination).
 pub fn power_law_fit<T: Float>(dp: &[T], q: &[T]) -> Result<PowerLawFit<T>, Error> {
     if dp.len() < 2 {
         return Err(Error::InvalidInput {

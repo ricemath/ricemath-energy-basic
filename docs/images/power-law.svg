@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 380" width="640" height="380" font-family="sans-serif" font-size="13" fill="currentColor" stroke="none">
+<title>Air flow against pressure difference: the power law of a leaky building</title>
+<desc>A curved line of air flow q against pressure difference dp, with q equal to 2 times dp to the power 0.5. Three measured points lie on the curve: dp 4 and q 4, dp 16 and q 8, dp 64 and q 16. The curve rises fast at low pressure and more slowly at high pressure. These are the points of the power_law_fit doc example.</desc>
+<line x1="80" y1="320" x2="600" y2="320" stroke="currentColor" stroke-width="1.5"/>
+<line x1="80" y1="50" x2="80" y2="320" stroke="currentColor" stroke-width="1.5"/>
+<polyline points="80.0,320.0 83.7,298.8 87.4,290.0 91.1,283.3 94.9,277.6 98.6,272.6 102.3,268.0 106.0,263.9 109.7,260.0 113.4,256.4 117.1,252.9 120.9,249.6 124.6,246.5 128.3,243.5 132.0,240.6 135.7,237.8 139.4,235.1 143.1,232.5 146.9,230.0 150.6,227.5 154.3,225.1 158.0,222.8 161.7,220.5 165.4,218.3 169.1,216.1 172.9,213.9 176.6,211.8 180.3,209.8 184.0,207.8 187.7,205.8 191.4,203.8 195.1,201.9 198.9,200.0 202.6,198.1 206.3,196.3 210.0,194.5 213.7,192.7 217.4,191.0 221.1,189.2 224.9,187.5 228.6,185.8 232.3,184.2 236.0,182.5 239.7,180.9 243.4,179.3 247.1,177.7 250.9,176.1 254.6,174.6 258.3,173.0 262.0,171.5 265.7,170.0 269.4,168.5 273.1,167.0 276.9,165.6 280.6,164.1 284.3,162.7 288.0,161.3 291.7,159.8 295.4,158.4 299.1,157.1 302.9,155.7 306.6,154.3 310.3,153.0 314.0,151.6 317.7,150.3 321.4,149.0 325.1,147.7 328.9,146.4 332.6,145.1 336.3,143.8 340.0,142.5 343.7,141.3 347.4,140.0 351.1,138.8 354.9,137.5 358.6,136.3 362.3,135.1 366.0,133.9 369.7,132.7 373.4,131.5 377.1,130.3 380.9,129.1 384.6,127.9 388.3,126.7 392.0,125.6 395.7,124.4 399.4,123.3 403.1,122.1 406.9,121.0 410.6,119.9 414.3,118.8 418.0,117.6 421.7,116.5 425.4,115.4 429.1,114.3 432.9,113.2 436.6,112.2 440.3,111.1 444.0,110.0 447.7,108.9 451.4,107.9 455.1,106.8 458.9,105.8 462.6,104.7 466.3,103.7 470.0,102.6 473.7,101.6 477.4,100.6 481.1,99.5 484.9,98.5 488.6,97.5 492.3,96.5 496.0,95.5 499.7,94.5 503.4,93.5 507.1,92.5 510.9,91.5 514.6,90.5 518.3,89.6 522.0,88.6 525.7,87.6 529.4,86.7 533.1,85.7 536.9,84.7 540.6,83.8 544.3,82.8 548.0,81.9 551.7,80.9 555.4,80.0 559.1,79.1 562.9,78.1 566.6,77.2 570.3,76.3 574.0,75.4 577.7,74.4 581.4,73.5 585.1,72.6 588.9,71.7 592.6,70.8 596.3,69.9 600.0,69.0" fill="none" stroke="#3b82f6" stroke-width="2.5"/>
+<circle cx="109.7" cy="260.0" r="5.5" fill="#f08a24" stroke="currentColor" stroke-width="1.2"/>
+<text x="119.71428571428571" y="282.0" text-anchor="start" fill="currentColor">(4, 4)</text>
+<circle cx="198.9" cy="200.0" r="5.5" fill="#f08a24" stroke="currentColor" stroke-width="1.2"/>
+<text x="208.85714285714283" y="222.0" text-anchor="start" fill="currentColor">(16, 8)</text>
+<circle cx="555.4" cy="80.0" r="5.5" fill="#f08a24" stroke="currentColor" stroke-width="1.2"/>
+<text x="547.4285714285713" y="104.0" text-anchor="end" fill="currentColor">(64, 16)</text>
+<line x1="80.0" y1="320" x2="80.0" y2="325" stroke="currentColor" stroke-width="1.5"/>
+<text x="80.0" y="342" text-anchor="middle" fill="currentColor">0</text>
+<line x1="198.9" y1="320" x2="198.9" y2="325" stroke="currentColor" stroke-width="1.5"/>
+<text x="198.85714285714283" y="342" text-anchor="middle" fill="currentColor">16</text>
+<line x1="317.7" y1="320" x2="317.7" y2="325" stroke="currentColor" stroke-width="1.5"/>
+<text x="317.71428571428567" y="342" text-anchor="middle" fill="currentColor">32</text>
+<line x1="436.6" y1="320" x2="436.6" y2="325" stroke="currentColor" stroke-width="1.5"/>
+<text x="436.57142857142856" y="342" text-anchor="middle" fill="currentColor">48</text>
+<line x1="555.4" y1="320" x2="555.4" y2="325" stroke="currentColor" stroke-width="1.5"/>
+<text x="555.4285714285713" y="342" text-anchor="middle" fill="currentColor">64</text>
+<line x1="75" y1="320.0" x2="80" y2="320.0" stroke="currentColor" stroke-width="1.5"/>
+<text x="70" y="324.5" text-anchor="end" fill="currentColor">0</text>
+<line x1="75" y1="260.0" x2="80" y2="260.0" stroke="currentColor" stroke-width="1.5"/>
+<text x="70" y="264.5" text-anchor="end" fill="currentColor">4</text>
+<line x1="75" y1="200.0" x2="80" y2="200.0" stroke="currentColor" stroke-width="1.5"/>
+<text x="70" y="204.5" text-anchor="end" fill="currentColor">8</text>
+<line x1="75" y1="140.0" x2="80" y2="140.0" stroke="currentColor" stroke-width="1.5"/>
+<text x="70" y="144.5" text-anchor="end" fill="currentColor">12</text>
+<line x1="75" y1="80.0" x2="80" y2="80.0" stroke="currentColor" stroke-width="1.5"/>
+<text x="70" y="84.5" text-anchor="end" fill="currentColor">16</text>
+<text x="340.0" y="368" text-anchor="middle" fill="currentColor">pressure difference dp (for example in Pa)</text>
+<text x="26" y="185.0" text-anchor="middle" transform="rotate(-90 26 185.0)">air flow q</text>
+<text x="302.85714285714283" y="93.68323274845017" text-anchor="start" fill="currentColor" font-weight="bold">q = c × dp^n</text>
+<text x="302.85714285714283" y="111.68323274845017" text-anchor="start" fill="currentColor">here c = 2 and n = 0.5</text>
+<text x="600" y="28" text-anchor="end" fill="currentColor">Points: doc example of power_law_fit</text>
+</svg>
