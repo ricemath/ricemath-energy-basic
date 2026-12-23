@@ -107,10 +107,10 @@ def gain(index, pi, ps, af, am, at, hw, hs):
 
 
 PART2 = {
-    "hdd_monthly_erbs": lambda *x: erbs(*x, 1),
-    "cdd_monthly_erbs": lambda *x: erbs(*x, -1),
-    "hdd_monthly_hitchin": lambda *x: hitchin(*x, 1),
-    "cdd_monthly_hitchin": lambda *x: hitchin(*x, -1),
+    "hdd_monthly_erbs": lambda a, b, c, d: erbs(a, b, c, d, 1),
+    "cdd_monthly_erbs": lambda a, b, c, d: erbs(a, b, c, d, -1),
+    "hdd_monthly_hitchin": lambda a, b, c, d: hitchin(a, b, c, d, 1),
+    "cdd_monthly_hitchin": lambda a, b, c, d: hitchin(a, b, c, d, -1),
     "stack_pressure": lambda r, g, h, ti, to: r * g * h * (ti - to) / ti,
     "wind_pressure": lambda r, cp, s: r * cp * s**2 / 2,
     "wind_speed_power_law": lambda s, zr, z, a: s * (z / zr) ** a,
@@ -130,18 +130,18 @@ def samples() -> Iterator[tuple[str, list[int | str]]]:
     yield "balance_point", [21, 600, 200]
     yield "degree_day_energy", [200, 2000, ".8"]
     yield "ua_from_energy", [12000000, 2000, ".8"]
-    for method in ["single_triangle", "double_triangle", "mean", "met_office"]:
-        for side in ["hdd", "cdd"]:
-            for base in [-1, 4, 8, 15]:
+    for method in ("single_triangle", "double_triangle", "mean", "met_office"):
+        for side in ("hdd", "cdd"):
+            for base in (-1, 4, 8, 15):
                 yield f"{side}_{method}", [2, 12] + ([3] if "double" in method else []) + [base]
-    for dt in [-16, 16]:
+    for dt in (-16, 16):
         yield "sherman_grimsrud_flow", [100, dt, 3, 1, 1]
         yield "enhanced_flow", [".05", ".6", dt, 3, 1, 1, ".8"]
     yield "air_changes_per_hour", [".05", 360]
     yield "ach_from_decay", [1000, 500, 100, 2]
     yield "ach_from_constant_injection", [".01", ".002", ".0004", 360]
-    for side in ["hdd", "cdd"]:
-        for t in [2, 14, 20]:
+    for side in ("hdd", "cdd"):
+        for t in (2, 14, 20):
             yield f"{side}_monthly_erbs", [t, 3, 15, 30]
             yield f"{side}_monthly_hitchin", [t, 15, ".4", 30]
     yield "stack_pressure", ["1.2", "9.81", 10, 293, 273]
@@ -151,11 +151,11 @@ def samples() -> Iterator[tuple[str, list[int | str]]]:
     yield "wind_speed_log_law", [5, 10, 20, ".1"]
     yield "wind_speed_site", [5, 10, ".15", 270, 20, ".3", 460]
     yield "wind_pressure_at_height", ["1.2", ".5", 5, 10, 20, ".2"]
-    for dp in [4, -4]:
+    for dp in (4, -4):
         yield "power_law_flow", [".01", ".65", dp]
     yield "power_law_flow", [".01", 1, 4]
     yield "leakage_area", [".01", ".65", 4, "1.2", ".6"]
-    for part in ["air", "surface", "mass"]:
+    for part in ("air", "surface", "mass"):
         yield f"iso13790_gain_split_{part}", [100, 200, ".5", 80, 100, 10, "3.45"]
 
 
