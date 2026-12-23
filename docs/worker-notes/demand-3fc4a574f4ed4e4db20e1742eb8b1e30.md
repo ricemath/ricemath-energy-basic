@@ -8,3 +8,4 @@ Start: check existing csharp/ work vs task (gitignore, gate step, pages); run ga
 - 2026-12-23T14:59:00Z launcher: no commit for 60 s; 461 s elapsed. Files changed so far: docs/worker-notes/demand-3fc4a574f4ed4e4db20e1742eb8b1e30.md.
 - 2026-12-23T15:00:03Z launcher: no commit for 61 s; 523 s elapsed. Files changed so far: docs/worker-notes/demand-3fc4a574f4ed4e4db20e1742eb8b1e30.md.
 - 2026-12-23T15:01:05Z launcher: no commit for 60 s; 585 s elapsed. Files changed so far: docs/worker-notes/demand-3fc4a574f4ed4e4db20e1742eb8b1e30.md.
+Added csharp/.gitignore; running full gate (log /tmp/gate.log).
