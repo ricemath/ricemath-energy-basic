@@ -139,3 +139,40 @@ pub(crate) fn drive<T: Float, const N: usize>(
         }
     }
 }
+
+fn slope_reason(name: &str) -> &'static str {
+    match name {
+        "q_stack" => "input q_stack has no finite single derivative",
+        "q_wind" => "input q_wind has no finite single derivative",
+        "n" => "input n has no finite single derivative",
+        "b" => "input b has no finite single derivative",
+        "r" => "input r has no finite single derivative",
+        "c" => "input c has no finite single derivative",
+        "dt" => "input dt has no finite single derivative",
+        "t0" => "input t0 has no finite single derivative",
+        "t_out" => "input t_out has no finite single derivative",
+        "q" => "input q has no finite single derivative",
+        "t_set" => "input t_set has no finite single derivative",
+        "t_min" => "input t_min has no finite single derivative",
+        "t_max" => "input t_max has no finite single derivative",
+        "t_min_next" => "input t_min_next has no finite single derivative",
+        "base" => "input base has no finite single derivative",
+        "upper" => "input upper has no finite single derivative",
+        _ => "input has no finite single derivative",
+    }
+}
+/// Refuses a gradient with a non-finite part that is used: an input with a standard deviation,
+/// or any input for the full gradient. The reason names the input.
+pub(crate) fn require_slopes<const N: usize>(
+    g: &[f64; N],
+    u: &[f64; N],
+    names: [&'static str; N],
+    full: bool,
+) -> Result<(), UncertainError> {
+    for ((x, u), name) in g.iter().zip(u).zip(names) {
+        if !x.is_finite() && (full || *u > 0.0) {
+            return Err(unavailable(slope_reason(name)));
+        }
+    }
+    Ok(())
+}

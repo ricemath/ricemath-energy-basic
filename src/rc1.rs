@@ -359,6 +359,12 @@ pub fn rc1_heat_for_setpoints<T: Float>(
     Ok(())
 }
 
+mod uncertainty;
+pub use uncertainty::{
+    rc1_heat_for_setpoint_propagate, rc1_heat_for_setpoint_u, rc1_steady_propagate, rc1_steady_u,
+    rc1_step_propagate, rc1_step_u, rc1_time_constant_propagate, rc1_time_constant_u,
+};
+
 #[cfg(test)]
 mod tests {
     use super::{rc1_heat_for_setpoint, rc1_steady, rc1_step, rc1_time_constant};

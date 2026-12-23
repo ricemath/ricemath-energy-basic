@@ -880,3 +880,185 @@ fn parts_leakage_area(v: &[f64; 5]) -> ([Lim; 5], Slope<5>) {
         ]),
     )
 }
+
+/// Propagates input standard deviations through [`super::superpose_flows`].
+///
+/// # Usage
+/// Inputs follow the plain call in the same units and order: `q_stack, q_wind, n, b`.
+/// The nominal result retains the plain bits; uncertainty arithmetic uses f64.
+/// Two standard deviations reaching a limit or corner produce `near_limit`.
+/// At a corner the largest whole-side covariance is used; a jump or missing slope
+/// makes the output unavailable. Exact inputs do not contribute to variance.
+/// # Errors
+/// Returns plain input errors, invalid uncertainty or correlation errors, or unavailable output.
+/// # Examples
+/// ```
+/// use ricemath_energy_basic::power_law::superpose_flows_u;
+/// use ricemath_energy_basic::uncertain::Measured;
+/// assert!(superpose_flows_u(Measured::exact(0.02_f64), Measured::exact(0.03_f64), Measured::exact(0.65_f64), Measured::exact(0.1_f64)).is_ok());
+/// ```
+/// # See also
+/// [`super::superpose_flows`] and [`crate::uncertain::Measured`].
+pub fn superpose_flows_u<T: Float>(
+    q_stack: Measured<T>,
+    q_wind: Measured<T>,
+    n: Measured<T>,
+    b: Measured<T>,
+) -> Result<Uncertain<T>, UncertainError> {
+    Ok(run_superpose_flows(
+        [q_stack.value(), q_wind.value(), n.value(), b.value()],
+        [
+            q_stack.std_dev(),
+            q_wind.std_dev(),
+            n.std_dev(),
+            b.std_dev(),
+        ],
+        None,
+        false,
+    )?
+    .output)
+}
+
+/// Propagates input standard deviations through [`super::superpose_flows`].
+///
+/// # Usage
+/// Inputs follow the plain call in the same units and order: `q_stack, q_wind, n, b`.
+/// The nominal result retains the plain bits; uncertainty arithmetic uses f64.
+/// Two standard deviations reaching a limit or corner produce `near_limit`.
+/// At a corner the largest whole-side covariance is used; a jump or missing slope
+/// makes the output unavailable. Exact inputs do not contribute to variance.
+/// The optional correlation matrix must be symmetric, positive semidefinite, with unit diagonal.
+/// All partial derivatives are returned, including those of exact inputs.
+/// # Errors
+/// Returns plain input errors, invalid uncertainty or correlation errors, or unavailable output.
+/// # Examples
+/// ```
+/// use ricemath_energy_basic::power_law::superpose_flows_propagate;
+/// assert!(superpose_flows_propagate([0.02, 0.03, 0.65, 0.1], [0.0_f64; 4], None).is_ok());
+/// ```
+/// # See also
+/// [`super::superpose_flows`] and [`crate::uncertain::Measured`].
+pub fn superpose_flows_propagate<T: Float>(
+    values: [T; 4],
+    std_dev: [T; 4],
+    correlation: Option<[[T; 4]; 4]>,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    run_superpose_flows(values, std_dev, correlation, true)
+}
+
+fn run_superpose_flows<T: Float>(
+    values: [T; 4],
+    std_dev: [T; 4],
+    correlation: Option<[[T; 4]; 4]>,
+    full: bool,
+) -> Result<Propagated<T, 4>, UncertainError> {
+    let [v0, v1, v2, v3] = values;
+    let value = super::superpose_flows(v0, v1, v2, v3)?;
+    let names = ["q_stack", "q_wind", "n", "b"];
+    let (limits, g, near_zero) = parts_superpose_flows(&values.map(Float::to_f64));
+    let (u, l) = crate::uncertain::prepare(std_dev, names, correlation)?;
+    crate::propagate::require_slopes(&g, &u, names, full)?;
+    let mut result = drive(
+        value,
+        values,
+        std_dev,
+        correlation,
+        names,
+        limits,
+        Slope::Smooth(g),
+        full,
+    )?;
+    if result.output.warning.is_none() {
+        // The sum under the power reaches zero (a negative sum is an error of the plain call).
+        let spread = crate::uncertain::deviation(near_zero.1, u, &l);
+        if spread > 0.0 && near_zero.0 <= 2.0 * spread {
+            let mut pick = 0;
+            let mut top = -1.0;
+            for (i, (d, u)) in near_zero.1.iter().zip(u).enumerate() {
+                if (d * u).abs() > top {
+                    top = (d * u).abs();
+                    pick = i;
+                }
+            }
+            result.output.warning = names.get(pick).copied().and_then(crate::uncertain::near);
+        }
+    }
+    Ok(result)
+}
+
+/// Derivative of `x^e` for `x >= 0` and `e >= 1`, with the value at zero.
+fn dpow(x: f64, e: f64) -> f64 {
+    if x > 0.0 {
+        e * libm::pow(x, e - 1.0)
+    } else if e > 1.0 {
+        0.0
+    } else if e >= 1.0 {
+        1.0
+    } else {
+        f64::INFINITY
+    }
+}
+fn times(a: f64, b: f64) -> f64 {
+    if a == 0.0 || b == 0.0 { 0.0 } else { a * b }
+}
+/// Limits, the full gradient, and the sum under the power with its gradient.
+fn parts_superpose_flows(v: &[f64; 4]) -> ([Lim; 4], [f64; 4], (f64, [f64; 4])) {
+    let [qs, qw, n, b] = *v;
+    let inv = 1.0 / n;
+    let h = 0.5 * inv;
+    let a = libm::pow(qs, inv);
+    let w = libm::pow(qw, inv);
+    let c = libm::pow(qs * qw, h);
+    let inner = a + w + b * c;
+    // d(inner)/d(q_stack): a line of zeros when the other flow is zero (the mixed term is 0).
+    let mix_stack = if qw == 0.0 {
+        0.0
+    } else {
+        times(dpow(qs * qw, h), qw)
+    };
+    let mix_wind = if qs == 0.0 {
+        0.0
+    } else {
+        times(dpow(qs * qw, h), qs)
+    };
+    let grad_stack = dpow(qs, inv) + times(b, mix_stack);
+    let grad_wind = dpow(qw, inv) + times(b, mix_wind);
+    let lnq = |x: f64| if x > 0.0 { libm::log(x) } else { 0.0 };
+    let grad_inv = a * lnq(qs) + w * lnq(qw) + times(b, c) * 0.5 * (lnq(qs) + lnq(qw));
+    let grad_n = -grad_inv / (n * n);
+    let grad_b = c;
+    let factor = if inner > 0.0 {
+        n * libm::pow(inner, n - 1.0)
+    } else if n >= 1.0 {
+        1.0
+    } else {
+        f64::INFINITY
+    };
+    let out = if inner > 0.0 {
+        libm::pow(inner, n)
+    } else {
+        0.0
+    };
+    let explicit = if inner > 0.0 {
+        out * libm::log(inner)
+    } else {
+        0.0
+    };
+    let g = [
+        times(factor, grad_stack),
+        times(factor, grad_wind),
+        explicit + times(factor, grad_n),
+        times(factor, grad_b),
+    ];
+    let inner_gradient = [grad_stack, grad_wind, grad_n, grad_b];
+    (
+        [
+            Lim::NONNEG,
+            Lim::NONNEG,
+            Lim::between(0.0, true, 1.0, false),
+            Lim::FREE,
+        ],
+        g,
+        (inner, inner_gradient),
+    )
+}

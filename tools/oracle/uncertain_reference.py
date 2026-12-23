@@ -109,7 +109,78 @@ def gain(index: int, *x: Mpf) -> Mpf:
     return [af * pi, surface * rest, mass * rest][index]
 
 
+def sine_day(lo: Mpf, hi: Mpf, x: Mpf, *, heating: bool) -> Mpf:
+    """Degree days of one sine day, spec/sine.yaml: heating or cooling about the level x."""
+    mean = (lo + hi) / 2
+    amp = (hi - lo) / 2
+    if heating:
+        if x >= hi:
+            return x - mean
+        if x <= lo:
+            return mp.mpf(0)
+    else:
+        if x <= lo:
+            return mean - x
+        if x >= hi:
+            return mp.mpf(0)
+    s = (x - mean) / amp
+    root = amp * mp.sqrt(1 - s * s)
+    if heating:
+        return ((x - mean) * (mp.pi / 2 + mp.asin(s)) + root) / mp.pi
+    return ((mean - x) * (mp.pi / 2 - mp.asin(s)) + root) / mp.pi
+
+
+def sine_cut(lo: Mpf, hi: Mpf, base: Mpf, upper: Mpf, *, vertical: bool) -> Mpf:
+    """Cooling degree days between base and upper: horizontal cutoff, or vertical cutoff."""
+    value = sine_day(lo, hi, base, heating=False) - sine_day(lo, hi, upper, heating=False)
+    if not vertical or upper >= hi:
+        return value
+    if upper < lo:
+        fraction = mp.mpf(1)
+    else:
+        fraction = (mp.pi / 2 - mp.asin((upper - (lo + hi) / 2) / ((hi - lo) / 2))) / mp.pi
+    return value - (upper - base) * fraction
+
+
+def rc1_decay(r: Mpf, c: Mpf, dt: Mpf) -> Mpf:
+    """Return the share of the way to the final temperature after dt: 1 - exp(-dt / (r c))."""
+    return 1 - mp.exp(-dt / (r * c))
+
+
+def superpose(qs: Mpf, qw: Mpf, n: Mpf, b: Mpf) -> Mpf:
+    """Superposed flows: (qs^(1/n) + qw^(1/n) + b (qs qw)^(1/(2n)))^n."""
+    return (qs ** (1 / n) + qw ** (1 / n) + b * (qs * qw) ** (1 / (2 * n))) ** n
+
+
 PART2 = {
+    "superpose_flows": superpose,
+    "rc1_time_constant": lambda r, c: r * c,
+    "rc1_steady": lambda r, to, q: to + r * q,
+    "rc1_step": lambda r, c, dt, t0, to, q: t0 + (to + r * q - t0) * rc1_decay(r, c, dt),
+    "rc1_heat_for_setpoint": lambda r, c, dt, t0, to, ts: (
+        t0 + (ts - t0) / rc1_decay(r, c, dt) - to
+    )
+    / r,
+    "hdd_single_sine": lambda lo, hi, x: sine_day(lo, hi, x, heating=True),
+    "cdd_single_sine": lambda lo, hi, x: sine_day(lo, hi, x, heating=False),
+    "hdd_double_sine": lambda lo, hi, nxt, x: (
+        sine_day(lo, hi, x, heating=True) + sine_day(nxt, hi, x, heating=True)
+    )
+    / 2,
+    "cdd_double_sine": lambda lo, hi, nxt, x: (
+        sine_day(lo, hi, x, heating=False) + sine_day(nxt, hi, x, heating=False)
+    )
+    / 2,
+    "cdd_single_sine_horizontal": lambda lo, hi, x, up: sine_cut(lo, hi, x, up, vertical=False),
+    "cdd_single_sine_vertical": lambda lo, hi, x, up: sine_cut(lo, hi, x, up, vertical=True),
+    "cdd_double_sine_horizontal": lambda lo, hi, nxt, x, up: (
+        sine_cut(lo, hi, x, up, vertical=False) + sine_cut(nxt, hi, x, up, vertical=False)
+    )
+    / 2,
+    "cdd_double_sine_vertical": lambda lo, hi, nxt, x, up: (
+        sine_cut(lo, hi, x, up, vertical=True) + sine_cut(nxt, hi, x, up, vertical=True)
+    )
+    / 2,
     "hdd_monthly_erbs": lambda a, b, c, d: erbs(a, b, c, d, 1),
     "cdd_monthly_erbs": lambda a, b, c, d: erbs(a, b, c, d, -1),
     "hdd_monthly_hitchin": lambda a, b, c, d: hitchin(a, b, c, d, 1),
@@ -160,6 +231,25 @@ def samples() -> Iterator[tuple[str, Sequence[int | str]]]:
     yield "leakage_area", [".01", ".65", 4, "1.2", ".6"]
     for part in ("air", "surface", "mass"):
         yield f"iso13790_gain_split_{part}", [100, 200, ".5", 80, 100, 10, "3.45"]
+    yield from samples_part3()
+
+
+def samples_part3() -> Iterator[tuple[str, Sequence[int | str]]]:
+    """Interior samples of the superposition, first-order room and sine functions."""
+    yield "superpose_flows", [".02", ".03", ".65", ".1"]
+    yield "superpose_flows", [".02", ".03", 1, "-.2"]
+    yield "rc1_time_constant", [".01", 1000000]
+    yield "rc1_steady", [".01", 5, 1000]
+    yield "rc1_step", [".01", 1000000, 600, 20, 0, 500]
+    yield "rc1_heat_for_setpoint", [".01", 1000000, 3600, 18, 0, 20]
+    for side in ("hdd", "cdd"):
+        for base in (-1, 4, 8, 15):
+            yield f"{side}_single_sine", [2, 12, base]
+            yield f"{side}_double_sine", [2, 12, 3, base]
+    for method in ("horizontal", "vertical"):
+        for base, upper in ((-3, 1), (4, 9), (6, 15)):
+            yield f"cdd_single_sine_{method}", [2, 12, base, upper]
+            yield f"cdd_double_sine_{method}", [2, 12, 3, base, upper]
 
 
 def main() -> None:
