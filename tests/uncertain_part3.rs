@@ -85,6 +85,11 @@ fn plain_bits_and_exact_inputs() -> TestResult {
         rc1::rc1_time_constant_u,
         [0.01, 1e6]
     );
+    Ok(())
+}
+
+#[test]
+fn plain_bits_and_exact_inputs_of_rc1() -> TestResult {
     bits!(rc1::rc1_steady, rc1::rc1_steady_u, [0.01, 5.0, 1000.0]);
     bits!(
         rc1::rc1_step,
@@ -96,6 +101,11 @@ fn plain_bits_and_exact_inputs() -> TestResult {
         rc1::rc1_heat_for_setpoint_u,
         [0.01, 1e6, 3600.0, 18.0, 0.0, 20.0]
     );
+    Ok(())
+}
+
+#[test]
+fn plain_bits_and_exact_inputs_of_sine() -> TestResult {
     bits!(
         sine::hdd_single_sine,
         sine::hdd_single_sine_u,

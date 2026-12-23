@@ -143,7 +143,7 @@ def sine_cut(lo: Mpf, hi: Mpf, base: Mpf, upper: Mpf, *, vertical: bool) -> Mpf:
 
 
 def rc1_decay(r: Mpf, c: Mpf, dt: Mpf) -> Mpf:
-    """The share of the way to the final temperature after dt: 1 - exp(-dt / (r c))."""
+    """Return the share of the way to the final temperature after dt: 1 - exp(-dt / (r c))."""
     return 1 - mp.exp(-dt / (r * c))
 
 
