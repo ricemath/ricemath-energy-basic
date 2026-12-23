@@ -51,6 +51,7 @@ mod error;
 mod float;
 mod kinds;
 
+pub mod uncertain;
 pub mod balance;
 pub mod daily;
 pub mod fit;
