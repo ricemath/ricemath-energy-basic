@@ -286,7 +286,7 @@ def main():
                 vals = ", ".join(("(float)v%d[%d]" if mo["single"] else "v%d[%d]") % (i, j) for j in range(n))
                 d.append("var v%d = Da(%s);" % (i, a))
                 conv.append("new %s(%s)" % (p["cs"], vals))
-        call = "EnergyBasic.%s(%s)" % (mo["cs_name"], ", ".join(conv))
+        call = "RiceMath.EnergyBasic.EnergyBasic.%s(%s)" % (mo["cs_name"], ", ".join(conv))
         if mo["ret"] == "void":
             d.append(call + ";")
         else:

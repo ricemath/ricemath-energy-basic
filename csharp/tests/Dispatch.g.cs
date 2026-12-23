@@ -11,705 +11,705 @@ internal static partial class Dispatch
         {
             case "f64:degree_day_regression":
                 {
-                    Flatten(EnergyBasic.DegreeDayRegression(Da(a[0]), Da(a[1]), D(a[2]), (DegreeDayKind)I(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.DegreeDayRegression(Da(a[0]), Da(a[1]), D(a[2]), (DegreeDayKind)I(a[3])), o);
                     break;
                 }
             case "f32:degree_day_regression":
                 {
-                    Flatten(EnergyBasic.DegreeDayRegression(Fa(a[0]), Fa(a[1]), F(a[2]), (DegreeDayKind)I(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.DegreeDayRegression(Fa(a[0]), Fa(a[1]), F(a[2]), (DegreeDayKind)I(a[3])), o);
                     break;
                 }
             case "f64:variable_base_fit":
                 {
-                    Flatten(EnergyBasic.VariableBaseFit(Da(a[0]), Da(a[1]), (DegreeDayKind)I(a[2]), D(a[3]), D(a[4]), I(a[5])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.VariableBaseFit(Da(a[0]), Da(a[1]), (DegreeDayKind)I(a[2]), D(a[3]), D(a[4]), I(a[5])), o);
                     break;
                 }
             case "f32:variable_base_fit":
                 {
-                    Flatten(EnergyBasic.VariableBaseFit(Fa(a[0]), Fa(a[1]), (DegreeDayKind)I(a[2]), F(a[3]), F(a[4]), I(a[5])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.VariableBaseFit(Fa(a[0]), Fa(a[1]), (DegreeDayKind)I(a[2]), F(a[3]), F(a[4]), I(a[5])), o);
                     break;
                 }
             case "f64:ach_from_decay_series":
                 {
-                    Flatten(EnergyBasic.AchFromDecaySeries(Da(a[0]), Da(a[1]), D(a[2])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.AchFromDecaySeries(Da(a[0]), Da(a[1]), D(a[2])), o);
                     break;
                 }
             case "f32:ach_from_decay_series":
                 {
-                    Flatten(EnergyBasic.AchFromDecaySeries(Fa(a[0]), Fa(a[1]), F(a[2])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.AchFromDecaySeries(Fa(a[0]), Fa(a[1]), F(a[2])), o);
                     break;
                 }
             case "f64:degree_days_hitchin_months":
                 {
-                    Flatten(EnergyBasic.DegreeDaysHitchinMonths(Da(a[0]), D(a[1]), D(a[2]), (DegreeDayKind)I(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.DegreeDaysHitchinMonths(Da(a[0]), D(a[1]), D(a[2]), (DegreeDayKind)I(a[3])), o);
                     break;
                 }
             case "f32:degree_days_hitchin_months":
                 {
-                    Flatten(EnergyBasic.DegreeDaysHitchinMonths(Fa(a[0]), F(a[1]), F(a[2]), (DegreeDayKind)I(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.DegreeDaysHitchinMonths(Fa(a[0]), F(a[1]), F(a[2]), (DegreeDayKind)I(a[3])), o);
                     break;
                 }
             case "f64:two_node_steady":
                 {
                     var v0 = Da(a[0]);
-                    Flatten(EnergyBasic.TwoNodeSteady(new TwoNode(v0[0], v0[1], v0[2], v0[3], v0[4]), D(a[1]), D(a[2]), D(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.TwoNodeSteady(new TwoNode(v0[0], v0[1], v0[2], v0[3], v0[4]), D(a[1]), D(a[2]), D(a[3])), o);
                     break;
                 }
             case "f32:two_node_steady":
                 {
                     var v0 = Da(a[0]);
-                    Flatten(EnergyBasic.TwoNodeSteady(new TwoNodeF32((float)v0[0], (float)v0[1], (float)v0[2], (float)v0[3], (float)v0[4]), F(a[1]), F(a[2]), F(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.TwoNodeSteady(new TwoNodeF32((float)v0[0], (float)v0[1], (float)v0[2], (float)v0[3], (float)v0[4]), F(a[1]), F(a[2]), F(a[3])), o);
                     break;
                 }
             case "f64:two_node_time_constants":
                 {
                     var v0 = Da(a[0]);
-                    Flatten(EnergyBasic.TwoNodeTimeConstants(new TwoNode(v0[0], v0[1], v0[2], v0[3], v0[4])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.TwoNodeTimeConstants(new TwoNode(v0[0], v0[1], v0[2], v0[3], v0[4])), o);
                     break;
                 }
             case "f32:two_node_time_constants":
                 {
                     var v0 = Da(a[0]);
-                    Flatten(EnergyBasic.TwoNodeTimeConstants(new TwoNodeF32((float)v0[0], (float)v0[1], (float)v0[2], (float)v0[3], (float)v0[4])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.TwoNodeTimeConstants(new TwoNodeF32((float)v0[0], (float)v0[1], (float)v0[2], (float)v0[3], (float)v0[4])), o);
                     break;
                 }
             case "f64:two_node_step":
                 {
                     var v0 = Da(a[0]);
-                    Flatten(EnergyBasic.TwoNodeStep(new TwoNode(v0[0], v0[1], v0[2], v0[3], v0[4]), D(a[1]), Da(a[2]), D(a[3]), D(a[4]), D(a[5])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.TwoNodeStep(new TwoNode(v0[0], v0[1], v0[2], v0[3], v0[4]), D(a[1]), Da(a[2]), D(a[3]), D(a[4]), D(a[5])), o);
                     break;
                 }
             case "f32:two_node_step":
                 {
                     var v0 = Da(a[0]);
-                    Flatten(EnergyBasic.TwoNodeStep(new TwoNodeF32((float)v0[0], (float)v0[1], (float)v0[2], (float)v0[3], (float)v0[4]), F(a[1]), Fa(a[2]), F(a[3]), F(a[4]), F(a[5])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.TwoNodeStep(new TwoNodeF32((float)v0[0], (float)v0[1], (float)v0[2], (float)v0[3], (float)v0[4]), F(a[1]), Fa(a[2]), F(a[3]), F(a[4]), F(a[5])), o);
                     break;
                 }
             case "f64:power_law_fit":
                 {
-                    Flatten(EnergyBasic.PowerLawFit(Da(a[0]), Da(a[1])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.PowerLawFit(Da(a[0]), Da(a[1])), o);
                     break;
                 }
             case "f32:power_law_fit":
                 {
-                    Flatten(EnergyBasic.PowerLawFit(Fa(a[0]), Fa(a[1])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.PowerLawFit(Fa(a[0]), Fa(a[1])), o);
                     break;
                 }
             case "f64:hdd_hourly":
                 {
-                    Flatten(EnergyBasic.HddHourly(Da(a[0]), D(a[1])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.HddHourly(Da(a[0]), D(a[1])), o);
                     break;
                 }
             case "f32:hdd_hourly":
                 {
-                    Flatten(EnergyBasic.HddHourly(Fa(a[0]), F(a[1])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.HddHourly(Fa(a[0]), F(a[1])), o);
                     break;
                 }
             case "f64:cdd_hourly":
                 {
-                    Flatten(EnergyBasic.CddHourly(Da(a[0]), D(a[1])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.CddHourly(Da(a[0]), D(a[1])), o);
                     break;
                 }
             case "f32:cdd_hourly":
                 {
-                    Flatten(EnergyBasic.CddHourly(Fa(a[0]), F(a[1])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.CddHourly(Fa(a[0]), F(a[1])), o);
                     break;
                 }
             case "f64:degree_day_sum":
                 {
-                    Flatten(EnergyBasic.DegreeDaySum(Da(a[0]), D(a[1]), (DegreeDayKind)I(a[2]), (DegreeDayMethod)I(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.DegreeDaySum(Da(a[0]), D(a[1]), (DegreeDayKind)I(a[2]), (DegreeDayMethod)I(a[3])), o);
                     break;
                 }
             case "f32:degree_day_sum":
                 {
-                    Flatten(EnergyBasic.DegreeDaySum(Fa(a[0]), F(a[1]), (DegreeDayKind)I(a[2]), (DegreeDayMethod)I(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.DegreeDaySum(Fa(a[0]), F(a[1]), (DegreeDayKind)I(a[2]), (DegreeDayMethod)I(a[3])), o);
                     break;
                 }
             case "f64:hdd_mean":
                 {
-                    Flatten(EnergyBasic.HddMean(D(a[0]), D(a[1]), D(a[2])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.HddMean(D(a[0]), D(a[1]), D(a[2])), o);
                     break;
                 }
             case "f32:hdd_mean":
                 {
-                    Flatten(EnergyBasic.HddMean(F(a[0]), F(a[1]), F(a[2])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.HddMean(F(a[0]), F(a[1]), F(a[2])), o);
                     break;
                 }
             case "f64:cdd_mean":
                 {
-                    Flatten(EnergyBasic.CddMean(D(a[0]), D(a[1]), D(a[2])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.CddMean(D(a[0]), D(a[1]), D(a[2])), o);
                     break;
                 }
             case "f32:cdd_mean":
                 {
-                    Flatten(EnergyBasic.CddMean(F(a[0]), F(a[1]), F(a[2])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.CddMean(F(a[0]), F(a[1]), F(a[2])), o);
                     break;
                 }
             case "f64:hdd_met_office":
                 {
-                    Flatten(EnergyBasic.HddMetOffice(D(a[0]), D(a[1]), D(a[2])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.HddMetOffice(D(a[0]), D(a[1]), D(a[2])), o);
                     break;
                 }
             case "f32:hdd_met_office":
                 {
-                    Flatten(EnergyBasic.HddMetOffice(F(a[0]), F(a[1]), F(a[2])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.HddMetOffice(F(a[0]), F(a[1]), F(a[2])), o);
                     break;
                 }
             case "f64:cdd_met_office":
                 {
-                    Flatten(EnergyBasic.CddMetOffice(D(a[0]), D(a[1]), D(a[2])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.CddMetOffice(D(a[0]), D(a[1]), D(a[2])), o);
                     break;
                 }
             case "f32:cdd_met_office":
                 {
-                    Flatten(EnergyBasic.CddMetOffice(F(a[0]), F(a[1]), F(a[2])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.CddMetOffice(F(a[0]), F(a[1]), F(a[2])), o);
                     break;
                 }
             case "f64:hdd_single_sine":
                 {
-                    Flatten(EnergyBasic.HddSingleSine(D(a[0]), D(a[1]), D(a[2])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.HddSingleSine(D(a[0]), D(a[1]), D(a[2])), o);
                     break;
                 }
             case "f32:hdd_single_sine":
                 {
-                    Flatten(EnergyBasic.HddSingleSine(F(a[0]), F(a[1]), F(a[2])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.HddSingleSine(F(a[0]), F(a[1]), F(a[2])), o);
                     break;
                 }
             case "f64:cdd_single_sine":
                 {
-                    Flatten(EnergyBasic.CddSingleSine(D(a[0]), D(a[1]), D(a[2])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.CddSingleSine(D(a[0]), D(a[1]), D(a[2])), o);
                     break;
                 }
             case "f32:cdd_single_sine":
                 {
-                    Flatten(EnergyBasic.CddSingleSine(F(a[0]), F(a[1]), F(a[2])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.CddSingleSine(F(a[0]), F(a[1]), F(a[2])), o);
                     break;
                 }
             case "f64:hdd_double_sine":
                 {
-                    Flatten(EnergyBasic.HddDoubleSine(D(a[0]), D(a[1]), D(a[2]), D(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.HddDoubleSine(D(a[0]), D(a[1]), D(a[2]), D(a[3])), o);
                     break;
                 }
             case "f32:hdd_double_sine":
                 {
-                    Flatten(EnergyBasic.HddDoubleSine(F(a[0]), F(a[1]), F(a[2]), F(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.HddDoubleSine(F(a[0]), F(a[1]), F(a[2]), F(a[3])), o);
                     break;
                 }
             case "f64:cdd_double_sine":
                 {
-                    Flatten(EnergyBasic.CddDoubleSine(D(a[0]), D(a[1]), D(a[2]), D(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.CddDoubleSine(D(a[0]), D(a[1]), D(a[2]), D(a[3])), o);
                     break;
                 }
             case "f32:cdd_double_sine":
                 {
-                    Flatten(EnergyBasic.CddDoubleSine(F(a[0]), F(a[1]), F(a[2]), F(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.CddDoubleSine(F(a[0]), F(a[1]), F(a[2]), F(a[3])), o);
                     break;
                 }
             case "f64:cdd_single_sine_horizontal":
                 {
-                    Flatten(EnergyBasic.CddSingleSineHorizontal(D(a[0]), D(a[1]), D(a[2]), D(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.CddSingleSineHorizontal(D(a[0]), D(a[1]), D(a[2]), D(a[3])), o);
                     break;
                 }
             case "f32:cdd_single_sine_horizontal":
                 {
-                    Flatten(EnergyBasic.CddSingleSineHorizontal(F(a[0]), F(a[1]), F(a[2]), F(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.CddSingleSineHorizontal(F(a[0]), F(a[1]), F(a[2]), F(a[3])), o);
                     break;
                 }
             case "f64:cdd_single_sine_vertical":
                 {
-                    Flatten(EnergyBasic.CddSingleSineVertical(D(a[0]), D(a[1]), D(a[2]), D(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.CddSingleSineVertical(D(a[0]), D(a[1]), D(a[2]), D(a[3])), o);
                     break;
                 }
             case "f32:cdd_single_sine_vertical":
                 {
-                    Flatten(EnergyBasic.CddSingleSineVertical(F(a[0]), F(a[1]), F(a[2]), F(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.CddSingleSineVertical(F(a[0]), F(a[1]), F(a[2]), F(a[3])), o);
                     break;
                 }
             case "f64:cdd_double_sine_horizontal":
                 {
-                    Flatten(EnergyBasic.CddDoubleSineHorizontal(D(a[0]), D(a[1]), D(a[2]), D(a[3]), D(a[4])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.CddDoubleSineHorizontal(D(a[0]), D(a[1]), D(a[2]), D(a[3]), D(a[4])), o);
                     break;
                 }
             case "f32:cdd_double_sine_horizontal":
                 {
-                    Flatten(EnergyBasic.CddDoubleSineHorizontal(F(a[0]), F(a[1]), F(a[2]), F(a[3]), F(a[4])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.CddDoubleSineHorizontal(F(a[0]), F(a[1]), F(a[2]), F(a[3]), F(a[4])), o);
                     break;
                 }
             case "f64:cdd_double_sine_vertical":
                 {
-                    Flatten(EnergyBasic.CddDoubleSineVertical(D(a[0]), D(a[1]), D(a[2]), D(a[3]), D(a[4])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.CddDoubleSineVertical(D(a[0]), D(a[1]), D(a[2]), D(a[3]), D(a[4])), o);
                     break;
                 }
             case "f32:cdd_double_sine_vertical":
                 {
-                    Flatten(EnergyBasic.CddDoubleSineVertical(F(a[0]), F(a[1]), F(a[2]), F(a[3]), F(a[4])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.CddDoubleSineVertical(F(a[0]), F(a[1]), F(a[2]), F(a[3]), F(a[4])), o);
                     break;
                 }
             case "f64:hdd_monthly_erbs":
                 {
-                    Flatten(EnergyBasic.HddMonthlyErbs(D(a[0]), D(a[1]), D(a[2]), D(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.HddMonthlyErbs(D(a[0]), D(a[1]), D(a[2]), D(a[3])), o);
                     break;
                 }
             case "f32:hdd_monthly_erbs":
                 {
-                    Flatten(EnergyBasic.HddMonthlyErbs(F(a[0]), F(a[1]), F(a[2]), F(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.HddMonthlyErbs(F(a[0]), F(a[1]), F(a[2]), F(a[3])), o);
                     break;
                 }
             case "f64:cdd_monthly_erbs":
                 {
-                    Flatten(EnergyBasic.CddMonthlyErbs(D(a[0]), D(a[1]), D(a[2]), D(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.CddMonthlyErbs(D(a[0]), D(a[1]), D(a[2]), D(a[3])), o);
                     break;
                 }
             case "f32:cdd_monthly_erbs":
                 {
-                    Flatten(EnergyBasic.CddMonthlyErbs(F(a[0]), F(a[1]), F(a[2]), F(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.CddMonthlyErbs(F(a[0]), F(a[1]), F(a[2]), F(a[3])), o);
                     break;
                 }
             case "f64:balance_point":
                 {
-                    Flatten(EnergyBasic.BalancePoint(D(a[0]), D(a[1]), D(a[2])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.BalancePoint(D(a[0]), D(a[1]), D(a[2])), o);
                     break;
                 }
             case "f32:balance_point":
                 {
-                    Flatten(EnergyBasic.BalancePoint(F(a[0]), F(a[1]), F(a[2])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.BalancePoint(F(a[0]), F(a[1]), F(a[2])), o);
                     break;
                 }
             case "f64:degree_day_energy":
                 {
-                    Flatten(EnergyBasic.DegreeDayEnergy(D(a[0]), D(a[1]), D(a[2])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.DegreeDayEnergy(D(a[0]), D(a[1]), D(a[2])), o);
                     break;
                 }
             case "f32:degree_day_energy":
                 {
-                    Flatten(EnergyBasic.DegreeDayEnergy(F(a[0]), F(a[1]), F(a[2])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.DegreeDayEnergy(F(a[0]), F(a[1]), F(a[2])), o);
                     break;
                 }
             case "f64:ua_from_energy":
                 {
-                    Flatten(EnergyBasic.UaFromEnergy(D(a[0]), D(a[1]), D(a[2])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.UaFromEnergy(D(a[0]), D(a[1]), D(a[2])), o);
                     break;
                 }
             case "f32:ua_from_energy":
                 {
-                    Flatten(EnergyBasic.UaFromEnergy(F(a[0]), F(a[1]), F(a[2])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.UaFromEnergy(F(a[0]), F(a[1]), F(a[2])), o);
                     break;
                 }
             case "f64:rc1_time_constant":
                 {
-                    Flatten(EnergyBasic.Rc1TimeConstant(D(a[0]), D(a[1])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.Rc1TimeConstant(D(a[0]), D(a[1])), o);
                     break;
                 }
             case "f32:rc1_time_constant":
                 {
-                    Flatten(EnergyBasic.Rc1TimeConstant(F(a[0]), F(a[1])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.Rc1TimeConstant(F(a[0]), F(a[1])), o);
                     break;
                 }
             case "f64:rc1_steady":
                 {
-                    Flatten(EnergyBasic.Rc1Steady(D(a[0]), D(a[1]), D(a[2])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.Rc1Steady(D(a[0]), D(a[1]), D(a[2])), o);
                     break;
                 }
             case "f32:rc1_steady":
                 {
-                    Flatten(EnergyBasic.Rc1Steady(F(a[0]), F(a[1]), F(a[2])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.Rc1Steady(F(a[0]), F(a[1]), F(a[2])), o);
                     break;
                 }
             case "f64:rc1_step":
                 {
-                    Flatten(EnergyBasic.Rc1Step(D(a[0]), D(a[1]), D(a[2]), D(a[3]), D(a[4]), D(a[5])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.Rc1Step(D(a[0]), D(a[1]), D(a[2]), D(a[3]), D(a[4]), D(a[5])), o);
                     break;
                 }
             case "f32:rc1_step":
                 {
-                    Flatten(EnergyBasic.Rc1Step(F(a[0]), F(a[1]), F(a[2]), F(a[3]), F(a[4]), F(a[5])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.Rc1Step(F(a[0]), F(a[1]), F(a[2]), F(a[3]), F(a[4]), F(a[5])), o);
                     break;
                 }
             case "f64:rc1_heat_for_setpoint":
                 {
-                    Flatten(EnergyBasic.Rc1HeatForSetpoint(D(a[0]), D(a[1]), D(a[2]), D(a[3]), D(a[4]), D(a[5])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.Rc1HeatForSetpoint(D(a[0]), D(a[1]), D(a[2]), D(a[3]), D(a[4]), D(a[5])), o);
                     break;
                 }
             case "f32:rc1_heat_for_setpoint":
                 {
-                    Flatten(EnergyBasic.Rc1HeatForSetpoint(F(a[0]), F(a[1]), F(a[2]), F(a[3]), F(a[4]), F(a[5])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.Rc1HeatForSetpoint(F(a[0]), F(a[1]), F(a[2]), F(a[3]), F(a[4]), F(a[5])), o);
                     break;
                 }
             case "f64:sherman_grimsrud_flow":
                 {
-                    Flatten(EnergyBasic.ShermanGrimsrudFlow(D(a[0]), D(a[1]), D(a[2]), D(a[3]), D(a[4])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.ShermanGrimsrudFlow(D(a[0]), D(a[1]), D(a[2]), D(a[3]), D(a[4])), o);
                     break;
                 }
             case "f32:sherman_grimsrud_flow":
                 {
-                    Flatten(EnergyBasic.ShermanGrimsrudFlow(F(a[0]), F(a[1]), F(a[2]), F(a[3]), F(a[4])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.ShermanGrimsrudFlow(F(a[0]), F(a[1]), F(a[2]), F(a[3]), F(a[4])), o);
                     break;
                 }
             case "f64:enhanced_flow":
                 {
-                    Flatten(EnergyBasic.EnhancedFlow(D(a[0]), D(a[1]), D(a[2]), D(a[3]), D(a[4]), D(a[5]), D(a[6])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.EnhancedFlow(D(a[0]), D(a[1]), D(a[2]), D(a[3]), D(a[4]), D(a[5]), D(a[6])), o);
                     break;
                 }
             case "f32:enhanced_flow":
                 {
-                    Flatten(EnergyBasic.EnhancedFlow(F(a[0]), F(a[1]), F(a[2]), F(a[3]), F(a[4]), F(a[5]), F(a[6])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.EnhancedFlow(F(a[0]), F(a[1]), F(a[2]), F(a[3]), F(a[4]), F(a[5]), F(a[6])), o);
                     break;
                 }
             case "f64:air_changes_per_hour":
                 {
-                    Flatten(EnergyBasic.AirChangesPerHour(D(a[0]), D(a[1])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.AirChangesPerHour(D(a[0]), D(a[1])), o);
                     break;
                 }
             case "f32:air_changes_per_hour":
                 {
-                    Flatten(EnergyBasic.AirChangesPerHour(F(a[0]), F(a[1])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.AirChangesPerHour(F(a[0]), F(a[1])), o);
                     break;
                 }
             case "f64:stack_pressure":
                 {
-                    Flatten(EnergyBasic.StackPressure(D(a[0]), D(a[1]), D(a[2]), D(a[3]), D(a[4])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.StackPressure(D(a[0]), D(a[1]), D(a[2]), D(a[3]), D(a[4])), o);
                     break;
                 }
             case "f32:stack_pressure":
                 {
-                    Flatten(EnergyBasic.StackPressure(F(a[0]), F(a[1]), F(a[2]), F(a[3]), F(a[4])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.StackPressure(F(a[0]), F(a[1]), F(a[2]), F(a[3]), F(a[4])), o);
                     break;
                 }
             case "f64:wind_pressure":
                 {
-                    Flatten(EnergyBasic.WindPressure(D(a[0]), D(a[1]), D(a[2])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.WindPressure(D(a[0]), D(a[1]), D(a[2])), o);
                     break;
                 }
             case "f32:wind_pressure":
                 {
-                    Flatten(EnergyBasic.WindPressure(F(a[0]), F(a[1]), F(a[2])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.WindPressure(F(a[0]), F(a[1]), F(a[2])), o);
                     break;
                 }
             case "f64:power_law_flow":
                 {
-                    Flatten(EnergyBasic.PowerLawFlow(D(a[0]), D(a[1]), D(a[2])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.PowerLawFlow(D(a[0]), D(a[1]), D(a[2])), o);
                     break;
                 }
             case "f32:power_law_flow":
                 {
-                    Flatten(EnergyBasic.PowerLawFlow(F(a[0]), F(a[1]), F(a[2])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.PowerLawFlow(F(a[0]), F(a[1]), F(a[2])), o);
                     break;
                 }
             case "f64:leakage_area":
                 {
-                    Flatten(EnergyBasic.LeakageArea(D(a[0]), D(a[1]), D(a[2]), D(a[3]), D(a[4])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.LeakageArea(D(a[0]), D(a[1]), D(a[2]), D(a[3]), D(a[4])), o);
                     break;
                 }
             case "f32:leakage_area":
                 {
-                    Flatten(EnergyBasic.LeakageArea(F(a[0]), F(a[1]), F(a[2]), F(a[3]), F(a[4])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.LeakageArea(F(a[0]), F(a[1]), F(a[2]), F(a[3]), F(a[4])), o);
                     break;
                 }
             case "f64:superpose_flows":
                 {
-                    Flatten(EnergyBasic.SuperposeFlows(D(a[0]), D(a[1]), D(a[2]), D(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.SuperposeFlows(D(a[0]), D(a[1]), D(a[2]), D(a[3])), o);
                     break;
                 }
             case "f32:superpose_flows":
                 {
-                    Flatten(EnergyBasic.SuperposeFlows(F(a[0]), F(a[1]), F(a[2]), F(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.SuperposeFlows(F(a[0]), F(a[1]), F(a[2]), F(a[3])), o);
                     break;
                 }
             case "f64:hdd_single_triangle":
                 {
-                    Flatten(EnergyBasic.HddSingleTriangle(D(a[0]), D(a[1]), D(a[2])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.HddSingleTriangle(D(a[0]), D(a[1]), D(a[2])), o);
                     break;
                 }
             case "f32:hdd_single_triangle":
                 {
-                    Flatten(EnergyBasic.HddSingleTriangle(F(a[0]), F(a[1]), F(a[2])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.HddSingleTriangle(F(a[0]), F(a[1]), F(a[2])), o);
                     break;
                 }
             case "f64:hdd_double_triangle":
                 {
-                    Flatten(EnergyBasic.HddDoubleTriangle(D(a[0]), D(a[1]), D(a[2]), D(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.HddDoubleTriangle(D(a[0]), D(a[1]), D(a[2]), D(a[3])), o);
                     break;
                 }
             case "f32:hdd_double_triangle":
                 {
-                    Flatten(EnergyBasic.HddDoubleTriangle(F(a[0]), F(a[1]), F(a[2]), F(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.HddDoubleTriangle(F(a[0]), F(a[1]), F(a[2]), F(a[3])), o);
                     break;
                 }
             case "f64:cdd_single_triangle":
                 {
-                    Flatten(EnergyBasic.CddSingleTriangle(D(a[0]), D(a[1]), D(a[2])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.CddSingleTriangle(D(a[0]), D(a[1]), D(a[2])), o);
                     break;
                 }
             case "f32:cdd_single_triangle":
                 {
-                    Flatten(EnergyBasic.CddSingleTriangle(F(a[0]), F(a[1]), F(a[2])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.CddSingleTriangle(F(a[0]), F(a[1]), F(a[2])), o);
                     break;
                 }
             case "f64:cdd_double_triangle":
                 {
-                    Flatten(EnergyBasic.CddDoubleTriangle(D(a[0]), D(a[1]), D(a[2]), D(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.CddDoubleTriangle(D(a[0]), D(a[1]), D(a[2]), D(a[3])), o);
                     break;
                 }
             case "f32:cdd_double_triangle":
                 {
-                    Flatten(EnergyBasic.CddDoubleTriangle(F(a[0]), F(a[1]), F(a[2]), F(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.CddDoubleTriangle(F(a[0]), F(a[1]), F(a[2]), F(a[3])), o);
                     break;
                 }
             case "f64:ach_from_decay":
                 {
-                    Flatten(EnergyBasic.AchFromDecay(D(a[0]), D(a[1]), D(a[2]), D(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.AchFromDecay(D(a[0]), D(a[1]), D(a[2]), D(a[3])), o);
                     break;
                 }
             case "f32:ach_from_decay":
                 {
-                    Flatten(EnergyBasic.AchFromDecay(F(a[0]), F(a[1]), F(a[2]), F(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.AchFromDecay(F(a[0]), F(a[1]), F(a[2]), F(a[3])), o);
                     break;
                 }
             case "f64:ach_from_constant_injection":
                 {
-                    Flatten(EnergyBasic.AchFromConstantInjection(D(a[0]), D(a[1]), D(a[2]), D(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.AchFromConstantInjection(D(a[0]), D(a[1]), D(a[2]), D(a[3])), o);
                     break;
                 }
             case "f32:ach_from_constant_injection":
                 {
-                    Flatten(EnergyBasic.AchFromConstantInjection(F(a[0]), F(a[1]), F(a[2]), F(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.AchFromConstantInjection(F(a[0]), F(a[1]), F(a[2]), F(a[3])), o);
                     break;
                 }
             case "f64:hdd_monthly_hitchin":
                 {
-                    Flatten(EnergyBasic.HddMonthlyHitchin(D(a[0]), D(a[1]), D(a[2]), D(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.HddMonthlyHitchin(D(a[0]), D(a[1]), D(a[2]), D(a[3])), o);
                     break;
                 }
             case "f32:hdd_monthly_hitchin":
                 {
-                    Flatten(EnergyBasic.HddMonthlyHitchin(F(a[0]), F(a[1]), F(a[2]), F(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.HddMonthlyHitchin(F(a[0]), F(a[1]), F(a[2]), F(a[3])), o);
                     break;
                 }
             case "f64:cdd_monthly_hitchin":
                 {
-                    Flatten(EnergyBasic.CddMonthlyHitchin(D(a[0]), D(a[1]), D(a[2]), D(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.CddMonthlyHitchin(D(a[0]), D(a[1]), D(a[2]), D(a[3])), o);
                     break;
                 }
             case "f32:cdd_monthly_hitchin":
                 {
-                    Flatten(EnergyBasic.CddMonthlyHitchin(F(a[0]), F(a[1]), F(a[2]), F(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.CddMonthlyHitchin(F(a[0]), F(a[1]), F(a[2]), F(a[3])), o);
                     break;
                 }
             case "f64:iso13790_5r1c_step_cn":
                 {
                     var v0 = Da(a[0]);
                     var v3 = Da(a[3]);
-                    Flatten(EnergyBasic.Iso137905r1cStepCn(new FiveROneC(v0[0], v0[1], v0[2], v0[3], v0[4], v0[5]), D(a[1]), D(a[2]), new FiveROneCInput(v3[0], v3[1], v3[2], v3[3], v3[4])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.Iso137905r1cStepCn(new FiveROneC(v0[0], v0[1], v0[2], v0[3], v0[4], v0[5]), D(a[1]), D(a[2]), new FiveROneCInput(v3[0], v3[1], v3[2], v3[3], v3[4])), o);
                     break;
                 }
             case "f32:iso13790_5r1c_step_cn":
                 {
                     var v0 = Da(a[0]);
                     var v3 = Da(a[3]);
-                    Flatten(EnergyBasic.Iso137905r1cStepCn(new FiveROneCF32((float)v0[0], (float)v0[1], (float)v0[2], (float)v0[3], (float)v0[4], (float)v0[5]), F(a[1]), F(a[2]), new FiveROneCInputF32((float)v3[0], (float)v3[1], (float)v3[2], (float)v3[3], (float)v3[4])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.Iso137905r1cStepCn(new FiveROneCF32((float)v0[0], (float)v0[1], (float)v0[2], (float)v0[3], (float)v0[4], (float)v0[5]), F(a[1]), F(a[2]), new FiveROneCInputF32((float)v3[0], (float)v3[1], (float)v3[2], (float)v3[3], (float)v3[4])), o);
                     break;
                 }
             case "f64:iso13790_5r1c_step_exact":
                 {
                     var v0 = Da(a[0]);
                     var v3 = Da(a[3]);
-                    Flatten(EnergyBasic.Iso137905r1cStepExact(new FiveROneC(v0[0], v0[1], v0[2], v0[3], v0[4], v0[5]), D(a[1]), D(a[2]), new FiveROneCInput(v3[0], v3[1], v3[2], v3[3], v3[4])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.Iso137905r1cStepExact(new FiveROneC(v0[0], v0[1], v0[2], v0[3], v0[4], v0[5]), D(a[1]), D(a[2]), new FiveROneCInput(v3[0], v3[1], v3[2], v3[3], v3[4])), o);
                     break;
                 }
             case "f32:iso13790_5r1c_step_exact":
                 {
                     var v0 = Da(a[0]);
                     var v3 = Da(a[3]);
-                    Flatten(EnergyBasic.Iso137905r1cStepExact(new FiveROneCF32((float)v0[0], (float)v0[1], (float)v0[2], (float)v0[3], (float)v0[4], (float)v0[5]), F(a[1]), F(a[2]), new FiveROneCInputF32((float)v3[0], (float)v3[1], (float)v3[2], (float)v3[3], (float)v3[4])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.Iso137905r1cStepExact(new FiveROneCF32((float)v0[0], (float)v0[1], (float)v0[2], (float)v0[3], (float)v0[4], (float)v0[5]), F(a[1]), F(a[2]), new FiveROneCInputF32((float)v3[0], (float)v3[1], (float)v3[2], (float)v3[3], (float)v3[4])), o);
                     break;
                 }
             case "f64:iso13790_5r1c_demand_cn":
                 {
                     var v0 = Da(a[0]);
                     var v3 = Da(a[3]);
-                    Flatten(EnergyBasic.Iso137905r1cDemandCn(new FiveROneC(v0[0], v0[1], v0[2], v0[3], v0[4], v0[5]), D(a[1]), D(a[2]), new FiveROneCInput(v3[0], v3[1], v3[2], v3[3], v3[4]), D(a[4])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.Iso137905r1cDemandCn(new FiveROneC(v0[0], v0[1], v0[2], v0[3], v0[4], v0[5]), D(a[1]), D(a[2]), new FiveROneCInput(v3[0], v3[1], v3[2], v3[3], v3[4]), D(a[4])), o);
                     break;
                 }
             case "f32:iso13790_5r1c_demand_cn":
                 {
                     var v0 = Da(a[0]);
                     var v3 = Da(a[3]);
-                    Flatten(EnergyBasic.Iso137905r1cDemandCn(new FiveROneCF32((float)v0[0], (float)v0[1], (float)v0[2], (float)v0[3], (float)v0[4], (float)v0[5]), F(a[1]), F(a[2]), new FiveROneCInputF32((float)v3[0], (float)v3[1], (float)v3[2], (float)v3[3], (float)v3[4]), F(a[4])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.Iso137905r1cDemandCn(new FiveROneCF32((float)v0[0], (float)v0[1], (float)v0[2], (float)v0[3], (float)v0[4], (float)v0[5]), F(a[1]), F(a[2]), new FiveROneCInputF32((float)v3[0], (float)v3[1], (float)v3[2], (float)v3[3], (float)v3[4]), F(a[4])), o);
                     break;
                 }
             case "f64:iso13790_gain_split":
                 {
-                    Flatten(EnergyBasic.Iso13790GainSplit(D(a[0]), D(a[1]), D(a[2]), D(a[3]), D(a[4]), D(a[5]), D(a[6])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.Iso13790GainSplit(D(a[0]), D(a[1]), D(a[2]), D(a[3]), D(a[4]), D(a[5]), D(a[6])), o);
                     break;
                 }
             case "f32:iso13790_gain_split":
                 {
-                    Flatten(EnergyBasic.Iso13790GainSplit(F(a[0]), F(a[1]), F(a[2]), F(a[3]), F(a[4]), F(a[5]), F(a[6])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.Iso13790GainSplit(F(a[0]), F(a[1]), F(a[2]), F(a[3]), F(a[4]), F(a[5]), F(a[6])), o);
                     break;
                 }
             case "f64:rc_network_steady":
                 {
-                    Flatten(EnergyBasic.RcNetworkSteady(Da(a[0]), Da(a[1]), Da(a[2]), D(a[3]), Da(a[4])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.RcNetworkSteady(Da(a[0]), Da(a[1]), Da(a[2]), D(a[3]), Da(a[4])), o);
                     break;
                 }
             case "f32:rc_network_steady":
                 {
-                    Flatten(EnergyBasic.RcNetworkSteady(Fa(a[0]), Fa(a[1]), Fa(a[2]), F(a[3]), Fa(a[4])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.RcNetworkSteady(Fa(a[0]), Fa(a[1]), Fa(a[2]), F(a[3]), Fa(a[4])), o);
                     break;
                 }
             case "f64:rc_network_time_constants":
                 {
-                    Flatten(EnergyBasic.RcNetworkTimeConstants(Da(a[0]), Da(a[1]), Da(a[2])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.RcNetworkTimeConstants(Da(a[0]), Da(a[1]), Da(a[2])), o);
                     break;
                 }
             case "f32:rc_network_time_constants":
                 {
-                    Flatten(EnergyBasic.RcNetworkTimeConstants(Fa(a[0]), Fa(a[1]), Fa(a[2])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.RcNetworkTimeConstants(Fa(a[0]), Fa(a[1]), Fa(a[2])), o);
                     break;
                 }
             case "f64:rc_network_step_exact":
                 {
-                    Flatten(EnergyBasic.RcNetworkStepExact(Da(a[0]), Da(a[1]), Da(a[2]), D(a[3]), Da(a[4]), D(a[5]), Da(a[6])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.RcNetworkStepExact(Da(a[0]), Da(a[1]), Da(a[2]), D(a[3]), Da(a[4]), D(a[5]), Da(a[6])), o);
                     break;
                 }
             case "f32:rc_network_step_exact":
                 {
-                    Flatten(EnergyBasic.RcNetworkStepExact(Fa(a[0]), Fa(a[1]), Fa(a[2]), F(a[3]), Fa(a[4]), F(a[5]), Fa(a[6])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.RcNetworkStepExact(Fa(a[0]), Fa(a[1]), Fa(a[2]), F(a[3]), Fa(a[4]), F(a[5]), Fa(a[6])), o);
                     break;
                 }
             case "f64:rc_network_step_cn":
                 {
-                    Flatten(EnergyBasic.RcNetworkStepCn(Da(a[0]), Da(a[1]), Da(a[2]), D(a[3]), Da(a[4]), D(a[5]), Da(a[6])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.RcNetworkStepCn(Da(a[0]), Da(a[1]), Da(a[2]), D(a[3]), Da(a[4]), D(a[5]), Da(a[6])), o);
                     break;
                 }
             case "f32:rc_network_step_cn":
                 {
-                    Flatten(EnergyBasic.RcNetworkStepCn(Fa(a[0]), Fa(a[1]), Fa(a[2]), F(a[3]), Fa(a[4]), F(a[5]), Fa(a[6])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.RcNetworkStepCn(Fa(a[0]), Fa(a[1]), Fa(a[2]), F(a[3]), Fa(a[4]), F(a[5]), Fa(a[6])), o);
                     break;
                 }
             case "f64:wind_speed_power_law":
                 {
-                    Flatten(EnergyBasic.WindSpeedPowerLaw(D(a[0]), D(a[1]), D(a[2]), D(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.WindSpeedPowerLaw(D(a[0]), D(a[1]), D(a[2]), D(a[3])), o);
                     break;
                 }
             case "f32:wind_speed_power_law":
                 {
-                    Flatten(EnergyBasic.WindSpeedPowerLaw(F(a[0]), F(a[1]), F(a[2]), F(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.WindSpeedPowerLaw(F(a[0]), F(a[1]), F(a[2]), F(a[3])), o);
                     break;
                 }
             case "f64:wind_speed_log_law":
                 {
-                    Flatten(EnergyBasic.WindSpeedLogLaw(D(a[0]), D(a[1]), D(a[2]), D(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.WindSpeedLogLaw(D(a[0]), D(a[1]), D(a[2]), D(a[3])), o);
                     break;
                 }
             case "f32:wind_speed_log_law":
                 {
-                    Flatten(EnergyBasic.WindSpeedLogLaw(F(a[0]), F(a[1]), F(a[2]), F(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.WindSpeedLogLaw(F(a[0]), F(a[1]), F(a[2]), F(a[3])), o);
                     break;
                 }
             case "f64:wind_speed_site":
                 {
-                    Flatten(EnergyBasic.WindSpeedSite(D(a[0]), D(a[1]), D(a[2]), D(a[3]), D(a[4]), D(a[5]), D(a[6])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.WindSpeedSite(D(a[0]), D(a[1]), D(a[2]), D(a[3]), D(a[4]), D(a[5]), D(a[6])), o);
                     break;
                 }
             case "f32:wind_speed_site":
                 {
-                    Flatten(EnergyBasic.WindSpeedSite(F(a[0]), F(a[1]), F(a[2]), F(a[3]), F(a[4]), F(a[5]), F(a[6])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.WindSpeedSite(F(a[0]), F(a[1]), F(a[2]), F(a[3]), F(a[4]), F(a[5]), F(a[6])), o);
                     break;
                 }
             case "f64:wind_pressure_at_height":
                 {
-                    Flatten(EnergyBasic.WindPressureAtHeight(D(a[0]), D(a[1]), D(a[2]), D(a[3]), D(a[4]), D(a[5])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.WindPressureAtHeight(D(a[0]), D(a[1]), D(a[2]), D(a[3]), D(a[4]), D(a[5])), o);
                     break;
                 }
             case "f32:wind_pressure_at_height":
                 {
-                    Flatten(EnergyBasic.WindPressureAtHeight(F(a[0]), F(a[1]), F(a[2]), F(a[3]), F(a[4]), F(a[5])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.WindPressureAtHeight(F(a[0]), F(a[1]), F(a[2]), F(a[3]), F(a[4]), F(a[5])), o);
                     break;
                 }
             case "f64:neutral_level":
                 {
-                    Flatten(EnergyBasic.NeutralLevel(Da(a[0]), D(a[1]), D(a[2]), D(a[3]), D(a[4])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.NeutralLevel(Da(a[0]), D(a[1]), D(a[2]), D(a[3]), D(a[4])), o);
                     break;
                 }
             case "f32:neutral_level":
                 {
-                    Flatten(EnergyBasic.NeutralLevel(Fa(a[0]), F(a[1]), F(a[2]), F(a[3]), F(a[4])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.NeutralLevel(Fa(a[0]), F(a[1]), F(a[2]), F(a[3]), F(a[4])), o);
                     break;
                 }
             case "f64:degree_days_from_bins":
                 {
-                    Flatten(EnergyBasic.DegreeDaysFromBins(Da(a[0]), Da(a[1]), D(a[2]), (DegreeDayKind)I(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.DegreeDaysFromBins(Da(a[0]), Da(a[1]), D(a[2]), (DegreeDayKind)I(a[3])), o);
                     break;
                 }
             case "f32:degree_days_from_bins":
                 {
-                    Flatten(EnergyBasic.DegreeDaysFromBins(Fa(a[0]), Fa(a[1]), F(a[2]), (DegreeDayKind)I(a[3])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.DegreeDaysFromBins(Fa(a[0]), Fa(a[1]), F(a[2]), (DegreeDayKind)I(a[3])), o);
                     break;
                 }
             case "f64:bin_energy":
                 {
-                    Flatten(EnergyBasic.BinEnergy(Da(a[0]), Da(a[1]), D(a[2]), D(a[3]), D(a[4])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.BinEnergy(Da(a[0]), Da(a[1]), D(a[2]), D(a[3]), D(a[4])), o);
                     break;
                 }
             case "f32:bin_energy":
                 {
-                    Flatten(EnergyBasic.BinEnergy(Fa(a[0]), Fa(a[1]), F(a[2]), F(a[3]), F(a[4])), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.BinEnergy(Fa(a[0]), Fa(a[1]), F(a[2]), F(a[3]), F(a[4])), o);
                     break;
                 }
             case "f64:rc1_simulate":
                 {
                     var o6 = Da(a[6]);
-                    EnergyBasic.Rc1Simulate(D(a[0]), D(a[1]), D(a[2]), D(a[3]), Da(a[4]), Da(a[5]), o6);
+                    RiceMath.EnergyBasic.EnergyBasic.Rc1Simulate(D(a[0]), D(a[1]), D(a[2]), D(a[3]), Da(a[4]), Da(a[5]), o6);
                     Flatten(o6, o);
                     break;
                 }
             case "f32:rc1_simulate":
                 {
                     var o6 = Fa(a[6]);
-                    EnergyBasic.Rc1Simulate(F(a[0]), F(a[1]), F(a[2]), F(a[3]), Fa(a[4]), Fa(a[5]), o6);
+                    RiceMath.EnergyBasic.EnergyBasic.Rc1Simulate(F(a[0]), F(a[1]), F(a[2]), F(a[3]), Fa(a[4]), Fa(a[5]), o6);
                     Flatten(o6, o);
                     break;
                 }
             case "f64:rc1_heat_for_setpoints":
                 {
                     var o6 = Da(a[6]);
-                    EnergyBasic.Rc1HeatForSetpoints(D(a[0]), D(a[1]), D(a[2]), D(a[3]), Da(a[4]), Da(a[5]), o6);
+                    RiceMath.EnergyBasic.EnergyBasic.Rc1HeatForSetpoints(D(a[0]), D(a[1]), D(a[2]), D(a[3]), Da(a[4]), Da(a[5]), o6);
                     Flatten(o6, o);
                     break;
                 }
             case "f32:rc1_heat_for_setpoints":
                 {
                     var o6 = Fa(a[6]);
-                    EnergyBasic.Rc1HeatForSetpoints(F(a[0]), F(a[1]), F(a[2]), F(a[3]), Fa(a[4]), Fa(a[5]), o6);
+                    RiceMath.EnergyBasic.EnergyBasic.Rc1HeatForSetpoints(F(a[0]), F(a[1]), F(a[2]), F(a[3]), Fa(a[4]), Fa(a[5]), o6);
                     Flatten(o6, o);
                     break;
                 }
             case "f64:temperature_bins":
                 {
                     var o3 = Da(a[3]);
-                    EnergyBasic.TemperatureBins(Da(a[0]), D(a[1]), D(a[2]), o3);
+                    RiceMath.EnergyBasic.EnergyBasic.TemperatureBins(Da(a[0]), D(a[1]), D(a[2]), o3);
                     Flatten(o3, o);
                     break;
                 }
             case "f32:temperature_bins":
                 {
                     var o3 = Fa(a[3]);
-                    EnergyBasic.TemperatureBins(Fa(a[0]), F(a[1]), F(a[2]), o3);
+                    RiceMath.EnergyBasic.EnergyBasic.TemperatureBins(Fa(a[0]), F(a[1]), F(a[2]), o3);
                     Flatten(o3, o);
                     break;
                 }
             case "f64:stack_flows":
                 {
                     var o5 = Da(a[5]);
-                    Flatten(EnergyBasic.StackFlows(Da(a[0]), D(a[1]), D(a[2]), D(a[3]), D(a[4]), o5), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.StackFlows(Da(a[0]), D(a[1]), D(a[2]), D(a[3]), D(a[4]), o5), o);
                     Flatten(o5, o);
                     break;
                 }
             case "f32:stack_flows":
                 {
                     var o5 = Fa(a[5]);
-                    Flatten(EnergyBasic.StackFlows(Fa(a[0]), F(a[1]), F(a[2]), F(a[3]), F(a[4]), o5), o);
+                    Flatten(RiceMath.EnergyBasic.EnergyBasic.StackFlows(Fa(a[0]), F(a[1]), F(a[2]), F(a[3]), F(a[4]), o5), o);
                     Flatten(o5, o);
                     break;
                 }
@@ -717,7 +717,7 @@ internal static partial class Dispatch
                 {
                     var v0 = Da(a[0]);
                     var o6 = Da(a[6]);
-                    EnergyBasic.TwoNodeSimulate(new TwoNode(v0[0], v0[1], v0[2], v0[3], v0[4]), D(a[1]), Da(a[2]), Da(a[3]), Da(a[4]), Da(a[5]), o6);
+                    RiceMath.EnergyBasic.EnergyBasic.TwoNodeSimulate(new TwoNode(v0[0], v0[1], v0[2], v0[3], v0[4]), D(a[1]), Da(a[2]), Da(a[3]), Da(a[4]), Da(a[5]), o6);
                     Flatten(o6, o);
                     break;
                 }
@@ -725,7 +725,7 @@ internal static partial class Dispatch
                 {
                     var v0 = Da(a[0]);
                     var o6 = Fa(a[6]);
-                    EnergyBasic.TwoNodeSimulate(new TwoNodeF32((float)v0[0], (float)v0[1], (float)v0[2], (float)v0[3], (float)v0[4]), F(a[1]), Fa(a[2]), Fa(a[3]), Fa(a[4]), Fa(a[5]), o6);
+                    RiceMath.EnergyBasic.EnergyBasic.TwoNodeSimulate(new TwoNodeF32((float)v0[0], (float)v0[1], (float)v0[2], (float)v0[3], (float)v0[4]), F(a[1]), Fa(a[2]), Fa(a[3]), Fa(a[4]), Fa(a[5]), o6);
                     Flatten(o6, o);
                     break;
                 }
