@@ -27,7 +27,7 @@ type Fun32 = unsafe extern "C" fn(
     *mut RmEnergybasicErrorDetail,
 ) -> i32;
 
-include!("propagate_table.rs");
+include!("propagate/table.rs");
 
 /// First output value of a one- or three-output result.
 trait First {

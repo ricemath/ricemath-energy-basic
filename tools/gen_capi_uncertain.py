@@ -2,7 +2,7 @@
 
 Reads the `direct!` lines of capi/src/lib.rs and keeps each function that has a
 `<name>_propagate` in src/. Writes capi/src/propagate_exports.rs,
-capi/tests/propagate_table.rs and the block between the markers of
+capi/tests/propagate/table.rs and the block between the markers of
 capi/include/ricemath_energybasic_uncertain.h.
 """
 
@@ -40,7 +40,7 @@ for module, fn, names, k in funcs:
 tab += ["        }", "    };", "}", ""]
 hdr.append(END)
 (ROOT / "capi/src/propagate_exports.rs").write_text("\n".join(rs) + "\n")
-(ROOT / "capi/tests/propagate_table.rs").write_text("\n".join(tab))
+(ROOT / "capi/tests/propagate/table.rs").write_text("\n".join(tab))
 h = ROOT / "capi/include/ricemath_energybasic_uncertain.h"
 text = h.read_text()
 block = "\n".join(hdr)
