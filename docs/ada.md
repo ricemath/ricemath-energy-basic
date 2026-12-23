@@ -28,7 +28,7 @@ In your project file, add `with "ricemath_energy_basic.gpr";`. A GNAT compiler w
 
 ## Tests
 
-The AUnit tests are in `ada/tests/`. They need AUnit on `GPR_PROJECT_PATH`; the gate adds `/usr/share/gpr`, `/usr/local/share/gpr` and `$HOME/.local/share/gpr` to it. Run them from the repository root, because the fixtures are read by relative path:
+The AUnit tests are in `ada/tests/`. They need AUnit on `GPR_PROJECT_PATH`; the gate adds `/usr/share/gpr`, `/usr/local/share/gpr` and `$HOME/.local/share/gpr` to it. Run them from the repository root, because the test data are read by relative path:
 
 ```sh
 gprbuild -P ada/tests/ricemath_energy_basic_tests.gpr

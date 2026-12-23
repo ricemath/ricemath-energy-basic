@@ -128,6 +128,33 @@ test('only repository-file guards may skip a check', () => {
   }
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|\bxll_ready\b/);
 });
+// The Ada section of the gate runs alone, with PATH limited to a stub folder, so a missing tool is the only cause.
+function adaRejects({ withGprbuild, withGprls }, message) {
+  const root = mkdtempSync(join(tmpdir(), 'gate-ada-'));
+  temporaryRoots.push(root);
+  const bin = join(root, 'bin');
+  mkdirSync(bin);
+  mkdirSync(join(root, 'tools'));
+  symlinkSync('/usr/bin/dirname', join(bin, 'dirname'));
+  if (withGprbuild) writeFileSync(join(bin, 'gprbuild'), '#!/bin/sh\nexit 0\n');
+  if (withGprls) writeFileSync(join(bin, 'gprls'), '#!/bin/sh\nexit 1\n');
+  for (const file of ['gprbuild', 'gprls']) {
+    try { chmodSync(join(bin, file), 0o755); } catch { /* the file is absent */ }
+  }
+  const header = gate.slice(gate.indexOf('step() {'), gate.indexOf('require_tool() {'));
+  const ada = gate.slice(gate.indexOf('export RICEMATH_ADA_OBJ'), gate.indexOf('perl_files() {'));
+  const script = join(root, 'tools/ada-part.sh');
+  writeFileSync(script, `set -euo pipefail\n${header}\n${ada}\n`);
+  const env = { PATH: bin, HOME: root };
+  const result = spawnSync('/bin/bash', [script], { cwd: root, env, encoding: 'utf8', timeout: 5000 });
+  assert.equal(result.error, undefined);
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.doesNotMatch(result.stdout + result.stderr, /GATE GREEN|Ada tests did not pass/);
+}
+test('missing gprbuild fails the Ada step and names it', () => adaRejects({ withGprbuild: false, withGprls: false }, 'required tool gprbuild is missing; Ada build cannot run'));
+test('missing AUnit fails the Ada test step and names it', () => adaRejects({ withGprbuild: true, withGprls: true }, 'AUnit is missing: no aunit.gpr on GPR_PROJECT_PATH='));
+
 test('workflow check accepts a folder without yml files', () => {
   const { root, env } = fixture();
   mkdirSync(join(root, '.github/workflows'), { recursive: true });
