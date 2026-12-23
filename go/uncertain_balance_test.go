@@ -18,7 +18,7 @@ func TestBalanceUncertainForms(t *testing.T) {
 	if err != nil || p.StdDev != r.StdDev {
 		t.Fatalf("U and Propagate differ: %v %v", p, err)
 	}
-	if want := math.Sqrt(0.25 + 0.25 + 0.0036*16*0 + math.Pow(3.0/200*4, 2)); !near64(r.StdDev, want) {
+	if want := math.Sqrt(0.25 + math.Pow(30.0/200, 2) + math.Pow(600.0/(200*200)*4, 2)); !near64(r.StdDev, want) {
 		t.Fatalf("got %v want %v", r.StdDev, want)
 	}
 	ex, _ := BalancePointU(Exact(21.0), Exact(600.0), Exact(200.0))
