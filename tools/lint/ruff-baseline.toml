@@ -1,4 +1,3 @@
 extend = "ruff.toml"
 
 [lint.extend-per-file-ignores]
-"tools/oracle/uncertain_reference.py" = ["ANN001", "ANN201", "PLR0911", "PLR0913", "PLR0917"]
