@@ -42,7 +42,7 @@ func split[T Float](ms []Measured[T]) (v, d []T) {
 }
 
 // run is the shared U and Propagate path.
-func (s spec[T]) run(values, std []T, corr [][]T) (Result[T], error) {
+func (s spec[T]) run(values, std []T, corr [][]T, warn func(x, u []float64, l [][]float64) *Warning) (Result[T], error) {
 	n := len(s.names)
 	if len(values) != n || len(std) != n {
 		return Result[T]{}, &InvalidInputError{Name: "values", Reason: "need one value and one std_dev for each input"}
@@ -73,7 +73,7 @@ func (s spec[T]) run(values, std []T, corr [][]T) (Result[T], error) {
 	if err != nil {
 		return Result[T]{}, err
 	}
-	if s.warn != nil {
+	if warn != nil {
 		u := make([]float64, n)
 		for i := range u {
 			u[i] = float64(std[i])
@@ -82,7 +82,7 @@ func (s spec[T]) run(values, std []T, corr [][]T) (Result[T], error) {
 		if err != nil {
 			return Result[T]{}, err
 		}
-		if w := s.warn(x, u, l); w != nil {
+		if w := warn(x, u, l); w != nil {
 			res[0].Warning = w
 		}
 	}
@@ -96,10 +96,10 @@ func (s spec[T]) U(ms ...Measured[T]) (Result[T], error) {
 	for i, m := range ms {
 		v[i], d[i] = m.Value, m.StdDev
 	}
-	return s.run(v, d, nil)
+	return s.run(v, d, nil, nil)
 }
 
 // Propagate runs the function with slices of values and standard deviations and an optional correlation matrix.
 func (s spec[T]) Propagate(values, std []T, corr [][]T) (Result[T], error) {
-	return s.run(values, std, corr)
+	return s.run(values, std, corr, nil)
 }
