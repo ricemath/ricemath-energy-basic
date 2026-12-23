@@ -194,11 +194,7 @@ func Propagate[T Float](in []Input[T], correlation [][]T, outs []Output[T]) ([]R
 		if err == nil {
 			err = &UnavailableError{Reason: "output has no gradient"}
 		}
-		nan := make([]T, n)
-		for i := range nan {
-			nan[i] = T(math.NaN())
-		}
-		res[k] = Result[T]{Value: o.Value, StdDev: T(math.NaN()), Gradient: nan, Err: err}
+		res[k] = unavailable(o, n, err)
 	}
 	if available == 0 && len(outs) > 0 {
 		var ue *UnavailableError
@@ -208,6 +204,14 @@ func Propagate[T Float](in []Input[T], correlation [][]T, outs []Output[T]) ([]R
 		return res, res[0].Err
 	}
 	return res, nil
+}
+
+func unavailable[T Float](o Output[T], n int, err error) Result[T] {
+	nan := make([]T, n)
+	for i := range nan {
+		nan[i] = T(math.NaN())
+	}
+	return Result[T]{Value: o.Value, StdDev: T(math.NaN()), Gradient: nan, Err: err}
 }
 
 func checkRanges[T Float](in []Input[T], u []float64) (*Warning, error) {
