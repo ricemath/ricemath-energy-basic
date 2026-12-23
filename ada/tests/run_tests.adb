@@ -286,13 +286,13 @@ procedure Run_Tests is
       return S;
    end Suite;
 
-   procedure Run is new AUnit.Run.Test_Runner_With_Status (Suite);
+   function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
    Reporter : AUnit.Reporter.Text.Text_Reporter;
-   Passed   : Boolean;
+   Result   : AUnit.Status;
 begin
-   Run (Reporter, Passed);
+   Result := Run (Reporter);
    --  A failed or crashed test gives a non-zero exit status, so the gate step fails.
-   if not Passed then
+   if Result /= AUnit.Success then
       Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
    end if;
 end Run_Tests;
