@@ -115,7 +115,8 @@ def entries(root: Path) -> dict[str, list[str]]:
         body = re.split(r"^##? |^---", rest, flags=re.MULTILINE)[0]
         found[name.strip()] = [
             x.strip() for x in body.split("\n")
-            if x.startswith("**") and not x.startswith("**Method")
+            if x.startswith("**")
+            and not x.startswith(("**Method", "**More detail", "**How it fits"))
         ]
     return found
 

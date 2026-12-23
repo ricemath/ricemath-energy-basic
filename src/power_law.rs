@@ -47,6 +47,9 @@ fn check_n<T: Float>(n: T) -> Result<(), Error> {
     }
 }
 
+/// Tells you the pressure that warm air makes when it rises in a building. Use it when you want to
+/// know what pushes air through the gaps on a cold day.
+///
 /// The stack pressure difference `rho_out g height (t_in - t_out) / t_in`.
 ///
 /// # Usage
@@ -80,6 +83,7 @@ fn check_n<T: Float>(n: T) -> Result<(), Error> {
 /// - [`wind_pressure`]: the pressure difference from wind.
 /// - [`power_law_flow`]: the flow at this pressure difference.
 /// - [`superpose_flows`]: joins the stack flow with the wind flow.
+/// - Background reading: [Stack effect](https://en.wikipedia.org/wiki/Stack_effect), [Pressure](https://en.wikipedia.org/wiki/Pressure).
 pub fn stack_pressure<T: Float>(
     rho_out: T,
     g: T,
@@ -95,6 +99,9 @@ pub fn stack_pressure<T: Float>(
     finite(rho_out * g * height * ((t_in - t_out) / t_in), "overflow")
 }
 
+/// Tells you the pressure that wind puts on a wall. Use it when you want to know what pushes air
+/// through the gaps on a windy day.
+///
 /// The wind pressure difference `rho cp speed^2 / 2`.
 ///
 /// # Usage
@@ -127,6 +134,7 @@ pub fn stack_pressure<T: Float>(
 /// - [`stack_pressure`]: the pressure difference from temperature.
 /// - [`power_law_flow`]: the flow at this pressure difference.
 /// - [`superpose_flows`]: joins the wind flow with the stack flow.
+/// - Background reading: [Dynamic pressure](https://en.wikipedia.org/wiki/Dynamic_pressure).
 pub fn wind_pressure<T: Float>(rho: T, cp: T, speed: T) -> Result<T, Error> {
     check("rho", rho, Rule::Positive)?;
     check("cp", cp, Rule::Finite)?;
@@ -278,6 +286,9 @@ pub fn wind_pressure_at_height<T: Float>(
     finite(T::HALF * rho * cp * (speed * speed), "overflow")
 }
 
+/// Tells you how much air flows through the leaks of a building at a given pressure difference. You
+/// need the coefficient and the exponent of the building. Use it after a blower-door fit.
+///
 /// The power-law flow `sign(dp) c |dp|^n`.
 ///
 /// # Usage
@@ -312,6 +323,7 @@ pub fn wind_pressure_at_height<T: Float>(
 /// - [`leakage_area`]: the same law as an area at a reference pressure.
 /// - [`stack_pressure`]: a pressure difference from temperature.
 /// - [`wind_pressure`]: a pressure difference from wind.
+/// - Background reading: [Power law](https://en.wikipedia.org/wiki/Power_law), [Blower door](https://en.wikipedia.org/wiki/Blower_door).
 pub fn power_law_flow<T: Float>(c: T, n: T, dp: T) -> Result<T, Error> {
     check("c", c, Rule::NonNegative)?;
     check_n(n)?;
@@ -325,6 +337,10 @@ pub fn power_law_flow<T: Float>(c: T, n: T, dp: T) -> Result<T, Error> {
     }
 }
 
+/// Tells you the size of one hole that leaks as much air as all the gaps of a building, when you
+/// know the coefficient and exponent of the building. Use it to state the leakage of a building as
+/// one area.
+///
 /// The leakage area `c dp_ref^n sqrt(rho / (2 dp_ref)) / cd` at a reference pressure.
 ///
 /// With `n = 1/2` and `cd = 1` the area is `c sqrt(rho / 2)`, the orifice that passes
@@ -362,6 +378,7 @@ pub fn power_law_flow<T: Float>(c: T, n: T, dp: T) -> Result<T, Error> {
 /// - [`power_law_flow`]: the flow that the area stands for.
 /// - [`power_law_fit`](crate::power_law_fit): `c` and `n` from test points.
 /// - [`sherman_grimsrud_flow`](crate::sherman_grimsrud_flow): infiltration from a leakage area.
+/// - Background reading: [Discharge coefficient](https://en.wikipedia.org/wiki/Discharge_coefficient), [Blower door](https://en.wikipedia.org/wiki/Blower_door).
 pub fn leakage_area<T: Float>(c: T, n: T, dp_ref: T, rho: T, cd: T) -> Result<T, Error> {
     check("c", c, Rule::NonNegative)?;
     check_n(n)?;
@@ -374,6 +391,9 @@ pub fn leakage_area<T: Float>(c: T, n: T, dp_ref: T, rho: T, cd: T) -> Result<T,
     )
 }
 
+/// Tells you the total air flow when the stack effect and the wind work together. Use it when you
+/// know the flow that each one makes alone.
+///
 /// The superposition `(q_stack^(1/n) + q_wind^(1/n) + b (q_stack q_wind)^(1/(2n)))^n`.
 ///
 /// With `q_wind = 0` the result is `q_stack`. A negative sum inside the power gives no value.
@@ -409,6 +429,7 @@ pub fn leakage_area<T: Float>(c: T, n: T, dp_ref: T, rho: T, cd: T) -> Result<T,
 /// - [`stack_pressure`]: the pressure behind the stack flow.
 /// - [`wind_pressure`]: the pressure behind the wind flow.
 /// - [`enhanced_flow`](crate::enhanced_flow): stack and wind joined in quadrature.
+/// - Background reading: [Stack effect](https://en.wikipedia.org/wiki/Stack_effect), [Infiltration](https://en.wikipedia.org/wiki/Infiltration_(HVAC)).
 pub fn superpose_flows<T: Float>(q_stack: T, q_wind: T, n: T, b: T) -> Result<T, Error> {
     check("q_stack", q_stack, Rule::NonNegative)?;
     check("q_wind", q_wind, Rule::NonNegative)?;
