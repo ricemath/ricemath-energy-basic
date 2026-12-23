@@ -87,14 +87,6 @@ pub use sine::{cdd_double_sine, cdd_single_sine, hdd_double_sine, hdd_single_sin
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
 
-#[cfg(test)]
-mod tests {
-    #[test]
-    fn version_is_set() {
-        assert_eq!(super::VERSION.split('.').count(), 3);
-    }
-}
-
 pub use balance::{
     balance_point_propagate, balance_point_u, degree_day_energy_propagate, degree_day_energy_u,
     ua_from_energy_propagate, ua_from_energy_u,
@@ -115,3 +107,11 @@ pub use infiltration::{
 pub use uncertain::{
     Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
 };
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn version_is_set() {
+        assert_eq!(super::VERSION.split('.').count(), 3);
+    }
+}
