@@ -67,10 +67,6 @@ fn no_slope(name: &'static str) -> UncertainError {
     })
 }
 /// Shared propagation: limits, seams (corner or jump), variance and the full gradient.
-#[expect(
-    clippy::too_many_arguments,
-    reason = "one shared driver keeps every function's rules identical"
-)]
 pub(crate) fn drive<T: Float, const N: usize>(
     value: T,
     values: [T; N],

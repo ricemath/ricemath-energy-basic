@@ -79,7 +79,7 @@ pub fn iso13790_gain_split_propagate<T: Float>(
 }
 
 #[expect(
-    clippy::many_single_char_names,
+    clippy::similar_names,
     reason = "names follow the symbols of the formula"
 )]
 fn run<T: Float>(
