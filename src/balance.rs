@@ -182,3 +182,6 @@ pub fn ua_from_energy<T: Float>(energy: T, degree_days: T, efficiency: T) -> Res
         "heat loss coefficient is not finite",
     )
 }
+
+mod uncertainty;
+pub use uncertainty::{balance_point_u, balance_point_propagate, degree_day_energy_u, degree_day_energy_propagate, ua_from_energy_u, ua_from_energy_propagate};
