@@ -992,7 +992,7 @@ fn dpow(x: f64, e: f64) -> f64 {
         e * libm::pow(x, e - 1.0)
     } else if e > 1.0 {
         0.0
-    } else if e == 1.0 {
+    } else if e >= 1.0 {
         1.0
     } else {
         f64::INFINITY
@@ -1011,25 +1011,25 @@ fn parts_superpose_flows(v: &[f64; 4]) -> ([Lim; 4], [f64; 4], (f64, [f64; 4])) 
     let c = libm::pow(qs * qw, h);
     let inner = a + w + b * c;
     // d(inner)/d(q_stack): a line of zeros when the other flow is zero (the mixed term is 0).
-    let dc_s = if qw == 0.0 {
+    let mix_stack = if qw == 0.0 {
         0.0
     } else {
         times(dpow(qs * qw, h), qw)
     };
-    let dc_w = if qs == 0.0 {
+    let mix_wind = if qs == 0.0 {
         0.0
     } else {
         times(dpow(qs * qw, h), qs)
     };
-    let d_s = dpow(qs, inv) + times(b, dc_s);
-    let d_w = dpow(qw, inv) + times(b, dc_w);
+    let grad_stack = dpow(qs, inv) + times(b, mix_stack);
+    let grad_wind = dpow(qw, inv) + times(b, mix_wind);
     let lnq = |x: f64| if x > 0.0 { libm::log(x) } else { 0.0 };
-    let d_inv = a * lnq(qs) + w * lnq(qw) + times(b, c) * 0.5 * (lnq(qs) + lnq(qw));
-    let d_n = -d_inv / (n * n);
-    let d_b = c;
+    let grad_inv = a * lnq(qs) + w * lnq(qw) + times(b, c) * 0.5 * (lnq(qs) + lnq(qw));
+    let grad_n = -grad_inv / (n * n);
+    let grad_b = c;
     let factor = if inner > 0.0 {
         n * libm::pow(inner, n - 1.0)
-    } else if n == 1.0 {
+    } else if n >= 1.0 {
         1.0
     } else {
         f64::INFINITY
@@ -1045,12 +1045,12 @@ fn parts_superpose_flows(v: &[f64; 4]) -> ([Lim; 4], [f64; 4], (f64, [f64; 4])) 
         0.0
     };
     let g = [
-        times(factor, d_s),
-        times(factor, d_w),
-        explicit + times(factor, d_n),
-        times(factor, d_b),
+        times(factor, grad_stack),
+        times(factor, grad_wind),
+        explicit + times(factor, grad_n),
+        times(factor, grad_b),
     ];
-    let inner_gradient = [d_s, d_w, d_n, d_b];
+    let inner_gradient = [grad_stack, grad_wind, grad_n, grad_b];
     (
         [
             Lim::NONNEG,
