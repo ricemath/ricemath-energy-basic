@@ -14,6 +14,33 @@ type spec[T Float] struct {
 	grad   func(x []float64) []float64
 }
 
+// warnSpec is a spec whose warning may be replaced by warn, which gets the values, the deviations and
+// the Cholesky factor of the correlation matrix.
+type warnSpec[T Float] struct {
+	spec[T]
+	warn func(x, u []float64, l [][]float64) *Warning
+}
+
+// U runs the function with one Measured per input in plain argument order.
+func (s warnSpec[T]) U(ms ...Measured[T]) (Result[T], error) {
+	v, d := split(ms)
+	return s.run(v, d, nil, s.warn)
+}
+
+// Propagate runs the function with slices and an optional correlation matrix.
+func (s warnSpec[T]) Propagate(values, std []T, corr [][]T) (Result[T], error) {
+	return s.run(values, std, corr, s.warn)
+}
+
+func split[T Float](ms []Measured[T]) (v, d []T) {
+	v = make([]T, len(ms))
+	d = make([]T, len(ms))
+	for i, m := range ms {
+		v[i], d[i] = m.Value, m.StdDev
+	}
+	return v, d
+}
+
 // run is the shared U and Propagate path.
 func (s spec[T]) run(values, std []T, corr [][]T) (Result[T], error) {
 	n := len(s.names)
@@ -45,6 +72,19 @@ func (s spec[T]) run(values, std []T, corr [][]T) (Result[T], error) {
 	res, err := Propagate(in, corr, []Output[T]{{Value: value, Gradient: gt}})
 	if err != nil {
 		return Result[T]{}, err
+	}
+	if s.warn != nil {
+		u := make([]float64, n)
+		for i := range u {
+			u[i] = float64(std[i])
+		}
+		l, err := factor(corr, n)
+		if err != nil {
+			return Result[T]{}, err
+		}
+		if w := s.warn(x, u, l); w != nil {
+			res[0].Warning = w
+		}
 	}
 	return res[0], nil
 }
