@@ -1,10 +1,13 @@
-"""Writes docs/uncertainty-scope.md: which public functions can take numbers with an uncertainty,
-their input limits, and each seam with the step and the one-sided slopes (mpmath, 50 digits).
+"""Write docs/uncertainty-scope.md.
+
+The file says which public functions can take numbers with an uncertainty, their input limits,
+and each seam with the step and the one-sided slopes (mpmath, 50 digits).
 
 Run from the repository root: python3 -I tools/oracle/gen_uncertainty_scope.py
 The branch formulas below are written from the operation order of src/daily.rs, src/sine.rs,
 src/monthly.rs and src/power_law.rs. They share no code with the crate.
 """
+
 from __future__ import annotations
 
 import re
@@ -20,12 +23,14 @@ MEAN, AMP = (TN + TX) / 2, (TX - TN) / 2
 PI = mp.pi
 
 
-def sine_h(b):  # heating, interior of the sine day
+def sine_h(b: mp.mpf) -> mp.mpf:
+    """Heating degree days in the interior of the sine day."""
     s = (b - MEAN) / AMP
     return ((b - MEAN) * (PI / 2 + mp.asin(s)) + AMP * mp.sqrt((1 - s) * (1 + s))) / PI
 
 
-def sine_c(b):  # cooling, interior of the sine day
+def sine_c(b: mp.mpf) -> mp.mpf:
+    """Cooling degree days in the interior of the sine day."""
     s = (b - MEAN) / AMP
     return ((MEAN - b) * (PI / 2 - mp.asin(s)) + AMP * mp.sqrt((1 - s) * (1 + s))) / PI
 
@@ -65,30 +70,43 @@ SEAMS = {
 A = mp.mpf("1.698")
 
 
-def erbs_br(h):  # heating Erbs, h = (base - t_mean) / (sigma sqrt(days)); stable form
+def erbs_br(h: mp.mpf) -> mp.mpf:
+    """Heating Erbs bracket in the stable form; h = (base - t_mean) / (sigma sqrt(days))."""
     x = mp.log1p(mp.exp(-2 * A * abs(h))) / (2 * A)
     return h + x if h > 0 else x
 
 
-def hitchin_pos(x, k):
+def hitchin_pos(x: mp.mpf, k: mp.mpf) -> mp.mpf:
+    """Hitchin branch for x > 0 (per day)."""
     return x / (-mp.expm1(-k * x))
 
 
-def hitchin_neg(x, k):
+def hitchin_neg(x: mp.mpf, k: mp.mpf) -> mp.mpf:
+    """Hitchin branch for x < 0 (per day)."""
     return -x * mp.exp(k * x) / (-mp.expm1(k * x))
 
 
 K = mp.mpf("0.4")
 MONTHLY = {
-    "hdd_monthly_erbs": ("h = 0 (base = t_mean)", lambda h: mp.log1p(mp.exp(-2 * A * (-h))) / (2 * A),
-                         lambda h: h + mp.log1p(mp.exp(-2 * A * h)) / (2 * A), mp.mpf(0),
-                         "in units of sigma * days^(3/2); one unit of h is one sigma * sqrt(days)"),
-    "hdd_monthly_hitchin": ("x = 0 (base = t_mean)", lambda x: hitchin_neg(x, K), lambda x: hitchin_pos(x, K),
-                            mp.mpf("1e-20"), "k = 0.4; the exact value at x = 0 is days / k"),
+    "hdd_monthly_erbs": (
+        "h = 0 (base = t_mean)",
+        lambda h: mp.log1p(mp.exp(-2 * A * (-h))) / (2 * A),
+        lambda h: h + mp.log1p(mp.exp(-2 * A * h)) / (2 * A),
+        mp.mpf(0),
+        "in units of sigma * days^(3/2); one unit of h is one sigma * sqrt(days)",
+    ),
+    "hdd_monthly_hitchin": (
+        "x = 0 (base = t_mean)",
+        lambda x: hitchin_neg(x, K),
+        lambda x: hitchin_pos(x, K),
+        mp.mpf("1e-20"),
+        "k = 0.4; the exact value at x = 0 is days / k",
+    ),
 }
 
 
 def classify(sig: str, name: str, ret: str) -> tuple[str, str]:
+    """Give the scope (yes or no) and the reason."""
     if name.endswith("_batch"):
         return "no", "batch function"
     if name == "batch_kernel":
@@ -97,7 +115,7 @@ def classify(sig: str, name: str, ret: str) -> tuple[str, str]:
         return "no", "takes arrays"
     if re.search(r"&(TwoNode|RcNetwork|FiveRoneC)", sig):
         return "no", "takes a record of parameters, not real numbers"
-    if re.search(r"\b(usize|DegreeDayKind|DailyMethod)\b", sig.split("->")[0]):
+    if re.search(r"\b(usize|DegreeDayKind|DailyMethod)\b", sig.split("->", maxsplit=1)[0]):
         return "no", "takes an integer or a selector"
     if ret.startswith("Result<T,") or ret.startswith("Result<[T;"):
         return "yes", ""
@@ -105,22 +123,25 @@ def classify(sig: str, name: str, ret: str) -> tuple[str, str]:
 
 
 def public_functions() -> list[tuple[str, str, str, str]]:
+    """Give module, name, signature and return type of each public function of src/."""
     out = []
     for path in sorted((ROOT / "src").glob("*.rs")):
         text = path.read_text()
-        for m in re.finditer(r"^pub (?:const )?fn (\w+)(.*?)\{", text, re.S | re.M):
+        for m in re.finditer(r"^pub (?:const )?fn (\w+)(.*?)\{", text, re.DOTALL | re.MULTILINE):
             sig = " ".join(m.group(0).split())
             ret = sig.split("->")[-1].strip().rstrip("{").strip().replace(" ", "")
             out.append((path.stem, m.group(1), sig, ret))
     return out
 
 
-def fmt(v) -> str:
+def fmt(v: mp.mpf) -> str:
+    """Give a value as text with 8 digits."""
     # Below 1e-20 the value is the noise of the 50-digit derivative at a square-root end: it is 0.
     return "0" if abs(v) < mp.mpf("1e-20") else mp.nstr(v, 8)
 
 
 def seam_rows() -> list[str]:
+    """Give the table rows of the seams."""
     rows = []
     for name, seams in SEAMS.items():
         for x, text, lo, hi in seams:
@@ -144,6 +165,7 @@ NOTES = {
 
 
 def main() -> None:
+    """Write the document."""
     funcs = public_functions()
     lines = [
         "# Uncertain numbers: which functions, which limits, which seams",
@@ -169,7 +191,7 @@ def main() -> None:
         "is calculated with mpmath at 50 digits from the branch formulas of the source, for the example",
         f"day t_min = {TN}, t_max = {TX} (mean {MEAN}), varying `base`. Step = value above minus value",
         "below. Slopes are one-sided, below and above, in degree days for each degree.",
-        f"Rule: corner when the step is at most 1 % of the std_dev of the result, that is 1 % of",
+        "Rule: corner when the step is at most 1 % of the std_dev of the result, that is 1 % of",
         f"max(|slope|) times the typical std_dev of {SIGMA} degree on `base`; else jump.",
         "",
         "| function | seam | step | slope below | slope above | result |",
