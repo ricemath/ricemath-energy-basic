@@ -564,14 +564,30 @@ else
 fi
 
 step "Ada: AUnit tests for Float and Long_Float"
-if ada_have gprbuild && gprls -P aunit >/dev/null 2>&1; then
-  gprbuild -p -q -P ada/tests/ricemath_energy_basic_tests.gpr
-  out=$(target/ada/bin/run_tests)
-  printf '%s\n' "$out"
-  printf '%s\n' "$out" | grep -q 'OK' || fail "Ada tests did not pass"
-else
-  echo "SKIPPED: gprbuild or AUnit is missing; Ada tests"
+# AUnit is found through GPR_PROJECT_PATH. Keep the value that is set and add the usual folders.
+for gpr_dir in /usr/share/gpr /usr/local/share/gpr "$HOME/.local/share/gpr"; do
+  case ":${GPR_PROJECT_PATH:-}:" in
+    *":$gpr_dir:"*) ;;
+    *) GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}$gpr_dir" ;;
+  esac
+done
+export GPR_PROJECT_PATH
+ada_require() { ada_have "$1" || fail "required tool $1 is missing; Ada tests cannot run"; }
+ada_require gprbuild
+gprls -P aunit >/dev/null 2>&1 || fail "AUnit is missing: no aunit.gpr on GPR_PROJECT_PATH=$GPR_PROJECT_PATH"
+# A clean build folder: gprbuild does not rebuild when only a compiler switch changes.
+rm -rf "$RICEMATH_ADA_OBJ"
+gprbuild -p -q -P ada/tests/ricemath_energy_basic_tests.gpr || fail "Ada test build failed"
+# Run from the repository root: the tests read tests/fixtures/. The exit status is kept, not piped.
+ada_log=$(mktemp)
+if ! "$RICEMATH_ADA_OBJ/bin/run_tests" >"$ada_log" 2>&1; then
+  cat "$ada_log"
+  rm -f "$ada_log"
+  fail "Ada tests did not pass (non-zero exit status)"
 fi
+cat "$ada_log"
+grep -q 'Successful' "$ada_log" || { rm -f "$ada_log"; fail "Ada tests printed no pass count"; }
+rm -f "$ada_log"
 
 perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort; }
 

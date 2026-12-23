@@ -17,6 +17,7 @@ with Sine_Series_Tests;
 with Ada.Strings.Fixed;
 with Ada.Characters.Latin_1;
 with Ada.Exceptions;
+with Ada.Command_Line;
 
 procedure Run_Tests is
 
@@ -285,8 +286,13 @@ procedure Run_Tests is
       return S;
    end Suite;
 
-   procedure Run is new AUnit.Run.Test_Runner (Suite);
+   procedure Run is new AUnit.Run.Test_Runner_With_Status (Suite);
    Reporter : AUnit.Reporter.Text.Text_Reporter;
+   Passed   : Boolean;
 begin
-   Run (Reporter);
+   Run (Reporter, Passed);
+   --  A failed or crashed test gives a non-zero exit status, so the gate step fails.
+   if not Passed then
+      Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
+   end if;
 end Run_Tests;
