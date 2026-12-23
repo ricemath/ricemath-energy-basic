@@ -51,7 +51,6 @@ mod error;
 mod float;
 mod kinds;
 
-pub mod uncertain;
 pub mod balance;
 pub mod daily;
 pub mod fit;
@@ -64,6 +63,7 @@ pub mod rc2;
 pub mod rc_network;
 pub mod series;
 pub mod sine;
+pub mod uncertain;
 
 pub use batch::ua_from_energy_batch;
 pub use batch::{BatchError, batch_kernel};
