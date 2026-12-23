@@ -30,3 +30,11 @@ validation:
     what: "ua_from_energy inverts degree_day_energy; zero gains give t_set; f32 agrees with f64"
     test: tests/balance.rs
 types: [f32, f64]
+
+uncertainty:
+  forms: "balance_point_u, balance_point_propagate, degree_day_energy_u, degree_day_energy_propagate, ua_from_energy_u, ua_from_energy_propagate"
+  method: "exact analytic derivatives; covariance via PSD Cholesky factor; maximum whole-side variance at corners"
+  precision: "f64 derivatives and standard deviations; nominal values retain plain-call bits"
+  reference: "tests/data/uncertain_reference.tsv, generated at 50 digits by tools/oracle/uncertain_reference.py"
+  tolerance: "relative 1e-9 plus absolute 1e-12 for zero derivatives"
+  tests: "tests/uncertain.rs"

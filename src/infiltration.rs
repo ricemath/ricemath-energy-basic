@@ -399,3 +399,11 @@ pub fn ach_from_constant_injection<T: Float>(
         "air change rate is not finite",
     )
 }
+
+mod uncertainty;
+pub use uncertainty::{
+    ach_from_constant_injection_propagate, ach_from_constant_injection_u, ach_from_decay_propagate,
+    ach_from_decay_u, air_changes_per_hour_propagate, air_changes_per_hour_u,
+    enhanced_flow_propagate, enhanced_flow_u, sherman_grimsrud_flow_propagate,
+    sherman_grimsrud_flow_u,
+};

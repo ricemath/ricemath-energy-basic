@@ -68,3 +68,9 @@ is the reference for a caller who wants no change when uncertain numbers are add
 - `balance_point`: 11.33 ns
 - `degree_day_energy`: 14.49 ns
 - `hdd_met_office`: 8.08 ns
+
+The uncertainty implementation check used the same `plain_calls` command: 7.87 ns for
+`balance_point`, 14.56 ns for `degree_day_energy`, and 8.10 ns for `hdd_met_office`.
+The latter two are within 2 percent of the reference above; balance point was faster.
+Repeated runs ranged from 7.87 to 12.38 ns for balance point and 7.99 to 11.67 ns for
+Met Office, consistent with the noisy timing conditions stated above.

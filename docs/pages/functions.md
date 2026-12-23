@@ -452,6 +452,181 @@ The native Ada power-law package provides both functions for `Float` and `Long_F
 The linked Ada entries give the inputs, units, limits, errors and checked examples.
 
 
+## Uncertain inputs
+
+The plain calls above need only numbers. To carry standard deviations, use the paired forms below.
+For example, `balance_point(21.0, 600.0, 200.0)` becomes
+`balance_point_u(Measured::exact(21.0), Measured::new(600.0, 10.0)?, Measured::new(200.0, 2.0)?)`.
+A temperature standard deviation is a temperature difference. The result displays any warning.
+
+The `_propagate` forms accept arrays in plain argument order and an optional correlation matrix,
+and return the full gradient. All uncertainty calculations use f64; f32 nominal values keep the
+plain f32 result bits. No function in these three groups has a jump on its valid domain.
+A missing finite slope makes the single output unavailable. At smooth zero-slope joins,
+the first-order std_dev is 0 at such a join although the real spread is a little above 0;
+within 2 standard deviations of it, `_u` gives the near_limit warning that names the input.
+### balance_point_u
+
+**In plain words:** Carries input uncertainties through `balance_point`.
+
+Positive denominators and nonnegative energy inputs warn when two standard deviations reach zero. There are no formula seams or jumps.
+### balance_point_propagate
+
+**In plain words:** Carries input uncertainties through `balance_point` and returns the complete gradient.
+
+Positive denominators and nonnegative energy inputs warn when two standard deviations reach zero. There are no formula seams or jumps.
+### degree_day_energy_u
+
+**In plain words:** Carries input uncertainties through `degree_day_energy`.
+
+Positive denominators and nonnegative energy inputs warn when two standard deviations reach zero. There are no formula seams or jumps.
+### degree_day_energy_propagate
+
+**In plain words:** Carries input uncertainties through `degree_day_energy` and returns the complete gradient.
+
+Positive denominators and nonnegative energy inputs warn when two standard deviations reach zero. There are no formula seams or jumps.
+### ua_from_energy_u
+
+**In plain words:** Carries input uncertainties through `ua_from_energy`.
+
+Positive denominators and nonnegative energy inputs warn when two standard deviations reach zero. There are no formula seams or jumps.
+### ua_from_energy_propagate
+
+**In plain words:** Carries input uncertainties through `ua_from_energy` and returns the complete gradient.
+
+Positive denominators and nonnegative energy inputs warn when two standard deviations reach zero. There are no formula seams or jumps.
+### hdd_single_triangle_u
+
+**In plain words:** Carries input uncertainties through `hdd_single_triangle`.
+
+The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
+### hdd_single_triangle_propagate
+
+**In plain words:** Carries input uncertainties through `hdd_single_triangle` and returns the complete gradient.
+
+The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
+### cdd_single_triangle_u
+
+**In plain words:** Carries input uncertainties through `cdd_single_triangle`.
+
+The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
+### cdd_single_triangle_propagate
+
+**In plain words:** Carries input uncertainties through `cdd_single_triangle` and returns the complete gradient.
+
+The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
+### hdd_double_triangle_u
+
+**In plain words:** Carries input uncertainties through `hdd_double_triangle`.
+
+The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
+### hdd_double_triangle_propagate
+
+**In plain words:** Carries input uncertainties through `hdd_double_triangle` and returns the complete gradient.
+
+The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
+### cdd_double_triangle_u
+
+**In plain words:** Carries input uncertainties through `cdd_double_triangle`.
+
+The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
+### cdd_double_triangle_propagate
+
+**In plain words:** Carries input uncertainties through `cdd_double_triangle` and returns the complete gradient.
+
+The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
+### hdd_mean_u
+
+**In plain words:** Carries input uncertainties through `hdd_mean`.
+
+The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
+### hdd_mean_propagate
+
+**In plain words:** Carries input uncertainties through `hdd_mean` and returns the complete gradient.
+
+The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
+### cdd_mean_u
+
+**In plain words:** Carries input uncertainties through `cdd_mean`.
+
+The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
+### cdd_mean_propagate
+
+**In plain words:** Carries input uncertainties through `cdd_mean` and returns the complete gradient.
+
+The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
+### hdd_met_office_u
+
+**In plain words:** Carries input uncertainties through `hdd_met_office`.
+
+The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
+### hdd_met_office_propagate
+
+**In plain words:** Carries input uncertainties through `hdd_met_office` and returns the complete gradient.
+
+The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
+### cdd_met_office_u
+
+**In plain words:** Carries input uncertainties through `cdd_met_office`.
+
+The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
+### cdd_met_office_propagate
+
+**In plain words:** Carries input uncertainties through `cdd_met_office` and returns the complete gradient.
+
+The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
+### sherman_grimsrud_flow_u
+
+**In plain words:** Carries input uncertainties through `sherman_grimsrud_flow`.
+
+Nonnegative inputs and positive denominators warn at zero; concentration differences warn at zero and the enhanced exponent also warns at one. Flow formulas have a seam at zero temperature difference, and unavailable infinite or direction-dependent slopes at zero driving flow. There are no jumps.
+### sherman_grimsrud_flow_propagate
+
+**In plain words:** Carries input uncertainties through `sherman_grimsrud_flow` and returns the complete gradient.
+
+Nonnegative inputs and positive denominators warn at zero; concentration differences warn at zero and the enhanced exponent also warns at one. Flow formulas have a seam at zero temperature difference, and unavailable infinite or direction-dependent slopes at zero driving flow. There are no jumps.
+### enhanced_flow_u
+
+**In plain words:** Carries input uncertainties through `enhanced_flow`.
+
+Nonnegative inputs and positive denominators warn at zero; concentration differences warn at zero and the enhanced exponent also warns at one. Flow formulas have a seam at zero temperature difference, and unavailable infinite or direction-dependent slopes at zero driving flow. There are no jumps.
+### enhanced_flow_propagate
+
+**In plain words:** Carries input uncertainties through `enhanced_flow` and returns the complete gradient.
+
+Nonnegative inputs and positive denominators warn at zero; concentration differences warn at zero and the enhanced exponent also warns at one. Flow formulas have a seam at zero temperature difference, and unavailable infinite or direction-dependent slopes at zero driving flow. There are no jumps.
+### air_changes_per_hour_u
+
+**In plain words:** Carries input uncertainties through `air_changes_per_hour`.
+
+Nonnegative inputs and positive denominators warn at zero; concentration differences warn at zero and the enhanced exponent also warns at one. Flow formulas have a seam at zero temperature difference, and unavailable infinite or direction-dependent slopes at zero driving flow. There are no jumps.
+### air_changes_per_hour_propagate
+
+**In plain words:** Carries input uncertainties through `air_changes_per_hour` and returns the complete gradient.
+
+Nonnegative inputs and positive denominators warn at zero; concentration differences warn at zero and the enhanced exponent also warns at one. Flow formulas have a seam at zero temperature difference, and unavailable infinite or direction-dependent slopes at zero driving flow. There are no jumps.
+### ach_from_decay_u
+
+**In plain words:** Carries input uncertainties through `ach_from_decay`.
+
+Nonnegative inputs and positive denominators warn at zero; concentration differences warn at zero and the enhanced exponent also warns at one. Flow formulas have a seam at zero temperature difference, and unavailable infinite or direction-dependent slopes at zero driving flow. There are no jumps.
+### ach_from_decay_propagate
+
+**In plain words:** Carries input uncertainties through `ach_from_decay` and returns the complete gradient.
+
+Nonnegative inputs and positive denominators warn at zero; concentration differences warn at zero and the enhanced exponent also warns at one. Flow formulas have a seam at zero temperature difference, and unavailable infinite or direction-dependent slopes at zero driving flow. There are no jumps.
+### ach_from_constant_injection_u
+
+**In plain words:** Carries input uncertainties through `ach_from_constant_injection`.
+
+Nonnegative inputs and positive denominators warn at zero; concentration differences warn at zero and the enhanced exponent also warns at one. Flow formulas have a seam at zero temperature difference, and unavailable infinite or direction-dependent slopes at zero driving flow. There are no jumps.
+### ach_from_constant_injection_propagate
+
+**In plain words:** Carries input uncertainties through `ach_from_constant_injection` and returns the complete gradient.
+
+Nonnegative inputs and positive denominators warn at zero; concentration differences warn at zero and the enhanced exponent also warns at one. Flow formulas have a seam at zero temperature difference, and unavailable infinite or direction-dependent slopes at zero driving flow. There are no jumps.
+
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 

@@ -63,6 +63,7 @@ pub mod rc2;
 pub mod rc_network;
 pub mod series;
 pub mod sine;
+pub mod uncertain;
 
 pub use batch::ua_from_energy_batch;
 pub use batch::{BatchError, batch_kernel};
@@ -85,6 +86,24 @@ pub use sine::{cdd_double_sine, cdd_single_sine, hdd_double_sine, hdd_single_sin
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");
+
+pub use balance::{
+    balance_point_propagate, balance_point_u, degree_day_energy_propagate, degree_day_energy_u,
+    ua_from_energy_propagate, ua_from_energy_u,
+};
+pub use daily::{
+    cdd_double_triangle_propagate, cdd_double_triangle_u, cdd_mean_propagate, cdd_mean_u,
+    cdd_met_office_propagate, cdd_met_office_u, cdd_single_triangle_propagate,
+    cdd_single_triangle_u, hdd_double_triangle_propagate, hdd_double_triangle_u,
+    hdd_mean_propagate, hdd_mean_u, hdd_met_office_propagate, hdd_met_office_u,
+    hdd_single_triangle_propagate, hdd_single_triangle_u,
+};
+pub use infiltration::{
+    ach_from_constant_injection_propagate, ach_from_constant_injection_u, ach_from_decay_propagate,
+    ach_from_decay_u, air_changes_per_hour_propagate, air_changes_per_hour_u,
+    enhanced_flow_propagate, enhanced_flow_u, sherman_grimsrud_flow_propagate,
+    sherman_grimsrud_flow_u,
+};
 
 #[cfg(test)]
 mod tests {

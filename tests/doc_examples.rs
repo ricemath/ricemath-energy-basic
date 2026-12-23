@@ -19,14 +19,20 @@ fn readme_has_ordered_sections_and_complete_root_function_index() {
         remaining = remaining.split_once(heading).expect("ordered section").1;
     }
     let root = include_str!("../src/lib.rs");
-    for export in root.lines().filter(|line| line.starts_with("pub use ")) {
+    for export in root.split("pub use ").skip(1) {
+        let export = export.split_once(';').expect("terminated export").0;
         let Some((module, names)) = export.split_once("::{") else {
             continue;
         };
-        if module == "pub use kinds" {
+        if module == "kinds" {
             continue;
         }
-        for name in names.trim_end_matches("};").split(", ") {
+        for name in names
+            .trim_end_matches('}')
+            .split(',')
+            .map(str::trim)
+            .filter(|name| !name.is_empty())
+        {
             assert!(
                 readme.contains(&format!("\n- [`{name}`](#{name}): returns ")),
                 "{name}"

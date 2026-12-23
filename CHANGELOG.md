@@ -58,3 +58,7 @@ Crate `ricemath-energy-basic` on crates.io. The first release.
 - All 32 functions work for `f32` and `f64`. Every function checks its inputs.
 - The library has no dependency except `libm`. It can run without the standard library.
 - You give each coefficient yourself. The library holds no table from a handbook or a standard.
+
+Uncertainty work in progress: checked measured values and paired Rust forms for balance, daily
+degree days and infiltration, with analytic gradients and optional correlations. Plain calls retain
+their signatures and arithmetic. The smooth triangle seam sampling criterion remains unresolved.
