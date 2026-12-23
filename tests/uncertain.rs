@@ -1,7 +1,7 @@
 //! Given measured inputs, verify nominal bits, exact derivatives, correlations and corners.
 use ricemath_energy_basic::uncertain::{Measured, UncertainError};
 use ricemath_energy_basic::{Float, balance, daily, infiltration};
-type TestResult = Result<(), Box<dyn std::error::Error>>;
+type TestResult = Result<(), Box<dyn core::error::Error>>;
 fn close(actual: f64, expected: f64) {
     assert!(
         (actual - expected).abs() <= 1e-12 + 1e-9 * expected.abs(),
@@ -59,6 +59,10 @@ fn daily_plain_bits_and_exact_inputs() -> TestResult {
         daily::cdd_double_triangle_u,
         [2.0, 12.0, 3.0, 8.0]
     );
+    Ok(())
+}
+#[test]
+fn daily_mean_and_met_office_bits() -> TestResult {
     bits!(daily::hdd_mean, daily::hdd_mean_u, [2.0, 12.0, 8.0]);
     bits!(daily::cdd_mean, daily::cdd_mean_u, [2.0, 12.0, 8.0]);
     bits!(
@@ -90,6 +94,10 @@ fn infiltration_plain_bits_and_exact_inputs() -> TestResult {
         infiltration::air_changes_per_hour_u,
         [0.05, 360.0]
     );
+    Ok(())
+}
+#[test]
+fn tracer_plain_bits() -> TestResult {
     bits!(
         infiltration::ach_from_decay,
         infiltration::ach_from_decay_u,
@@ -111,7 +119,7 @@ fn reference_derivatives_and_deviations() -> TestResult {
     {
         let mut fields = line.split('\t');
         let name = fields.next().ok_or("name")?;
-        let parse = |text: &str| -> Result<Vec<f64>, std::num::ParseFloatError> {
+        let parse = |text: &str| -> Result<Vec<f64>, core::num::ParseFloatError> {
             text.split(',').map(str::parse).collect()
         };
         let values = parse(fields.next().ok_or("values")?)?;
@@ -221,7 +229,11 @@ fn daily_seams_from_both_sides_and_linked_inputs() -> TestResult {
     let r = [[1.0, -0.7, 0.2], [-0.7, 1.0, 0.1], [0.2, 0.1, 1.0]];
     let p = daily::hdd_met_office_propagate([2.0, 12.0, 7.0], [0.1, 0.2, 0.1], Some(r))?;
     assert!(p.output.warning.is_some());
-    assert!(p.gradient == [-0.25, 0.0, 0.25] || p.gradient == [-0.5, -0.25, 0.75]);
+    let bits = p.gradient.map(f64::to_bits);
+    assert!(
+        bits == [-0.25_f64, 0.0, 0.25].map(f64::to_bits)
+            || bits == [-0.5_f64, -0.25, 0.75].map(f64::to_bits)
+    );
     Ok(())
 }
 #[test]
@@ -341,16 +353,7 @@ fn five_functions_match_fixed_seed_monte_carlo_including_linked_corner() -> Test
 }
 #[test]
 fn each_bounded_input_warns() -> TestResult {
-    macro_rules! limits {
-        ($f:path,$values:expr,[$($index:expr),+]) => {{
-            let values: [f64; _] = $values;
-            for index in [$($index),+] {
-                let mut u = values.map(|_| 0.0);
-                if let (Some(std),Some(value)) = (u.get_mut(index), values.get(index)) { *std = value.abs()*0.51; }
-                assert!($f(values,u,None)?.output.warning.is_some());
-            }
-        }};
-    }
+    macro_rules! limits { ($f:path,$values:expr,[$($index:expr),+]) => { check_limits($f,$values,&[$($index),+])? }; }
     limits!(balance::balance_point_propagate, [20.0, 1.0, 1.0], [2]);
     limits!(
         balance::degree_day_energy_propagate,
@@ -408,5 +411,26 @@ fn smooth_triangle_seam_has_zero_gradient_but_positive_sampling_spread() -> Test
         daily::cdd_double_triangle(a, b, c, d)
     })?;
     assert!(mc > 0.0, "cross-seam sampling has nonzero quadratic spread");
+    Ok(())
+}
+
+type Propagator<const N: usize> =
+    fn(
+        [f64; N],
+        [f64; N],
+        Option<[[f64; N]; N]>,
+    ) -> Result<ricemath_energy_basic::Propagated<f64, N>, UncertainError>;
+fn check_limits<const N: usize>(
+    call: Propagator<N>,
+    values: [f64; N],
+    indices: &[usize],
+) -> TestResult {
+    for &index in indices {
+        let mut u = [0.0; N];
+        if let (Some(std), Some(value)) = (u.get_mut(index), values.get(index)) {
+            *std = value.abs() * 0.51;
+        }
+        assert!(call(values, u, None)?.output.warning.is_some());
+    }
     Ok(())
 }
