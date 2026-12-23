@@ -10,8 +10,8 @@ fn close(actual: f64, expected: f64) {
 }
 macro_rules! bits {
     ($plain:path, $uncertain:path, [$($v:expr),+]) => {{
-        let plain = $plain($($v),+)?;
-        let output = $uncertain($(Measured::exact($v)),+)?;
+        let plain: f64 = $plain($($v),+)?;
+        let output = $uncertain($(Measured::exact(<f64 as Float>::from_f64($v))),+)?;
         assert_eq!(plain.to_bits(), output.value.to_bits()); assert_eq!(output.std_dev,0.0);
         let plain = $plain($(<f32 as Float>::from_f64($v)),+)?;
         let output = $uncertain($(Measured::exact(<f32 as Float>::from_f64($v))),+)?;
@@ -203,7 +203,7 @@ fn correlations_validate_and_preserve_exact_cancellation() -> TestResult {
 }
 #[test]
 fn daily_seams_from_both_sides_and_linked_inputs() -> TestResult {
-    for seam in [2.0, 7.0, 12.0] {
+    for seam in [2.0_f64, 7.0, 12.0] {
         for offset in [-0.01, 0.0, 0.01] {
             let base = Measured::new(seam + offset, 0.1)?;
             let output =

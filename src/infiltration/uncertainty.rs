@@ -405,24 +405,7 @@ fn run<T: Float, const N: usize>(
         }
     }
     warning = flow_warning(kind, point, u, &l, warning)?;
-    if kind >= 3 {
-        for i in 0..if kind == 3 { 2 } else { 1 } {
-            let mut delta = [0.0; N];
-            let index = if kind == 3 { i } else { 1 };
-            if let Some(v) = delta.get_mut(index) {
-                *v = 1.0;
-            }
-            if let Some(v) = delta.get_mut(2) {
-                *v = -1.0;
-            }
-            let input = if kind == 3 && i == 0 { a } else { b };
-            if (input - c).to_f64() <= 2.0 * deviation(delta, u, &l)
-                && deviation(delta, u, &l) > 0.0
-            {
-                warning = near(names.get(index).copied().unwrap_or("concentration"));
-            }
-        }
-    }
+    warning = concentration_warning(kind, point, u, &l, warning);
     finish(
         value,
         core::array::from_fn(|i| g.get(i).copied().unwrap_or(0.0)),
@@ -579,4 +562,40 @@ fn flow_warning<const N: usize>(
         }
     }
     Ok(warning)
+}
+
+fn concentration_warning<const N: usize>(
+    kind: usize,
+    point: [f64; 7],
+    u: [f64; N],
+    l: &[[f64; N]; N],
+    mut warning: Option<crate::uncertain::Warning>,
+) -> Option<crate::uncertain::Warning> {
+    use crate::uncertain::{deviation, near};
+    let [a, b, c, _, _, _, _] = point;
+    if kind >= 3 {
+        for i in 0..if kind == 3 { 2 } else { 1 } {
+            let mut delta = [0.0; N];
+            let index = if kind == 3 { i } else { 1 };
+            if let Some(v) = delta.get_mut(index) {
+                *v = 1.0;
+            }
+            if let Some(v) = delta.get_mut(2) {
+                *v = -1.0;
+            }
+            let input = if kind == 3 && i == 0 { a } else { b };
+            if (input - c).to_f64() <= 2.0 * deviation(delta, u, &l)
+                && deviation(delta, u, &l) > 0.0
+            {
+                warning = near(if kind == 3 && i == 0 {
+                    "c0"
+                } else if kind == 3 {
+                    "c1"
+                } else {
+                    "conc"
+                });
+            }
+        }
+    }
+    warning
 }
