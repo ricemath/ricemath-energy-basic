@@ -103,7 +103,7 @@ Flow coefficients must match the chosen pressure, temperature, area and flow uni
 - [`degree_day_energy_batch`](#degree_day_energy_batch): returns One result per lane; inputs Slices of the inputs of `degree_day_energy`, an output slice. Same bits or error as the scalar function.
 - [`ua_from_energy_batch`](#ua_from_energy_batch): returns One result per lane; inputs Slices of the inputs of `ua_from_energy`, an output slice. Same bits or error as the scalar function.
 - [`air_changes_per_hour_batch`](#air_changes_per_hour_batch): returns One result per lane; inputs Slices of the inputs of `air_changes_per_hour`, an output slice. Same bits or error as the scalar function.
-- [`batch_kernel`](#batch_kernel): returns Kernel name; inputs None. Returns `"scalar"`.
+- [`batch_kernel`](#batch_kernel): returns `"scalar"` without an available SIMD kernel, `"neon"` on AArch64 with the `simd` feature and an available SIMD kernel, or `"avx2"` on another supported architecture with the `simd` feature and an available SIMD kernel; inputs None.
 - [`BatchError`](#BatchError): returns Length error; inputs None. A slice has the wrong length; nothing is written.
 - [`stack_pressure`](#stack_pressure): returns Signed pressure difference (Pa); inputs Density (kg/m³), gravity (m/s²), height (m), absolute temperatures (K). Height is relative to the neutral pressure plane.
 - [`wind_pressure`](#wind_pressure): returns Signed pressure difference (Pa); inputs Density (kg/m³), pressure coefficient (dimensionless), speed (m/s). Pressure coefficient may be negative.
