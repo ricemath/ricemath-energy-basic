@@ -125,7 +125,7 @@ PART2 = {
 }
 
 
-def samples() -> Iterator[tuple[str, list[int | str]]]:
+def samples() -> Iterator[tuple[str, Sequence[int | str]]]:
     """Interior samples covering every daily regime and both signs of temperature difference."""
     yield "balance_point", [21, 600, 200]
     yield "degree_day_energy", [200, 2000, ".8"]
