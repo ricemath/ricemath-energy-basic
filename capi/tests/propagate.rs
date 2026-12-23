@@ -54,6 +54,18 @@ struct Out {
     grad: Vec<f64>,
 }
 
+/// Output `k` of a result as a one-output result.
+fn take(o: &Out, k: usize) -> Out {
+    let n = o.grad.len() / o.value.len();
+    Out {
+        status: o.status,
+        value: vec![o.value[k]],
+        std_dev: vec![o.std_dev[k]],
+        note: vec![o.note[k]],
+        grad: o.grad[k * n..(k + 1) * n].to_vec(),
+    }
+}
+
 fn detail() -> RmEnergybasicErrorDetail {
     RmEnergybasicErrorDetail {
         code: -1,
@@ -121,9 +133,18 @@ fn replay_reference_through_c_exports() {
         let parse = |s: &str| -> Vec<f64> { s.split(',').map(|x| x.parse().unwrap()).collect() };
         let (v, u, g) = (parse(f[1]), parse(f[2]), parse(f[3]));
         let want: f64 = f[4].parse().unwrap();
-        let (c, c32, plain) = row(f[0], &v, &u).unwrap_or_else(|| panic!("row {}", f[0]));
+        let (base, k) = match f[0].strip_prefix("iso13790_gain_split_") {
+            Some("air") => ("iso13790_gain_split", 0),
+            Some("surface") => ("iso13790_gain_split", 1),
+            Some(_) => ("iso13790_gain_split", 2),
+            None => (f[0], 0),
+        };
+        let (c, c32, plain) = row(base, &v, &u).unwrap_or_else(|| panic!("row {}", f[0]));
+        let (c, c32) = (take(&c, k), take(&c32, k));
         assert_eq!(c.status, 0, "{}", f[0]);
-        assert_eq!(c.value[0].to_bits(), plain.to_bits(), "{} nominal bits", f[0]);
+        if k == 0 {
+            assert_eq!(c.value[0].to_bits(), plain.to_bits(), "{} nominal bits", f[0]);
+        }
         let close = |a: f64, b: f64, rel: f64| (a - b).abs() <= rel * b.abs() + 1e-12;
         assert!(close(c.std_dev[0], want, 1e-9), "{} std_dev", f[0]);
         for (a, b) in c.grad.iter().zip(&g) {
@@ -171,7 +192,7 @@ fn correlation_identity_exact_and_variance_formula() {
 fn near_limit_note_names_the_input() {
     let inside = call64(rm_energybasic_degree_day_energy_propagate, 1, &[200.0, 2000.0, 0.5], &[1.0, 10.0, 0.01], None, true);
     assert_eq!((inside.status, inside.note[0]), (0, 0));
-    let edge = call64(rm_energybasic_degree_day_energy_propagate, 1, &[200.0, 2000.0, 0.95], &[1.0, 10.0, 0.05], None, true);
+    let edge = call64(rm_energybasic_degree_day_energy_propagate, 1, &[200.0, 2000.0, 0.05], &[1.0, 10.0, 0.04], None, true);
     assert_eq!(edge.status, 0);
     assert_eq!(edge.note[0], 1 + 256 * 3, "efficiency is input 3");
     assert!(edge.std_dev[0].is_finite());
