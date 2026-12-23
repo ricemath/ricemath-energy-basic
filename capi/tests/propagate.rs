@@ -1,12 +1,11 @@
 //! `_propagate` exports: reference replay, correlation, limits, seams, errors, pointers, threads.
 #![cfg(test)]
-#![expect(clippy::unwrap_used, reason = "test code")]
 
+use core::ptr::{null, null_mut};
 use ricemath_energy_basic::{
     balance, daily, infiltration, iso13790, monthly, power_law, rc1, sine,
 };
 use ricemath_energy_basic_capi::*;
-use std::ptr::{null, null_mut};
 
 type Fun64 = unsafe extern "C" fn(
     *const f64,
@@ -117,6 +116,7 @@ fn call64(f: Fun64, k: usize, v: &[f64], u: &[f64], r: Option<&[f64]>, grad: boo
 
 macro_rules! replay {
     ($(($name:literal, $f64:ident, $f32:ident, $n:literal, $k:literal, $rust:path)),* $(,)?) => {
+        #[expect(clippy::cast_possible_truncation, reason = "f32 inputs are the f64 rows rounded")]
         fn row(name: &str, v: &[f64], u: &[f64]) -> Option<(Out, Out, f64)> {
             match name {
                 $($name => {
@@ -299,7 +299,7 @@ fn invalid_calls_leave_every_buffer_unchanged() {
             d.field
                 .iter()
                 .take(7)
-                .map(|c| *c as u8 as char)
+                .map(|c| char::from(c.cast_unsigned()))
                 .collect::<String>(),
             field
         );
