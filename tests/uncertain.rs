@@ -110,7 +110,6 @@ fn tracer_plain_bits() -> TestResult {
     );
     Ok(())
 }
-
 #[test]
 fn reference_derivatives_and_deviations() -> TestResult {
     for line in include_str!("data/uncertain_reference.tsv")
@@ -269,7 +268,6 @@ fn missing_slopes_respect_exact_inputs_and_full_gradient() -> TestResult {
     assert_eq!(exact.std_dev, 0.0);
     Ok(())
 }
-
 fn normal(state: &mut u64) -> f64 {
     let mut sum = -6.0;
     for _ in 0..12 {
@@ -398,7 +396,6 @@ fn each_bounded_input_warns() -> TestResult {
     assert!(p.output.warning.is_some());
     Ok(())
 }
-
 #[test]
 fn smooth_triangle_seam_has_zero_gradient_but_positive_sampling_spread() -> TestResult {
     let point = [2.0, 12.0, 3.0, 12.0];
@@ -413,7 +410,6 @@ fn smooth_triangle_seam_has_zero_gradient_but_positive_sampling_spread() -> Test
     assert!(mc > 0.0, "cross-seam sampling has nonzero quadratic spread");
     Ok(())
 }
-
 type Propagator<const N: usize> =
     fn(
         [f64; N],
