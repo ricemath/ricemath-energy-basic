@@ -2,7 +2,9 @@
 #![cfg(test)]
 #![expect(clippy::unwrap_used, reason = "test code")]
 
-use ricemath_energy_basic::{balance, daily, infiltration, iso13790, monthly, power_law, rc1, sine};
+use ricemath_energy_basic::{
+    balance, daily, infiltration, iso13790, monthly, power_law, rc1, sine,
+};
 use ricemath_energy_basic_capi::*;
 use std::ptr::{null, null_mut};
 
@@ -38,7 +40,9 @@ impl<const N: usize> First for ricemath_energy_basic::uncertain::Propagated<f64,
         self.output.value
     }
 }
-impl<const N: usize, const K: usize> First for [ricemath_energy_basic::uncertain::Propagated<f64, N>; K] {
+impl<const N: usize, const K: usize> First
+    for [ricemath_energy_basic::uncertain::Propagated<f64, N>; K]
+{
     fn first(&self) -> f64 {
         <[_]>::first(self).map_or(f64::NAN, |p| p.output.value)
     }
@@ -81,7 +85,12 @@ fn detail() -> RmEnergybasicErrorDetail {
 }
 
 fn call64(f: Fun64, k: usize, v: &[f64], u: &[f64], r: Option<&[f64]>, grad: bool) -> Out {
-    let mut out = (vec![-7.0; k], vec![-8.0; k], vec![-9_i32; k], vec![-6.0; k * v.len()]);
+    let mut out = (
+        vec![-7.0; k],
+        vec![-8.0; k],
+        vec![-9_i32; k],
+        vec![-6.0; k * v.len()],
+    );
     let mut d = detail();
     // SAFETY: every buffer has the length the export documents.
     let status = unsafe {
@@ -97,7 +106,13 @@ fn call64(f: Fun64, k: usize, v: &[f64], u: &[f64], r: Option<&[f64]>, grad: boo
         )
     };
     assert_eq!(status, d.code);
-    Out { status, value: out.0, std_dev: out.1, note: out.2, grad: out.3 }
+    Out {
+        status,
+        value: out.0,
+        std_dev: out.1,
+        note: out.2,
+        grad: out.3,
+    }
 }
 
 macro_rules! replay {
@@ -143,7 +158,12 @@ fn replay_reference_through_c_exports() {
         let (c, c32) = (take(&c, k), take(&c32, k));
         assert_eq!(c.status, 0, "{}", f[0]);
         if k == 0 {
-            assert_eq!(c.value[0].to_bits(), plain.to_bits(), "{} nominal bits", f[0]);
+            assert_eq!(
+                c.value[0].to_bits(),
+                plain.to_bits(),
+                "{} nominal bits",
+                f[0]
+            );
         }
         let close = |a: f64, b: f64, rel: f64| (a - b).abs() <= rel * b.abs() + 1e-12;
         assert!(close(c.std_dev[0], want, 1e-9), "{} std_dev", f[0]);
@@ -151,14 +171,25 @@ fn replay_reference_through_c_exports() {
             assert!(close(*a, *b, 1e-9), "{} gradient {a} {b}", f[0]);
         }
         assert_eq!(c32.status, 0, "{} f32", f[0]);
-        assert!(close(c32.std_dev[0], want, 2e-3) || want.abs() < 1e-6, "{} f32 std_dev", f[0]);
+        assert!(
+            close(c32.std_dev[0], want, 2e-3) || want.abs() < 1e-6,
+            "{} f32 std_dev",
+            f[0]
+        );
         rows += 1;
     }
     assert!(rows >= 40);
 }
 
 fn bp(u: &[f64], r: Option<&[f64]>, grad: bool) -> Out {
-    call64(rm_energybasic_balance_point_propagate, 1, &[21.0, 600.0, 200.0], u, r, grad)
+    call64(
+        rm_energybasic_balance_point_propagate,
+        1,
+        &[21.0, 600.0, 200.0],
+        u,
+        r,
+        grad,
+    )
 }
 
 #[test]
@@ -190,9 +221,23 @@ fn correlation_identity_exact_and_variance_formula() {
 
 #[test]
 fn near_limit_note_names_the_input() {
-    let inside = call64(rm_energybasic_degree_day_energy_propagate, 1, &[200.0, 2000.0, 0.5], &[1.0, 10.0, 0.01], None, true);
+    let inside = call64(
+        rm_energybasic_degree_day_energy_propagate,
+        1,
+        &[200.0, 2000.0, 0.5],
+        &[1.0, 10.0, 0.01],
+        None,
+        true,
+    );
     assert_eq!((inside.status, inside.note[0]), (0, 0));
-    let edge = call64(rm_energybasic_degree_day_energy_propagate, 1, &[200.0, 2000.0, 0.05], &[1.0, 10.0, 0.04], None, true);
+    let edge = call64(
+        rm_energybasic_degree_day_energy_propagate,
+        1,
+        &[200.0, 2000.0, 0.05],
+        &[1.0, 10.0, 0.04],
+        None,
+        true,
+    );
     assert_eq!(edge.status, 0);
     assert_eq!(edge.note[0], 1 + 256 * 3, "efficiency is input 3");
     assert!(edge.std_dev[0].is_finite());
@@ -202,12 +247,26 @@ fn near_limit_note_names_the_input() {
 fn corner_reports_near_limit_and_keeps_gradient() {
     // mean = base: a corner of hdd_mean.
     let v = [5.0, 15.0, 10.0];
-    let c = call64(rm_energybasic_hdd_mean_propagate, 1, &v, &[0.1, 0.1, 0.1], None, true);
+    let c = call64(
+        rm_energybasic_hdd_mean_propagate,
+        1,
+        &v,
+        &[0.1, 0.1, 0.1],
+        None,
+        true,
+    );
     assert_eq!(c.status, 0);
     assert_eq!(c.note[0] & 255, 1);
     assert!(c.std_dev[0] > 0.0 && c.std_dev[0].is_finite());
     assert!(c.grad.iter().all(|g| g.is_finite()));
-    let exact = call64(rm_energybasic_hdd_mean_propagate, 1, &v, &[0.0; 3], None, true);
+    let exact = call64(
+        rm_energybasic_hdd_mean_propagate,
+        1,
+        &v,
+        &[0.0; 3],
+        None,
+        true,
+    );
     assert_eq!(exact.std_dev[0], 0.0);
     assert!(exact.grad.iter().all(|g| g.is_finite()));
 }
@@ -223,24 +282,71 @@ fn invalid_calls_leave_every_buffer_unchanged() {
         let mut o = ([1.0], [2.0], [3_i32], [4.0; 3]);
         let mut d = detail();
         // SAFETY: the buffers have the documented lengths.
-        let s = unsafe { rm_energybasic_balance_point_propagate(v.as_ptr(), u.as_ptr(), null(), o.0.as_mut_ptr(), o.1.as_mut_ptr(), o.2.as_mut_ptr(), o.3.as_mut_ptr(), &raw mut d) };
+        let s = unsafe {
+            rm_energybasic_balance_point_propagate(
+                v.as_ptr(),
+                u.as_ptr(),
+                null(),
+                o.0.as_mut_ptr(),
+                o.1.as_mut_ptr(),
+                o.2.as_mut_ptr(),
+                o.3.as_mut_ptr(),
+                &raw mut d,
+            )
+        };
         assert_eq!(s, code);
-        assert_eq!(d.field.iter().take(7).map(|c| *c as u8 as char).collect::<String>(), field);
+        assert_eq!(
+            d.field
+                .iter()
+                .take(7)
+                .map(|c| *c as u8 as char)
+                .collect::<String>(),
+            field
+        );
         assert_eq!((o.0, o.1, o.2, o.3), ([1.0], [2.0], [3], [4.0; 3]));
     }
     // A nominal error keeps the plain field and reason.
     let plain = balance::balance_point(f64::NAN, 600.0, 200.0).unwrap_err();
-    let e = call64(rm_energybasic_balance_point_propagate, 1, &[f64::NAN, 600.0, 200.0], &[0.0; 3], None, true);
+    let e = call64(
+        rm_energybasic_balance_point_propagate,
+        1,
+        &[f64::NAN, 600.0, 200.0],
+        &[0.0; 3],
+        None,
+        true,
+    );
     assert_eq!(e.status, 257);
     assert_eq!(e.value, vec![-7.0]);
     assert!(format!("{plain}").contains("t_set"));
     // Required NULL pointers: first null in parameter order counts, nothing is written.
     let (u, mut o) = ([0.0; 3], ([1.0], [2.0], [3_i32]));
     // SAFETY: null pointers are the case under test; the others are valid.
-    let s = unsafe { rm_energybasic_balance_point_propagate(good.as_ptr(), null(), null(), o.0.as_mut_ptr(), o.1.as_mut_ptr(), o.2.as_mut_ptr(), null_mut(), null_mut()) };
+    let s = unsafe {
+        rm_energybasic_balance_point_propagate(
+            good.as_ptr(),
+            null(),
+            null(),
+            o.0.as_mut_ptr(),
+            o.1.as_mut_ptr(),
+            o.2.as_mut_ptr(),
+            null_mut(),
+            null_mut(),
+        )
+    };
     assert_eq!(s, 3 + 256 * 2);
     // SAFETY: as above.
-    let s = unsafe { rm_energybasic_balance_point_propagate(good.as_ptr(), u.as_ptr(), null(), null_mut(), o.1.as_mut_ptr(), o.2.as_mut_ptr(), null_mut(), null_mut()) };
+    let s = unsafe {
+        rm_energybasic_balance_point_propagate(
+            good.as_ptr(),
+            u.as_ptr(),
+            null(),
+            null_mut(),
+            o.1.as_mut_ptr(),
+            o.2.as_mut_ptr(),
+            null_mut(),
+            null_mut(),
+        )
+    };
     assert_eq!(s, 3 + 256 * 4);
     assert_eq!((o.0, o.1, o.2), ([1.0], [2.0], [3]));
 }
@@ -248,7 +354,14 @@ fn invalid_calls_leave_every_buffer_unchanged() {
 #[test]
 fn three_outputs_row_major_gradient() {
     let v = [100.0, 200.0, 0.5, 80.0, 100.0, 10.0, 3.45];
-    let c = call64(rm_energybasic_iso13790_gain_split_propagate, 3, &v, &[0.0; 7], None, true);
+    let c = call64(
+        rm_energybasic_iso13790_gain_split_propagate,
+        3,
+        &v,
+        &[0.0; 7],
+        None,
+        true,
+    );
     assert_eq!(c.status, 0);
     let p = iso13790::iso13790_gain_split_propagate(v, [0.0; 7], None).unwrap();
     for k in 0..3 {
@@ -264,9 +377,25 @@ fn f32_runs_and_nominal_matches_plain() {
     let v = [21.0_f32, 600.0, 200.0];
     let (mut a, mut b, mut n, mut g) = (0.0_f32, 0.0_f32, 0_i32, [0.0_f32; 3]);
     // SAFETY: the buffers have the documented lengths.
-    let s = unsafe { rm_energybasic_balance_point_propagate_f32(v.as_ptr(), [0.1_f32; 3].as_ptr(), null(), &raw mut a, &raw mut b, &raw mut n, g.as_mut_ptr(), null_mut()) };
+    let s = unsafe {
+        rm_energybasic_balance_point_propagate_f32(
+            v.as_ptr(),
+            [0.1_f32; 3].as_ptr(),
+            null(),
+            &raw mut a,
+            &raw mut b,
+            &raw mut n,
+            g.as_mut_ptr(),
+            null_mut(),
+        )
+    };
     assert_eq!(s, 0);
-    assert_eq!(a.to_bits(), balance::balance_point(21.0_f32, 600.0, 200.0).unwrap().to_bits());
+    assert_eq!(
+        a.to_bits(),
+        balance::balance_point(21.0_f32, 600.0, 200.0)
+            .unwrap()
+            .to_bits()
+    );
     assert!(b > 0.0);
 }
 
@@ -301,8 +430,16 @@ fn table_covers_every_in_scope_function() {
     let yes = scope.lines().filter(|l| l.contains("| yes |")).count();
     macro_rules! count { ($(($name:literal, $a:ident, $b:ident, $n:literal, $k:literal, $r:path)),* $(,)?) => { [$($name),*].len() }; }
     macro_rules! counted { ($($t:tt)*) => { count!($($t)*) }; }
-    let _ = (daily::hdd_mean::<f64>, infiltration::enhanced_flow::<f64>, monthly::hdd_monthly_erbs::<f64>);
-    let _ = (power_law::power_law_flow::<f64>, rc1::rc1_steady::<f64>, sine::hdd_single_sine::<f64>);
+    let _ = (
+        daily::hdd_mean::<f64>,
+        infiltration::enhanced_flow::<f64>,
+        monthly::hdd_monthly_erbs::<f64>,
+    );
+    let _ = (
+        power_law::power_law_flow::<f64>,
+        rc1::rc1_steady::<f64>,
+        sine::hdd_single_sine::<f64>,
+    );
     let _: Fun32 = rm_energybasic_balance_point_propagate_f32;
     macro_rules! n { ($($t:tt)*) => { counted!($($t)*) }; }
     assert_eq!(propagate_table!(n), yes);

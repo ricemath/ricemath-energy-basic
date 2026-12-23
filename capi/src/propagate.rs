@@ -1,12 +1,25 @@
 //! C `_propagate` exports: flat arrays in, flat arrays out, nothing written on error.
-use super::{Fail, Fault, RM_ENERGYBASIC_INVALID_INPUT, RM_ENERGYBASIC_NO_VALUE, RM_ENERGYBASIC_UNKNOWN_ERROR};
+use super::{
+    Fail, Fault, RM_ENERGYBASIC_INVALID_INPUT, RM_ENERGYBASIC_NO_VALUE,
+    RM_ENERGYBASIC_UNKNOWN_ERROR,
+};
 use super::{RmEnergybasicErrorDetail, finish, guard, not_null, slice_in};
 use ricemath_energy_basic::uncertain::{Propagated, UncertainError};
 use ricemath_energy_basic::{Error, Float};
-use ricemath_energy_basic::{balance, daily, infiltration, iso13790, monthly, power_law, rc1, sine};
+use ricemath_energy_basic::{
+    balance, daily, infiltration, iso13790, monthly, power_law, rc1, sine,
+};
 
 /// Parameter names in C order; the position of a name gives the error code.
-const PARAMS: [&str; 7] = ["value", "std_dev", "corr", "out", "out_std_dev", "out_note", "out_grad"];
+const PARAMS: [&str; 7] = [
+    "value",
+    "std_dev",
+    "corr",
+    "out",
+    "out_std_dev",
+    "out_note",
+    "out_grad",
+];
 
 /// Caller pointers of one call.
 pub(crate) struct Io<T> {
@@ -58,6 +71,17 @@ fn fail(e: UncertainError) -> Fail {
     })
 }
 
+/// Writes one element.
+///
+/// # Safety
+/// `p` is nonnull, aligned and writable at index `i`.
+unsafe fn put<V>(p: *mut V, i: usize, v: V) {
+    // SAFETY: the caller guarantees index `i` is inside the buffer.
+    let q = unsafe { p.add(i) };
+    // SAFETY: the element at `q` is aligned and writable.
+    unsafe { q.write(v) }
+}
+
 /// Reads all inputs, computes every output, then writes; an error leaves all buffers unchanged.
 ///
 /// # Safety
@@ -65,15 +89,21 @@ fn fail(e: UncertainError) -> Fail {
 pub(crate) unsafe fn body<T: Float, const N: usize, const K: usize>(
     names: [&'static str; N],
     io: &Io<T>,
-    run: impl FnOnce([T; N], [T; N], Option<[[T; N]; N]>) -> Result<[Propagated<T, N>; K], UncertainError>,
+    run: impl FnOnce(
+        [T; N],
+        [T; N],
+        Option<[[T; N]; N]>,
+    ) -> Result<[Propagated<T, N>; K], UncertainError>,
 ) -> Result<(), Fail> {
     not_null(io.value, "value")?;
     not_null(io.std_dev, "std_dev")?;
     not_null(io.out, "out")?;
     not_null(io.out_std_dev, "out_std_dev")?;
     not_null(io.out_note, "out_note")?;
-    // SAFETY: the pointers are nonnull and the caller guarantees `N` readable values.
-    let (v, u) = unsafe { (slice_in(io.value, N, "value")?, slice_in(io.std_dev, N, "std_dev")?) };
+    // SAFETY: the pointer is nonnull and the caller guarantees `N` readable values.
+    let v = unsafe { slice_in(io.value, N, "value")? };
+    // SAFETY: the pointer is nonnull and the caller guarantees `N` readable values.
+    let u = unsafe { slice_in(io.std_dev, N, "std_dev")? };
     let at = |s: &[T], i: usize| s.get(i).copied().unwrap_or(T::NAN);
     let values: [T; N] = core::array::from_fn(|i| at(v, i));
     let sigma: [T; N] = core::array::from_fn(|i| at(u, i));
@@ -82,7 +112,9 @@ pub(crate) unsafe fn body<T: Float, const N: usize, const K: usize>(
     } else {
         // SAFETY: a nonnull `corr` is readable for `N * N` values.
         let c = unsafe { slice_in(io.corr, N * N, "corr")? };
-        Some(core::array::from_fn(|i| core::array::from_fn(|j| at(c, i * N + j))))
+        Some(core::array::from_fn(|i| {
+            core::array::from_fn(|j| at(c, i * N + j))
+        }))
     };
     let result = run(values, sigma, corr).map_err(fail)?;
     for (k, p) in result.iter().enumerate() {
@@ -94,14 +126,15 @@ pub(crate) unsafe fn body<T: Float, const N: usize, const K: usize>(
                 .map_or(1, |i| code(1, i))
         });
         // SAFETY: the caller guarantees `K` writable values and notes at these nonnull pointers.
-        unsafe {
-            io.out.add(k).write(p.output.value);
-            io.out_std_dev.add(k).write(p.output.std_dev);
-            io.out_note.add(k).write(note);
-            if !io.out_grad.is_null() {
-                for (j, g) in p.gradient.iter().enumerate() {
-                    io.out_grad.add(k * N + j).write(*g);
-                }
+        unsafe { put(io.out, k, p.output.value) };
+        // SAFETY: as above.
+        unsafe { put(io.out_std_dev, k, p.output.std_dev) };
+        // SAFETY: as above.
+        unsafe { put(io.out_note, k, note) };
+        if !io.out_grad.is_null() {
+            for (j, g) in p.gradient.iter().enumerate() {
+                // SAFETY: a nonnull `out_grad` is writable for `K * N` values.
+                unsafe { put(io.out_grad, k * N + j, *g) };
             }
         }
     }
