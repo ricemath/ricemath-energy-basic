@@ -345,7 +345,7 @@ fn each_bounded_input_warns() -> TestResult {
         ($f:path,$values:expr,[$($index:expr),+]) => {{
             let values: [f64; _] = $values;
             for index in [$($index),+] {
-                let mut u = [0.0;values.len()];
+                let mut u = values.map(|_| 0.0);
                 if let (Some(std),Some(value)) = (u.get_mut(index), values.get(index)) { *std = value.abs()*0.51; }
                 assert!($f(values,u,None)?.output.warning.is_some());
             }

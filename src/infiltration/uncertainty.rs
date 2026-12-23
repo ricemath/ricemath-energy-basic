@@ -493,16 +493,8 @@ fn enhanced_gradient(point: [f64; 7]) -> [f64; 7] {
     } else {
         2.0 * w * wind * libm::log(h * d)
     };
-    let dt = if c == 0.0 && b > 0.5 && wind > 0.0 {
-        0.0
-    } else {
-        s * e * b * libm::pow(c.abs(), b - 1.0) * c.signum()
-    };
-    let wind_slope = if h * d == 0.0 && b > 0.25 && stack > 0.0 {
-        0.0
-    } else {
-        w * f * 2.0 * b * libm::pow(h * d, 2.0 * b - 1.0)
-    };
+    let dt = e * e * b * libm::pow(c.abs(), 2.0 * b - 1.0) * c.signum() / norm;
+    let wind_slope = f * f * 2.0 * b * libm::pow(h * d, 4.0 * b - 1.0) / norm;
     let mut g = [
         norm,
         a * exponent,
