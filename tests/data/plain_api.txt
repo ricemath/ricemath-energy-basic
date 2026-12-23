@@ -377,12 +377,12 @@ res ach_from_constant_injection f64 1 3e7990b64a39cb82
 res ach_from_constant_injection f32 1 33cc85b3
 res ach_from_constant_injection f64 2 3e7ff4e3dcc83e62
 res ach_from_constant_injection f32 2 33ffa720
-res stack_pressure f64 0 err InvalidInput { name: "t_out", reason: "must be finite and greater than 0" }
-res stack_pressure f32 0 err InvalidInput { name: "t_out", reason: "must be finite and greater than 0" }
-res stack_pressure f64 1 4052316e67e3b34b
-res stack_pressure f32 1 42918b74
-res stack_pressure f64 2 err InvalidInput { name: "t_out", reason: "must be finite and greater than 0" }
-res stack_pressure f32 2 err InvalidInput { name: "t_out", reason: "must be finite and greater than 0" }
+res stack_pressure f64 0 40101011772879e9
+res stack_pressure f32 0 4080808d
+res stack_pressure f64 1 4015b28473bf32b9
+res stack_pressure f32 1 40ad9425
+res stack_pressure f64 2 400651a296f4f7fa
+res stack_pressure f32 2 40328d16
 res wind_pressure f64 0 4022000000000000
 res wind_pressure f32 0 41100000
 res wind_pressure f64 1 c0270a3d70a3d70a

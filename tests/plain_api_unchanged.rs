@@ -24,8 +24,8 @@ use ricemath_energy_basic::sine::{
 };
 use ricemath_energy_basic::{
     air_changes_per_hour, balance_point, cdd_double_sine, cdd_mean, cdd_met_office,
-    cdd_monthly_erbs, cdd_single_sine, degree_day_energy, enhanced_flow, hdd_double_sine,
-    hdd_mean, hdd_met_office, hdd_monthly_erbs, hdd_single_sine, leakage_area, power_law_flow,
+    cdd_monthly_erbs, cdd_single_sine, degree_day_energy, enhanced_flow, hdd_double_sine, hdd_mean,
+    hdd_met_office, hdd_monthly_erbs, hdd_single_sine, leakage_area, power_law_flow,
     rc1_heat_for_setpoint, rc1_steady, rc1_step, rc1_time_constant, sherman_grimsrud_flow,
     stack_pressure, superpose_flows, ua_from_energy, wind_pressure,
 };
@@ -65,7 +65,10 @@ macro_rules! pin {
 }
 
 /// The result lines of every public scalar function that takes numbers and returns one number.
-#[expect(clippy::too_many_lines, reason = "one flat table of calls, one line for each function")]
+#[expect(
+    clippy::too_many_lines,
+    reason = "one flat table of calls, one line for each function"
+)]
 fn result_lines() -> Vec<String> {
     let mut o: Vec<String> = Vec::new();
     pin!(o, balance_point; (18.0, 500.0, 250.0), (20.0, 800.0, 300.0), (15.5, 300.0, 120.0));
@@ -96,7 +99,7 @@ fn result_lines() -> Vec<String> {
     pin!(o, air_changes_per_hour; (0.05, 250.0), (0.1, 400.0), (0.02, 150.0));
     pin!(o, ach_from_decay; (1000.0, 700.0, 400.0, 1.0), (1500.0, 900.0, 400.0, 0.5), (800.0, 600.0, 400.0, 2.0));
     pin!(o, ach_from_constant_injection; (0.002, 100.0, 5.0, 250.0), (0.004, 150.0, 10.0, 300.0), (0.001, 60.0, 4.0, 150.0));
-    pin!(o, stack_pressure; (1.2, 9.81, 5.0, 20.0, 0.0), (1.2, 9.81, 8.0, 22.0, 5.0), (1.2, 9.81, 3.0, 18.0, -5.0));
+    pin!(o, stack_pressure; (1.2, 9.81, 5.0, 293.15, 273.15), (1.2, 9.81, 8.0, 295.15, 278.15), (1.2, 9.81, 3.0, 291.15, 268.15));
     pin!(o, wind_pressure; (1.2, 0.6, 5.0), (1.2, -0.3, 8.0), (1.1, 0.4, 3.0));
     pin!(o, wind_speed_power_law; (5.0, 10.0, 20.0, 0.25), (4.0, 10.0, 5.0, 0.14), (6.0, 10.0, 30.0, 0.33));
     pin!(o, wind_speed_log_law; (5.0, 10.0, 20.0, 0.1), (4.0, 10.0, 5.0, 0.03), (6.0, 10.0, 30.0, 0.5));
@@ -123,7 +126,9 @@ fn signatures(dir: &Path) -> Result<Vec<String>, String> {
     files.sort();
     let mut out = Vec::new();
     for path in files {
-        let file = path.file_name().map_or_else(String::new, |n| n.to_string_lossy().into_owned());
+        let file = path
+            .file_name()
+            .map_or_else(String::new, |n| n.to_string_lossy().into_owned());
         let text = std::fs::read_to_string(&path).map_err(|e| e.to_string())?;
         let mut open: Option<String> = None;
         for line in text.lines() {
@@ -198,7 +203,10 @@ fn plain_calls_are_unchanged() -> Result<(), String> {
         }
         pinned += 1;
         if !now.contains(line) {
-            bad.push(format!("{}: pinned line changed or missing: {line}", subject(line)));
+            bad.push(format!(
+                "{}: pinned line changed or missing: {line}",
+                subject(line)
+            ));
         }
     }
     assert!(pinned > 300, "the data file pins too few lines: {pinned}");
@@ -211,7 +219,10 @@ fn scalar_results_are_normal_numbers() {
     let lines = result_lines();
     assert!(lines.len() >= 200, "too few result lines: {}", lines.len());
     let errs: Vec<&String> = lines.iter().filter(|l| l.contains(" err ")).collect();
-    assert!(errs.is_empty(), "a pinned point is not a normal point: {errs:?}");
+    assert!(
+        errs.is_empty(),
+        "a pinned point is not a normal point: {errs:?}"
+    );
 }
 
 /// Prints the data lines. The header of this file gives the command.
@@ -224,5 +235,7 @@ fn print_plain_api() -> Result<(), String> {
         text.push_str(&line);
         text.push('\n');
     }
-    std::io::stdout().write_all(text.as_bytes()).map_err(|e| e.to_string())
+    std::io::stdout()
+        .write_all(text.as_bytes())
+        .map_err(|e| e.to_string())
 }
