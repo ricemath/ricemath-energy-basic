@@ -8,12 +8,13 @@ from collections.abc import Iterator, Sequence
 from pathlib import Path
 
 import mpmath as mp
+from mpmath.ctx_mp_python import mpf as Mpf
 
 mp.mp.dps = 50
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def daily(lo: mp.mpf, hi: mp.mpf, base: mp.mpf, method: str, *, heating: bool) -> mp.mpf:
+def daily(lo: Mpf, hi: Mpf, base: Mpf, method: str, *, heating: bool) -> Mpf:
     """Daily equations in spec/daily, daily_triangle and daily_double_triangle."""
     mean = (lo + hi) / 2
     if method == "mean":
@@ -36,7 +37,7 @@ def daily(lo: mp.mpf, hi: mp.mpf, base: mp.mpf, method: str, *, heating: bool) -
     return cool + base - mean if heating else cool
 
 
-def formula(name: str, x: Sequence[mp.mpf]) -> mp.mpf:
+def formula(name: str, x: Sequence[Mpf]) -> Mpf:
     """Evaluate the scalar equation, independently of the crate implementation."""
     if name in PART2:
         return PART2[name](*x)
@@ -53,7 +54,7 @@ def formula(name: str, x: Sequence[mp.mpf]) -> mp.mpf:
     return scalar_formula(name, x)
 
 
-def scalar_formula(name: str, x: Sequence[mp.mpf]) -> mp.mpf:
+def scalar_formula(name: str, x: Sequence[Mpf]) -> Mpf:
     """Balance and infiltration equations from their specs."""
     if name == "balance_point":
         a, b, c = x
@@ -73,7 +74,7 @@ def scalar_formula(name: str, x: Sequence[mp.mpf]) -> mp.mpf:
     return tracer_formula(name, x)
 
 
-def tracer_formula(name: str, x: Sequence[mp.mpf]) -> mp.mpf:
+def tracer_formula(name: str, x: Sequence[Mpf]) -> Mpf:
     """Volume and tracer-gas equations from spec/infiltration."""
     if name == "air_changes_per_hour":
         a, b = x
@@ -85,20 +86,20 @@ def tracer_formula(name: str, x: Sequence[mp.mpf]) -> mp.mpf:
     return a / ((b - c) * d)
 
 
-def erbs(t: mp.mpf, sigma: mp.mpf, base: mp.mpf, days: mp.mpf, sign: int) -> mp.mpf:
+def erbs(t: Mpf, sigma: Mpf, base: Mpf, days: Mpf, sign: int) -> Mpf:
     """Erbs monthly degree days: the softplus form of the branches in spec/monthly.yaml."""
     h = sign * (base - t) / (sigma * mp.sqrt(days))
     a = mp.mpf("3.396")
     return sigma * days * mp.sqrt(days) * mp.log(1 + mp.exp(a * h)) / a
 
 
-def hitchin(t: mp.mpf, base: mp.mpf, k: mp.mpf, days: mp.mpf, sign: int) -> mp.mpf:
+def hitchin(t: Mpf, base: Mpf, k: Mpf, days: Mpf, sign: int) -> Mpf:
     """Hitchin monthly degree days: days * x / (1 - exp(-k x)), x = sign * (base - t)."""
     x = sign * (base - t)
     return days * x / (1 - mp.exp(-k * x))
 
 
-def gain(index: int, *x: mp.mpf) -> mp.mpf:
+def gain(index: int, *x: Mpf) -> Mpf:
     """ISO 13790 gain split: air, surface and mass parts."""
     pi, ps, af, am, at, hw, hs = x
     rest = (1 - af) * pi + ps
@@ -176,11 +177,11 @@ def main() -> None:
         for i, value in enumerate(x):
 
             def at(
-                t: mp.mpf,
+                t: Mpf,
                 index: int = i,
-                point: tuple[mp.mpf, ...] = x,
+                point: tuple[Mpf, ...] = x,
                 function: str = name,
-            ) -> mp.mpf:
+            ) -> Mpf:
                 args = list(point)
                 args[index] = t
                 return formula(function, args)
