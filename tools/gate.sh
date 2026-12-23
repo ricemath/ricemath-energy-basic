@@ -382,7 +382,7 @@ assert any(n.startswith(f"runtimes/{rid}/native/") for n in names), "native libr
 assert any(n.endswith("RiceMath.EnergyBasic.dll") for n in names) and any(n.endswith("RiceMath.EnergyBasic.xml") for n in names), "assembly and XML documentation"
 print("nupkg metadata ok")
 PYNUPKG
-csharp/replay_package.sh target/nupkg target/csharp-replay
+bash csharp/replay_package.sh target/nupkg target/csharp-replay
 
 step "C library: header names equal the exported symbols"
 sed -n 's/.*[ *]\(rm_energybasic_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_energybasic.h | sort > target/capi/header.names

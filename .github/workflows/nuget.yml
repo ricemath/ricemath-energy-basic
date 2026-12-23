@@ -135,7 +135,7 @@ jobs:
       - name: Replay the reference values from the package alone
         run: |
           dotnet --version
-          csharp/replay_package.sh nupkg "$RUNNER_TEMP/replay"
+          bash csharp/replay_package.sh nupkg "$RUNNER_TEMP/replay"
 
   publish:
     needs: replay
