@@ -223,3 +223,10 @@ pub fn degree_days_hitchin_months<T: Float>(
     }
     Ok(total)
 }
+
+mod uncertainty;
+pub use uncertainty::{
+    cdd_monthly_erbs_propagate, cdd_monthly_erbs_u, cdd_monthly_hitchin_propagate,
+    cdd_monthly_hitchin_u, hdd_monthly_erbs_propagate, hdd_monthly_erbs_u,
+    hdd_monthly_hitchin_propagate, hdd_monthly_hitchin_u,
+};

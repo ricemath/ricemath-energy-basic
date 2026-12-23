@@ -571,3 +571,12 @@ pub fn stack_flows<T: Float>(
     }
     Ok(inflow)
 }
+
+mod uncertainty;
+pub use uncertainty::{
+    leakage_area_propagate, leakage_area_u, power_law_flow_propagate, power_law_flow_u,
+    stack_pressure_propagate, stack_pressure_u, wind_pressure_at_height_propagate,
+    wind_pressure_at_height_u, wind_pressure_propagate, wind_pressure_u,
+    wind_speed_log_law_propagate, wind_speed_log_law_u, wind_speed_power_law_propagate,
+    wind_speed_power_law_u, wind_speed_site_propagate, wind_speed_site_u,
+};

@@ -338,3 +338,6 @@ pub fn iso13790_gain_split<T: Float>(
         finite(mass_part * rest, "overflow")?,
     ])
 }
+
+mod uncertainty;
+pub use uncertainty::{iso13790_gain_split_propagate, iso13790_gain_split_u};
