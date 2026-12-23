@@ -1593,131 +1593,99 @@ See [uncertain input examples](docs/pages/functions.md#uncertain-inputs).
 - [`ach_from_decay_propagate`](#ach_from_decay_propagate): returns the value and standard deviation with its complete gradient.
 - [`ach_from_constant_injection_u`](#ach_from_constant_injection_u): returns the value and standard deviation.
 - [`ach_from_constant_injection_propagate`](#ach_from_constant_injection_propagate): returns the value and standard deviation with its complete gradient.
-
 ### balance_point_u
 
 **In plain words:** Carries input uncertainties through `balance_point`.
-
 ### balance_point_propagate
 
 **In plain words:** Carries input uncertainties through `balance_point` and returns the complete gradient.
-
 ### degree_day_energy_u
 
 **In plain words:** Carries input uncertainties through `degree_day_energy`.
-
 ### degree_day_energy_propagate
 
 **In plain words:** Carries input uncertainties through `degree_day_energy` and returns the complete gradient.
-
 ### ua_from_energy_u
 
 **In plain words:** Carries input uncertainties through `ua_from_energy`.
-
 ### ua_from_energy_propagate
 
 **In plain words:** Carries input uncertainties through `ua_from_energy` and returns the complete gradient.
-
 ### hdd_single_triangle_u
 
 **In plain words:** Carries input uncertainties through `hdd_single_triangle`.
-
 ### hdd_single_triangle_propagate
 
 **In plain words:** Carries input uncertainties through `hdd_single_triangle` and returns the complete gradient.
-
 ### cdd_single_triangle_u
 
 **In plain words:** Carries input uncertainties through `cdd_single_triangle`.
-
 ### cdd_single_triangle_propagate
 
 **In plain words:** Carries input uncertainties through `cdd_single_triangle` and returns the complete gradient.
-
 ### hdd_double_triangle_u
 
 **In plain words:** Carries input uncertainties through `hdd_double_triangle`.
-
 ### hdd_double_triangle_propagate
 
 **In plain words:** Carries input uncertainties through `hdd_double_triangle` and returns the complete gradient.
-
 ### cdd_double_triangle_u
 
 **In plain words:** Carries input uncertainties through `cdd_double_triangle`.
-
 ### cdd_double_triangle_propagate
 
 **In plain words:** Carries input uncertainties through `cdd_double_triangle` and returns the complete gradient.
-
 ### hdd_mean_u
 
 **In plain words:** Carries input uncertainties through `hdd_mean`.
-
 ### hdd_mean_propagate
 
 **In plain words:** Carries input uncertainties through `hdd_mean` and returns the complete gradient.
-
 ### cdd_mean_u
 
 **In plain words:** Carries input uncertainties through `cdd_mean`.
-
 ### cdd_mean_propagate
 
 **In plain words:** Carries input uncertainties through `cdd_mean` and returns the complete gradient.
-
 ### hdd_met_office_u
 
 **In plain words:** Carries input uncertainties through `hdd_met_office`.
-
 ### hdd_met_office_propagate
 
 **In plain words:** Carries input uncertainties through `hdd_met_office` and returns the complete gradient.
-
 ### cdd_met_office_u
 
 **In plain words:** Carries input uncertainties through `cdd_met_office`.
-
 ### cdd_met_office_propagate
 
 **In plain words:** Carries input uncertainties through `cdd_met_office` and returns the complete gradient.
-
 ### sherman_grimsrud_flow_u
 
 **In plain words:** Carries input uncertainties through `sherman_grimsrud_flow`.
-
 ### sherman_grimsrud_flow_propagate
 
 **In plain words:** Carries input uncertainties through `sherman_grimsrud_flow` and returns the complete gradient.
-
 ### enhanced_flow_u
 
 **In plain words:** Carries input uncertainties through `enhanced_flow`.
-
 ### enhanced_flow_propagate
 
 **In plain words:** Carries input uncertainties through `enhanced_flow` and returns the complete gradient.
-
 ### air_changes_per_hour_u
 
 **In plain words:** Carries input uncertainties through `air_changes_per_hour`.
-
 ### air_changes_per_hour_propagate
 
 **In plain words:** Carries input uncertainties through `air_changes_per_hour` and returns the complete gradient.
-
 ### ach_from_decay_u
 
 **In plain words:** Carries input uncertainties through `ach_from_decay`.
-
 ### ach_from_decay_propagate
 
 **In plain words:** Carries input uncertainties through `ach_from_decay` and returns the complete gradient.
-
 ### ach_from_constant_injection_u
 
 **In plain words:** Carries input uncertainties through `ach_from_constant_injection`.
-
 ### ach_from_constant_injection_propagate
 
 **In plain words:** Carries input uncertainties through `ach_from_constant_injection` and returns the complete gradient.
