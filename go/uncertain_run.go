@@ -10,8 +10,8 @@ type spec[T Float] struct {
 	lower []int
 	// limits gives the explicit allowed interval of an input, nil for none; it replaces lower.
 	limits []*Range
-	plain func(v []T) (T, error)
-	grad  func(x []float64) []float64
+	plain  func(v []T) (T, error)
+	grad   func(x []float64) []float64
 }
 
 // run is the shared U and Propagate path.
