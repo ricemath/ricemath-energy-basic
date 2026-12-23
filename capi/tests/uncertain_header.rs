@@ -15,12 +15,12 @@ fn read(path: &str) -> String {
 
 fn compile(lang: &str, std: &str, source: &str, name: &str) {
     let dir = std::env::temp_dir().join(format!("rm_unc_hdr_{}_{name}", std::process::id()));
-    fs::create_dir_all(&dir).unwrap();
+    assert!(fs::create_dir_all(&dir).is_ok());
     let ext = if lang == "c" { "c" } else { "cpp" };
     let file = dir.join(format!("t.{ext}"));
-    fs::write(&file, source).unwrap();
+    assert!(fs::write(&file, source).is_ok());
     // A second library header: same types under the same guards, written by the test.
-    fs::write(dir.join("other.h"), OTHER).unwrap();
+    assert!(fs::write(dir.join("other.h"), OTHER).is_ok());
     let cc = if lang == "c" { "cc" } else { "c++" };
     let out = Command::new(cc)
         .args([
@@ -36,8 +36,11 @@ fn compile(lang: &str, std: &str, source: &str, name: &str) {
         .arg("-I")
         .arg(&dir)
         .arg(&file)
-        .output()
-        .unwrap();
+        .output();
+    assert!(out.is_ok(), "compiler {cc} did not start");
+    let Ok(out) = out else {
+        return;
+    };
     assert!(
         out.status.success(),
         "{}",
@@ -103,9 +106,8 @@ fn note_text_documented_and_static() {
     let text = |n: i32| {
         // SAFETY: the function returns a static nul-terminated text.
         unsafe { std::ffi::CStr::from_ptr(ricemath_energy_basic_capi::rm_energybasic_note_text(n)) }
-            .to_str()
-            .unwrap()
-            .to_owned()
+            .to_string_lossy()
+            .into_owned()
     };
     assert_eq!(text(0), "no note");
     assert!(text(1).starts_with("near_limit"));
