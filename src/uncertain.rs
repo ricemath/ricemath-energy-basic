@@ -211,6 +211,7 @@ pub(crate) fn factor<T: Float, const N: usize>(
     for (i, row) in a.iter().enumerate() {
         for (j, &v) in row.iter().enumerate() {
             if !v.is_finite()
+                || v.abs() > 1.0
                 || (v - a
                     .get(j)
                     .and_then(|row| row.get(i))

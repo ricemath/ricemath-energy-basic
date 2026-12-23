@@ -584,8 +584,7 @@ fn concentration_warning<const N: usize>(
                 *v = -1.0;
             }
             let input = if kind == 3 && i == 0 { a } else { b };
-            if (input - c).to_f64() <= 2.0 * deviation(delta, u, &l)
-                && deviation(delta, u, &l) > 0.0
+            if (input - c).to_f64() <= 2.0 * deviation(delta, u, l) && deviation(delta, u, l) > 0.0
             {
                 warning = near(if kind == 3 && i == 0 {
                     "c0"

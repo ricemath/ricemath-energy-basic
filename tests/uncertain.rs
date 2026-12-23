@@ -257,3 +257,141 @@ fn missing_slopes_respect_exact_inputs_and_full_gradient() -> TestResult {
     assert_eq!(exact.std_dev, 0.0);
     Ok(())
 }
+
+fn normal(state: &mut u64) -> f64 {
+    let mut sum = -6.0;
+    for _ in 0..12 {
+        *state = state
+            .wrapping_mul(6_364_136_223_846_793_005)
+            .wrapping_add(1);
+        sum += f64::from(u32::try_from(*state >> 32).unwrap_or(0)) / 4_294_967_296.0;
+    }
+    sum
+}
+fn monte_carlo<const N: usize>(
+    values: [f64; N],
+    u: [f64; N],
+    linked: bool,
+    call: impl Fn([f64; N]) -> Result<f64, ricemath_energy_basic::Error>,
+) -> Result<f64, ricemath_energy_basic::Error> {
+    let mut state = 0xa5e4_271c_98b3_d062;
+    let mut mean = 0.0;
+    let mut sum = 0.0;
+    for count in 1..=30_000 {
+        let shared = normal(&mut state);
+        let mut sample = values;
+        for (index, ((x, &nominal), &sigma)) in sample.iter_mut().zip(&values).zip(&u).enumerate() {
+            let z = if linked && index < 2 {
+                shared
+            } else {
+                normal(&mut state)
+            };
+            *x = nominal + sigma * z;
+        }
+        let output = call(sample)?;
+        let delta = output - mean;
+        mean += delta / f64::from(count);
+        sum += delta * (output - mean);
+    }
+    Ok((sum / 29_999.0).sqrt())
+}
+#[test]
+fn five_functions_match_fixed_seed_monte_carlo_including_linked_corner() -> TestResult {
+    let p = balance::balance_point_propagate([21.0, 600.0, 200.0], [0.01, 0.1, 0.1], None)?;
+    let mc = monte_carlo(
+        [21.0, 600.0, 200.0],
+        [0.01, 0.1, 0.1],
+        false,
+        |[a, b, c]| balance::balance_point(a, b, c),
+    )?;
+    assert!(p.output.std_dev >= 0.99 * mc);
+    let p = daily::hdd_mean_propagate([2.0, 12.0, 7.0], [0.1, 0.1, 0.1], None)?;
+    let mc = monte_carlo([2.0, 12.0, 7.0], [0.1, 0.1, 0.1], false, |[a, b, c]| {
+        daily::hdd_mean(a, b, c)
+    })?;
+    assert!(p.output.std_dev >= 0.99 * mc);
+    let r = [[1.0, 1.0, 0.0], [1.0, 1.0, 0.0], [0.0, 0.0, 1.0]];
+    let p = daily::hdd_met_office_propagate([2.0, 12.0, 7.0], [0.1, 0.2, 0.1], Some(r))?;
+    let mc = monte_carlo([2.0, 12.0, 7.0], [0.1, 0.2, 0.1], true, |[a, b, c]| {
+        daily::hdd_met_office(a, b, c)
+    })?;
+    assert!(p.output.std_dev >= 0.99 * mc);
+    let p =
+        daily::cdd_double_triangle_propagate([2.0, 12.0, 3.0, 11.99], [0.1, 0.1, 0.1, 0.1], None)?;
+    let mc = monte_carlo(
+        [2.0, 12.0, 3.0, 11.99],
+        [0.1, 0.1, 0.1, 0.1],
+        false,
+        |[a, b, c, d]| daily::cdd_double_triangle(a, b, c, d),
+    )?;
+    assert!(p.output.std_dev >= 0.99 * mc);
+    let p = infiltration::sherman_grimsrud_flow_propagate(
+        [100.0, 16.0, 3.0, 1.0, 1.0],
+        [0.01, 0.01, 0.001, 0.001, 0.001],
+        None,
+    )?;
+    let mc = monte_carlo(
+        [100.0, 16.0, 3.0, 1.0, 1.0],
+        [0.01, 0.01, 0.001, 0.001, 0.001],
+        false,
+        |[a, b, c, d, e]| infiltration::sherman_grimsrud_flow(a, b, c, d, e),
+    )?;
+    assert!(p.output.std_dev >= 0.99 * mc);
+    Ok(())
+}
+#[test]
+fn each_bounded_input_warns() -> TestResult {
+    macro_rules! limits {
+        ($f:path,$values:expr,[$($index:expr),+]) => {{
+            let values: [f64; _] = $values;
+            for index in [$($index),+] {
+                let mut u = [0.0;values.len()];
+                if let (Some(std),Some(value)) = (u.get_mut(index), values.get(index)) { *std = value.abs()*0.51; }
+                assert!($f(values,u,None)?.output.warning.is_some());
+            }
+        }};
+    }
+    limits!(balance::balance_point_propagate, [20.0, 1.0, 1.0], [2]);
+    limits!(
+        balance::degree_day_energy_propagate,
+        [1.0, 1.0, 1.0],
+        [0, 1, 2]
+    );
+    limits!(
+        balance::ua_from_energy_propagate,
+        [1.0, 1.0, 1.0],
+        [0, 1, 2]
+    );
+    limits!(
+        infiltration::sherman_grimsrud_flow_propagate,
+        [1.0, 16.0, 3.0, 1.0, 1.0],
+        [0, 2, 3, 4]
+    );
+    limits!(
+        infiltration::enhanced_flow_propagate,
+        [1.0, 0.6, 16.0, 3.0, 1.0, 1.0, 1.0],
+        [0, 1, 3, 4, 5, 6]
+    );
+    limits!(
+        infiltration::air_changes_per_hour_propagate,
+        [1.0, 1.0],
+        [0, 1]
+    );
+    limits!(
+        infiltration::ach_from_decay_propagate,
+        [1000.0, 500.0, 100.0, 2.0],
+        [0, 1, 2, 3]
+    );
+    limits!(
+        infiltration::ach_from_constant_injection_propagate,
+        [1.0, 500.0, 100.0, 2.0],
+        [0, 1, 2, 3]
+    );
+    let p = daily::hdd_double_triangle_propagate(
+        [2.0, 2.01, 2.0, 20.0],
+        [0.01, 0.01, 0.01, 0.0],
+        None,
+    )?;
+    assert!(p.output.warning.is_some());
+    Ok(())
+}
