@@ -124,8 +124,10 @@ def sine_day(lo: Mpf, hi: Mpf, x: Mpf, *, heating: bool) -> Mpf:
         if x >= hi:
             return mp.mpf(0)
     s = (x - mean) / amp
-    sign = 1 if heating else -1
-    return ((x - mean) * (mp.pi / 2 + sign * mp.asin(s)) + amp * mp.sqrt(1 - s * s)) / mp.pi
+    root = amp * mp.sqrt(1 - s * s)
+    if heating:
+        return ((x - mean) * (mp.pi / 2 + mp.asin(s)) + root) / mp.pi
+    return ((mean - x) * (mp.pi / 2 - mp.asin(s)) + root) / mp.pi
 
 
 def sine_cut(lo: Mpf, hi: Mpf, base: Mpf, upper: Mpf, *, vertical: bool) -> Mpf:

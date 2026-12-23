@@ -214,7 +214,6 @@ fn reference_derivatives_and_deviations() -> TestResult {
             }
             _ => return Err("unknown function".into()),
         };
-        eprintln!("{name}");
         for (g, wanted) in gradient.into_iter().zip(expected) {
             close(g, wanted);
         }
