@@ -209,11 +209,7 @@ fn run<T: Float, const N: usize>(
                         _ => high,
                     };
                 if wanted {
-                    *cell = Some(embed(
-                        cutoff(true, region, lo, hi, base, upper),
-                        at,
-                        weight,
-                    ));
+                    *cell = Some(embed(cutoff(true, region, lo, hi, base, upper), at, weight));
                 }
             }
         } else if cut {
@@ -232,7 +228,13 @@ fn run<T: Float, const N: usize>(
     } else {
         [Some([0.0; N]), None, None]
     };
-    for first in candidates.first().copied().unwrap_or([None; 3]).into_iter().flatten() {
+    for first in candidates
+        .first()
+        .copied()
+        .unwrap_or([None; 3])
+        .into_iter()
+        .flatten()
+    {
         for other in second.into_iter().flatten() {
             let mut g = first;
             for (v, o) in g.iter_mut().zip(other) {
@@ -268,9 +270,19 @@ fn run<T: Float, const N: usize>(
 /// # See also
 /// [`super::hdd_single_sine`] and [`crate::uncertain::Measured`].
 pub fn hdd_single_sine_u<T: Float>(
-    t_min: Measured<T>, t_max: Measured<T>, base: Measured<T>,
+    t_min: Measured<T>,
+    t_max: Measured<T>,
+    base: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(run(Kind::Hdd, false, [t_min.value(), t_max.value(), base.value()], [t_min.std_dev(), t_max.std_dev(), base.std_dev()], None, false)?.output)
+    Ok(run(
+        Kind::Hdd,
+        false,
+        [t_min.value(), t_max.value(), base.value()],
+        [t_min.std_dev(), t_max.std_dev(), base.std_dev()],
+        None,
+        false,
+    )?
+    .output)
 }
 
 /// Propagates input standard deviations through [`super::hdd_single_sine`].
@@ -319,9 +331,19 @@ pub fn hdd_single_sine_propagate<T: Float>(
 /// # See also
 /// [`super::cdd_single_sine`] and [`crate::uncertain::Measured`].
 pub fn cdd_single_sine_u<T: Float>(
-    t_min: Measured<T>, t_max: Measured<T>, base: Measured<T>,
+    t_min: Measured<T>,
+    t_max: Measured<T>,
+    base: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(run(Kind::Cdd, false, [t_min.value(), t_max.value(), base.value()], [t_min.std_dev(), t_max.std_dev(), base.std_dev()], None, false)?.output)
+    Ok(run(
+        Kind::Cdd,
+        false,
+        [t_min.value(), t_max.value(), base.value()],
+        [t_min.std_dev(), t_max.std_dev(), base.std_dev()],
+        None,
+        false,
+    )?
+    .output)
 }
 
 /// Propagates input standard deviations through [`super::cdd_single_sine`].
@@ -370,9 +392,30 @@ pub fn cdd_single_sine_propagate<T: Float>(
 /// # See also
 /// [`super::hdd_double_sine`] and [`crate::uncertain::Measured`].
 pub fn hdd_double_sine_u<T: Float>(
-    t_min: Measured<T>, t_max: Measured<T>, t_min_next: Measured<T>, base: Measured<T>,
+    t_min: Measured<T>,
+    t_max: Measured<T>,
+    t_min_next: Measured<T>,
+    base: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(run(Kind::Hdd, true, [t_min.value(), t_max.value(), t_min_next.value(), base.value()], [t_min.std_dev(), t_max.std_dev(), t_min_next.std_dev(), base.std_dev()], None, false)?.output)
+    Ok(run(
+        Kind::Hdd,
+        true,
+        [
+            t_min.value(),
+            t_max.value(),
+            t_min_next.value(),
+            base.value(),
+        ],
+        [
+            t_min.std_dev(),
+            t_max.std_dev(),
+            t_min_next.std_dev(),
+            base.std_dev(),
+        ],
+        None,
+        false,
+    )?
+    .output)
 }
 
 /// Propagates input standard deviations through [`super::hdd_double_sine`].
@@ -421,9 +464,30 @@ pub fn hdd_double_sine_propagate<T: Float>(
 /// # See also
 /// [`super::cdd_double_sine`] and [`crate::uncertain::Measured`].
 pub fn cdd_double_sine_u<T: Float>(
-    t_min: Measured<T>, t_max: Measured<T>, t_min_next: Measured<T>, base: Measured<T>,
+    t_min: Measured<T>,
+    t_max: Measured<T>,
+    t_min_next: Measured<T>,
+    base: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(run(Kind::Cdd, true, [t_min.value(), t_max.value(), t_min_next.value(), base.value()], [t_min.std_dev(), t_max.std_dev(), t_min_next.std_dev(), base.std_dev()], None, false)?.output)
+    Ok(run(
+        Kind::Cdd,
+        true,
+        [
+            t_min.value(),
+            t_max.value(),
+            t_min_next.value(),
+            base.value(),
+        ],
+        [
+            t_min.std_dev(),
+            t_max.std_dev(),
+            t_min_next.std_dev(),
+            base.std_dev(),
+        ],
+        None,
+        false,
+    )?
+    .output)
 }
 
 /// Propagates input standard deviations through [`super::cdd_double_sine`].
@@ -472,9 +536,25 @@ pub fn cdd_double_sine_propagate<T: Float>(
 /// # See also
 /// [`super::cdd_single_sine_horizontal`] and [`crate::uncertain::Measured`].
 pub fn cdd_single_sine_horizontal_u<T: Float>(
-    t_min: Measured<T>, t_max: Measured<T>, base: Measured<T>, upper: Measured<T>,
+    t_min: Measured<T>,
+    t_max: Measured<T>,
+    base: Measured<T>,
+    upper: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(run(Kind::Horizontal, false, [t_min.value(), t_max.value(), base.value(), upper.value()], [t_min.std_dev(), t_max.std_dev(), base.std_dev(), upper.std_dev()], None, false)?.output)
+    Ok(run(
+        Kind::Horizontal,
+        false,
+        [t_min.value(), t_max.value(), base.value(), upper.value()],
+        [
+            t_min.std_dev(),
+            t_max.std_dev(),
+            base.std_dev(),
+            upper.std_dev(),
+        ],
+        None,
+        false,
+    )?
+    .output)
 }
 
 /// Propagates input standard deviations through [`super::cdd_single_sine_horizontal`].
@@ -523,9 +603,25 @@ pub fn cdd_single_sine_horizontal_propagate<T: Float>(
 /// # See also
 /// [`super::cdd_single_sine_vertical`] and [`crate::uncertain::Measured`].
 pub fn cdd_single_sine_vertical_u<T: Float>(
-    t_min: Measured<T>, t_max: Measured<T>, base: Measured<T>, upper: Measured<T>,
+    t_min: Measured<T>,
+    t_max: Measured<T>,
+    base: Measured<T>,
+    upper: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(run(Kind::Vertical, false, [t_min.value(), t_max.value(), base.value(), upper.value()], [t_min.std_dev(), t_max.std_dev(), base.std_dev(), upper.std_dev()], None, false)?.output)
+    Ok(run(
+        Kind::Vertical,
+        false,
+        [t_min.value(), t_max.value(), base.value(), upper.value()],
+        [
+            t_min.std_dev(),
+            t_max.std_dev(),
+            base.std_dev(),
+            upper.std_dev(),
+        ],
+        None,
+        false,
+    )?
+    .output)
 }
 
 /// Propagates input standard deviations through [`super::cdd_single_sine_vertical`].
@@ -574,9 +670,33 @@ pub fn cdd_single_sine_vertical_propagate<T: Float>(
 /// # See also
 /// [`super::cdd_double_sine_horizontal`] and [`crate::uncertain::Measured`].
 pub fn cdd_double_sine_horizontal_u<T: Float>(
-    t_min: Measured<T>, t_max: Measured<T>, t_min_next: Measured<T>, base: Measured<T>, upper: Measured<T>,
+    t_min: Measured<T>,
+    t_max: Measured<T>,
+    t_min_next: Measured<T>,
+    base: Measured<T>,
+    upper: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(run(Kind::Horizontal, true, [t_min.value(), t_max.value(), t_min_next.value(), base.value(), upper.value()], [t_min.std_dev(), t_max.std_dev(), t_min_next.std_dev(), base.std_dev(), upper.std_dev()], None, false)?.output)
+    Ok(run(
+        Kind::Horizontal,
+        true,
+        [
+            t_min.value(),
+            t_max.value(),
+            t_min_next.value(),
+            base.value(),
+            upper.value(),
+        ],
+        [
+            t_min.std_dev(),
+            t_max.std_dev(),
+            t_min_next.std_dev(),
+            base.std_dev(),
+            upper.std_dev(),
+        ],
+        None,
+        false,
+    )?
+    .output)
 }
 
 /// Propagates input standard deviations through [`super::cdd_double_sine_horizontal`].
@@ -625,9 +745,33 @@ pub fn cdd_double_sine_horizontal_propagate<T: Float>(
 /// # See also
 /// [`super::cdd_double_sine_vertical`] and [`crate::uncertain::Measured`].
 pub fn cdd_double_sine_vertical_u<T: Float>(
-    t_min: Measured<T>, t_max: Measured<T>, t_min_next: Measured<T>, base: Measured<T>, upper: Measured<T>,
+    t_min: Measured<T>,
+    t_max: Measured<T>,
+    t_min_next: Measured<T>,
+    base: Measured<T>,
+    upper: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(run(Kind::Vertical, true, [t_min.value(), t_max.value(), t_min_next.value(), base.value(), upper.value()], [t_min.std_dev(), t_max.std_dev(), t_min_next.std_dev(), base.std_dev(), upper.std_dev()], None, false)?.output)
+    Ok(run(
+        Kind::Vertical,
+        true,
+        [
+            t_min.value(),
+            t_max.value(),
+            t_min_next.value(),
+            base.value(),
+            upper.value(),
+        ],
+        [
+            t_min.std_dev(),
+            t_max.std_dev(),
+            t_min_next.std_dev(),
+            base.std_dev(),
+            upper.std_dev(),
+        ],
+        None,
+        false,
+    )?
+    .output)
 }
 
 /// Propagates input standard deviations through [`super::cdd_double_sine_vertical`].

@@ -444,10 +444,9 @@ pub fn cdd_double_sine_vertical<T: Float>(
 
 mod uncertainty;
 pub use uncertainty::{
-    cdd_double_sine_horizontal_propagate, cdd_double_sine_horizontal_u,
-    cdd_double_sine_propagate, cdd_double_sine_u, cdd_double_sine_vertical_propagate,
-    cdd_double_sine_vertical_u, cdd_single_sine_horizontal_propagate,
-    cdd_single_sine_horizontal_u, cdd_single_sine_propagate, cdd_single_sine_u,
-    cdd_single_sine_vertical_propagate, cdd_single_sine_vertical_u, hdd_double_sine_propagate,
-    hdd_double_sine_u, hdd_single_sine_propagate, hdd_single_sine_u,
+    cdd_double_sine_horizontal_propagate, cdd_double_sine_horizontal_u, cdd_double_sine_propagate,
+    cdd_double_sine_u, cdd_double_sine_vertical_propagate, cdd_double_sine_vertical_u,
+    cdd_single_sine_horizontal_propagate, cdd_single_sine_horizontal_u, cdd_single_sine_propagate,
+    cdd_single_sine_u, cdd_single_sine_vertical_propagate, cdd_single_sine_vertical_u,
+    hdd_double_sine_propagate, hdd_double_sine_u, hdd_single_sine_propagate, hdd_single_sine_u,
 };

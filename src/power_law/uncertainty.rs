@@ -900,9 +900,23 @@ fn parts_leakage_area(v: &[f64; 5]) -> ([Lim; 5], Slope<5>) {
 /// # See also
 /// [`super::superpose_flows`] and [`crate::uncertain::Measured`].
 pub fn superpose_flows_u<T: Float>(
-    q_stack: Measured<T>, q_wind: Measured<T>, n: Measured<T>, b: Measured<T>,
+    q_stack: Measured<T>,
+    q_wind: Measured<T>,
+    n: Measured<T>,
+    b: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(run_superpose_flows([q_stack.value(), q_wind.value(), n.value(), b.value()], [q_stack.std_dev(), q_wind.std_dev(), n.std_dev(), b.std_dev()], None, false)?.output)
+    Ok(run_superpose_flows(
+        [q_stack.value(), q_wind.value(), n.value(), b.value()],
+        [
+            q_stack.std_dev(),
+            q_wind.std_dev(),
+            n.std_dev(),
+            b.std_dev(),
+        ],
+        None,
+        false,
+    )?
+    .output)
 }
 
 /// Propagates input standard deviations through [`super::superpose_flows`].
@@ -997,8 +1011,16 @@ fn parts_superpose_flows(v: &[f64; 4]) -> ([Lim; 4], [f64; 4], (f64, [f64; 4])) 
     let c = libm::pow(qs * qw, h);
     let inner = a + w + b * c;
     // d(inner)/d(q_stack): a line of zeros when the other flow is zero (the mixed term is 0).
-    let dc_s = if qw == 0.0 { 0.0 } else { times(dpow(qs * qw, h), qw) };
-    let dc_w = if qs == 0.0 { 0.0 } else { times(dpow(qs * qw, h), qs) };
+    let dc_s = if qw == 0.0 {
+        0.0
+    } else {
+        times(dpow(qs * qw, h), qw)
+    };
+    let dc_w = if qs == 0.0 {
+        0.0
+    } else {
+        times(dpow(qs * qw, h), qs)
+    };
     let d_s = dpow(qs, inv) + times(b, dc_s);
     let d_w = dpow(qw, inv) + times(b, dc_w);
     let lnq = |x: f64| if x > 0.0 { libm::log(x) } else { 0.0 };
@@ -1012,8 +1034,16 @@ fn parts_superpose_flows(v: &[f64; 4]) -> ([Lim; 4], [f64; 4], (f64, [f64; 4])) 
     } else {
         f64::INFINITY
     };
-    let out = if inner > 0.0 { libm::pow(inner, n) } else { 0.0 };
-    let explicit = if inner > 0.0 { out * libm::log(inner) } else { 0.0 };
+    let out = if inner > 0.0 {
+        libm::pow(inner, n)
+    } else {
+        0.0
+    };
+    let explicit = if inner > 0.0 {
+        out * libm::log(inner)
+    } else {
+        0.0
+    };
     let g = [
         times(factor, d_s),
         times(factor, d_w),

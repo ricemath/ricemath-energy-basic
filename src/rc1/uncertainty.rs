@@ -104,7 +104,14 @@ fn run_rc1_step<T: Float>(
         correlation,
         (
             ["r", "c", "dt", "t0", "t_out", "q"],
-            [Lim::POS, Lim::POS, Lim::NONNEG, Lim::FREE, Lim::FREE, Lim::FREE],
+            [
+                Lim::POS,
+                Lim::POS,
+                Lim::NONNEG,
+                Lim::FREE,
+                Lim::FREE,
+                Lim::FREE,
+            ],
         ),
         g,
         full,
@@ -139,7 +146,14 @@ fn run_rc1_heat_for_setpoint<T: Float>(
         correlation,
         (
             ["r", "c", "dt", "t0", "t_out", "t_set"],
-            [Lim::POS, Lim::POS, Lim::POS, Lim::FREE, Lim::FREE, Lim::FREE],
+            [
+                Lim::POS,
+                Lim::POS,
+                Lim::POS,
+                Lim::FREE,
+                Lim::FREE,
+                Lim::FREE,
+            ],
         ),
         g,
         full,
@@ -165,9 +179,16 @@ fn run_rc1_heat_for_setpoint<T: Float>(
 /// # See also
 /// [`super::rc1_time_constant`] and [`crate::uncertain::Measured`].
 pub fn rc1_time_constant_u<T: Float>(
-    r: Measured<T>, c: Measured<T>,
+    r: Measured<T>,
+    c: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(run_rc1_time_constant([r.value(), c.value()], [r.std_dev(), c.std_dev()], None, false)?.output)
+    Ok(run_rc1_time_constant(
+        [r.value(), c.value()],
+        [r.std_dev(), c.std_dev()],
+        None,
+        false,
+    )?
+    .output)
 }
 
 /// Propagates input standard deviations through [`super::rc1_time_constant`].
@@ -216,9 +237,17 @@ pub fn rc1_time_constant_propagate<T: Float>(
 /// # See also
 /// [`super::rc1_steady`] and [`crate::uncertain::Measured`].
 pub fn rc1_steady_u<T: Float>(
-    r: Measured<T>, t_out: Measured<T>, q: Measured<T>,
+    r: Measured<T>,
+    t_out: Measured<T>,
+    q: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(run_rc1_steady([r.value(), t_out.value(), q.value()], [r.std_dev(), t_out.std_dev(), q.std_dev()], None, false)?.output)
+    Ok(run_rc1_steady(
+        [r.value(), t_out.value(), q.value()],
+        [r.std_dev(), t_out.std_dev(), q.std_dev()],
+        None,
+        false,
+    )?
+    .output)
 }
 
 /// Propagates input standard deviations through [`super::rc1_steady`].
@@ -267,9 +296,34 @@ pub fn rc1_steady_propagate<T: Float>(
 /// # See also
 /// [`super::rc1_step`] and [`crate::uncertain::Measured`].
 pub fn rc1_step_u<T: Float>(
-    r: Measured<T>, c: Measured<T>, dt: Measured<T>, t0: Measured<T>, t_out: Measured<T>, q: Measured<T>,
+    r: Measured<T>,
+    c: Measured<T>,
+    dt: Measured<T>,
+    t0: Measured<T>,
+    t_out: Measured<T>,
+    q: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(run_rc1_step([r.value(), c.value(), dt.value(), t0.value(), t_out.value(), q.value()], [r.std_dev(), c.std_dev(), dt.std_dev(), t0.std_dev(), t_out.std_dev(), q.std_dev()], None, false)?.output)
+    Ok(run_rc1_step(
+        [
+            r.value(),
+            c.value(),
+            dt.value(),
+            t0.value(),
+            t_out.value(),
+            q.value(),
+        ],
+        [
+            r.std_dev(),
+            c.std_dev(),
+            dt.std_dev(),
+            t0.std_dev(),
+            t_out.std_dev(),
+            q.std_dev(),
+        ],
+        None,
+        false,
+    )?
+    .output)
 }
 
 /// Propagates input standard deviations through [`super::rc1_step`].
@@ -318,9 +372,34 @@ pub fn rc1_step_propagate<T: Float>(
 /// # See also
 /// [`super::rc1_heat_for_setpoint`] and [`crate::uncertain::Measured`].
 pub fn rc1_heat_for_setpoint_u<T: Float>(
-    r: Measured<T>, c: Measured<T>, dt: Measured<T>, t0: Measured<T>, t_out: Measured<T>, t_set: Measured<T>,
+    r: Measured<T>,
+    c: Measured<T>,
+    dt: Measured<T>,
+    t0: Measured<T>,
+    t_out: Measured<T>,
+    t_set: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(run_rc1_heat_for_setpoint([r.value(), c.value(), dt.value(), t0.value(), t_out.value(), t_set.value()], [r.std_dev(), c.std_dev(), dt.std_dev(), t0.std_dev(), t_out.std_dev(), t_set.std_dev()], None, false)?.output)
+    Ok(run_rc1_heat_for_setpoint(
+        [
+            r.value(),
+            c.value(),
+            dt.value(),
+            t0.value(),
+            t_out.value(),
+            t_set.value(),
+        ],
+        [
+            r.std_dev(),
+            c.std_dev(),
+            dt.std_dev(),
+            t0.std_dev(),
+            t_out.std_dev(),
+            t_set.std_dev(),
+        ],
+        None,
+        false,
+    )?
+    .output)
 }
 
 /// Propagates input standard deviations through [`super::rc1_heat_for_setpoint`].
