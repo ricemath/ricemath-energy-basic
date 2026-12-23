@@ -74,6 +74,8 @@ def model(f):
         if p["name"] == "detail":
             continue
         if t == "size_t":
+            if p["name"] == "steps":
+                pub.append(dict(kind="int", cs="int", name=n, c=p["name"]))
             continue
         if p["ptr"] or p["arr"]:
             if t.startswith("rm_energybasic_"):
@@ -173,7 +175,8 @@ def wrapper(f, mo):
             if p["name"] == "steps":
                 L.append("ArgumentOutOfRangeException.ThrowIfNegative(steps);")
     L.append("NativeDetail detail = default;")
-    L.append("%s dummy = 0;" % elem)
+    if any(p["kind"] in ("span", "outspan") for p in mo["pub"]) or any(o["kind"] == "array" for o in mo["outs"]):
+        L.append("%s dummy = 0;" % elem)
     for o in mo["outs"]:
         if o["kind"] == "scalar":
             L.append("%s %s = default;" % (elem, "r_" + o["c"]))
@@ -268,6 +271,8 @@ def main():
                 conv.append(("F(%s)" if mo["single"] else "D(%s)") % a)
             elif p["kind"] == "enum":
                 conv.append("(%s)I(%s)" % (p["cs"], a))
+            elif p["kind"] == "int":
+                conv.append("I(%s)" % a)
             elif p["kind"] == "span":
                 conv.append(("Fa(%s)" if mo["single"] else "Da(%s)") % a)
             elif p["kind"] == "outspan":

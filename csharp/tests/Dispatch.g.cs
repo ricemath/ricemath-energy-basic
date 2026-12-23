@@ -21,12 +21,12 @@ internal static partial class Dispatch
                 }
             case "f64:variable_base_fit":
                 {
-                    Flatten(EnergyBasic.VariableBaseFit(Da(a[0]), Da(a[1]), (DegreeDayKind)I(a[2]), D(a[3]), D(a[4])), o);
+                    Flatten(EnergyBasic.VariableBaseFit(Da(a[0]), Da(a[1]), (DegreeDayKind)I(a[2]), D(a[3]), D(a[4]), I(a[5])), o);
                     break;
                 }
             case "f32:variable_base_fit":
                 {
-                    Flatten(EnergyBasic.VariableBaseFit(Fa(a[0]), Fa(a[1]), (DegreeDayKind)I(a[2]), F(a[3]), F(a[4])), o);
+                    Flatten(EnergyBasic.VariableBaseFit(Fa(a[0]), Fa(a[1]), (DegreeDayKind)I(a[2]), F(a[3]), F(a[4]), I(a[5])), o);
                     break;
                 }
             case "f64:ach_from_decay_series":

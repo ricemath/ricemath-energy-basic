@@ -73,7 +73,7 @@ public static partial class EnergyBasic
         return new DegreeDayRegressionResultF32(r_intercept, r_slope, r_r_squared);
     }
 
-    public static unsafe VariableBaseFitResult VariableBaseFit(ReadOnlySpan<double> tMean, ReadOnlySpan<double> energy, DegreeDayKind kind, double baseLo, double baseHi)
+    public static unsafe VariableBaseFitResult VariableBaseFit(ReadOnlySpan<double> tMean, ReadOnlySpan<double> energy, DegreeDayKind kind, double baseLo, double baseHi, int steps)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(steps);
         NativeDetail detail = default;
@@ -90,7 +90,7 @@ public static partial class EnergyBasic
         return new VariableBaseFitResult(r_base_out, r_intercept, r_slope, r_r_squared);
     }
 
-    public static unsafe VariableBaseFitResultF32 VariableBaseFit(ReadOnlySpan<float> tMean, ReadOnlySpan<float> energy, DegreeDayKind kind, float baseLo, float baseHi)
+    public static unsafe VariableBaseFitResultF32 VariableBaseFit(ReadOnlySpan<float> tMean, ReadOnlySpan<float> energy, DegreeDayKind kind, float baseLo, float baseHi, int steps)
     {
         ArgumentOutOfRangeException.ThrowIfNegative(steps);
         NativeDetail detail = default;
@@ -344,7 +344,6 @@ public static partial class EnergyBasic
     public static unsafe double HddMean(double tMin, double tMax, double baseTemp)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.HddMean(tMin, tMax, baseTemp, &r_out, &detail);
@@ -355,7 +354,6 @@ public static partial class EnergyBasic
     public static unsafe float HddMean(float tMin, float tMax, float baseTemp)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.HddMeanF32(tMin, tMax, baseTemp, &r_out, &detail);
@@ -366,7 +364,6 @@ public static partial class EnergyBasic
     public static unsafe double CddMean(double tMin, double tMax, double baseTemp)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.CddMean(tMin, tMax, baseTemp, &r_out, &detail);
@@ -377,7 +374,6 @@ public static partial class EnergyBasic
     public static unsafe float CddMean(float tMin, float tMax, float baseTemp)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.CddMeanF32(tMin, tMax, baseTemp, &r_out, &detail);
@@ -388,7 +384,6 @@ public static partial class EnergyBasic
     public static unsafe double HddMetOffice(double tMin, double tMax, double baseTemp)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.HddMetOffice(tMin, tMax, baseTemp, &r_out, &detail);
@@ -399,7 +394,6 @@ public static partial class EnergyBasic
     public static unsafe float HddMetOffice(float tMin, float tMax, float baseTemp)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.HddMetOfficeF32(tMin, tMax, baseTemp, &r_out, &detail);
@@ -410,7 +404,6 @@ public static partial class EnergyBasic
     public static unsafe double CddMetOffice(double tMin, double tMax, double baseTemp)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.CddMetOffice(tMin, tMax, baseTemp, &r_out, &detail);
@@ -421,7 +414,6 @@ public static partial class EnergyBasic
     public static unsafe float CddMetOffice(float tMin, float tMax, float baseTemp)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.CddMetOfficeF32(tMin, tMax, baseTemp, &r_out, &detail);
@@ -432,7 +424,6 @@ public static partial class EnergyBasic
     public static unsafe double HddSingleSine(double tMin, double tMax, double baseTemp)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.HddSingleSine(tMin, tMax, baseTemp, &r_out, &detail);
@@ -443,7 +434,6 @@ public static partial class EnergyBasic
     public static unsafe float HddSingleSine(float tMin, float tMax, float baseTemp)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.HddSingleSineF32(tMin, tMax, baseTemp, &r_out, &detail);
@@ -454,7 +444,6 @@ public static partial class EnergyBasic
     public static unsafe double CddSingleSine(double tMin, double tMax, double baseTemp)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.CddSingleSine(tMin, tMax, baseTemp, &r_out, &detail);
@@ -465,7 +454,6 @@ public static partial class EnergyBasic
     public static unsafe float CddSingleSine(float tMin, float tMax, float baseTemp)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.CddSingleSineF32(tMin, tMax, baseTemp, &r_out, &detail);
@@ -476,7 +464,6 @@ public static partial class EnergyBasic
     public static unsafe double HddDoubleSine(double tMin, double tMax, double tMinNext, double baseTemp)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.HddDoubleSine(tMin, tMax, tMinNext, baseTemp, &r_out, &detail);
@@ -487,7 +474,6 @@ public static partial class EnergyBasic
     public static unsafe float HddDoubleSine(float tMin, float tMax, float tMinNext, float baseTemp)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.HddDoubleSineF32(tMin, tMax, tMinNext, baseTemp, &r_out, &detail);
@@ -498,7 +484,6 @@ public static partial class EnergyBasic
     public static unsafe double CddDoubleSine(double tMin, double tMax, double tMinNext, double baseTemp)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.CddDoubleSine(tMin, tMax, tMinNext, baseTemp, &r_out, &detail);
@@ -509,7 +494,6 @@ public static partial class EnergyBasic
     public static unsafe float CddDoubleSine(float tMin, float tMax, float tMinNext, float baseTemp)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.CddDoubleSineF32(tMin, tMax, tMinNext, baseTemp, &r_out, &detail);
@@ -520,7 +504,6 @@ public static partial class EnergyBasic
     public static unsafe double CddSingleSineHorizontal(double tMin, double tMax, double baseTemp, double upper)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.CddSingleSineHorizontal(tMin, tMax, baseTemp, upper, &r_out, &detail);
@@ -531,7 +514,6 @@ public static partial class EnergyBasic
     public static unsafe float CddSingleSineHorizontal(float tMin, float tMax, float baseTemp, float upper)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.CddSingleSineHorizontalF32(tMin, tMax, baseTemp, upper, &r_out, &detail);
@@ -542,7 +524,6 @@ public static partial class EnergyBasic
     public static unsafe double CddSingleSineVertical(double tMin, double tMax, double baseTemp, double upper)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.CddSingleSineVertical(tMin, tMax, baseTemp, upper, &r_out, &detail);
@@ -553,7 +534,6 @@ public static partial class EnergyBasic
     public static unsafe float CddSingleSineVertical(float tMin, float tMax, float baseTemp, float upper)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.CddSingleSineVerticalF32(tMin, tMax, baseTemp, upper, &r_out, &detail);
@@ -564,7 +544,6 @@ public static partial class EnergyBasic
     public static unsafe double CddDoubleSineHorizontal(double tMin, double tMax, double tMinNext, double baseTemp, double upper)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.CddDoubleSineHorizontal(tMin, tMax, tMinNext, baseTemp, upper, &r_out, &detail);
@@ -575,7 +554,6 @@ public static partial class EnergyBasic
     public static unsafe float CddDoubleSineHorizontal(float tMin, float tMax, float tMinNext, float baseTemp, float upper)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.CddDoubleSineHorizontalF32(tMin, tMax, tMinNext, baseTemp, upper, &r_out, &detail);
@@ -586,7 +564,6 @@ public static partial class EnergyBasic
     public static unsafe double CddDoubleSineVertical(double tMin, double tMax, double tMinNext, double baseTemp, double upper)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.CddDoubleSineVertical(tMin, tMax, tMinNext, baseTemp, upper, &r_out, &detail);
@@ -597,7 +574,6 @@ public static partial class EnergyBasic
     public static unsafe float CddDoubleSineVertical(float tMin, float tMax, float tMinNext, float baseTemp, float upper)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.CddDoubleSineVerticalF32(tMin, tMax, tMinNext, baseTemp, upper, &r_out, &detail);
@@ -608,7 +584,6 @@ public static partial class EnergyBasic
     public static unsafe double HddMonthlyErbs(double tMean, double sigma, double baseTemp, double days)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.HddMonthlyErbs(tMean, sigma, baseTemp, days, &r_out, &detail);
@@ -619,7 +594,6 @@ public static partial class EnergyBasic
     public static unsafe float HddMonthlyErbs(float tMean, float sigma, float baseTemp, float days)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.HddMonthlyErbsF32(tMean, sigma, baseTemp, days, &r_out, &detail);
@@ -630,7 +604,6 @@ public static partial class EnergyBasic
     public static unsafe double CddMonthlyErbs(double tMean, double sigma, double baseTemp, double days)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.CddMonthlyErbs(tMean, sigma, baseTemp, days, &r_out, &detail);
@@ -641,7 +614,6 @@ public static partial class EnergyBasic
     public static unsafe float CddMonthlyErbs(float tMean, float sigma, float baseTemp, float days)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.CddMonthlyErbsF32(tMean, sigma, baseTemp, days, &r_out, &detail);
@@ -652,7 +624,6 @@ public static partial class EnergyBasic
     public static unsafe double BalancePoint(double tSet, double gains, double ua)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.BalancePoint(tSet, gains, ua, &r_out, &detail);
@@ -663,7 +634,6 @@ public static partial class EnergyBasic
     public static unsafe float BalancePoint(float tSet, float gains, float ua)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.BalancePointF32(tSet, gains, ua, &r_out, &detail);
@@ -674,7 +644,6 @@ public static partial class EnergyBasic
     public static unsafe double DegreeDayEnergy(double ua, double degreeDays, double efficiency)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.DegreeDayEnergy(ua, degreeDays, efficiency, &r_out, &detail);
@@ -685,7 +654,6 @@ public static partial class EnergyBasic
     public static unsafe float DegreeDayEnergy(float ua, float degreeDays, float efficiency)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.DegreeDayEnergyF32(ua, degreeDays, efficiency, &r_out, &detail);
@@ -696,7 +664,6 @@ public static partial class EnergyBasic
     public static unsafe double UaFromEnergy(double energy, double degreeDays, double efficiency)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.UaFromEnergy(energy, degreeDays, efficiency, &r_out, &detail);
@@ -707,7 +674,6 @@ public static partial class EnergyBasic
     public static unsafe float UaFromEnergy(float energy, float degreeDays, float efficiency)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.UaFromEnergyF32(energy, degreeDays, efficiency, &r_out, &detail);
@@ -718,7 +684,6 @@ public static partial class EnergyBasic
     public static unsafe double Rc1TimeConstant(double r, double c)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.Rc1TimeConstant(r, c, &r_out, &detail);
@@ -729,7 +694,6 @@ public static partial class EnergyBasic
     public static unsafe float Rc1TimeConstant(float r, float c)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.Rc1TimeConstantF32(r, c, &r_out, &detail);
@@ -740,7 +704,6 @@ public static partial class EnergyBasic
     public static unsafe double Rc1Steady(double r, double tOut, double q)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.Rc1Steady(r, tOut, q, &r_out, &detail);
@@ -751,7 +714,6 @@ public static partial class EnergyBasic
     public static unsafe float Rc1Steady(float r, float tOut, float q)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.Rc1SteadyF32(r, tOut, q, &r_out, &detail);
@@ -762,7 +724,6 @@ public static partial class EnergyBasic
     public static unsafe double Rc1Step(double r, double c, double dt, double t0, double tOut, double q)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.Rc1Step(r, c, dt, t0, tOut, q, &r_out, &detail);
@@ -773,7 +734,6 @@ public static partial class EnergyBasic
     public static unsafe float Rc1Step(float r, float c, float dt, float t0, float tOut, float q)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.Rc1StepF32(r, c, dt, t0, tOut, q, &r_out, &detail);
@@ -784,7 +744,6 @@ public static partial class EnergyBasic
     public static unsafe double Rc1HeatForSetpoint(double r, double c, double dt, double t0, double tOut, double tSet)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.Rc1HeatForSetpoint(r, c, dt, t0, tOut, tSet, &r_out, &detail);
@@ -795,7 +754,6 @@ public static partial class EnergyBasic
     public static unsafe float Rc1HeatForSetpoint(float r, float c, float dt, float t0, float tOut, float tSet)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.Rc1HeatForSetpointF32(r, c, dt, t0, tOut, tSet, &r_out, &detail);
@@ -806,7 +764,6 @@ public static partial class EnergyBasic
     public static unsafe double ShermanGrimsrudFlow(double ela, double dt, double wind, double cStack, double cWind)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.ShermanGrimsrudFlow(ela, dt, wind, cStack, cWind, &r_out, &detail);
@@ -817,7 +774,6 @@ public static partial class EnergyBasic
     public static unsafe float ShermanGrimsrudFlow(float ela, float dt, float wind, float cStack, float cWind)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.ShermanGrimsrudFlowF32(ela, dt, wind, cStack, cWind, &r_out, &detail);
@@ -828,7 +784,6 @@ public static partial class EnergyBasic
     public static unsafe double EnhancedFlow(double c, double n, double dt, double wind, double cStack, double cWind, double shelter)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.EnhancedFlow(c, n, dt, wind, cStack, cWind, shelter, &r_out, &detail);
@@ -839,7 +794,6 @@ public static partial class EnergyBasic
     public static unsafe float EnhancedFlow(float c, float n, float dt, float wind, float cStack, float cWind, float shelter)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.EnhancedFlowF32(c, n, dt, wind, cStack, cWind, shelter, &r_out, &detail);
@@ -850,7 +804,6 @@ public static partial class EnergyBasic
     public static unsafe double AirChangesPerHour(double flow, double volume)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.AirChangesPerHour(flow, volume, &r_out, &detail);
@@ -861,7 +814,6 @@ public static partial class EnergyBasic
     public static unsafe float AirChangesPerHour(float flow, float volume)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.AirChangesPerHourF32(flow, volume, &r_out, &detail);
@@ -872,7 +824,6 @@ public static partial class EnergyBasic
     public static unsafe double StackPressure(double rhoOut, double g, double height, double tIn, double tOut)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.StackPressure(rhoOut, g, height, tIn, tOut, &r_out, &detail);
@@ -883,7 +834,6 @@ public static partial class EnergyBasic
     public static unsafe float StackPressure(float rhoOut, float g, float height, float tIn, float tOut)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.StackPressureF32(rhoOut, g, height, tIn, tOut, &r_out, &detail);
@@ -894,7 +844,6 @@ public static partial class EnergyBasic
     public static unsafe double WindPressure(double rho, double cp, double speed)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.WindPressure(rho, cp, speed, &r_out, &detail);
@@ -905,7 +854,6 @@ public static partial class EnergyBasic
     public static unsafe float WindPressure(float rho, float cp, float speed)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.WindPressureF32(rho, cp, speed, &r_out, &detail);
@@ -916,7 +864,6 @@ public static partial class EnergyBasic
     public static unsafe double PowerLawFlow(double c, double n, double dp)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.PowerLawFlow(c, n, dp, &r_out, &detail);
@@ -927,7 +874,6 @@ public static partial class EnergyBasic
     public static unsafe float PowerLawFlow(float c, float n, float dp)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.PowerLawFlowF32(c, n, dp, &r_out, &detail);
@@ -938,7 +884,6 @@ public static partial class EnergyBasic
     public static unsafe double LeakageArea(double c, double n, double dpRef, double rho, double cd)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.LeakageArea(c, n, dpRef, rho, cd, &r_out, &detail);
@@ -949,7 +894,6 @@ public static partial class EnergyBasic
     public static unsafe float LeakageArea(float c, float n, float dpRef, float rho, float cd)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.LeakageAreaF32(c, n, dpRef, rho, cd, &r_out, &detail);
@@ -960,7 +904,6 @@ public static partial class EnergyBasic
     public static unsafe double SuperposeFlows(double qStack, double qWind, double n, double b)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.SuperposeFlows(qStack, qWind, n, b, &r_out, &detail);
@@ -971,7 +914,6 @@ public static partial class EnergyBasic
     public static unsafe float SuperposeFlows(float qStack, float qWind, float n, float b)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.SuperposeFlowsF32(qStack, qWind, n, b, &r_out, &detail);
@@ -982,7 +924,6 @@ public static partial class EnergyBasic
     public static unsafe double HddSingleTriangle(double tMin, double tMax, double baseTemp)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.HddSingleTriangle(tMin, tMax, baseTemp, &r_out, &detail);
@@ -993,7 +934,6 @@ public static partial class EnergyBasic
     public static unsafe float HddSingleTriangle(float tMin, float tMax, float baseTemp)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.HddSingleTriangleF32(tMin, tMax, baseTemp, &r_out, &detail);
@@ -1004,7 +944,6 @@ public static partial class EnergyBasic
     public static unsafe double HddDoubleTriangle(double tMin, double tMax, double tMinNext, double baseTemp)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.HddDoubleTriangle(tMin, tMax, tMinNext, baseTemp, &r_out, &detail);
@@ -1015,7 +954,6 @@ public static partial class EnergyBasic
     public static unsafe float HddDoubleTriangle(float tMin, float tMax, float tMinNext, float baseTemp)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.HddDoubleTriangleF32(tMin, tMax, tMinNext, baseTemp, &r_out, &detail);
@@ -1026,7 +964,6 @@ public static partial class EnergyBasic
     public static unsafe double CddSingleTriangle(double tMin, double tMax, double baseTemp)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.CddSingleTriangle(tMin, tMax, baseTemp, &r_out, &detail);
@@ -1037,7 +974,6 @@ public static partial class EnergyBasic
     public static unsafe float CddSingleTriangle(float tMin, float tMax, float baseTemp)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.CddSingleTriangleF32(tMin, tMax, baseTemp, &r_out, &detail);
@@ -1048,7 +984,6 @@ public static partial class EnergyBasic
     public static unsafe double CddDoubleTriangle(double tMin, double tMax, double tMinNext, double baseTemp)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.CddDoubleTriangle(tMin, tMax, tMinNext, baseTemp, &r_out, &detail);
@@ -1059,7 +994,6 @@ public static partial class EnergyBasic
     public static unsafe float CddDoubleTriangle(float tMin, float tMax, float tMinNext, float baseTemp)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.CddDoubleTriangleF32(tMin, tMax, tMinNext, baseTemp, &r_out, &detail);
@@ -1070,7 +1004,6 @@ public static partial class EnergyBasic
     public static unsafe double AchFromDecay(double c0, double c1, double cOut, double dt)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.AchFromDecay(c0, c1, cOut, dt, &r_out, &detail);
@@ -1081,7 +1014,6 @@ public static partial class EnergyBasic
     public static unsafe float AchFromDecay(float c0, float c1, float cOut, float dt)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.AchFromDecayF32(c0, c1, cOut, dt, &r_out, &detail);
@@ -1092,7 +1024,6 @@ public static partial class EnergyBasic
     public static unsafe double AchFromConstantInjection(double rate, double conc, double cOut, double volume)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.AchFromConstantInjection(rate, conc, cOut, volume, &r_out, &detail);
@@ -1103,7 +1034,6 @@ public static partial class EnergyBasic
     public static unsafe float AchFromConstantInjection(float rate, float conc, float cOut, float volume)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.AchFromConstantInjectionF32(rate, conc, cOut, volume, &r_out, &detail);
@@ -1114,7 +1044,6 @@ public static partial class EnergyBasic
     public static unsafe double HddMonthlyHitchin(double tMean, double baseTemp, double k, double days)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.HddMonthlyHitchin(tMean, baseTemp, k, days, &r_out, &detail);
@@ -1125,7 +1054,6 @@ public static partial class EnergyBasic
     public static unsafe float HddMonthlyHitchin(float tMean, float baseTemp, float k, float days)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.HddMonthlyHitchinF32(tMean, baseTemp, k, days, &r_out, &detail);
@@ -1136,7 +1064,6 @@ public static partial class EnergyBasic
     public static unsafe double CddMonthlyHitchin(double tMean, double baseTemp, double k, double days)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.CddMonthlyHitchin(tMean, baseTemp, k, days, &r_out, &detail);
@@ -1147,7 +1074,6 @@ public static partial class EnergyBasic
     public static unsafe float CddMonthlyHitchin(float tMean, float baseTemp, float k, float days)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.CddMonthlyHitchinF32(tMean, baseTemp, k, days, &r_out, &detail);
@@ -1158,7 +1084,6 @@ public static partial class EnergyBasic
     public static unsafe FiveROneCState Iso137905r1cStepCn(FiveROneC building, double dt, double mass, FiveROneCInput input)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         FiveROneCState r_out = default;
         FiveROneC s_building = building;
         FiveROneCInput s_input = input;
@@ -1171,7 +1096,6 @@ public static partial class EnergyBasic
     public static unsafe FiveROneCStateF32 Iso137905r1cStepCn(FiveROneCF32 building, float dt, float mass, FiveROneCInputF32 input)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         FiveROneCStateF32 r_out = default;
         FiveROneCF32 s_building = building;
         FiveROneCInputF32 s_input = input;
@@ -1184,7 +1108,6 @@ public static partial class EnergyBasic
     public static unsafe FiveROneCState Iso137905r1cStepExact(FiveROneC building, double dt, double mass, FiveROneCInput input)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         FiveROneCState r_out = default;
         FiveROneC s_building = building;
         FiveROneCInput s_input = input;
@@ -1197,7 +1120,6 @@ public static partial class EnergyBasic
     public static unsafe FiveROneCStateF32 Iso137905r1cStepExact(FiveROneCF32 building, float dt, float mass, FiveROneCInputF32 input)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         FiveROneCStateF32 r_out = default;
         FiveROneCF32 s_building = building;
         FiveROneCInputF32 s_input = input;
@@ -1210,7 +1132,6 @@ public static partial class EnergyBasic
     public static unsafe double Iso137905r1cDemandCn(FiveROneC building, double dt, double mass, FiveROneCInput input, double setAir)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         FiveROneC s_building = building;
         FiveROneCInput s_input = input;
@@ -1223,7 +1144,6 @@ public static partial class EnergyBasic
     public static unsafe float Iso137905r1cDemandCn(FiveROneCF32 building, float dt, float mass, FiveROneCInputF32 input, float setAir)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         FiveROneCF32 s_building = building;
         FiveROneCInputF32 s_input = input;
@@ -1424,7 +1344,6 @@ public static partial class EnergyBasic
     public static unsafe double WindSpeedPowerLaw(double speedRef, double zRef, double z, double alpha)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.WindSpeedPowerLaw(speedRef, zRef, z, alpha, &r_out, &detail);
@@ -1435,7 +1354,6 @@ public static partial class EnergyBasic
     public static unsafe float WindSpeedPowerLaw(float speedRef, float zRef, float z, float alpha)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.WindSpeedPowerLawF32(speedRef, zRef, z, alpha, &r_out, &detail);
@@ -1446,7 +1364,6 @@ public static partial class EnergyBasic
     public static unsafe double WindSpeedLogLaw(double speedRef, double zRef, double z, double z0)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.WindSpeedLogLaw(speedRef, zRef, z, z0, &r_out, &detail);
@@ -1457,7 +1374,6 @@ public static partial class EnergyBasic
     public static unsafe float WindSpeedLogLaw(float speedRef, float zRef, float z, float z0)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.WindSpeedLogLawF32(speedRef, zRef, z, z0, &r_out, &detail);
@@ -1468,7 +1384,6 @@ public static partial class EnergyBasic
     public static unsafe double WindSpeedSite(double speedMet, double zMet, double alphaMet, double deltaMet, double z, double alpha, double delta)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.WindSpeedSite(speedMet, zMet, alphaMet, deltaMet, z, alpha, delta, &r_out, &detail);
@@ -1479,7 +1394,6 @@ public static partial class EnergyBasic
     public static unsafe float WindSpeedSite(float speedMet, float zMet, float alphaMet, float deltaMet, float z, float alpha, float delta)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.WindSpeedSiteF32(speedMet, zMet, alphaMet, deltaMet, z, alpha, delta, &r_out, &detail);
@@ -1490,7 +1404,6 @@ public static partial class EnergyBasic
     public static unsafe double WindPressureAtHeight(double rho, double cp, double speedRef, double zRef, double z, double alpha)
     {
         NativeDetail detail = default;
-        double dummy = 0;
         double r_out = default;
         int status;
             status = Native.WindPressureAtHeight(rho, cp, speedRef, zRef, z, alpha, &r_out, &detail);
@@ -1501,7 +1414,6 @@ public static partial class EnergyBasic
     public static unsafe float WindPressureAtHeight(float rho, float cp, float speedRef, float zRef, float z, float alpha)
     {
         NativeDetail detail = default;
-        float dummy = 0;
         float r_out = default;
         int status;
             status = Native.WindPressureAtHeightF32(rho, cp, speedRef, zRef, z, alpha, &r_out, &detail);
