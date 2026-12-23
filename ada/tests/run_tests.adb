@@ -23,6 +23,7 @@ procedure Run_Tests is
 
    use AUnit.Assertions;
    use Ricemath_Energy_Basic;
+   use type AUnit.Status;
 
    type Fixture is new AUnit.Test_Fixtures.Test_Fixture with null record;
 
