@@ -34,7 +34,7 @@ for module, fn, names, k in funcs:
     conv = "|r| r" if k == 3 else "|r| [r]"
     quoted = ", ".join(f'"{a}"' for a in names)
     rs.append(f"propagate_export! {{ rm_energybasic_{fn}_propagate, rm_energybasic_{fn}_propagate_f32, {module}::{fn}_propagate, {n}, {k}, ({quoted}), {conv} }}")
-    tab.append(f'            ("{fn}", rm_energybasic_{fn}_propagate, rm_energybasic_{fn}_propagate_f32, {n}, {k}),')
+    tab.append(f'            ("{fn}", rm_energybasic_{fn}_propagate, rm_energybasic_{fn}_propagate_f32, {n}, {k}, {module}::{fn}_propagate),')
     for suffix, real in (("", "double"), ("_f32", "float")):
         hdr.append(f"int32_t rm_energybasic_{fn}_propagate{suffix}(const {real} *value, const {real} *std_dev, const {real} *corr, {real} *out, {real} *out_std_dev, int32_t *out_note, {real} *out_grad, rm_energybasic_error_detail *detail);")
 tab += ["        }", "    };", "}", ""]
