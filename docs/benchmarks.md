@@ -54,3 +54,17 @@ The first run gives the columns `loop` and `batch scalar`. The second run gives 
 - The kernels keep the operations and the order of the scalar code, with no fused multiply-add.
   Each lane also checks its input and builds a `Result`. This work limits the gain.
 - Use the feature `simd` only after you measure your own data.
+
+## Plain calls
+
+The bench `plain_calls` gives the time for one call of three scalar functions with f64 input. It
+is the reference for a caller who wants no change when uncertain numbers are added to the library.
+
+- Method: 2,000,000 calls, the best of five timed runs, `std::time::Instant`, release profile, no
+  `simd`. The first input changes a little on each call, and `black_box` hides the values.
+- Setup: x86-64 with AVX2, rustc 1.100.1. The machine was not quiet; runs vary by about 30 percent.
+- Command: `cargo bench --offline --locked --bench plain_calls`. Each output line is the function
+  and the nanoseconds for each call.
+- `balance_point`: 11.33 ns
+- `degree_day_energy`: 14.49 ns
+- `hdd_met_office`: 8.08 ns

@@ -10,6 +10,7 @@
 //!     print_plain_api | sed -n 's/^@@ //p' > tests/data/plain_api.txt
 //! ```
 
+use core::fmt::Debug;
 use ricemath_energy_basic::daily::{
     cdd_double_triangle, cdd_single_triangle, hdd_double_triangle, hdd_single_triangle,
 };
@@ -30,7 +31,6 @@ use ricemath_energy_basic::{
     stack_pressure, superpose_flows, ua_from_energy, wind_pressure,
 };
 use std::collections::BTreeSet;
-use std::fmt::Debug;
 use std::io::Write;
 use std::path::Path;
 
@@ -65,15 +65,11 @@ macro_rules! pin {
 }
 
 /// The result lines of every public scalar function that takes numbers and returns one number.
-#[expect(
-    clippy::too_many_lines,
-    reason = "one flat table of calls, one line for each function"
-)]
 fn result_lines() -> Vec<String> {
     let mut o: Vec<String> = Vec::new();
     pin!(o, balance_point; (18.0, 500.0, 250.0), (20.0, 800.0, 300.0), (15.5, 300.0, 120.0));
     pin!(o, degree_day_energy; (250.0, 2500.0, 0.9), (300.0, 1800.0, 0.85), (120.0, 3000.0, 0.95));
-    pin!(o, ua_from_energy; (500000.0, 2500.0, 0.9), (800000.0, 1800.0, 0.85), (300000.0, 3000.0, 0.95));
+    pin!(o, ua_from_energy; (500_000.0, 2500.0, 0.9), (800_000.0, 1800.0, 0.85), (300_000.0, 3000.0, 0.95));
     pin!(o, hdd_single_triangle; (2.0, 12.0, 15.5), (8.0, 20.0, 15.5), (14.0, 24.0, 15.5));
     pin!(o, cdd_single_triangle; (2.0, 12.0, 15.5), (8.0, 20.0, 15.5), (14.0, 24.0, 15.5));
     pin!(o, hdd_double_triangle; (2.0, 12.0, 4.0, 15.5), (8.0, 20.0, 9.0, 15.5), (14.0, 24.0, 13.0, 15.5));
