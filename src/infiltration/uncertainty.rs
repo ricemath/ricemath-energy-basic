@@ -394,7 +394,7 @@ fn run<T: Float, const N: usize>(
                 }
             });
     let point = [a, b, c, d, e, f, h].map(Float::to_f64);
-    let mut g = gradient(kind, point, value.to_f64());
+    let mut g = gradient(kind, point);
     if kind == 0 && b.abs().to_f64() <= 2.0 * u.get(1).copied().unwrap_or(0.0) {
         let mut other = g;
         other[1] = -other[1];
@@ -416,11 +416,19 @@ fn run<T: Float, const N: usize>(
     )
 }
 
-fn gradient(kind: usize, p: [f64; 7], value: f64) -> [f64; 7] {
+fn gradient(kind: usize, p: [f64; 7]) -> [f64; 7] {
     let [a, b, c, d, e, _, _] = p;
+    let value = if kind == 3 {
+        libm::log1p((a - b) / (b - c)) / d
+    } else {
+        a / ((b - c) * d)
+    };
     match kind {
         0 => {
             let root = libm::sqrt(d * b.abs() + e * c * c);
+            if a == 0.0 {
+                return [root, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+            }
             if root == 0.0 {
                 return [
                     0.0,
