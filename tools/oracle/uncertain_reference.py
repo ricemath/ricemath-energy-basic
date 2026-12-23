@@ -6,7 +6,6 @@ Run from the repository root with python3 tools/oracle/uncertain_reference.py.
 
 from collections.abc import Iterator, Sequence
 from pathlib import Path
-from typing import Any
 
 import mpmath as mp
 
@@ -86,20 +85,20 @@ def tracer_formula(name: str, x: Sequence[mp.mpf]) -> mp.mpf:
     return a / ((b - c) * d)
 
 
-def erbs(t: Any, sigma: Any, base: Any, days: Any, sign: int) -> Any:
+def erbs(t: mp.mpf, sigma: mp.mpf, base: mp.mpf, days: mp.mpf, sign: int) -> mp.mpf:
     """Erbs monthly degree days: the softplus form of the branches in spec/monthly.yaml."""
     h = sign * (base - t) / (sigma * mp.sqrt(days))
     a = mp.mpf("3.396")
     return sigma * days * mp.sqrt(days) * mp.log(1 + mp.exp(a * h)) / a
 
 
-def hitchin(t: Any, base: Any, k: Any, days: Any, sign: int) -> Any:
+def hitchin(t: mp.mpf, base: mp.mpf, k: mp.mpf, days: mp.mpf, sign: int) -> mp.mpf:
     """Hitchin monthly degree days: days * x / (1 - exp(-k x)), x = sign * (base - t)."""
     x = sign * (base - t)
     return days * x / (1 - mp.exp(-k * x))
 
 
-def gain(index: int, *x: Any) -> Any:
+def gain(index: int, *x: mp.mpf) -> mp.mpf:
     """ISO 13790 gain split: air, surface and mass parts."""
     pi, ps, af, am, at, hw, hs = x
     rest = (1 - af) * pi + ps
