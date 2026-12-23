@@ -53,6 +53,8 @@ pub(crate) struct Seam<const N: usize> {
     pub decider: [f64; N],
     pub value: f64,
     pub step: f64,
+    /// Both sides have an unbounded slope at the seam (a cusp): within 2 standard deviations no linear spread is right.
+    pub cusp: bool,
 }
 /// Gradient of one output in f64.
 pub(crate) enum Slope<const N: usize> {
@@ -97,6 +99,17 @@ pub(crate) fn drive<T: Float, const N: usize>(
                 let g = s.sides.get(side).copied().unwrap_or([f64::NAN; N]);
                 return finish(value, g, u, &l, warning, full);
             }
+            let mut pick = 0;
+            let mut top = -1.0;
+            for (i, (d, u)) in s.decider.iter().zip(u).enumerate() {
+                if (d * u).abs() > top {
+                    top = (d * u).abs();
+                    pick = i;
+                }
+            }
+            if s.cusp {
+                return Err(no_slope(names.get(pick).copied().unwrap_or("")));
+            }
             for g in &s.sides {
                 for (x, (name, u)) in g.iter().zip(names.iter().zip(u)) {
                     if !x.is_finite() && u > 0.0 {
@@ -125,14 +138,6 @@ pub(crate) fn drive<T: Float, const N: usize>(
                 .copied()
                 .unwrap_or([f64::NAN; N])
                 .map(|x| x * scale);
-            let mut pick = 0;
-            let mut top = -1.0;
-            for (i, (d, u)) in s.decider.iter().zip(u).enumerate() {
-                if (d * u).abs() > top {
-                    top = (d * u).abs();
-                    pick = i;
-                }
-            }
             if warning.is_none() {
                 warning = names.get(pick).copied().and_then(near);
             }

@@ -299,6 +299,7 @@ fn erbs_parts<const S: i32>(v: &[f64; 4]) -> ([Lim; 4], Slope<4>) {
         decider: [-c, -h / sigma, c, -h / (2.0 * days)],
         value: h,
         step: 0.0,
+        cusp: false,
     });
     ([Lim::FREE, Lim::POS, Lim::FREE, Lim::POS], slope)
 }
@@ -346,6 +347,7 @@ fn hitchin_parts<const S: i32>(v: &[f64; 4]) -> ([Lim; 4], Slope<4>) {
         decider: [-s, s, 0.0, 0.0],
         value: x,
         step: 0.0,
+        cusp: false,
     });
     ([Lim::FREE, Lim::FREE, Lim::POS, Lim::POS], slope)
 }

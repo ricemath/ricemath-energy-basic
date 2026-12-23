@@ -657,6 +657,7 @@ fn parts_power_law_flow(v: &[f64; 3]) -> ([Lim; 3], Slope<3>) {
         decider: [0.0, 0.0, 1.0],
         value: dp,
         step: 0.0,
+        cusp: n < 1.0 && c != 0.0,
     });
     (
         [Lim::NONNEG, Lim::between(0.0, true, 1.0, false), Lim::FREE],
