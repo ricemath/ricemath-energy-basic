@@ -353,7 +353,7 @@ cargo run --offline --locked $J --quiet -p ricemath-energy-basic-wasm --example 
 RICEMATH_ENERGY_BASIC_LIB="$PWD/target/release/libricemath_energy_basic_capi.so" dotnet target/csharp/bin/EnergyBasic.Tests/debug/EnergyBasic.Tests.dll target/csharp/reference.tsv capi/include/ricemath_energybasic.h csharp/README.md
 
 step "C library: header names equal the exported symbols"
-sed -n 's/.*[ *]\(rm_energybasic_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_energybasic.h | sort > target/capi/header.names
+sed -n 's/.*[ *]\(rm_energybasic_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_energybasic.h capi/include/ricemath_energybasic_uncertain.h | sort > target/capi/header.names
 nm -g --defined-only target/release/libricemath_energy_basic_capi.a 2>/dev/null | awk '$2 == "T" && $3 ~ /^rm_energybasic_/ { print $3 }' | sort > target/capi/symbols.names
 test -s target/capi/header.names
 diff -u target/capi/header.names target/capi/symbols.names
