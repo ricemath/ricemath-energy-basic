@@ -1,0 +1,7 @@
+gate: a missing gprbuild fails the Ada build step
+
+The Ada build step printed SKIPPED when gprbuild was missing. It now fails and names the
+tool, as the Ada test step already did. The gate prerequisite regression test now expects
+8 skips and no gprbuild or AUnit skip.
+
+Co-Authored-By: Claude Haiku 5.5 <noreply@anthropic.com>
