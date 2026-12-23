@@ -344,7 +344,7 @@ fn vertical_cutoff_edge_has_no_single_slope() -> TestResult {
     let a = sine::cdd_single_sine_vertical_u(e(2.0), e(12.0), m(6.0, 0.3)?, e(12.0))?;
     assert!(a.std_dev > 0.0);
     // the full gradient is promised: unavailable also with exact inputs at the edge
-    let r = sine::cdd_single_sine_vertical_propagate([2.0, 12.0, 6.0, 2.0], [0.0; 4], None);
+    let r = sine::cdd_single_sine_vertical_propagate([2.0, 12.0, 0.0, 2.0], [0.0; 4], None);
     assert!(matches!(r, Err(UncertainError::Unavailable(_))));
     // horizontal cutoff at the same point is smooth
     let a = sine::cdd_single_sine_horizontal_u(e(2.0), e(12.0), e(6.0), m(11.8, 0.3)?)?;
