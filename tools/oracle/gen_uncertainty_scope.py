@@ -172,7 +172,9 @@ NOTES = {
         "At base = t_max both first derivatives are zero. Linear uncertainty is zero "
         "for uncertainty of base alone; cross-seam sampling still has a positive "
         "quadratic spread. The double-triangle and reflected heating edge behave the "
-        "same way. "
+        "same way. These are smooth joins: the first-order std_dev is 0 there although "
+        "the real spread is a little above 0; _u gives the near_limit warning within "
+        "2 standard deviations. "
     ),
     "power_law_flow": (
         "dp = 0: the value is c * sign(dp) * |dp|^n; step 0; for n < 1 both slopes are "

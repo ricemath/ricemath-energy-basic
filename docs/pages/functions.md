@@ -463,7 +463,8 @@ The `_propagate` forms accept arrays in plain argument order and an optional cor
 and return the full gradient. All uncertainty calculations use f64; f32 nominal values keep the
 plain f32 result bits. No function in these three groups has a jump on its valid domain.
 A missing finite slope makes the single output unavailable. At smooth zero-slope joins,
-first-order uncertainty can be zero even though sampling has a nonzero spread.
+the first-order std_dev is 0 at such a join although the real spread is a little above 0;
+within 2 standard deviations of it, `_u` gives the near_limit warning that names the input.
 ### balance_point_u
 
 **In plain words:** Carries input uncertainties through `balance_point`.
