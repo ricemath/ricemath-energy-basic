@@ -104,9 +104,6 @@ pub use infiltration::{
     enhanced_flow_propagate, enhanced_flow_u, sherman_grimsrud_flow_propagate,
     sherman_grimsrud_flow_u,
 };
-pub use uncertain::{
-    Field, Measured, Propagated, Unavailable, Uncertain, UncertainError, Warning, WarningKind,
-};
 
 #[cfg(test)]
 mod tests {

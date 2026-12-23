@@ -1561,6 +1561,39 @@ Not in this language: balance_point_batch, degree_day_energy_batch, ua_from_ener
 
 See [uncertain input examples](docs/pages/functions.md#uncertain-inputs).
 
+- [`balance_point_u`](#balance_point_u): returns the value and standard deviation.
+- [`balance_point_propagate`](#balance_point_propagate): returns the value and standard deviation with its complete gradient.
+- [`degree_day_energy_u`](#degree_day_energy_u): returns the value and standard deviation.
+- [`degree_day_energy_propagate`](#degree_day_energy_propagate): returns the value and standard deviation with its complete gradient.
+- [`ua_from_energy_u`](#ua_from_energy_u): returns the value and standard deviation.
+- [`ua_from_energy_propagate`](#ua_from_energy_propagate): returns the value and standard deviation with its complete gradient.
+- [`hdd_single_triangle_u`](#hdd_single_triangle_u): returns the value and standard deviation.
+- [`hdd_single_triangle_propagate`](#hdd_single_triangle_propagate): returns the value and standard deviation with its complete gradient.
+- [`cdd_single_triangle_u`](#cdd_single_triangle_u): returns the value and standard deviation.
+- [`cdd_single_triangle_propagate`](#cdd_single_triangle_propagate): returns the value and standard deviation with its complete gradient.
+- [`hdd_double_triangle_u`](#hdd_double_triangle_u): returns the value and standard deviation.
+- [`hdd_double_triangle_propagate`](#hdd_double_triangle_propagate): returns the value and standard deviation with its complete gradient.
+- [`cdd_double_triangle_u`](#cdd_double_triangle_u): returns the value and standard deviation.
+- [`cdd_double_triangle_propagate`](#cdd_double_triangle_propagate): returns the value and standard deviation with its complete gradient.
+- [`hdd_mean_u`](#hdd_mean_u): returns the value and standard deviation.
+- [`hdd_mean_propagate`](#hdd_mean_propagate): returns the value and standard deviation with its complete gradient.
+- [`cdd_mean_u`](#cdd_mean_u): returns the value and standard deviation.
+- [`cdd_mean_propagate`](#cdd_mean_propagate): returns the value and standard deviation with its complete gradient.
+- [`hdd_met_office_u`](#hdd_met_office_u): returns the value and standard deviation.
+- [`hdd_met_office_propagate`](#hdd_met_office_propagate): returns the value and standard deviation with its complete gradient.
+- [`cdd_met_office_u`](#cdd_met_office_u): returns the value and standard deviation.
+- [`cdd_met_office_propagate`](#cdd_met_office_propagate): returns the value and standard deviation with its complete gradient.
+- [`sherman_grimsrud_flow_u`](#sherman_grimsrud_flow_u): returns the value and standard deviation.
+- [`sherman_grimsrud_flow_propagate`](#sherman_grimsrud_flow_propagate): returns the value and standard deviation with its complete gradient.
+- [`enhanced_flow_u`](#enhanced_flow_u): returns the value and standard deviation.
+- [`enhanced_flow_propagate`](#enhanced_flow_propagate): returns the value and standard deviation with its complete gradient.
+- [`air_changes_per_hour_u`](#air_changes_per_hour_u): returns the value and standard deviation.
+- [`air_changes_per_hour_propagate`](#air_changes_per_hour_propagate): returns the value and standard deviation with its complete gradient.
+- [`ach_from_decay_u`](#ach_from_decay_u): returns the value and standard deviation.
+- [`ach_from_decay_propagate`](#ach_from_decay_propagate): returns the value and standard deviation with its complete gradient.
+- [`ach_from_constant_injection_u`](#ach_from_constant_injection_u): returns the value and standard deviation.
+- [`ach_from_constant_injection_propagate`](#ach_from_constant_injection_propagate): returns the value and standard deviation with its complete gradient.
+
 ### balance_point_u
 
 **In plain words:** Carries input uncertainties through `balance_point`.

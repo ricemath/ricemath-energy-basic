@@ -419,7 +419,7 @@ type Propagator<const N: usize> =
         [f64; N],
         [f64; N],
         Option<[[f64; N]; N]>,
-    ) -> Result<ricemath_energy_basic::Propagated<f64, N>, UncertainError>;
+    ) -> Result<ricemath_energy_basic::uncertain::Propagated<f64, N>, UncertainError>;
 fn check_limits<const N: usize>(
     call: Propagator<N>,
     values: [f64; N],

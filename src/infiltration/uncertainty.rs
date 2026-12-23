@@ -518,7 +518,7 @@ fn enhanced_gradient(point: [f64; 7]) -> [f64; 7] {
     } else {
         f * f * 2.0 * b * libm::pow(h * d, 4.0 * b - 1.0) / norm
     };
-    let g = [
+    [
         norm,
         a * exponent,
         a * dt,
@@ -526,8 +526,7 @@ fn enhanced_gradient(point: [f64; 7]) -> [f64; 7] {
         a * s * p,
         a * w * q,
         a * wind_slope * d,
-    ];
-    g
+    ]
 }
 fn flow_warning<const N: usize>(
     kind: usize,
