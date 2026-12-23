@@ -243,11 +243,11 @@ The batch functions are in the Rust library only. Each takes slices and writes o
 **Method:** Each lane calls `air_changes_per_hour` in order, in chunks of at most 64 lanes.
 
 ### batch_kernel
-**In plain words:** Tells you which kernel the batch functions run.
+**In plain words:** Tells you which kernel the batch functions run: `scalar`, `avx2` or `neon`.
 **Inputs:** None.
-**Result:** The text `scalar` in this version.
+**Result:** `scalar` when the `simd` feature is disabled or no supported SIMD kernel is available; `neon` when the `simd` feature is enabled and available on AArch64; `avx2` when the `simd` feature is enabled and available on another supported architecture.
 **It fails when:** It does not fail.
-**Method:** It returns a fixed name.
+**Method:** It reports the available SIMD kernel when the `simd` feature is enabled, or `scalar` otherwise.
 
 ## Blower-door fit
 
