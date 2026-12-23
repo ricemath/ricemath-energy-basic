@@ -1,6 +1,8 @@
 //! Given measured inputs, verify nominal bits, exact derivatives, correlations and corners.
 use ricemath_energy_basic::uncertain::{Measured, UncertainError};
-use ricemath_energy_basic::{Float, balance, daily, infiltration, iso13790, monthly, power_law};
+use ricemath_energy_basic::{
+    Float, balance, daily, infiltration, iso13790, monthly, power_law, rc1, sine,
+};
 type TestResult = Result<(), Box<dyn core::error::Error>>;
 fn close(actual: f64, expected: f64) {
     assert!(
@@ -170,6 +172,19 @@ fn reference_derivatives_and_deviations() -> TestResult {
             "wind_pressure_at_height" => replay!(power_law::wind_pressure_at_height_propagate),
             "power_law_flow" => replay!(power_law::power_law_flow_propagate),
             "leakage_area" => replay!(power_law::leakage_area_propagate),
+            "superpose_flows" => replay!(power_law::superpose_flows_propagate),
+            "rc1_time_constant" => replay!(rc1::rc1_time_constant_propagate),
+            "rc1_steady" => replay!(rc1::rc1_steady_propagate),
+            "rc1_step" => replay!(rc1::rc1_step_propagate),
+            "rc1_heat_for_setpoint" => replay!(rc1::rc1_heat_for_setpoint_propagate),
+            "hdd_single_sine" => replay!(sine::hdd_single_sine_propagate),
+            "cdd_single_sine" => replay!(sine::cdd_single_sine_propagate),
+            "hdd_double_sine" => replay!(sine::hdd_double_sine_propagate),
+            "cdd_double_sine" => replay!(sine::cdd_double_sine_propagate),
+            "cdd_single_sine_horizontal" => replay!(sine::cdd_single_sine_horizontal_propagate),
+            "cdd_single_sine_vertical" => replay!(sine::cdd_single_sine_vertical_propagate),
+            "cdd_double_sine_horizontal" => replay!(sine::cdd_double_sine_horizontal_propagate),
+            "cdd_double_sine_vertical" => replay!(sine::cdd_double_sine_vertical_propagate),
             "iso13790_gain_split_air" => {
                 let p = iso13790::iso13790_gain_split_propagate(
                     values.try_into().map_err(|_| "values length")?,
@@ -199,6 +214,7 @@ fn reference_derivatives_and_deviations() -> TestResult {
             }
             _ => return Err("unknown function".into()),
         };
+        eprintln!("{name}");
         for (g, wanted) in gradient.into_iter().zip(expected) {
             close(g, wanted);
         }
