@@ -6,6 +6,7 @@ Each release below is in a package registry. The date is the day of the release.
 
 Changes after the last release. These parts are in this repository only. They are in no package registry. Build them from a checkout:
 
+- Tests and docs: `tests/plain_api_unchanged.rs` pins the plain signatures and result bits; `docs/uncertainty-scope.md` lists the functions, limits and seams for uncertain numbers; bench `plain_calls`. No library change.
 - Ada: native `Neutral_Level` and `Stack_Flows` for Float and Long_Float, with checked inputs and per-opening flows.
 - Rust batch functions: optional `simd` selects AVX2 at run time on x86-64 with `std`.
   ARM64 uses NEON with or without `std`. Results keep the scalar bits.

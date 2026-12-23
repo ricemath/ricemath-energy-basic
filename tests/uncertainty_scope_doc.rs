@@ -52,7 +52,8 @@ fn each_public_function_is_in_the_table_with_scope_or_reason() -> Result<(), Str
             Some(r) => {
                 let scope = r.get(2).copied().unwrap_or("");
                 let reason = r.get(3).copied().unwrap_or("");
-                if scope != "yes" && !(scope == "no" && !reason.is_empty()) {
+                let ok = scope == "yes" || (scope == "no" && !reason.is_empty());
+                if !ok {
                     bad.push(format!("{name}: needs yes, or no with a reason"));
                 }
             }
