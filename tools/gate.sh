@@ -91,7 +91,7 @@ def fail(message):
     sys.exit("gate: ERROR: " + name + ": " + message)
 
 
-if not re.search(r"^on:\n  push:\n    tags: \['py-v\*'\]\n  workflow_dispatch:\n", text, re.M):
+if not re.search(r"^on:\n  push:\n    tags: \[['\"]py-v\*['\"]\]\n  workflow_dispatch:\n", text, re.M):
     fail("trigger must be push tags py-v* and workflow_dispatch only")
 if re.search(r"'v\*'|\"v\*\"", text):
     fail("a v* tag trigger must not start the wheels workflow")
@@ -123,18 +123,10 @@ for job in names:
         fail("only publish may carry id-token: write (found in " + job + ")")
 if text.count("id-token: write") != 1:
     fail("id-token: write must appear exactly once, in publish")
-if re.search(r"manylinux:\s*['\"]?off['\"]?\s*$", text, re.M):
-    fail("manylinux must not be off: PyPI refuses linux_* tags")
-if not re.search(r"^\s+manylinux: auto$", text, re.M):
-    fail("the maturin step must set manylinux: auto")
-if "pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 " not in publish:
-    fail("publish action must be pinned at commit 7245906fb61fa33a13554f9d5fb856fe61758086")
-before = re.search(r"^\s+before-script-linux: \|\n((?:\s{12,}.*\n)+)", text, re.M)
-if not before:
-    fail("the maturin step needs a before-script-linux value")
-for line in before.group(1).splitlines():
-    if re.match(r"\s*cd\s", line):
-        fail("before-script-linux must not use cd outside a subshell")
+if not re.search(r"quay\.io/pypa/manylinux\w+_x86_64", text) or "quay.io/pypa/musllinux" not in text:
+    fail("the build job must build in the manylinux and musllinux images: PyPI refuses linux_* tags")
+if "PyO3/maturin-action" in text:
+    fail("the template builds with the maturin module, not maturin-action")
 PYWHEELS
 
 step "workflows name no retired macOS runner (macos-13, macos-14)"

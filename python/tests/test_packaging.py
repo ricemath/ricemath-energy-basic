@@ -22,11 +22,12 @@ def test_pyproject_maturin_and_wheel_contents() -> None:
 
 
 def test_wheels_workflow_maturin_no_publish() -> None:
-    """Given wheels.yml, it builds with maturin-action, has no publish step and no secret."""
+    """Given wheels.yml, it builds with maturin, has no publish step and no secret."""
     whole = (ROOT / ".github/workflows/wheels.yml").read_text(encoding="utf-8")
     # The build job is the text before the separate tag-only publish job.
     text = whole.split("\n  publish:\n")[0]
-    assert "PyO3/maturin-action@e83996d129638aa358a18fbd1dfb82f0b0fb5d3b" in text
+    assert '"$py/python" -m maturin build --release --locked --out ../wheelhouse' in text
+    assert text.count("-m maturin build --release --locked --out ../wheelhouse") == 2
     assert "pypa/cibuildwheel" not in text
     assert "gh-action-pypi-publish" not in text
     assert "secrets." not in text
@@ -35,9 +36,13 @@ def test_wheels_workflow_maturin_no_publish() -> None:
     assert platforms == [
         "linux-x86_64",
         "linux-aarch64",
+        "linux-i686",
+        "musllinux-x86_64",
+        "musllinux-aarch64",
         "macos-x86_64",
         "macos-arm64",
-        "windows-amd64",
+        "windows-x64",
+        "windows-arm64",
     ]
 
 
