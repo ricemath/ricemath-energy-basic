@@ -8,7 +8,8 @@ from collections.abc import Iterator, Sequence
 from pathlib import Path
 
 import mpmath as mp
-from mpmath import mpf as Mpf
+
+Mpf = mp.mpf
 
 mp.mp.dps = 50
 ROOT = Path(__file__).resolve().parents[2]
