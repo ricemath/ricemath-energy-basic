@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <AssemblyName>EnergyBasic.Tests</AssemblyName>
+    <RootNamespace>EnergyBasic.Tests</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../src/RiceMath.EnergyBasic.csproj" />
+  </ItemGroup>
+</Project>
