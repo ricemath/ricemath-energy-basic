@@ -2758,3 +2758,7 @@ hdd_single_sine_f32 4.08098793
 error code=513 kind=1 name=invalid_input position=1 field=t_max reason=must be at least t_min
 error code=257 kind=1 name=invalid_input position=0 field=c_air reason=must be finite and greater than 0
 ```
+
+## Optional uncertainty header
+
+`capi/include/ricemath_energybasic_uncertain.h` is optional; the plain header is unchanged. It defines `rm_measured`, `rm_measured_out`, `rm_measured_f32` and `rm_measured_out_f32`, each under its own guard (`RM_MEASURED_DEFINED` and the like), so headers of several libraries can be included in any order. Read `note` of an output as follows: 0 is nothing to report; otherwise `note = kind + 256 * (input position + 1)`. Kind 1 is `near_limit`; kind 2 is `unavailable` (value and std_dev are NaN). Kind alone is a seam with no named input. A call with a note returns status 0. `rm_energybasic_note_text(note)` returns static text.
