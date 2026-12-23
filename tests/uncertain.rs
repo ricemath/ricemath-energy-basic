@@ -1,6 +1,6 @@
 //! Given measured inputs, verify nominal bits, exact derivatives, correlations and corners.
 use ricemath_energy_basic::uncertain::{Measured, UncertainError};
-use ricemath_energy_basic::{Float, balance, daily, infiltration};
+use ricemath_energy_basic::{Float, balance, daily, infiltration, iso13790, monthly, power_law};
 type TestResult = Result<(), Box<dyn core::error::Error>>;
 fn close(actual: f64, expected: f64) {
     assert!(
@@ -111,6 +111,10 @@ fn tracer_plain_bits() -> TestResult {
     Ok(())
 }
 #[test]
+#[expect(
+    clippy::too_many_lines,
+    reason = "one replay loop over every reference row"
+)]
 fn reference_derivatives_and_deviations() -> TestResult {
     for line in include_str!("data/uncertain_reference.tsv")
         .lines()
@@ -153,6 +157,45 @@ fn reference_derivatives_and_deviations() -> TestResult {
             "ach_from_decay" => replay!(infiltration::ach_from_decay_propagate),
             "ach_from_constant_injection" => {
                 replay!(infiltration::ach_from_constant_injection_propagate)
+            }
+            "hdd_monthly_erbs" => replay!(monthly::hdd_monthly_erbs_propagate),
+            "cdd_monthly_erbs" => replay!(monthly::cdd_monthly_erbs_propagate),
+            "hdd_monthly_hitchin" => replay!(monthly::hdd_monthly_hitchin_propagate),
+            "cdd_monthly_hitchin" => replay!(monthly::cdd_monthly_hitchin_propagate),
+            "stack_pressure" => replay!(power_law::stack_pressure_propagate),
+            "wind_pressure" => replay!(power_law::wind_pressure_propagate),
+            "wind_speed_power_law" => replay!(power_law::wind_speed_power_law_propagate),
+            "wind_speed_log_law" => replay!(power_law::wind_speed_log_law_propagate),
+            "wind_speed_site" => replay!(power_law::wind_speed_site_propagate),
+            "wind_pressure_at_height" => replay!(power_law::wind_pressure_at_height_propagate),
+            "power_law_flow" => replay!(power_law::power_law_flow_propagate),
+            "leakage_area" => replay!(power_law::leakage_area_propagate),
+            "iso13790_gain_split_air" => {
+                let p = iso13790::iso13790_gain_split_propagate(
+                    values.try_into().map_err(|_| "values length")?,
+                    u.try_into().map_err(|_| "std_dev length")?,
+                    None,
+                )?;
+                let p = p[0];
+                (p.gradient.to_vec(), p.output.std_dev)
+            }
+            "iso13790_gain_split_surface" => {
+                let p = iso13790::iso13790_gain_split_propagate(
+                    values.try_into().map_err(|_| "values length")?,
+                    u.try_into().map_err(|_| "std_dev length")?,
+                    None,
+                )?;
+                let p = p[1];
+                (p.gradient.to_vec(), p.output.std_dev)
+            }
+            "iso13790_gain_split_mass" => {
+                let p = iso13790::iso13790_gain_split_propagate(
+                    values.try_into().map_err(|_| "values length")?,
+                    u.try_into().map_err(|_| "std_dev length")?,
+                    None,
+                )?;
+                let p = p[2];
+                (p.gradient.to_vec(), p.output.std_dev)
             }
             _ => return Err("unknown function".into()),
         };

@@ -50,6 +50,7 @@ mod batch;
 mod error;
 mod float;
 mod kinds;
+mod propagate;
 
 pub mod balance;
 pub mod daily;

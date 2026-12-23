@@ -2,4 +2,7 @@
 # cppcheck-suppress / //nolint: markers. This list only shrinks. A new exception adds its line
 # in the same change (tools/lint/check_lints.py rule R4 compares it).
 src/float.rs 1
+src/iso13790/uncertainty.rs 1
 src/lib.rs 1
+tests/uncertain.rs 1
+tests/uncertain_part2.rs 1
