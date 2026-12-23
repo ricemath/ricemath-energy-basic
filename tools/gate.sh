@@ -536,11 +536,8 @@ export RICEMATH_ADA_OBJ="$PWD/target/ada"
 ada_have() { command -v "$1" >/dev/null 2>&1; }
 
 step "Ada: build with warnings as errors (ada/)"
-if ada_have gprbuild; then
-  gprbuild -p -q -P ada/ricemath_energy_basic.gpr
-else
-  echo "SKIPPED: gprbuild is missing; Ada build"
-fi
+ada_have gprbuild || fail "required tool gprbuild is missing; Ada build cannot run"
+gprbuild -p -q -P ada/ricemath_energy_basic.gpr
 
 step "Ada: gnatformat --check"
 if ada_have gnatformat; then
