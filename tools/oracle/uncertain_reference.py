@@ -231,6 +231,11 @@ def samples() -> Iterator[tuple[str, Sequence[int | str]]]:
     yield "leakage_area", [".01", ".65", 4, "1.2", ".6"]
     for part in ("air", "surface", "mass"):
         yield f"iso13790_gain_split_{part}", [100, 200, ".5", 80, 100, 10, "3.45"]
+    yield from samples_part3()
+
+
+def samples_part3() -> Iterator[tuple[str, Sequence[int | str]]]:
+    """Interior samples of the superposition, first-order room and sine functions."""
     yield "superpose_flows", [".02", ".03", ".65", ".1"]
     yield "superpose_flows", [".02", ".03", 1, "-.2"]
     yield "rc1_time_constant", [".01", 1000000]
