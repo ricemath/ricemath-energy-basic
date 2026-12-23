@@ -343,6 +343,15 @@ python3 -I java/check_pom.py
 grep -q "tags: \['v\*'\]" .github/workflows/maven.yml || fail "maven.yml must publish only on a v* tag"
 if grep -Eq '^\s*(-\s*)?uses:\s+ricemath/' .github/workflows/maven.yml; then fail "maven.yml must not use a ricemath workflow"; fi
 
+step "C#: build with no package source, format check, header coverage, replay and threads"
+require_tool dotnet
+mkdir -p target/csharp
+dotnet build csharp/tests/EnergyBasic.Tests.csproj --nologo -v q
+dotnet format csharp/src/RiceMath.EnergyBasic.csproj --verify-no-changes --no-restore
+dotnet format csharp/tests/EnergyBasic.Tests.csproj --verify-no-changes --no-restore
+cargo run --offline --locked $J --quiet -p ricemath-energy-basic-wasm --example fixture_results -- --x24 > target/csharp/reference.tsv
+RICEMATH_ENERGY_BASIC_LIB="$PWD/target/release/libricemath_energy_basic_capi.so" dotnet target/csharp/bin/EnergyBasic.Tests/debug/EnergyBasic.Tests.dll target/csharp/reference.tsv capi/include/ricemath_energybasic.h csharp/README.md
+
 step "C library: header names equal the exported symbols"
 sed -n 's/.*[ *]\(rm_energybasic_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_energybasic.h | sort > target/capi/header.names
 nm -g --defined-only target/release/libricemath_energy_basic_capi.a 2>/dev/null | awk '$2 == "T" && $3 ~ /^rm_energybasic_/ { print $3 }' | sort > target/capi/symbols.names
