@@ -4,7 +4,10 @@
     <AssemblyName>EnergyBasic.Tests</AssemblyName>
     <RootNamespace>EnergyBasic.Tests</RootNamespace>
   </PropertyGroup>
-  <ItemGroup>
+  <ItemGroup Condition="'$(UsePackage)' == 'true'">
+    <PackageReference Include="RiceMath.EnergyBasic" Version="$(Version)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UsePackage)' != 'true'">
     <ProjectReference Include="../src/RiceMath.EnergyBasic.csproj" />
   </ItemGroup>
 </Project>
