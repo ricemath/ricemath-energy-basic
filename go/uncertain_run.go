@@ -8,6 +8,8 @@ type spec[T Float] struct {
 	names []string
 	// lower marks inputs with a lower limit of zero (nonzero) or no limit (0).
 	lower []int
+	// limits gives the explicit allowed interval of an input, nil for none; it replaces lower.
+	limits []*Range
 	plain func(v []T) (T, error)
 	grad  func(x []float64) []float64
 }
@@ -28,8 +30,11 @@ func (s spec[T]) run(values, std []T, corr [][]T) (Result[T], error) {
 		in[i] = Input[T]{Name: s.names[i], Measured: Measured[T]{Value: values[i], StdDev: std[i]}}
 		x[i] = float64(values[i])
 		// Two deviations reaching zero warn, also at equality, so a positive value uses an open end.
-		if s.lower[i] != 0 {
+		if s.lower != nil && s.lower[i] != 0 {
 			in[i].Range = &Range{Lo: 0, Hi: math.Inf(1), LoOpen: x[i] > 0}
+		}
+		if s.limits != nil && s.limits[i] != nil {
+			in[i].Range = s.limits[i]
 		}
 	}
 	g := s.grad(x)
