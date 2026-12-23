@@ -163,18 +163,9 @@ func Propagate[T Float](in []Input[T], correlation [][]T, outs []Output[T]) ([]R
 	if err != nil {
 		return nil, err
 	}
-	var warning *Warning
-	for i, x := range in {
-		if x.Range == nil {
-			continue
-		}
-		v := float64(x.Measured.Value)
-		if !x.Range.contains(v) {
-			return nil, &InvalidInputError{Name: x.Name, Reason: "must be within its allowed range"}
-		}
-		if u[i] > 0 && warning == nil && x.Range.leaves(v, u[i]) {
-			warning = nearLimit(x.Name)
-		}
+	warning, err := checkRanges(in, u)
+	if err != nil {
+		return nil, err
 	}
 	names := make([]string, n)
 	for i, x := range in {
@@ -192,18 +183,13 @@ func Propagate[T Float](in []Input[T], correlation [][]T, outs []Output[T]) ([]R
 			if w2 == nil {
 				w2 = w
 			}
-			sd := deviation(g, u, l)
-			if math.IsNaN(sd) || math.IsInf(sd, 0) {
-				err = &UnavailableError{Reason: "output standard deviation is not finite"}
-			} else {
-				out := make([]T, n)
-				for i := range g {
-					out[i] = T(g[i])
-				}
-				res[k] = Result[T]{Value: o.Value, StdDev: T(sd), Gradient: out, Warning: w2}
+			r, e := usable(o, g, u, l, w2)
+			if e == nil {
+				res[k] = r
 				available++
 				continue
 			}
+			err = e
 		}
 		if err == nil {
 			err = &UnavailableError{Reason: "output has no gradient"}
@@ -222,6 +208,35 @@ func Propagate[T Float](in []Input[T], correlation [][]T, outs []Output[T]) ([]R
 		return res, res[0].Err
 	}
 	return res, nil
+}
+
+func checkRanges[T Float](in []Input[T], u []float64) (*Warning, error) {
+	var warning *Warning
+	for i, x := range in {
+		if x.Range == nil {
+			continue
+		}
+		v := float64(x.Measured.Value)
+		if !x.Range.contains(v) {
+			return nil, &InvalidInputError{Name: x.Name, Reason: "must be within its allowed range"}
+		}
+		if u[i] > 0 && warning == nil && x.Range.leaves(v, u[i]) {
+			warning = nearLimit(x.Name)
+		}
+	}
+	return warning, nil
+}
+
+func usable[T Float](o Output[T], g, u []float64, l [][]float64, w *Warning) (Result[T], error) {
+	sd := deviation(g, u, l)
+	if math.IsNaN(sd) || math.IsInf(sd, 0) {
+		return Result[T]{}, &UnavailableError{Reason: "output standard deviation is not finite"}
+	}
+	out := make([]T, len(g))
+	for i := range g {
+		out[i] = T(g[i])
+	}
+	return Result[T]{Value: o.Value, StdDev: T(sd), Gradient: out, Warning: w}, nil
 }
 
 func finiteGradient(g, u []float64, names []string) error {
@@ -278,19 +293,9 @@ func outputGradient[T Float](o Output[T], u []float64, l [][]float64, names []st
 	if len(near) == 0 {
 		return toF64(o.Branch(sides), n), nil, nil
 	}
-	var best []float64
-	width := -1.0
-	for mask := 0; mask < 1<<len(near); mask++ {
-		for j, k := range near {
-			sides[k] = mask >> j & 1
-		}
-		g := toF64(o.Branch(sides), n)
-		if err := finiteGradient(g, u, names); err != nil {
-			return nil, nil, err
-		}
-		if w := deviation(g, u, l); w > width {
-			width, best = w, g
-		}
+	best, width, err := widestSide(o, sides, near, u, l, names)
+	if err != nil {
+		return nil, nil, err
 	}
 	if step > 0.01*width {
 		return nil, nil, &UnavailableError{Reason: "output jumps across a formula seam"}
@@ -305,6 +310,24 @@ func outputGradient[T Float](o Output[T], u []float64, l [][]float64, names []st
 	return best, warning, nil
 }
 
+func widestSide[T Float](o Output[T], sides, near []int, u []float64, l [][]float64, names []string) ([]float64, float64, error) {
+	var best []float64
+	width := -1.0
+	for mask := 0; mask < 1<<len(near); mask++ {
+		for j, k := range near {
+			sides[k] = mask >> j & 1
+		}
+		g := toF64(o.Branch(sides), len(u))
+		if err := finiteGradient(g, u, names); err != nil {
+			return nil, 0, err
+		}
+		if w := deviation(g, u, l); w > width {
+			width, best = w, g
+		}
+	}
+	return best, width, nil
+}
+
 func widest(d, u []float64) int {
 	pick, top := 0, -1.0
 	for i := range d {
@@ -317,6 +340,14 @@ func widest(d, u []float64) int {
 
 // factor validates the correlation matrix and returns its lower Cholesky factor; nil gives identity.
 func factor[T Float](r [][]T, n int) ([][]float64, error) {
+	a, err := corrMatrix(r, n)
+	if err != nil {
+		return nil, err
+	}
+	return cholesky(a)
+}
+
+func corrMatrix[T Float](r [][]T, n int) ([][]float64, error) {
 	bad := func(reason string) error { return &BadCorrelationError{Reason: reason} }
 	a := make([][]float64, n)
 	for i := range a {
@@ -341,6 +372,12 @@ func factor[T Float](r [][]T, n int) ([][]float64, error) {
 			}
 		}
 	}
+	return a, nil
+}
+
+func cholesky(a [][]float64) ([][]float64, error) {
+	bad := func(reason string) error { return &BadCorrelationError{Reason: reason} }
+	n := len(a)
 	const tol = 64 * 0x1p-52
 	l := make([][]float64, n)
 	for i := range l {
