@@ -119,6 +119,9 @@ Notes:
 
 - `hdd_monthly_erbs`: in units of sigma * days^(3/2); one unit of h is one sigma * sqrt(days).
 - `hdd_monthly_hitchin`: k = 0.4; the exact value at x = 0 is days / k.
+- `sherman_grimsrud_flow`: abs(dt) changes side at dt = 0; a zero radicand can have an infinite slope. Exact inactive inputs do not contribute to uncertainty.
+- `enhanced_flow`: abs(dt) changes side at dt = 0; powers can have infinite edge slopes, and the zero stack/wind norm has direction-dependent slopes.
+- `cdd_single_triangle`: At base = t_max both first derivatives are zero. Linear uncertainty is zero for uncertainty of base alone; cross-seam sampling still has a positive quadratic spread. The double-triangle and reflected heating edge behave the same way.
 - `power_law_flow`: dp = 0: the value is c * sign(dp) * |dp|^n; step 0; for n < 1 both slopes are infinite (a cusp), for n = 1 both are c. Corner by the rule.
 - `cdd_monthly_erbs` and `cdd_monthly_hitchin` are the mirror of the heating functions.
 - `hdd_double_triangle`, `cdd_double_triangle`, `hdd_double_sine`,
@@ -132,7 +135,7 @@ Notes:
 found in `src/`
   (search for `if`, `max`, `min`, `clamp`, `match` outside input checks), so they
 are smooth on the
-  valid inputs. Exceptions to check later: `superpose_flows` (checked error at a
+  interior of their valid inputs. See the infiltration exceptions above. Exceptions to check later: `superpose_flows` (checked error at a
 negative sum) and
   `iso13790_gain_split` (not read in this row).
 

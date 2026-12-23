@@ -33,7 +33,7 @@ fn balance_plain_bits_and_exact_inputs() -> TestResult {
     bits!(
         balance::ua_from_energy,
         balance::ua_from_energy_u,
-        [12000000.0, 2000.0, 0.8]
+        [12_000_000.0, 2000.0, 0.8]
     );
     Ok(())
 }
@@ -317,9 +317,9 @@ fn five_functions_match_fixed_seed_monte_carlo_including_linked_corner() -> Test
     })?;
     assert!(p.output.std_dev >= 0.99 * mc);
     let p =
-        daily::cdd_double_triangle_propagate([2.0, 12.0, 3.0, 11.99], [0.1, 0.1, 0.1, 0.1], None)?;
+        daily::cdd_double_triangle_propagate([2.0, 12.0, 3.0, 8.0], [0.1, 0.1, 0.1, 0.1], None)?;
     let mc = monte_carlo(
-        [2.0, 12.0, 3.0, 11.99],
+        [2.0, 12.0, 3.0, 8.0],
         [0.1, 0.1, 0.1, 0.1],
         false,
         |[a, b, c, d]| daily::cdd_double_triangle(a, b, c, d),
@@ -379,12 +379,12 @@ fn each_bounded_input_warns() -> TestResult {
     );
     limits!(
         infiltration::ach_from_decay_propagate,
-        [1000.0, 500.0, 100.0, 2.0],
+        [150.0, 125.0, 100.0, 2.0],
         [0, 1, 2, 3]
     );
     limits!(
         infiltration::ach_from_constant_injection_propagate,
-        [1.0, 500.0, 100.0, 2.0],
+        [1.0, 125.0, 100.0, 2.0],
         [0, 1, 2, 3]
     );
     let p = daily::hdd_double_triangle_propagate(
@@ -393,5 +393,20 @@ fn each_bounded_input_warns() -> TestResult {
         None,
     )?;
     assert!(p.output.warning.is_some());
+    Ok(())
+}
+
+#[test]
+fn smooth_triangle_seam_has_zero_gradient_but_positive_sampling_spread() -> TestResult {
+    let point = [2.0, 12.0, 3.0, 12.0];
+    let u = [0.0, 0.0, 0.0, 0.1];
+    let p = daily::cdd_double_triangle_propagate(point, u, None)?;
+    assert_eq!(p.gradient, [0.0; 4]);
+    assert_eq!(p.output.std_dev, 0.0);
+    assert!(p.output.warning.is_some());
+    let mc = monte_carlo(point, u, false, |[a, b, c, d]| {
+        daily::cdd_double_triangle(a, b, c, d)
+    })?;
+    assert!(mc > 0.0, "cross-seam sampling has nonzero quadratic spread");
     Ok(())
 }

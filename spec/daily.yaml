@@ -34,3 +34,11 @@ validation:
     what: "hdd - cdd = base - mean in both methods; the four cases join without a jump (rows at base = t_min, t_max, mean and one ulp beside them); f32 agrees with f64; the input checks come first, in order"
     test: tests/daily.rs
 types: [f32, f64]
+
+uncertainty:
+  forms: "hdd_single_triangle_u, hdd_single_triangle_propagate, cdd_single_triangle_u, cdd_single_triangle_propagate, hdd_double_triangle_u, hdd_double_triangle_propagate, cdd_double_triangle_u, cdd_double_triangle_propagate, hdd_mean_u, hdd_mean_propagate, cdd_mean_u, cdd_mean_propagate, hdd_met_office_u, hdd_met_office_propagate, cdd_met_office_u, cdd_met_office_propagate"
+  method: "exact analytic derivatives; covariance via PSD Cholesky factor; maximum whole-side variance at corners"
+  precision: "f64 derivatives and standard deviations; nominal values retain plain-call bits"
+  reference: "tests/data/uncertain_reference.tsv, generated at 50 digits by tools/oracle/uncertain_reference.py"
+  tolerance: "relative 1e-9 plus absolute 1e-12 for zero derivatives"
+  tests: "tests/uncertain.rs"
