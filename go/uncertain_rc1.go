@@ -20,24 +20,37 @@ func rc1Response(r, c, dt float64) (float64, [3]float64) {
 func rc1Spec[T Float](kind int) spec[T] {
 	switch kind {
 	case 0:
-		return spec[T]{[]string{"r", "c"}, nil, []*Range{limPos, limPos},
+		return spec[T]{
+			[]string{"r", "c"},
+			nil,
+			[]*Range{limPos, limPos},
 			func(v []T) (T, error) { return Rc1TimeConstant(v[0], v[1]) },
-			func(x []float64) []float64 { return []float64{x[1], x[0]} }}
+			func(x []float64) []float64 { return []float64{x[1], x[0]} },
+		}
 	case 1:
-		return spec[T]{[]string{"r", "t_out", "q"}, nil, []*Range{limPos, nil, nil},
+		return spec[T]{
+			[]string{"r", "t_out", "q"},
+			nil,
+			[]*Range{limPos, nil, nil},
 			func(v []T) (T, error) { return Rc1Steady(v[0], v[1], v[2]) },
-			func(x []float64) []float64 { return []float64{x[2], 1, x[0]} }}
+			func(x []float64) []float64 { return []float64{x[2], 1, x[0]} },
+		}
 	case 2:
-		return spec[T]{[]string{"r", "c", "dt", "t0", "t_out", "q"}, nil,
+		return spec[T]{
+			[]string{"r", "c", "dt", "t0", "t_out", "q"},
+			nil,
 			[]*Range{limPos, limPos, limNonNeg, nil, nil, nil},
 			func(v []T) (T, error) { return Rc1Step(v[0], v[1], v[2], v[3], v[4], v[5]) },
 			func(x []float64) []float64 {
 				e, d := rc1Response(x[0], x[1], x[2])
 				swing := x[4] + x[0]*x[5] - x[3]
 				return []float64{swing*d[0] + e*x[5], swing * d[1], swing * d[2], 1 - e, e, x[0] * e}
-			}}
+			},
+		}
 	}
-	return spec[T]{[]string{"r", "c", "dt", "t0", "t_out", "t_set"}, nil,
+	return spec[T]{
+		[]string{"r", "c", "dt", "t0", "t_out", "t_set"},
+		nil,
 		[]*Range{limPos, limPos, limPos, nil, nil, nil},
 		func(v []T) (T, error) { return Rc1HeatForSetpoint(v[0], v[1], v[2], v[3], v[4], v[5]) },
 		func(x []float64) []float64 {
@@ -45,7 +58,8 @@ func rc1Spec[T Float](kind int) spec[T] {
 			out := ((x[3] + (x[5]-x[3])/e) - x[4]) / x[0]
 			de := -(x[5] - x[3]) / (e * e * x[0])
 			return []float64{-out/x[0] + de*d[0], de * d[1], de * d[2], (1 - 1/e) / x[0], -1 / x[0], 1 / (e * x[0])}
-		}}
+		},
+	}
 }
 
 // Rc1TimeConstantU propagates the standard deviations of r and c through Rc1TimeConstant.
