@@ -349,7 +349,7 @@ fn run<T: Float, const N: usize>(
     correlation: Option<[[T; N]; N]>,
     full: bool,
 ) -> Result<Propagated<T, N>, UncertainError> {
-    use crate::uncertain::{deviation, finish, near, prepare, unavailable};
+    use crate::uncertain::{deviation, finish, near, prepare};
     let [a, b, c, d, e, f, h] = core::array::from_fn(|i| values.get(i).copied().unwrap_or(T::ZERO));
     let (value, names, bounded) = match kind {
         0 => (
@@ -394,7 +394,7 @@ fn run<T: Float, const N: usize>(
                 }
             });
     let point = [a, b, c, d, e, f, h].map(Float::to_f64);
-    let [a, b, c, d, _, _, _] = point;
+    let [a, b, c, _, _, _, _] = point;
     let mut g = gradient(kind, point, value.to_f64());
     if kind == 0 && b.abs().to_f64() <= 2.0 * u.get(1).copied().unwrap_or(0.0) {
         let mut other = g;
@@ -420,11 +420,6 @@ fn run<T: Float, const N: usize>(
             if input - c <= 2.0 * deviation(delta, u, &l) && deviation(delta, u, &l) > 0.0 {
                 warning = near(names.get(index).copied().unwrap_or("concentration"));
             }
-        }
-    }
-    for (i, v) in g.iter().enumerate().take(N) {
-        if !v.is_finite() && (full || u.get(i).copied().unwrap_or(0.0) > 0.0) {
-            return Err(unavailable(names.get(i).copied().unwrap_or("input")));
         }
     }
     finish(
