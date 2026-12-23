@@ -137,3 +137,22 @@ pub fn ua_from_energy_propagate<T: Float>(values: [T; 3], std_dev: [T; 3], corre
     run(2, values, std_dev, correlation, true)
 }
 
+fn run<T: Float, const N: usize>(kind: usize, values: [T; N], std_dev: [T; N], correlation: Option<[[T; N]; N]>, full: bool) -> Result<Propagated<T, N>, UncertainError> {
+    use crate::uncertain::{prepare, finish, near};
+    let [a,b,c] = core::array::from_fn(|i| values.get(i).copied().unwrap_or(T::ZERO));
+    let (value, names, bounded) = match kind {
+        0 => (super::balance_point(a,b,c)?, ["t_set","gains","ua"], [false,false,true]),
+        1 => (super::degree_day_energy(a,b,c)?, ["ua","degree_days","efficiency"], [true,true,true]),
+        _ => (super::ua_from_energy(a,b,c)?, ["energy","degree_days","efficiency"], [true,true,true]),
+    };
+    let names = core::array::from_fn(|i| names.get(i).copied().unwrap_or("input"));
+    let (u,l) = prepare(std_dev, names, correlation)?;
+    let [a,b,c] = [a,b,c].map(Float::to_f64);
+    let g = match kind {
+        0 => [1.0, -1.0/c, (b/c)/c],
+        1 => [24.0*b/c, 24.0*a/c, -(24.0*a*b/c)/c],
+        _ => [c/(24.0*b), -(a*c/(24.0*b))/b, a/(24.0*b)],
+    };
+    let warning = values.iter().zip(u).zip(bounded).zip(names).find_map(|(((v,u),bounded),name)| if bounded && u > 0.0 && v.to_f64() <= 2.0*u { near(name) } else { None });
+    finish(value, core::array::from_fn(|i| g.get(i).copied().unwrap_or(0.0)), u, &l, warning, full)
+}
