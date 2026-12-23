@@ -116,7 +116,6 @@ fn call64(f: Fun64, k: usize, v: &[f64], u: &[f64], r: Option<&[f64]>, grad: boo
 
 macro_rules! replay {
     ($(($name:literal, $f64:ident, $f32:ident, $n:literal, $k:literal, $rust:path)),* $(,)?) => {
-        #[expect(clippy::cast_possible_truncation, reason = "f32 inputs are the f64 rows rounded")]
         fn row(name: &str, v: &[f64], u: &[f64]) -> Option<(Out, Out, f64)> {
             match name {
                 $($name => {
@@ -124,8 +123,8 @@ macro_rules! replay {
                     let s64: [f64; $n] = u.try_into().ok()?;
                     let bits = $rust(a64, s64, None).ok()?;
                     let c = call64($f64, $k, v, u, None, true);
-                    let a32: Vec<f32> = v.iter().map(|x| *x as f32).collect();
-                    let s32: Vec<f32> = u.iter().map(|x| *x as f32).collect();
+                    let a32: Vec<f32> = v.iter().map(|x| <f32 as ricemath_energy_basic::Float>::from_f64(*x)).collect();
+                    let s32: Vec<f32> = u.iter().map(|x| <f32 as ricemath_energy_basic::Float>::from_f64(*x)).collect();
                     let mut o = ([0.0_f32; $k], [0.0_f32; $k], [0_i32; $k], vec![0.0_f32; $k * $n]);
                     // SAFETY: the buffers have the documented lengths.
                     let status = unsafe { $f32(a32.as_ptr(), s32.as_ptr(), null(), o.0.as_mut_ptr(), o.1.as_mut_ptr(), o.2.as_mut_ptr(), o.3.as_mut_ptr(), null_mut()) };
