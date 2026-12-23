@@ -393,104 +393,19 @@ fn run<T: Float, const N: usize>(
                     None
                 }
             });
-    let [a, b, c, d, e, f, h] = [a, b, c, d, e, f, h].map(Float::to_f64);
-    let mut g = [0.0; 7];
-    match kind {
-        0 => {
-            let rad = d * b.abs() + e * c * c;
-            let root = libm::sqrt(rad);
-            g = [
-                root,
-                a * d * b.signum() / (2.0 * root),
-                a * e * c / root,
-                a * b.abs() / (2.0 * root),
-                a * c * c / (2.0 * root),
-                0.0,
-                0.0,
-            ];
-            if rad == 0.0 {
-                g = [0.0, f64::NAN, f64::NAN, f64::NAN, f64::NAN, 0.0, 0.0];
-            }
-            let ub = u.get(1).copied().unwrap_or(0.0);
-            if ub > 0.0 && b.abs() <= 2.0 * ub && d > 0.0 {
-                if root == 0.0 {
-                    return Err(unavailable(
-                        "dt has no finite derivative at zero driving pressure",
-                    ));
-                }
-                warning = near("dt");
-                // Compare whole gradients for the two signs of dt.
-                let mut other = g;
-                other[1] = -other[1];
-                let x = core::array::from_fn(|i| g.get(i).copied().unwrap_or(0.0));
-                let y = core::array::from_fn(|i| other.get(i).copied().unwrap_or(0.0));
-                if deviation(y, u, &l) > deviation(x, u, &l) {
-                    g = other;
-                }
-            }
-        }
-        1 => {
-            let p = libm::pow(c.abs(), b);
-            let q = libm::pow(h * d, 2.0 * b);
-            let stack = a * e * p;
-            let wind = a * f * q;
-            let norm = libm::sqrt(stack * stack + wind * wind);
-            let s = stack / norm;
-            let w = wind / norm;
-            g = [
-                s * e * p + w * f * q,
-                s * stack * libm::log(c.abs()) + w * wind * 2.0 * libm::log(h * d),
-                s * a * e * b * libm::pow(c.abs(), b - 1.0) * c.signum(),
-                w * a * f * 2.0 * b * libm::pow(h * d, 2.0 * b - 1.0) * h,
-                s * a * p,
-                w * a * q,
-                w * a * f * 2.0 * b * libm::pow(h * d, 2.0 * b - 1.0) * d,
-            ];
-            if c == 0.0 && b > 0.5 && wind > 0.0 {
-                g[2] = 0.0;
-            }
-            if c == 0.0 && wind > 0.0 {
-                g[1] = w * wind * 2.0 * libm::log(h * d);
-            }
-            if h * d == 0.0 && stack > 0.0 {
-                g[1] = s * stack * libm::log(c.abs());
-                if b > 0.25 {
-                    g[3] = 0.0;
-                    g[6] = 0.0;
-                }
-            }
-            if a == 0.0 {
-                g[0] = libm::sqrt((e * p) * (e * p) + (f * q) * (f * q));
-            }
-            let uc = u.get(2).copied().unwrap_or(0.0);
-            if uc > 0.0 && c.abs() <= 2.0 * uc && e > 0.0 {
-                if b < 0.5 || (wind == 0.0 && b < 1.0) {
-                    return Err(unavailable("dt has no finite single derivative near zero"));
-                }
-                warning = near("dt");
-            }
-            let un = u.get(1).copied().unwrap_or(0.0);
-            if un > 0.0 && b + 2.0 * un >= 1.0 {
-                warning = near("n");
-            }
-        }
-        2 => {
-            g[0] = 3600.0 / b;
-            g[1] = -(3600.0 * a / b) / b;
-        }
-        3 => {
-            g[0] = 1.0 / ((a - c) * d);
-            g[1] = -1.0 / ((b - c) * d);
-            g[2] = (1.0 / (b - c) - 1.0 / (a - c)) / d;
-            g[3] = -value.to_f64() / d;
-        }
-        _ => {
-            g[0] = 1.0 / ((b - c) * d);
-            g[1] = -value.to_f64() / (b - c);
-            g[2] = value.to_f64() / (b - c);
-            g[3] = -value.to_f64() / d;
+    let point = [a, b, c, d, e, f, h].map(Float::to_f64);
+    let [a, b, c, d, _, _, _] = point;
+    let mut g = gradient(kind, point, value.to_f64());
+    if kind == 0 && b.abs().to_f64() <= 2.0 * u.get(1).copied().unwrap_or(0.0) {
+        let mut other = g;
+        other[1] = -other[1];
+        let first = core::array::from_fn(|i| g.get(i).copied().unwrap_or(0.0));
+        let second = core::array::from_fn(|i| other.get(i).copied().unwrap_or(0.0));
+        if deviation(second, u, &l) > deviation(first, u, &l) {
+            g = other;
         }
     }
+    warning = flow_warning(kind, point, u, &l, warning)?;
     if kind >= 3 {
         for i in 0..if kind == 3 { 2 } else { 1 } {
             let mut delta = [0.0; N];
@@ -520,4 +435,152 @@ fn run<T: Float, const N: usize>(
         warning,
         full,
     )
+}
+
+fn gradient(kind: usize, p: [f64; 7], value: f64) -> [f64; 7] {
+    let [a, b, c, d, e, _, _] = p;
+    match kind {
+        0 => {
+            let root = libm::sqrt(d * b.abs() + e * c * c);
+            if root == 0.0 {
+                return [
+                    0.0,
+                    if d > 0.0 { f64::NAN } else { 0.0 },
+                    a * libm::sqrt(e),
+                    if b.abs() > 0.0 { f64::NAN } else { 0.0 },
+                    if c > 0.0 { f64::NAN } else { 0.0 },
+                    0.0,
+                    0.0,
+                ];
+            }
+            [
+                root,
+                a * d * b.signum() / (2.0 * root),
+                a * e * c / root,
+                a * b.abs() / (2.0 * root),
+                a * c * c / (2.0 * root),
+                0.0,
+                0.0,
+            ]
+        }
+        1 => enhanced_gradient(p),
+        2 => [3600.0 / b, -(3600.0 * a / b) / b, 0.0, 0.0, 0.0, 0.0, 0.0],
+        3 => [
+            1.0 / ((a - c) * d),
+            -1.0 / ((b - c) * d),
+            (1.0 / (b - c) - 1.0 / (a - c)) / d,
+            -value / d,
+            0.0,
+            0.0,
+            0.0,
+        ],
+        _ => [
+            1.0 / ((b - c) * d),
+            -value / (b - c),
+            value / (b - c),
+            -value / d,
+            0.0,
+            0.0,
+            0.0,
+        ],
+    }
+}
+fn enhanced_gradient(point: [f64; 7]) -> [f64; 7] {
+    let [a, b, c, d, e, f, h] = point;
+    let p = libm::pow(c.abs(), b);
+    let q = libm::pow(h * d, 2.0 * b);
+    let stack = e * p;
+    let wind = f * q;
+    let norm = libm::hypot(stack, wind);
+    if norm == 0.0 {
+        return [
+            0.0,
+            f64::NAN,
+            f64::NAN,
+            f64::NAN,
+            f64::NAN,
+            f64::NAN,
+            f64::NAN,
+        ];
+    }
+    let s = stack / norm;
+    let w = wind / norm;
+    let exponent = if c == 0.0 {
+        0.0
+    } else {
+        s * stack * libm::log(c.abs())
+    } + if h * d == 0.0 {
+        0.0
+    } else {
+        2.0 * w * wind * libm::log(h * d)
+    };
+    let dt = if c == 0.0 && b > 0.5 && wind > 0.0 {
+        0.0
+    } else {
+        s * e * b * libm::pow(c.abs(), b - 1.0) * c.signum()
+    };
+    let wind_slope = if h * d == 0.0 && b > 0.25 && stack > 0.0 {
+        0.0
+    } else {
+        w * f * 2.0 * b * libm::pow(h * d, 2.0 * b - 1.0)
+    };
+    let mut g = [
+        norm,
+        a * exponent,
+        a * dt,
+        a * wind_slope * h,
+        a * s * p,
+        a * w * q,
+        a * wind_slope * d,
+    ];
+    if a == 0.0 {
+        g = [norm, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+    }
+    g
+}
+fn flow_warning<const N: usize>(
+    kind: usize,
+    point: [f64; 7],
+    u: [f64; N],
+    l: &[[f64; N]; N],
+    mut warning: Option<crate::uncertain::Warning>,
+) -> Result<Option<crate::uncertain::Warning>, UncertainError> {
+    use crate::uncertain::{deviation, near, unavailable};
+    let [a, b, c, d, e, f, h] = point;
+    if kind > 1 {
+        return Ok(warning);
+    }
+    let index = if kind == 0 { 1 } else { 2 };
+    let dt = if kind == 0 { b } else { c };
+    let udt = u.get(index).copied().unwrap_or(0.0);
+    if udt > 0.0 && dt.abs() <= 2.0 * udt {
+        if kind == 1 && e > 0.0 && (b < 0.5 || (f * h * d == 0.0 && b < 1.0)) {
+            return Err(unavailable("dt has no finite single derivative near zero"));
+        }
+        warning = near("dt");
+    }
+    if kind == 1 {
+        let un = u.get(1).copied().unwrap_or(0.0);
+        if un > 0.0 && b + 2.0 * un >= 1.0 {
+            warning = near("n");
+        }
+        let mut qs = [0.0; N];
+        let mut qw = [0.0; N];
+        if let Some(v) = qs.get_mut(4) {
+            *v = a * libm::pow(c.abs(), b);
+        }
+        if let Some(v) = qw.get_mut(5) {
+            *v = a * libm::pow(h * d, 2.0 * b);
+        }
+        let stack = a * e * libm::pow(c.abs(), b);
+        let wind = a * f * libm::pow(h * d, 2.0 * b);
+        let us = deviation(qs, u, l);
+        let uw = deviation(qw, u, l);
+        if us > 0.0 && uw > 0.0 && stack <= 2.0 * us && wind <= 2.0 * uw {
+            return Err(unavailable(
+                "c_stack and c_wind have direction-dependent slopes near zero flow",
+            ));
+        }
+    }
+    Ok(warning)
 }

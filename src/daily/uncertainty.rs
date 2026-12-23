@@ -547,7 +547,7 @@ fn run<T: Float, const N: usize>(
             let mut g = first;
             if double {
                 for (v, other) in g.iter_mut().zip(second) {
-                    *v = 0.5 * (*v + other);
+                    *v = 0.5 * *v + 0.5 * other;
                 }
             }
             let size = deviation(g, u, &l);
