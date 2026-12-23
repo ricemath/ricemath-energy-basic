@@ -395,9 +395,13 @@ fn run<T: Float, const N: usize>(
             });
     let point = [a, b, c, d, e, f, h].map(Float::to_f64);
     let mut g = gradient(kind, point);
-    if kind == 0 && b.abs().to_f64() <= 2.0 * u.get(1).copied().unwrap_or(0.0) {
+    let index = if kind == 0 { 1 } else { 2 };
+    let distance = point.get(index).copied().unwrap_or(0.0).abs();
+    if kind <= 1 && distance <= 2.0 * u.get(index).copied().unwrap_or(0.0) {
         let mut other = g;
-        other[1] = -other[1];
+        if let Some(v) = other.get_mut(index) {
+            *v = -*v;
+        }
         let first = core::array::from_fn(|i| g.get(i).copied().unwrap_or(0.0));
         let second = core::array::from_fn(|i| other.get(i).copied().unwrap_or(0.0));
         if deviation(second, u, &l) > deviation(first, u, &l) {
@@ -479,6 +483,9 @@ fn enhanced_gradient(point: [f64; 7]) -> [f64; 7] {
     let stack = e * p;
     let wind = f * q;
     let norm = libm::hypot(stack, wind);
+    if a == 0.0 {
+        return [norm, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
+    }
     if norm == 0.0 {
         return [
             0.0,
@@ -501,9 +508,17 @@ fn enhanced_gradient(point: [f64; 7]) -> [f64; 7] {
     } else {
         2.0 * w * wind * libm::log(h * d)
     };
-    let dt = e * e * b * libm::pow(c.abs(), 2.0 * b - 1.0) * c.signum() / norm;
-    let wind_slope = f * f * 2.0 * b * libm::pow(h * d, 4.0 * b - 1.0) / norm;
-    let mut g = [
+    let dt = if e == 0.0 {
+        0.0
+    } else {
+        e * e * b * libm::pow(c.abs(), 2.0 * b - 1.0) * c.signum() / norm
+    };
+    let wind_slope = if f == 0.0 {
+        0.0
+    } else {
+        f * f * 2.0 * b * libm::pow(h * d, 4.0 * b - 1.0) / norm
+    };
+    let g = [
         norm,
         a * exponent,
         a * dt,
@@ -512,9 +527,6 @@ fn enhanced_gradient(point: [f64; 7]) -> [f64; 7] {
         a * w * q,
         a * wind_slope * d,
     ];
-    if a == 0.0 {
-        g = [norm, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0];
-    }
     g
 }
 fn flow_warning<const N: usize>(
