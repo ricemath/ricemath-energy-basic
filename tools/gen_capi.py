@@ -230,6 +230,8 @@ def exports(source: str) -> list[str]:
             params.append("rm_energybasic_error_detail *detail")
             result.append(f"int32_t {function}({', '.join(params)});")
     fixed = re.findall(r'\bpub\s+(?:unsafe\s+)?extern\s+"C"\s+fn\s+(\w+)\s*\(', source)
+    # The note text function is declared in the optional uncertainty header only.
+    fixed = [name for name in fixed if name != "rm_energybasic_note_text"]
     require(len(fixed) == len(FIXED) and set(fixed) == set(FIXED), f"fixed exports: {fixed}")
     result.extend(FIXED[name] for name in fixed)
     return result
