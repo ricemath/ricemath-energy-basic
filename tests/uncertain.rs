@@ -1,33 +1,110 @@
-//! Given measured inputs, uncertainty preserves nominal bits and exposes exact gradients.
-use ricemath_energy_basic::balance::{balance_point_propagate, balance_point_u};
-use ricemath_energy_basic::uncertain::Measured;
-
-#[test]
-fn measured_balance_preserves_plain_value_and_full_gradient()
--> Result<(), Box<dyn std::error::Error>> {
-    let output = balance_point_u(
-        Measured::exact(21.0_f64),
-        Measured::new(600.0, 10.0)?,
-        Measured::new(200.0, 2.0)?,
-    )?;
-    assert_eq!(
-        output.value.to_bits(),
-        ricemath_energy_basic::balance_point(21.0_f64, 600.0, 200.0)?.to_bits()
-    );
-    let propagated = balance_point_propagate([21.0_f64, 600.0, 200.0], [0.0, 10.0, 2.0], None)?;
-    assert_eq!(propagated.gradient, [1.0, -0.005, 0.015]);
-    assert!((output.std_dev - 0.0034_f64.sqrt()).abs() < 1e-14);
-    Ok(())
-}
-
+//! Given measured inputs, verify nominal bits, exact derivatives, correlations and corners.
+use ricemath_energy_basic::uncertain::{Measured, UncertainError};
+use ricemath_energy_basic::{Float, balance, daily, infiltration};
+type TestResult = Result<(), Box<dyn std::error::Error>>;
 fn close(actual: f64, expected: f64) {
     assert!(
         (actual - expected).abs() <= 1e-12 + 1e-9 * expected.abs(),
         "{actual} != {expected}"
     );
 }
+macro_rules! bits {
+    ($plain:path, $uncertain:path, [$($v:expr),+]) => {{
+        let plain = $plain($($v),+)?;
+        let output = $uncertain($(Measured::exact($v)),+)?;
+        assert_eq!(plain.to_bits(), output.value.to_bits()); assert_eq!(output.std_dev,0.0);
+        let plain = $plain($(<f32 as Float>::from_f64($v)),+)?;
+        let output = $uncertain($(Measured::exact(<f32 as Float>::from_f64($v))),+)?;
+        assert_eq!(plain.to_bits(), output.value.to_bits()); assert_eq!(output.std_dev,0.0);
+    }};
+}
 #[test]
-fn reference_derivatives_and_deviations() -> Result<(), Box<dyn std::error::Error>> {
+fn balance_plain_bits_and_exact_inputs() -> TestResult {
+    bits!(
+        balance::balance_point,
+        balance::balance_point_u,
+        [21.0, 600.0, 200.0]
+    );
+    bits!(
+        balance::degree_day_energy,
+        balance::degree_day_energy_u,
+        [200.0, 2000.0, 0.8]
+    );
+    bits!(
+        balance::ua_from_energy,
+        balance::ua_from_energy_u,
+        [12000000.0, 2000.0, 0.8]
+    );
+    Ok(())
+}
+#[test]
+fn daily_plain_bits_and_exact_inputs() -> TestResult {
+    bits!(
+        daily::hdd_single_triangle,
+        daily::hdd_single_triangle_u,
+        [2.0, 12.0, 8.0]
+    );
+    bits!(
+        daily::cdd_single_triangle,
+        daily::cdd_single_triangle_u,
+        [2.0, 12.0, 8.0]
+    );
+    bits!(
+        daily::hdd_double_triangle,
+        daily::hdd_double_triangle_u,
+        [2.0, 12.0, 3.0, 8.0]
+    );
+    bits!(
+        daily::cdd_double_triangle,
+        daily::cdd_double_triangle_u,
+        [2.0, 12.0, 3.0, 8.0]
+    );
+    bits!(daily::hdd_mean, daily::hdd_mean_u, [2.0, 12.0, 8.0]);
+    bits!(daily::cdd_mean, daily::cdd_mean_u, [2.0, 12.0, 8.0]);
+    bits!(
+        daily::hdd_met_office,
+        daily::hdd_met_office_u,
+        [2.0, 12.0, 8.0]
+    );
+    bits!(
+        daily::cdd_met_office,
+        daily::cdd_met_office_u,
+        [2.0, 12.0, 8.0]
+    );
+    Ok(())
+}
+#[test]
+fn infiltration_plain_bits_and_exact_inputs() -> TestResult {
+    bits!(
+        infiltration::sherman_grimsrud_flow,
+        infiltration::sherman_grimsrud_flow_u,
+        [100.0, 16.0, 3.0, 1.0, 1.0]
+    );
+    bits!(
+        infiltration::enhanced_flow,
+        infiltration::enhanced_flow_u,
+        [0.05, 0.6, 16.0, 3.0, 1.0, 1.0, 0.8]
+    );
+    bits!(
+        infiltration::air_changes_per_hour,
+        infiltration::air_changes_per_hour_u,
+        [0.05, 360.0]
+    );
+    bits!(
+        infiltration::ach_from_decay,
+        infiltration::ach_from_decay_u,
+        [1000.0, 500.0, 100.0, 2.0]
+    );
+    bits!(
+        infiltration::ach_from_constant_injection,
+        infiltration::ach_from_constant_injection_u,
+        [0.01, 0.002, 0.0004, 360.0]
+    );
+    Ok(())
+}
+
+#[test]
+fn reference_derivatives_and_deviations() -> TestResult {
     for line in include_str!("data/uncertain_reference.tsv")
         .lines()
         .filter(|line| !line.starts_with('#'))
@@ -41,134 +118,34 @@ fn reference_derivatives_and_deviations() -> Result<(), Box<dyn std::error::Erro
         let u = parse(fields.next().ok_or("std_dev")?)?;
         let expected = parse(fields.next().ok_or("gradient")?)?;
         let deviation: f64 = fields.next().ok_or("deviation")?.parse()?;
+        macro_rules! replay {
+            ($f:path) => {{
+                let p = $f(
+                    values.try_into().map_err(|_| "values length")?,
+                    u.try_into().map_err(|_| "std_dev length")?,
+                    None,
+                )?;
+                (p.gradient.to_vec(), p.output.std_dev)
+            }};
+        }
         let (gradient, std_dev) = match name {
-            "balance_point" => {
-                let p = ricemath_energy_basic::balance::balance_point_propagate(
-                    values.try_into().map_err(|_| "values length")?,
-                    u.try_into().map_err(|_| "std_dev length")?,
-                    None,
-                )?;
-                (p.gradient.to_vec(), p.output.std_dev)
-            }
-            "degree_day_energy" => {
-                let p = ricemath_energy_basic::balance::degree_day_energy_propagate(
-                    values.try_into().map_err(|_| "values length")?,
-                    u.try_into().map_err(|_| "std_dev length")?,
-                    None,
-                )?;
-                (p.gradient.to_vec(), p.output.std_dev)
-            }
-            "ua_from_energy" => {
-                let p = ricemath_energy_basic::balance::ua_from_energy_propagate(
-                    values.try_into().map_err(|_| "values length")?,
-                    u.try_into().map_err(|_| "std_dev length")?,
-                    None,
-                )?;
-                (p.gradient.to_vec(), p.output.std_dev)
-            }
-            "hdd_single_triangle" => {
-                let p = ricemath_energy_basic::daily::hdd_single_triangle_propagate(
-                    values.try_into().map_err(|_| "values length")?,
-                    u.try_into().map_err(|_| "std_dev length")?,
-                    None,
-                )?;
-                (p.gradient.to_vec(), p.output.std_dev)
-            }
-            "cdd_single_triangle" => {
-                let p = ricemath_energy_basic::daily::cdd_single_triangle_propagate(
-                    values.try_into().map_err(|_| "values length")?,
-                    u.try_into().map_err(|_| "std_dev length")?,
-                    None,
-                )?;
-                (p.gradient.to_vec(), p.output.std_dev)
-            }
-            "hdd_double_triangle" => {
-                let p = ricemath_energy_basic::daily::hdd_double_triangle_propagate(
-                    values.try_into().map_err(|_| "values length")?,
-                    u.try_into().map_err(|_| "std_dev length")?,
-                    None,
-                )?;
-                (p.gradient.to_vec(), p.output.std_dev)
-            }
-            "cdd_double_triangle" => {
-                let p = ricemath_energy_basic::daily::cdd_double_triangle_propagate(
-                    values.try_into().map_err(|_| "values length")?,
-                    u.try_into().map_err(|_| "std_dev length")?,
-                    None,
-                )?;
-                (p.gradient.to_vec(), p.output.std_dev)
-            }
-            "hdd_mean" => {
-                let p = ricemath_energy_basic::daily::hdd_mean_propagate(
-                    values.try_into().map_err(|_| "values length")?,
-                    u.try_into().map_err(|_| "std_dev length")?,
-                    None,
-                )?;
-                (p.gradient.to_vec(), p.output.std_dev)
-            }
-            "cdd_mean" => {
-                let p = ricemath_energy_basic::daily::cdd_mean_propagate(
-                    values.try_into().map_err(|_| "values length")?,
-                    u.try_into().map_err(|_| "std_dev length")?,
-                    None,
-                )?;
-                (p.gradient.to_vec(), p.output.std_dev)
-            }
-            "hdd_met_office" => {
-                let p = ricemath_energy_basic::daily::hdd_met_office_propagate(
-                    values.try_into().map_err(|_| "values length")?,
-                    u.try_into().map_err(|_| "std_dev length")?,
-                    None,
-                )?;
-                (p.gradient.to_vec(), p.output.std_dev)
-            }
-            "cdd_met_office" => {
-                let p = ricemath_energy_basic::daily::cdd_met_office_propagate(
-                    values.try_into().map_err(|_| "values length")?,
-                    u.try_into().map_err(|_| "std_dev length")?,
-                    None,
-                )?;
-                (p.gradient.to_vec(), p.output.std_dev)
-            }
-            "sherman_grimsrud_flow" => {
-                let p = ricemath_energy_basic::infiltration::sherman_grimsrud_flow_propagate(
-                    values.try_into().map_err(|_| "values length")?,
-                    u.try_into().map_err(|_| "std_dev length")?,
-                    None,
-                )?;
-                (p.gradient.to_vec(), p.output.std_dev)
-            }
-            "enhanced_flow" => {
-                let p = ricemath_energy_basic::infiltration::enhanced_flow_propagate(
-                    values.try_into().map_err(|_| "values length")?,
-                    u.try_into().map_err(|_| "std_dev length")?,
-                    None,
-                )?;
-                (p.gradient.to_vec(), p.output.std_dev)
-            }
-            "air_changes_per_hour" => {
-                let p = ricemath_energy_basic::infiltration::air_changes_per_hour_propagate(
-                    values.try_into().map_err(|_| "values length")?,
-                    u.try_into().map_err(|_| "std_dev length")?,
-                    None,
-                )?;
-                (p.gradient.to_vec(), p.output.std_dev)
-            }
-            "ach_from_decay" => {
-                let p = ricemath_energy_basic::infiltration::ach_from_decay_propagate(
-                    values.try_into().map_err(|_| "values length")?,
-                    u.try_into().map_err(|_| "std_dev length")?,
-                    None,
-                )?;
-                (p.gradient.to_vec(), p.output.std_dev)
-            }
+            "balance_point" => replay!(balance::balance_point_propagate),
+            "degree_day_energy" => replay!(balance::degree_day_energy_propagate),
+            "ua_from_energy" => replay!(balance::ua_from_energy_propagate),
+            "hdd_single_triangle" => replay!(daily::hdd_single_triangle_propagate),
+            "cdd_single_triangle" => replay!(daily::cdd_single_triangle_propagate),
+            "hdd_double_triangle" => replay!(daily::hdd_double_triangle_propagate),
+            "cdd_double_triangle" => replay!(daily::cdd_double_triangle_propagate),
+            "hdd_mean" => replay!(daily::hdd_mean_propagate),
+            "cdd_mean" => replay!(daily::cdd_mean_propagate),
+            "hdd_met_office" => replay!(daily::hdd_met_office_propagate),
+            "cdd_met_office" => replay!(daily::cdd_met_office_propagate),
+            "sherman_grimsrud_flow" => replay!(infiltration::sherman_grimsrud_flow_propagate),
+            "enhanced_flow" => replay!(infiltration::enhanced_flow_propagate),
+            "air_changes_per_hour" => replay!(infiltration::air_changes_per_hour_propagate),
+            "ach_from_decay" => replay!(infiltration::ach_from_decay_propagate),
             "ach_from_constant_injection" => {
-                let p = ricemath_energy_basic::infiltration::ach_from_constant_injection_propagate(
-                    values.try_into().map_err(|_| "values length")?,
-                    u.try_into().map_err(|_| "std_dev length")?,
-                    None,
-                )?;
-                (p.gradient.to_vec(), p.output.std_dev)
+                replay!(infiltration::ach_from_constant_injection_propagate)
             }
             _ => return Err("unknown function".into()),
         };
@@ -179,314 +156,104 @@ fn reference_derivatives_and_deviations() -> Result<(), Box<dyn std::error::Erro
     }
     Ok(())
 }
-
 #[test]
-fn balance_plain_bits_and_exact_inputs() -> Result<(), Box<dyn std::error::Error>> {
-    let plain = ricemath_energy_basic::balance::balance_point(21.0_f32, 600.0_f32, 200.0_f32)?;
-    let output = ricemath_energy_basic::balance::balance_point_u(
-        Measured::exact(21.0_f32),
-        Measured::exact(600.0_f32),
-        Measured::exact(200.0_f32),
+fn measurement_validation_and_display() -> TestResult {
+    for bad in [-1.0, f64::INFINITY, f64::NAN] {
+        assert!(matches!(
+            Measured::new(1.0, bad),
+            Err(UncertainError::BadStdDev { input: "" })
+        ));
+    }
+    assert!(Measured::new(f64::NAN, 0.0).is_ok());
+    let p = balance::balance_point_u(
+        Measured::exact(20.0),
+        Measured::exact(1.0),
+        Measured::new(1.0, 0.6)?,
     )?;
-    assert_eq!(plain.to_bits(), output.value.to_bits());
-    assert_eq!(output.std_dev, 0.0);
-    let plain = ricemath_energy_basic::balance::balance_point(21.0_f64, 600.0_f64, 200.0_f64)?;
-    let output = ricemath_energy_basic::balance::balance_point_u(
-        Measured::exact(21.0_f64),
-        Measured::exact(600.0_f64),
-        Measured::exact(200.0_f64),
-    )?;
-    assert_eq!(plain.to_bits(), output.value.to_bits());
-    assert_eq!(output.std_dev, 0.0);
-    let plain = ricemath_energy_basic::balance::degree_day_energy(200.0_f32, 2000.0_f32, 0.8_f32)?;
-    let output = ricemath_energy_basic::balance::degree_day_energy_u(
-        Measured::exact(200.0_f32),
-        Measured::exact(2000.0_f32),
-        Measured::exact(0.8_f32),
-    )?;
-    assert_eq!(plain.to_bits(), output.value.to_bits());
-    assert_eq!(output.std_dev, 0.0);
-    let plain = ricemath_energy_basic::balance::degree_day_energy(200.0_f64, 2000.0_f64, 0.8_f64)?;
-    let output = ricemath_energy_basic::balance::degree_day_energy_u(
-        Measured::exact(200.0_f64),
-        Measured::exact(2000.0_f64),
-        Measured::exact(0.8_f64),
-    )?;
-    assert_eq!(plain.to_bits(), output.value.to_bits());
-    assert_eq!(output.std_dev, 0.0);
-    let plain =
-        ricemath_energy_basic::balance::ua_from_energy(12000000.0_f32, 2000.0_f32, 0.8_f32)?;
-    let output = ricemath_energy_basic::balance::ua_from_energy_u(
-        Measured::exact(12000000.0_f32),
-        Measured::exact(2000.0_f32),
-        Measured::exact(0.8_f32),
-    )?;
-    assert_eq!(plain.to_bits(), output.value.to_bits());
-    assert_eq!(output.std_dev, 0.0);
-    let plain =
-        ricemath_energy_basic::balance::ua_from_energy(12000000.0_f64, 2000.0_f64, 0.8_f64)?;
-    let output = ricemath_energy_basic::balance::ua_from_energy_u(
-        Measured::exact(12000000.0_f64),
-        Measured::exact(2000.0_f64),
-        Measured::exact(0.8_f64),
-    )?;
-    assert_eq!(plain.to_bits(), output.value.to_bits());
-    assert_eq!(output.std_dev, 0.0);
+    assert!(p.to_string().contains("warning: near_limit: ua"));
+    assert!(matches!(
+        balance::balance_point_propagate([20.0, 1.0, 1.0], [0.0, -1.0, 0.0], None),
+        Err(UncertainError::BadStdDev { input: "gains" })
+    ));
     Ok(())
 }
-
 #[test]
-fn daily_plain_bits_and_exact_inputs() -> Result<(), Box<dyn std::error::Error>> {
-    let plain = ricemath_energy_basic::daily::hdd_single_triangle(2.0_f32, 12.0_f32, 8.0_f32)?;
-    let output = ricemath_energy_basic::daily::hdd_single_triangle_u(
-        Measured::exact(2.0_f32),
-        Measured::exact(12.0_f32),
-        Measured::exact(8.0_f32),
+fn correlations_validate_and_preserve_exact_cancellation() -> TestResult {
+    let values = [20.0, 1.0, 1.0];
+    let u = [1.0, 1.0, 0.0];
+    let p = balance::balance_point_propagate(
+        values,
+        u,
+        Some([[1.0, 1.0, 0.0], [1.0, 1.0, 0.0], [0.0, 0.0, 1.0]]),
     )?;
-    assert_eq!(plain.to_bits(), output.value.to_bits());
-    assert_eq!(output.std_dev, 0.0);
-    let plain = ricemath_energy_basic::daily::hdd_single_triangle(2.0_f64, 12.0_f64, 8.0_f64)?;
-    let output = ricemath_energy_basic::daily::hdd_single_triangle_u(
-        Measured::exact(2.0_f64),
-        Measured::exact(12.0_f64),
-        Measured::exact(8.0_f64),
-    )?;
-    assert_eq!(plain.to_bits(), output.value.to_bits());
-    assert_eq!(output.std_dev, 0.0);
-    let plain = ricemath_energy_basic::daily::cdd_single_triangle(2.0_f32, 12.0_f32, 8.0_f32)?;
-    let output = ricemath_energy_basic::daily::cdd_single_triangle_u(
-        Measured::exact(2.0_f32),
-        Measured::exact(12.0_f32),
-        Measured::exact(8.0_f32),
-    )?;
-    assert_eq!(plain.to_bits(), output.value.to_bits());
-    assert_eq!(output.std_dev, 0.0);
-    let plain = ricemath_energy_basic::daily::cdd_single_triangle(2.0_f64, 12.0_f64, 8.0_f64)?;
-    let output = ricemath_energy_basic::daily::cdd_single_triangle_u(
-        Measured::exact(2.0_f64),
-        Measured::exact(12.0_f64),
-        Measured::exact(8.0_f64),
-    )?;
-    assert_eq!(plain.to_bits(), output.value.to_bits());
-    assert_eq!(output.std_dev, 0.0);
-    let plain =
-        ricemath_energy_basic::daily::hdd_double_triangle(2.0_f32, 12.0_f32, 3.0_f32, 8.0_f32)?;
-    let output = ricemath_energy_basic::daily::hdd_double_triangle_u(
-        Measured::exact(2.0_f32),
-        Measured::exact(12.0_f32),
-        Measured::exact(3.0_f32),
-        Measured::exact(8.0_f32),
-    )?;
-    assert_eq!(plain.to_bits(), output.value.to_bits());
-    assert_eq!(output.std_dev, 0.0);
-    let plain =
-        ricemath_energy_basic::daily::hdd_double_triangle(2.0_f64, 12.0_f64, 3.0_f64, 8.0_f64)?;
-    let output = ricemath_energy_basic::daily::hdd_double_triangle_u(
-        Measured::exact(2.0_f64),
-        Measured::exact(12.0_f64),
-        Measured::exact(3.0_f64),
-        Measured::exact(8.0_f64),
-    )?;
-    assert_eq!(plain.to_bits(), output.value.to_bits());
-    assert_eq!(output.std_dev, 0.0);
-    let plain =
-        ricemath_energy_basic::daily::cdd_double_triangle(2.0_f32, 12.0_f32, 3.0_f32, 8.0_f32)?;
-    let output = ricemath_energy_basic::daily::cdd_double_triangle_u(
-        Measured::exact(2.0_f32),
-        Measured::exact(12.0_f32),
-        Measured::exact(3.0_f32),
-        Measured::exact(8.0_f32),
-    )?;
-    assert_eq!(plain.to_bits(), output.value.to_bits());
-    assert_eq!(output.std_dev, 0.0);
-    let plain =
-        ricemath_energy_basic::daily::cdd_double_triangle(2.0_f64, 12.0_f64, 3.0_f64, 8.0_f64)?;
-    let output = ricemath_energy_basic::daily::cdd_double_triangle_u(
-        Measured::exact(2.0_f64),
-        Measured::exact(12.0_f64),
-        Measured::exact(3.0_f64),
-        Measured::exact(8.0_f64),
-    )?;
-    assert_eq!(plain.to_bits(), output.value.to_bits());
-    assert_eq!(output.std_dev, 0.0);
-    let plain = ricemath_energy_basic::daily::hdd_mean(2.0_f32, 12.0_f32, 8.0_f32)?;
-    let output = ricemath_energy_basic::daily::hdd_mean_u(
-        Measured::exact(2.0_f32),
-        Measured::exact(12.0_f32),
-        Measured::exact(8.0_f32),
-    )?;
-    assert_eq!(plain.to_bits(), output.value.to_bits());
-    assert_eq!(output.std_dev, 0.0);
-    let plain = ricemath_energy_basic::daily::hdd_mean(2.0_f64, 12.0_f64, 8.0_f64)?;
-    let output = ricemath_energy_basic::daily::hdd_mean_u(
-        Measured::exact(2.0_f64),
-        Measured::exact(12.0_f64),
-        Measured::exact(8.0_f64),
-    )?;
-    assert_eq!(plain.to_bits(), output.value.to_bits());
-    assert_eq!(output.std_dev, 0.0);
-    let plain = ricemath_energy_basic::daily::cdd_mean(2.0_f32, 12.0_f32, 8.0_f32)?;
-    let output = ricemath_energy_basic::daily::cdd_mean_u(
-        Measured::exact(2.0_f32),
-        Measured::exact(12.0_f32),
-        Measured::exact(8.0_f32),
-    )?;
-    assert_eq!(plain.to_bits(), output.value.to_bits());
-    assert_eq!(output.std_dev, 0.0);
-    let plain = ricemath_energy_basic::daily::cdd_mean(2.0_f64, 12.0_f64, 8.0_f64)?;
-    let output = ricemath_energy_basic::daily::cdd_mean_u(
-        Measured::exact(2.0_f64),
-        Measured::exact(12.0_f64),
-        Measured::exact(8.0_f64),
-    )?;
-    assert_eq!(plain.to_bits(), output.value.to_bits());
-    assert_eq!(output.std_dev, 0.0);
-    let plain = ricemath_energy_basic::daily::hdd_met_office(2.0_f32, 12.0_f32, 8.0_f32)?;
-    let output = ricemath_energy_basic::daily::hdd_met_office_u(
-        Measured::exact(2.0_f32),
-        Measured::exact(12.0_f32),
-        Measured::exact(8.0_f32),
-    )?;
-    assert_eq!(plain.to_bits(), output.value.to_bits());
-    assert_eq!(output.std_dev, 0.0);
-    let plain = ricemath_energy_basic::daily::hdd_met_office(2.0_f64, 12.0_f64, 8.0_f64)?;
-    let output = ricemath_energy_basic::daily::hdd_met_office_u(
-        Measured::exact(2.0_f64),
-        Measured::exact(12.0_f64),
-        Measured::exact(8.0_f64),
-    )?;
-    assert_eq!(plain.to_bits(), output.value.to_bits());
-    assert_eq!(output.std_dev, 0.0);
-    let plain = ricemath_energy_basic::daily::cdd_met_office(2.0_f32, 12.0_f32, 8.0_f32)?;
-    let output = ricemath_energy_basic::daily::cdd_met_office_u(
-        Measured::exact(2.0_f32),
-        Measured::exact(12.0_f32),
-        Measured::exact(8.0_f32),
-    )?;
-    assert_eq!(plain.to_bits(), output.value.to_bits());
-    assert_eq!(output.std_dev, 0.0);
-    let plain = ricemath_energy_basic::daily::cdd_met_office(2.0_f64, 12.0_f64, 8.0_f64)?;
-    let output = ricemath_energy_basic::daily::cdd_met_office_u(
-        Measured::exact(2.0_f64),
-        Measured::exact(12.0_f64),
-        Measured::exact(8.0_f64),
-    )?;
-    assert_eq!(plain.to_bits(), output.value.to_bits());
-    assert_eq!(output.std_dev, 0.0);
+    assert_eq!(p.output.std_dev, 0.0);
+    for r in [
+        [[1.0, 0.2, 0.0], [0.1, 1.0, 0.0], [0.0, 0.0, 1.0]],
+        [[0.9, 0.0, 0.0], [0.0, 1.0, 0.0], [0.0, 0.0, 1.0]],
+        [[1.0, 1.1, 0.0], [1.1, 1.0, 0.0], [0.0, 0.0, 1.0]],
+        [[1.0, 0.9, 0.9], [0.9, 1.0, -0.9], [0.9, -0.9, 1.0]],
+        [[1.0, f64::NAN, 0.0], [f64::NAN, 1.0, 0.0], [0.0, 0.0, 1.0]],
+    ] {
+        assert!(matches!(
+            balance::balance_point_propagate(values, u, Some(r)),
+            Err(UncertainError::BadCorrelation { .. })
+        ));
+    }
     Ok(())
 }
-
 #[test]
-fn infiltration_plain_bits_and_exact_inputs() -> Result<(), Box<dyn std::error::Error>> {
-    let plain = ricemath_energy_basic::infiltration::sherman_grimsrud_flow(
-        100.0_f32, 16.0_f32, 3.0_f32, 1.0_f32, 1.0_f32,
+fn daily_seams_from_both_sides_and_linked_inputs() -> TestResult {
+    for seam in [2.0, 7.0, 12.0] {
+        for offset in [-0.01, 0.0, 0.01] {
+            let base = Measured::new(seam + offset, 0.1)?;
+            let output =
+                daily::hdd_met_office_u(Measured::exact(2.0), Measured::exact(12.0), base)?;
+            assert!(output.warning.is_some());
+            assert_eq!(
+                output.value.to_bits(),
+                daily::hdd_met_office(2.0, 12.0, seam + offset)?.to_bits()
+            );
+            let output =
+                daily::cdd_met_office_u(Measured::new(2.0, 0.1)?, Measured::new(12.0, 0.1)?, base)?;
+            assert!(output.warning.is_some());
+        }
+    }
+    let r = [[1.0, -0.7, 0.2], [-0.7, 1.0, 0.1], [0.2, 0.1, 1.0]];
+    let p = daily::hdd_met_office_propagate([2.0, 12.0, 7.0], [0.1, 0.2, 0.1], Some(r))?;
+    assert!(p.output.warning.is_some());
+    assert!(p.gradient == [-0.25, 0.0, 0.25] || p.gradient == [-0.5, -0.25, 0.75]);
+    Ok(())
+}
+#[test]
+fn missing_slopes_respect_exact_inputs_and_full_gradient() -> TestResult {
+    let exact = infiltration::sherman_grimsrud_flow_u(
+        Measured::exact(1.0),
+        Measured::exact(0.0),
+        Measured::exact(0.0),
+        Measured::exact(1.0),
+        Measured::exact(1.0),
     )?;
-    let output = ricemath_energy_basic::infiltration::sherman_grimsrud_flow_u(
-        Measured::exact(100.0_f32),
-        Measured::exact(16.0_f32),
-        Measured::exact(3.0_f32),
-        Measured::exact(1.0_f32),
-        Measured::exact(1.0_f32),
+    assert_eq!(exact.std_dev, 0.0);
+    assert!(
+        infiltration::sherman_grimsrud_flow_propagate([1.0, 0.0, 0.0, 1.0, 1.0], [0.0; 5], None)
+            .is_err()
+    );
+    assert!(
+        infiltration::sherman_grimsrud_flow_u(
+            Measured::exact(1.0),
+            Measured::new(0.0, 0.1)?,
+            Measured::exact(0.0),
+            Measured::exact(1.0),
+            Measured::exact(1.0)
+        )
+        .is_err()
+    );
+    assert!(daily::hdd_single_triangle_propagate([2.0, 2.0, 2.0], [0.0; 3], None).is_err());
+    let exact = daily::hdd_single_triangle_u(
+        Measured::exact(2.0),
+        Measured::exact(2.0),
+        Measured::exact(2.0),
     )?;
-    assert_eq!(plain.to_bits(), output.value.to_bits());
-    assert_eq!(output.std_dev, 0.0);
-    let plain = ricemath_energy_basic::infiltration::sherman_grimsrud_flow(
-        100.0_f64, 16.0_f64, 3.0_f64, 1.0_f64, 1.0_f64,
-    )?;
-    let output = ricemath_energy_basic::infiltration::sherman_grimsrud_flow_u(
-        Measured::exact(100.0_f64),
-        Measured::exact(16.0_f64),
-        Measured::exact(3.0_f64),
-        Measured::exact(1.0_f64),
-        Measured::exact(1.0_f64),
-    )?;
-    assert_eq!(plain.to_bits(), output.value.to_bits());
-    assert_eq!(output.std_dev, 0.0);
-    let plain = ricemath_energy_basic::infiltration::enhanced_flow(
-        0.05_f32, 0.6_f32, 16.0_f32, 3.0_f32, 1.0_f32, 1.0_f32, 0.8_f32,
-    )?;
-    let output = ricemath_energy_basic::infiltration::enhanced_flow_u(
-        Measured::exact(0.05_f32),
-        Measured::exact(0.6_f32),
-        Measured::exact(16.0_f32),
-        Measured::exact(3.0_f32),
-        Measured::exact(1.0_f32),
-        Measured::exact(1.0_f32),
-        Measured::exact(0.8_f32),
-    )?;
-    assert_eq!(plain.to_bits(), output.value.to_bits());
-    assert_eq!(output.std_dev, 0.0);
-    let plain = ricemath_energy_basic::infiltration::enhanced_flow(
-        0.05_f64, 0.6_f64, 16.0_f64, 3.0_f64, 1.0_f64, 1.0_f64, 0.8_f64,
-    )?;
-    let output = ricemath_energy_basic::infiltration::enhanced_flow_u(
-        Measured::exact(0.05_f64),
-        Measured::exact(0.6_f64),
-        Measured::exact(16.0_f64),
-        Measured::exact(3.0_f64),
-        Measured::exact(1.0_f64),
-        Measured::exact(1.0_f64),
-        Measured::exact(0.8_f64),
-    )?;
-    assert_eq!(plain.to_bits(), output.value.to_bits());
-    assert_eq!(output.std_dev, 0.0);
-    let plain = ricemath_energy_basic::infiltration::air_changes_per_hour(0.05_f32, 360.0_f32)?;
-    let output = ricemath_energy_basic::infiltration::air_changes_per_hour_u(
-        Measured::exact(0.05_f32),
-        Measured::exact(360.0_f32),
-    )?;
-    assert_eq!(plain.to_bits(), output.value.to_bits());
-    assert_eq!(output.std_dev, 0.0);
-    let plain = ricemath_energy_basic::infiltration::air_changes_per_hour(0.05_f64, 360.0_f64)?;
-    let output = ricemath_energy_basic::infiltration::air_changes_per_hour_u(
-        Measured::exact(0.05_f64),
-        Measured::exact(360.0_f64),
-    )?;
-    assert_eq!(plain.to_bits(), output.value.to_bits());
-    assert_eq!(output.std_dev, 0.0);
-    let plain = ricemath_energy_basic::infiltration::ach_from_decay(
-        1000.0_f32, 500.0_f32, 100.0_f32, 2.0_f32,
-    )?;
-    let output = ricemath_energy_basic::infiltration::ach_from_decay_u(
-        Measured::exact(1000.0_f32),
-        Measured::exact(500.0_f32),
-        Measured::exact(100.0_f32),
-        Measured::exact(2.0_f32),
-    )?;
-    assert_eq!(plain.to_bits(), output.value.to_bits());
-    assert_eq!(output.std_dev, 0.0);
-    let plain = ricemath_energy_basic::infiltration::ach_from_decay(
-        1000.0_f64, 500.0_f64, 100.0_f64, 2.0_f64,
-    )?;
-    let output = ricemath_energy_basic::infiltration::ach_from_decay_u(
-        Measured::exact(1000.0_f64),
-        Measured::exact(500.0_f64),
-        Measured::exact(100.0_f64),
-        Measured::exact(2.0_f64),
-    )?;
-    assert_eq!(plain.to_bits(), output.value.to_bits());
-    assert_eq!(output.std_dev, 0.0);
-    let plain = ricemath_energy_basic::infiltration::ach_from_constant_injection(
-        0.01_f32, 0.002_f32, 0.0004_f32, 360.0_f32,
-    )?;
-    let output = ricemath_energy_basic::infiltration::ach_from_constant_injection_u(
-        Measured::exact(0.01_f32),
-        Measured::exact(0.002_f32),
-        Measured::exact(0.0004_f32),
-        Measured::exact(360.0_f32),
-    )?;
-    assert_eq!(plain.to_bits(), output.value.to_bits());
-    assert_eq!(output.std_dev, 0.0);
-    let plain = ricemath_energy_basic::infiltration::ach_from_constant_injection(
-        0.01_f64, 0.002_f64, 0.0004_f64, 360.0_f64,
-    )?;
-    let output = ricemath_energy_basic::infiltration::ach_from_constant_injection_u(
-        Measured::exact(0.01_f64),
-        Measured::exact(0.002_f64),
-        Measured::exact(0.0004_f64),
-        Measured::exact(360.0_f64),
-    )?;
-    assert_eq!(plain.to_bits(), output.value.to_bits());
-    assert_eq!(output.std_dev, 0.0);
+    assert_eq!(exact.std_dev, 0.0);
     Ok(())
 }
