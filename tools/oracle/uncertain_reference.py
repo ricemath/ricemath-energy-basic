@@ -38,7 +38,7 @@ def daily(lo: mp.mpf, hi: mp.mpf, base: mp.mpf, method: str, *, heating: bool) -
 
 def formula(name: str, x: Sequence[mp.mpf]) -> mp.mpf:
     """Evaluate the scalar equation, independently of the crate implementation."""
-    if name.startswith(("hdd_", "cdd_")):
+    if name.startswith(("hdd_", "cdd_")) and name not in PART2:
         heating = name.startswith("hdd_")
         method = "triangle" if "triangle" in name else name[4:]
         if "double" in name:
@@ -68,6 +68,8 @@ def scalar_formula(name: str, x: Sequence[mp.mpf]) -> mp.mpf:
     if name == "enhanced_flow":
         a, b, c, d, e, f, h = x
         return mp.sqrt((a * e * abs(c) ** b) ** 2 + (a * f * (h * d) ** (2 * b)) ** 2)
+    if name in PART2:
+        return PART2[name](*x)
     return tracer_formula(name, x)
 
 
