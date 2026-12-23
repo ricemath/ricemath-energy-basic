@@ -116,7 +116,8 @@ def public_functions() -> list[tuple[str, str, str, str]]:
 
 
 def fmt(v) -> str:
-    return mp.nstr(v, 8)
+    # Below 1e-20 the value is the noise of the 50-digit derivative at a square-root end: it is 0.
+    return "0" if abs(v) < mp.mpf("1e-20") else mp.nstr(v, 8)
 
 
 def seam_rows() -> list[str]:

@@ -93,24 +93,24 @@ max(|slope|) times the typical std_dev of 0.5 degree on `base`; else jump.
 
 | function | seam | step | slope below | slope above | result |
 |---|---|---|---|---|---|
-| `hdd_mean` | mean = base | 0.0 | 0.0 | 1.0 | corner |
-| `cdd_mean` | mean = base | 0.0 | -1.0 | 0.0 | corner |
-| `hdd_single_triangle` | base = t_min | 0.0 | 0.0 | 6.5253045e-56 | corner |
-| `hdd_single_triangle` | base = t_max | 0.0 | 1.0 | 1.0 | corner |
-| `cdd_single_triangle` | base = t_min | 0.0 | -1.0 | -1.0 | corner |
-| `cdd_single_triangle` | base = t_max | 0.0 | -6.5253045e-56 | 0.0 | corner |
-| `hdd_met_office` | base = t_min | 0.0 | 0.0 | 0.25 | corner |
-| `hdd_met_office` | base = mean | 0.0 | 0.25 | 0.75 | corner |
-| `hdd_met_office` | base = t_max | 0.0 | 0.75 | 1.0 | corner |
-| `cdd_met_office` | base = t_min | 0.0 | -1.0 | -0.75 | corner |
-| `cdd_met_office` | base = mean | 0.0 | -0.75 | -0.25 | corner |
-| `cdd_met_office` | base = t_max | 0.0 | -0.25 | 0.0 | corner |
-| `hdd_single_sine` | base = t_min | 0.0 | 0.0 | 1.5332192e-28 | corner |
-| `hdd_single_sine` | base = t_max | 0.0 | 1.0 | 1.0 | corner |
-| `cdd_single_sine` | base = t_min | 0.0 | -1.0 | -1.0 | corner |
-| `cdd_single_sine` | base = t_max | 0.0 | -1.5332192e-28 | 0.0 | corner |
-| `hdd_monthly_erbs` | h = 0 (base = t_mean) | 0.0 | 0.5 | 0.5 | corner |
-| `hdd_monthly_hitchin` | x = 0 (base = t_mean) | 0.0 | 0.5 | 0.5 | corner |
+| `hdd_mean` | mean = base | 0 | 0 | 1.0 | corner |
+| `cdd_mean` | mean = base | 0 | -1.0 | 0 | corner |
+| `hdd_single_triangle` | base = t_min | 0 | 0 | 0 | corner |
+| `hdd_single_triangle` | base = t_max | 0 | 1.0 | 1.0 | corner |
+| `cdd_single_triangle` | base = t_min | 0 | -1.0 | -1.0 | corner |
+| `cdd_single_triangle` | base = t_max | 0 | 0 | 0 | corner |
+| `hdd_met_office` | base = t_min | 0 | 0 | 0.25 | corner |
+| `hdd_met_office` | base = mean | 0 | 0.25 | 0.75 | corner |
+| `hdd_met_office` | base = t_max | 0 | 0.75 | 1.0 | corner |
+| `cdd_met_office` | base = t_min | 0 | -1.0 | -0.75 | corner |
+| `cdd_met_office` | base = mean | 0 | -0.75 | -0.25 | corner |
+| `cdd_met_office` | base = t_max | 0 | -0.25 | 0 | corner |
+| `hdd_single_sine` | base = t_min | 0 | 0 | 0 | corner |
+| `hdd_single_sine` | base = t_max | 0 | 1.0 | 1.0 | corner |
+| `cdd_single_sine` | base = t_min | 0 | -1.0 | -1.0 | corner |
+| `cdd_single_sine` | base = t_max | 0 | 0 | 0 | corner |
+| `hdd_monthly_erbs` | h = 0 (base = t_mean) | 0 | 0.5 | 0.5 | corner |
+| `hdd_monthly_hitchin` | x = 0 (base = t_mean) | 0 | 0.5 | 0.5 | corner |
 
 Notes:
 
