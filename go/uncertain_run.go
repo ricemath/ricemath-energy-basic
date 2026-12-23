@@ -1,0 +1,60 @@
+package energybasic
+
+import "math"
+
+// spec describes one scalar function for the U and Propagate forms. The plain call runs first, so its
+// errors and nominal bits are kept. The gradient is computed in float64 in plain input order.
+type spec[T Float] struct {
+	names []string
+	// lower marks inputs with a lower limit of zero (nonzero) or no limit (0).
+	lower []int
+	plain func(v []T) (T, error)
+	grad  func(x []float64) []float64
+}
+
+// run is the shared U and Propagate path.
+func (s spec[T]) run(values, std []T, corr [][]T) (Result[T], error) {
+	n := len(s.names)
+	if len(values) != n || len(std) != n {
+		return Result[T]{}, &InvalidInputError{Name: "values", Reason: "need one value and one std_dev for each input"}
+	}
+	value, err := s.plain(values)
+	if err != nil {
+		return Result[T]{}, err
+	}
+	in := make([]Input[T], n)
+	x := make([]float64, n)
+	for i := range in {
+		in[i] = Input[T]{Name: s.names[i], Measured: Measured[T]{Value: values[i], StdDev: std[i]}}
+		x[i] = float64(values[i])
+		// Two deviations reaching zero warn, also at equality, so a positive value uses an open end.
+		if s.lower[i] != 0 {
+			in[i].Range = &Range{Lo: 0, Hi: math.Inf(1), LoOpen: x[i] > 0}
+		}
+	}
+	g := s.grad(x)
+	gt := make([]T, n)
+	for i := range gt {
+		gt[i] = T(g[i])
+	}
+	res, err := Propagate(in, corr, []Output[T]{{Value: value, Gradient: gt}})
+	if err != nil {
+		return Result[T]{}, err
+	}
+	return res[0], nil
+}
+
+// U runs the function with one Measured per input in plain argument order.
+func (s spec[T]) U(ms ...Measured[T]) (Result[T], error) {
+	v := make([]T, len(ms))
+	d := make([]T, len(ms))
+	for i, m := range ms {
+		v[i], d[i] = m.Value, m.StdDev
+	}
+	return s.run(v, d, nil)
+}
+
+// Propagate runs the function with slices of values and standard deviations and an optional correlation matrix.
+func (s spec[T]) Propagate(values, std []T, corr [][]T) (Result[T], error) {
+	return s.run(values, std, corr)
+}
