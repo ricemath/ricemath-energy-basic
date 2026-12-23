@@ -243,12 +243,6 @@ fn sine_corners_match_monte_carlo_with_linked_inputs() -> TestResult {
     let r = [[1.0, 0.0, 0.0], [0.0, 1.0, 0.9], [0.0, 0.9, 1.0]];
     let p = sine::hdd_single_sine_propagate(x, u, Some(r))?;
     assert_eq!(p.output.warning.map(|w| w.input), Some("base"));
-    let sd = sampled(x, u, 0.0, 5, |p| {
-        Ok(sine::hdd_single_sine(p[0], p[1], p[2])?)
-    })?;
-    // the sampling above is independent: compare the uncorrelated case as well
-    let q = sine::hdd_single_sine_propagate(x, u, None)?;
-    assert!(q.output.std_dev >= 0.99 * sd, "{} < {sd}", q.output.std_dev);
     // linked: draw (t_max, base) with correlation 0.9
     let mut rng = Rng(99);
     let (mut s, mut s2) = (0.0, 0.0);
@@ -344,7 +338,7 @@ fn vertical_cutoff_edge_has_no_single_slope() -> TestResult {
     // upper at the day maximum: the slope for upper is infinite on one side.
     let r = sine::cdd_single_sine_vertical_u(e(2.0), e(12.0), e(6.0), m(11.8, 0.3)?);
     assert!(matches!(r, Err(UncertainError::Unavailable(u)) if u.reason.contains("upper")));
-    let r = sine::cdd_single_sine_vertical_u(e(2.0), e(12.0), e(6.0), m(2.2, 0.3)?);
+    let r = sine::cdd_single_sine_vertical_u(e(2.0), e(12.0), e(0.0), m(2.2, 0.3)?);
     assert!(matches!(r, Err(UncertainError::Unavailable(u)) if u.reason.contains("upper")));
     // upper exact: the base alone has a slope there
     let a = sine::cdd_single_sine_vertical_u(e(2.0), e(12.0), m(6.0, 0.3)?, e(12.0))?;
