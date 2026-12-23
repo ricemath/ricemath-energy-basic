@@ -185,7 +185,7 @@ pub fn ach_from_decay_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], corre
 /// Propagates input standard deviations through [`super::ach_from_constant_injection`].
 ///
 /// # Usage
-/// Inputs follow the plain call in the same units and order: `source, c_in, c_out, volume`.
+/// Inputs follow the plain call in the same units and order: `rate, conc, c_out, volume`.
 /// The nominal result retains the plain bits; uncertainty arithmetic uses f64.
 /// Two standard deviations reaching a limit or corner produce `near_limit`.
 /// At a corner the largest whole-side covariance is used; a jump or missing slope
@@ -200,14 +200,14 @@ pub fn ach_from_decay_propagate<T: Float>(values: [T; 4], std_dev: [T; 4], corre
 /// ```
 /// # See also
 /// [`super::ach_from_constant_injection`] and [`crate::uncertain::Measured`].
-pub fn ach_from_constant_injection_u<T: Float>(source: Measured<T>, c_in: Measured<T>, c_out: Measured<T>, volume: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
-    Ok(run(4, [source.value(), c_in.value(), c_out.value(), volume.value()], [source.std_dev(), c_in.std_dev(), c_out.std_dev(), volume.std_dev()], None, false)?.output)
+pub fn ach_from_constant_injection_u<T: Float>(rate: Measured<T>, conc: Measured<T>, c_out: Measured<T>, volume: Measured<T>) -> Result<Uncertain<T>, UncertainError> {
+    Ok(run(4, [rate.value(), conc.value(), c_out.value(), volume.value()], [rate.std_dev(), conc.std_dev(), c_out.std_dev(), volume.std_dev()], None, false)?.output)
 }
 
 /// Propagates input standard deviations through [`super::ach_from_constant_injection`].
 ///
 /// # Usage
-/// Inputs follow the plain call in the same units and order: `source, c_in, c_out, volume`.
+/// Inputs follow the plain call in the same units and order: `rate, conc, c_out, volume`.
 /// The nominal result retains the plain bits; uncertainty arithmetic uses f64.
 /// Two standard deviations reaching a limit or corner produce `near_limit`.
 /// At a corner the largest whole-side covariance is used; a jump or missing slope
@@ -235,7 +235,7 @@ fn run<T: Float, const N: usize>(kind: usize, values: [T; N], std_dev: [T; N], c
         1 => (super::enhanced_flow(a,b,c,d,e,f,h)?, ["c","n","dt","wind","c_stack","c_wind","shelter"], [true,true,false,true,true,true,true]),
         2 => (super::air_changes_per_hour(a,b)?, ["flow","volume","","","","",""], [true,true,false,false,false,false,false]),
         3 => (super::ach_from_decay(a,b,c,d)?, ["c0","c1","c_out","dt","","",""], [false,false,false,true,false,false,false]),
-        _ => (super::ach_from_constant_injection(a,b,c,d)?, ["source","c_in","c_out","volume","","",""], [true,false,false,true,false,false,false]),
+        _ => (super::ach_from_constant_injection(a,b,c,d)?, ["rate","conc","c_out","volume","","",""], [true,false,false,true,false,false,false]),
     };
     let names = core::array::from_fn(|i| names.get(i).copied().unwrap_or("input"));
     let (u,l) = prepare(std_dev, names, correlation)?;
