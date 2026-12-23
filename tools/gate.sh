@@ -331,6 +331,17 @@ cargo run --offline --locked $J --quiet -p ricemath-energy-basic-wasm --example 
 java --enable-native-access=ALL-UNNAMED -Dricemath.energy-basic.lib="$PWD/target/release/libricemath_energy_basic_capi.so" -cp target/java com.ricemath.energybasic.BindingTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.energy-basic.lib="$PWD/target/release/libricemath_energy_basic_capi.so" -cp target/java com.ricemath.energybasic.ReplayTest target/java/reference.tsv
 java --enable-native-access=ALL-UNNAMED -cp target/java com.ricemath.energybasic.LoaderTest "$PWD/target/release/libricemath_energy_basic_capi.so"
+# Jar for this platform: classes plus native/<os>-<arch>/<file>; replay with no library property or path.
+JAVA_ARCH=$(java -XshowSettings:properties -version 2>&1 | sed -n 's/^ *os.arch = //p')
+case "$JAVA_ARCH" in amd64) JAVA_ARCH=x86_64 ;; arm64) JAVA_ARCH=aarch64 ;; esac
+rm -rf target/java-jar
+mkdir -p "target/java-jar/native/linux-$JAVA_ARCH"
+cp target/release/libricemath_energy_basic_capi.so "target/java-jar/native/linux-$JAVA_ARCH/"
+jar --create --file target/energy-basic.jar -C target/java com -C target/java-jar native
+env -u RICEMATH_ENERGY_BASIC_LIB -u LD_LIBRARY_PATH java --enable-native-access=ALL-UNNAMED -cp target/energy-basic.jar com.ricemath.energybasic.ReplayTest target/java/reference.tsv
+python3 -I java/check_pom.py
+grep -q "tags: \['v\*'\]" .github/workflows/maven.yml || fail "maven.yml must publish only on a v* tag"
+if grep -Eq '^\s*(-\s*)?uses:\s+ricemath/' .github/workflows/maven.yml; then fail "maven.yml must not use a ricemath workflow"; fi
 
 step "C library: header names equal the exported symbols"
 sed -n 's/.*[ *]\(rm_energybasic_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_energybasic.h | sort > target/capi/header.names

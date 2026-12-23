@@ -27,26 +27,41 @@ final class NativeAccess {
             if (configured != null && !configured.isBlank()) {
                 return SymbolLookup.libraryLookup(Path.of(configured).toAbsolutePath(), Arena.global());
             }
-            String os = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT);
-            String platform = (os.contains("win") ? "windows" : os.contains("mac") ? "macos" : "linux")
-                + "-" + System.getProperty("os.arch");
-            for (String resource : new String[] {"/native/" + platform + "/" + file, "/native/" + file}) {
-                try (var stream = NativeAccess.class.getResourceAsStream(resource)) {
-                    if (stream != null) {
-                        Path extracted = Files.createTempFile("ricemath-energy-basic-", "-" + file);
-                        extracted.toFile().deleteOnExit();
-                        Files.copy(stream, extracted, java.nio.file.StandardCopyOption.REPLACE_EXISTING);
-                        return SymbolLookup.libraryLookup(extracted, Arena.global());
-                    }
+            String platform = platform();
+            String resource = "/native/" + platform + "/" + file;
+            try (var stream = NativeAccess.class.getResourceAsStream(resource)) {
+                if (stream != null) {
+                    Path folder = Files.createTempDirectory("ricemath-energy-basic-");
+                    Path extracted = folder.resolve(file);
+                    Runtime.getRuntime().addShutdownHook(new Thread(() -> {
+                        try { Files.deleteIfExists(extracted); Files.deleteIfExists(folder); }
+                        catch (IOException ignored) { /* a loaded file may stay on Windows */ }
+                    }));
+                    Files.copy(stream, extracted);
+                    return SymbolLookup.libraryLookup(extracted, Arena.global());
                 }
             }
-            System.loadLibrary("ricemath_energy_basic_capi");
+            try {
+                System.loadLibrary("ricemath_energy_basic_capi");
+            } catch (UnsatisfiedLinkError missing) {
+                throw new UnsatisfiedLinkError("The jar holds no library for platform " + platform
+                    + " (" + resource + "); set -Dricemath.energy-basic.lib=/path/" + file
+                    + " or RICEMATH_ENERGY_BASIC_LIB. " + missing.getMessage());
+            }
             return SymbolLookup.loaderLookup();
         } catch (IOException | IllegalArgumentException | UnsatisfiedLinkError error) {
             throw new UnsatisfiedLinkError("Cannot load " + file
                 + "; set -Dricemath.energy-basic.lib=/path/" + file
                 + " or RICEMATH_ENERGY_BASIC_LIB. " + error.getMessage());
         }
+    }
+    /** Platform folder name: os (linux, macos, windows) and arch (x86_64, aarch64). */
+    static String platform() {
+        String os = System.getProperty("os.name").toLowerCase(java.util.Locale.ROOT);
+        String arch = System.getProperty("os.arch").toLowerCase(java.util.Locale.ROOT);
+        if (arch.equals("amd64") || arch.equals("x86_64")) arch = "x86_64";
+        else if (arch.equals("arm64") || arch.equals("aarch64")) arch = "aarch64";
+        return (os.contains("win") ? "windows" : os.contains("mac") ? "macos" : "linux") + "-" + arch;
     }
     static int call(String name, MemoryLayout[] layouts, Object... arguments) {
         var handle = HANDLES.computeIfAbsent(name, key -> LINKER.downcallHandle(
