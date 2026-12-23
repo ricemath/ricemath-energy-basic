@@ -50,7 +50,9 @@ func (e *BadStdDevError) Error() string {
 }
 
 // Is reports whether target is ErrBadStdDev or ErrInvalidInput.
-func (e *BadStdDevError) Is(target error) bool { return target == ErrBadStdDev || target == ErrInvalidInput }
+func (e *BadStdDevError) Is(target error) bool {
+	return target == ErrBadStdDev || target == ErrInvalidInput
+}
 
 // BadCorrelationError explains why a correlation matrix is invalid.
 type BadCorrelationError struct{ Reason string }
@@ -131,9 +133,9 @@ type Input[T Float] struct {
 // branch, Value its nominal value (negative selects side 1, otherwise side 0), Step the value above
 // minus the value below, and Cusp marks two unbounded slopes.
 type Seam[T Float] struct {
-	Decider    []T
+	Decider     []T
 	Value, Step T
-	Cusp       bool
+	Cusp        bool
 }
 
 // Output is one output of a calculation. Without Seams the Gradient is used. With Seams, Branch

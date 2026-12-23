@@ -1,0 +1,6 @@
+ENERGY-UNCERTAIN-07-GO-1: native Go measured values and uncertainty propagation
+
+Adds go/uncertain.go (Measured, Result, Warning, typed errors, ranges, seams,
+correlated propagation) and go/uncertain_test.go.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
