@@ -1,8 +1,6 @@
 //! Shared propagation for the part 2 uncertainty forms: limits, seams, variance, gradient.
 use crate::Float;
-use crate::uncertain::{
-    Propagated, UncertainError, deviation, finish, near, prepare, unavailable,
-};
+use crate::uncertain::{Propagated, UncertainError, deviation, finish, near, prepare, unavailable};
 
 /// Allowed interval of one real input, used for the `near_limit` warning.
 #[derive(Clone, Copy)]

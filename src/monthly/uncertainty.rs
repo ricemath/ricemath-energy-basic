@@ -27,7 +27,18 @@ pub fn hdd_monthly_erbs_u<T: Float>(
     base: Measured<T>,
     days: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(run_hdd_monthly_erbs([t_mean.value(), sigma.value(), base.value(), days.value()], [t_mean.std_dev(), sigma.std_dev(), base.std_dev(), days.std_dev()], None, false)?.output)
+    Ok(run_hdd_monthly_erbs(
+        [t_mean.value(), sigma.value(), base.value(), days.value()],
+        [
+            t_mean.std_dev(),
+            sigma.std_dev(),
+            base.std_dev(),
+            days.std_dev(),
+        ],
+        None,
+        false,
+    )?
+    .output)
 }
 
 /// Propagates input standard deviations through [`super::hdd_monthly_erbs`].
@@ -66,7 +77,16 @@ fn run_hdd_monthly_erbs<T: Float>(
     let [v0, v1, v2, v3] = values;
     let value = super::hdd_monthly_erbs(v0, v1, v2, v3)?;
     let (limits, slope) = parts_hdd_monthly_erbs(&values.map(Float::to_f64));
-    drive(value, values, std_dev, correlation, ["t_mean", "sigma", "base", "days"], limits, slope, full)
+    drive(
+        value,
+        values,
+        std_dev,
+        correlation,
+        ["t_mean", "sigma", "base", "days"],
+        limits,
+        slope,
+        full,
+    )
 }
 
 /// Propagates input standard deviations through [`super::cdd_monthly_erbs`].
@@ -93,7 +113,18 @@ pub fn cdd_monthly_erbs_u<T: Float>(
     base: Measured<T>,
     days: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(run_cdd_monthly_erbs([t_mean.value(), sigma.value(), base.value(), days.value()], [t_mean.std_dev(), sigma.std_dev(), base.std_dev(), days.std_dev()], None, false)?.output)
+    Ok(run_cdd_monthly_erbs(
+        [t_mean.value(), sigma.value(), base.value(), days.value()],
+        [
+            t_mean.std_dev(),
+            sigma.std_dev(),
+            base.std_dev(),
+            days.std_dev(),
+        ],
+        None,
+        false,
+    )?
+    .output)
 }
 
 /// Propagates input standard deviations through [`super::cdd_monthly_erbs`].
@@ -132,7 +163,16 @@ fn run_cdd_monthly_erbs<T: Float>(
     let [v0, v1, v2, v3] = values;
     let value = super::cdd_monthly_erbs(v0, v1, v2, v3)?;
     let (limits, slope) = parts_cdd_monthly_erbs(&values.map(Float::to_f64));
-    drive(value, values, std_dev, correlation, ["t_mean", "sigma", "base", "days"], limits, slope, full)
+    drive(
+        value,
+        values,
+        std_dev,
+        correlation,
+        ["t_mean", "sigma", "base", "days"],
+        limits,
+        slope,
+        full,
+    )
 }
 
 /// Propagates input standard deviations through [`super::hdd_monthly_hitchin`].
@@ -159,7 +199,18 @@ pub fn hdd_monthly_hitchin_u<T: Float>(
     k: Measured<T>,
     days: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(run_hdd_monthly_hitchin([t_mean.value(), base.value(), k.value(), days.value()], [t_mean.std_dev(), base.std_dev(), k.std_dev(), days.std_dev()], None, false)?.output)
+    Ok(run_hdd_monthly_hitchin(
+        [t_mean.value(), base.value(), k.value(), days.value()],
+        [
+            t_mean.std_dev(),
+            base.std_dev(),
+            k.std_dev(),
+            days.std_dev(),
+        ],
+        None,
+        false,
+    )?
+    .output)
 }
 
 /// Propagates input standard deviations through [`super::hdd_monthly_hitchin`].
@@ -198,7 +249,16 @@ fn run_hdd_monthly_hitchin<T: Float>(
     let [v0, v1, v2, v3] = values;
     let value = super::hdd_monthly_hitchin(v0, v1, v2, v3)?;
     let (limits, slope) = parts_hdd_monthly_hitchin(&values.map(Float::to_f64));
-    drive(value, values, std_dev, correlation, ["t_mean", "base", "k", "days"], limits, slope, full)
+    drive(
+        value,
+        values,
+        std_dev,
+        correlation,
+        ["t_mean", "base", "k", "days"],
+        limits,
+        slope,
+        full,
+    )
 }
 
 /// Propagates input standard deviations through [`super::cdd_monthly_hitchin`].
@@ -225,7 +285,18 @@ pub fn cdd_monthly_hitchin_u<T: Float>(
     k: Measured<T>,
     days: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(run_cdd_monthly_hitchin([t_mean.value(), base.value(), k.value(), days.value()], [t_mean.std_dev(), base.std_dev(), k.std_dev(), days.std_dev()], None, false)?.output)
+    Ok(run_cdd_monthly_hitchin(
+        [t_mean.value(), base.value(), k.value(), days.value()],
+        [
+            t_mean.std_dev(),
+            base.std_dev(),
+            k.std_dev(),
+            days.std_dev(),
+        ],
+        None,
+        false,
+    )?
+    .output)
 }
 
 /// Propagates input standard deviations through [`super::cdd_monthly_hitchin`].
@@ -264,7 +335,16 @@ fn run_cdd_monthly_hitchin<T: Float>(
     let [v0, v1, v2, v3] = values;
     let value = super::cdd_monthly_hitchin(v0, v1, v2, v3)?;
     let (limits, slope) = parts_cdd_monthly_hitchin(&values.map(Float::to_f64));
-    drive(value, values, std_dev, correlation, ["t_mean", "base", "k", "days"], limits, slope, full)
+    drive(
+        value,
+        values,
+        std_dev,
+        correlation,
+        ["t_mean", "base", "k", "days"],
+        limits,
+        slope,
+        full,
+    )
 }
 
 const ERBS_A: f64 = 3.396;
@@ -317,8 +397,8 @@ fn hitchin_h(t: f64, k: f64) -> (f64, f64, f64) {
         let z2 = z * z;
         let s = 1.0 - z / 2.0 + z2 / 12.0 - z2 * z2 / 720.0 + z2 * z2 * z2 / 30240.0
             - z2 * z2 * z2 * z2 / 1_209_600.0;
-        let ds = -0.5 + z / 6.0 - z * z2 / 180.0 + z * z2 * z2 / 5040.0
-            - z * z2 * z2 * z2 / 151_200.0;
+        let ds =
+            -0.5 + z / 6.0 - z * z2 / 180.0 + z * z2 * z2 / 5040.0 - z * z2 * z2 * z2 / 151_200.0;
         let dk = 1.0 - z2 / 12.0 + z2 * z2 / 240.0 - z2 * z2 * z2 / 6048.0
             + z2 * z2 * z2 * z2 / 172_800.0;
         (s / k, ds, -dk / (k * k))
@@ -335,11 +415,7 @@ fn hitchin_parts<const S: i32>(v: &[f64; 4]) -> ([Lim; 4], Slope<4>) {
     let x = s * (base - tm);
     let t = x.abs();
     let (h, dt, dk) = hitchin_h(t, k);
-    let (gv, gx) = if x > 0.0 {
-        (h + x, 1.0 + dt)
-    } else {
-        (h, -dt)
-    };
+    let (gv, gx) = if x > 0.0 { (h + x, 1.0 + dt) } else { (h, -dt) };
     let g = [-s * days * gx, s * days * gx, days * dk, gv];
     // g(x) = x / (1 - exp(-k x)) is smooth at x = 0 (slope 0.5): both sides agree.
     let slope = Slope::Seam(Seam {

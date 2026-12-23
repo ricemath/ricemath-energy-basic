@@ -28,7 +28,25 @@ pub fn stack_pressure_u<T: Float>(
     t_in: Measured<T>,
     t_out: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(run_stack_pressure([rho_out.value(), g.value(), height.value(), t_in.value(), t_out.value()], [rho_out.std_dev(), g.std_dev(), height.std_dev(), t_in.std_dev(), t_out.std_dev()], None, false)?.output)
+    Ok(run_stack_pressure(
+        [
+            rho_out.value(),
+            g.value(),
+            height.value(),
+            t_in.value(),
+            t_out.value(),
+        ],
+        [
+            rho_out.std_dev(),
+            g.std_dev(),
+            height.std_dev(),
+            t_in.std_dev(),
+            t_out.std_dev(),
+        ],
+        None,
+        false,
+    )?
+    .output)
 }
 
 /// Propagates input standard deviations through [`super::stack_pressure`].
@@ -67,7 +85,16 @@ fn run_stack_pressure<T: Float>(
     let [v0, v1, v2, v3, v4] = values;
     let value = super::stack_pressure(v0, v1, v2, v3, v4)?;
     let (limits, slope) = parts_stack_pressure(&values.map(Float::to_f64));
-    drive(value, values, std_dev, correlation, ["rho_out", "g", "height", "t_in", "t_out"], limits, slope, full)
+    drive(
+        value,
+        values,
+        std_dev,
+        correlation,
+        ["rho_out", "g", "height", "t_in", "t_out"],
+        limits,
+        slope,
+        full,
+    )
 }
 
 /// Propagates input standard deviations through [`super::wind_pressure`].
@@ -93,7 +120,13 @@ pub fn wind_pressure_u<T: Float>(
     cp: Measured<T>,
     speed: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(run_wind_pressure([rho.value(), cp.value(), speed.value()], [rho.std_dev(), cp.std_dev(), speed.std_dev()], None, false)?.output)
+    Ok(run_wind_pressure(
+        [rho.value(), cp.value(), speed.value()],
+        [rho.std_dev(), cp.std_dev(), speed.std_dev()],
+        None,
+        false,
+    )?
+    .output)
 }
 
 /// Propagates input standard deviations through [`super::wind_pressure`].
@@ -132,7 +165,16 @@ fn run_wind_pressure<T: Float>(
     let [v0, v1, v2] = values;
     let value = super::wind_pressure(v0, v1, v2)?;
     let (limits, slope) = parts_wind_pressure(&values.map(Float::to_f64));
-    drive(value, values, std_dev, correlation, ["rho", "cp", "speed"], limits, slope, full)
+    drive(
+        value,
+        values,
+        std_dev,
+        correlation,
+        ["rho", "cp", "speed"],
+        limits,
+        slope,
+        full,
+    )
 }
 
 /// Propagates input standard deviations through [`super::wind_speed_power_law`].
@@ -159,7 +201,18 @@ pub fn wind_speed_power_law_u<T: Float>(
     z: Measured<T>,
     alpha: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(run_wind_speed_power_law([speed_ref.value(), z_ref.value(), z.value(), alpha.value()], [speed_ref.std_dev(), z_ref.std_dev(), z.std_dev(), alpha.std_dev()], None, false)?.output)
+    Ok(run_wind_speed_power_law(
+        [speed_ref.value(), z_ref.value(), z.value(), alpha.value()],
+        [
+            speed_ref.std_dev(),
+            z_ref.std_dev(),
+            z.std_dev(),
+            alpha.std_dev(),
+        ],
+        None,
+        false,
+    )?
+    .output)
 }
 
 /// Propagates input standard deviations through [`super::wind_speed_power_law`].
@@ -198,7 +251,16 @@ fn run_wind_speed_power_law<T: Float>(
     let [v0, v1, v2, v3] = values;
     let value = super::wind_speed_power_law(v0, v1, v2, v3)?;
     let (limits, slope) = parts_wind_speed_power_law(&values.map(Float::to_f64));
-    drive(value, values, std_dev, correlation, ["speed_ref", "z_ref", "z", "alpha"], limits, slope, full)
+    drive(
+        value,
+        values,
+        std_dev,
+        correlation,
+        ["speed_ref", "z_ref", "z", "alpha"],
+        limits,
+        slope,
+        full,
+    )
 }
 
 /// Propagates input standard deviations through [`super::wind_speed_log_law`].
@@ -225,7 +287,18 @@ pub fn wind_speed_log_law_u<T: Float>(
     z: Measured<T>,
     z0: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(run_wind_speed_log_law([speed_ref.value(), z_ref.value(), z.value(), z0.value()], [speed_ref.std_dev(), z_ref.std_dev(), z.std_dev(), z0.std_dev()], None, false)?.output)
+    Ok(run_wind_speed_log_law(
+        [speed_ref.value(), z_ref.value(), z.value(), z0.value()],
+        [
+            speed_ref.std_dev(),
+            z_ref.std_dev(),
+            z.std_dev(),
+            z0.std_dev(),
+        ],
+        None,
+        false,
+    )?
+    .output)
 }
 
 /// Propagates input standard deviations through [`super::wind_speed_log_law`].
@@ -264,7 +337,16 @@ fn run_wind_speed_log_law<T: Float>(
     let [v0, v1, v2, v3] = values;
     let value = super::wind_speed_log_law(v0, v1, v2, v3)?;
     let (limits, slope) = parts_wind_speed_log_law(&values.map(Float::to_f64));
-    drive(value, values, std_dev, correlation, ["speed_ref", "z_ref", "z", "z0"], limits, slope, full)
+    drive(
+        value,
+        values,
+        std_dev,
+        correlation,
+        ["speed_ref", "z_ref", "z", "z0"],
+        limits,
+        slope,
+        full,
+    )
 }
 
 /// Propagates input standard deviations through [`super::wind_speed_site`].
@@ -294,7 +376,29 @@ pub fn wind_speed_site_u<T: Float>(
     alpha: Measured<T>,
     delta: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(run_wind_speed_site([speed_met.value(), z_met.value(), alpha_met.value(), delta_met.value(), z.value(), alpha.value(), delta.value()], [speed_met.std_dev(), z_met.std_dev(), alpha_met.std_dev(), delta_met.std_dev(), z.std_dev(), alpha.std_dev(), delta.std_dev()], None, false)?.output)
+    Ok(run_wind_speed_site(
+        [
+            speed_met.value(),
+            z_met.value(),
+            alpha_met.value(),
+            delta_met.value(),
+            z.value(),
+            alpha.value(),
+            delta.value(),
+        ],
+        [
+            speed_met.std_dev(),
+            z_met.std_dev(),
+            alpha_met.std_dev(),
+            delta_met.std_dev(),
+            z.std_dev(),
+            alpha.std_dev(),
+            delta.std_dev(),
+        ],
+        None,
+        false,
+    )?
+    .output)
 }
 
 /// Propagates input standard deviations through [`super::wind_speed_site`].
@@ -333,7 +437,24 @@ fn run_wind_speed_site<T: Float>(
     let [v0, v1, v2, v3, v4, v5, v6] = values;
     let value = super::wind_speed_site(v0, v1, v2, v3, v4, v5, v6)?;
     let (limits, slope) = parts_wind_speed_site(&values.map(Float::to_f64));
-    drive(value, values, std_dev, correlation, ["speed_met", "z_met", "alpha_met", "delta_met", "z", "alpha", "delta"], limits, slope, full)
+    drive(
+        value,
+        values,
+        std_dev,
+        correlation,
+        [
+            "speed_met",
+            "z_met",
+            "alpha_met",
+            "delta_met",
+            "z",
+            "alpha",
+            "delta",
+        ],
+        limits,
+        slope,
+        full,
+    )
 }
 
 /// Propagates input standard deviations through [`super::wind_pressure_at_height`].
@@ -362,7 +483,27 @@ pub fn wind_pressure_at_height_u<T: Float>(
     z: Measured<T>,
     alpha: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(run_wind_pressure_at_height([rho.value(), cp.value(), speed_ref.value(), z_ref.value(), z.value(), alpha.value()], [rho.std_dev(), cp.std_dev(), speed_ref.std_dev(), z_ref.std_dev(), z.std_dev(), alpha.std_dev()], None, false)?.output)
+    Ok(run_wind_pressure_at_height(
+        [
+            rho.value(),
+            cp.value(),
+            speed_ref.value(),
+            z_ref.value(),
+            z.value(),
+            alpha.value(),
+        ],
+        [
+            rho.std_dev(),
+            cp.std_dev(),
+            speed_ref.std_dev(),
+            z_ref.std_dev(),
+            z.std_dev(),
+            alpha.std_dev(),
+        ],
+        None,
+        false,
+    )?
+    .output)
 }
 
 /// Propagates input standard deviations through [`super::wind_pressure_at_height`].
@@ -401,7 +542,16 @@ fn run_wind_pressure_at_height<T: Float>(
     let [v0, v1, v2, v3, v4, v5] = values;
     let value = super::wind_pressure_at_height(v0, v1, v2, v3, v4, v5)?;
     let (limits, slope) = parts_wind_pressure_at_height(&values.map(Float::to_f64));
-    drive(value, values, std_dev, correlation, ["rho", "cp", "speed_ref", "z_ref", "z", "alpha"], limits, slope, full)
+    drive(
+        value,
+        values,
+        std_dev,
+        correlation,
+        ["rho", "cp", "speed_ref", "z_ref", "z", "alpha"],
+        limits,
+        slope,
+        full,
+    )
 }
 
 /// Propagates input standard deviations through [`super::power_law_flow`].
@@ -427,7 +577,13 @@ pub fn power_law_flow_u<T: Float>(
     n: Measured<T>,
     dp: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(run_power_law_flow([c.value(), n.value(), dp.value()], [c.std_dev(), n.std_dev(), dp.std_dev()], None, false)?.output)
+    Ok(run_power_law_flow(
+        [c.value(), n.value(), dp.value()],
+        [c.std_dev(), n.std_dev(), dp.std_dev()],
+        None,
+        false,
+    )?
+    .output)
 }
 
 /// Propagates input standard deviations through [`super::power_law_flow`].
@@ -466,7 +622,16 @@ fn run_power_law_flow<T: Float>(
     let [v0, v1, v2] = values;
     let value = super::power_law_flow(v0, v1, v2)?;
     let (limits, slope) = parts_power_law_flow(&values.map(Float::to_f64));
-    drive(value, values, std_dev, correlation, ["c", "n", "dp"], limits, slope, full)
+    drive(
+        value,
+        values,
+        std_dev,
+        correlation,
+        ["c", "n", "dp"],
+        limits,
+        slope,
+        full,
+    )
 }
 
 /// Propagates input standard deviations through [`super::leakage_area`].
@@ -494,7 +659,25 @@ pub fn leakage_area_u<T: Float>(
     rho: Measured<T>,
     cd: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    Ok(run_leakage_area([c.value(), n.value(), dp_ref.value(), rho.value(), cd.value()], [c.std_dev(), n.std_dev(), dp_ref.std_dev(), rho.std_dev(), cd.std_dev()], None, false)?.output)
+    Ok(run_leakage_area(
+        [
+            c.value(),
+            n.value(),
+            dp_ref.value(),
+            rho.value(),
+            cd.value(),
+        ],
+        [
+            c.std_dev(),
+            n.std_dev(),
+            dp_ref.std_dev(),
+            rho.std_dev(),
+            cd.std_dev(),
+        ],
+        None,
+        false,
+    )?
+    .output)
 }
 
 /// Propagates input standard deviations through [`super::leakage_area`].
@@ -533,7 +716,16 @@ fn run_leakage_area<T: Float>(
     let [v0, v1, v2, v3, v4] = values;
     let value = super::leakage_area(v0, v1, v2, v3, v4)?;
     let (limits, slope) = parts_leakage_area(&values.map(Float::to_f64));
-    drive(value, values, std_dev, correlation, ["c", "n", "dp_ref", "rho", "cd"], limits, slope, full)
+    drive(
+        value,
+        values,
+        std_dev,
+        correlation,
+        ["c", "n", "dp_ref", "rho", "cd"],
+        limits,
+        slope,
+        full,
+    )
 }
 
 fn parts_stack_pressure(v: &[f64; 5]) -> ([Lim; 5], Slope<5>) {
@@ -546,10 +738,7 @@ fn parts_stack_pressure(v: &[f64; 5]) -> ([Lim; 5], Slope<5>) {
         rho * g * h * to / (ti * ti),
         -rho * g * h / ti,
     ]);
-    (
-        [Lim::POS, Lim::POS, Lim::FREE, Lim::POS, Lim::POS],
-        slope,
-    )
+    ([Lim::POS, Lim::POS, Lim::FREE, Lim::POS, Lim::POS], slope)
 }
 fn parts_wind_pressure(v: &[f64; 3]) -> ([Lim; 3], Slope<3>) {
     let [rho, cp, s] = *v;
@@ -580,7 +769,12 @@ fn parts_wind_speed_log_law(v: &[f64; 4]) -> ([Lim; 4], Slope<4>) {
             Lim::above(z0, true),
             Lim::between(0.0, true, top, true),
         ],
-        Slope::Smooth([a / b, -w / (b * zr), sr / (b * z), sr * (a - b) / (z0 * b * b)]),
+        Slope::Smooth([
+            a / b,
+            -w / (b * zr),
+            sr / (b * z),
+            sr * (a - b) / (z0 * b * b),
+        ]),
     )
 }
 fn parts_wind_speed_site(v: &[f64; 7]) -> ([Lim; 7], Slope<7>) {

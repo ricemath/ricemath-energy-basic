@@ -43,7 +43,12 @@ pub fn iso13790_gain_split_u<T: Float>(
     h_surface: Measured<T>,
 ) -> Result<[Uncertain<T>; 3], UncertainError> {
     let all = [phi_int, phi_sol, air_fraction, a_m, a_t, h_w, h_surface];
-    let p = run(all.map(Measured::value), all.map(Measured::std_dev), None, false)?;
+    let p = run(
+        all.map(Measured::value),
+        all.map(Measured::std_dev),
+        None,
+        false,
+    )?;
     Ok(p.map(|p| p.output))
 }
 

@@ -27,12 +27,21 @@ impl Rng {
 #[test]
 fn plain_bits_and_exact_inputs() -> TestResult {
     let a = monthly::hdd_monthly_erbs_u(e(10.0), e(3.0), e(15.0), e(30.0))?;
-    assert_eq!(a.value.to_bits(), monthly::hdd_monthly_erbs(10.0_f64, 3.0, 15.0, 30.0)?.to_bits());
+    assert_eq!(
+        a.value.to_bits(),
+        monthly::hdd_monthly_erbs(10.0_f64, 3.0, 15.0, 30.0)?.to_bits()
+    );
     assert_eq!(a.std_dev, 0.0);
     let a = monthly::cdd_monthly_hitchin_u(e(20.0), e(15.0), e(0.4), e(30.0))?;
-    assert_eq!(a.value.to_bits(), monthly::cdd_monthly_hitchin(20.0_f64, 15.0, 0.4, 30.0)?.to_bits());
+    assert_eq!(
+        a.value.to_bits(),
+        monthly::cdd_monthly_hitchin(20.0_f64, 15.0, 0.4, 30.0)?.to_bits()
+    );
     let a = power_law::wind_speed_log_law_u(e(5.0), e(10.0), e(20.0), e(0.1))?;
-    assert_eq!(a.value.to_bits(), power_law::wind_speed_log_law(5.0_f64, 10.0, 20.0, 0.1)?.to_bits());
+    assert_eq!(
+        a.value.to_bits(),
+        power_law::wind_speed_log_law(5.0_f64, 10.0, 20.0, 0.1)?.to_bits()
+    );
     let a = power_law::leakage_area_u(e(0.01_f32 as f64), e(0.65), e(4.0), e(1.2), e(0.6))?;
     assert_eq!(a.std_dev, 0.0);
     let g = iso13790::iso13790_gain_split_u(
@@ -60,7 +69,10 @@ fn f32_forms_round_once() -> TestResult {
         Measured::new(0.4, 0.01)?,
         Measured::exact(30.0),
     )?;
-    assert_eq!(a.value.to_bits(), monthly::hdd_monthly_hitchin(10.0_f32, 15.0, 0.4, 30.0)?.to_bits());
+    assert_eq!(
+        a.value.to_bits(),
+        monthly::hdd_monthly_hitchin(10.0_f32, 15.0, 0.4, 30.0)?.to_bits()
+    );
     assert!(a.std_dev > 0.0);
     Ok(())
 }
@@ -134,7 +146,10 @@ fn corner_at_the_join_warns_and_matches_monte_carlo() -> TestResult {
             [0.0, 0.0, 0.0, 1.0],
         ]),
     )?;
-    assert_eq!(p.output.warning.ok_or("warning")?.kind, WarningKind::NearLimit);
+    assert_eq!(
+        p.output.warning.ok_or("warning")?.kind,
+        WarningKind::NearLimit
+    );
     let mut rng = Rng(0x9E37_79B9_7F4A_7C15);
     let (mut s, mut s2) = (0.0, 0.0);
     let n = 20_000;
@@ -167,7 +182,8 @@ fn flow_cusp_has_no_slope_but_stays_exact_when_all_inputs_exact() -> TestResult 
 }
 
 #[test]
-fn flow_cusp_within_two_deviations_is_unavailable_and_far_from_it_matches_monte_carlo() -> TestResult {
+fn flow_cusp_within_two_deviations_is_unavailable_and_far_from_it_matches_monte_carlo() -> TestResult
+{
     // A cusp (n < 1) has an unbounded slope at dp = 0: a linear spread there is wrong (it fell 17% under
     // the sampled one at dp = u), so within 2 standard deviations the output is unavailable.
     let near = power_law::power_law_flow_u(e(0.01), e(0.65), m(0.05, 0.05)?);
