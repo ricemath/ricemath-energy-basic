@@ -116,6 +116,11 @@ fn plain_bits_and_exact_inputs() -> TestResult {
         sine::cdd_double_sine_u,
         [2.0, 12.0, 3.0, 8.0]
     );
+    Ok(())
+}
+
+#[test]
+fn plain_bits_and_exact_inputs_of_the_cutoffs() -> TestResult {
     bits!(
         sine::cdd_single_sine_horizontal,
         sine::cdd_single_sine_horizontal_u,
@@ -267,7 +272,7 @@ fn sine_corners_match_monte_carlo_with_linked_inputs() -> TestResult {
     let p = sine::cdd_double_sine_propagate(x, u, None)?;
     assert!(p.output.warning.is_some());
     let sd = sampled(x, u, 0.0, 6, |p| {
-        Ok(sine::cdd_double_sine(p[0], p[1], p[2], p[3])?)
+        sine::cdd_double_sine(p[0], p[1], p[2], p[3])
     })?;
     assert!(p.output.std_dev >= 0.99 * sd, "{} < {sd}", p.output.std_dev);
     Ok(())
@@ -279,7 +284,7 @@ fn smooth_interior_matches_monte_carlo() -> TestResult {
     let p = sine::cdd_single_sine_vertical_propagate(x, u, None)?;
     assert!(p.output.warning.is_none());
     let sd = sampled(x, u, 0.0, 11, |p| {
-        Ok(sine::cdd_single_sine_vertical(p[0], p[1], p[2], p[3])?)
+        sine::cdd_single_sine_vertical(p[0], p[1], p[2], p[3])
     })?;
     assert!(
         (p.output.std_dev / sd - 1.0).abs() < 0.05,
@@ -292,7 +297,7 @@ fn smooth_interior_matches_monte_carlo() -> TestResult {
     );
     let p = rc1::rc1_step_propagate(x, u, None)?;
     let sd = sampled(x, u, 0.0, 12, |p| {
-        Ok(rc1::rc1_step(p[0], p[1], p[2], p[3], p[4], p[5])?)
+        rc1::rc1_step(p[0], p[1], p[2], p[3], p[4], p[5])
     })?;
     assert!(
         (p.output.std_dev / sd - 1.0).abs() < 0.05,
@@ -301,7 +306,7 @@ fn smooth_interior_matches_monte_carlo() -> TestResult {
     );
     let (x, u) = ([0.02, 0.03, 0.65, 0.1], [0.002, 0.003, 0.03, 0.02]);
     let sd = sampled(x, u, 0.5, 13, |p| {
-        Ok(power_law::superpose_flows(p[0], p[1], p[2], p[3])?)
+        power_law::superpose_flows(p[0], p[1], p[2], p[3])
     })?;
     let linked = [
         [1.0, 0.5, 0.0, 0.0],
@@ -321,9 +326,7 @@ fn smooth_interior_matches_monte_carlo() -> TestResult {
     );
     let p = rc1::rc1_heat_for_setpoint_propagate(x, u, None)?;
     let sd = sampled(x, u, 0.0, 14, |p| {
-        Ok(rc1::rc1_heat_for_setpoint(
-            p[0], p[1], p[2], p[3], p[4], p[5],
-        )?)
+        rc1::rc1_heat_for_setpoint(p[0], p[1], p[2], p[3], p[4], p[5])
     })?;
     assert!(
         (p.output.std_dev / sd - 1.0).abs() < 0.05,

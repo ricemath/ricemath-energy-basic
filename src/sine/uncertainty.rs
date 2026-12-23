@@ -7,7 +7,8 @@
 use crate::Float;
 use crate::propagate::require_slopes;
 use crate::uncertain::{
-    Measured, Propagated, Uncertain, UncertainError, deviation, finish, near, prepare, unavailable,
+    Measured, Propagated, Uncertain, UncertainError, Warning, deviation, finish, near, prepare,
+    unavailable,
 };
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -96,6 +97,163 @@ fn embed<const N: usize>(g: [f64; 4], at: [Option<usize>; 4], weight: f64) -> [f
     out
 }
 
+type Candidates<const N: usize> = [Option<[f64; N]>; 3];
+/// The point, its deviations and the correlation factor of one call.
+struct Ctx<'a, const N: usize> {
+    kind: Kind,
+    double: bool,
+    full: bool,
+    x: [f64; N],
+    u: [f64; N],
+    l: &'a [[f64; N]; N],
+}
+/// One day: the positions of (min, max, base, upper) among the inputs.
+type Places = [Option<usize>; 4];
+
+impl<const N: usize> Ctx<'_, N> {
+    fn get(&self, i: usize) -> f64 {
+        self.x.get(i).copied().unwrap_or(f64::NAN)
+    }
+    fn at(&self, at: Places, k: usize) -> f64 {
+        at.get(k)
+            .copied()
+            .flatten()
+            .map_or(f64::NAN, |i| self.get(i))
+    }
+    fn dev(&self, g: [f64; 4], at: Places) -> f64 {
+        deviation(embed::<N>(g, at, 1.0), self.u, self.l)
+    }
+    fn cut(&self) -> bool {
+        matches!(self.kind, Kind::Horizontal | Kind::Vertical)
+    }
+    /// Warnings for the joins of one day; the joins of `upper` that are reached; a collapsed day.
+    fn joins(
+        &self,
+        half: usize,
+        at: Places,
+        warning: &mut Option<Warning>,
+    ) -> Result<[bool; 2], UncertainError> {
+        let (lo, hi, base, upper) = (
+            self.at(at, 0),
+            self.at(at, 1),
+            self.at(at, 2),
+            self.at(at, 3),
+        );
+        let (width, mean) = (hi - lo, 0.5 * lo + 0.5 * hi);
+        let width_u = self.dev([-1.0, 1.0, 0.0, 0.0], at);
+        if width_u > 0.0 && width <= 2.0 * width_u {
+            *warning = warning.or(near(if half == 0 { "t_max" } else { "t_min_next" }));
+        }
+        let mut reach = [false; 2];
+        let points = [
+            (
+                base,
+                2,
+                "base",
+                [-1.0, 0.0, 1.0, 0.0],
+                [0.0, -1.0, 1.0, 0.0],
+            ),
+            (
+                upper,
+                3,
+                "upper",
+                [-1.0, 0.0, 0.0, 1.0],
+                [0.0, -1.0, 0.0, 1.0],
+            ),
+        ];
+        for (p, slot, name, to_lo, to_hi) in points {
+            if slot == 3 && !self.cut() {
+                continue;
+            }
+            for (k, (seam, decider)) in [(lo, to_lo), (hi, to_hi)].into_iter().enumerate() {
+                let du = self.dev(decider, at);
+                if du > 0.0 && (p - seam).abs() <= 2.0 * du {
+                    *warning = warning.or(near(name));
+                    if let (3, Some(r)) = (slot, reach.get_mut(k)) {
+                        *r = true;
+                    }
+                }
+            }
+            let mut to_mean = [-0.5, -0.5, 0.0, 0.0];
+            if let Some(v) = to_mean.get_mut(slot) {
+                *v = 1.0;
+            }
+            let mean_u = self.dev(to_mean, at);
+            if width <= 2.0 * width_u
+                && (p - mean).abs() <= 2.0 * mean_u
+                && (self.full || width_u > 0.0 || mean_u > 0.0)
+            {
+                return Err(unavailable(
+                    "t_min, t_max and the base or upper limit have direction-dependent slopes at a collapsed day",
+                ));
+            }
+        }
+        let gap_u = self.dev([0.0, 0.0, -1.0, 1.0], at);
+        if self.cut() && gap_u > 0.0 && upper - base <= 2.0 * gap_u {
+            *warning = warning.or(near("upper"));
+        }
+        Ok(reach)
+    }
+    /// The gradients to compare for one day: one, or one for each side of a reached join.
+    fn half(
+        &self,
+        half: usize,
+        warning: &mut Option<Warning>,
+    ) -> Result<Candidates<N>, UncertainError> {
+        let lo_at = if half == 0 { 0 } else { 2 };
+        let base_at = if self.double { 3 } else { 2 };
+        let upper_at = if self.cut() { Some(base_at + 1) } else { None };
+        let at = [Some(lo_at), Some(1), Some(base_at), upper_at];
+        let reach = self.joins(half, at, warning)?;
+        let (lo, hi, base, upper) = (
+            self.at(at, 0),
+            self.at(at, 1),
+            self.at(at, 2),
+            self.at(at, 3),
+        );
+        let weight = if self.double { 0.5 } else { 1.0 };
+        let mut slot: Candidates<N> = [None; 3];
+        if self.kind == Kind::Vertical {
+            let nominal = if upper >= hi {
+                2
+            } else {
+                usize::from(upper >= lo)
+            };
+            let low = reach[0] && nominal <= 1;
+            let high = reach[1] && nominal >= 1;
+            // Near a join the gradient of each side is taken at the join itself.
+            let at_join = if reach[0] {
+                lo
+            } else if reach[1] {
+                hi
+            } else {
+                upper
+            };
+            for (region, cell) in slot.iter_mut().enumerate() {
+                let wanted = region == nominal
+                    || match region {
+                        0 => low,
+                        1 => low || high,
+                        _ => high,
+                    };
+                if wanted {
+                    let g = cutoff(true, region, lo, hi, base, at_join);
+                    *cell = Some(embed(g, at, weight));
+                }
+            }
+        } else if let Some(cell) = slot.first_mut() {
+            let g = if self.cut() {
+                cutoff(false, 2, lo, hi, base, upper)
+            } else {
+                let [g0, g1, g2] = day(self.kind == Kind::Hdd, lo, hi, base);
+                [g0, g1, g2, 0.0]
+            };
+            *cell = Some(embed(g, at, weight));
+        }
+        Ok(slot)
+    }
+}
+
 fn run<T: Float, const N: usize>(
     kind: Kind,
     double: bool,
@@ -123,132 +281,26 @@ fn run<T: Float, const N: usize>(
     let names: [&'static str; N] =
         core::array::from_fn(|i| names.get(i).copied().unwrap_or("input"));
     let (u, l) = prepare(std_dev, names, correlation)?;
-    let x: [f64; N] = values.map(Float::to_f64);
-    let get = |i: usize| x.get(i).copied().unwrap_or(f64::NAN);
-    let cut = matches!(kind, Kind::Horizontal | Kind::Vertical);
-    let base_at = if double { 3 } else { 2 };
-    let upper_at = if cut { Some(base_at + 1) } else { None };
+    let ctx = Ctx {
+        kind,
+        double,
+        full,
+        x: values.map(Float::to_f64),
+        u,
+        l: &l,
+    };
     let mut warning = None;
-    let mut candidates: [[Option<[f64; N]>; 3]; 2] = [[None; 3]; 2];
-    let halves = if double { 2 } else { 1 };
-    for (half, slot) in candidates.iter_mut().enumerate().take(halves) {
-        let lo_at = if half == 0 { 0 } else { 2 };
-        let at = [Some(lo_at), Some(1), Some(base_at), upper_at];
-        let (lo, hi, base) = (get(lo_at), get(1), get(base_at));
-        let upper = upper_at.map_or(f64::NAN, get);
-        let dev = |g: [f64; 4]| deviation(embed::<N>(g, at, 1.0), u, &l);
-        let (width, mean) = (hi - lo, 0.5 * lo + 0.5 * hi);
-        let width_u = dev([-1.0, 1.0, 0.0, 0.0]);
-        if width_u > 0.0 && width <= 2.0 * width_u {
-            warning = warning.or(near(if half == 0 { "t_max" } else { "t_min_next" }));
-        }
-        let points: [(f64, [f64; 4], [f64; 4], [f64; 4], &'static str); 2] = [
-            (
-                base,
-                [-1.0, 0.0, 1.0, 0.0],
-                [0.0, -1.0, 1.0, 0.0],
-                [-0.5, -0.5, 1.0, 0.0],
-                "base",
-            ),
-            (
-                upper,
-                [-1.0, 0.0, 0.0, 1.0],
-                [0.0, -1.0, 0.0, 1.0],
-                [-0.5, -0.5, 0.0, 1.0],
-                "upper",
-            ),
-        ];
-        let mut reach = [false; 2];
-        for (index, (p, to_lo, to_hi, to_mean, name)) in points.into_iter().enumerate() {
-            if index == 1 && !cut {
-                continue;
-            }
-            for (seam, decider, k) in [(lo, to_lo, 0), (hi, to_hi, 1)] {
-                let du = dev(decider);
-                if du > 0.0 && (p - seam).abs() <= 2.0 * du {
-                    warning = warning.or(near(name));
-                    if index == 1 {
-                        if let Some(r) = reach.get_mut(k) {
-                            *r = true;
-                        }
-                    }
-                }
-            }
-            let mean_u = dev(to_mean);
-            if width <= 2.0 * width_u
-                && (p - mean).abs() <= 2.0 * mean_u
-                && (full || width_u > 0.0 || mean_u > 0.0)
-            {
-                return Err(unavailable(
-                    "t_min, t_max and the base or upper limit have direction-dependent slopes at a collapsed day",
-                ));
-            }
-        }
-        if cut {
-            let gap_u = dev([0.0, 0.0, -1.0, 1.0]);
-            if gap_u > 0.0 && upper - base <= 2.0 * gap_u {
-                warning = warning.or(near("upper"));
-            }
-        }
-        let weight = if double { 0.5 } else { 1.0 };
-        if kind == Kind::Vertical {
-            let nominal = if upper >= hi {
-                2
-            } else if upper < lo {
-                0
-            } else {
-                1
-            };
-            for (region, cell) in slot.iter_mut().enumerate() {
-                let low = reach[0] && nominal <= 1;
-                let high = reach[1] && nominal >= 1;
-                let wanted = region == nominal
-                    || match region {
-                        0 => low,
-                        1 => low || high,
-                        _ => high,
-                    };
-                if wanted {
-                    // Near a join the gradient of each side is taken at the join itself.
-                    let at_join = if reach[0] {
-                        lo
-                    } else if reach[1] {
-                        hi
-                    } else {
-                        upper
-                    };
-                    *cell = Some(embed(
-                        cutoff(true, region, lo, hi, base, at_join),
-                        at,
-                        weight,
-                    ));
-                }
-            }
-        } else if cut {
-            if let Some(cell) = slot.first_mut() {
-                *cell = Some(embed(cutoff(false, 2, lo, hi, base, upper), at, weight));
-            }
-        } else if let Some(cell) = slot.first_mut() {
-            let [g0, g1, g2] = day(kind == Kind::Hdd, lo, hi, base);
-            *cell = Some(embed([g0, g1, g2, 0.0], at, weight));
-        }
-    }
-    let mut best = [0.0; N];
-    let mut largest = -1.0;
+    let first = ctx.half(0, &mut warning)?;
     let second = if double {
-        candidates.get(1).copied().unwrap_or([None; 3])
+        ctx.half(1, &mut warning)?
     } else {
         [Some([0.0; N]), None, None]
     };
-    for first in candidates
-        .first()
-        .copied()
-        .unwrap_or([None; 3])
-        .into_iter()
-        .flatten()
-    {
+    let mut best = [0.0; N];
+    let mut largest = -1.0;
+    for one in first.into_iter().flatten() {
         for other in second.into_iter().flatten() {
-            let mut g = first;
+            let mut g = one;
             for (v, o) in g.iter_mut().zip(other) {
                 *v += o;
             }
