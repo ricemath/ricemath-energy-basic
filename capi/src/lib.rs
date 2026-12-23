@@ -1020,7 +1020,9 @@ pub extern "C" fn rm_energybasic_note_text(note: i32) -> *const c_char {
         return c"no note".as_ptr();
     }
     match note & 255 {
-        1 if note > 0 => c"near_limit: an input is near a validity limit; the value is still returned",
+        1 if note > 0 => {
+            c"near_limit: an input is near a validity limit; the value is still returned"
+        }
         2 if note > 0 => c"unavailable: value and std_dev are NaN",
         _ => c"unknown note",
     }

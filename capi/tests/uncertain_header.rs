@@ -23,7 +23,14 @@ fn compile(lang: &str, std: &str, source: &str, name: &str) {
     fs::write(dir.join("other.h"), OTHER).unwrap();
     let cc = if lang == "c" { "cc" } else { "c++" };
     let out = Command::new(cc)
-        .args([&format!("-std={std}"), "-Wall", "-Wextra", "-Werror", "-pedantic", "-fsyntax-only"])
+        .args([
+            &format!("-std={std}"),
+            "-Wall",
+            "-Wextra",
+            "-Werror",
+            "-pedantic",
+            "-fsyntax-only",
+        ])
         .arg("-I")
         .arg(root().join("capi/include"))
         .arg("-I")
@@ -31,7 +38,11 @@ fn compile(lang: &str, std: &str, source: &str, name: &str) {
         .arg(&file)
         .output()
         .unwrap();
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stderr)
+    );
 }
 
 const LAYOUT: &str = r#"
@@ -53,10 +64,17 @@ fn frozen_measured_layouts_c99() {
 #[test]
 fn shared_types_across_headers_c_and_cpp() {
     for (order, body) in [
-        ("ab", "#include <stdint.h>\n#include \"ricemath_energybasic_uncertain.h\"\n#include \"other.h\"\n"),
-        ("ba", "#include <stdint.h>\n#include \"other.h\"\n#include \"ricemath_energybasic_uncertain.h\"\n"),
+        (
+            "ab",
+            "#include <stdint.h>\n#include \"ricemath_energybasic_uncertain.h\"\n#include \"other.h\"\n",
+        ),
+        (
+            "ba",
+            "#include <stdint.h>\n#include \"other.h\"\n#include \"ricemath_energybasic_uncertain.h\"\n",
+        ),
     ] {
-        let src = format!("{body}void f(rm_measured_out *o) {{ rm_measured_out p = *o; (void)p; }}\n");
+        let src =
+            format!("{body}void f(rm_measured_out *o) {{ rm_measured_out p = *o; (void)p; }}\n");
         compile("c", "c99", &src, &format!("c{order}"));
         compile("c++", "c++11", &src, &format!("p{order}"));
     }
@@ -67,14 +85,19 @@ fn plain_header_has_no_uncertainty_declarations() {
     let plain = read("capi/include/ricemath_energybasic.h");
     assert!(!plain.contains("rm_measured"));
     assert!(!plain.contains("note_text"));
-    let src = "#include \"ricemath_energybasic.h\"\n#ifdef RM_MEASURED_DEFINED\n#error leak\n#endif\n";
+    let src =
+        "#include \"ricemath_energybasic.h\"\n#ifdef RM_MEASURED_DEFINED\n#error leak\n#endif\n";
     compile("c", "c99", src, "plain");
 }
 
 #[test]
 fn note_text_documented_and_static() {
     let header = read("capi/include/ricemath_energybasic_uncertain.h");
-    for word in ["near_limit", "unavailable", "kind + 256 * (input position + 1)"] {
+    for word in [
+        "near_limit",
+        "unavailable",
+        "kind + 256 * (input position + 1)",
+    ] {
         assert!(header.contains(word), "{word}");
     }
     let text = |n: i32| {
@@ -95,7 +118,9 @@ fn note_text_documented_and_static() {
 #[test]
 fn export_checks_and_archive_read_both_headers() {
     let gate = read("tools/gate.sh");
-    assert!(gate.contains("capi/include/ricemath_energybasic_uncertain.h | sort > target/capi/header.names"));
+    assert!(gate.contains(
+        "capi/include/ricemath_energybasic_uncertain.h | sort > target/capi/header.names"
+    ));
     let wf = read(".github/workflows/c-release.yml");
     assert!(wf.contains("cp capi/include/ricemath_energybasic_uncertain.h"));
     assert!(wf.contains("include/ricemath_energybasic_uncertain.h\" listing.txt"));
