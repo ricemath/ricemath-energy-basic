@@ -6,6 +6,8 @@ use crate::float::Float;
 
 pub(crate) const CHUNK: usize = 64;
 
+/// Tells you which kernel the batch functions run.
+///
 /// Returns the name of the kernel that the batch functions run.
 ///
 /// # Usage
@@ -22,6 +24,7 @@ pub(crate) const CHUNK: usize = 64;
 /// # See also
 ///
 /// - [`balance_point_batch`](crate::balance_point_batch): a batch function.
+/// - Background reading: [Single instruction, multiple data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]

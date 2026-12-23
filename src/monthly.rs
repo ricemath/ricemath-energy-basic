@@ -47,6 +47,9 @@ fn erbs<T: Float>(t_mean: T, sigma: T, base: T, days: T, heating: bool) -> Resul
     finite(sigma * days * rn * br, "overflow")
 }
 
+/// Tells you how many heating degree days a month gives, when you know only the mean temperature of
+/// the month and how much the daily means vary. Use it when you have no daily data.
+///
 /// The monthly heating degree days of Erbs,
 /// `sigma * N^(3/2) * (h / 2 + ln(exp(-a h) + exp(a h)) / (2 a))`
 /// with `a = 1.698`, `N = days` and `h = (base - t_mean) / (sigma * sqrt(days))`.
@@ -87,10 +90,14 @@ fn erbs<T: Float>(t_mean: T, sigma: T, base: T, days: T, heating: bool) -> Resul
 /// - [`hdd_mean`](crate::hdd_mean): one day from its minimum and maximum.
 /// - [`degree_day_sum`](crate::degree_day_sum): a sum over many days of daily data.
 /// - [`degree_day_energy`](crate::degree_day_energy): the energy for these degree days.
+/// - Background reading: [Standard deviation](https://en.wikipedia.org/wiki/Standard_deviation), [Degree day](https://en.wikipedia.org/wiki/Degree_day).
 pub fn hdd_monthly_erbs<T: Float>(t_mean: T, sigma: T, base: T, days: T) -> Result<T, Error> {
     erbs(t_mean, sigma, base, days, true)
 }
 
+/// Tells you how many cooling degree days a month gives, when you know only the mean temperature of
+/// the month and how much the daily means vary. Use it when you have no daily data.
+///
 /// The monthly cooling degree days of Erbs,
 /// `sigma * N^(3/2) * (h / 2 + ln(exp(-a h) + exp(a h)) / (2 a))`
 /// with `a = 1.698`, `N = days` and `h = (t_mean - base) / (sigma * sqrt(days))`.
@@ -129,6 +136,7 @@ pub fn hdd_monthly_erbs<T: Float>(t_mean: T, sigma: T, base: T, days: T) -> Resu
 /// - [`hdd_monthly_erbs`]: the heating side.
 /// - [`cdd_mean`](crate::cdd_mean): one day from its minimum and maximum.
 /// - [`degree_day_sum`](crate::degree_day_sum): a sum over many days of daily data.
+/// - Background reading: [Standard deviation](https://en.wikipedia.org/wiki/Standard_deviation), [Degree day](https://en.wikipedia.org/wiki/Degree_day).
 pub fn cdd_monthly_erbs<T: Float>(t_mean: T, sigma: T, base: T, days: T) -> Result<T, Error> {
     erbs(t_mean, sigma, base, days, false)
 }

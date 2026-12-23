@@ -110,6 +110,9 @@ fn finite_pair<T: Float>(first: T, second: T) -> Result<[T; 2], Error> {
     Ok([finite(first, "overflow")?, finite(second, "overflow")?])
 }
 
+/// Tells you the final temperatures of the air and of the mass in a room, when the outside
+/// temperature and the heat inputs stay the same. Use it to see where a two-node model settles.
+///
 /// The steady temperatures `[air, mass]` of the two nodes.
 ///
 /// # Usage
@@ -142,6 +145,7 @@ fn finite_pair<T: Float>(first: T, second: T) -> Result<[T; 2], Error> {
 ///
 /// [`two_node_step`] advances temperatures; [`two_node_time_constants`] gives response times;
 /// [`crate::rc1_steady`] uses a single node.
+/// - Background reading: [Steady state](https://en.wikipedia.org/wiki/Steady_state), [Thermal mass](https://en.wikipedia.org/wiki/Thermal_mass).
 pub fn two_node_steady<T: Float>(
     net: &TwoNode<T>,
     t_out: T,
@@ -157,6 +161,9 @@ pub fn two_node_steady<T: Float>(
     finite_pair(x_air, x_mass)
 }
 
+/// Tells you how fast a two-node model reacts. It gives one slow time and one fast time. Use it to
+/// see how long the air and the mass need to settle.
+///
 /// The time constants `[long, short]` of the network, in its time unit.
 ///
 /// # Usage
@@ -188,6 +195,7 @@ pub fn two_node_steady<T: Float>(
 /// # See also
 ///
 /// [`two_node_step`] advances temperatures; [`crate::rc1_time_constant`] gives one response time.
+/// - Background reading: [Eigenvalues and eigenvectors](https://en.wikipedia.org/wiki/Eigenvalues_and_eigenvectors), [Thermal mass](https://en.wikipedia.org/wiki/Thermal_mass).
 pub fn two_node_time_constants<T: Float>(net: &TwoNode<T>) -> Result<[T; 2], Error> {
     check_net(net)?;
     let det = det_of(net)?;
@@ -197,6 +205,9 @@ pub fn two_node_time_constants<T: Float>(net: &TwoNode<T>) -> Result<[T; 2], Err
     finite_pair(long, short)
 }
 
+/// Tells you the temperatures of the air and of the mass after some time, when the outside
+/// temperature and the heat inputs stay the same. Use it to step a two-node model forward in time.
+///
 /// The node temperatures `[air, mass]` after one time step `dt`.
 ///
 /// # Usage
@@ -231,6 +242,7 @@ pub fn two_node_time_constants<T: Float>(net: &TwoNode<T>) -> Result<[T; 2], Err
 ///
 /// [`two_node_steady`] gives equilibrium; [`two_node_time_constants`] gives response times;
 /// [`crate::rc1_step`] uses a single node.
+/// - Background reading: [Lumped-element model](https://en.wikipedia.org/wiki/Lumped-element_model), [Thermal mass](https://en.wikipedia.org/wiki/Thermal_mass).
 pub fn two_node_step<T: Float>(
     net: &TwoNode<T>,
     dt: T,

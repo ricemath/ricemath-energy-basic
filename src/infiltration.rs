@@ -48,6 +48,10 @@
 use crate::error::{Error, Rule, check, finite};
 use crate::float::Float;
 
+/// Tells you the air flow that leaks into a building, when you know its effective leakage area, the
+/// indoor-outdoor temperature difference and the wind speed. Use it when you have no blower-door
+/// fit.
+///
 /// Returns the Sherman-Grimsrud flow, `ela * sqrt(c_stack * |dt| + c_wind * wind²)`.
 ///
 /// # Usage
@@ -81,6 +85,7 @@ use crate::float::Float;
 /// - [`enhanced_flow`]: from a flow coefficient and exponent, with shelter.
 /// - [`air_changes_per_hour`]: the flow as air changes of a volume.
 /// - [`leakage_area`](crate::leakage_area): the leakage area from `c` and `n`.
+/// - Background reading: [Infiltration (HVAC)](https://en.wikipedia.org/wiki/Infiltration_(HVAC)).
 pub fn sherman_grimsrud_flow<T: Float>(
     ela: T,
     dt: T,
@@ -99,6 +104,10 @@ pub fn sherman_grimsrud_flow<T: Float>(
     )
 }
 
+/// Tells you the air flow that leaks into a building, when you know its flow coefficient and
+/// exponent. It counts both the temperature difference and the wind. Use it after a blower-door
+/// fit.
+///
 /// Returns the enhanced flow, `sqrt(qs² + qw²)`, where
 /// `qs = c * c_stack * |dt|^n` and `qw = c * c_wind * (shelter * wind)^(2n)`.
 ///
@@ -135,6 +144,7 @@ pub fn sherman_grimsrud_flow<T: Float>(
 /// - [`power_law_fit`](crate::power_law_fit): gets `c` and `n` from a blower-door test.
 /// - [`superpose_flows`](crate::superpose_flows): another way to join stack and wind flows.
 /// - [`air_changes_per_hour`]: the flow as air changes of a volume.
+/// - Background reading: [Infiltration (HVAC)](https://en.wikipedia.org/wiki/Infiltration_(HVAC)).
 pub fn enhanced_flow<T: Float>(
     c: T,
     n: T,
@@ -167,6 +177,9 @@ fn check_exponent<T: Float>(n: T) -> Result<(), Error> {
     Ok(())
 }
 
+/// Tells you how many times the air of a building is replaced in one hour, when you know the air
+/// flow and the volume. Use it to compare leaks of buildings of different size.
+///
 /// Returns air changes per hour, `3600 * flow / volume`.
 ///
 /// # Usage
@@ -199,6 +212,7 @@ fn check_exponent<T: Float>(n: T) -> Result<(), Error> {
 /// - [`sherman_grimsrud_flow`]: a flow from a leakage area.
 /// - [`enhanced_flow`]: a flow from `c` and `n`.
 /// - [`power_law_flow`](crate::power_law_flow): a flow at a pressure difference.
+/// - Background reading: [Air changes per hour](https://en.wikipedia.org/wiki/Air_changes_per_hour).
 pub fn air_changes_per_hour<T: Float>(flow: T, volume: T) -> Result<T, Error> {
     check("flow", flow, Rule::NonNegative)?;
     check("volume", volume, Rule::Positive)?;
