@@ -443,3 +443,33 @@ fn table_covers_every_in_scope_function() {
     macro_rules! n { ($($t:tt)*) => { counted!($($t)*) }; }
     assert_eq!(propagate_table!(n), yes);
 }
+
+#[test]
+fn jump_with_no_available_output_is_rejected_and_isolation_is_per_output() {
+    // A collapsed day at its base: the only output has direction-dependent slopes.
+    let c = call64(
+        rm_energybasic_hdd_single_sine_propagate,
+        1,
+        &[10.0, 10.0, 10.0],
+        &[0.1, 0.1, 0.1],
+        None,
+        true,
+    );
+    assert_ne!(c.status, 0);
+    assert_eq!(c.value, vec![-7.0]);
+    assert_eq!(c.std_dev, vec![-8.0]);
+    assert_eq!(c.note, vec![-9]);
+    assert!(c.grad.iter().all(|g| *g == -6.0));
+    // The only multi-output export has no jump: all three outputs stay available.
+    let v = [100.0, 200.0, 0.5, 80.0, 100.0, 10.0, 3.45];
+    let g = call64(
+        rm_energybasic_iso13790_gain_split_propagate,
+        3,
+        &v,
+        &[0.1; 7],
+        None,
+        false,
+    );
+    assert_eq!(g.status, 0);
+    assert!(g.value.iter().chain(&g.std_dev).all(|x| x.is_finite()));
+}
