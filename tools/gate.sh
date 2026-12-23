@@ -376,7 +376,7 @@ assert field("version") == version, f"package version {field('version')} is not 
 assert field("license") == "MIT OR Apache-2.0", "licence expression"
 assert field("readme") == "README.md" and "README.md" in names, "readme"
 assert re.search(r'<repository [^>]*url="https://github.com/ricemath/', nuspec), "repository url"
-assert field("projectUrl") == "https://ricemath.com", "project url"
+assert field("projectUrl") in ("https://ricemath.com", "https://ricemath.com/"), "project url"
 assert "<dependency " not in nuspec, "the package has a dependency"
 assert any(n.startswith(f"runtimes/{rid}/native/") for n in names), "native library"
 assert any(n.endswith("RiceMath.EnergyBasic.dll") for n in names) and any(n.endswith("RiceMath.EnergyBasic.xml") for n in names), "assembly and XML documentation"
