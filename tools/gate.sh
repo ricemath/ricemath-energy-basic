@@ -347,10 +347,42 @@ step "C#: build with no package source, format check, header coverage, replay an
 require_tool dotnet
 mkdir -p target/csharp
 dotnet build csharp/tests/EnergyBasic.Tests.csproj --nologo -v q
+grep -q "tags: \['v\*'\]" .github/workflows/nuget.yml || fail "nuget.yml must publish only on a v* tag"
+if grep -Eq '^\s*(-\s*)?uses:\s+ricemath/' .github/workflows/nuget.yml; then fail "nuget.yml must not use a ricemath workflow"; fi
 dotnet format csharp/src/RiceMath.EnergyBasic.csproj --verify-no-changes --no-restore
 dotnet format csharp/tests/EnergyBasic.Tests.csproj --verify-no-changes --no-restore
 cargo run --offline --locked $J --quiet -p ricemath-energy-basic-wasm --example fixture_results -- --x24 > target/csharp/reference.tsv
 RICEMATH_ENERGY_BASIC_LIB="$PWD/target/release/libricemath_energy_basic_capi.so" dotnet target/csharp/bin/EnergyBasic.Tests/debug/EnergyBasic.Tests.dll target/csharp/reference.tsv capi/include/ricemath_energybasic.h csharp/README.md
+
+step "C#: NuGet package for this platform, metadata check, replay from the package alone"
+case "$(uname -m)" in aarch64|arm64) CS_ARCH=arm64 ;; *) CS_ARCH=x64 ;; esac
+CS_RID="linux-$CS_ARCH"
+CS_STAGE="$PWD/target/csharp-native"
+CS_VERSION=$(sed -n 's/^version = "\([^"]*\)"/\1/p' Cargo.toml | head -n 1)
+mkdir -p "$CS_STAGE/runtimes/$CS_RID/native" target/nupkg
+cp target/release/libricemath_energy_basic_capi.so "$CS_STAGE/runtimes/$CS_RID/native/"
+dotnet pack csharp/src/RiceMath.EnergyBasic.csproj --nologo -v q -c Release "-p:NativeStage=$CS_STAGE" "-p:ArtifactsPath=$PWD/target/csharp-pack" -o target/nupkg
+python3 -I - "$CS_VERSION" "$CS_RID" <<'PYNUPKG'
+import sys, zipfile, re
+version, rid = sys.argv[1], sys.argv[2]
+z = zipfile.ZipFile(f"target/nupkg/RiceMath.EnergyBasic.{version}.nupkg")
+names = z.namelist()
+nuspec = z.read("RiceMath.EnergyBasic.nuspec").decode()
+def field(tag):
+    m = re.search(rf"<{tag}[^>]*>([^<]*)</{tag}>", nuspec)
+    return m.group(1) if m else None
+assert field("id") == "RiceMath.EnergyBasic", "package id"
+assert field("version") == version, f"package version {field('version')} is not {version}"
+assert field("license") == "MIT OR Apache-2.0", "licence expression"
+assert field("readme") == "README.md" and "README.md" in names, "readme"
+assert re.search(r'<repository [^>]*url="https://github.com/ricemath/', nuspec), "repository url"
+assert field("projectUrl") in ("https://ricemath.com", "https://ricemath.com/"), "project url"
+assert "<dependency " not in nuspec, "the package has a dependency"
+assert any(n.startswith(f"runtimes/{rid}/native/") for n in names), "native library"
+assert any(n.endswith("RiceMath.EnergyBasic.dll") for n in names) and any(n.endswith("RiceMath.EnergyBasic.xml") for n in names), "assembly and XML documentation"
+print("nupkg metadata ok")
+PYNUPKG
+bash csharp/replay_package.sh target/nupkg target/csharp-replay
 
 step "C library: header names equal the exported symbols"
 sed -n 's/.*[ *]\(rm_energybasic_[a-z0-9_]*\)(.*/\1/p' capi/include/ricemath_energybasic.h capi/include/ricemath_energybasic_uncertain.h | sort > target/capi/header.names
