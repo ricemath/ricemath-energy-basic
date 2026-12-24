@@ -626,6 +626,47 @@ Nonnegative inputs and positive denominators warn at zero; concentration differe
 
 Nonnegative inputs and positive denominators warn at zero; concentration differences warn at zero and the enhanced exponent also warns at one. Flow formulas have a seam at zero temperature difference, and unavailable infinite or direction-dependent slopes at zero driving flow. There are no jumps.
 
+### temperature_bins
+**In plain words:** Counts hours of hourly temperatures into equal bins of temperature. Use it to turn a year of hourly data into a short table for the bin method.
+**Inputs:** `temps` (hourly temperatures), `lowest` (lower edge of the first bin) and `width` (bin width, above 0), all in the same temperature unit. `out` holds the hours of each bin and its length is the number of bins. Hours that already stand in `out` are kept and added to.
+**Result:** One hour is added to a bin for each temperature. A temperature below the first bin or above the last one goes into the end bin. The result is in `out`, in hours.
+**It fails when:** A temperature or `lowest` is not finite, `width` is not above 0, or a count in `out` is not finite or is negative. An interior edge that overflows gives No Value. `out` is not changed after an error.
+**Example:** temperatures -1, 1 and 9 with `lowest` 0 and `width` 1 fill two bins: `out` is 1 and 2 hours (test: `bins.tsv`, 50 rows).
+
+### degree_days_from_bins
+**In plain words:** Gives the degree days of a period from a table of bin temperatures and the hours of each bin. It is the bin method for degree days.
+**Inputs:** `bin_temps` (one temperature for each bin), `hours` (hours in each bin, 0 or more, the same length), `base` (base temperature) and `kind` (0 heating, 1 cooling).
+**Result:** Degree days, in the unit of the temperatures: the sum of hours times the distance from the base, divided by 24.
+**It fails when:** A list is empty or the lists differ in length, a value is not finite, or an hour count is negative. An overflow gives No Value.
+**Example:** one bin of 10 degrees for 24 hours with base 18 gives 8 heating degree days (test: `bins.tsv`, 46 rows).
+
+### bin_energy
+**In plain words:** Gives the heating energy of a building from a table of bin temperatures and hours. Use it for the bin method of a yearly estimate.
+**Inputs:** `bin_temps` and `hours` as above, `ua` (heat loss in W/K, 0 or more), `balance` (balance temperature) and `efficiency` (above 0, for example 0.85).
+**Result:** Energy in watt hours, when `hours` is in hours and `ua` in W/K: the sum of hours times `ua` times the drop below `balance`, divided by `efficiency`.
+**It fails when:** A list is empty or the lists differ in length, a value is not finite, `ua` or an hour count is negative, or `efficiency` is not above 0. An overflow gives No Value.
+**Example:** 10 degrees for 24 hours, `ua` 2, `balance` 18 and `efficiency` 0.5 give 768 (test: `bins.tsv`, 53 rows).
+
+### ach_from_decay_series
+**In plain words:** Finds the air changes per hour of a room from a series of tracer gas readings that fall with time. It fits a straight line to the logarithm of the readings.
+**Inputs:** `times` (hours, rising), `conc` (concentration at each time, same unit as `c_out`, same length as `times`) and `c_out` (outdoor concentration).
+**Result:** Air changes per hour (1/h).
+**It fails when:** A list has fewer than 2 values, the lists differ in length, a value is not finite, times do not rise, or a reading is not above `c_out`.
+**Example:** times 0 and 0.3125 hours, readings 1600 and 1572.2020299400745 ppm and `c_out` 400 give 0.075 air changes per hour (test: `tracer_gas.tsv`, 17 rows).
+
+### degree_day_regression
+**In plain words:** Fits a straight line of energy against degree days for one base temperature. The slope is the heat loss for each degree day.
+**Inputs:** `t_mean` (mean temperature of each period), `energy` (energy of each period, same length), `base` (base temperature) and `kind` (0 heating, 1 cooling).
+**Result:** Three numbers: `intercept` (energy with no degree days), `slope` (energy for each degree day) and `r_squared` (fit, 0 to 1).
+**It fails when:** A list has fewer than 2 values or the lists differ in length, a value is not finite, or all degree days are equal (No Value).
+**Example:** `t_mean` 5, 10, 20, `energy` 23, 13, 3 and base 15 give intercept 3, slope 2 and r squared 1 (test: `variable_base.tsv`, 74 rows).
+
+### variable_base_fit
+**In plain words:** Searches the base temperature that fits the energy data best. It tries `steps` bases from `base_lo` to `base_hi`.
+**Inputs:** `t_mean`, `energy` and `kind` as above, `base_lo` and `base_hi` (the search range, `base_lo` below `base_hi`) and `steps` (2 or more).
+**Result:** Four numbers: the best `base`, then `intercept`, `slope` and `r_squared` at that base.
+**It fails when:** An input is not finite, the range is empty, `steps` is below 2, or no base gives a fit (No Value).
+**Example:** `t_mean` 0, 5, 10, 14, 18, 22 and `energy` 33, 23, 13, 5, 3, 3 with the range 5 to 25 in 20 steps give a base near 18 and r squared above 0.9 (test: `variable_base.tsv`).
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

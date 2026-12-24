@@ -286,6 +286,7 @@ cobc --version | head -1 | grep -Eq 'GnuCOBOL\) ([3-9]|[1-9][0-9])\.' || fail "r
 cargo build --offline --locked $J --release -p ricemath-energy-basic-capi
 bash cobol/test/run.sh
 bash cobol/test/run_uncertain.sh
+bash cobol/test/run_series.sh
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
