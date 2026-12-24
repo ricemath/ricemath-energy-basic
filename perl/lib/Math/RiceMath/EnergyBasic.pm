@@ -425,25 +425,37 @@ C<degree_days_from_bins($bin_temps, $hours, $base, $kind)>. Degree days from tem
 
 C<bin_energy($bin_temps, $hours, $ua, $balance, $efficiency)>. Heating energy from bins. C<bin_temps> and C<hours> are nonempty arrays of equal length. Hours and C<ua> must be nonnegative. C<efficiency> must be positive. C<balance> is a temperature. Returns scalar heating energy; W/K and hours give Wh. The common errors above apply. Example: C<my $value = bin_energy([10], [24], 2, 18, 0.5);>. Single-precision example: C<my $value = bin_energy_f32([10], [24], 2, 18, 0.5);>.
 
-=head2 iso13790_5r1c_step_cn / iso13790_5r1c_step_exact (and C<_f32>)
+=head2 iso13790_5r1c_step_cn / iso13790_5r1c_step_cn_f32
 
-C<iso13790_5r1c_step_cn($building, $dt, $mass, $input)>. One step of the ISO 13790 5R1C model. C<$building> is a hash reference with C<h_ve>, C<h_is>, C<h_w>, C<h_ms>, C<h_em> (W/K) and C<c_m> (J/K). C<$input> has C<t_sup>, C<t_ext>, C<phi_air>, C<phi_surface> and C<phi_mass> (W). C<$dt> is in seconds and C<$mass> is the start temperature of the mass node. Returns a hash reference with C<mass_end>, C<mass_mean>, C<surface> and C<air>. C<iso13790_5r1c_step_exact> takes the same arguments. Invalid input throws InvalidInput and C<field> names it.
+C<iso13790_5r1c_step_cn($building, $dt, $mass, $input)>. Moves the 5R1C model of ISO 13790 forward one Crank-Nicolson step. C<$building> is a hash reference with C<h_ve>, C<h_is>, C<h_w>, C<h_ms>, C<h_em> (W/K) and C<c_m> (J/K); C<$input> has C<t_sup>, C<t_ext>, C<phi_air>, C<phi_surface>, C<phi_mass> (W); C<$dt> is in seconds; C<$mass> is the mass node temperature at the start. Returns a hash reference with C<mass_end>, C<mass_mean>, C<surface> and C<air>. Invalid input throws InvalidInput; C<field> names it. Example: see F<docs/perl.md>. Single-precision twin: C<iso13790_5r1c_step_cn_f32>.
 
-=head2 iso13790_5r1c_demand_cn (and C<_f32>)
+=head2 iso13790_5r1c_step_exact / iso13790_5r1c_step_exact_f32
 
-C<iso13790_5r1c_demand_cn($building, $dt, $mass, $input, $set_air)>. Heat in W that holds the air at C<$set_air> over one Crank-Nicolson step. Other arguments follow C<iso13790_5r1c_step_cn>.
+C<iso13790_5r1c_step_exact($building, $dt, $mass, $input)>. Same arguments and result as C<iso13790_5r1c_step_cn>, with the exact solution of the step. Invalid input throws InvalidInput; C<field> names it. Example: see F<docs/perl.md>. Single-precision twin: C<iso13790_5r1c_step_exact_f32>.
 
-=head2 iso13790_gain_split (and C<_f32>)
+=head2 iso13790_5r1c_demand_cn / iso13790_5r1c_demand_cn_f32
 
-C<iso13790_gain_split($phi_int, $phi_sol, $air_fraction, $a_m, $a_t, $h_w, $h_surface)>. Splits gains into air, surface and mass shares. Returns an array reference of three numbers. C<$air_fraction> must be from 0 to 1.
+C<iso13790_5r1c_demand_cn($building, $dt, $mass, $input, $set_air)>. Heat in W that holds the air at C<$set_air> over one Crank-Nicolson step. Other arguments follow C<iso13790_5r1c_step_cn>. Returns a number. Invalid input throws InvalidInput; C<field> names it. Example: see F<docs/perl.md>. Single-precision twin: C<iso13790_5r1c_demand_cn_f32>.
 
-=head2 rc_network_steady / rc_network_time_constants (and C<_f32>)
+=head2 iso13790_gain_split / iso13790_gain_split_f32
 
-C<rc_network_steady($capacitance, $g_out, $g, $t_out, $heat)> returns the steady node temperatures. C<rc_network_time_constants($capacitance, $g_out, $g)> returns the time constants in seconds. C<$capacitance>, C<$g_out> and C<$heat> are array references of one value for each node (1 to 8). C<$g> is an array reference of rows of a symmetric matrix with a zero diagonal.
+C<iso13790_gain_split($phi_int, $phi_sol, $air_fraction, $a_m, $a_t, $h_w, $h_surface)>. Splits internal and solar gains (W) into the air, surface and mass shares. C<$air_fraction> is from 0 to 1. Returns an array reference of three numbers. Invalid input throws InvalidInput; C<field> names it. Example: see F<docs/perl.md>. Single-precision twin: C<iso13790_gain_split_f32>.
 
-=head2 rc_network_step_exact / rc_network_step_cn (and C<_f32>)
+=head2 rc_network_steady / rc_network_steady_f32
 
-C<rc_network_step_exact($capacitance, $g_out, $g, $dt, $state, $t_out, $heat)>. Returns an array reference of the node temperatures after C<$dt> seconds. C<rc_network_step_cn> takes the same arguments and uses a Crank-Nicolson step.
+C<rc_network_steady($capacitance, $g_out, $g, $t_out, $heat)>. Steady node temperatures of an N-node network (1 to 8 nodes). C<$capacitance> (J/K), C<$g_out> (W/K) and C<$heat> (W) are array references with one value for each node; C<$g> (W/K) is an array reference of n rows with n numbers, symmetric, zero diagonal. Returns an array reference of temperatures. Invalid input throws InvalidInput; C<field> names it. Example: see F<docs/perl.md>. Single-precision twin: C<rc_network_steady_f32>.
+
+=head2 rc_network_time_constants / rc_network_time_constants_f32
+
+C<rc_network_time_constants($capacitance, $g_out, $g)>. Time constants in seconds of an N-node network. Arguments as in C<rc_network_steady>. Returns an array reference. Invalid input throws InvalidInput; C<field> names it. Example: see F<docs/perl.md>. Single-precision twin: C<rc_network_time_constants_f32>.
+
+=head2 rc_network_step_exact / rc_network_step_exact_f32
+
+C<rc_network_step_exact($capacitance, $g_out, $g, $dt, $state, $t_out, $heat)>. Exact step of an N-node network. C<$state> holds the start temperatures, one for each node. Returns an array reference of the temperatures after C<$dt> seconds. Invalid input throws InvalidInput; C<field> names it. Example: see F<docs/perl.md>. Single-precision twin: C<rc_network_step_exact_f32>.
+
+=head2 rc_network_step_cn / rc_network_step_cn_f32
+
+C<rc_network_step_cn($capacitance, $g_out, $g, $dt, $state, $t_out, $heat)>. Same arguments and result as C<rc_network_step_exact>, with a Crank-Nicolson step. Invalid input throws InvalidInput; C<field> names it. Example: see F<docs/perl.md>. Single-precision twin: C<rc_network_step_cn_f32>.
 
 =head1 ERRORS
 
