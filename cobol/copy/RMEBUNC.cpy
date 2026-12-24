@@ -111,7 +111,8 @@
                RETURNING UNC-STATUS.
        CDD-SINGLE-SINE-HORIZONTAL-U.
            CALL STATIC
-               "rm_energybasic_cdd_single_sine_horizontal_propagate" USING
+               "rm_energybasic_cdd_single_sine_horizontal_propagate
+      -        "" USING
                BY REFERENCE UNC-VALUE UNC-STD
                BY VALUE UNC-CORR-PTR
                BY REFERENCE UNC-OUT UNC-OUT-SD UNC-OUT-NOTE UNC-GRAD
@@ -127,7 +128,8 @@
                RETURNING UNC-STATUS.
        CDD-DOUBLE-SINE-HORIZONTAL-U.
            CALL STATIC
-               "rm_energybasic_cdd_double_sine_horizontal_propagate" USING
+               "rm_energybasic_cdd_double_sine_horizontal_propagate
+      -        "" USING
                BY REFERENCE UNC-VALUE UNC-STD
                BY VALUE UNC-CORR-PTR
                BY REFERENCE UNC-OUT UNC-OUT-SD UNC-OUT-NOTE UNC-GRAD
@@ -319,7 +321,8 @@
                RETURNING UNC-STATUS.
        ACH-FROM-CONSTANT-INJECTION-U.
            CALL STATIC
-               "rm_energybasic_ach_from_constant_injection_propagate" USING
+               "rm_energybasic_ach_from_constant_injection_propagate
+      -        "" USING
                BY REFERENCE UNC-VALUE UNC-STD
                BY VALUE UNC-CORR-PTR
                BY REFERENCE UNC-OUT UNC-OUT-SD UNC-OUT-NOTE UNC-GRAD
@@ -390,8 +393,8 @@
                BY VALUE UNC-NOTE-IN RETURNING UNC-NOTE-PTR
            MOVE SPACES TO UNC-NOTE-TEXT
            IF UNC-NOTE-PTR NOT = NULL
-               CALL STATIC "strncpy" USING
-                   BY REFERENCE UNC-NOTE-TEXT
-                   BY VALUE UNC-NOTE-PTR 119
-               INSPECT UNC-NOTE-TEXT REPLACING ALL X"00" BY SPACE
+               SET ADDRESS OF UNC-NOTE-VIEW TO UNC-NOTE-PTR
+               UNSTRING UNC-NOTE-VIEW DELIMITED BY X"00"
+                   INTO UNC-NOTE-TEXT
+               END-UNSTRING
            END-IF.

@@ -33,6 +33,16 @@ def functions():
     return found
 
 
+def call_name(name):
+    """Return the lines of the literal and USING; a long literal is continued (column 72)."""
+    lit = f"rm_energybasic_{name}_propagate"
+    line = f'               "{lit}" USING'
+    if len(line) <= 72:
+        return [line]
+    cut = 72 - len('               "')
+    return [f'               "{lit[:cut]}', f'      -        "{lit[cut:]}" USING']
+
+
 def cob(name):
     return name.upper().replace("_", "-")
 
@@ -66,6 +76,7 @@ def data(funcs):
         "       01 UNC-NOTE-INPUT PIC S9(9) COMP-5.",
         "       01 UNC-NOTE-PTR USAGE POINTER.",
         "       01 UNC-NOTE-TEXT PIC X(120).",
+        "       01 UNC-NOTE-VIEW PIC X(100) BASED.",
     ]
     for name, ins, k in funcs:
         out.append(f"       78 RM-{cob(name)}-U-INPUTS VALUE {len(ins)}.")
@@ -87,7 +98,7 @@ def proc(funcs):
         out += [
             f"       {cob(name)}-U.",
             "           CALL STATIC",
-            f'               "rm_energybasic_{name}_propagate" USING',
+            *call_name(name),
             "               BY REFERENCE UNC-VALUE UNC-STD",
             "               BY VALUE UNC-CORR-PTR",
             "               BY REFERENCE UNC-OUT UNC-OUT-SD UNC-OUT-NOTE UNC-GRAD",
@@ -104,10 +115,10 @@ def proc(funcs):
         "               BY VALUE UNC-NOTE-IN RETURNING UNC-NOTE-PTR",
         "           MOVE SPACES TO UNC-NOTE-TEXT",
         "           IF UNC-NOTE-PTR NOT = NULL",
-        '               CALL STATIC "strncpy" USING',
-        "                   BY REFERENCE UNC-NOTE-TEXT",
-        "                   BY VALUE UNC-NOTE-PTR 119",
-        '               INSPECT UNC-NOTE-TEXT REPLACING ALL X"00" BY SPACE',
+        "               SET ADDRESS OF UNC-NOTE-VIEW TO UNC-NOTE-PTR",
+        '               UNSTRING UNC-NOTE-VIEW DELIMITED BY X"00"',
+        "                   INTO UNC-NOTE-TEXT",
+        "               END-UNSTRING",
         "           END-IF.",
     ]
     return out
