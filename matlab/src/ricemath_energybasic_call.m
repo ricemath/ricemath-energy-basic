@@ -12,9 +12,14 @@ function [value, err] = ricemath_energybasic_call(name, outputs, varargin)
               'iso13790_gain_split', 'rc_network_steady', 'rc_network_time_constants', ...
               'rc_network_step_exact', 'rc_network_step_cn'};
     special = any(strcmp(name, slices));
+    measured = false;
     for index = 1:numel(varargin)
         arg = varargin{index};
         if ~isnumeric(arg) || ~isreal(arg) || issparse(arg)
+            if isstruct(arg) && ~special
+                measured = true;
+                continue
+            end
             error('ricemath:energybasic:invalid_input', 'Expected full real arrays');
         end
         if isa(arg, 'single')
@@ -33,6 +38,12 @@ function [value, err] = ricemath_energybasic_call(name, outputs, varargin)
         shape(change) = dims(change);
     end
     for index = 1:numel(varargin)
+        if measured
+            if isnumeric(varargin{index})
+                varargin{index} = double(varargin{index});
+            end
+            continue
+        end
         if special
             varargin{index} = cast(varargin{index}, precision);
             continue
