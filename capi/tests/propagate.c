@@ -77,6 +77,10 @@ static void check_f32_and_split(void) {
     CHECK(ss[0] > 0.0 && ss[1] > 0.0 && ss[2] > 0.0);
 }
 
+static int untouched(double o, double s, int32_t n) {
+    return same_bits(o, 1.0) && same_bits(s, 2.0) && n == 3;
+}
+
 static void check_errors(void) {
     const double v[3] = {21.0, 600.0, 200.0};
     const double bad[3] = {-1.0, 0.0, 0.0};
@@ -87,10 +91,10 @@ static void check_errors(void) {
     rm_energybasic_error_detail d;
     CHECK(rm_energybasic_balance_point_propagate(v, bad, NULL, &o3, &s3, &n3, g3, &d) == 513);
     CHECK(strcmp(d.field, "std_dev") == 0);
-    CHECK(same_bits(o3, 1.0) && same_bits(s3, 2.0) && n3 == 3);
+    CHECK(untouched(o3, s3, n3));
     CHECK(same_bits(g3[0], 4.0) && same_bits(g3[2], 4.0));
     CHECK(rm_energybasic_balance_point_propagate(v, NULL, NULL, &o3, &s3, &n3, g3, &d) == 3 + 256 * 2);
-    CHECK(same_bits(o3, 1.0) && same_bits(s3, 2.0) && n3 == 3);
+    CHECK(untouched(o3, s3, n3));
 }
 
 int main(void) {
