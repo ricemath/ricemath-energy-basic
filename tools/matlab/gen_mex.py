@@ -166,6 +166,23 @@ def output_help(name: str, forms: str, count: int) -> str:
     return f"% Output: {count}-element column; " if forms else "% Output: broadcast shape; "
 
 
+def uncertain_table() -> str:
+    """Return the table of propagation functions, read from the generated C exports."""
+    exports = (ROOT / "capi/src/propagate_exports.rs").read_text()
+    pattern = re.compile(r"^propagate_export! \{ rm_energybasic_(\w+)_propagate, \S+ \S+ (\d+), "
+                         r"(\d+), \(([^)]*)\)", re.MULTILINE)
+    rows = ["/* Generated; do not edit. */", "static const UBinding ubindings[] = {"]
+    for match in pattern.finditer(exports):
+        name, n_in, n_out, names = match.groups()
+        inputs = re.findall(r'"(\w+)"', names)
+        if len(inputs) != int(n_in) or len(inputs) > 8:
+            raise SystemExit(f"{name}: input names disagree with the export line")
+        padded = ", ".join(f'"{x}"' for x in inputs)
+        rows.append(f'    {{"{name}", {n_in}, {n_out}, rm_energybasic_{name}_propagate, {{{padded}}}}},')
+    rows.append("};\n")
+    return "\n".join(rows)
+
+
 def generate() -> tuple[dict[str, str], list[str], list[str]]:
     """Return generated paths, bound names and explicitly deferred C functions."""
     header = (ROOT / "capi/include/ricemath_energybasic.h").read_text()
@@ -211,6 +228,7 @@ def generate() -> tuple[dict[str, str], list[str], list[str]]:
             + input_help + COPYRIGHT
             + f"    [value, err] = ricemath_energybasic_call('{name}', nargout, {usage});\nend\n"
         )
+    files["ricemath_energybasic_mex_uncertain.h"] = uncertain_table()
     code.append("static const Binding bindings[] = {")
     code.extend(f'    {{"{name}", {n}, call_{name}, call_{name}_f32, "{forms}", {count}, {sizer}}},'
                 for name, n, forms, count, sizer in entries)
