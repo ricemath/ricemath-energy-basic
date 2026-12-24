@@ -6,3 +6,4 @@ Fixed ruff findings in tools/gen_java_uncertain.py (docstring, line length, sys.
 - 2026-12-24T10:42:26Z launcher: no commit for 60 s; 379 s elapsed. Files changed so far: docs/worker-notes/demand-d099ef5c58e14bcf8ab6dfee6af5c7f6.md, tools/gen_java_uncertain.py.
 - 2026-12-24T10:43:26Z launcher: no commit for 60 s; 439 s elapsed. Files changed so far: docs/worker-notes/demand-d099ef5c58e14bcf8ab6dfee6af5c7f6.md, tools/gen_java_uncertain.py.
 - 2026-12-24T10:44:29Z launcher: no commit for 61 s; 502 s elapsed. Files changed so far: docs/worker-notes/demand-d099ef5c58e14bcf8ab6dfee6af5c7f6.md, tools/gen_java_uncertain.py.
+Lint fixed; gate now fails in java ReplayTest.convert line 94 ClassCastException; investigating.
