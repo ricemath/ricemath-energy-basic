@@ -402,6 +402,8 @@ step "C library: C99 smoke test"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/smoke.c target/release/libricemath_energy_basic_capi.a -ldl -lpthread -lm -o target/capi/smoke
 target/capi/smoke
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/propagate.c target/release/libricemath_energy_basic_capi.a -ldl -lpthread -lm -o target/capi/propagate
+cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/measured.c target/release/libricemath_energy_basic_capi.a -ldl -lpthread -lm -o target/capi/measured
+target/capi/measured
 target/capi/propagate
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"

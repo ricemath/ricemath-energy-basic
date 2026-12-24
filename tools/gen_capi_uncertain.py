@@ -52,10 +52,18 @@ for module, fn, names, k in funcs:
     n = len(names)
     conv = "|r| r" if k == 3 else "|r| [r]"
     quoted = ", ".join(f'"{a}"' for a in names)
-    rs.append(
-        f"propagate_export! {{ rm_energybasic_{fn}_propagate, "
-        f"rm_energybasic_{fn}_propagate_f32, {module}::{fn}_propagate, "
-        f"{n}, {k}, ({quoted}), {conv} }}"
+    rs.extend(
+        (
+            (
+                f"propagate_export! {{ rm_energybasic_{fn}_propagate, "
+                f"rm_energybasic_{fn}_propagate_f32, {module}::{fn}_propagate, "
+                f"{n}, {k}, ({quoted}), {conv} }}"
+            ),
+            (
+                f"measured_export! {{ rm_energybasic_{fn}_u, rm_energybasic_{fn}_f32_u, "
+                f"{module}::{fn}_propagate, {n}, {k}, ({', '.join(names)}), {conv} }}"
+            ),
+        )
     )
     tab.append(
         f'            ("{fn}", rm_energybasic_{fn}_propagate, '
@@ -67,6 +75,12 @@ for module, fn, names, k in funcs:
             f"const {real} *value, const {real} *std_dev, const {real} *corr, "
             f"{real} *out, {real} *out_std_dev, int32_t *out_note, "
             f"{real} *out_grad, rm_energybasic_error_detail *detail);"
+        )
+    for suffix, real in (("", ""), ("_f32", "_f32")):
+        params = ", ".join(f"rm_measured{real} {a}" for a in names)
+        hdr.append(
+            f"int32_t rm_energybasic_{fn}{suffix}_u({params}, "
+            f"rm_measured_out{real} *out, rm_energybasic_error_detail *detail);"
         )
 tab += ["        }", "    };", "}", ""]
 hdr.append(END)
