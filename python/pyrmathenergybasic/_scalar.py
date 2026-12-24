@@ -52,13 +52,24 @@ def make(name: str, parameters: str, *, single: bool) -> Callable[..., float]:
         ],
         return_annotation=float,
     )
+    names = parameters.split()
     real = ct.c_float if single else ct.c_double
     native = getattr(LIB, "rm_energybasic_" + name)
 
     def call(*args: float, **kwargs: float) -> float:
         bound = signature.bind(*args, **kwargs)
         output, detail = real(), ErrorDetail()
-        check(native(*bound.arguments.values(), ct.byref(output), ct.byref(detail)), detail)
+        try:
+            code = native(*bound.arguments.values(), ct.byref(output), ct.byref(detail))
+        except ct.ArgumentError:
+            # Only now look for nominal and std_dev; a plain call never gets here.
+            from . import _uncertain  # noqa: PLC0415 - loaded on first use, plain calls skip it
+
+            result = _uncertain.propagate(name, names, bound.arguments, single=single)
+            if result is None:
+                raise
+            return result
+        check(code, detail)
         return output.value
 
     call.__name__ = call.__qualname__ = name
