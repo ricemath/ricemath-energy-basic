@@ -126,75 +126,26 @@ TAIL = """contains
       field(i:i) = d%%field(i)
     end do
   end subroutine take_field
-  ! Packs the corr matrix row by row, as the C function reads it. A matrix that is not n by n
-  ! is an error that names corr.
-  subroutine pack_corr(n, corr, buf, bad)
-    integer, intent(in) :: n
-    real(kd), intent(in), optional :: corr(:, :)
-    real(kd), intent(out) :: buf(maxin * maxin)
-    logical, intent(out) :: bad
-    integer :: i, j
-    buf = 0.0_kd
-    bad = .false.
-    if (.not. present(corr)) return
-    if (size(corr, 1) /= n .or. size(corr, 2) /= n) then
-      bad = .true.
-      return
-    end if
-    do i = 1, n
-      do j = 1, n
-        buf((i - 1) * n + j) = corr(i, j)
-      end do
-    end do
-  end subroutine pack_corr
-  subroutine propagate_d(fn, m, out, status, corr, field)
-    procedure(prop_d) :: fn
-    type(measured), intent(in) :: m(:)
-    type(measured_result), intent(out) :: out
+"""
+
+
+PROP = """  subroutine propagate_{p}(fn, m, out, status, corr, field)
+    procedure(prop_{p}) :: fn
+    type({mt}), intent(in) :: m(:)
+    type({rt}), intent(out) :: out(:)
     integer, intent(out) :: status
-    real(kd), intent(in), optional :: corr(:, :)
+    real({k}), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
-    real(kd), target :: cb(maxin * maxin)
-    real(kd) :: v(maxin), s(maxin), g(maxin)
+    real({k}), target :: cb(maxin * maxin)
+    real({k}) :: v(maxin), s(maxin), o(maxin), os(maxin), g(maxin * maxin)
+    integer(c_int32_t) :: on(maxin)
     type(detail_c) :: d
-    logical :: bad
-    integer :: n
+    integer :: n, k, i, j
     n = size(m)
-    v(1:n) = m%%value
-    s(1:n) = m%%std_dev
-    call pack_corr(n, corr, cb, bad)
-    if (bad) then
-      status = RM_INVALID_INPUT
-      if (present(field)) field = 'corr'
-      return
-    end if
-    if (present(corr)) then
-      status = int(fn(v, s, c_loc(cb), out%%value, out%%std_dev, out%%note, g, d))
-    else
-      status = int(fn(v, s, c_null_ptr, out%%value, out%%std_dev, out%%note, g, d))
-    end if
-    call take_field(d, field)
-    if (status /= 0) return
-    out%%note_kind = iand(out%%note, 255)
-    out%%note_input = ishft(out%%note, -8)
-    allocate (out%%gradient(n))
-    out%%gradient = g(1:n)
-  end subroutine propagate_d
-  subroutine propagate_s(fn, m, out, status, corr, field)
-    procedure(prop_s) :: fn
-    type(measured_f32), intent(in) :: m(:)
-    type(measured_result_f32), intent(out) :: out
-    integer, intent(out) :: status
-    real(ks), intent(in), optional :: corr(:, :)
-    character(len=*), intent(out), optional :: field
-    real(ks), target :: cb(maxin * maxin)
-    real(ks) :: v(maxin), s(maxin), g(maxin)
-    type(detail_c) :: d
-    integer :: n, i, j
-    n = size(m)
-    v(1:n) = m%%value
-    s(1:n) = m%%std_dev
-    cb = 0.0_ks
+    k = size(out)
+    v(1:n) = m%value
+    s(1:n) = m%std_dev
+    cb = 0.0_{k}
     if (present(corr)) then
       if (size(corr, 1) /= n .or. size(corr, 2) /= n) then
         status = RM_INVALID_INPUT
@@ -206,17 +157,22 @@ TAIL = """contains
           cb((i - 1) * n + j) = corr(i, j)
         end do
       end do
-      status = int(fn(v, s, c_loc(cb), out%%value, out%%std_dev, out%%note, g, d))
+      status = int(fn(v, s, c_loc(cb), o, os, on, g, d))
     else
-      status = int(fn(v, s, c_null_ptr, out%%value, out%%std_dev, out%%note, g, d))
+      status = int(fn(v, s, c_null_ptr, o, os, on, g, d))
     end if
     call take_field(d, field)
     if (status /= 0) return
-    out%%note_kind = iand(out%%note, 255)
-    out%%note_input = ishft(out%%note, -8)
-    allocate (out%%gradient(n))
-    out%%gradient = g(1:n)
-  end subroutine propagate_s
+    do i = 1, k
+      out(i)%value = o(i)
+      out(i)%std_dev = os(i)
+      out(i)%note = on(i)
+      out(i)%note_kind = iand(on(i), 255)
+      out(i)%note_input = ishft(on(i), -8)
+      allocate (out(i)%gradient(n))
+      out(i)%gradient = g((i - 1) * n + 1:i * n)
+    end do
+  end subroutine propagate_{p}
 """
 
 
@@ -238,18 +194,26 @@ def build():
             lines.append("    module procedure %s%s, %s%s_measured" % (name, suffix, name, suffix))
             lines.append("  end interface %s%s" % (name, suffix))
     lines.append(TAIL.replace("%%", "%").rstrip("\n"))
+    lines.append(PROP.format(p="d", k="kd", mt="measured", rt="measured_result").rstrip("\n"))
+    lines.append(PROP.format(p="s", k="ks", mt="measured_f32", rt="measured_result_f32").rstrip("\n"))
     for name, inputs, nout in fns:
         arglist = ", ".join(inputs)
         for suffix, mt, rt, pre in (("", "measured", "measured_result", "d"),
                                     ("_f32", "measured_f32", "measured_result_f32", "s")):
             lines.append("  subroutine %s%s_measured(%s, out, status, corr, field)" % (name, suffix, arglist))
             lines.append("    type(%s), intent(in) :: %s" % (mt, arglist))
-            lines.append("    type(%s), intent(out) :: out" % rt)
+            lines.append("    type(%s), intent(out) :: out%s" % (rt, "" if nout == 1 else "(%d)" % nout))
             lines.append("    integer, intent(out) :: status")
             lines.append("    real(%s), intent(in), optional :: corr(:, :)" % ("kd" if pre == "d" else "ks"))
             lines.append("    character(len=*), intent(out), optional :: field")
-            lines.append("    call propagate_%s(c_%s%s, [%s], &" % (pre, name, suffix, arglist))
-            lines.append("        out, status, corr, field)")
+            if nout == 1:
+                lines.append("    type(%s) :: o1(1)" % rt)
+                lines.append("    call propagate_%s(c_%s%s, [%s], &" % (pre, name, suffix, arglist))
+                lines.append("        o1, status, corr, field)")
+                lines.append("    out = o1(1)")
+            else:
+                lines.append("    call propagate_%s(c_%s%s, [%s], &" % (pre, name, suffix, arglist))
+                lines.append("        out, status, corr, field)")
             lines.append("  end subroutine %s%s_measured" % (name, suffix))
     lines.append("end module ricemath_energybasic_uncertain")
     return "\n".join(lines) + "\n"
@@ -271,8 +235,8 @@ def build_dispatch():
         "  subroutine run_case(name, v, s, plain, r, status, pstatus, field, corr)",
         "    character(len=*), intent(in) :: name",
         "    real(c_double), intent(in) :: v(:), s(:)",
-        "    real(c_double), intent(out) :: plain",
-        "    type(measured_result), intent(out) :: r",
+        "    real(c_double), intent(out) :: plain(3)",
+        "    type(measured_result), intent(out) :: r(3)",
         "    integer, intent(out) :: status, pstatus",
         "    character(len=*), intent(out) :: field",
         "    real(c_double), intent(in), optional :: corr(:, :)",
@@ -292,9 +256,11 @@ def build_dispatch():
         plain = ", ".join("v(%d)" % (i + 1) for i in range(n))
         meas = ", ".join("m(%d)" % (i + 1) for i in range(n))
         lines.append("    case ('%s')" % name)
-        lines.append("      call %s(%s, plain, pstatus)" % (name, plain))
+        po = "plain(1)" if nout == 1 else "plain"
+        ro = "r(1)" if nout == 1 else "r"
+        lines.append("      call %s(%s, %s, pstatus)" % (name, plain, po))
         lines.append("      call %s(%s, &" % (name, meas))
-        lines.append("          r, status, corr, field)")
+        lines.append("          %s, status, corr, field)" % ro)
     lines += ["    case default", "      status = -2", "    end select",
               "  end subroutine run_case", "end module uncertain_dispatch"]
     return "\n".join(lines) + "\n"

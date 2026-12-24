@@ -45,8 +45,8 @@ module ricemath_energybasic_uncertain
       import :: c_double, c_int32_t, c_ptr, detail_c
       real(c_double), intent(in) :: v(*), s(*)
       type(c_ptr), value :: c
-      real(c_double), intent(out) :: o, os, g(*)
-      integer(c_int32_t), intent(out) :: on
+      real(c_double), intent(out) :: o(*), os(*), g(*)
+      integer(c_int32_t), intent(out) :: on(*)
       type(detail_c), intent(out) :: d
       integer(c_int32_t) :: r
     end function prop_d
@@ -54,8 +54,8 @@ module ricemath_energybasic_uncertain
       import :: c_float, c_int32_t, c_ptr, detail_c
       real(c_float), intent(in) :: v(*), s(*)
       type(c_ptr), value :: c
-      real(c_float), intent(out) :: o, os, g(*)
-      integer(c_int32_t), intent(out) :: on
+      real(c_float), intent(out) :: o(*), os(*), g(*)
+      integer(c_int32_t), intent(out) :: on(*)
       type(detail_c), intent(out) :: d
       integer(c_int32_t) :: r
     end function prop_s
@@ -451,72 +451,64 @@ contains
       field(i:i) = d%field(i)
     end do
   end subroutine take_field
-  ! Packs the corr matrix row by row, as the C function reads it. A matrix that is not n by n
-  ! is an error that names corr.
-  subroutine pack_corr(n, corr, buf, bad)
-    integer, intent(in) :: n
-    real(kd), intent(in), optional :: corr(:, :)
-    real(kd), intent(out) :: buf(maxin * maxin)
-    logical, intent(out) :: bad
-    integer :: i, j
-    buf = 0.0_kd
-    bad = .false.
-    if (.not. present(corr)) return
-    if (size(corr, 1) /= n .or. size(corr, 2) /= n) then
-      bad = .true.
-      return
-    end if
-    do i = 1, n
-      do j = 1, n
-        buf((i - 1) * n + j) = corr(i, j)
-      end do
-    end do
-  end subroutine pack_corr
   subroutine propagate_d(fn, m, out, status, corr, field)
     procedure(prop_d) :: fn
     type(measured), intent(in) :: m(:)
-    type(measured_result), intent(out) :: out
+    type(measured_result), intent(out) :: out(:)
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
     real(kd), target :: cb(maxin * maxin)
-    real(kd) :: v(maxin), s(maxin), g(maxin)
+    real(kd) :: v(maxin), s(maxin), o(maxin), os(maxin), g(maxin * maxin)
+    integer(c_int32_t) :: on(maxin)
     type(detail_c) :: d
-    logical :: bad
-    integer :: n
+    integer :: n, k, i, j
     n = size(m)
+    k = size(out)
     v(1:n) = m%value
     s(1:n) = m%std_dev
-    call pack_corr(n, corr, cb, bad)
-    if (bad) then
-      status = RM_INVALID_INPUT
-      if (present(field)) field = 'corr'
-      return
-    end if
+    cb = 0.0_kd
     if (present(corr)) then
-      status = int(fn(v, s, c_loc(cb), out%value, out%std_dev, out%note, g, d))
+      if (size(corr, 1) /= n .or. size(corr, 2) /= n) then
+        status = RM_INVALID_INPUT
+        if (present(field)) field = 'corr'
+        return
+      end if
+      do i = 1, n
+        do j = 1, n
+          cb((i - 1) * n + j) = corr(i, j)
+        end do
+      end do
+      status = int(fn(v, s, c_loc(cb), o, os, on, g, d))
     else
-      status = int(fn(v, s, c_null_ptr, out%value, out%std_dev, out%note, g, d))
+      status = int(fn(v, s, c_null_ptr, o, os, on, g, d))
     end if
     call take_field(d, field)
     if (status /= 0) return
-    out%note_kind = iand(out%note, 255)
-    out%note_input = ishft(out%note, -8)
-    allocate (out%gradient(n))
-    out%gradient = g(1:n)
+    do i = 1, k
+      out(i)%value = o(i)
+      out(i)%std_dev = os(i)
+      out(i)%note = on(i)
+      out(i)%note_kind = iand(on(i), 255)
+      out(i)%note_input = ishft(on(i), -8)
+      allocate (out(i)%gradient(n))
+      out(i)%gradient = g((i - 1) * n + 1:i * n)
+    end do
   end subroutine propagate_d
   subroutine propagate_s(fn, m, out, status, corr, field)
     procedure(prop_s) :: fn
     type(measured_f32), intent(in) :: m(:)
-    type(measured_result_f32), intent(out) :: out
+    type(measured_result_f32), intent(out) :: out(:)
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
     real(ks), target :: cb(maxin * maxin)
-    real(ks) :: v(maxin), s(maxin), g(maxin)
+    real(ks) :: v(maxin), s(maxin), o(maxin), os(maxin), g(maxin * maxin)
+    integer(c_int32_t) :: on(maxin)
     type(detail_c) :: d
-    integer :: n, i, j
+    integer :: n, k, i, j
     n = size(m)
+    k = size(out)
     v(1:n) = m%value
     s(1:n) = m%std_dev
     cb = 0.0_ks
@@ -531,16 +523,21 @@ contains
           cb((i - 1) * n + j) = corr(i, j)
         end do
       end do
-      status = int(fn(v, s, c_loc(cb), out%value, out%std_dev, out%note, g, d))
+      status = int(fn(v, s, c_loc(cb), o, os, on, g, d))
     else
-      status = int(fn(v, s, c_null_ptr, out%value, out%std_dev, out%note, g, d))
+      status = int(fn(v, s, c_null_ptr, o, os, on, g, d))
     end if
     call take_field(d, field)
     if (status /= 0) return
-    out%note_kind = iand(out%note, 255)
-    out%note_input = ishft(out%note, -8)
-    allocate (out%gradient(n))
-    out%gradient = g(1:n)
+    do i = 1, k
+      out(i)%value = o(i)
+      out(i)%std_dev = os(i)
+      out(i)%note = on(i)
+      out(i)%note_kind = iand(on(i), 255)
+      out(i)%note_input = ishft(on(i), -8)
+      allocate (out(i)%gradient(n))
+      out(i)%gradient = g((i - 1) * n + 1:i * n)
+    end do
   end subroutine propagate_s
   subroutine hdd_mean_measured(t_min, t_max, base, out, status, corr, field)
     type(measured), intent(in) :: t_min, t_max, base
@@ -548,8 +545,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_hdd_mean, [t_min, t_max, base], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine hdd_mean_measured
   subroutine hdd_mean_f32_measured(t_min, t_max, base, out, status, corr, field)
     type(measured_f32), intent(in) :: t_min, t_max, base
@@ -557,8 +556,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_hdd_mean_f32, [t_min, t_max, base], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine hdd_mean_f32_measured
   subroutine cdd_mean_measured(t_min, t_max, base, out, status, corr, field)
     type(measured), intent(in) :: t_min, t_max, base
@@ -566,8 +567,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_cdd_mean, [t_min, t_max, base], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine cdd_mean_measured
   subroutine cdd_mean_f32_measured(t_min, t_max, base, out, status, corr, field)
     type(measured_f32), intent(in) :: t_min, t_max, base
@@ -575,8 +578,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_cdd_mean_f32, [t_min, t_max, base], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine cdd_mean_f32_measured
   subroutine hdd_met_office_measured(t_min, t_max, base, out, status, corr, field)
     type(measured), intent(in) :: t_min, t_max, base
@@ -584,8 +589,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_hdd_met_office, [t_min, t_max, base], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine hdd_met_office_measured
   subroutine hdd_met_office_f32_measured(t_min, t_max, base, out, status, corr, field)
     type(measured_f32), intent(in) :: t_min, t_max, base
@@ -593,8 +600,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_hdd_met_office_f32, [t_min, t_max, base], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine hdd_met_office_f32_measured
   subroutine cdd_met_office_measured(t_min, t_max, base, out, status, corr, field)
     type(measured), intent(in) :: t_min, t_max, base
@@ -602,8 +611,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_cdd_met_office, [t_min, t_max, base], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine cdd_met_office_measured
   subroutine cdd_met_office_f32_measured(t_min, t_max, base, out, status, corr, field)
     type(measured_f32), intent(in) :: t_min, t_max, base
@@ -611,8 +622,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_cdd_met_office_f32, [t_min, t_max, base], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine cdd_met_office_f32_measured
   subroutine hdd_single_sine_measured(t_min, t_max, base, out, status, corr, field)
     type(measured), intent(in) :: t_min, t_max, base
@@ -620,8 +633,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_hdd_single_sine, [t_min, t_max, base], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine hdd_single_sine_measured
   subroutine hdd_single_sine_f32_measured(t_min, t_max, base, out, status, corr, field)
     type(measured_f32), intent(in) :: t_min, t_max, base
@@ -629,8 +644,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_hdd_single_sine_f32, [t_min, t_max, base], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine hdd_single_sine_f32_measured
   subroutine cdd_single_sine_measured(t_min, t_max, base, out, status, corr, field)
     type(measured), intent(in) :: t_min, t_max, base
@@ -638,8 +655,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_cdd_single_sine, [t_min, t_max, base], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine cdd_single_sine_measured
   subroutine cdd_single_sine_f32_measured(t_min, t_max, base, out, status, corr, field)
     type(measured_f32), intent(in) :: t_min, t_max, base
@@ -647,8 +666,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_cdd_single_sine_f32, [t_min, t_max, base], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine cdd_single_sine_f32_measured
   subroutine hdd_double_sine_measured(t_min, t_max, t_min_next, base, out, status, corr, field)
     type(measured), intent(in) :: t_min, t_max, t_min_next, base
@@ -656,8 +677,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_hdd_double_sine, [t_min, t_max, t_min_next, base], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine hdd_double_sine_measured
   subroutine hdd_double_sine_f32_measured(t_min, t_max, t_min_next, base, out, status, corr, field)
     type(measured_f32), intent(in) :: t_min, t_max, t_min_next, base
@@ -665,8 +688,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_hdd_double_sine_f32, [t_min, t_max, t_min_next, base], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine hdd_double_sine_f32_measured
   subroutine cdd_double_sine_measured(t_min, t_max, t_min_next, base, out, status, corr, field)
     type(measured), intent(in) :: t_min, t_max, t_min_next, base
@@ -674,8 +699,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_cdd_double_sine, [t_min, t_max, t_min_next, base], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine cdd_double_sine_measured
   subroutine cdd_double_sine_f32_measured(t_min, t_max, t_min_next, base, out, status, corr, field)
     type(measured_f32), intent(in) :: t_min, t_max, t_min_next, base
@@ -683,8 +710,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_cdd_double_sine_f32, [t_min, t_max, t_min_next, base], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine cdd_double_sine_f32_measured
   subroutine cdd_single_sine_horizontal_measured(t_min, t_max, base, upper, out, status, corr, field)
     type(measured), intent(in) :: t_min, t_max, base, upper
@@ -692,8 +721,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_cdd_single_sine_horizontal, [t_min, t_max, base, upper], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine cdd_single_sine_horizontal_measured
   subroutine cdd_single_sine_horizontal_f32_measured(t_min, t_max, base, upper, out, status, corr, field)
     type(measured_f32), intent(in) :: t_min, t_max, base, upper
@@ -701,8 +732,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_cdd_single_sine_horizontal_f32, [t_min, t_max, base, upper], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine cdd_single_sine_horizontal_f32_measured
   subroutine cdd_single_sine_vertical_measured(t_min, t_max, base, upper, out, status, corr, field)
     type(measured), intent(in) :: t_min, t_max, base, upper
@@ -710,8 +743,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_cdd_single_sine_vertical, [t_min, t_max, base, upper], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine cdd_single_sine_vertical_measured
   subroutine cdd_single_sine_vertical_f32_measured(t_min, t_max, base, upper, out, status, corr, field)
     type(measured_f32), intent(in) :: t_min, t_max, base, upper
@@ -719,8 +754,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_cdd_single_sine_vertical_f32, [t_min, t_max, base, upper], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine cdd_single_sine_vertical_f32_measured
   subroutine cdd_double_sine_horizontal_measured(t_min, t_max, t_min_next, base, upper, out, status, corr, field)
     type(measured), intent(in) :: t_min, t_max, t_min_next, base, upper
@@ -728,8 +765,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_cdd_double_sine_horizontal, [t_min, t_max, t_min_next, base, upper], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine cdd_double_sine_horizontal_measured
   subroutine cdd_double_sine_horizontal_f32_measured(t_min, t_max, t_min_next, base, upper, out, status, corr, field)
     type(measured_f32), intent(in) :: t_min, t_max, t_min_next, base, upper
@@ -737,8 +776,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_cdd_double_sine_horizontal_f32, [t_min, t_max, t_min_next, base, upper], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine cdd_double_sine_horizontal_f32_measured
   subroutine cdd_double_sine_vertical_measured(t_min, t_max, t_min_next, base, upper, out, status, corr, field)
     type(measured), intent(in) :: t_min, t_max, t_min_next, base, upper
@@ -746,8 +787,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_cdd_double_sine_vertical, [t_min, t_max, t_min_next, base, upper], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine cdd_double_sine_vertical_measured
   subroutine cdd_double_sine_vertical_f32_measured(t_min, t_max, t_min_next, base, upper, out, status, corr, field)
     type(measured_f32), intent(in) :: t_min, t_max, t_min_next, base, upper
@@ -755,8 +798,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_cdd_double_sine_vertical_f32, [t_min, t_max, t_min_next, base, upper], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine cdd_double_sine_vertical_f32_measured
   subroutine hdd_monthly_erbs_measured(t_mean, sigma, base, days, out, status, corr, field)
     type(measured), intent(in) :: t_mean, sigma, base, days
@@ -764,8 +809,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_hdd_monthly_erbs, [t_mean, sigma, base, days], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine hdd_monthly_erbs_measured
   subroutine hdd_monthly_erbs_f32_measured(t_mean, sigma, base, days, out, status, corr, field)
     type(measured_f32), intent(in) :: t_mean, sigma, base, days
@@ -773,8 +820,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_hdd_monthly_erbs_f32, [t_mean, sigma, base, days], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine hdd_monthly_erbs_f32_measured
   subroutine cdd_monthly_erbs_measured(t_mean, sigma, base, days, out, status, corr, field)
     type(measured), intent(in) :: t_mean, sigma, base, days
@@ -782,8 +831,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_cdd_monthly_erbs, [t_mean, sigma, base, days], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine cdd_monthly_erbs_measured
   subroutine cdd_monthly_erbs_f32_measured(t_mean, sigma, base, days, out, status, corr, field)
     type(measured_f32), intent(in) :: t_mean, sigma, base, days
@@ -791,8 +842,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_cdd_monthly_erbs_f32, [t_mean, sigma, base, days], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine cdd_monthly_erbs_f32_measured
   subroutine balance_point_measured(t_set, gains, ua, out, status, corr, field)
     type(measured), intent(in) :: t_set, gains, ua
@@ -800,8 +853,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_balance_point, [t_set, gains, ua], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine balance_point_measured
   subroutine balance_point_f32_measured(t_set, gains, ua, out, status, corr, field)
     type(measured_f32), intent(in) :: t_set, gains, ua
@@ -809,8 +864,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_balance_point_f32, [t_set, gains, ua], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine balance_point_f32_measured
   subroutine degree_day_energy_measured(ua, degree_days, efficiency, out, status, corr, field)
     type(measured), intent(in) :: ua, degree_days, efficiency
@@ -818,8 +875,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_degree_day_energy, [ua, degree_days, efficiency], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine degree_day_energy_measured
   subroutine degree_day_energy_f32_measured(ua, degree_days, efficiency, out, status, corr, field)
     type(measured_f32), intent(in) :: ua, degree_days, efficiency
@@ -827,8 +886,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_degree_day_energy_f32, [ua, degree_days, efficiency], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine degree_day_energy_f32_measured
   subroutine ua_from_energy_measured(energy, degree_days, efficiency, out, status, corr, field)
     type(measured), intent(in) :: energy, degree_days, efficiency
@@ -836,8 +897,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_ua_from_energy, [energy, degree_days, efficiency], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine ua_from_energy_measured
   subroutine ua_from_energy_f32_measured(energy, degree_days, efficiency, out, status, corr, field)
     type(measured_f32), intent(in) :: energy, degree_days, efficiency
@@ -845,8 +908,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_ua_from_energy_f32, [energy, degree_days, efficiency], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine ua_from_energy_f32_measured
   subroutine rc1_time_constant_measured(r, c, out, status, corr, field)
     type(measured), intent(in) :: r, c
@@ -854,8 +919,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_rc1_time_constant, [r, c], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine rc1_time_constant_measured
   subroutine rc1_time_constant_f32_measured(r, c, out, status, corr, field)
     type(measured_f32), intent(in) :: r, c
@@ -863,8 +930,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_rc1_time_constant_f32, [r, c], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine rc1_time_constant_f32_measured
   subroutine rc1_steady_measured(r, t_out, q, out, status, corr, field)
     type(measured), intent(in) :: r, t_out, q
@@ -872,8 +941,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_rc1_steady, [r, t_out, q], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine rc1_steady_measured
   subroutine rc1_steady_f32_measured(r, t_out, q, out, status, corr, field)
     type(measured_f32), intent(in) :: r, t_out, q
@@ -881,8 +952,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_rc1_steady_f32, [r, t_out, q], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine rc1_steady_f32_measured
   subroutine rc1_step_measured(r, c, dt, t0, t_out, q, out, status, corr, field)
     type(measured), intent(in) :: r, c, dt, t0, t_out, q
@@ -890,8 +963,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_rc1_step, [r, c, dt, t0, t_out, q], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine rc1_step_measured
   subroutine rc1_step_f32_measured(r, c, dt, t0, t_out, q, out, status, corr, field)
     type(measured_f32), intent(in) :: r, c, dt, t0, t_out, q
@@ -899,8 +974,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_rc1_step_f32, [r, c, dt, t0, t_out, q], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine rc1_step_f32_measured
   subroutine rc1_heat_for_setpoint_measured(r, c, dt, t0, t_out, t_set, out, status, corr, field)
     type(measured), intent(in) :: r, c, dt, t0, t_out, t_set
@@ -908,8 +985,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_rc1_heat_for_setpoint, [r, c, dt, t0, t_out, t_set], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine rc1_heat_for_setpoint_measured
   subroutine rc1_heat_for_setpoint_f32_measured(r, c, dt, t0, t_out, t_set, out, status, corr, field)
     type(measured_f32), intent(in) :: r, c, dt, t0, t_out, t_set
@@ -917,8 +996,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_rc1_heat_for_setpoint_f32, [r, c, dt, t0, t_out, t_set], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine rc1_heat_for_setpoint_f32_measured
   subroutine sherman_grimsrud_flow_measured(ela, dt, wind, c_stack, c_wind, out, status, corr, field)
     type(measured), intent(in) :: ela, dt, wind, c_stack, c_wind
@@ -926,8 +1007,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_sherman_grimsrud_flow, [ela, dt, wind, c_stack, c_wind], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine sherman_grimsrud_flow_measured
   subroutine sherman_grimsrud_flow_f32_measured(ela, dt, wind, c_stack, c_wind, out, status, corr, field)
     type(measured_f32), intent(in) :: ela, dt, wind, c_stack, c_wind
@@ -935,8 +1018,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_sherman_grimsrud_flow_f32, [ela, dt, wind, c_stack, c_wind], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine sherman_grimsrud_flow_f32_measured
   subroutine enhanced_flow_measured(c, n, dt, wind, c_stack, c_wind, shelter, out, status, corr, field)
     type(measured), intent(in) :: c, n, dt, wind, c_stack, c_wind, shelter
@@ -944,8 +1029,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_enhanced_flow, [c, n, dt, wind, c_stack, c_wind, shelter], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine enhanced_flow_measured
   subroutine enhanced_flow_f32_measured(c, n, dt, wind, c_stack, c_wind, shelter, out, status, corr, field)
     type(measured_f32), intent(in) :: c, n, dt, wind, c_stack, c_wind, shelter
@@ -953,8 +1040,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_enhanced_flow_f32, [c, n, dt, wind, c_stack, c_wind, shelter], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine enhanced_flow_f32_measured
   subroutine air_changes_per_hour_measured(flow, volume, out, status, corr, field)
     type(measured), intent(in) :: flow, volume
@@ -962,8 +1051,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_air_changes_per_hour, [flow, volume], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine air_changes_per_hour_measured
   subroutine air_changes_per_hour_f32_measured(flow, volume, out, status, corr, field)
     type(measured_f32), intent(in) :: flow, volume
@@ -971,8 +1062,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_air_changes_per_hour_f32, [flow, volume], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine air_changes_per_hour_f32_measured
   subroutine stack_pressure_measured(rho_out, g, height, t_in, t_out, out, status, corr, field)
     type(measured), intent(in) :: rho_out, g, height, t_in, t_out
@@ -980,8 +1073,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_stack_pressure, [rho_out, g, height, t_in, t_out], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine stack_pressure_measured
   subroutine stack_pressure_f32_measured(rho_out, g, height, t_in, t_out, out, status, corr, field)
     type(measured_f32), intent(in) :: rho_out, g, height, t_in, t_out
@@ -989,8 +1084,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_stack_pressure_f32, [rho_out, g, height, t_in, t_out], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine stack_pressure_f32_measured
   subroutine wind_pressure_measured(rho, cp, speed, out, status, corr, field)
     type(measured), intent(in) :: rho, cp, speed
@@ -998,8 +1095,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_wind_pressure, [rho, cp, speed], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine wind_pressure_measured
   subroutine wind_pressure_f32_measured(rho, cp, speed, out, status, corr, field)
     type(measured_f32), intent(in) :: rho, cp, speed
@@ -1007,8 +1106,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_wind_pressure_f32, [rho, cp, speed], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine wind_pressure_f32_measured
   subroutine power_law_flow_measured(c, n, dp, out, status, corr, field)
     type(measured), intent(in) :: c, n, dp
@@ -1016,8 +1117,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_power_law_flow, [c, n, dp], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine power_law_flow_measured
   subroutine power_law_flow_f32_measured(c, n, dp, out, status, corr, field)
     type(measured_f32), intent(in) :: c, n, dp
@@ -1025,8 +1128,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_power_law_flow_f32, [c, n, dp], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine power_law_flow_f32_measured
   subroutine leakage_area_measured(c, n, dp_ref, rho, cd, out, status, corr, field)
     type(measured), intent(in) :: c, n, dp_ref, rho, cd
@@ -1034,8 +1139,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_leakage_area, [c, n, dp_ref, rho, cd], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine leakage_area_measured
   subroutine leakage_area_f32_measured(c, n, dp_ref, rho, cd, out, status, corr, field)
     type(measured_f32), intent(in) :: c, n, dp_ref, rho, cd
@@ -1043,8 +1150,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_leakage_area_f32, [c, n, dp_ref, rho, cd], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine leakage_area_f32_measured
   subroutine superpose_flows_measured(q_stack, q_wind, n, b, out, status, corr, field)
     type(measured), intent(in) :: q_stack, q_wind, n, b
@@ -1052,8 +1161,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_superpose_flows, [q_stack, q_wind, n, b], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine superpose_flows_measured
   subroutine superpose_flows_f32_measured(q_stack, q_wind, n, b, out, status, corr, field)
     type(measured_f32), intent(in) :: q_stack, q_wind, n, b
@@ -1061,8 +1172,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_superpose_flows_f32, [q_stack, q_wind, n, b], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine superpose_flows_f32_measured
   subroutine hdd_single_triangle_measured(t_min, t_max, base, out, status, corr, field)
     type(measured), intent(in) :: t_min, t_max, base
@@ -1070,8 +1183,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_hdd_single_triangle, [t_min, t_max, base], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine hdd_single_triangle_measured
   subroutine hdd_single_triangle_f32_measured(t_min, t_max, base, out, status, corr, field)
     type(measured_f32), intent(in) :: t_min, t_max, base
@@ -1079,8 +1194,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_hdd_single_triangle_f32, [t_min, t_max, base], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine hdd_single_triangle_f32_measured
   subroutine hdd_double_triangle_measured(t_min, t_max, t_min_next, base, out, status, corr, field)
     type(measured), intent(in) :: t_min, t_max, t_min_next, base
@@ -1088,8 +1205,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_hdd_double_triangle, [t_min, t_max, t_min_next, base], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine hdd_double_triangle_measured
   subroutine hdd_double_triangle_f32_measured(t_min, t_max, t_min_next, base, out, status, corr, field)
     type(measured_f32), intent(in) :: t_min, t_max, t_min_next, base
@@ -1097,8 +1216,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_hdd_double_triangle_f32, [t_min, t_max, t_min_next, base], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine hdd_double_triangle_f32_measured
   subroutine cdd_single_triangle_measured(t_min, t_max, base, out, status, corr, field)
     type(measured), intent(in) :: t_min, t_max, base
@@ -1106,8 +1227,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_cdd_single_triangle, [t_min, t_max, base], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine cdd_single_triangle_measured
   subroutine cdd_single_triangle_f32_measured(t_min, t_max, base, out, status, corr, field)
     type(measured_f32), intent(in) :: t_min, t_max, base
@@ -1115,8 +1238,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_cdd_single_triangle_f32, [t_min, t_max, base], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine cdd_single_triangle_f32_measured
   subroutine cdd_double_triangle_measured(t_min, t_max, t_min_next, base, out, status, corr, field)
     type(measured), intent(in) :: t_min, t_max, t_min_next, base
@@ -1124,8 +1249,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_cdd_double_triangle, [t_min, t_max, t_min_next, base], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine cdd_double_triangle_measured
   subroutine cdd_double_triangle_f32_measured(t_min, t_max, t_min_next, base, out, status, corr, field)
     type(measured_f32), intent(in) :: t_min, t_max, t_min_next, base
@@ -1133,8 +1260,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_cdd_double_triangle_f32, [t_min, t_max, t_min_next, base], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine cdd_double_triangle_f32_measured
   subroutine ach_from_decay_measured(c0, c1, c_out, dt, out, status, corr, field)
     type(measured), intent(in) :: c0, c1, c_out, dt
@@ -1142,8 +1271,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_ach_from_decay, [c0, c1, c_out, dt], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine ach_from_decay_measured
   subroutine ach_from_decay_f32_measured(c0, c1, c_out, dt, out, status, corr, field)
     type(measured_f32), intent(in) :: c0, c1, c_out, dt
@@ -1151,8 +1282,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_ach_from_decay_f32, [c0, c1, c_out, dt], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine ach_from_decay_f32_measured
   subroutine ach_from_constant_injection_measured(rate, conc, c_out, volume, out, status, corr, field)
     type(measured), intent(in) :: rate, conc, c_out, volume
@@ -1160,8 +1293,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_ach_from_constant_injection, [rate, conc, c_out, volume], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine ach_from_constant_injection_measured
   subroutine ach_from_constant_injection_f32_measured(rate, conc, c_out, volume, out, status, corr, field)
     type(measured_f32), intent(in) :: rate, conc, c_out, volume
@@ -1169,8 +1304,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_ach_from_constant_injection_f32, [rate, conc, c_out, volume], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine ach_from_constant_injection_f32_measured
   subroutine hdd_monthly_hitchin_measured(t_mean, base, k, days, out, status, corr, field)
     type(measured), intent(in) :: t_mean, base, k, days
@@ -1178,8 +1315,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_hdd_monthly_hitchin, [t_mean, base, k, days], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine hdd_monthly_hitchin_measured
   subroutine hdd_monthly_hitchin_f32_measured(t_mean, base, k, days, out, status, corr, field)
     type(measured_f32), intent(in) :: t_mean, base, k, days
@@ -1187,8 +1326,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_hdd_monthly_hitchin_f32, [t_mean, base, k, days], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine hdd_monthly_hitchin_f32_measured
   subroutine cdd_monthly_hitchin_measured(t_mean, base, k, days, out, status, corr, field)
     type(measured), intent(in) :: t_mean, base, k, days
@@ -1196,8 +1337,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_cdd_monthly_hitchin, [t_mean, base, k, days], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine cdd_monthly_hitchin_measured
   subroutine cdd_monthly_hitchin_f32_measured(t_mean, base, k, days, out, status, corr, field)
     type(measured_f32), intent(in) :: t_mean, base, k, days
@@ -1205,8 +1348,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_cdd_monthly_hitchin_f32, [t_mean, base, k, days], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine cdd_monthly_hitchin_f32_measured
   subroutine wind_speed_power_law_measured(speed_ref, z_ref, z, alpha, out, status, corr, field)
     type(measured), intent(in) :: speed_ref, z_ref, z, alpha
@@ -1214,8 +1359,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_wind_speed_power_law, [speed_ref, z_ref, z, alpha], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine wind_speed_power_law_measured
   subroutine wind_speed_power_law_f32_measured(speed_ref, z_ref, z, alpha, out, status, corr, field)
     type(measured_f32), intent(in) :: speed_ref, z_ref, z, alpha
@@ -1223,8 +1370,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_wind_speed_power_law_f32, [speed_ref, z_ref, z, alpha], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine wind_speed_power_law_f32_measured
   subroutine wind_speed_log_law_measured(speed_ref, z_ref, z, z0, out, status, corr, field)
     type(measured), intent(in) :: speed_ref, z_ref, z, z0
@@ -1232,8 +1381,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_wind_speed_log_law, [speed_ref, z_ref, z, z0], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine wind_speed_log_law_measured
   subroutine wind_speed_log_law_f32_measured(speed_ref, z_ref, z, z0, out, status, corr, field)
     type(measured_f32), intent(in) :: speed_ref, z_ref, z, z0
@@ -1241,8 +1392,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_wind_speed_log_law_f32, [speed_ref, z_ref, z, z0], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine wind_speed_log_law_f32_measured
   subroutine wind_speed_site_measured(speed_met, z_met, alpha_met, delta_met, z, alpha, delta, out, status, corr, field)
     type(measured), intent(in) :: speed_met, z_met, alpha_met, delta_met, z, alpha, delta
@@ -1250,8 +1403,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_wind_speed_site, [speed_met, z_met, alpha_met, delta_met, z, alpha, delta], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine wind_speed_site_measured
   subroutine wind_speed_site_f32_measured(speed_met, z_met, alpha_met, delta_met, z, alpha, delta, out, status, corr, field)
     type(measured_f32), intent(in) :: speed_met, z_met, alpha_met, delta_met, z, alpha, delta
@@ -1259,8 +1414,10 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_wind_speed_site_f32, [speed_met, z_met, alpha_met, delta_met, z, alpha, delta], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine wind_speed_site_f32_measured
   subroutine wind_pressure_at_height_measured(rho, cp, speed_ref, z_ref, z, alpha, out, status, corr, field)
     type(measured), intent(in) :: rho, cp, speed_ref, z_ref, z, alpha
@@ -1268,8 +1425,10 @@ contains
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result) :: o1(1)
     call propagate_d(c_wind_pressure_at_height, [rho, cp, speed_ref, z_ref, z, alpha], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine wind_pressure_at_height_measured
   subroutine wind_pressure_at_height_f32_measured(rho, cp, speed_ref, z_ref, z, alpha, out, status, corr, field)
     type(measured_f32), intent(in) :: rho, cp, speed_ref, z_ref, z, alpha
@@ -1277,12 +1436,14 @@ contains
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
+    type(measured_result_f32) :: o1(1)
     call propagate_s(c_wind_pressure_at_height_f32, [rho, cp, speed_ref, z_ref, z, alpha], &
-        out, status, corr, field)
+        o1, status, corr, field)
+    out = o1(1)
   end subroutine wind_pressure_at_height_f32_measured
   subroutine iso13790_gain_split_measured(phi_int, phi_sol, air_fraction, a_m, a_t, h_w, h_surface, out, status, corr, field)
     type(measured), intent(in) :: phi_int, phi_sol, air_fraction, a_m, a_t, h_w, h_surface
-    type(measured_result), intent(out) :: out
+    type(measured_result), intent(out) :: out(3)
     integer, intent(out) :: status
     real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
@@ -1291,7 +1452,7 @@ contains
   end subroutine iso13790_gain_split_measured
   subroutine iso13790_gain_split_f32_measured(phi_int, phi_sol, air_fraction, a_m, a_t, h_w, h_surface, out, status, corr, field)
     type(measured_f32), intent(in) :: phi_int, phi_sol, air_fraction, a_m, a_t, h_w, h_surface
-    type(measured_result_f32), intent(out) :: out
+    type(measured_result_f32), intent(out) :: out(3)
     integer, intent(out) :: status
     real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
