@@ -85,10 +85,10 @@ Plain and uncertain calls side by side:
 import pyrmathenergybasic as energy
 
 # `outside` is an uncertain input: outside.nominal is 5 and outside.std_dev is 0.5.
-plain = energy.hdd_met_office(5, 20, 15.5)          # a number
+plain = energy.hdd_met_office(5, 20, 15.5)  # a number
 measured = energy.hdd_met_office(outside, 20, 15.5)  # an uncertain value
-print(measured.nominal == plain)                      # True: the nominal result is the plain result
-print(measured.std_dev)                               # the deviation of the result
+print(measured.nominal == plain)  # True: the nominal result is the plain result
+print(measured.std_dev)  # the deviation of the result
 ```
 
 - A deviation of 0 adds no deviation to the result. A temperature deviation is a difference in degrees.
