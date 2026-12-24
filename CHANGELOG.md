@@ -8,6 +8,7 @@ Changes after the last release. These parts are in this repository only. They ar
 
 - Tests and docs: `tests/plain_api_unchanged.rs` pins the plain signatures and result bits; `docs/uncertainty-scope.md` lists the functions, limits and seams for uncertain numbers; bench `plain_calls`. No library change.
 - Ada: `Measured`, `Measured_Result` with gradient and `Note`, `Notes.Image` and the `Unavailable_Value` exception; measured overloads of `Balance_Point`, `Degree_Day_Energy` and `Ua_From_Energy` (the other in-scope functions follow). Plain calls do not change.
+- Fortran: module `ricemath_energybasic_uncertain` (made by `tools/gen_fortran_uncertain.py`) with the types `measured` and `measured_result` (gradient, note kind, note input, note text) and same-name generics for every in-scope function, over the C `_propagate` functions; optional `corr` and `field` arguments. Plain calls do not change. Page: `fortran/README.md`.
 - Ada: native `Neutral_Level` and `Stack_Flows` for Float and Long_Float, with checked inputs and per-opening flows.
 - Gate: the Ada AUnit tests run in `tools/gate.sh` and are no longer skipped. A missing `gprbuild` or AUnit fails the gate and names the tool. A failed test fails the gate.
 - Rust batch functions: optional `simd` selects AVX2 at run time on x86-64 with `std`.
