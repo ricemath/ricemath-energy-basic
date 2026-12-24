@@ -30,9 +30,13 @@ is
    end Checked_Std_Dev;
 
    function Propagate
-     (Nominal : Real; Nominal_Error : Error; Values, Std_Devs : Real_Array;
-      Grad    : Real_Array; Corr : Real_Array; Limits : Limit_Array;
-      Names   : Name_Array) return Measured_Result
+     (Nominal          : Real;
+      Nominal_Error    : Error;
+      Values, Std_Devs : Real_Array;
+      Grad             : Real_Array;
+      Corr             : Real_Array;
+      Limits           : Limit_Array;
+      Names            : Name_Array) return Measured_Result
    is
       N      : constant Natural := Values'Length;
       Result : Measured_Result (N);
@@ -46,14 +50,16 @@ is
       for I in 1 .. N loop
          if not (H.Is_Finite (Std_Devs (I)) and then Std_Devs (I) >= 0.0) then
             Result.Error :=
-              (Kind   => Invalid_Input, Name => Name_Std_Dev'Access,
+              (Kind   => Invalid_Input,
+               Name   => Name_Std_Dev'Access,
                Reason => Why_Std_Dev'Access);
             return Result;
          end if;
       end loop;
       if Corr'Length /= 0 and then Corr'Length /= N * N then
          Result.Error :=
-           (Kind   => Invalid_Input, Name => Name_Corr'Access,
+           (Kind   => Invalid_Input,
+            Name   => Name_Corr'Access,
             Reason => Why_Corr'Access);
          return Result;
       end if;
@@ -71,8 +77,7 @@ is
          end loop;
       end loop;
       if not H.Is_Finite (Var) then
-         Result.Error :=
-           (Kind => No_Value, No_Value_Reason => Why_Var'Access);
+         Result.Error := (Kind => No_Value, No_Value_Reason => Why_Var'Access);
          return Result;
       end if;
       Result.Value := Nominal;
@@ -91,7 +96,9 @@ is
             begin
                if Hit then
                   Result.Note :=
-                    (Kind   => Near_Limit, Input => I, Name => Names (I),
+                    (Kind   => Near_Limit,
+                     Input  => I,
+                     Name   => Names (I),
                      Reason => null);
                   exit;
                end if;

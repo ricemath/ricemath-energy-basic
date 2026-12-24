@@ -131,8 +131,12 @@ is
       end if;
       return
         U.Propagate
-          (Plain.Value, Plain.Error, [T_Set.Value, Gains.Value, Ua.Value],
-           [T_Set.Std_Dev, Gains.Std_Dev, Ua.Std_Dev], G, Corr,
+          (Plain.Value,
+           Plain.Error,
+           [T_Set.Value, Gains.Value, Ua.Value],
+           [T_Set.Std_Dev, Gains.Std_Dev, Ua.Std_Dev],
+           G,
+           Corr,
            [U.Unbounded, U.Unbounded, U.Above_Zero],
            [Name_T_Set'Access, Name_Gains'Access, Name_Ua'Access]);
    end Balance_Point;
@@ -150,17 +154,21 @@ is
          G :=
            [Real (C24) * Degree_Days.Value / Efficiency.Value,
             Real (C24) * Ua.Value / Efficiency.Value,
-            -(Real (C24) * Ua.Value * Degree_Days.Value
+            -(Real (C24)
+              * Ua.Value
+              * Degree_Days.Value
               / (Efficiency.Value * Efficiency.Value))];
       end if;
       return
         U.Propagate
-          (Plain.Value, Plain.Error,
+          (Plain.Value,
+           Plain.Error,
            [Ua.Value, Degree_Days.Value, Efficiency.Value],
-           [Ua.Std_Dev, Degree_Days.Std_Dev, Efficiency.Std_Dev], G, Corr,
+           [Ua.Std_Dev, Degree_Days.Std_Dev, Efficiency.Std_Dev],
+           G,
+           Corr,
            [U.At_Least_Zero, U.At_Least_Zero, U.Above_Zero],
-           [Name_Ua'Access, Name_Degree_Days'Access,
-            Name_Efficiency'Access]);
+           [Name_Ua'Access, Name_Degree_Days'Access, Name_Efficiency'Access]);
    end Degree_Day_Energy;
 
    function Ua_From_Energy
@@ -175,17 +183,22 @@ is
       if Plain.Error.Kind = Ok then
          G :=
            [Efficiency.Value / (Real (C24) * Degree_Days.Value),
-            -(Energy.Value * Efficiency.Value
+            -(Energy.Value
+              * Efficiency.Value
               / (Real (C24) * Degree_Days.Value * Degree_Days.Value)),
             Energy.Value / (Real (C24) * Degree_Days.Value)];
       end if;
       return
         U.Propagate
-          (Plain.Value, Plain.Error,
+          (Plain.Value,
+           Plain.Error,
            [Energy.Value, Degree_Days.Value, Efficiency.Value],
-           [Energy.Std_Dev, Degree_Days.Std_Dev, Efficiency.Std_Dev], G,
-           Corr, [U.At_Least_Zero, U.Above_Zero, U.Above_Zero],
-           [Name_Energy'Access, Name_Degree_Days'Access,
+           [Energy.Std_Dev, Degree_Days.Std_Dev, Efficiency.Std_Dev],
+           G,
+           Corr,
+           [U.At_Least_Zero, U.Above_Zero, U.Above_Zero],
+           [Name_Energy'Access,
+            Name_Degree_Days'Access,
             Name_Efficiency'Access]);
    end Ua_From_Energy;
 

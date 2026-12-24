@@ -7,16 +7,20 @@ is
         (if N.Name = null then "" else " " & N.Name.all);
    begin
       case N.Kind is
-         when None =>
+         when None        =>
             return "";
 
-         when Near_Limit =>
-            return "near_limit:" & Who &
-              " is within two standard deviations of a limit";
+         when Near_Limit  =>
+            return
+              "near_limit:"
+              & Who
+              & " is within two standard deviations of a limit";
 
          when Unavailable =>
-            return "unavailable:" & Who &
-              (if N.Reason = null then "" else " (" & N.Reason.all & ")");
+            return
+              "unavailable:"
+              & Who
+              & (if N.Reason = null then "" else " (" & N.Reason.all & ")");
       end case;
    end Image;
 

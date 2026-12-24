@@ -45,8 +45,8 @@ is
 
    type Limit_Array is array (Positive range <>) of Limit_Kind;
 
-   type Name_Array is array (Positive range <>) of
-     Ricemath_Energy_Basic.Notes.Name_Access;
+   type Name_Array is
+     array (Positive range <>) of Ricemath_Energy_Basic.Notes.Name_Access;
 
    --  Builds the result for N inputs. Nominal is the plain result (with its
    --  error). Grad is the complete gradient. Corr is empty or N * N values
@@ -54,13 +54,20 @@ is
    --  std_dev; the variance is the quadratic form of the gradient with the
    --  deviations and the correlation matrix.
    function Propagate
-     (Nominal : Real; Nominal_Error : Error; Values, Std_Devs : Real_Array;
-      Grad    : Real_Array; Corr : Real_Array; Limits : Limit_Array;
-      Names   : Name_Array) return Measured_Result
+     (Nominal          : Real;
+      Nominal_Error    : Error;
+      Values, Std_Devs : Real_Array;
+      Grad             : Real_Array;
+      Corr             : Real_Array;
+      Limits           : Limit_Array;
+      Names            : Name_Array) return Measured_Result
    with
      Pre =>
-       Values'First = 1 and then Std_Devs'First = 1 and then Grad'First = 1
-       and then Limits'First = 1 and then Names'First = 1
+       Values'First = 1
+       and then Std_Devs'First = 1
+       and then Grad'First = 1
+       and then Limits'First = 1
+       and then Names'First = 1
        and then Values'Length = Std_Devs'Length
        and then Values'Length = Grad'Length
        and then Values'Length = Limits'Length
