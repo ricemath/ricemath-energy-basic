@@ -38,27 +38,27 @@ module ricemath_energybasic_uncertain
   use ricemath_energybasic
   implicit none
   private
-  integer, parameter :: dp = c_double, sp = c_float, maxin = 8
+  integer, parameter :: kd = c_double, ks = c_float, maxin = 8
   integer, parameter, public :: RM_NOTE_NONE = 0, RM_NOTE_NEAR_LIMIT = 1
   integer, parameter, public :: RM_NOTE_UNAVAILABLE = 2
   public :: measured, measured_f32, measured_result, measured_result_f32, note_text
   type :: measured
-    real(dp) :: value = 0.0_dp, std_dev = 0.0_dp
+    real(kd) :: value = 0.0_kd, std_dev = 0.0_kd
   end type measured
   type :: measured_f32
-    real(sp) :: value = 0.0_sp, std_dev = 0.0_sp
+    real(ks) :: value = 0.0_ks, std_dev = 0.0_ks
   end type measured_f32
   ! gradient has one entry per input, in plain-call order. note_kind is 0, 1 (near limit) or
   ! 2 (unavailable); note_input is the 1-based input position, or 0 when no input is named.
   type :: measured_result
-    real(dp) :: value = 0.0_dp, std_dev = 0.0_dp
+    real(kd) :: value = 0.0_kd, std_dev = 0.0_kd
     integer :: note = 0, note_kind = 0, note_input = 0
-    real(dp), allocatable :: gradient(:)
+    real(kd), allocatable :: gradient(:)
   end type measured_result
   type :: measured_result_f32
-    real(sp) :: value = 0.0_sp, std_dev = 0.0_sp
+    real(ks) :: value = 0.0_ks, std_dev = 0.0_ks
     integer :: note = 0, note_kind = 0, note_input = 0
-    real(sp), allocatable :: gradient(:)
+    real(ks), allocatable :: gradient(:)
   end type measured_result_f32
   type, bind(c) :: detail_c
     integer(c_int32_t) :: code
@@ -128,11 +128,11 @@ TAIL = """contains
   ! is an error that names corr.
   subroutine pack_corr(n, corr, buf, bad)
     integer, intent(in) :: n
-    real(dp), intent(in), optional :: corr(:, :)
-    real(dp), intent(out) :: buf(maxin * maxin)
+    real(kd), intent(in), optional :: corr(:, :)
+    real(kd), intent(out) :: buf(maxin * maxin)
     logical, intent(out) :: bad
     integer :: i, j
-    buf = 0.0_dp
+    buf = 0.0_kd
     bad = .false.
     if (.not. present(corr)) return
     if (size(corr, 1) /= n .or. size(corr, 2) /= n) then
@@ -150,10 +150,10 @@ TAIL = """contains
     type(measured), intent(in) :: m(:)
     type(measured_result), intent(out) :: out
     integer, intent(out) :: status
-    real(dp), intent(in), optional :: corr(:, :)
+    real(kd), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
-    real(dp), target :: cb(maxin * maxin)
-    real(dp) :: v(maxin), s(maxin), g(maxin)
+    real(kd), target :: cb(maxin * maxin)
+    real(kd) :: v(maxin), s(maxin), g(maxin)
     type(detail_c) :: d
     logical :: bad
     integer :: n
@@ -183,16 +183,16 @@ TAIL = """contains
     type(measured_f32), intent(in) :: m(:)
     type(measured_result_f32), intent(out) :: out
     integer, intent(out) :: status
-    real(sp), intent(in), optional :: corr(:, :)
+    real(ks), intent(in), optional :: corr(:, :)
     character(len=*), intent(out), optional :: field
-    real(sp), target :: cb(maxin * maxin)
-    real(sp) :: v(maxin), s(maxin), g(maxin)
+    real(ks), target :: cb(maxin * maxin)
+    real(ks) :: v(maxin), s(maxin), g(maxin)
     type(detail_c) :: d
     integer :: n, i, j
     n = size(m)
     v(1:n) = m%%value
     s(1:n) = m%%std_dev
-    cb = 0.0_sp
+    cb = 0.0_ks
     if (present(corr)) then
       if (size(corr, 1) /= n .or. size(corr, 2) /= n) then
         status = RM_INVALID_INPUT
@@ -224,8 +224,8 @@ def build():
     pub = []
     for name, _ in fns:
         pub += [name, name + "_f32"]
-    for i in range(0, len(pub), 6):
-        lines.append("  public :: " + ", ".join(pub[i:i + 6]))
+    for i in range(0, len(pub), 4):
+        lines.append("  public :: " + ", ".join(pub[i:i + 4]))
     for name, _ in fns:
         for suffix, pre in (("", "d"), ("_f32", "s")):
             lines.append('  procedure(prop_%s), bind(c, name="rm_energybasic_%s_propagate%s") :: c_%s%s'
@@ -235,7 +235,7 @@ def build():
             lines.append("  interface %s%s" % (name, suffix))
             lines.append("    module procedure %s%s, %s%s_measured" % (name, suffix, name, suffix))
             lines.append("  end interface %s%s" % (name, suffix))
-    lines.append(TAIL % () if False else TAIL.replace("%%", "%").rstrip("\n"))
+    lines.append(TAIL.replace("%%", "%").rstrip("\n"))
     for name, inputs in fns:
         arglist = ", ".join(inputs)
         for suffix, mt, rt, pre in (("", "measured", "measured_result", "d"),
@@ -244,9 +244,10 @@ def build():
             lines.append("    type(%s), intent(in) :: %s" % (mt, arglist))
             lines.append("    type(%s), intent(out) :: out" % rt)
             lines.append("    integer, intent(out) :: status")
-            lines.append("    real(%s), intent(in), optional :: corr(:, :)" % ("dp" if pre == "d" else "sp"))
+            lines.append("    real(%s), intent(in), optional :: corr(:, :)" % ("kd" if pre == "d" else "ks"))
             lines.append("    character(len=*), intent(out), optional :: field")
-            lines.append("    call propagate_%s(c_%s%s, [%s], out, status, corr, field)" % (pre, name, suffix, arglist))
+            lines.append("    call propagate_%s(c_%s%s, [%s], &" % (pre, name, suffix, arglist))
+            lines.append("        out, status, corr, field)")
             lines.append("  end subroutine %s%s_measured" % (name, suffix))
     lines.append("end module ricemath_energybasic_uncertain")
     return "\n".join(lines) + "\n"
