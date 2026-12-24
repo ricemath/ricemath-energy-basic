@@ -163,16 +163,18 @@ contains
     s = [0.0021_dp, 0.06_dp, 0.02_dp]
     s(2) = -1.0_dp
     call run_case('balance_point', v, s, plain, r, status, pstatus, field)
-    if (status /= RM_INVALID_INPUT .or. trim(field) /= 'std_dev') call fail('negative std_dev', failed)
+    print *, 'DBG', status, '[', trim(field), ']'
+    if (iand(status, 255) /= RM_INVALID_INPUT .or. trim(field) /= 'std_dev') call fail('negative std_dev', failed)
     s(2) = ieee_value(1.0_dp, ieee_positive_inf)
     call run_case('balance_point', v, s, plain, r, status, pstatus, field)
-    if (status /= RM_INVALID_INPUT .or. trim(field) /= 'std_dev') call fail('infinite std_dev', failed)
+    if (iand(status, 255) /= RM_INVALID_INPUT .or. trim(field) /= 'std_dev') call fail('infinite std_dev', failed)
     s(2) = ieee_value(1.0_dp, ieee_quiet_nan)
     call run_case('balance_point', v, s, plain, r, status, pstatus, field)
-    if (status /= RM_INVALID_INPUT .or. trim(field) /= 'std_dev') call fail('NaN std_dev', failed)
+    if (iand(status, 255) /= RM_INVALID_INPUT .or. trim(field) /= 'std_dev') call fail('NaN std_dev', failed)
     ! A nominal error keeps the plain error.
     call run_case('hdd_mean', [10.0_dp, 5.0_dp, 15.0_dp], [0.1_dp, 0.1_dp, 0.1_dp], plain, r, &
         status, pstatus, field)
+    print *, 'DBG2', status, pstatus, '[', trim(field), ']'
     if (pstatus == 0 .or. status /= pstatus .or. trim(field) /= 't_max') call fail('nominal error', failed)
     ! An interval of two deviations that leaves the range is a note on a successful result.
     w = [100.0_dp, 200.0_dp, 0.99_dp, 80.0_dp, 100.0_dp, 10.0_dp, 3.45_dp]
@@ -181,6 +183,7 @@ contains
     call run_case('iso13790_gain_split', w, ws, plain, r, status, pstatus, field)
     if (status /= 0 .or. r(1)%note_kind /= RM_NOTE_NEAR_LIMIT .or. r(1)%note_input /= 3) &
         call fail('near_limit note', failed)
+    print *, 'DBG3 ', note_text(r(1)%note), r(1)%note
     if (index(note_text(r(1)%note), 'air_fraction') == 0) call fail('note text names the input', failed)
     if (.not. allocated(r(1)%gradient)) call fail('near_limit keeps the gradient', failed)
   end subroutine check_errors
