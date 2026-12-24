@@ -71,6 +71,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
 #include "replay.h" /* Compiled here so the existing gate checks the replay. */
 #include "docs.h" /* Compiled here so the existing gate runs the documentation checks. */
 #include "uncertain.h" /* Compiled here so the existing gate checks the _U functions. */
+#include "invalid.h" /* Compiled here so the existing gate checks one invalid input per new range function. */
 int main(int argc, char **argv) {
     WCHAR path[1024];
     if (argc < 2 || MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
@@ -107,6 +108,7 @@ int main(int argc, char **argv) {
     replay(dll, argc > 2 ? argv[2] : NULL);
     docs_check(dll);
     uncertain_check(dll);
+    invalid_check(dll);
     XLOPER12 action = {.val.num = 1, .xltype = xltypeNum};
     check(equals(info(&action), "ricemath energybasic"), "manager name");
     action.val.num = 2;
