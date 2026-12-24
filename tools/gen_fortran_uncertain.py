@@ -23,7 +23,8 @@ def functions():
         m = re.search(rf"  subroutine {name}\((.*?)\)\n(.*?)end subroutine {name}\n", body, re.DOTALL)
         k = re.search(r"intent\(out\) :: out(?:\((\d+)\))?", m.group(2) if m else "")
         if m is None or k is None:
-            raise SystemExit(f"gen_fortran_uncertain: no plain subroutine {name}")
+            msg = f"gen_fortran_uncertain: no plain subroutine {name}"
+            raise SystemExit(msg)
         args = [a.strip() for a in m.group(1).replace("&", "").replace("\n", " ").split(",")]
         inputs = [a for a in args if a not in ("out", "status")]
         result.append((name, inputs, int(k.group(1)) if k.group(1) else 1))
