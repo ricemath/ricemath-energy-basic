@@ -346,6 +346,136 @@ sub make_measured {
         return { value => $nominal, std_dev => $std, gradient => [@grad] };
     };
 }
+my @building_fields = qw(h_ve h_is h_w h_ms h_em c_m);
+my @input_fields    = qw(t_sup t_ext phi_air phi_surface phi_mass);
+my @state_fields    = qw(mass_end mass_mean surface air);
+
+sub field_values {
+    my ( $arg, $value, $fields ) = @_;
+    invalid_input( $arg, 'must be a hash reference' ) if ref $value ne 'HASH';
+    my @list;
+    for my $field ( @{$fields} ) {
+        my $item = $value->{$field};
+        invalid_input( $field, "$arg needs a scalar $field" ) if !defined $item || ref $item;
+        push @list, $item;
+    }
+    return \@list;
+}
+
+sub scalar_value {
+    my ( $arg, $value ) = @_;
+    invalid_input( $arg, 'must be a scalar' ) if !defined $value || ref $value;
+    return $value;
+}
+
+sub detail_error {
+    my ( $code, $detail ) = @_;
+    Math::RiceMath::EnergyBasic::Error->throw($detail) if $code;
+    return;
+}
+
+# The 5R1C step and demand functions: records are hash references, the state is a hash reference.
+sub make_five_r_one_c {
+    my ( $name, $single ) = @_;
+    my $real     = $single ? 'float' : 'double';
+    my $demand   = $name =~ m{demand}xms;
+    my $count    = $demand ? 1 : 4;
+    my $function = instance()->function(
+        "rm_energybasic_$name" . ( $single ? '_f32' : q{} ),
+        [   "$real\[6]", $real, $real, "$real\[5]",
+            ( $demand ? $real : () ),
+            ( $demand ? "$real*" : "$real\[4]" ),
+            'record(Math::RiceMath::EnergyBasic::FFI::Detail)*'
+        ],
+        'sint32'
+    );
+    return sub {
+        croak 'Wrong argument count' if @_ != ( $demand ? 5 : 4 );
+        my ( $building, $dt, $mass, $input, $set_air ) = @_;
+        my $b      = field_values( 'building', $building, \@building_fields );
+        my $in     = field_values( 'input',    $input,    \@input_fields );
+        my @scalar = ( scalar_value( 'dt', $dt ), scalar_value( 'mass', $mass ) );
+        push @scalar, scalar_value( 'set_air', $set_air ) if $demand;
+        my $detail = Math::RiceMath::EnergyBasic::FFI::Detail->new;
+        my @out    = (0) x $count;
+        my $result = $demand ? \$out[0] : \@out;
+        my $code   = $function->call( $b, @scalar[ 0, 1 ], $in, @scalar[ 2 .. $#scalar ],
+            $result, $detail );
+        detail_error( $code, $detail );
+        return $out[0] if $demand;
+        return { map { $state_fields[$_] => $out[$_] } 0 .. 3 };
+    };
+}
+
+sub make_gain_split {
+    my ($single) = @_;
+    my $real     = $single ? 'float' : 'double';
+    my $function = instance()->function(
+        'rm_energybasic_iso13790_gain_split' . ( $single ? '_f32' : q{} ),
+        [ ($real) x 7, "$real\[3]", 'record(Math::RiceMath::EnergyBasic::FFI::Detail)*' ],
+        'sint32'
+    );
+    my @names = qw(phi_int phi_sol air_fraction a_m a_t h_w h_surface);
+    return sub {
+        croak 'Wrong argument count' if @_ != @names;
+        my @value  = map { scalar_value( $names[$_], $_[$_] ) } 0 .. $#names;
+        my $detail = Math::RiceMath::EnergyBasic::FFI::Detail->new;
+        my @out    = ( 0, 0, 0 );
+        detail_error( $function->call( @value, \@out, $detail ), $detail );
+        return \@out;
+    };
+}
+
+sub node_list {
+    my ( $arg, $value, $size ) = @_;
+    invalid_input( $arg, 'must be an array reference' ) if ref $value ne 'ARRAY';
+    invalid_input( $arg, "wrong length: needs $size values" ) if @{$value} != $size;
+    invalid_input( $arg, 'values must be scalars' ) if grep { !defined $_ || ref $_ } @{$value};
+    return [ @{$value} ];
+}
+
+sub node_matrix {
+    my ( $value, $n ) = @_;
+    invalid_input( 'g', 'must be an array reference' ) if ref $value ne 'ARRAY';
+    invalid_input( 'g', "wrong length: needs $n rows" ) if @{$value} != $n;
+    return [ map { @{ node_list( 'g', $_, $n ) } } @{$value} ];
+}
+
+# The N-node network functions: lists are array references, g is an array of rows.
+sub make_network {
+    my ( $name, $single ) = @_;
+    my $real = $single ? 'float' : 'double';
+    my @args = $name =~ m{steady}xms ? qw(capacitance g_out g t_out heat)
+        : $name =~ m{time_constants}xms ? qw(capacitance g_out g)
+        :                                 qw(capacitance g_out g dt state t_out heat);
+    my %is_list = map { $_ => 1 } qw(capacitance g_out g state heat);
+    my @types   = map { $is_list{$_} ? "$real\[]" : $real } @args;
+    my $function = instance()->function(
+        "rm_energybasic_$name" . ( $single ? '_f32' : q{} ),
+        [   'size_t', @types,
+            "$real\[]", 'record(Math::RiceMath::EnergyBasic::FFI::Detail)*'
+        ],
+        'sint32'
+    );
+    return sub {
+        croak 'Wrong argument count' if @_ != @args;
+        invalid_input( 'capacitance', 'must be an array reference' ) if ref $_[0] ne 'ARRAY';
+        my $n = @{ $_[0] };
+        invalid_input( 'capacitance', 'wrong length: needs 1 to 8 nodes' ) if $n < 1 || $n > 8;
+        my @input;
+        for my $i ( 0 .. $#args ) {
+            my $arg = $args[$i];
+            push @input,
+                  $arg eq 'g'    ? node_matrix( $_[$i], $n )
+                : $is_list{$arg} ? node_list( $arg, $_[$i], $n )
+                :                  scalar_value( $arg, $_[$i] );
+        }
+        my $detail = Math::RiceMath::EnergyBasic::FFI::Detail->new;
+        my @out    = (0) x $n;
+        detail_error( $function->call( $n, @input, \@out, $detail ), $detail );
+        return \@out;
+    };
+}
 1;
 __END__
 =head1 NAME

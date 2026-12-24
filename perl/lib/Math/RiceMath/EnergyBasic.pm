@@ -107,6 +107,28 @@ for my $row (@table) {
         };
     }
 }
+# Functions with hash records or node lists; each has a binder in the FFI module.
+my %binder = (
+    iso13790_5r1c_step_cn     => sub { Math::RiceMath::EnergyBasic::FFI::make_five_r_one_c(@_) },
+    iso13790_5r1c_step_exact  => sub { Math::RiceMath::EnergyBasic::FFI::make_five_r_one_c(@_) },
+    iso13790_5r1c_demand_cn   => sub { Math::RiceMath::EnergyBasic::FFI::make_five_r_one_c(@_) },
+    iso13790_gain_split       => sub { Math::RiceMath::EnergyBasic::FFI::make_gain_split( $_[1] ) },
+    rc_network_steady         => sub { Math::RiceMath::EnergyBasic::FFI::make_network(@_) },
+    rc_network_time_constants => sub { Math::RiceMath::EnergyBasic::FFI::make_network(@_) },
+    rc_network_step_exact     => sub { Math::RiceMath::EnergyBasic::FFI::make_network(@_) },
+    rc_network_step_cn        => sub { Math::RiceMath::EnergyBasic::FFI::make_network(@_) },
+);
+for my $name ( sort keys %binder ) {
+    for my $single ( 0, 1 ) {
+        my $public = $name . ( $single ? '_f32' : q{} );
+        push @EXPORT_OK, $public;
+        my $bound;
+        *{ qualify_to_ref( $public, __PACKAGE__ ) } = sub {
+            $bound //= $binder{$name}->( $name, $single );
+            return $bound->(@_);
+        };
+    }
+}
 1;
 __END__
 =head1 NAME
