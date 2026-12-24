@@ -1044,6 +1044,20 @@ These functions are checked against the reference files in `tests/data/` by `bas
 **It fails when:** An input is not finite, the range is empty, `steps` is below 2, or no base gives a fit (No Value).
 **Example:** `t_mean` 0, 5, 10, 14, 18, 22 and `energy` 33, 23, 13, 5, 3, 3 with the range 5 to 25 in 20 steps give a base near 18 and r squared above 0.9 (test: `variable_base.tsv`).
 
+### neutral_level
+**In plain words:** Finds the height of the neutral level of a building: the height where the air pressure inside equals the pressure outside. Below it air flows in. Above it air flows out (or the other way round when it is warmer outside).
+**Inputs:** `leaks` (a table of records of three numbers: height `z` in metres, flow coefficient `c`, and flow exponent `n` between 0.5 and 1), `rho_out` (outdoor air density, kg/m3), `g` (gravity, m/s2), `t_in` and `t_out` (temperatures in kelvin).
+**Result:** The height of the neutral level in metres, in `out`.
+**It fails when:** A leak record, `rho_out`, `g` or a temperature is not allowed or not finite, `n` is outside its range, or `c` is negative. When no neutral level exists, the call gives No Value.
+**Example:** `rho_out` 1.2, `g` 9.81, `t_in` 300, `t_out` 280 and two leaks at -3 m (c 0.01, n 0.5) and -1 m (c 0.02, n 0.6) give a level of -1.4680 m (test: `neutral_level.tsv`).
+
+### stack_flows
+**In plain words:** Gives the air flow through each leak of a building when only the stack effect (the difference of temperature) drives the air. It also gives the total inflow.
+**Inputs:** The same inputs as `neutral_level`, and `out` (a table with one place for each leak).
+**Result:** `out` holds the flow of each leak in m3/s (positive means in) and the separate result `inflow` is the total of the flows that go in, in m3/s.
+**It fails when:** Same as `neutral_level`. The length of `out` must be the number of leaks.
+**Example:** the leaks of the example above, with `t_in` 280 and `t_out` 300 and a third leak at 1 m, give an inflow of 0.03069 m3/s (test: `neutral_level.tsv`).
+
 ## Release notes
 
 - 0.1.2: the first COBOL page. The tests of `cobol/` run in the gate, and the test program reads `nan`, `inf` and lists that start with a negative number.
