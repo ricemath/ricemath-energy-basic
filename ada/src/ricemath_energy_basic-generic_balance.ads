@@ -1,5 +1,7 @@
 --  Balance-point temperature and degree-day energy (port of src/balance.rs).
 
+with Ricemath_Energy_Basic.Generic_Uncertain;
+
 generic
    type Real is digits <>;
 package Ricemath_Energy_Basic.Generic_Balance with
@@ -34,5 +36,24 @@ is
    --  argument order; No_Value when the result is not finite.
    function Ua_From_Energy
      (Energy, Degree_Days, Efficiency : Real) return Result;
+
+   --  Measured calls: the same names, one measured number for each input in
+   --  plain-call order, and an optional row-major correlation matrix. The
+   --  value is the bit-for-bit plain result. The plain calls do not change.
+   package U is new Ricemath_Energy_Basic.Generic_Uncertain (Real);
+
+   function Balance_Point
+     (T_Set, Gains, Ua : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
+
+   function Degree_Day_Energy
+     (Ua, Degree_Days, Efficiency : U.Measured;
+      Corr                        : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
+
+   function Ua_From_Energy
+     (Energy, Degree_Days, Efficiency : U.Measured;
+      Corr                            : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
 
 end Ricemath_Energy_Basic.Generic_Balance;
