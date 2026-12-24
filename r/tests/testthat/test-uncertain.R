@@ -1,10 +1,10 @@
 # Offline S3 test double: a linear form in independent unit sources.
 # Given/When/Then of each scenario is in the comment above its test.
 unc <- function(nominal, std_dev, id) {
-  structure(list(nominal = nominal, terms = stats::setNames(std_dev, id)), class = "uncertain")
+  structure(list(nominal = nominal, terms = stats::setNames(std_dev, id), raw = std_dev), class = "uncertain")
 }
 nominal <- function(x) x$nominal
-std_dev <- function(x) sqrt(sum(x$terms^2))
+std_dev <- function(x) if (is.null(x$raw)) sqrt(sum(x$terms^2)) else x$raw
 correlation <- function(x, y) NULL
 combine <- function(a, b, sign) {
   ids <- union(names(a$terms), names(b$terms))
