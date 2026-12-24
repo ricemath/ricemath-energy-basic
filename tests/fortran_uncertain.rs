@@ -28,7 +28,11 @@ fn generated_fortran_files_are_current() {
         .current_dir(root())
         .output()
         .expect("python3 runs");
-    assert!(out.status.success(), "{}", String::from_utf8_lossy(&out.stdout));
+    assert!(
+        out.status.success(),
+        "{}",
+        String::from_utf8_lossy(&out.stdout)
+    );
 }
 
 /// Scenario: Fortran reference results, optional correlations, errors and limit notes, seams.
@@ -44,7 +48,12 @@ fn fortran_program_passes() {
         .output()
         .expect("bash runs");
     let text = String::from_utf8_lossy(&out.stdout);
-    assert!(out.status.success(), "{}\n{}", text, String::from_utf8_lossy(&out.stderr));
+    assert!(
+        out.status.success(),
+        "{}\n{}",
+        text,
+        String::from_utf8_lossy(&out.stderr)
+    );
     assert!(text.contains("FORTRAN UNCERTAIN TESTS PASSED"), "{text}");
 }
 
@@ -52,11 +61,20 @@ fn fortran_program_passes() {
 #[test]
 fn fortran_page_puts_plain_usage_first() {
     let page = std::fs::read_to_string(root().join("fortran/README.md")).expect("page");
-    let first_section = page.split("\n## Numbers with a measured deviation").next().unwrap();
+    let first_section = page
+        .split("\n## Numbers with a measured deviation")
+        .next()
+        .unwrap();
     for word in ["uncertain", "measured", "std_dev", "deviation"] {
-        assert!(!first_section.contains(word), "plain section mentions {word}");
+        assert!(
+            !first_section.contains(word),
+            "plain section mentions {word}"
+        );
     }
-    let later = page.split("\n## Numbers with a measured deviation").nth(1).expect("section");
+    let later = page
+        .split("\n## Numbers with a measured deviation")
+        .nth(1)
+        .expect("section");
     assert!(later.contains("call hdd_mean(5.0_c_double, 15.0_c_double, 12.0_c_double, plain"));
     assert!(later.contains("measured(5.0_c_double"));
     assert!(later.contains("note_text"));
