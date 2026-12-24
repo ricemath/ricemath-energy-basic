@@ -16,7 +16,7 @@ static const MeasuredRow measured_rows[] = {
 #include "udf_u_list.h"
 #undef UDFU
 };
-static size_t parse_list(char *text, double *out) {
+static size_t parse_list(const char *text, double *out) {
     size_t count = 0;
     for (const char *word = text; *word != '\0' && count < 8; ) {
         char *end = NULL; out[count++] = strtod(word, &end);

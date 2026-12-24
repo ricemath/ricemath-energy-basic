@@ -183,7 +183,8 @@ static void note_text(XCHAR *buffer, int32_t note, const char *names) {
     char line[256]; size_t at = 0;
     const char *source = rm_energybasic_note_text(note);
     if ((note & 255) == 1) { source = "near_limit"; }
-    for (; at < 120 && source[at] != '\0'; ++at) { line[at] = source[at]; }
+    at = strlen(source); if (at > 120) { at = 120; }
+    memcpy(line, source, at);
     int32_t position = (note >> 8) - 1;
     if ((note & 255) == 1 && position >= 0) {
         const char *name = names;
