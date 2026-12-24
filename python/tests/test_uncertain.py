@@ -12,6 +12,7 @@ import pytest
 # isort: split
 
 import pyrmathenergybasic as energy
+from pyrmathenergybasic import _uncertain
 
 ROOT = Path(__file__).resolve().parents[2]
 HIDDEN = ("nominal", "std_dev")
@@ -136,12 +137,10 @@ def test_shared_measurement_cancels() -> None:
 
 def test_correlation_is_passed_to_native(monkeypatch: pytest.MonkeyPatch) -> None:
     """Given correlated inputs, when called, then the matrix reaches native propagate."""
-    from pyrmathenergybasic import _uncertain
-
     name, values, devs, grad, _ = ROWS[0]
     function = getattr(energy, name)
     seen = []
-    real_prototype = _uncertain._prototype
+    real_prototype = _uncertain._prototype  # noqa: SLF001 - spy on the native call
 
     def spy(*args: object, **kwargs: object) -> object:
         native = real_prototype(*args, **kwargs)
