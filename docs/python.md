@@ -173,6 +173,15 @@ compared as their exact f64 representations. This proves binding agreement for
 these fixtures; [the core validation routes](../PLAN.md#sources-and-validation-routes)
 check the mathematical results separately.
 
+## Uncertain inputs
+
+A call with numbers is unchanged: it returns a number and does not import `pyrmathuncertain`.
+A call whose input has `nominal` and `std_dev` returns an uncertain value. The call goes through the C
+`_propagate` function of the same name, so the nominal result equals the plain result bit for bit.
+Linked inputs use the full covariance, a `NearLimitWarning` marks an input near a limit or seam, and a
+sequence of uncertain values is rejected. See the
+[Uncertain inputs part of the package page](../python/README.md#uncertain-inputs) for side by side examples.
+
 ## Example
 
 [python/examples/example.py](../python/examples/example.py) calls daily and summed
