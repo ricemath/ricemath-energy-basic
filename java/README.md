@@ -807,68 +807,100 @@ Each C function below maps to one Java method. The `_u` name is the same-name ov
 arguments; the `_propagate` name is the method ending in `Propagate`.
 
 #### balance_point_u
+**In plain words:** Carries input uncertainties through `balance_point`.
 Java: `balancePoint(Measured, Measured, Measured)`.
 #### balance_point_propagate
+**In plain words:** Carries input uncertainties through `balance_point` and returns the complete gradient.
 Java: `balancePointPropagate(double[], double[], double[][])`.
 #### degree_day_energy_u
-Java: `degreeDayEnergy(Measured, Measured)`.
+**In plain words:** Carries input uncertainties through `degree_day_energy`.
+Java: `degreeDayEnergy(Measured, Measured, Measured)`.
 #### degree_day_energy_propagate
+**In plain words:** Carries input uncertainties through `degree_day_energy` and returns the complete gradient.
 Java: `degreeDayEnergyPropagate(double[], double[], double[][])`.
 #### ua_from_energy_u
-Java: `uaFromEnergy(Measured, Measured)`.
+**In plain words:** Carries input uncertainties through `ua_from_energy`.
+Java: `uaFromEnergy(Measured, Measured, Measured)`.
 #### ua_from_energy_propagate
+**In plain words:** Carries input uncertainties through `ua_from_energy` and returns the complete gradient.
 Java: `uaFromEnergyPropagate(double[], double[], double[][])`.
 #### hdd_single_triangle_u
+**In plain words:** Carries input uncertainties through `hdd_single_triangle`.
 Java: `hddSingleTriangle(Measured, Measured, Measured)`.
 #### hdd_single_triangle_propagate
+**In plain words:** Carries input uncertainties through `hdd_single_triangle` and returns the complete gradient.
 Java: `hddSingleTrianglePropagate(double[], double[], double[][])`.
 #### cdd_single_triangle_u
+**In plain words:** Carries input uncertainties through `cdd_single_triangle`.
 Java: `cddSingleTriangle(Measured, Measured, Measured)`.
 #### cdd_single_triangle_propagate
+**In plain words:** Carries input uncertainties through `cdd_single_triangle` and returns the complete gradient.
 Java: `cddSingleTrianglePropagate(double[], double[], double[][])`.
 #### hdd_double_triangle_u
+**In plain words:** Carries input uncertainties through `hdd_double_triangle`.
 Java: `hddDoubleTriangle(Measured, Measured, Measured, Measured)`.
 #### hdd_double_triangle_propagate
+**In plain words:** Carries input uncertainties through `hdd_double_triangle` and returns the complete gradient.
 Java: `hddDoubleTrianglePropagate(double[], double[], double[][])`.
 #### cdd_double_triangle_u
+**In plain words:** Carries input uncertainties through `cdd_double_triangle`.
 Java: `cddDoubleTriangle(Measured, Measured, Measured, Measured)`.
 #### cdd_double_triangle_propagate
+**In plain words:** Carries input uncertainties through `cdd_double_triangle` and returns the complete gradient.
 Java: `cddDoubleTrianglePropagate(double[], double[], double[][])`.
 #### hdd_mean_u
+**In plain words:** Carries input uncertainties through `hdd_mean`.
 Java: `hddMean(Measured, Measured, Measured)`.
 #### hdd_mean_propagate
+**In plain words:** Carries input uncertainties through `hdd_mean` and returns the complete gradient.
 Java: `hddMeanPropagate(double[], double[], double[][])`.
 #### cdd_mean_u
+**In plain words:** Carries input uncertainties through `cdd_mean`.
 Java: `cddMean(Measured, Measured, Measured)`.
 #### cdd_mean_propagate
+**In plain words:** Carries input uncertainties through `cdd_mean` and returns the complete gradient.
 Java: `cddMeanPropagate(double[], double[], double[][])`.
 #### hdd_met_office_u
+**In plain words:** Carries input uncertainties through `hdd_met_office`.
 Java: `hddMetOffice(Measured, Measured, Measured)`.
 #### hdd_met_office_propagate
+**In plain words:** Carries input uncertainties through `hdd_met_office` and returns the complete gradient.
 Java: `hddMetOfficePropagate(double[], double[], double[][])`.
 #### cdd_met_office_u
+**In plain words:** Carries input uncertainties through `cdd_met_office`.
 Java: `cddMetOffice(Measured, Measured, Measured)`.
 #### cdd_met_office_propagate
+**In plain words:** Carries input uncertainties through `cdd_met_office` and returns the complete gradient.
 Java: `cddMetOfficePropagate(double[], double[], double[][])`.
 #### sherman_grimsrud_flow_u
-Java: `shermanGrimsrudFlow(Measured, ...)`, one `Measured` per plain real input.
+**In plain words:** Carries input uncertainties through `sherman_grimsrud_flow`.
+Java: `shermanGrimsrudFlow(Measured, Measured, Measured, Measured, Measured)`.
 #### sherman_grimsrud_flow_propagate
+**In plain words:** Carries input uncertainties through `sherman_grimsrud_flow` and returns the complete gradient.
 Java: `shermanGrimsrudFlowPropagate(double[], double[], double[][])`.
 #### enhanced_flow_u
-Java: `enhancedFlow(Measured, ...)`, one `Measured` per plain real input.
+**In plain words:** Carries input uncertainties through `enhanced_flow`.
+Java: `enhancedFlow(Measured, Measured, Measured, Measured, Measured, Measured, Measured)`.
 #### enhanced_flow_propagate
+**In plain words:** Carries input uncertainties through `enhanced_flow` and returns the complete gradient.
 Java: `enhancedFlowPropagate(double[], double[], double[][])`.
 #### air_changes_per_hour_u
-Java: `airChangesPerHour(Measured, ...)`, one `Measured` per plain real input.
+**In plain words:** Carries input uncertainties through `air_changes_per_hour`.
+Java: `airChangesPerHour(Measured, Measured)`.
 #### air_changes_per_hour_propagate
+**In plain words:** Carries input uncertainties through `air_changes_per_hour` and returns the complete gradient.
 Java: `airChangesPerHourPropagate(double[], double[], double[][])`.
 #### ach_from_decay_u
-Java: `achFromDecay(Measured, ...)`, one `Measured` per plain real input.
+**In plain words:** Carries input uncertainties through `ach_from_decay`.
+Java: `achFromDecay(Measured, Measured, Measured, Measured)`.
 #### ach_from_decay_propagate
+**In plain words:** Carries input uncertainties through `ach_from_decay` and returns the complete gradient.
 Java: `achFromDecayPropagate(double[], double[], double[][])`.
 #### ach_from_constant_injection_u
-Java: `achFromConstantInjection(Measured, ...)`, one `Measured` per plain real input.
+**In plain words:** Carries input uncertainties through `ach_from_constant_injection`.
+Java: `achFromConstantInjection(Measured, Measured, Measured, Measured)`.
 #### ach_from_constant_injection_propagate
+**In plain words:** Carries input uncertainties through `ach_from_constant_injection` and returns the complete gradient.
 Java: `achFromConstantInjectionPropagate(double[], double[], double[][])`.
 
 ## Release notes
