@@ -189,6 +189,7 @@ static int count_of(double value, size_t *out) {
     *out = (size_t)whole_value; return 1;
 }
 #define UNDER_INVALID RM_ENERGYBASIC_INVALID_INPUT
+static const double none[1] = {0};
 typedef int32_t (*Core_decayser)(const double *, size_t, const double *, size_t, double, double *, rm_energybasic_error_detail *);
 static XLOPER12 *decayser(Core_decayser fn, const XLOPER12 *times, const XLOPER12 *conc, double c_out) {
     Slice a = {0}; Slice b = {0}; double out = 0; int32_t status = UNDER_INVALID;
@@ -268,7 +269,7 @@ static XLOPER12 *stackfl(Core_stackfl fn, const XLOPER12 *leaks, double rho, dou
         count = a.length / 3; out = calloc(count + 1, sizeof(double));
         if (out != NULL) { status = fn(a.data, count, rho, g, t_in, t_out, out + 1, count, out, NULL); }
     }
-    free(a.data); XLOPER12 *answer = finish_grid(status, out == NULL ? &(double){0} : out, count + 1, 1);
+    free(a.data); XLOPER12 *answer = finish_grid(status, out == NULL ? none : out, count + 1, 1);
     free(out); return answer;
 }
 #define define_stackfl(fn) \
@@ -282,7 +283,7 @@ static XLOPER12 *rcseries(Core_rcseries fn, double r, double c, double dt, doubl
         count = a.length; out = calloc(count + 1, sizeof(double));
         if (out != NULL) { status = fn(r, c, dt, t0, a.data, a.length, b.data, b.length, out, count, NULL); }
     }
-    free(a.data); free(b.data); XLOPER12 *answer = finish_grid(status, out == NULL ? &(double){0} : out, count, 1);
+    free(a.data); free(b.data); XLOPER12 *answer = finish_grid(status, out == NULL ? none : out, count, 1);
     free(out); return answer;
 }
 #define define_rcseries(fn) \
@@ -298,7 +299,7 @@ static XLOPER12 *twosim(Core_twosim fn, const XLOPER12 *input, double dt, const 
         if (out != NULL) { status = fn(&net, dt, initial.data, a.data, a.length, b.data, b.length, c.data, c.length, out, count, NULL); }
     }
     free(net_values.data); free(initial.data); free(a.data); free(b.data); free(c.data);
-    XLOPER12 *answer = finish_grid(status, out == NULL ? &(double){0} : out, 2 * count, 2);
+    XLOPER12 *answer = finish_grid(status, out == NULL ? none : out, 2 * count, 2);
     free(out); return answer;
 }
 #define define_twosim(fn) \
@@ -309,7 +310,7 @@ typedef int32_t (*Core_tbins)(const double *, size_t, double, double, double *, 
 static XLOPER12 *tbins(Core_tbins fn, const XLOPER12 *temps, double lowest, double width, const XLOPER12 *hours) {
     Slice a = {0}; Slice b = {0}; int32_t status = UNDER_INVALID;
     if (slice(temps, &a) && slice(hours, &b)) { status = fn(a.data, a.length, lowest, width, b.data, b.length, NULL); }
-    XLOPER12 *answer = finish_grid(status, b.data == NULL ? &(double){0} : b.data, b.length, 1);
+    XLOPER12 *answer = finish_grid(status, b.data == NULL ? none : b.data, b.length, 1);
     free(a.data); free(b.data); return answer;
 }
 #define define_tbins(fn) \
