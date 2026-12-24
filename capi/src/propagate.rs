@@ -176,4 +176,74 @@ macro_rules! propagate_export {
     };
 }
 
+/// C layout of `rm_measured` and `rm_measured_f32`: nominal value, then standard deviation.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmMeasured<T> {
+    /// Nominal value.
+    pub value: T,
+    /// Standard deviation.
+    pub std_dev: T,
+}
+
+/// C layout of `rm_measured_out` and `rm_measured_out_f32`: value, standard deviation, note.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmMeasuredOut<T> {
+    /// Nominal result.
+    pub value: T,
+    /// Standard deviation of the result.
+    pub std_dev: T,
+    /// Note: 0, or kind + 256 * (input position + 1).
+    pub note: i32,
+}
+
+macro_rules! measured_export {
+    ($f64:ident, $f32:ident, $path:path, $n:literal, $k:literal, ($($a:ident),+), $conv:expr) => {
+        measured_export!(@one $f64, f64, $path, $n, $k, ($($a),+), $conv);
+        measured_export!(@one $f32, f32, $path, $n, $k, ($($a),+), $conv);
+    };
+    (@one $export:ident, $t:ty, $path:path, $n:literal, $k:literal, ($($a:ident),+), $conv:expr) => {
+        /// Measured call: each real input is a value with its standard deviation, in plain order.
+        /// Writes the outputs (value, standard deviation, note) only on success.
+        /// # Safety
+        /// `out` is writable for the output count; `detail` is null or valid for one struct write.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $export(
+            $($a: RmMeasured<$t>,)+
+            out: *mut RmMeasuredOut<$t>,
+            detail: *mut RmEnergybasicErrorDetail,
+        ) -> i32 {
+            finish(guard(&[$(stringify!($a)),+, "out"], || {
+                not_null(out, "out")?;
+                let value: [$t; $n] = [$($a.value),+];
+                let sd: [$t; $n] = [$($a.std_dev),+];
+                let mut o = [<$t as Float>::ZERO; $k];
+                let mut os = [<$t as Float>::ZERO; $k];
+                let mut on = [0_i32; $k];
+                let io = Io {
+                    value: value.as_ptr(),
+                    std_dev: sd.as_ptr(),
+                    corr: core::ptr::null(),
+                    out: o.as_mut_ptr(),
+                    out_std_dev: os.as_mut_ptr(),
+                    out_note: on.as_mut_ptr(),
+                    out_grad: core::ptr::null_mut(),
+                };
+                let conv = $conv;
+                // SAFETY: every pointer in `io` addresses a local array of the stated length.
+                unsafe {
+                    body::<$t, $n, $k>([$(stringify!($a)),+], &io, |v, s, c| $path(v, s, c).map(conv))
+                }?;
+                for i in 0..$k {
+                    let item = RmMeasuredOut { value: o[i], std_dev: os[i], note: on[i] };
+                    // SAFETY: the caller guarantees `out` is writable for `K` items.
+                    unsafe { out.add(i).write(item) };
+                }
+                Ok(())
+            }), detail)
+        }
+    };
+}
+
 include!("propagate_exports.rs");
