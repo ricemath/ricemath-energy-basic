@@ -80,7 +80,7 @@ test_that("bad input to the new functions is an error that R can catch", {
   expect_identical(problem$field, "dt")
   problem <- expect_error(iso13790_gain_split(1, 1, 1.5, 1, 2, 0, 9), class = "energybasic_error")
   expect_identical(problem$field, "air_fraction")
-  expect_error(iso13790_5r1c_demand_cn(building[-1], 1, 18, input, 21), "building must have")
+  expect_error(iso13790_5r1c_demand_cn(unname(building[-1]), 1, 18, input, 21), "building must have")
   g <- matrix(c(0, 5, 5, 0), 2)
   expect_error(rc_network_steady(c(1, 1), c(1, 1, 1), g, 0, c(0, 0)), "wrong length")
   expect_error(rc_network_time_constants(c(1, -1), c(1, 1), g), class = "energybasic_error")
