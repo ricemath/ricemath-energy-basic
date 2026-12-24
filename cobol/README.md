@@ -1,26 +1,88 @@
 # COBOL
 
-Use the C library from GnuCOBOL 3 or later. Link `libricemath_energy_basic_capi.a` and
-include the copybooks of `cobol/copy`.
 
-## Plain usage
+**Languages:** [Rust](https://github.com/ricemath/ricemath-energy-basic/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-energy-basic/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-energy-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-energy-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-energy-basic/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-energy-basic/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/ada.md) | [COBOL](https://github.com/ricemath/ricemath-energy-basic/blob/main/cobol/README.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-energy-basic/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#vb)
 
-Each plain function is a `CALL STATIC` of the C export. Numbers are `COMP-2`, the result
-goes by reference, and the status is the return value (0 is success).
+## In plain words
+
+This page is for a person who writes GnuCOBOL programs. The library does the small sums of a building energy study: degree days, air flow through leaks, the heat a building needs and simple heat models. You give it temperatures, wind speeds, air flows or heat flows. It gives back a number. COBOL calls the C library directly. Each call returns a status code, and 0 means success.
+
+## Install
+
+You need GnuCOBOL 3 or later (`cobc`) and a Rust toolchain. From a clone of the repository:
+
+```sh
+git clone https://github.com/ricemath/ricemath-energy-basic
+cd ricemath-energy-basic
+cargo build --release -p ricemath-energy-basic-capi
+```
+
+Link `target/release/libricemath_energy_basic_capi.a` and add the copybook folder `cobol/copy` with `-I`:
+
+```sh
+cobc -x -static -I cobol/copy cobol/example/example.cob target/release/libricemath_energy_basic_capi.a -ldl -lpthread -lm -o example
+```
+
+## Example
+
+This program counts the heating degree days of one day (lowest 2, highest 10, base 15.5). It then gives a bad day and reads the error kind. The file is `cobol/example/example.cob`.
 
 ```cobol
+      * Heating degree days of one day: min 2, max 10, base 15.5.
+       IDENTIFICATION DIVISION.
+       PROGRAM-ID. EXAMPLE.
+       DATA DIVISION.
+       WORKING-STORAGE SECTION.
+       COPY RMEBCONS.
+       01 T-MIN COMP-2 VALUE 2.
+       01 T-MAX COMP-2 VALUE 10.
+       01 T-BASE COMP-2 VALUE 15.5.
+       01 DEGREE-DAYS COMP-2 VALUE 0.
+       01 STATUS-CODE PIC S9(9) COMP-5.
+       01 KIND-CODE PIC S9(9) COMP-5.
+       01 NO-DETAIL USAGE POINTER VALUE NULL.
+       01 SHOWN PIC -9(4).9(4).
+       PROCEDURE DIVISION.
            CALL STATIC "rm_energybasic_hdd_mean" USING
                BY VALUE T-MIN T-MAX T-BASE
                BY REFERENCE DEGREE-DAYS
                BY VALUE NO-DETAIL
                RETURNING STATUS-CODE
+           IF STATUS-CODE = RM-OK
+               MOVE DEGREE-DAYS TO SHOWN
+               DISPLAY "degree days: " SHOWN
+           ELSE
+               DISPLAY "error status: " STATUS-CODE
+           END-IF
+      * A bad day: the highest value is below the lowest.
+           MOVE 12 TO T-MIN
+           CALL STATIC "rm_energybasic_hdd_mean" USING
+               BY VALUE T-MIN T-MAX T-BASE
+               BY REFERENCE DEGREE-DAYS
+               BY VALUE NO-DETAIL
+               RETURNING STATUS-CODE
+           CALL STATIC "rm_energybasic_error_kind" USING
+               BY VALUE STATUS-CODE RETURNING KIND-CODE
+           IF KIND-CODE = RM-INVALID-INPUT
+               DISPLAY "invalid input, status " STATUS-CODE
+           END-IF
+           STOP RUN.
 ```
 
-`cobol/example/example.cob` is a complete program. `COPY RMEBCONS` gives the status codes
-and `COPY RMEBTYPE` gives the structures (for example `RM-ERROR-DETAIL`).
+Real output:
 
-Build and test: `cargo build --release -p ricemath-energy-basic-capi`, then
-`bash cobol/test/run.sh`.
+```
+degree days:  0009.5000
+invalid input, status +0000000513
+```
+
+## How to read an error
+
+Each call returns a status in `RETURNING STATUS-CODE`. 0 (`RM-OK`) is success. Any other value is an error. Call `rm_energybasic_error_kind` with the status to get the kind: 1 `RM-INVALID-INPUT` (an input is not allowed), 2 `RM-NO-VALUE` (no result exists, for example an overflow), 3 `RM-NULL-POINTER`, 4 `RM-PANIC` or 5 `RM-UNKNOWN-ERROR`. The status is the kind, or the kind plus 256 times (the zero-based position of the bad input plus 1). In the example the status 513 means kind 1 on the second input (`t_max`). Pass `BY VALUE NO-DETAIL` for the last argument, or a `RM-ERROR-DETAIL` record to get the name of the input. An error never crosses the call as an exception.
+
+## Numbers and arrays
+
+Use `COMP-2` for a C `double`, `PIC S9(9) COMP-5` for a C `int32_t`, and `PIC 9(18) COMP-5` for a C `size_t`. An array is `BY REFERENCE` the first element, with its length `BY VALUE`. A result is `BY REFERENCE`. A function with several results (for example the node temperatures of a network) writes a table of `COMP-2` values. A C `float` (the `_f32` functions) is read from the low 32 bits of the register, so a COBOL `COMP-1` does not work: put the IEEE single bits in the low half of a `COMP-2`. `cobol/test/check.cob` shows this.
 
 ## Measured inputs and notes
 
@@ -62,3 +124,891 @@ and std_dev are NaN). `UNC-NOTE-TEXT` has the text. `cobol/example/uncertain.cob
 
 The plain calls do not change: their signatures, results, errors and dependencies are the
 same with or without the `-U` entries.
+
+## Functions
+
+Each function is the C export `rm_energybasic_<name>`. The list of C arguments is the list of the `USING` clause: a number, a length or a flag goes `BY VALUE`, and a pointer goes `BY REFERENCE`. The last argument is `BY VALUE NO-DETAIL` or an error record. The result is `RETURNING STATUS-CODE`. The word `out` is the place of the result.
+
+### ach_from_constant_injection_propagate
+
+**In plain words:** Carries input uncertainties through `ach_from_constant_injection` and returns the complete gradient.
+
+**Not in this language:** the C library has no export of this name.
+
+### ach_from_constant_injection_u
+
+**In plain words:** Carries input uncertainties through `ach_from_constant_injection`.
+
+**Not in this language:** the C library has no export of this name.
+
+### ach_from_decay_propagate
+
+**In plain words:** Carries input uncertainties through `ach_from_decay` and returns the complete gradient.
+
+**Not in this language:** the C library has no export of this name.
+
+### ach_from_decay_u
+
+**In plain words:** Carries input uncertainties through `ach_from_decay`.
+
+**Not in this language:** the C library has no export of this name.
+
+### air_changes_per_hour
+
+**In plain words:** Tells you how many times the air of a building is replaced in one hour, when you know the air flow and the volume. Use it to compare leaks of buildings of different size.
+**Inputs:** `flow` (air flow per second, at least 0, for example in m^3/s) and `volume` (volume of the building, greater than 0, same volume unit, for example in m^3).
+**Result:** Air changes per hour.
+**It fails when:** `flow` or `volume` is not finite, `flow` is below 0, or `volume` is not greater than 0. It also fails when the result is not finite.
+
+**COBOL call:** `CALL STATIC "rm_energybasic_air_changes_per_hour"`. C arguments: `double flow, double volume, double *out, rm_energybasic_error_detail *detail`.
+
+```cobol
+           CALL STATIC "rm_energybasic_air_changes_per_hour" USING
+               BY VALUE FLOW
+               BY VALUE VOLUME
+               BY REFERENCE OUT
+               BY REFERENCE DETAIL
+               RETURNING STATUS-CODE
+```
+
+### air_changes_per_hour_batch
+
+**In plain words:** Runs `air_changes_per_hour` over many inputs in one call.
+**Inputs:** `flow` and `volume` (slices of the same length) and `out` (a slice of results, same length).
+**Result:** Each lane of `out` holds the result or the error of `air_changes_per_hour`.
+**It fails when:** A slice has the wrong length. A lane fails when the scalar function fails.
+
+**Not in this language:** the C library has no export of this name.
+
+### air_changes_per_hour_propagate
+
+**In plain words:** Carries input uncertainties through `air_changes_per_hour` and returns the complete gradient.
+
+**Not in this language:** the C library has no export of this name.
+
+### air_changes_per_hour_u
+
+**In plain words:** Carries input uncertainties through `air_changes_per_hour`.
+
+**Not in this language:** the C library has no export of this name.
+
+### balance_point
+
+**In plain words:** Tells you the outside temperature below which a building needs heat. Use it to choose the base temperature for degree days. You need the wanted indoor temperature, the free heat and the heat loss coefficient.
+**Inputs:** `t_set` (wanted indoor temperature, finite), `gains` (mean free heat from people, lights and sun, finite, for example in W) and `ua` (heat loss coefficient, greater than 0, for example in W/K).
+**Result:** The balance point, in the temperature unit of `t_set`.
+**It fails when:** `t_set` or `gains` is not finite, or `ua` is not finite or not greater than 0. It also fails when the result is not finite.
+
+**COBOL call:** `CALL STATIC "rm_energybasic_balance_point"`. C arguments: `double t_set, double gains, double ua, double *out, rm_energybasic_error_detail *detail`.
+
+```cobol
+           CALL STATIC "rm_energybasic_balance_point" USING
+               BY VALUE T-SET
+               BY VALUE GAINS
+               BY VALUE UA
+               BY REFERENCE OUT
+               BY REFERENCE DETAIL
+               RETURNING STATUS-CODE
+```
+
+### balance_point_batch
+
+**In plain words:** Runs `balance_point` over many inputs in one call.
+**Inputs:** `t_set`, `gains` and `ua` (slices of the same length) and `out` (a slice of results, same length).
+**Result:** Each lane of `out` holds the result or the error of `balance_point`.
+**It fails when:** A slice has the wrong length. A lane fails when the scalar function fails.
+
+**Not in this language:** the C library has no export of this name.
+
+### balance_point_propagate
+
+**In plain words:** Carries input uncertainties through `balance_point` and returns the complete gradient.
+
+**Not in this language:** the C library has no export of this name.
+
+### balance_point_u
+
+**In plain words:** Carries input uncertainties through `balance_point`.
+
+**Not in this language:** the C library has no export of this name.
+
+### batch_kernel
+
+**In plain words:** Tells you which kernel the batch functions run: `scalar`, `avx2` or `neon`.
+**Inputs:** None.
+**Result:** `scalar` when the `simd` feature is disabled or no supported SIMD kernel is available; `neon` when the `simd` feature is enabled and available on AArch64; `avx2` when the `simd` feature is enabled and available on another supported architecture.
+**It fails when:** It does not fail.
+
+**Not in this language:** the C library has no export of this name.
+
+### cdd_double_sine
+
+**In plain words:** Tells you how many cooling degree days one day gives, when you also know the lowest temperature of the next day. The night then has a better shape than in the single sine method. Use it when you have a series of daily values.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day), `t_min_next` (lowest temperature of the next day) and `base` (base temperature). Both minimums must not be above `t_max`. All are in the same temperature unit and must be finite numbers.
+**Result:** Degree days, in the unit of the inputs.
+**It fails when:** An input is not finite, `t_max` is below `t_min`, or `t_min_next` is above `t_max`. It also fails when the result is not finite.
+
+**COBOL call:** `CALL STATIC "rm_energybasic_cdd_double_sine"`. C arguments: `double t_min, double t_max, double t_min_next, double base, double *out, rm_energybasic_error_detail *detail`.
+
+```cobol
+           CALL STATIC "rm_energybasic_cdd_double_sine" USING
+               BY VALUE T-MIN
+               BY VALUE T-MAX
+               BY VALUE T-MIN-NEXT
+               BY VALUE BASE
+               BY REFERENCE OUT
+               BY REFERENCE DETAIL
+               RETURNING STATUS-CODE
+```
+
+### cdd_double_triangle_propagate
+
+**In plain words:** Carries input uncertainties through `cdd_double_triangle` and returns the complete gradient.
+
+**Not in this language:** the C library has no export of this name.
+
+### cdd_double_triangle_u
+
+**In plain words:** Carries input uncertainties through `cdd_double_triangle`.
+
+**Not in this language:** the C library has no export of this name.
+
+### cdd_hourly
+
+**In plain words:** Tells you how many cooling degree days a list of hourly temperatures gives. Use it when you have measured the temperature every hour. The list can be any length.
+**Inputs:** `temps` (hourly temperatures, at least one, all finite) and `base` (base temperature, finite). Both are in the same temperature unit.
+**Result:** Degree days, in the unit of the inputs. It is the sum of the hourly excesses divided by 24.
+**It fails when:** The list is empty, or a temperature or the base is not finite. It also fails when the sum is too large to hold.
+
+**COBOL call:** `CALL STATIC "rm_energybasic_cdd_hourly"`. C arguments: `const double *temps, size_t n, double base, double *out, rm_energybasic_error_detail *detail`.
+
+```cobol
+           CALL STATIC "rm_energybasic_cdd_hourly" USING
+               BY REFERENCE TEMPS
+               BY VALUE N
+               BY VALUE BASE
+               BY REFERENCE OUT
+               BY REFERENCE DETAIL
+               RETURNING STATUS-CODE
+```
+
+### cdd_mean
+
+**In plain words:** Tells you how many cooling degree days one day gives, when you know the lowest and the highest temperature of the day. It is the simplest way to count them. Use it when the day does not cross the base temperature.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers.
+**Result:** Degree days, in the unit of the inputs. It is 0 when the day is colder than the base.
+**It fails when:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is too large to hold.
+
+**COBOL call:** `CALL STATIC "rm_energybasic_cdd_mean"`. C arguments: `double t_min, double t_max, double base, double *out, rm_energybasic_error_detail *detail`.
+
+```cobol
+           CALL STATIC "rm_energybasic_cdd_mean" USING
+               BY VALUE T-MIN
+               BY VALUE T-MAX
+               BY VALUE BASE
+               BY REFERENCE OUT
+               BY REFERENCE DETAIL
+               RETURNING STATUS-CODE
+```
+
+### cdd_mean_propagate
+
+**In plain words:** Carries input uncertainties through `cdd_mean` and returns the complete gradient.
+
+**Not in this language:** the C library has no export of this name.
+
+### cdd_mean_u
+
+**In plain words:** Carries input uncertainties through `cdd_mean`.
+
+**Not in this language:** the C library has no export of this name.
+
+### cdd_met_office
+
+**In plain words:** Tells you how many cooling degree days one day gives, also when the temperature crosses the base during the day. It uses the rule of the UK Met Office. Use it when the mean method is too rough.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers.
+**Result:** Degree days, in the unit of the inputs. It is 0 when the whole day is at or below the base.
+**It fails when:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is too large to hold.
+
+**COBOL call:** `CALL STATIC "rm_energybasic_cdd_met_office"`. C arguments: `double t_min, double t_max, double base, double *out, rm_energybasic_error_detail *detail`.
+
+```cobol
+           CALL STATIC "rm_energybasic_cdd_met_office" USING
+               BY VALUE T-MIN
+               BY VALUE T-MAX
+               BY VALUE BASE
+               BY REFERENCE OUT
+               BY REFERENCE DETAIL
+               RETURNING STATUS-CODE
+```
+
+### cdd_met_office_propagate
+
+**In plain words:** Carries input uncertainties through `cdd_met_office` and returns the complete gradient.
+
+**Not in this language:** the C library has no export of this name.
+
+### cdd_met_office_u
+
+**In plain words:** Carries input uncertainties through `cdd_met_office`.
+
+**Not in this language:** the C library has no export of this name.
+
+### cdd_monthly_erbs
+
+**In plain words:** Tells you how many cooling degree days a month gives, when you know only the mean temperature of the month and how much the daily means vary. Use it when you have no daily data.
+**Inputs:** `t_mean` (mean temperature of the month, finite), `sigma` (standard deviation of the daily mean temperatures, greater than 0), `base` (base temperature, finite) and `days` (number of days in the month, greater than 0). The temperatures are in one unit.
+**Result:** Degree days for the whole month, in the unit of the temperatures.
+**It fails when:** `sigma` or `days` is not finite or not greater than 0, or `t_mean` or `base` is not finite. It also fails when the result is too large to hold.
+
+**COBOL call:** `CALL STATIC "rm_energybasic_cdd_monthly_erbs"`. C arguments: `double t_mean, double sigma, double base, double days, double *out, rm_energybasic_error_detail *detail`.
+
+```cobol
+           CALL STATIC "rm_energybasic_cdd_monthly_erbs" USING
+               BY VALUE T-MEAN
+               BY VALUE SIGMA
+               BY VALUE BASE
+               BY VALUE DAYS
+               BY REFERENCE OUT
+               BY REFERENCE DETAIL
+               RETURNING STATUS-CODE
+```
+
+### cdd_single_sine
+
+**In plain words:** Tells you how many cooling degree days one day gives, when you assume that the temperature moves up and down like a smooth wave. Use it when you have only the lowest and the highest temperature of the day, and you want a better value than the mean method.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers.
+**Result:** Degree days, in the unit of the inputs. It is 0 when the base is at or above `t_max`.
+**It fails when:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is not finite.
+
+**COBOL call:** `CALL STATIC "rm_energybasic_cdd_single_sine"`. C arguments: `double t_min, double t_max, double base, double *out, rm_energybasic_error_detail *detail`.
+
+```cobol
+           CALL STATIC "rm_energybasic_cdd_single_sine" USING
+               BY VALUE T-MIN
+               BY VALUE T-MAX
+               BY VALUE BASE
+               BY REFERENCE OUT
+               BY REFERENCE DETAIL
+               RETURNING STATUS-CODE
+```
+
+### cdd_single_triangle_propagate
+
+**In plain words:** Carries input uncertainties through `cdd_single_triangle` and returns the complete gradient.
+
+**Not in this language:** the C library has no export of this name.
+
+### cdd_single_triangle_u
+
+**In plain words:** Carries input uncertainties through `cdd_single_triangle`.
+
+**Not in this language:** the C library has no export of this name.
+
+### degree_day_energy
+
+**In plain words:** Tells you how much energy a building needs over a period, when you know its heat loss coefficient and the degree days of the period. Use it to estimate a heating bill.
+**Inputs:** `ua` (heat loss coefficient, at least 0, for example in W/K), `degree_days` (degree days of the period, at least 0) and `efficiency` (a plain number greater than 0, for example 0.9; it can be above 1).
+**Result:** Energy, in the power unit of `ua` times hours (watt hours for W/K and degree days in kelvin).
+**It fails when:** An input is not finite, `ua` or `degree_days` is below 0, or `efficiency` is not greater than 0. It also fails when the result is too large to hold.
+
+**COBOL call:** `CALL STATIC "rm_energybasic_degree_day_energy"`. C arguments: `double ua, double degree_days, double efficiency, double *out, rm_energybasic_error_detail *detail`.
+
+```cobol
+           CALL STATIC "rm_energybasic_degree_day_energy" USING
+               BY VALUE UA
+               BY VALUE DEGREE-DAYS
+               BY VALUE EFFICIENCY
+               BY REFERENCE OUT
+               BY REFERENCE DETAIL
+               RETURNING STATUS-CODE
+```
+
+### degree_day_energy_batch
+
+**In plain words:** Runs `degree_day_energy` over many inputs in one call.
+**Inputs:** `ua`, `degree_days` and `efficiency` (slices of the same length) and `out` (a slice of results, same length).
+**Result:** Each lane of `out` holds the result or the error of `degree_day_energy`.
+**It fails when:** A slice has the wrong length. A lane fails when the scalar function fails.
+
+**Not in this language:** the C library has no export of this name.
+
+### degree_day_energy_propagate
+
+**In plain words:** Carries input uncertainties through `degree_day_energy` and returns the complete gradient.
+
+**Not in this language:** the C library has no export of this name.
+
+### degree_day_energy_u
+
+**In plain words:** Carries input uncertainties through `degree_day_energy`.
+
+**Not in this language:** the C library has no export of this name.
+
+### degree_day_sum
+
+**In plain words:** Tells you the total degree days of many days, when you know the lowest and the highest temperature of each day. You choose heating or cooling, and you choose the method for one day. Use it for a month or a year of daily data.
+**Inputs:** `days` (a list of pairs `[t_min, t_max]`, at least one pair, `t_max` not below `t_min`), `base` (base temperature), `kind` (`Heating` or `Cooling`) and `method` (`Mean`, `MetOffice` or `SingleSine`). The temperatures are finite and in one unit.
+**Result:** The sum of the degree days of all days, in the unit of the inputs.
+**It fails when:** The list is empty. It also fails with the error of the daily function for the first day that is not valid. It fails when a sum is too large to hold.
+
+**COBOL call:** `CALL STATIC "rm_energybasic_degree_day_sum"`. C arguments: `const double *days, size_t n, double base, int32_t kind, int32_t method, double *out, rm_energybasic_error_detail *detail`.
+
+```cobol
+           CALL STATIC "rm_energybasic_degree_day_sum" USING
+               BY REFERENCE DAYS
+               BY VALUE N
+               BY VALUE BASE
+               BY VALUE KIND
+               BY VALUE METHOD
+               BY REFERENCE OUT
+               BY REFERENCE DETAIL
+               RETURNING STATUS-CODE
+```
+
+### enhanced_flow
+
+**In plain words:** Tells you the air flow that leaks into a building, when you know its flow coefficient and exponent. It counts both the temperature difference and the wind. Use it after a blower-door fit.
+**Inputs:** `c` (flow coefficient, at least 0), `n` (exponent, greater than 0 and at most 1), `dt` (indoor minus outdoor temperature, can be negative), `wind` (wind speed, at least 0), `c_stack` and `c_wind` (your coefficients, at least 0) and `shelter` (how much nearby objects slow the wind, at least 0). All are finite.
+**Result:** An air flow, in the flow unit of `c`.
+**It fails when:** An input is not finite, `n` is not in the range 0 to 1 (0 excluded), or `c`, `wind`, `c_stack`, `c_wind` or `shelter` is below 0. It also fails when the result is not finite.
+
+**COBOL call:** `CALL STATIC "rm_energybasic_enhanced_flow"`. C arguments: `double c, double n, double dt, double wind, double c_stack, double c_wind, double shelter, double *out, rm_energybasic_error_detail *detail`.
+
+```cobol
+           CALL STATIC "rm_energybasic_enhanced_flow" USING
+               BY VALUE C
+               BY VALUE N
+               BY VALUE DT
+               BY VALUE WIND
+               BY VALUE C-STACK
+               BY VALUE C-WIND
+               BY VALUE SHELTER
+               BY REFERENCE OUT
+               BY REFERENCE DETAIL
+               RETURNING STATUS-CODE
+```
+
+### enhanced_flow_propagate
+
+**In plain words:** Carries input uncertainties through `enhanced_flow` and returns the complete gradient.
+
+**Not in this language:** the C library has no export of this name.
+
+### enhanced_flow_u
+
+**In plain words:** Carries input uncertainties through `enhanced_flow`.
+
+**Not in this language:** the C library has no export of this name.
+
+### hdd_double_sine
+
+**In plain words:** Tells you how many heating degree days one day gives, when you also know the lowest temperature of the next day. The night then has a better shape than in the single sine method. Use it when you have a series of daily values.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day), `t_min_next` (lowest temperature of the next day) and `base` (base temperature). Both minimums must not be above `t_max`. All are in the same temperature unit and must be finite numbers.
+**Result:** Degree days, in the unit of the inputs.
+**It fails when:** An input is not finite, `t_max` is below `t_min`, or `t_min_next` is above `t_max`. It also fails when the result is not finite.
+
+**COBOL call:** `CALL STATIC "rm_energybasic_hdd_double_sine"`. C arguments: `double t_min, double t_max, double t_min_next, double base, double *out, rm_energybasic_error_detail *detail`.
+
+```cobol
+           CALL STATIC "rm_energybasic_hdd_double_sine" USING
+               BY VALUE T-MIN
+               BY VALUE T-MAX
+               BY VALUE T-MIN-NEXT
+               BY VALUE BASE
+               BY REFERENCE OUT
+               BY REFERENCE DETAIL
+               RETURNING STATUS-CODE
+```
+
+### hdd_double_triangle_propagate
+
+**In plain words:** Carries input uncertainties through `hdd_double_triangle` and returns the complete gradient.
+
+**Not in this language:** the C library has no export of this name.
+
+### hdd_double_triangle_u
+
+**In plain words:** Carries input uncertainties through `hdd_double_triangle`.
+
+**Not in this language:** the C library has no export of this name.
+
+### hdd_hourly
+
+**In plain words:** Tells you how many heating degree days a list of hourly temperatures gives. Use it when you have measured the temperature every hour. The list can be any length.
+**Inputs:** `temps` (hourly temperatures, at least one, all finite) and `base` (base temperature, finite). Both are in the same temperature unit.
+**Result:** Degree days, in the unit of the inputs. It is the sum of the hourly shortfalls divided by 24.
+**It fails when:** The list is empty, or a temperature or the base is not finite. It also fails when the sum is too large to hold.
+
+**COBOL call:** `CALL STATIC "rm_energybasic_hdd_hourly"`. C arguments: `const double *temps, size_t n, double base, double *out, rm_energybasic_error_detail *detail`.
+
+```cobol
+           CALL STATIC "rm_energybasic_hdd_hourly" USING
+               BY REFERENCE TEMPS
+               BY VALUE N
+               BY VALUE BASE
+               BY REFERENCE OUT
+               BY REFERENCE DETAIL
+               RETURNING STATUS-CODE
+```
+
+### hdd_mean
+
+**In plain words:** Tells you how many heating degree days one day gives, when you know the lowest and the highest temperature of the day. It is the simplest way to count them. Use it when the day does not cross the base temperature.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers.
+**Result:** Degree days, in the unit of the inputs. It is 0 when the day is warmer than the base.
+**It fails when:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is too large to hold.
+
+**COBOL call:** `CALL STATIC "rm_energybasic_hdd_mean"`. C arguments: `double t_min, double t_max, double base, double *out, rm_energybasic_error_detail *detail`.
+
+```cobol
+           CALL STATIC "rm_energybasic_hdd_mean" USING
+               BY VALUE T-MIN
+               BY VALUE T-MAX
+               BY VALUE BASE
+               BY REFERENCE OUT
+               BY REFERENCE DETAIL
+               RETURNING STATUS-CODE
+```
+
+### hdd_mean_propagate
+
+**In plain words:** Carries input uncertainties through `hdd_mean` and returns the complete gradient.
+
+**Not in this language:** the C library has no export of this name.
+
+### hdd_mean_u
+
+**In plain words:** Carries input uncertainties through `hdd_mean`.
+
+**Not in this language:** the C library has no export of this name.
+
+### hdd_met_office
+
+**In plain words:** Tells you how many heating degree days one day gives, also when the temperature crosses the base during the day. It uses the rule of the UK Met Office. Use it when the mean method is too rough.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers.
+**Result:** Degree days, in the unit of the inputs. It is 0 when the whole day is at or above the base.
+**It fails when:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is too large to hold.
+
+**COBOL call:** `CALL STATIC "rm_energybasic_hdd_met_office"`. C arguments: `double t_min, double t_max, double base, double *out, rm_energybasic_error_detail *detail`.
+
+```cobol
+           CALL STATIC "rm_energybasic_hdd_met_office" USING
+               BY VALUE T-MIN
+               BY VALUE T-MAX
+               BY VALUE BASE
+               BY REFERENCE OUT
+               BY REFERENCE DETAIL
+               RETURNING STATUS-CODE
+```
+
+### hdd_met_office_propagate
+
+**In plain words:** Carries input uncertainties through `hdd_met_office` and returns the complete gradient.
+
+**Not in this language:** the C library has no export of this name.
+
+### hdd_met_office_u
+
+**In plain words:** Carries input uncertainties through `hdd_met_office`.
+
+**Not in this language:** the C library has no export of this name.
+
+### hdd_monthly_erbs
+
+**In plain words:** Tells you how many heating degree days a month gives, when you know only the mean temperature of the month and how much the daily means vary. Use it when you have no daily data.
+**Inputs:** `t_mean` (mean temperature of the month, finite), `sigma` (standard deviation of the daily mean temperatures, greater than 0), `base` (base temperature, finite) and `days` (number of days in the month, greater than 0). The temperatures are in one unit.
+**Result:** Degree days for the whole month, in the unit of the temperatures.
+**It fails when:** `sigma` or `days` is not finite or not greater than 0, or `t_mean` or `base` is not finite. It also fails when the result is too large to hold.
+
+**COBOL call:** `CALL STATIC "rm_energybasic_hdd_monthly_erbs"`. C arguments: `double t_mean, double sigma, double base, double days, double *out, rm_energybasic_error_detail *detail`.
+
+```cobol
+           CALL STATIC "rm_energybasic_hdd_monthly_erbs" USING
+               BY VALUE T-MEAN
+               BY VALUE SIGMA
+               BY VALUE BASE
+               BY VALUE DAYS
+               BY REFERENCE OUT
+               BY REFERENCE DETAIL
+               RETURNING STATUS-CODE
+```
+
+### hdd_single_sine
+
+**In plain words:** Tells you how many heating degree days one day gives, when you assume that the temperature moves up and down like a smooth wave. Use it when you have only the lowest and the highest temperature of the day, and you want a better value than the mean method.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers.
+**Result:** Degree days, in the unit of the inputs. It is 0 when the base is at or below `t_min`.
+**It fails when:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is not finite.
+
+**COBOL call:** `CALL STATIC "rm_energybasic_hdd_single_sine"`. C arguments: `double t_min, double t_max, double base, double *out, rm_energybasic_error_detail *detail`.
+
+```cobol
+           CALL STATIC "rm_energybasic_hdd_single_sine" USING
+               BY VALUE T-MIN
+               BY VALUE T-MAX
+               BY VALUE BASE
+               BY REFERENCE OUT
+               BY REFERENCE DETAIL
+               RETURNING STATUS-CODE
+```
+
+### hdd_single_triangle_propagate
+
+**In plain words:** Carries input uncertainties through `hdd_single_triangle` and returns the complete gradient.
+
+**Not in this language:** the C library has no export of this name.
+
+### hdd_single_triangle_u
+
+**In plain words:** Carries input uncertainties through `hdd_single_triangle`.
+
+**Not in this language:** the C library has no export of this name.
+
+### leakage_area
+
+**In plain words:** Tells you the size of one hole that leaks as much air as all the gaps of a building, when you know the coefficient and exponent of the building. Use it to state the leakage of a building as one area.
+**Inputs:** `c` (flow coefficient, at least 0), `n` (exponent, greater than 0 and at most 1), `dp_ref` (reference pressure difference, greater than 0, for example 4 Pa), `rho` (air density, greater than 0) and `cd` (discharge coefficient, greater than 0; use 1 for an effective leakage area).
+**Result:** An area, in square metres when flows are in m^3/s, pressures in Pa and density in kg/m^3.
+**It fails when:** An input is not finite, `c` is below 0, `n` is not in the range 0 to 1 (0 excluded), or `dp_ref`, `rho` or `cd` is not greater than 0. It also fails when the area is too large to hold.
+
+**COBOL call:** `CALL STATIC "rm_energybasic_leakage_area"`. C arguments: `double c, double n, double dp_ref, double rho, double cd, double *out, rm_energybasic_error_detail *detail`.
+
+```cobol
+           CALL STATIC "rm_energybasic_leakage_area" USING
+               BY VALUE C
+               BY VALUE N
+               BY VALUE DP-REF
+               BY VALUE RHO
+               BY VALUE CD
+               BY REFERENCE OUT
+               BY REFERENCE DETAIL
+               RETURNING STATUS-CODE
+```
+
+### power_law_fit
+
+**In plain words:** Finds the flow coefficient and the exponent of a building from blower-door measurements. Use it when you have pairs of pressure difference and air flow. The result also says how well the line fits.
+**Inputs:** `dp` (measured pressure differences, at least 2, all finite and greater than 0, not all equal) and `q` (measured flows in the same order, same length, all finite and greater than 0).
+**Result:** A `PowerLawFit` with `c` (flow at a pressure difference of 1), `n` (exponent) and `r_squared` (a number from 0 to 1; 1 is a perfect fit).
+**It fails when:** There are fewer than 2 points, the lists differ in length, a value is not finite or not greater than 0, or all pressures are equal. It also fails when a result is not finite.
+
+**COBOL call:** `CALL STATIC "rm_energybasic_power_law_fit"`. C arguments: `const double *dp, size_t dp_len, const double *q, size_t q_len, rm_energybasic_fit_result *out, rm_energybasic_error_detail *detail`.
+
+```cobol
+           CALL STATIC "rm_energybasic_power_law_fit" USING
+               BY REFERENCE DP
+               BY VALUE DP-LEN
+               BY REFERENCE Q
+               BY VALUE Q-LEN
+               BY REFERENCE OUT
+               BY REFERENCE DETAIL
+               RETURNING STATUS-CODE
+```
+
+### power_law_flow
+
+**In plain words:** Tells you how much air flows through the leaks of a building at a given pressure difference. You need the coefficient and the exponent of the building. Use it after a blower-door fit.
+**Inputs:** `c` (flow coefficient, at least 0), `n` (exponent, greater than 0 and at most 1) and `dp` (pressure difference, finite, can be negative, for example in Pa).
+**Result:** The air flow. It has the sign of `dp` and it is 0 when `dp` is 0.
+**It fails when:** An input is not finite, `c` is below 0, or `n` is not in the range 0 to 1 (0 excluded). It also fails when the flow is too large to hold.
+
+**COBOL call:** `CALL STATIC "rm_energybasic_power_law_flow"`. C arguments: `double c, double n, double dp, double *out, rm_energybasic_error_detail *detail`.
+
+```cobol
+           CALL STATIC "rm_energybasic_power_law_flow" USING
+               BY VALUE C
+               BY VALUE N
+               BY VALUE DP
+               BY REFERENCE OUT
+               BY REFERENCE DETAIL
+               RETURNING STATUS-CODE
+```
+
+### rc1_heat_for_setpoint
+
+**In plain words:** Tells you how much heat you must add during one step to bring a room to a wanted temperature at the end of the step. Use it to size a heater for a simple model.
+**Inputs:** `r` (thermal resistance, greater than 0, for example in K/W), `c` (heat capacity, greater than 0, for example in J/K), `dt` (length of the step, greater than 0, for example in s), `t0` (start temperature), `t_out` (outside temperature) and `t_set` (wanted temperature at the end). All are finite.
+**Result:** A constant heat input, for example in W. A negative value means cooling.
+**It fails when:** An input is not finite, or `r`, `c` or `dt` is not greater than 0. It also fails when the heat is too large to hold, for example when `dt` is very small.
+
+**COBOL call:** `CALL STATIC "rm_energybasic_rc1_heat_for_setpoint"`. C arguments: `double r, double c, double dt, double t0, double t_out, double t_set, double *out, rm_energybasic_error_detail *detail`.
+
+```cobol
+           CALL STATIC "rm_energybasic_rc1_heat_for_setpoint" USING
+               BY VALUE R
+               BY VALUE C
+               BY VALUE DT
+               BY VALUE T0
+               BY VALUE T-OUT
+               BY VALUE T-SET
+               BY REFERENCE OUT
+               BY REFERENCE DETAIL
+               RETURNING STATUS-CODE
+```
+
+### rc1_steady
+
+**In plain words:** Tells you the temperature that a room reaches in the end, when the outside temperature and the heat input stay the same. Use it to see where a simple model settles.
+**Inputs:** `r` (thermal resistance, greater than 0, for example in K/W), `t_out` (outside temperature, finite) and `q` (heat input, finite, for example in W; negative means cooling).
+**Result:** A temperature, in the unit of `t_out`.
+**It fails when:** `r` is not finite or not greater than 0, or `t_out` or `q` is not finite. It also fails when the result is too large to hold.
+
+**COBOL call:** `CALL STATIC "rm_energybasic_rc1_steady"`. C arguments: `double r, double t_out, double q, double *out, rm_energybasic_error_detail *detail`.
+
+```cobol
+           CALL STATIC "rm_energybasic_rc1_steady" USING
+               BY VALUE R
+               BY VALUE T-OUT
+               BY VALUE Q
+               BY REFERENCE OUT
+               BY REFERENCE DETAIL
+               RETURNING STATUS-CODE
+```
+
+### rc1_step
+
+**In plain words:** Tells you the temperature of a room after some time, when the outside temperature and the heat input stay the same. Use it to step a simple model forward in time.
+**Inputs:** `r` (thermal resistance, greater than 0, for example in K/W), `c` (heat capacity, greater than 0, for example in J/K), `dt` (length of the step, at least 0, for example in s), `t0` (start temperature), `t_out` (outside temperature) and `q` (heat input, for example in W). All are finite.
+**Result:** The temperature at the end of the step, in the unit of `t0`.
+**It fails when:** An input is not finite, `r` or `c` is not greater than 0, or `dt` is below 0. It also fails when the result is not finite.
+
+**COBOL call:** `CALL STATIC "rm_energybasic_rc1_step"`. C arguments: `double r, double c, double dt, double t0, double t_out, double q, double *out, rm_energybasic_error_detail *detail`.
+
+```cobol
+           CALL STATIC "rm_energybasic_rc1_step" USING
+               BY VALUE R
+               BY VALUE C
+               BY VALUE DT
+               BY VALUE T0
+               BY VALUE T-OUT
+               BY VALUE Q
+               BY REFERENCE OUT
+               BY REFERENCE DETAIL
+               RETURNING STATUS-CODE
+```
+
+### rc1_time_constant
+
+**In plain words:** Tells you how fast a room or a wall reacts to a change in outside temperature. A large value means a slow reaction. Use it to judge how fast a simple building part warms or cools.
+**Inputs:** `r` (thermal resistance, greater than 0, for example in K/W) and `c` (heat capacity, greater than 0, for example in J/K).
+**Result:** A time, in seconds when you use the units above.
+**It fails when:** `r` or `c` is not finite or not greater than 0. It also fails when the product is too large to hold.
+
+**COBOL call:** `CALL STATIC "rm_energybasic_rc1_time_constant"`. C arguments: `double r, double c, double *out, rm_energybasic_error_detail *detail`.
+
+```cobol
+           CALL STATIC "rm_energybasic_rc1_time_constant" USING
+               BY VALUE R
+               BY VALUE C
+               BY REFERENCE OUT
+               BY REFERENCE DETAIL
+               RETURNING STATUS-CODE
+```
+
+### sherman_grimsrud_flow
+
+**In plain words:** Tells you the air flow that leaks into a building, when you know its effective leakage area, the indoor-outdoor temperature difference and the wind speed. Use it when you have no blower-door fit.
+**Inputs:** `ela` (effective leakage area, at least 0), `dt` (indoor minus outdoor temperature, can be negative), `wind` (wind speed, at least 0), `c_stack` and `c_wind` (your coefficients for the stack and the wind effect, at least 0). All are finite and in units that agree with your coefficients.
+**Result:** An air flow, in the flow unit of your coefficients.
+**It fails when:** An input is not finite, or `ela`, `wind`, `c_stack` or `c_wind` is below 0. It also fails when the result is not finite.
+
+**COBOL call:** `CALL STATIC "rm_energybasic_sherman_grimsrud_flow"`. C arguments: `double ela, double dt, double wind, double c_stack, double c_wind, double *out, rm_energybasic_error_detail *detail`.
+
+```cobol
+           CALL STATIC "rm_energybasic_sherman_grimsrud_flow" USING
+               BY VALUE ELA
+               BY VALUE DT
+               BY VALUE WIND
+               BY VALUE C-STACK
+               BY VALUE C-WIND
+               BY REFERENCE OUT
+               BY REFERENCE DETAIL
+               RETURNING STATUS-CODE
+```
+
+### sherman_grimsrud_flow_propagate
+
+**In plain words:** Carries input uncertainties through `sherman_grimsrud_flow` and returns the complete gradient.
+
+**Not in this language:** the C library has no export of this name.
+
+### sherman_grimsrud_flow_u
+
+**In plain words:** Carries input uncertainties through `sherman_grimsrud_flow`.
+
+**Not in this language:** the C library has no export of this name.
+
+### stack_pressure
+
+**In plain words:** Tells you the pressure that warm air makes when it rises in a building. Use it when you want to know what pushes air through the gaps on a cold day.
+**Inputs:** `rho_out` (outside air density, greater than 0, for example in kg/m^3), `g` (gravity, greater than 0, for example 9.81 m/s^2), `height` (height above the neutral level, finite, can be negative, for example in m), `t_in` and `t_out` (inside and outside absolute temperatures, greater than 0, for example in kelvin).
+**Result:** A pressure difference, in pascals when you use the units above.
+**It fails when:** An input is not finite, or `rho_out`, `g`, `t_in` or `t_out` is not greater than 0. It also fails when the result is too large to hold.
+
+**COBOL call:** `CALL STATIC "rm_energybasic_stack_pressure"`. C arguments: `double rho_out, double g, double height, double t_in, double t_out, double *out, rm_energybasic_error_detail *detail`.
+
+```cobol
+           CALL STATIC "rm_energybasic_stack_pressure" USING
+               BY VALUE RHO-OUT
+               BY VALUE G
+               BY VALUE HEIGHT
+               BY VALUE T-IN
+               BY VALUE T-OUT
+               BY REFERENCE OUT
+               BY REFERENCE DETAIL
+               RETURNING STATUS-CODE
+```
+
+### superpose_flows
+
+**In plain words:** Tells you the total air flow when the stack effect and the wind work together. Use it when you know the flow that each one makes alone.
+**Inputs:** `q_stack` (flow from the stack effect, at least 0), `q_wind` (flow from the wind, at least 0, same unit), `n` (flow exponent, greater than 0 and at most 1) and `b` (interaction factor, finite, your own choice).
+**Result:** The combined flow, in the unit of the inputs. With no wind it equals `q_stack`.
+**It fails when:** An input is not finite, a flow is below 0, or `n` is not in the range 0 to 1 (0 excluded). It also fails when the sum inside the power is negative or the result is too large to hold.
+
+**COBOL call:** `CALL STATIC "rm_energybasic_superpose_flows"`. C arguments: `double q_stack, double q_wind, double n, double b, double *out, rm_energybasic_error_detail *detail`.
+
+```cobol
+           CALL STATIC "rm_energybasic_superpose_flows" USING
+               BY VALUE Q-STACK
+               BY VALUE Q-WIND
+               BY VALUE N
+               BY VALUE B
+               BY REFERENCE OUT
+               BY REFERENCE DETAIL
+               RETURNING STATUS-CODE
+```
+
+### two_node_steady
+
+**In plain words:** Tells you the final temperatures of the air and of the mass in a room, when the outside temperature and the heat inputs stay the same. Use it to see where a two-node model settles.
+**Inputs:** `net` (the `TwoNode` value), `t_out` (outside temperature), `q_air` (heat input to the air, for example in W) and `q_mass` (heat input to the mass, for example in W). All are finite.
+**Result:** A pair `[air, mass]` of temperatures, in the unit of `t_out`.
+**It fails when:** An input is not finite, a capacity is not greater than 0, or a conductance is below 0. It also fails when a node has no path to the outside, or a result is not finite.
+
+**COBOL call:** `CALL STATIC "rm_energybasic_two_node_steady"`. C arguments: `const rm_energybasic_two_node *net, double t_out, double q_air, double q_mass, double out[2], rm_energybasic_error_detail *detail`.
+
+```cobol
+           CALL STATIC "rm_energybasic_two_node_steady" USING
+               BY REFERENCE NET
+               BY VALUE T-OUT
+               BY VALUE Q-AIR
+               BY VALUE Q-MASS
+               BY VALUE OUT[2]
+               BY REFERENCE DETAIL
+               RETURNING STATUS-CODE
+```
+
+### two_node_step
+
+**In plain words:** Tells you the temperatures of the air and of the mass after some time, when the outside temperature and the heat inputs stay the same. Use it to step a two-node model forward in time.
+**Inputs:** `net` (the `TwoNode` value), `dt` (length of the step, at least 0, for example in s), `state` (the start temperatures `[air, mass]`), `t_out` (outside temperature), `q_air` and `q_mass` (heat inputs, for example in W). All are finite.
+**Result:** A pair `[air, mass]` of temperatures at the end of the step.
+**It fails when:** An input is not finite, a capacity is not greater than 0, a conductance is below 0, or `dt` is below 0. It also fails when a node has no path to the outside, or a result is not finite.
+
+**COBOL call:** `CALL STATIC "rm_energybasic_two_node_step"`. C arguments: `const rm_energybasic_two_node *net, double dt, const double state[2], double t_out, double q_air, double q_mass, double out[2], rm_energybasic_error_detail *detail`.
+
+```cobol
+           CALL STATIC "rm_energybasic_two_node_step" USING
+               BY REFERENCE NET
+               BY VALUE DT
+               BY VALUE STATE[2]
+               BY VALUE T-OUT
+               BY VALUE Q-AIR
+               BY VALUE Q-MASS
+               BY VALUE OUT[2]
+               BY REFERENCE DETAIL
+               RETURNING STATUS-CODE
+```
+
+### two_node_time_constants
+
+**In plain words:** Tells you how fast a two-node model reacts. It gives one slow time and one fast time. Use it to see how long the air and the mass need to settle.
+**Inputs:** `net` (the `TwoNode` value, all fields finite).
+**Result:** A pair `[long, short]` of times, in seconds when you use J/K and W/K.
+**It fails when:** A field is not finite, a capacity is not greater than 0, or a conductance is below 0. It also fails when a node has no path to the outside, or a result is not finite.
+
+**COBOL call:** `CALL STATIC "rm_energybasic_two_node_time_constants"`. C arguments: `const rm_energybasic_two_node *net, double out[2], rm_energybasic_error_detail *detail`.
+
+```cobol
+           CALL STATIC "rm_energybasic_two_node_time_constants" USING
+               BY REFERENCE NET
+               BY VALUE OUT[2]
+               BY REFERENCE DETAIL
+               RETURNING STATUS-CODE
+```
+
+### ua_from_energy
+
+**In plain words:** Tells you the heat loss coefficient of a building, when you know the energy that it used and the degree days of the same period. Use it to learn about a building from its energy meter.
+**Inputs:** `energy` (energy used, at least 0, for example in Wh), `degree_days` (degree days of the same period, greater than 0) and `efficiency` (a plain number greater than 0; it can be above 1).
+**Result:** The heat loss coefficient. Wh and kelvin days give W/K.
+**It fails when:** An input is not finite, `energy` is below 0, or `degree_days` or `efficiency` is not greater than 0. It also fails when the result is not finite.
+
+**COBOL call:** `CALL STATIC "rm_energybasic_ua_from_energy"`. C arguments: `double energy, double degree_days, double efficiency, double *out, rm_energybasic_error_detail *detail`.
+
+```cobol
+           CALL STATIC "rm_energybasic_ua_from_energy" USING
+               BY VALUE ENERGY
+               BY VALUE DEGREE-DAYS
+               BY VALUE EFFICIENCY
+               BY REFERENCE OUT
+               BY REFERENCE DETAIL
+               RETURNING STATUS-CODE
+```
+
+### ua_from_energy_batch
+
+**In plain words:** Runs `ua_from_energy` over many inputs in one call.
+**Inputs:** `energy`, `degree_days` and `efficiency` (slices of the same length) and `out` (a slice of results, same length).
+**Result:** Each lane of `out` holds the result or the error of `ua_from_energy`.
+**It fails when:** A slice has the wrong length. A lane fails when the scalar function fails.
+
+**Not in this language:** the C library has no export of this name.
+
+### ua_from_energy_propagate
+
+**In plain words:** Carries input uncertainties through `ua_from_energy` and returns the complete gradient.
+
+**Not in this language:** the C library has no export of this name.
+
+### ua_from_energy_u
+
+**In plain words:** Carries input uncertainties through `ua_from_energy`.
+
+**Not in this language:** the C library has no export of this name.
+
+### wind_pressure
+
+**In plain words:** Tells you the pressure that wind puts on a wall. Use it when you want to know what pushes air through the gaps on a windy day.
+**Inputs:** `rho` (air density, greater than 0, for example in kg/m^3), `cp` (wind pressure coefficient, a plain number that you choose; it can be negative) and `speed` (wind speed, at least 0, for example in m/s).
+**Result:** A pressure difference, in pascals when you use the units above.
+**It fails when:** An input is not finite, `rho` is not greater than 0, or `speed` is below 0. It also fails when the result is too large to hold.
+
+**COBOL call:** `CALL STATIC "rm_energybasic_wind_pressure"`. C arguments: `double rho, double cp, double speed, double *out, rm_energybasic_error_detail *detail`.
+
+```cobol
+           CALL STATIC "rm_energybasic_wind_pressure" USING
+               BY VALUE RHO
+               BY VALUE CP
+               BY VALUE SPEED
+               BY REFERENCE OUT
+               BY REFERENCE DETAIL
+               RETURNING STATUS-CODE
+```
+
+## Release notes
+
+- 0.1.2: the first COBOL page. The tests of `cobol/` run in the gate, and the test program reads `nan`, `inf` and lists that start with a negative number.
+
+## Licence
+
+MIT or Apache Licence 2.0, at your option.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-energy-basic/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-energy-basic/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->
