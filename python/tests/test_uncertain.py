@@ -116,8 +116,8 @@ def test_mixed_inputs_and_exact_zero() -> None:
     """Given mixed inputs, when one is measured, then only its deviation counts."""
     name, values, devs, grad, _ = ROWS[0]
     function = getattr(energy, name)
-    args = list(values)
-    args[0] = Lin.measured(values[0], devs[0], "a")  # pyright: ignore[reportArgumentType]
+    args: list[object] = list(values)
+    args[0] = Lin.measured(values[0], devs[0], "a")
     result = function(*args)
     assert result.std_dev == pytest.approx(abs(grad[0]) * devs[0], rel=1e-9)
     exact = function(*[Lin(v) for v in values])
@@ -128,11 +128,11 @@ def test_mixed_inputs_and_exact_zero() -> None:
 def test_shared_measurement_cancels() -> None:
     """Given one measurement used in two calls, when the results are subtracted, then it cancels."""
     shared = Lin.measured(21.0, 0.0021, "s")
-    one = energy.balance_point(shared, 600.0, 200.0)
-    two = energy.balance_point(shared, 600.0, 200.0)
+    one = energy.balance_point(shared, 600.0, 200.0)  # pyright: ignore[reportCallIssue]
+    two = energy.balance_point(shared, 600.0, 200.0)  # pyright: ignore[reportCallIssue]
     assert (one - two).std_dev == 0.0
     other = Lin.measured(21.0, 0.0021, "o")
-    assert (one - energy.balance_point(other, 600.0, 200.0)).std_dev > 0.0
+    assert (one - energy.balance_point(other, 600.0, 200.0)).std_dev > 0.0  # pyright: ignore[reportCallIssue]
 
 
 def test_correlation_is_passed_to_native(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -140,7 +140,7 @@ def test_correlation_is_passed_to_native(monkeypatch: pytest.MonkeyPatch) -> Non
     name, values, devs, grad, _ = ROWS[0]
     function = getattr(energy, name)
     seen = []
-    real_prototype = getattr(_uncertain, "_prototype")  # spy on the native call
+    real_prototype = _uncertain._prototype  # spy on the native call
 
     def spy(*args: object, **kwargs: object) -> object:
         native = real_prototype(*args, **kwargs)  # pyright: ignore[reportCallIssue]
