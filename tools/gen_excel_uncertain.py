@@ -98,12 +98,14 @@ def ts_text(chosen: list[tuple[str, dict]]) -> str:
         k = OUTPUTS.get(fn, 1)
         params = info["params"]
         out.extend(("// prettier-ignore", "/**"))
-        out.append(
-            f" * {info['description']} With a standard deviation for each input; the result is "
-            + ("one row for each output of" if k > 1 else "one row of")
-            + " value, std_dev and note."
+        out.extend(
+            (
+                f" * {info['description']} With a standard deviation for each input; the result is "
+                + ("one row for each output of" if k > 1 else "one row of")
+                + " value, std_dev and note.",
+                f" * @customfunction {fn.upper()}_U",
+            )
         )
-        out.append(f" * @customfunction {fn.upper()}_U")
         for name, _ in params:
             out.append(f" * @param {name} {info['texts'][name]}")
         for name, _ in params:
