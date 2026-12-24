@@ -2,3 +2,4 @@ Start: check which of the missing functions are still missing in r/, perl/, exce
 XLL: 20 functions left (R, Perl, excel addin done/under five_r1c). Adding to xll.c + udf_list.h + harness.
 - 2026-12-24T23:17:11Z launcher: no commit for 60 s; 90 s elapsed. Files changed so far: docs/worker-notes/demand-bebc46b2a60f4f369eac7fa6b2d4e961.md.
 XLL design: new shapes in xll.c (ranges to C slices), replay invokers in replay.h, harness signature table, udf_list.h rows, docs.
+XLL code written (xll.c, udf_list.h, harness, replay.h); building with mingw+wine to test.
