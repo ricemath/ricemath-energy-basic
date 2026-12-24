@@ -56,11 +56,13 @@ module ricemath_energybasic_uncertain
     real(kd) :: value = 0.0_kd, std_dev = 0.0_kd
     integer :: note = 0, note_kind = 0, note_input = 0
     real(kd), allocatable :: gradient(:)
+    character(len=:), allocatable :: text
   end type measured_result
   type :: measured_result_f32
     real(ks) :: value = 0.0_ks, std_dev = 0.0_ks
     integer :: note = 0, note_kind = 0, note_input = 0
     real(ks), allocatable :: gradient(:)
+    character(len=:), allocatable :: text
   end type measured_result_f32
   type, bind(c) :: detail_c
     integer(c_int32_t) :: code
@@ -129,8 +131,9 @@ TAIL = """contains
 """
 
 
-PROP = """  subroutine propagate_{p}(fn, m, out, status, corr, field)
+PROP = """  subroutine propagate_{p}(fn, names, m, out, status, corr, field)
     procedure(prop_{p}) :: fn
+    character(len=32), intent(in) :: names(:)
     type({mt}), intent(in) :: m(:)
     type({rt}), intent(out) :: out(:)
     integer, intent(out) :: status
@@ -169,6 +172,9 @@ PROP = """  subroutine propagate_{p}(fn, m, out, status, corr, field)
       out(i)%note = on(i)
       out(i)%note_kind = iand(on(i), 255)
       out(i)%note_input = ishft(on(i), -8)
+      out(i)%text = note_text(on(i))
+      if (out(i)%note_input >= 1 .and. out(i)%note_input <= n) &
+          out(i)%text = out(i)%text // ' [input: ' // trim(names(out(i)%note_input)) // ']'
       allocate (out(i)%gradient(n))
       out(i)%gradient = g((i - 1) * n + 1:i * n)
     end do
@@ -206,13 +212,15 @@ def build():
             lines.append("    integer, intent(out) :: status")
             lines.append("    real(%s), intent(in), optional :: corr(:, :)" % ("kd" if pre == "d" else "ks"))
             lines.append("    character(len=*), intent(out), optional :: field")
+            lines.append("    character(len=32), parameter :: names(%d) = [character(len=32) :: &\n        %s]"
+                         % (len(inputs), ", ".join("'%s'" % i for i in inputs)))
             if nout == 1:
                 lines.append("    type(%s) :: o1(1)" % rt)
-                lines.append("    call propagate_%s(c_%s%s, [%s], &" % (pre, name, suffix, arglist))
+                lines.append("    call propagate_%s(c_%s%s, names, [%s], &" % (pre, name, suffix, arglist))
                 lines.append("        o1, status, corr, field)")
                 lines.append("    out = o1(1)")
             else:
-                lines.append("    call propagate_%s(c_%s%s, [%s], &" % (pre, name, suffix, arglist))
+                lines.append("    call propagate_%s(c_%s%s, names, [%s], &" % (pre, name, suffix, arglist))
                 lines.append("        out, status, corr, field)")
             lines.append("  end subroutine %s%s_measured" % (name, suffix))
     lines.append("end module ricemath_energybasic_uncertain")
