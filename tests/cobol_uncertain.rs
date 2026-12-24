@@ -60,7 +60,7 @@ fn cobol_programs_pass() {
         return;
     }
     let out = Command::new("bash")
-        .args(["cobol/test/run.sh", "target/cobol-uncertain"])
+        .args(["cobol/test/run_uncertain.sh", "target/cobol-uncertain"])
         .current_dir(root())
         .output()
         .expect("bash runs");
