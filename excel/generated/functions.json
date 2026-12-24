@@ -2451,6 +2451,2508 @@
         "type": "number",
         "dimensionality": "matrix"
       }
+    },
+    {
+      "id": "BALANCE_POINT_U",
+      "name": "BALANCE_POINT_U",
+      "description": "Returns the balance-point temperature from set point and gains. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "t_set",
+          "description": "Set temperature, finite, in the chosen temperature unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gains",
+          "description": "Mean gains, finite, in power units (for example W).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ua",
+          "description": "Heat loss coefficient, finite and greater than zero, in power per degree.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_set_sd",
+          "description": "Standard deviation of t_set, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gains_sd",
+          "description": "Standard deviation of gains, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ua_sd",
+          "description": "Standard deviation of ua, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "DEGREE_DAY_ENERGY_U",
+      "name": "DEGREE_DAY_ENERGY_U",
+      "description": "Estimates energy from degree days and a heat loss coefficient. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "ua",
+          "description": "Heat loss coefficient, finite and at least zero, in power per degree.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "degree_days",
+          "description": "Degree days, finite and at least zero, in the temperature unit of ua.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "efficiency",
+          "description": "Dimensionless efficiency, finite and greater than zero; may exceed one.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ua_sd",
+          "description": "Standard deviation of ua, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "degree_days_sd",
+          "description": "Standard deviation of degree_days, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "efficiency_sd",
+          "description": "Standard deviation of efficiency, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "UA_FROM_ENERGY_U",
+      "name": "UA_FROM_ENERGY_U",
+      "description": "Returns the heat loss coefficient from metered energy and degree days. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "energy",
+          "description": "Energy, finite and at least zero, in power units times hours (for example Wh).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "degree_days",
+          "description": "Degree days, finite and greater than zero, for the same period as energy.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "efficiency",
+          "description": "Dimensionless efficiency, finite and greater than zero; may exceed one.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "energy_sd",
+          "description": "Standard deviation of energy, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "degree_days_sd",
+          "description": "Standard deviation of degree_days, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "efficiency_sd",
+          "description": "Standard deviation of efficiency, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HDD_SINGLE_TRIANGLE_U",
+      "name": "HDD_SINGLE_TRIANGLE_U",
+      "description": "Returns heating degree days for a linear daily temperature profile. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "t_min",
+          "description": "Daily minimum, finite, in the chosen temperature unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Daily maximum, finite and at least t_min, in the same temperature unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Heating base, finite, in the same temperature unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_sd",
+          "description": "Standard deviation of t_min, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max_sd",
+          "description": "Standard deviation of t_max, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base_sd",
+          "description": "Standard deviation of base, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CDD_SINGLE_TRIANGLE_U",
+      "name": "CDD_SINGLE_TRIANGLE_U",
+      "description": "Returns cooling degree days for a linear daily profile. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "t_min",
+          "description": "Daily minimum, finite, in the chosen temperature unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Daily maximum, finite and at least t_min, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_sd",
+          "description": "Standard deviation of t_min, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max_sd",
+          "description": "Standard deviation of t_max, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base_sd",
+          "description": "Standard deviation of base, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HDD_DOUBLE_TRIANGLE_U",
+      "name": "HDD_DOUBLE_TRIANGLE_U",
+      "description": "Returns heating degree days for two linear half days. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "t_min",
+          "description": "Daily minimum, finite, in the chosen temperature unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Daily maximum, finite and at least t_min, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_next",
+          "description": "Next minimum, finite and at most t_max, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_sd",
+          "description": "Standard deviation of t_min, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max_sd",
+          "description": "Standard deviation of t_max, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_next_sd",
+          "description": "Standard deviation of t_min_next, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base_sd",
+          "description": "Standard deviation of base, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CDD_DOUBLE_TRIANGLE_U",
+      "name": "CDD_DOUBLE_TRIANGLE_U",
+      "description": "Returns cooling degree days for two linear half days. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "t_min",
+          "description": "Daily minimum, finite, in the chosen temperature unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Daily maximum, finite and at least t_min, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_next",
+          "description": "Next minimum, finite and at most t_max, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_sd",
+          "description": "Standard deviation of t_min, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max_sd",
+          "description": "Standard deviation of t_max, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_next_sd",
+          "description": "Standard deviation of t_min_next, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base_sd",
+          "description": "Standard deviation of base, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HDD_MEAN_U",
+      "name": "HDD_MEAN_U",
+      "description": "Returns heating degree days from the daily mean. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "t_min",
+          "description": "Daily minimum, finite, in the chosen temperature unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Daily maximum, finite and at least t_min, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_sd",
+          "description": "Standard deviation of t_min, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max_sd",
+          "description": "Standard deviation of t_max, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base_sd",
+          "description": "Standard deviation of base, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CDD_MEAN_U",
+      "name": "CDD_MEAN_U",
+      "description": "Returns cooling degree days from the daily mean. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "t_min",
+          "description": "Daily minimum, finite, in the chosen temperature unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Daily maximum, finite and at least t_min, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_sd",
+          "description": "Standard deviation of t_min, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max_sd",
+          "description": "Standard deviation of t_max, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base_sd",
+          "description": "Standard deviation of base, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HDD_MET_OFFICE_U",
+      "name": "HDD_MET_OFFICE_U",
+      "description": "Returns heating degree days by the Met Office method. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "t_min",
+          "description": "Daily minimum, finite, in the chosen temperature unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Daily maximum, finite and at least t_min, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_sd",
+          "description": "Standard deviation of t_min, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max_sd",
+          "description": "Standard deviation of t_max, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base_sd",
+          "description": "Standard deviation of base, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CDD_MET_OFFICE_U",
+      "name": "CDD_MET_OFFICE_U",
+      "description": "Returns cooling degree days by the Met Office method. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "t_min",
+          "description": "Daily minimum, finite, in the chosen temperature unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Daily maximum, finite and at least t_min, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_sd",
+          "description": "Standard deviation of t_min, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max_sd",
+          "description": "Standard deviation of t_max, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base_sd",
+          "description": "Standard deviation of base, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SHERMAN_GRIMSRUD_FLOW_U",
+      "name": "SHERMAN_GRIMSRUD_FLOW_U",
+      "description": "Returns infiltration flow from effective leakage area. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "ela",
+          "description": "Leakage area, finite and nonnegative; units match the coefficients.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dt",
+          "description": "Temperature difference, finite, either sign; units match the coefficients.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wind",
+          "description": "Wind speed, finite and nonnegative; units match the coefficients.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_stack",
+          "description": "Stack coefficient, finite and nonnegative; caller supplies consistent units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_wind",
+          "description": "Wind coefficient, finite and nonnegative; caller supplies consistent units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ela_sd",
+          "description": "Standard deviation of ela, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dt_sd",
+          "description": "Standard deviation of dt, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wind_sd",
+          "description": "Standard deviation of wind, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_stack_sd",
+          "description": "Standard deviation of c_stack, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_wind_sd",
+          "description": "Standard deviation of c_wind, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ENHANCED_FLOW_U",
+      "name": "ENHANCED_FLOW_U",
+      "description": "Returns enhanced infiltration flow. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Flow coefficient, finite and nonnegative, in volume/time/pressure^n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless exponent, finite, greater than zero and at most one.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dt",
+          "description": "Temperature difference, finite, either sign, in coefficient units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wind",
+          "description": "Wind speed, finite and nonnegative, in coefficient units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_stack",
+          "description": "Stack coefficient, finite and nonnegative, in consistent units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_wind",
+          "description": "Wind coefficient, finite and nonnegative, in consistent units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shelter",
+          "description": "Shelter factor, finite and nonnegative, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviation of c, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_sd",
+          "description": "Standard deviation of n, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dt_sd",
+          "description": "Standard deviation of dt, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "wind_sd",
+          "description": "Standard deviation of wind, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_stack_sd",
+          "description": "Standard deviation of c_stack, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_wind_sd",
+          "description": "Standard deviation of c_wind, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "shelter_sd",
+          "description": "Standard deviation of shelter, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "AIR_CHANGES_PER_HOUR_U",
+      "name": "AIR_CHANGES_PER_HOUR_U",
+      "description": "Converts volume flow per second to air changes per hour. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "flow",
+          "description": "Volume flow per second, finite and nonnegative.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "volume",
+          "description": "Volume in the same volume unit, finite and positive.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "flow_sd",
+          "description": "Standard deviation of flow, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "volume_sd",
+          "description": "Standard deviation of volume, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ACH_FROM_DECAY_U",
+      "name": "ACH_FROM_DECAY_U",
+      "description": "Returns air changes from tracer decay. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "c0",
+          "description": "Initial concentration, finite and greater than c_out, in consistent units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c1",
+          "description": "Final concentration, finite and greater than c_out, in the same units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_out",
+          "description": "Background concentration, finite, in the same units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dt",
+          "description": "Elapsed time, finite and positive, in hours for ACH.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c0_sd",
+          "description": "Standard deviation of c0, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c1_sd",
+          "description": "Standard deviation of c1, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_out_sd",
+          "description": "Standard deviation of c_out, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dt_sd",
+          "description": "Standard deviation of dt, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ACH_FROM_CONSTANT_INJECTION_U",
+      "name": "ACH_FROM_CONSTANT_INJECTION_U",
+      "description": "Returns air changes from steady tracer injection. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "rate",
+          "description": "Injection rate, finite and positive, in concentration times volume/time.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "conc",
+          "description": "Steady concentration, finite and greater than c_out, in consistent units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_out",
+          "description": "Background concentration, finite, in the same units.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "volume",
+          "description": "Volume, finite and positive, in the volume unit of rate.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rate_sd",
+          "description": "Standard deviation of rate, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "conc_sd",
+          "description": "Standard deviation of conc, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_out_sd",
+          "description": "Standard deviation of c_out, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "volume_sd",
+          "description": "Standard deviation of volume, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "ISO13790_GAIN_SPLIT_U",
+      "name": "ISO13790_GAIN_SPLIT_U",
+      "description": "Splits internal and solar gains into the air, surface and mass shares. With a standard deviation for each input; the result is one row for each output of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "phi_int",
+          "description": "Internal gains, finite, in W.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phi_sol",
+          "description": "Solar gains, finite, in W.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "air_fraction",
+          "description": "Share of the internal gains that goes to the air, from 0 to 1.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_m",
+          "description": "Effective mass area in m2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_t",
+          "description": "Total internal surface area in m2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_w",
+          "description": "Window conductance in W/K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_surface",
+          "description": "Surface coefficient in W/(m2 K).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phi_int_sd",
+          "description": "Standard deviation of phi_int, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "phi_sol_sd",
+          "description": "Standard deviation of phi_sol, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "air_fraction_sd",
+          "description": "Standard deviation of air_fraction, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_m_sd",
+          "description": "Standard deviation of a_m, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "a_t_sd",
+          "description": "Standard deviation of a_t, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_w_sd",
+          "description": "Standard deviation of h_w, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "h_surface_sd",
+          "description": "Standard deviation of h_surface, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HDD_MONTHLY_ERBS_U",
+      "name": "HDD_MONTHLY_ERBS_U",
+      "description": "Returns monthly heating degree days by Erbs. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "t_mean",
+          "description": "Monthly mean, finite, in the chosen temperature unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma",
+          "description": "Daily-mean standard deviation, finite and positive, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "days",
+          "description": "Month length in days, finite and positive; a real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_mean_sd",
+          "description": "Standard deviation of t_mean, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma_sd",
+          "description": "Standard deviation of sigma, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base_sd",
+          "description": "Standard deviation of base, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "days_sd",
+          "description": "Standard deviation of days, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CDD_MONTHLY_ERBS_U",
+      "name": "CDD_MONTHLY_ERBS_U",
+      "description": "Returns monthly cooling degree days by Erbs. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "t_mean",
+          "description": "Monthly mean, finite, in the chosen temperature unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma",
+          "description": "Daily-mean standard deviation, finite and positive, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in the same unit.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "days",
+          "description": "Month length in days, finite and positive; a real number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_mean_sd",
+          "description": "Standard deviation of t_mean, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "sigma_sd",
+          "description": "Standard deviation of sigma, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base_sd",
+          "description": "Standard deviation of base, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "days_sd",
+          "description": "Standard deviation of days, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HDD_MONTHLY_HITCHIN_U",
+      "name": "HDD_MONTHLY_HITCHIN_U",
+      "description": "Returns monthly heating degree days by Hitchin. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "t_mean",
+          "description": "Monthly mean, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Hitchin coefficient, finite and positive, in inverse degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "days",
+          "description": "Month length, finite and positive, in days.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_mean_sd",
+          "description": "Standard deviation of t_mean, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base_sd",
+          "description": "Standard deviation of base, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_sd",
+          "description": "Standard deviation of k, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "days_sd",
+          "description": "Standard deviation of days, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CDD_MONTHLY_HITCHIN_U",
+      "name": "CDD_MONTHLY_HITCHIN_U",
+      "description": "Returns monthly cooling degree days by Hitchin. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "t_mean",
+          "description": "Monthly mean, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k",
+          "description": "Hitchin coefficient, finite and positive, in inverse degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "days",
+          "description": "Month length, finite and positive, in days.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_mean_sd",
+          "description": "Standard deviation of t_mean, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base_sd",
+          "description": "Standard deviation of base, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "k_sd",
+          "description": "Standard deviation of k, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "days_sd",
+          "description": "Standard deviation of days, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "STACK_PRESSURE_U",
+      "name": "STACK_PRESSURE_U",
+      "description": "Returns stack pressure. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "rho_out",
+          "description": "Outside density, finite and positive, in kg/m^3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g",
+          "description": "Gravity, finite and positive, in m/s^2.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height",
+          "description": "Height above neutral level, finite, in m.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_in",
+          "description": "Inside absolute temperature, finite and positive, in K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_out",
+          "description": "Outside temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_out_sd",
+          "description": "Standard deviation of rho_out, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "g_sd",
+          "description": "Standard deviation of g, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "height_sd",
+          "description": "Standard deviation of height, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_in_sd",
+          "description": "Standard deviation of t_in, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_out_sd",
+          "description": "Standard deviation of t_out, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WIND_PRESSURE_U",
+      "name": "WIND_PRESSURE_U",
+      "description": "Returns pressure from wind. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "rho",
+          "description": "Density, finite and positive (for example kg/m^3).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cp",
+          "description": "Dimensionless pressure coefficient, finite, either sign.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speed",
+          "description": "Wind speed, finite and nonnegative (for example m/s).",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_sd",
+          "description": "Standard deviation of rho, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cp_sd",
+          "description": "Standard deviation of cp, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speed_sd",
+          "description": "Standard deviation of speed, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WIND_SPEED_POWER_LAW_U",
+      "name": "WIND_SPEED_POWER_LAW_U",
+      "description": "Returns wind speed at a height using a power law. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "speed_ref",
+          "description": "Reference speed, finite and nonnegative, in m/s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z_ref",
+          "description": "Reference height, finite and positive, in m.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Target height, finite and positive, in m.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Exponent, finite and nonnegative, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speed_ref_sd",
+          "description": "Standard deviation of speed_ref, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z_ref_sd",
+          "description": "Standard deviation of z_ref, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z_sd",
+          "description": "Standard deviation of z, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha_sd",
+          "description": "Standard deviation of alpha, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WIND_SPEED_LOG_LAW_U",
+      "name": "WIND_SPEED_LOG_LAW_U",
+      "description": "Returns wind speed at a height using a logarithmic law. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "speed_ref",
+          "description": "Reference speed, finite and nonnegative, in m/s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z_ref",
+          "description": "Reference height, finite and greater than z0, in m.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Target height, finite and greater than z0, in m.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z0",
+          "description": "Roughness length, finite and positive, in m.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speed_ref_sd",
+          "description": "Standard deviation of speed_ref, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z_ref_sd",
+          "description": "Standard deviation of z_ref, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z_sd",
+          "description": "Standard deviation of z, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z0_sd",
+          "description": "Standard deviation of z0, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WIND_SPEED_SITE_U",
+      "name": "WIND_SPEED_SITE_U",
+      "description": "Returns site wind speed from meteorological wind. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "speed_met",
+          "description": "Measured speed, finite and nonnegative, in m/s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z_met",
+          "description": "Measurement height, finite and positive, in m.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha_met",
+          "description": "Measurement exponent, finite and nonnegative, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_met",
+          "description": "Measurement boundary height, finite and positive, in m.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Site height, finite and positive, in m.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Site exponent, finite and nonnegative, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta",
+          "description": "Site boundary height, finite and positive, in m.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speed_met_sd",
+          "description": "Standard deviation of speed_met, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z_met_sd",
+          "description": "Standard deviation of z_met, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha_met_sd",
+          "description": "Standard deviation of alpha_met, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_met_sd",
+          "description": "Standard deviation of delta_met, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z_sd",
+          "description": "Standard deviation of z, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha_sd",
+          "description": "Standard deviation of alpha, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "delta_sd",
+          "description": "Standard deviation of delta, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "WIND_PRESSURE_AT_HEIGHT_U",
+      "name": "WIND_PRESSURE_AT_HEIGHT_U",
+      "description": "Returns wind pressure at the target height. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "rho",
+          "description": "Density, finite and positive, in kg/m^3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cp",
+          "description": "Pressure coefficient, finite, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speed_ref",
+          "description": "Reference speed, finite and nonnegative, in m/s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z_ref",
+          "description": "Reference height, finite and positive, in m.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z",
+          "description": "Target height, finite and positive, in m.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha",
+          "description": "Exponent, finite and nonnegative, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_sd",
+          "description": "Standard deviation of rho, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cp_sd",
+          "description": "Standard deviation of cp, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "speed_ref_sd",
+          "description": "Standard deviation of speed_ref, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z_ref_sd",
+          "description": "Standard deviation of z_ref, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "z_sd",
+          "description": "Standard deviation of z, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "alpha_sd",
+          "description": "Standard deviation of alpha, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "POWER_LAW_FLOW_U",
+      "name": "POWER_LAW_FLOW_U",
+      "description": "Returns signed flow at a pressure difference. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Flow coefficient, finite and nonnegative; volume/time per pressure^n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless exponent, finite, greater than zero and at most one.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp",
+          "description": "Pressure difference, finite, either sign; units match c.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviation of c, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_sd",
+          "description": "Standard deviation of n, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_sd",
+          "description": "Standard deviation of dp, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "LEAKAGE_AREA_U",
+      "name": "LEAKAGE_AREA_U",
+      "description": "Returns effective leakage area. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "c",
+          "description": "Flow coefficient, finite and nonnegative, in volume/time/pressure^n.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless exponent, finite, greater than zero and at most one.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_ref",
+          "description": "Reference pressure, finite and positive, in Pa.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho",
+          "description": "Density, finite and positive, in kg/m^3.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cd",
+          "description": "Discharge coefficient, finite and positive, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviation of c, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_sd",
+          "description": "Standard deviation of n, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dp_ref_sd",
+          "description": "Standard deviation of dp_ref, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "rho_sd",
+          "description": "Standard deviation of rho, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "cd_sd",
+          "description": "Standard deviation of cd, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "SUPERPOSE_FLOWS_U",
+      "name": "SUPERPOSE_FLOWS_U",
+      "description": "Combines stack and wind flows. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "q_stack",
+          "description": "Stack flow magnitude, finite and nonnegative, in volume/time.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q_wind",
+          "description": "Wind flow magnitude, finite and nonnegative, in volume/time.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n",
+          "description": "Dimensionless exponent, finite, greater than zero and at most one.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b",
+          "description": "Interaction factor, finite, dimensionless.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q_stack_sd",
+          "description": "Standard deviation of q_stack, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q_wind_sd",
+          "description": "Standard deviation of q_wind, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "n_sd",
+          "description": "Standard deviation of n, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "b_sd",
+          "description": "Standard deviation of b, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RC1_TIME_CONSTANT_U",
+      "name": "RC1_TIME_CONSTANT_U",
+      "description": "Returns the one-node time constant. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Resistance, finite and positive, in K/W.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Capacity, finite and positive, in J/K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_sd",
+          "description": "Standard deviation of r, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviation of c, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RC1_STEADY_U",
+      "name": "RC1_STEADY_U",
+      "description": "Returns the steady node temperature. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Resistance, finite and positive, in K/W.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_out",
+          "description": "Outside temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q",
+          "description": "Heat input, finite, in W.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_sd",
+          "description": "Standard deviation of r, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_out_sd",
+          "description": "Standard deviation of t_out, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q_sd",
+          "description": "Standard deviation of q, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RC1_STEP_U",
+      "name": "RC1_STEP_U",
+      "description": "Advances one thermal step. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Resistance, finite and positive, in K/W.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Capacity, finite and positive, in J/K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dt",
+          "description": "Time step, finite and nonnegative (positive for setpoints), in s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t0",
+          "description": "Initial temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_out",
+          "description": "Outside temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q",
+          "description": "Heat input, finite, in W.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_sd",
+          "description": "Standard deviation of r, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviation of c, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dt_sd",
+          "description": "Standard deviation of dt, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t0_sd",
+          "description": "Standard deviation of t0, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_out_sd",
+          "description": "Standard deviation of t_out, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "q_sd",
+          "description": "Standard deviation of q, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "RC1_HEAT_FOR_SETPOINT_U",
+      "name": "RC1_HEAT_FOR_SETPOINT_U",
+      "description": "Returns heat to reach a setpoint. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "r",
+          "description": "Resistance, finite and positive, in K/W.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c",
+          "description": "Capacity, finite and positive, in J/K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dt",
+          "description": "Time step, finite and nonnegative (positive for setpoints), in s.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t0",
+          "description": "Initial temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_out",
+          "description": "Outside temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_set",
+          "description": "Set temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "r_sd",
+          "description": "Standard deviation of r, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "c_sd",
+          "description": "Standard deviation of c, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "dt_sd",
+          "description": "Standard deviation of dt, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t0_sd",
+          "description": "Standard deviation of t0, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_out_sd",
+          "description": "Standard deviation of t_out, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_set_sd",
+          "description": "Standard deviation of t_set, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HDD_SINGLE_SINE_U",
+      "name": "HDD_SINGLE_SINE_U",
+      "description": "Returns heating degree days by the single sine method. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "t_min",
+          "description": "Minimum, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Maximum, finite and at least t_min, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_sd",
+          "description": "Standard deviation of t_min, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max_sd",
+          "description": "Standard deviation of t_max, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base_sd",
+          "description": "Standard deviation of base, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CDD_SINGLE_SINE_U",
+      "name": "CDD_SINGLE_SINE_U",
+      "description": "Returns cooling degree days by the single sine method. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "t_min",
+          "description": "Minimum, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Maximum, finite and at least t_min, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_sd",
+          "description": "Standard deviation of t_min, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max_sd",
+          "description": "Standard deviation of t_max, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base_sd",
+          "description": "Standard deviation of base, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HDD_DOUBLE_SINE_U",
+      "name": "HDD_DOUBLE_SINE_U",
+      "description": "Returns heating degree days by the double sine method. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "t_min",
+          "description": "Minimum, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Maximum, finite and at least t_min, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_next",
+          "description": "Next minimum, finite and at most t_max, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_sd",
+          "description": "Standard deviation of t_min, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max_sd",
+          "description": "Standard deviation of t_max, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_next_sd",
+          "description": "Standard deviation of t_min_next, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base_sd",
+          "description": "Standard deviation of base, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CDD_DOUBLE_SINE_U",
+      "name": "CDD_DOUBLE_SINE_U",
+      "description": "Returns cooling degree days by the double sine method. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "t_min",
+          "description": "Minimum, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Maximum, finite and at least t_min, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_next",
+          "description": "Next minimum, finite and at most t_max, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_sd",
+          "description": "Standard deviation of t_min, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max_sd",
+          "description": "Standard deviation of t_max, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_next_sd",
+          "description": "Standard deviation of t_min_next, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base_sd",
+          "description": "Standard deviation of base, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CDD_SINGLE_SINE_HORIZONTAL_U",
+      "name": "CDD_SINGLE_SINE_HORIZONTAL_U",
+      "description": "Returns cooling degree days by the single sine method with horizontal cutoff. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "t_min",
+          "description": "Minimum, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Maximum, finite and at least t_min, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "upper",
+          "description": "Upper cutoff, finite and greater than base, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_sd",
+          "description": "Standard deviation of t_min, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max_sd",
+          "description": "Standard deviation of t_max, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base_sd",
+          "description": "Standard deviation of base, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "upper_sd",
+          "description": "Standard deviation of upper, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CDD_SINGLE_SINE_VERTICAL_U",
+      "name": "CDD_SINGLE_SINE_VERTICAL_U",
+      "description": "Returns cooling degree days by the single sine method with vertical cutoff. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "t_min",
+          "description": "Minimum, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Maximum, finite and at least t_min, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "upper",
+          "description": "Upper cutoff, finite and greater than base, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_sd",
+          "description": "Standard deviation of t_min, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max_sd",
+          "description": "Standard deviation of t_max, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base_sd",
+          "description": "Standard deviation of base, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "upper_sd",
+          "description": "Standard deviation of upper, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CDD_DOUBLE_SINE_HORIZONTAL_U",
+      "name": "CDD_DOUBLE_SINE_HORIZONTAL_U",
+      "description": "Returns cooling degree days by the double sine method with horizontal cutoff. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "t_min",
+          "description": "Minimum, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Maximum, finite and at least t_min, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_next",
+          "description": "Next minimum, finite and at most t_max, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "upper",
+          "description": "Upper cutoff, finite and greater than base, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_sd",
+          "description": "Standard deviation of t_min, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max_sd",
+          "description": "Standard deviation of t_max, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_next_sd",
+          "description": "Standard deviation of t_min_next, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base_sd",
+          "description": "Standard deviation of base, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "upper_sd",
+          "description": "Standard deviation of upper, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "CDD_DOUBLE_SINE_VERTICAL_U",
+      "name": "CDD_DOUBLE_SINE_VERTICAL_U",
+      "description": "Returns cooling degree days by the double sine method with vertical cutoff. With a standard deviation for each input; the result is one row of value, std_dev and note.",
+      "parameters": [
+        {
+          "name": "t_min",
+          "description": "Minimum, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max",
+          "description": "Maximum, finite and at least t_min, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_next",
+          "description": "Next minimum, finite and at most t_max, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base",
+          "description": "Base temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "upper",
+          "description": "Upper cutoff, finite and greater than base, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_sd",
+          "description": "Standard deviation of t_min, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_max_sd",
+          "description": "Standard deviation of t_max, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_min_next_sd",
+          "description": "Standard deviation of t_min_next, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "base_sd",
+          "description": "Standard deviation of base, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "upper_sd",
+          "description": "Standard deviation of upper, in its unit; empty counts as 0.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "any",
+        "dimensionality": "matrix"
+      }
     }
   ]
 }

@@ -1,5 +1,6 @@
 #include "xll_abi.h"
 #include "ricemath_energybasic.h"
+#include "ricemath_energybasic_uncertain.h"
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
@@ -174,11 +175,85 @@ static XLOPER12 *netstep(Core_netstep fn, const XLOPER12 *input, double dt, cons
 #include "udf_list.h"
 #undef UDF
 
+/* _U functions: n inputs, then n standard deviations; the result is rows of value, std_dev, note. */
+typedef int32_t (*Propagate)(const double *, const double *, const double *, double *, double *, int32_t *, double *, rm_energybasic_error_detail *);
+static _Thread_local XLOPER12 u_cells[9];
+static _Thread_local XCHAR u_text[3][256];
+static void note_text(XCHAR *buffer, int32_t note, const char *names) {
+    char line[256]; size_t at = 0;
+    const char *source = rm_energybasic_note_text(note);
+    if ((note & 255) == 1) { source = "near_limit"; }
+    at = strlen(source); if (at > 120) { at = 120; }
+    memcpy(line, source, at);
+    int32_t position = (note >> 8) - 1;
+    if ((note & 255) == 1 && position >= 0) {
+        const char *name = names;
+        for (int32_t skip = 0; skip < position && name != NULL; ++skip) { name = strchr(name, ','); if (name != NULL) { ++name; } }
+        if (name != NULL && at + 3 < 200) {
+            line[at++] = ':'; line[at++] = ' ';
+            for (; *name != '\0' && *name != ',' && at < 250; ++name) { line[at++] = *name; }
+        }
+    }
+    buffer[0] = (XCHAR)at;
+    for (size_t idx = 0; idx < at; ++idx) { buffer[idx + 1] = (XCHAR)(unsigned char)line[idx]; }
+}
+static void fill_row(size_t row, double value, double spread, int32_t note, const char *names) {
+    XLOPER12 *cells = &u_cells[row * 3];
+    int unavailable = (note & 255) == 2;
+    cells[0].xltype = unavailable ? xltypeErr : xltypeNum;
+    cells[1].xltype = unavailable ? xltypeErr : xltypeNum;
+    if (unavailable) { cells[0].val.err = xlerrNA; cells[1].val.err = xlerrNA; }
+    else { cells[0].val.num = value; cells[1].val.num = spread; }
+    cells[2].xltype = xltypeStr; cells[2].val.str = u_text[row];
+    if (note == 0) { u_text[row][0] = 0; } else { note_text(u_text[row], note, names); }
+}
+static XLOPER12 *propagated(Propagate fn, size_t n, size_t k, const char *names, const double *input) {
+    double value[3] = {0}; double spread[3] = {0}; int32_t note[3] = {0};
+    int32_t status = fn(input, input + n, NULL, value, spread, note, NULL, NULL);
+    if (status != RM_ENERGYBASIC_OK) {
+        int32_t kind = rm_energybasic_error_kind(status);
+        return error_result(kind == RM_ENERGYBASIC_INVALID_INPUT || kind == RM_ENERGYBASIC_NO_VALUE ? xlerrNum : xlerrValue);
+    }
+    for (size_t row = 0; row < k; ++row) { fill_row(row, value[row], spread[row], note[row], names); }
+    result.xltype = xltypeMulti; result.val.array.lparray = u_cells;
+    result.val.array.rows = (int32_t)k; result.val.array.columns = 3; return &result;
+}
+#define define_u2(fn, k, names) \
+    __declspec(dllexport) XLOPER12 *xll_##fn##_u(double a0, double a1, double a2, double a3); \
+    XLOPER12 *xll_##fn##_u(double a0, double a1, double a2, double a3) { const double input[4] = {a0, a1, a2, a3}; return propagated(rm_energybasic_##fn##_propagate, 2, k, names, input); }
+#define type_u2 "QBBBB$"
+#define define_u3(fn, k, names) \
+    __declspec(dllexport) XLOPER12 *xll_##fn##_u(double a0, double a1, double a2, double a3, double a4, double a5); \
+    XLOPER12 *xll_##fn##_u(double a0, double a1, double a2, double a3, double a4, double a5) { const double input[6] = {a0, a1, a2, a3, a4, a5}; return propagated(rm_energybasic_##fn##_propagate, 3, k, names, input); }
+#define type_u3 "QBBBBBB$"
+#define define_u4(fn, k, names) \
+    __declspec(dllexport) XLOPER12 *xll_##fn##_u(double a0, double a1, double a2, double a3, double a4, double a5, double a6, double a7); \
+    XLOPER12 *xll_##fn##_u(double a0, double a1, double a2, double a3, double a4, double a5, double a6, double a7) { const double input[8] = {a0, a1, a2, a3, a4, a5, a6, a7}; return propagated(rm_energybasic_##fn##_propagate, 4, k, names, input); }
+#define type_u4 "QBBBBBBBB$"
+#define define_u5(fn, k, names) \
+    __declspec(dllexport) XLOPER12 *xll_##fn##_u(double a0, double a1, double a2, double a3, double a4, double a5, double a6, double a7, double a8, double a9); \
+    XLOPER12 *xll_##fn##_u(double a0, double a1, double a2, double a3, double a4, double a5, double a6, double a7, double a8, double a9) { const double input[10] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9}; return propagated(rm_energybasic_##fn##_propagate, 5, k, names, input); }
+#define type_u5 "QBBBBBBBBBB$"
+#define define_u6(fn, k, names) \
+    __declspec(dllexport) XLOPER12 *xll_##fn##_u(double a0, double a1, double a2, double a3, double a4, double a5, double a6, double a7, double a8, double a9, double a10, double a11); \
+    XLOPER12 *xll_##fn##_u(double a0, double a1, double a2, double a3, double a4, double a5, double a6, double a7, double a8, double a9, double a10, double a11) { const double input[12] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11}; return propagated(rm_energybasic_##fn##_propagate, 6, k, names, input); }
+#define type_u6 "QBBBBBBBBBBBB$"
+#define define_u7(fn, k, names) \
+    __declspec(dllexport) XLOPER12 *xll_##fn##_u(double a0, double a1, double a2, double a3, double a4, double a5, double a6, double a7, double a8, double a9, double a10, double a11, double a12, double a13); \
+    XLOPER12 *xll_##fn##_u(double a0, double a1, double a2, double a3, double a4, double a5, double a6, double a7, double a8, double a9, double a10, double a11, double a12, double a13) { const double input[14] = {a0, a1, a2, a3, a4, a5, a6, a7, a8, a9, a10, a11, a12, a13}; return propagated(rm_energybasic_##fn##_propagate, 7, k, names, input); }
+#define type_u7 "QBBBBBBBBBBBBBB$"
+#define UDFU(fn, id, n, k, names, help) define_u##n(fn, k, names)
+#include "udf_u_list.h"
+#undef UDFU
+
 typedef struct { const char *procedure; const char *name; const char *help; const char *type; } Registration;
 static const Registration registrations[] = {
 #define UDF(fn, id, shape, help) {"xll_" #fn, "ENERGYBASIC." #id, help, type_##shape},
 #include "udf_list.h"
 #undef UDF
+#define UDFU(fn, id, n, k, names, help) {"xll_" #fn "_u", "ENERGYBASIC." #id, help, type_u##n},
+#include "udf_u_list.h"
+#undef UDFU
 };
 static int text(XLOPER12 *value, XCHAR *buffer, const char *source) {
     size_t length = strlen(source);

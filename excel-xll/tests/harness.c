@@ -18,8 +18,13 @@ static const Row rows[] = {
 #define UDF(fn, id, shape, help) {"xll_" #fn, "ENERGYBASIC." #id, help, #shape},
 #include "udf_list.h"
 #undef UDF
+#define UDFU(fn, id, n, k, names, help) {"xll_" #fn "_u", "ENERGYBASIC." #id, help, "u" #n},
+#include "udf_u_list.h"
+#undef UDFU
 };
 static const char *signature(const char *shape) {
+    static const char *const measured[] = {"", "", "QBBBB$", "QBBBBBB$", "QBBBBBBBB$", "QBBBBBBBBBB$", "QBBBBBBBBBBBB$", "QBBBBBBBBBBBBBB$"};
+    if (shape[0] == 'u' && shape[1] >= '2' && shape[1] <= '7') { return measured[shape[1] - '0']; }
     static const char *const names[] = {"scalar2", "scalar3", "scalar4", "scalar5", "scalar6", "scalar7", "fit", "hourly", "days", "netsteady", "nettimes", "netstep"};
     static const char *const types[] = {"QBB$", "QBBB$", "QBBBB$", "QBBBBB$", "QBBBBBB$", "QBBBBBBB$", "QQQ$", "QQB$", "QQBBB$", "QQBBB$", "QQ$", "QQBQBBB$"};
     for (size_t idx = 0; idx < sizeof names / sizeof names[0]; ++idx) { if (strcmp(shape, names[idx]) == 0) { return types[idx]; } }
@@ -65,6 +70,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
 }
 #include "replay.h" /* Compiled here so the existing gate checks the replay. */
 #include "docs.h" /* Compiled here so the existing gate runs the documentation checks. */
+#include "uncertain.h" /* Compiled here so the existing gate checks the _U functions. */
 int main(int argc, char **argv) {
     WCHAR path[1024];
     if (argc < 2 || MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
@@ -100,6 +106,7 @@ int main(int argc, char **argv) {
     }
     replay(dll, argc > 2 ? argv[2] : NULL);
     docs_check(dll);
+    uncertain_check(dll);
     XLOPER12 action = {.val.num = 1, .xltype = xltypeNum};
     check(equals(info(&action), "ricemath energybasic"), "manager name");
     action.val.num = 2;
