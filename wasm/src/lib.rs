@@ -583,7 +583,8 @@ fn args_ptr(count: u32) -> *mut f64 {
 fn run<T: Float>(function: u32) -> i32 {
     run_with(function, call::<T>)
 }
-fn run_with(function: u32, call: fn(u32, &[f64], &mut Vec<f64>) -> Result<(), Fault>) -> i32 {
+type Runner = fn(u32, &[f64], &mut Vec<f64>) -> Result<(), Fault>;
+fn run_with(function: u32, call: Runner) -> i32 {
     STATE.with_borrow_mut(|s| {
         s.detail = match call(function, &s.args, &mut s.results) {
             Ok(()) => EMPTY_DETAIL,
