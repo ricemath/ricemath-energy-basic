@@ -7,6 +7,7 @@ input names and their order come from the plain Fortran module. Usage: gen_fortr
 """
 import re
 import sys
+from pathlib import Path
 
 PLAIN = "fortran/src/ricemath_energybasic.f90"
 HEADER = "capi/include/ricemath_energybasic_uncertain.h"
@@ -15,16 +16,18 @@ DISPATCH = "fortran/test/uncertain_dispatch.f90"
 
 
 def functions():
-    plain = open(PLAIN).read()
+    plain = Path(PLAIN).read_text()
     body = plain[plain.index("contains"):]
-    names = re.findall(r"rm_energybasic_(\w+?)_propagate\(", open(HEADER).read())
+    names = re.findall(r"rm_energybasic_(\w+?)_propagate\(", Path(HEADER).read_text())
     result = []
     for name in names:
-        m = re.search(r"  subroutine %s\((.*?)\)\n(.*?)end subroutine %s\n" % (name, name), body, re.S)
+        m = re.search(rf"  subroutine {name}\((.*?)\)\n(.*?)end subroutine {name}\n", body, re.DOTALL)
+        k = re.search(r"intent\(out\) :: out(?:\((\d+)\))?", m.group(2) if m else "")
+        if m is None or k is None:
+            raise SystemExit(f"gen_fortran_uncertain: no plain subroutine {name}")
         args = [a.strip() for a in m.group(1).replace("&", "").replace("\n", " ").split(",")]
         inputs = [a for a in args if a not in ("out", "status")]
-        k = re.search(r"intent\(out\) :: out(?:\((\d+)\))?", m.group(2)).group(1)
-        result.append((name, inputs, int(k) if k else 1))
+        result.append((name, inputs, int(k.group(1)) if k.group(1) else 1))
     return result
 
 
@@ -192,13 +195,13 @@ def build():
         lines.append("  public :: " + ", ".join(pub[i:i + 4]))
     for name, _, _ in fns:
         for suffix, pre in (("", "d"), ("_f32", "s")):
-            lines.append('  procedure(prop_%s), bind(c, name="rm_energybasic_%s_propagate%s") :: c_%s%s'
-                         % (pre, name, suffix, name, suffix))
+            lines.append(f'  procedure(prop_{pre}), bind(c, name="rm_energybasic_{name}_propagate{suffix}") '
+                         f":: c_{name}{suffix}")
     for name, _, _ in fns:
         for suffix in ("", "_f32"):
-            lines.append("  interface %s%s" % (name, suffix))
-            lines.append("    module procedure %s%s, %s%s_measured" % (name, suffix, name, suffix))
-            lines.append("  end interface %s%s" % (name, suffix))
+            lines.append(f"  interface {name}{suffix}")
+            lines.append(f"    module procedure {name}{suffix}, {name}{suffix}_measured")
+            lines.append(f"  end interface {name}{suffix}")
     lines.append(TAIL.replace("%%", "%").rstrip("\n"))
     lines.append(PROP.format(p="d", k="kd", mt="measured", rt="measured_result").rstrip("\n"))
     lines.append(PROP.format(p="s", k="ks", mt="measured_f32", rt="measured_result_f32").rstrip("\n"))
@@ -206,23 +209,23 @@ def build():
         arglist = ", ".join(inputs)
         for suffix, mt, rt, pre in (("", "measured", "measured_result", "d"),
                                     ("_f32", "measured_f32", "measured_result_f32", "s")):
-            lines.append("  subroutine %s%s_measured(%s, out, status, corr, field)" % (name, suffix, arglist))
-            lines.append("    type(%s), intent(in) :: %s" % (mt, arglist))
-            lines.append("    type(%s), intent(out) :: out%s" % (rt, "" if nout == 1 else "(%d)" % nout))
+            kind = "kd" if pre == "d" else "ks"
+            outdim = "" if nout == 1 else f"({nout})"
+            quoted = ", ".join(f"'{i}'" for i in inputs)
+            lines.append(f"  subroutine {name}{suffix}_measured({arglist}, out, status, corr, field)")
+            lines.append(f"    type({mt}), intent(in) :: {arglist}")
+            lines.append(f"    type({rt}), intent(out) :: out{outdim}")
             lines.append("    integer, intent(out) :: status")
-            lines.append("    real(%s), intent(in), optional :: corr(:, :)" % ("kd" if pre == "d" else "ks"))
+            lines.append(f"    real({kind}), intent(in), optional :: corr(:, :)")
             lines.append("    character(len=*), intent(out), optional :: field")
-            lines.append("    character(len=32), parameter :: names(%d) = [character(len=32) :: &\n        %s]"
-                         % (len(inputs), ", ".join("'%s'" % i for i in inputs)))
+            lines.append(f"    character(len=32), parameter :: names({len(inputs)}) = [character(len=32) :: &\n"
+                         f"        {quoted}]")
+            call = f"    call propagate_{pre}(c_{name}{suffix}, names, [{arglist}], &"
             if nout == 1:
-                lines.append("    type(%s) :: o1(1)" % rt)
-                lines.append("    call propagate_%s(c_%s%s, names, [%s], &" % (pre, name, suffix, arglist))
-                lines.append("        o1, status, corr, field)")
-                lines.append("    out = o1(1)")
+                lines += [f"    type({rt}) :: o1(1)", call, "        o1, status, corr, field)", "    out = o1(1)"]
             else:
-                lines.append("    call propagate_%s(c_%s%s, names, [%s], &" % (pre, name, suffix, arglist))
-                lines.append("        out, status, corr, field)")
-            lines.append("  end subroutine %s%s_measured" % (name, suffix))
+                lines += [call, "        out, status, corr, field)"]
+            lines.append(f"  end subroutine {name}{suffix}_measured")
     lines.append("end module ricemath_energybasic_uncertain")
     return "\n".join(lines) + "\n"
 
