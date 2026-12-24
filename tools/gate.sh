@@ -408,6 +408,14 @@ cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/tests/measured.
 target/capi/measured
 target/capi/propagate
 
+step "Fortran: generated files current, build with warnings as errors, measured generics tests"
+python3 -I tools/gen_fortran_uncertain.py --check
+if command -v gfortran >/dev/null 2>&1; then
+  bash fortran/test/run.sh target/fortran
+else
+  echo "gfortran is missing: the Fortran build is skipped"
+fi
+
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_energy_basic_capi.a -ldl -lpthread -lm -o target/capi/example
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c -L target/release -lricemath_energy_basic_capi -lm -o target/capi/example-shared
