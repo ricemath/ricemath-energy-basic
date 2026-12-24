@@ -57,7 +57,7 @@ static void uncertain_check(HMODULE dll) {
     unsigned compared = 0;
     char line[4096];
     while (file != NULL && fgets(line, sizeof line, file) != NULL) {
-        char *fields[5]; size_t count = 1; fields[0] = line;
+        char *fields[5] = {line, NULL, NULL, NULL, NULL}; size_t count = 1;
         if (line[0] == '#') { continue; }
         for (char *at = line; *at != '\0'; ++at) {
             if (*at == '\t' && count < 5) { *at = '\0'; fields[count++] = at + 1; }

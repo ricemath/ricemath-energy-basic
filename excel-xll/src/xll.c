@@ -1,5 +1,6 @@
 #include "xll_abi.h"
 #include "ricemath_energybasic.h"
+#include "ricemath_energybasic_uncertain.h"
 #include <string.h>
 #include <stddef.h>
 #include <stdint.h>
