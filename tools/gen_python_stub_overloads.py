@@ -32,17 +32,32 @@ def main() -> None:
     lines = src.split("\n")
     edits = []
     for node in ast.parse(src).body:
-        if isinstance(node, ast.FunctionDef) and node.name.removesuffix("_f32") in names:
+        if (
+            isinstance(node, ast.FunctionDef)
+            and node.name.removesuffix("_f32") in names
+        ):
             seg = "\n".join(lines[node.lineno - 1 : node.end_lineno])
             head = seg.rsplit(") -> float", 1)[0]
             wide = re.sub(r": float\b", ": float | Measurement", head) + ") -> Any: ..."
-            edits.append((node.lineno - 1, node.end_lineno, f"@overload\n{seg}\n@overload\n{wide}"))
+            edits.append(
+                (
+                    node.lineno - 1,
+                    node.end_lineno,
+                    f"@overload\n{seg}\n@overload\n{wide}",
+                )
+            )
     for start, end, new in reversed(edits):
         lines[start:end] = new.split("\n")
     out = "\n".join(lines)
-    out = out.replace("from enum import IntEnum\n", "from enum import IntEnum\nfrom typing import Any, Protocol, overload\n", 1)
+    out = out.replace(
+        "from enum import IntEnum\n",
+        "from enum import IntEnum\nfrom typing import Any, Protocol, overload\n",
+        1,
+    )
     out = out.replace("__version__: str\n", "__version__: str\n" + HEADER, 1)
-    out = out.replace('    "NoValueError",\n', '    "NearLimitWarning",\n    "NoValueError",\n', 1)
+    out = out.replace(
+        '    "NoValueError",\n', '    "NearLimitWarning",\n    "NoValueError",\n', 1
+    )
     STUB.write_text(out)
 
 

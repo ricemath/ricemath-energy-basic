@@ -134,17 +134,35 @@ def test_shared_measurement_cancels() -> None:
     assert (one - energy.balance_point(other, 600.0, 200.0)).std_dev > 0.0
 
 
-def test_correlation_is_passed_to_native() -> None:
-    """Given correlated inputs, when called, then the deviation follows the combined derivative."""
+def test_correlation_is_passed_to_native(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Given correlated inputs, when called, then the matrix reaches native propagate."""
+    from pyrmathenergybasic import _uncertain
+
     name, values, devs, grad, _ = ROWS[0]
     function = getattr(energy, name)
-    args = [Corr(values[0], {"a": devs[0]}), Corr(values[1], {"b": devs[1]}), values[2]]
-    result = function(*args)
-    expected = abs(grad[0] * devs[0] + grad[1] * devs[1])
-    assert result.std_dev == pytest.approx(expected, rel=1e-6)
-    same = Lin.measured(values[0], devs[0], "x")
-    twice = function(same, same, values[2])
+    seen = []
+    real_prototype = _uncertain._prototype
+
+    def spy(*args: object, **kwargs: object) -> object:
+        native = real_prototype(*args, **kwargs)
+
+        def call(value: object, std_dev: object, corr: object, *rest: object) -> int:
+            seen.append(None if corr is None else list(corr))
+            return native(value, std_dev, corr, *rest)
+
+        return call
+
+    monkeypatch.setattr(_uncertain, "_prototype", spy)
+    shared = Lin.measured(values[0], devs[0], "x")
+    twice = function(shared, shared, values[2])
+    assert seen[-1] == [1.0, 1.0, 0.0, 1.0, 1.0, 0.0, 0.0, 0.0, 1.0]
     assert twice.std_dev == pytest.approx(abs(grad[0] + grad[1]) * devs[0], rel=1e-6)
+    function(Corr(values[0], {"a": devs[0]}), Corr(values[1], {"b": devs[1]}), values[2])
+    assert seen[-1][1] == 1.0
+    function(
+        Lin.measured(values[0], devs[0], "p"), Lin.measured(values[1], devs[1], "q"), values[2]
+    )
+    assert seen[-1] is None
 
 
 def test_invalid_measurements() -> None:
@@ -165,7 +183,7 @@ def test_near_limit_warning() -> None:
     assert issubclass(energy.NearLimitWarning, UserWarning)
     with warnings.catch_warnings(record=True) as caught:
         warnings.simplefilter("always")
-        energy.hdd_mean(Lin.measured(0.0, 0.1, 0), 10.0, Lin.measured(5.0, 0.1, 1))
+        energy.hdd_mean(Lin.measured(0.0, 0.1, 0), 10.0, Lin.measured(8.0, 0.1, 1))
         assert not caught
         energy.hdd_single_sine(Lin.measured(2.0, 0.5, 0), 12.0, Lin.measured(2.5, 0.5, 1))
     assert any(issubclass(w.category, energy.NearLimitWarning) for w in caught)
