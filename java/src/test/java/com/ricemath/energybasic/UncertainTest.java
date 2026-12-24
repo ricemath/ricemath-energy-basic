@@ -165,7 +165,7 @@ public final class UncertainTest {
             EnergyBasic.hddSingleSine(new Measured(10.0, 0.1), new Measured(10.0, 0.1), new Measured(10.0, 0.1));
             check(false, "a jump with no available output must raise");
         } catch (EnergyBasicException e) {
-            check(e.kind() == EnergyBasicException.Kind.OUTPUT_UNAVAILABLE && e.field().equals("value"),
+            check(e.kind() == EnergyBasicException.Kind.OUTPUT_UNAVAILABLE && e.field().equals("value"), 
                 "error names the output and reason");
             check(e.reason() != null && !e.reason().isEmpty(), "error names the reason");
         }

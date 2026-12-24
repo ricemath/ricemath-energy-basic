@@ -40,7 +40,15 @@ final class Propagation {
             Arrays.fill(layouts, ValueLayout.ADDRESS);
             int code = NativeAccess.call(function, layouts, NativeAccess.array(arena, value),
                 NativeAccess.array(arena, stdDev), corrMemory, out, outStdDev, outNote, grad, detail);
-            if (code != 0) throw new EnergyBasicException(detail);
+            if (code != 0) {
+                EnergyBasicException error = new EnergyBasicException(detail);
+                // No output remains: name the output together with the native reason.
+                if (error.kind() == EnergyBasicException.Kind.NO_VALUE && error.field().isEmpty()) {
+                    throw new EnergyBasicException(EnergyBasicException.Kind.OUTPUT_UNAVAILABLE, outputs[0],
+                        error.reason(), -1);
+                }
+                throw error;
+            }
             List<String> names = List.of(inputs);
             MeasuredResult[] results = new MeasuredResult[k];
             int available = 0;
