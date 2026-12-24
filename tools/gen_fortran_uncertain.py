@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Writes fortran/src/ricemath_energybasic_uncertain.f90 (standard library only).
 
 The functions come from the propagate list of capi/include/ricemath_energybasic_uncertain.h; the
@@ -264,14 +263,14 @@ def build_dispatch():
     ]
     for name, inputs, nout in functions():
         n = len(inputs)
-        plain = ", ".join("v(%d)" % (i + 1) for i in range(n))
-        meas = ", ".join("m(%d)" % (i + 1) for i in range(n))
-        lines.append("    case ('%s')" % name)
+        plain = ", ".join(f"v({i + 1})" for i in range(n))
+        meas = ", ".join(f"m({i + 1})" for i in range(n))
+        lines.append(f"    case ('{name}')")
         po = "plain(1)" if nout == 1 else "plain"
         ro = "r(1)" if nout == 1 else "r"
-        lines.append("      call %s(%s, %s, pstatus)" % (name, plain, po))
-        lines.append("      call %s(%s, &" % (name, meas))
-        lines.append("          %s, status, corr, field)" % ro)
+        lines.append(f"      call {name}({plain}, {po}, pstatus)")
+        lines.append(f"      call {name}({meas}, &")
+        lines.append(f"          {ro}, status, corr, field)")
     lines += ["    case default", "      status = -2", "    end select",
               "  end subroutine run_case", "end module uncertain_dispatch"]
     return "\n".join(lines) + "\n"
@@ -280,12 +279,13 @@ def build_dispatch():
 def main():
     pairs = ((OUT, build()), (DISPATCH, build_dispatch()))
     for path, text in pairs:
+        target = Path(path)
         if "--check" in sys.argv:
-            if open(path).read() != text:
-                print("gen_fortran_uncertain: %s is not current" % path)
+            if target.read_text() != text:
+                print(f"gen_fortran_uncertain: {path} is not current")
                 return 1
         else:
-            open(path, "w").write(text)
+            target.write_text(text)
     return 0
 
 
