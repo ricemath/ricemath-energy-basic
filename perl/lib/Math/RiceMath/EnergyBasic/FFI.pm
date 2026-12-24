@@ -1,7 +1,9 @@
 package Math::RiceMath::EnergyBasic::FFI;
 use strict;
 use warnings;
-use Carp qw(croak);
+use Carp         qw(croak carp);
+use Scalar::Util ();
+our @CARP_NOT = ('Math::RiceMath::EnergyBasic');
 use FFI::Platypus;
 use File::Basename qw(dirname);
 use File::Spec;
@@ -267,6 +269,81 @@ sub make_function {
             : $count == 4 ? qw(base intercept slope r_squared)
             :               qw(intercept slope r_squared);
         return { map { $_ => $fit ? $out->$_ : shift @out } @fields };
+    };
+}
+
+sub invalid_input {
+    my ( $field, $reason ) = @_;
+    croak bless {
+        status    => 1,
+        kind      => 1,
+        kind_name => 'invalid_input',
+        field     => $field,
+        reason    => $reason,
+        position  => undef
+        },
+        'Math::RiceMath::EnergyBasic::Error::InvalidInput';
+}
+
+sub measured_pair {
+    my ( $arg, $item ) = @_;
+    return ( $item, 0 ) if !ref $item;
+    my $kind = Scalar::Util::blessed($item);
+    invalid_input( $arg,
+        'an Uncertain object would lose its correlations; pass { value => ..., std_dev => ... } '
+            . 'records and use the gradient' )
+        if defined $kind && ( $kind =~ m{Uncertain}xms || $item->can('std_dev') );
+    invalid_input( $arg, 'must be a number or a { value => ..., std_dev => ... } record' )
+        if defined $kind || ref $item ne 'HASH';
+    my ( $value, $spread ) = @{$item}{qw(value std_dev)};
+    invalid_input( $arg,      'record needs a scalar value' ) if !defined $value || ref $value;
+    invalid_input( 'std_dev', "record of $arg needs a scalar std_dev" )
+        if !defined $spread || ref $spread;
+    return ( $value, $spread );
+}
+
+# Measured call: records are read here only, after the numeric path met a non-number.
+sub make_measured {
+    my ( $name, $args, $single, $plain ) = @_;
+    my $real     = $single ? 'float' : 'double';
+    my $count    = @{$args};
+    my $function = instance()->function(
+        "rm_energybasic_${name}_propagate" . ( $single ? '_f32' : q{} ),
+        [   "$real\[$count\]", "$real\[$count\]", 'opaque', "$real*", "$real*", 'sint32*',
+            "$real\[$count\]", 'record(Math::RiceMath::EnergyBasic::FFI::Detail)*'
+        ],
+        'sint32'
+    );
+    return sub {
+        croak 'Wrong argument count' if @_ != $count;
+        my ( @value, @spread );
+        for my $i ( 0 .. $count - 1 ) {
+            my ( $v, $u ) = measured_pair( $args->[$i], $_[$i] );
+            push @value,  $v;
+            push @spread, $u;
+        }
+        my $nominal = $plain->(@value);
+        my $detail  = Math::RiceMath::EnergyBasic::FFI::Detail->new;
+        my ( $out, $std, $note, @grad ) = ( 0, 0, 0, (0) x $count );
+        my @value_copy  = @value;
+        my @spread_copy = @spread;
+        my $code
+            = $function->call( \@value_copy, \@spread_copy, undef, \$out, \$std, \$note, \@grad,
+            $detail );
+        Math::RiceMath::EnergyBasic::Error->throw($detail) if $code;
+        croak bless {
+            status    => 2,
+            kind      => 2,
+            kind_name => 'no_value',
+            field     => $name,
+            reason    => 'no finite uncertainty',
+            position  => undef
+            },
+            'Math::RiceMath::EnergyBasic::Error::NoValue'
+            if ( $note & 255 ) == 2;
+        carp 'near_limit' . ( $note >> 8 ? ": $args->[ ( $note >> 8 ) - 1 ]" : q{} )
+            if ( $note & 255 ) == 1;
+        return { value => $nominal, std_dev => $std, gradient => [@grad] };
     };
 }
 1;
