@@ -1,0 +1,8 @@
+plain:  0009.500000
+value:  0009.500000
+std_dev:  0000.433012
+value equals the plain result
+note kind +0000000000: no note
+status +0000000000 note kind +0000000001 input +0000000001
+near_limit: an input is near a validity limit; the value is still returned
+error names std_dev
