@@ -1,24 +1,20 @@
 //! The guide page `numbers-with-an-uncertainty.md`: its example runs and prints what the page shows.
 use ricemath_energy_basic::uncertain::Measured;
-use ricemath_energy_basic::{Error, hdd_met_office, hdd_met_office_u};
+use ricemath_energy_basic::{hdd_mean, hdd_mean_u};
 
 const PAGE: &str = include_str!("../docs/guide/numbers-with-an-uncertainty.md");
 
-/// The body of the first example block of the page.
+/// The example of the page, with the same calls. Returns what the page prints.
 fn example() -> Result<String, Box<dyn std::error::Error>> {
     let mut out = String::new();
-    let plain = hdd_met_office(5.0, 15.0, 12.0)?;
+    let plain = hdd_mean(5.0, 15.0, 18.0)?;
     out += &format!("plain: {plain}\n");
-    let t_min = Measured::new(5.0, 0.5)?;
-    let t_max = Measured::new(15.0, 0.5)?;
-    let base = Measured::exact(12.0);
-    let measured = hdd_met_office_u(t_min, t_max, base)?;
+    let measured = hdd_mean_u(Measured::new(5.0, 0.5)?, Measured::new(15.0, 0.5)?, Measured::new(18.0, 0.5)?)?;
     out += &format!("uncertain: {measured}\n");
-    let near = hdd_met_office_u(Measured::new(12.0, 0.5)?, t_max, base)?;
-    out += &format!("near a limit: {near}\n");
+    let near = hdd_mean_u(Measured::new(5.0, 0.5)?, Measured::new(15.0, 0.5)?, Measured::new(10.5, 0.5)?)?;
+    out += &format!("near a corner: {near}\n");
     let bad = Measured::new(5.0, -1.0).expect_err("negative std_dev");
     out += &format!("error: {bad}\n");
-    let _: Option<Error> = None;
     Ok(out)
 }
 
@@ -31,7 +27,7 @@ fn block_after<'a>(text: &'a str, marker: &str) -> &'a str {
 #[test]
 fn page_example_output_equals_the_run() {
     // Given the example on the page, when it runs, then its output is the output on the page.
-    println!("{}", example().unwrap()); assert_eq!(example().expect("example runs"), block_after(PAGE, "<!-- output of the example -->\n"));
+    assert_eq!(example().expect("example runs"), block_after(PAGE, "<!-- output of the example -->\n"));
 }
 
 #[test]
