@@ -111,411 +111,903 @@ degree_day_sum_f32 <- function(days, base, kind, method) {
 }
 
 hdd_mean <- function(t_min, t_max, base) {
+  if (!((is.numeric(t_min) && !is.object(t_min)) && (is.numeric(t_max) && !is.object(t_max)) && (is.numeric(base) && !is.object(base)))) {
+    found <- uncertain_call("hdd_mean", c("t_min", "t_max", "base"), list(t_min, t_max, base), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_hdd_mean, t_min, t_max, base))
   value
 }
 
 hdd_mean_f32 <- function(t_min, t_max, base) {
+  if (!((is.numeric(t_min) && !is.object(t_min)) && (is.numeric(t_max) && !is.object(t_max)) && (is.numeric(base) && !is.object(base)))) {
+    found <- uncertain_call("hdd_mean", c("t_min", "t_max", "base"), list(t_min, t_max, base), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_hdd_mean_f32, t_min, t_max, base))
   value
 }
 
 cdd_mean <- function(t_min, t_max, base) {
+  if (!((is.numeric(t_min) && !is.object(t_min)) && (is.numeric(t_max) && !is.object(t_max)) && (is.numeric(base) && !is.object(base)))) {
+    found <- uncertain_call("cdd_mean", c("t_min", "t_max", "base"), list(t_min, t_max, base), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_cdd_mean, t_min, t_max, base))
   value
 }
 
 cdd_mean_f32 <- function(t_min, t_max, base) {
+  if (!((is.numeric(t_min) && !is.object(t_min)) && (is.numeric(t_max) && !is.object(t_max)) && (is.numeric(base) && !is.object(base)))) {
+    found <- uncertain_call("cdd_mean", c("t_min", "t_max", "base"), list(t_min, t_max, base), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_cdd_mean_f32, t_min, t_max, base))
   value
 }
 
 hdd_met_office <- function(t_min, t_max, base) {
+  if (!((is.numeric(t_min) && !is.object(t_min)) && (is.numeric(t_max) && !is.object(t_max)) && (is.numeric(base) && !is.object(base)))) {
+    found <- uncertain_call("hdd_met_office", c("t_min", "t_max", "base"), list(t_min, t_max, base), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_hdd_met_office, t_min, t_max, base))
   value
 }
 
 hdd_met_office_f32 <- function(t_min, t_max, base) {
+  if (!((is.numeric(t_min) && !is.object(t_min)) && (is.numeric(t_max) && !is.object(t_max)) && (is.numeric(base) && !is.object(base)))) {
+    found <- uncertain_call("hdd_met_office", c("t_min", "t_max", "base"), list(t_min, t_max, base), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_hdd_met_office_f32, t_min, t_max, base))
   value
 }
 
 cdd_met_office <- function(t_min, t_max, base) {
+  if (!((is.numeric(t_min) && !is.object(t_min)) && (is.numeric(t_max) && !is.object(t_max)) && (is.numeric(base) && !is.object(base)))) {
+    found <- uncertain_call("cdd_met_office", c("t_min", "t_max", "base"), list(t_min, t_max, base), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_cdd_met_office, t_min, t_max, base))
   value
 }
 
 cdd_met_office_f32 <- function(t_min, t_max, base) {
+  if (!((is.numeric(t_min) && !is.object(t_min)) && (is.numeric(t_max) && !is.object(t_max)) && (is.numeric(base) && !is.object(base)))) {
+    found <- uncertain_call("cdd_met_office", c("t_min", "t_max", "base"), list(t_min, t_max, base), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_cdd_met_office_f32, t_min, t_max, base))
   value
 }
 
 hdd_single_sine <- function(t_min, t_max, base) {
+  if (!((is.numeric(t_min) && !is.object(t_min)) && (is.numeric(t_max) && !is.object(t_max)) && (is.numeric(base) && !is.object(base)))) {
+    found <- uncertain_call("hdd_single_sine", c("t_min", "t_max", "base"), list(t_min, t_max, base), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_hdd_single_sine, t_min, t_max, base))
   value
 }
 
 hdd_single_sine_f32 <- function(t_min, t_max, base) {
+  if (!((is.numeric(t_min) && !is.object(t_min)) && (is.numeric(t_max) && !is.object(t_max)) && (is.numeric(base) && !is.object(base)))) {
+    found <- uncertain_call("hdd_single_sine", c("t_min", "t_max", "base"), list(t_min, t_max, base), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_hdd_single_sine_f32, t_min, t_max, base))
   value
 }
 
 cdd_single_sine <- function(t_min, t_max, base) {
+  if (!((is.numeric(t_min) && !is.object(t_min)) && (is.numeric(t_max) && !is.object(t_max)) && (is.numeric(base) && !is.object(base)))) {
+    found <- uncertain_call("cdd_single_sine", c("t_min", "t_max", "base"), list(t_min, t_max, base), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_cdd_single_sine, t_min, t_max, base))
   value
 }
 
 cdd_single_sine_f32 <- function(t_min, t_max, base) {
+  if (!((is.numeric(t_min) && !is.object(t_min)) && (is.numeric(t_max) && !is.object(t_max)) && (is.numeric(base) && !is.object(base)))) {
+    found <- uncertain_call("cdd_single_sine", c("t_min", "t_max", "base"), list(t_min, t_max, base), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_cdd_single_sine_f32, t_min, t_max, base))
   value
 }
 
 hdd_double_sine <- function(t_min, t_max, t_min_next, base) {
+  if (!((is.numeric(t_min) && !is.object(t_min)) && (is.numeric(t_max) && !is.object(t_max)) && (is.numeric(t_min_next) && !is.object(t_min_next)) && (is.numeric(base) && !is.object(base)))) {
+    found <- uncertain_call("hdd_double_sine", c("t_min", "t_max", "t_min_next", "base"), list(t_min, t_max, t_min_next, base), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_hdd_double_sine, t_min, t_max, t_min_next, base))
   value
 }
 
 hdd_double_sine_f32 <- function(t_min, t_max, t_min_next, base) {
+  if (!((is.numeric(t_min) && !is.object(t_min)) && (is.numeric(t_max) && !is.object(t_max)) && (is.numeric(t_min_next) && !is.object(t_min_next)) && (is.numeric(base) && !is.object(base)))) {
+    found <- uncertain_call("hdd_double_sine", c("t_min", "t_max", "t_min_next", "base"), list(t_min, t_max, t_min_next, base), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_hdd_double_sine_f32, t_min, t_max, t_min_next, base))
   value
 }
 
 cdd_double_sine <- function(t_min, t_max, t_min_next, base) {
+  if (!((is.numeric(t_min) && !is.object(t_min)) && (is.numeric(t_max) && !is.object(t_max)) && (is.numeric(t_min_next) && !is.object(t_min_next)) && (is.numeric(base) && !is.object(base)))) {
+    found <- uncertain_call("cdd_double_sine", c("t_min", "t_max", "t_min_next", "base"), list(t_min, t_max, t_min_next, base), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_cdd_double_sine, t_min, t_max, t_min_next, base))
   value
 }
 
 cdd_double_sine_f32 <- function(t_min, t_max, t_min_next, base) {
+  if (!((is.numeric(t_min) && !is.object(t_min)) && (is.numeric(t_max) && !is.object(t_max)) && (is.numeric(t_min_next) && !is.object(t_min_next)) && (is.numeric(base) && !is.object(base)))) {
+    found <- uncertain_call("cdd_double_sine", c("t_min", "t_max", "t_min_next", "base"), list(t_min, t_max, t_min_next, base), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_cdd_double_sine_f32, t_min, t_max, t_min_next, base))
   value
 }
 
 cdd_single_sine_horizontal <- function(t_min, t_max, base, upper) {
+  if (!((is.numeric(t_min) && !is.object(t_min)) && (is.numeric(t_max) && !is.object(t_max)) && (is.numeric(base) && !is.object(base)) && (is.numeric(upper) && !is.object(upper)))) {
+    found <- uncertain_call("cdd_single_sine_horizontal", c("t_min", "t_max", "base", "upper"), list(t_min, t_max, base, upper), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_cdd_single_sine_horizontal, t_min, t_max, base, upper))
   value
 }
 
 cdd_single_sine_horizontal_f32 <- function(t_min, t_max, base, upper) {
+  if (!((is.numeric(t_min) && !is.object(t_min)) && (is.numeric(t_max) && !is.object(t_max)) && (is.numeric(base) && !is.object(base)) && (is.numeric(upper) && !is.object(upper)))) {
+    found <- uncertain_call("cdd_single_sine_horizontal", c("t_min", "t_max", "base", "upper"), list(t_min, t_max, base, upper), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_cdd_single_sine_horizontal_f32, t_min, t_max, base, upper))
   value
 }
 
 cdd_single_sine_vertical <- function(t_min, t_max, base, upper) {
+  if (!((is.numeric(t_min) && !is.object(t_min)) && (is.numeric(t_max) && !is.object(t_max)) && (is.numeric(base) && !is.object(base)) && (is.numeric(upper) && !is.object(upper)))) {
+    found <- uncertain_call("cdd_single_sine_vertical", c("t_min", "t_max", "base", "upper"), list(t_min, t_max, base, upper), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_cdd_single_sine_vertical, t_min, t_max, base, upper))
   value
 }
 
 cdd_single_sine_vertical_f32 <- function(t_min, t_max, base, upper) {
+  if (!((is.numeric(t_min) && !is.object(t_min)) && (is.numeric(t_max) && !is.object(t_max)) && (is.numeric(base) && !is.object(base)) && (is.numeric(upper) && !is.object(upper)))) {
+    found <- uncertain_call("cdd_single_sine_vertical", c("t_min", "t_max", "base", "upper"), list(t_min, t_max, base, upper), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_cdd_single_sine_vertical_f32, t_min, t_max, base, upper))
   value
 }
 
 cdd_double_sine_horizontal <- function(t_min, t_max, t_min_next, base, upper) {
+  if (!((is.numeric(t_min) && !is.object(t_min)) && (is.numeric(t_max) && !is.object(t_max)) && (is.numeric(t_min_next) && !is.object(t_min_next)) && (is.numeric(base) && !is.object(base)) && (is.numeric(upper) && !is.object(upper)))) {
+    found <- uncertain_call("cdd_double_sine_horizontal", c("t_min", "t_max", "t_min_next", "base", "upper"), list(t_min, t_max, t_min_next, base, upper), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_cdd_double_sine_horizontal, t_min, t_max, t_min_next, base, upper))
   value
 }
 
 cdd_double_sine_horizontal_f32 <- function(t_min, t_max, t_min_next, base, upper) {
+  if (!((is.numeric(t_min) && !is.object(t_min)) && (is.numeric(t_max) && !is.object(t_max)) && (is.numeric(t_min_next) && !is.object(t_min_next)) && (is.numeric(base) && !is.object(base)) && (is.numeric(upper) && !is.object(upper)))) {
+    found <- uncertain_call("cdd_double_sine_horizontal", c("t_min", "t_max", "t_min_next", "base", "upper"), list(t_min, t_max, t_min_next, base, upper), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_cdd_double_sine_horizontal_f32, t_min, t_max, t_min_next, base, upper))
   value
 }
 
 cdd_double_sine_vertical <- function(t_min, t_max, t_min_next, base, upper) {
+  if (!((is.numeric(t_min) && !is.object(t_min)) && (is.numeric(t_max) && !is.object(t_max)) && (is.numeric(t_min_next) && !is.object(t_min_next)) && (is.numeric(base) && !is.object(base)) && (is.numeric(upper) && !is.object(upper)))) {
+    found <- uncertain_call("cdd_double_sine_vertical", c("t_min", "t_max", "t_min_next", "base", "upper"), list(t_min, t_max, t_min_next, base, upper), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_cdd_double_sine_vertical, t_min, t_max, t_min_next, base, upper))
   value
 }
 
 cdd_double_sine_vertical_f32 <- function(t_min, t_max, t_min_next, base, upper) {
+  if (!((is.numeric(t_min) && !is.object(t_min)) && (is.numeric(t_max) && !is.object(t_max)) && (is.numeric(t_min_next) && !is.object(t_min_next)) && (is.numeric(base) && !is.object(base)) && (is.numeric(upper) && !is.object(upper)))) {
+    found <- uncertain_call("cdd_double_sine_vertical", c("t_min", "t_max", "t_min_next", "base", "upper"), list(t_min, t_max, t_min_next, base, upper), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_cdd_double_sine_vertical_f32, t_min, t_max, t_min_next, base, upper))
   value
 }
 
 hdd_monthly_erbs <- function(t_mean, sigma, base, days) {
+  if (!((is.numeric(t_mean) && !is.object(t_mean)) && (is.numeric(sigma) && !is.object(sigma)) && (is.numeric(base) && !is.object(base)) && (is.numeric(days) && !is.object(days)))) {
+    found <- uncertain_call("hdd_monthly_erbs", c("t_mean", "sigma", "base", "days"), list(t_mean, sigma, base, days), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_hdd_monthly_erbs, t_mean, sigma, base, days))
   value
 }
 
 hdd_monthly_erbs_f32 <- function(t_mean, sigma, base, days) {
+  if (!((is.numeric(t_mean) && !is.object(t_mean)) && (is.numeric(sigma) && !is.object(sigma)) && (is.numeric(base) && !is.object(base)) && (is.numeric(days) && !is.object(days)))) {
+    found <- uncertain_call("hdd_monthly_erbs", c("t_mean", "sigma", "base", "days"), list(t_mean, sigma, base, days), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_hdd_monthly_erbs_f32, t_mean, sigma, base, days))
   value
 }
 
 cdd_monthly_erbs <- function(t_mean, sigma, base, days) {
+  if (!((is.numeric(t_mean) && !is.object(t_mean)) && (is.numeric(sigma) && !is.object(sigma)) && (is.numeric(base) && !is.object(base)) && (is.numeric(days) && !is.object(days)))) {
+    found <- uncertain_call("cdd_monthly_erbs", c("t_mean", "sigma", "base", "days"), list(t_mean, sigma, base, days), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_cdd_monthly_erbs, t_mean, sigma, base, days))
   value
 }
 
 cdd_monthly_erbs_f32 <- function(t_mean, sigma, base, days) {
+  if (!((is.numeric(t_mean) && !is.object(t_mean)) && (is.numeric(sigma) && !is.object(sigma)) && (is.numeric(base) && !is.object(base)) && (is.numeric(days) && !is.object(days)))) {
+    found <- uncertain_call("cdd_monthly_erbs", c("t_mean", "sigma", "base", "days"), list(t_mean, sigma, base, days), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_cdd_monthly_erbs_f32, t_mean, sigma, base, days))
   value
 }
 
 balance_point <- function(t_set, gains, ua) {
+  if (!((is.numeric(t_set) && !is.object(t_set)) && (is.numeric(gains) && !is.object(gains)) && (is.numeric(ua) && !is.object(ua)))) {
+    found <- uncertain_call("balance_point", c("t_set", "gains", "ua"), list(t_set, gains, ua), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_balance_point, t_set, gains, ua))
   value
 }
 
 balance_point_f32 <- function(t_set, gains, ua) {
+  if (!((is.numeric(t_set) && !is.object(t_set)) && (is.numeric(gains) && !is.object(gains)) && (is.numeric(ua) && !is.object(ua)))) {
+    found <- uncertain_call("balance_point", c("t_set", "gains", "ua"), list(t_set, gains, ua), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_balance_point_f32, t_set, gains, ua))
   value
 }
 
 degree_day_energy <- function(ua, degree_days, efficiency) {
+  if (!((is.numeric(ua) && !is.object(ua)) && (is.numeric(degree_days) && !is.object(degree_days)) && (is.numeric(efficiency) && !is.object(efficiency)))) {
+    found <- uncertain_call("degree_day_energy", c("ua", "degree_days", "efficiency"), list(ua, degree_days, efficiency), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_degree_day_energy, ua, degree_days, efficiency))
   value
 }
 
 degree_day_energy_f32 <- function(ua, degree_days, efficiency) {
+  if (!((is.numeric(ua) && !is.object(ua)) && (is.numeric(degree_days) && !is.object(degree_days)) && (is.numeric(efficiency) && !is.object(efficiency)))) {
+    found <- uncertain_call("degree_day_energy", c("ua", "degree_days", "efficiency"), list(ua, degree_days, efficiency), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_degree_day_energy_f32, ua, degree_days, efficiency))
   value
 }
 
 ua_from_energy <- function(energy, degree_days, efficiency) {
+  if (!((is.numeric(energy) && !is.object(energy)) && (is.numeric(degree_days) && !is.object(degree_days)) && (is.numeric(efficiency) && !is.object(efficiency)))) {
+    found <- uncertain_call("ua_from_energy", c("energy", "degree_days", "efficiency"), list(energy, degree_days, efficiency), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_ua_from_energy, energy, degree_days, efficiency))
   value
 }
 
 ua_from_energy_f32 <- function(energy, degree_days, efficiency) {
+  if (!((is.numeric(energy) && !is.object(energy)) && (is.numeric(degree_days) && !is.object(degree_days)) && (is.numeric(efficiency) && !is.object(efficiency)))) {
+    found <- uncertain_call("ua_from_energy", c("energy", "degree_days", "efficiency"), list(energy, degree_days, efficiency), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_ua_from_energy_f32, energy, degree_days, efficiency))
   value
 }
 
 rc1_time_constant <- function(r, c) {
+  if (!((is.numeric(r) && !is.object(r)) && (is.numeric(c) && !is.object(c)))) {
+    found <- uncertain_call("rc1_time_constant", c("r", "c"), list(r, c), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_rc1_time_constant, r, c))
   value
 }
 
 rc1_time_constant_f32 <- function(r, c) {
+  if (!((is.numeric(r) && !is.object(r)) && (is.numeric(c) && !is.object(c)))) {
+    found <- uncertain_call("rc1_time_constant", c("r", "c"), list(r, c), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_rc1_time_constant_f32, r, c))
   value
 }
 
 rc1_steady <- function(r, t_out, q) {
+  if (!((is.numeric(r) && !is.object(r)) && (is.numeric(t_out) && !is.object(t_out)) && (is.numeric(q) && !is.object(q)))) {
+    found <- uncertain_call("rc1_steady", c("r", "t_out", "q"), list(r, t_out, q), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_rc1_steady, r, t_out, q))
   value
 }
 
 rc1_steady_f32 <- function(r, t_out, q) {
+  if (!((is.numeric(r) && !is.object(r)) && (is.numeric(t_out) && !is.object(t_out)) && (is.numeric(q) && !is.object(q)))) {
+    found <- uncertain_call("rc1_steady", c("r", "t_out", "q"), list(r, t_out, q), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_rc1_steady_f32, r, t_out, q))
   value
 }
 
 rc1_step <- function(r, c, dt, t0, t_out, q) {
+  if (!((is.numeric(r) && !is.object(r)) && (is.numeric(c) && !is.object(c)) && (is.numeric(dt) && !is.object(dt)) && (is.numeric(t0) && !is.object(t0)) && (is.numeric(t_out) && !is.object(t_out)) && (is.numeric(q) && !is.object(q)))) {
+    found <- uncertain_call("rc1_step", c("r", "c", "dt", "t0", "t_out", "q"), list(r, c, dt, t0, t_out, q), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_rc1_step, r, c, dt, t0, t_out, q))
   value
 }
 
 rc1_step_f32 <- function(r, c, dt, t0, t_out, q) {
+  if (!((is.numeric(r) && !is.object(r)) && (is.numeric(c) && !is.object(c)) && (is.numeric(dt) && !is.object(dt)) && (is.numeric(t0) && !is.object(t0)) && (is.numeric(t_out) && !is.object(t_out)) && (is.numeric(q) && !is.object(q)))) {
+    found <- uncertain_call("rc1_step", c("r", "c", "dt", "t0", "t_out", "q"), list(r, c, dt, t0, t_out, q), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_rc1_step_f32, r, c, dt, t0, t_out, q))
   value
 }
 
 rc1_heat_for_setpoint <- function(r, c, dt, t0, t_out, t_set) {
+  if (!((is.numeric(r) && !is.object(r)) && (is.numeric(c) && !is.object(c)) && (is.numeric(dt) && !is.object(dt)) && (is.numeric(t0) && !is.object(t0)) && (is.numeric(t_out) && !is.object(t_out)) && (is.numeric(t_set) && !is.object(t_set)))) {
+    found <- uncertain_call("rc1_heat_for_setpoint", c("r", "c", "dt", "t0", "t_out", "t_set"), list(r, c, dt, t0, t_out, t_set), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_rc1_heat_for_setpoint, r, c, dt, t0, t_out, t_set))
   value
 }
 
 rc1_heat_for_setpoint_f32 <- function(r, c, dt, t0, t_out, t_set) {
+  if (!((is.numeric(r) && !is.object(r)) && (is.numeric(c) && !is.object(c)) && (is.numeric(dt) && !is.object(dt)) && (is.numeric(t0) && !is.object(t0)) && (is.numeric(t_out) && !is.object(t_out)) && (is.numeric(t_set) && !is.object(t_set)))) {
+    found <- uncertain_call("rc1_heat_for_setpoint", c("r", "c", "dt", "t0", "t_out", "t_set"), list(r, c, dt, t0, t_out, t_set), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_rc1_heat_for_setpoint_f32, r, c, dt, t0, t_out, t_set))
   value
 }
 
 sherman_grimsrud_flow <- function(ela, dt, wind, c_stack, c_wind) {
+  if (!((is.numeric(ela) && !is.object(ela)) && (is.numeric(dt) && !is.object(dt)) && (is.numeric(wind) && !is.object(wind)) && (is.numeric(c_stack) && !is.object(c_stack)) && (is.numeric(c_wind) && !is.object(c_wind)))) {
+    found <- uncertain_call("sherman_grimsrud_flow", c("ela", "dt", "wind", "c_stack", "c_wind"), list(ela, dt, wind, c_stack, c_wind), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_sherman_grimsrud_flow, ela, dt, wind, c_stack, c_wind))
   value
 }
 
 sherman_grimsrud_flow_f32 <- function(ela, dt, wind, c_stack, c_wind) {
+  if (!((is.numeric(ela) && !is.object(ela)) && (is.numeric(dt) && !is.object(dt)) && (is.numeric(wind) && !is.object(wind)) && (is.numeric(c_stack) && !is.object(c_stack)) && (is.numeric(c_wind) && !is.object(c_wind)))) {
+    found <- uncertain_call("sherman_grimsrud_flow", c("ela", "dt", "wind", "c_stack", "c_wind"), list(ela, dt, wind, c_stack, c_wind), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_sherman_grimsrud_flow_f32, ela, dt, wind, c_stack, c_wind))
   value
 }
 
 enhanced_flow <- function(c, n, dt, wind, c_stack, c_wind, shelter) {
+  if (!((is.numeric(c) && !is.object(c)) && (is.numeric(n) && !is.object(n)) && (is.numeric(dt) && !is.object(dt)) && (is.numeric(wind) && !is.object(wind)) && (is.numeric(c_stack) && !is.object(c_stack)) && (is.numeric(c_wind) && !is.object(c_wind)) && (is.numeric(shelter) && !is.object(shelter)))) {
+    found <- uncertain_call("enhanced_flow", c("c", "n", "dt", "wind", "c_stack", "c_wind", "shelter"), list(c, n, dt, wind, c_stack, c_wind, shelter), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_enhanced_flow, c, n, dt, wind, c_stack, c_wind, shelter))
   value
 }
 
 enhanced_flow_f32 <- function(c, n, dt, wind, c_stack, c_wind, shelter) {
+  if (!((is.numeric(c) && !is.object(c)) && (is.numeric(n) && !is.object(n)) && (is.numeric(dt) && !is.object(dt)) && (is.numeric(wind) && !is.object(wind)) && (is.numeric(c_stack) && !is.object(c_stack)) && (is.numeric(c_wind) && !is.object(c_wind)) && (is.numeric(shelter) && !is.object(shelter)))) {
+    found <- uncertain_call("enhanced_flow", c("c", "n", "dt", "wind", "c_stack", "c_wind", "shelter"), list(c, n, dt, wind, c_stack, c_wind, shelter), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_enhanced_flow_f32, c, n, dt, wind, c_stack, c_wind, shelter))
   value
 }
 
 air_changes_per_hour <- function(flow, volume) {
+  if (!((is.numeric(flow) && !is.object(flow)) && (is.numeric(volume) && !is.object(volume)))) {
+    found <- uncertain_call("air_changes_per_hour", c("flow", "volume"), list(flow, volume), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_air_changes_per_hour, flow, volume))
   value
 }
 
 air_changes_per_hour_f32 <- function(flow, volume) {
+  if (!((is.numeric(flow) && !is.object(flow)) && (is.numeric(volume) && !is.object(volume)))) {
+    found <- uncertain_call("air_changes_per_hour", c("flow", "volume"), list(flow, volume), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_air_changes_per_hour_f32, flow, volume))
   value
 }
 
 stack_pressure <- function(rho_out, g, height, t_in, t_out) {
+  if (!((is.numeric(rho_out) && !is.object(rho_out)) && (is.numeric(g) && !is.object(g)) && (is.numeric(height) && !is.object(height)) && (is.numeric(t_in) && !is.object(t_in)) && (is.numeric(t_out) && !is.object(t_out)))) {
+    found <- uncertain_call("stack_pressure", c("rho_out", "g", "height", "t_in", "t_out"), list(rho_out, g, height, t_in, t_out), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_stack_pressure, rho_out, g, height, t_in, t_out))
   value
 }
 
 stack_pressure_f32 <- function(rho_out, g, height, t_in, t_out) {
+  if (!((is.numeric(rho_out) && !is.object(rho_out)) && (is.numeric(g) && !is.object(g)) && (is.numeric(height) && !is.object(height)) && (is.numeric(t_in) && !is.object(t_in)) && (is.numeric(t_out) && !is.object(t_out)))) {
+    found <- uncertain_call("stack_pressure", c("rho_out", "g", "height", "t_in", "t_out"), list(rho_out, g, height, t_in, t_out), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_stack_pressure_f32, rho_out, g, height, t_in, t_out))
   value
 }
 
 wind_pressure <- function(rho, cp, speed) {
+  if (!((is.numeric(rho) && !is.object(rho)) && (is.numeric(cp) && !is.object(cp)) && (is.numeric(speed) && !is.object(speed)))) {
+    found <- uncertain_call("wind_pressure", c("rho", "cp", "speed"), list(rho, cp, speed), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_wind_pressure, rho, cp, speed))
   value
 }
 
 wind_pressure_f32 <- function(rho, cp, speed) {
+  if (!((is.numeric(rho) && !is.object(rho)) && (is.numeric(cp) && !is.object(cp)) && (is.numeric(speed) && !is.object(speed)))) {
+    found <- uncertain_call("wind_pressure", c("rho", "cp", "speed"), list(rho, cp, speed), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_wind_pressure_f32, rho, cp, speed))
   value
 }
 
 power_law_flow <- function(c, n, dp) {
+  if (!((is.numeric(c) && !is.object(c)) && (is.numeric(n) && !is.object(n)) && (is.numeric(dp) && !is.object(dp)))) {
+    found <- uncertain_call("power_law_flow", c("c", "n", "dp"), list(c, n, dp), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_power_law_flow, c, n, dp))
   value
 }
 
 power_law_flow_f32 <- function(c, n, dp) {
+  if (!((is.numeric(c) && !is.object(c)) && (is.numeric(n) && !is.object(n)) && (is.numeric(dp) && !is.object(dp)))) {
+    found <- uncertain_call("power_law_flow", c("c", "n", "dp"), list(c, n, dp), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_power_law_flow_f32, c, n, dp))
   value
 }
 
 leakage_area <- function(c, n, dp_ref, rho, cd) {
+  if (!((is.numeric(c) && !is.object(c)) && (is.numeric(n) && !is.object(n)) && (is.numeric(dp_ref) && !is.object(dp_ref)) && (is.numeric(rho) && !is.object(rho)) && (is.numeric(cd) && !is.object(cd)))) {
+    found <- uncertain_call("leakage_area", c("c", "n", "dp_ref", "rho", "cd"), list(c, n, dp_ref, rho, cd), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_leakage_area, c, n, dp_ref, rho, cd))
   value
 }
 
 leakage_area_f32 <- function(c, n, dp_ref, rho, cd) {
+  if (!((is.numeric(c) && !is.object(c)) && (is.numeric(n) && !is.object(n)) && (is.numeric(dp_ref) && !is.object(dp_ref)) && (is.numeric(rho) && !is.object(rho)) && (is.numeric(cd) && !is.object(cd)))) {
+    found <- uncertain_call("leakage_area", c("c", "n", "dp_ref", "rho", "cd"), list(c, n, dp_ref, rho, cd), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_leakage_area_f32, c, n, dp_ref, rho, cd))
   value
 }
 
 superpose_flows <- function(q_stack, q_wind, n, b) {
+  if (!((is.numeric(q_stack) && !is.object(q_stack)) && (is.numeric(q_wind) && !is.object(q_wind)) && (is.numeric(n) && !is.object(n)) && (is.numeric(b) && !is.object(b)))) {
+    found <- uncertain_call("superpose_flows", c("q_stack", "q_wind", "n", "b"), list(q_stack, q_wind, n, b), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_superpose_flows, q_stack, q_wind, n, b))
   value
 }
 
 superpose_flows_f32 <- function(q_stack, q_wind, n, b) {
+  if (!((is.numeric(q_stack) && !is.object(q_stack)) && (is.numeric(q_wind) && !is.object(q_wind)) && (is.numeric(n) && !is.object(n)) && (is.numeric(b) && !is.object(b)))) {
+    found <- uncertain_call("superpose_flows", c("q_stack", "q_wind", "n", "b"), list(q_stack, q_wind, n, b), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_superpose_flows_f32, q_stack, q_wind, n, b))
   value
 }
 
 hdd_single_triangle <- function(t_min, t_max, base) {
+  if (!((is.numeric(t_min) && !is.object(t_min)) && (is.numeric(t_max) && !is.object(t_max)) && (is.numeric(base) && !is.object(base)))) {
+    found <- uncertain_call("hdd_single_triangle", c("t_min", "t_max", "base"), list(t_min, t_max, base), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_hdd_single_triangle, t_min, t_max, base))
   value
 }
 
 hdd_single_triangle_f32 <- function(t_min, t_max, base) {
+  if (!((is.numeric(t_min) && !is.object(t_min)) && (is.numeric(t_max) && !is.object(t_max)) && (is.numeric(base) && !is.object(base)))) {
+    found <- uncertain_call("hdd_single_triangle", c("t_min", "t_max", "base"), list(t_min, t_max, base), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_hdd_single_triangle_f32, t_min, t_max, base))
   value
 }
 
 hdd_double_triangle <- function(t_min, t_max, t_min_next, base) {
+  if (!((is.numeric(t_min) && !is.object(t_min)) && (is.numeric(t_max) && !is.object(t_max)) && (is.numeric(t_min_next) && !is.object(t_min_next)) && (is.numeric(base) && !is.object(base)))) {
+    found <- uncertain_call("hdd_double_triangle", c("t_min", "t_max", "t_min_next", "base"), list(t_min, t_max, t_min_next, base), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_hdd_double_triangle, t_min, t_max, t_min_next, base))
   value
 }
 
 hdd_double_triangle_f32 <- function(t_min, t_max, t_min_next, base) {
+  if (!((is.numeric(t_min) && !is.object(t_min)) && (is.numeric(t_max) && !is.object(t_max)) && (is.numeric(t_min_next) && !is.object(t_min_next)) && (is.numeric(base) && !is.object(base)))) {
+    found <- uncertain_call("hdd_double_triangle", c("t_min", "t_max", "t_min_next", "base"), list(t_min, t_max, t_min_next, base), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_hdd_double_triangle_f32, t_min, t_max, t_min_next, base))
   value
 }
 
 cdd_single_triangle <- function(t_min, t_max, base) {
+  if (!((is.numeric(t_min) && !is.object(t_min)) && (is.numeric(t_max) && !is.object(t_max)) && (is.numeric(base) && !is.object(base)))) {
+    found <- uncertain_call("cdd_single_triangle", c("t_min", "t_max", "base"), list(t_min, t_max, base), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_cdd_single_triangle, t_min, t_max, base))
   value
 }
 
 cdd_single_triangle_f32 <- function(t_min, t_max, base) {
+  if (!((is.numeric(t_min) && !is.object(t_min)) && (is.numeric(t_max) && !is.object(t_max)) && (is.numeric(base) && !is.object(base)))) {
+    found <- uncertain_call("cdd_single_triangle", c("t_min", "t_max", "base"), list(t_min, t_max, base), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_cdd_single_triangle_f32, t_min, t_max, base))
   value
 }
 
 cdd_double_triangle <- function(t_min, t_max, t_min_next, base) {
+  if (!((is.numeric(t_min) && !is.object(t_min)) && (is.numeric(t_max) && !is.object(t_max)) && (is.numeric(t_min_next) && !is.object(t_min_next)) && (is.numeric(base) && !is.object(base)))) {
+    found <- uncertain_call("cdd_double_triangle", c("t_min", "t_max", "t_min_next", "base"), list(t_min, t_max, t_min_next, base), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_cdd_double_triangle, t_min, t_max, t_min_next, base))
   value
 }
 
 cdd_double_triangle_f32 <- function(t_min, t_max, t_min_next, base) {
+  if (!((is.numeric(t_min) && !is.object(t_min)) && (is.numeric(t_max) && !is.object(t_max)) && (is.numeric(t_min_next) && !is.object(t_min_next)) && (is.numeric(base) && !is.object(base)))) {
+    found <- uncertain_call("cdd_double_triangle", c("t_min", "t_max", "t_min_next", "base"), list(t_min, t_max, t_min_next, base), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_cdd_double_triangle_f32, t_min, t_max, t_min_next, base))
   value
 }
 
 ach_from_decay <- function(c0, c1, c_out, dt) {
+  if (!((is.numeric(c0) && !is.object(c0)) && (is.numeric(c1) && !is.object(c1)) && (is.numeric(c_out) && !is.object(c_out)) && (is.numeric(dt) && !is.object(dt)))) {
+    found <- uncertain_call("ach_from_decay", c("c0", "c1", "c_out", "dt"), list(c0, c1, c_out, dt), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_ach_from_decay, c0, c1, c_out, dt))
   value
 }
 
 ach_from_decay_f32 <- function(c0, c1, c_out, dt) {
+  if (!((is.numeric(c0) && !is.object(c0)) && (is.numeric(c1) && !is.object(c1)) && (is.numeric(c_out) && !is.object(c_out)) && (is.numeric(dt) && !is.object(dt)))) {
+    found <- uncertain_call("ach_from_decay", c("c0", "c1", "c_out", "dt"), list(c0, c1, c_out, dt), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_ach_from_decay_f32, c0, c1, c_out, dt))
   value
 }
 
 ach_from_constant_injection <- function(rate, conc, c_out, volume) {
+  if (!((is.numeric(rate) && !is.object(rate)) && (is.numeric(conc) && !is.object(conc)) && (is.numeric(c_out) && !is.object(c_out)) && (is.numeric(volume) && !is.object(volume)))) {
+    found <- uncertain_call("ach_from_constant_injection", c("rate", "conc", "c_out", "volume"), list(rate, conc, c_out, volume), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_ach_from_constant_injection, rate, conc, c_out, volume))
   value
 }
 
 ach_from_constant_injection_f32 <- function(rate, conc, c_out, volume) {
+  if (!((is.numeric(rate) && !is.object(rate)) && (is.numeric(conc) && !is.object(conc)) && (is.numeric(c_out) && !is.object(c_out)) && (is.numeric(volume) && !is.object(volume)))) {
+    found <- uncertain_call("ach_from_constant_injection", c("rate", "conc", "c_out", "volume"), list(rate, conc, c_out, volume), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_ach_from_constant_injection_f32, rate, conc, c_out, volume))
   value
 }
 
 hdd_monthly_hitchin <- function(t_mean, base, k, days) {
+  if (!((is.numeric(t_mean) && !is.object(t_mean)) && (is.numeric(base) && !is.object(base)) && (is.numeric(k) && !is.object(k)) && (is.numeric(days) && !is.object(days)))) {
+    found <- uncertain_call("hdd_monthly_hitchin", c("t_mean", "base", "k", "days"), list(t_mean, base, k, days), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_hdd_monthly_hitchin, t_mean, base, k, days))
   value
 }
 
 hdd_monthly_hitchin_f32 <- function(t_mean, base, k, days) {
+  if (!((is.numeric(t_mean) && !is.object(t_mean)) && (is.numeric(base) && !is.object(base)) && (is.numeric(k) && !is.object(k)) && (is.numeric(days) && !is.object(days)))) {
+    found <- uncertain_call("hdd_monthly_hitchin", c("t_mean", "base", "k", "days"), list(t_mean, base, k, days), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_hdd_monthly_hitchin_f32, t_mean, base, k, days))
   value
 }
 
 cdd_monthly_hitchin <- function(t_mean, base, k, days) {
+  if (!((is.numeric(t_mean) && !is.object(t_mean)) && (is.numeric(base) && !is.object(base)) && (is.numeric(k) && !is.object(k)) && (is.numeric(days) && !is.object(days)))) {
+    found <- uncertain_call("cdd_monthly_hitchin", c("t_mean", "base", "k", "days"), list(t_mean, base, k, days), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_cdd_monthly_hitchin, t_mean, base, k, days))
   value
 }
 
 cdd_monthly_hitchin_f32 <- function(t_mean, base, k, days) {
+  if (!((is.numeric(t_mean) && !is.object(t_mean)) && (is.numeric(base) && !is.object(base)) && (is.numeric(k) && !is.object(k)) && (is.numeric(days) && !is.object(days)))) {
+    found <- uncertain_call("cdd_monthly_hitchin", c("t_mean", "base", "k", "days"), list(t_mean, base, k, days), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_cdd_monthly_hitchin_f32, t_mean, base, k, days))
   value
 }
 
 wind_speed_power_law <- function(speed_ref, z_ref, z, alpha) {
+  if (!((is.numeric(speed_ref) && !is.object(speed_ref)) && (is.numeric(z_ref) && !is.object(z_ref)) && (is.numeric(z) && !is.object(z)) && (is.numeric(alpha) && !is.object(alpha)))) {
+    found <- uncertain_call("wind_speed_power_law", c("speed_ref", "z_ref", "z", "alpha"), list(speed_ref, z_ref, z, alpha), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_wind_speed_power_law, speed_ref, z_ref, z, alpha))
   value
 }
 
 wind_speed_power_law_f32 <- function(speed_ref, z_ref, z, alpha) {
+  if (!((is.numeric(speed_ref) && !is.object(speed_ref)) && (is.numeric(z_ref) && !is.object(z_ref)) && (is.numeric(z) && !is.object(z)) && (is.numeric(alpha) && !is.object(alpha)))) {
+    found <- uncertain_call("wind_speed_power_law", c("speed_ref", "z_ref", "z", "alpha"), list(speed_ref, z_ref, z, alpha), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_wind_speed_power_law_f32, speed_ref, z_ref, z, alpha))
   value
 }
 
 wind_speed_log_law <- function(speed_ref, z_ref, z, z0) {
+  if (!((is.numeric(speed_ref) && !is.object(speed_ref)) && (is.numeric(z_ref) && !is.object(z_ref)) && (is.numeric(z) && !is.object(z)) && (is.numeric(z0) && !is.object(z0)))) {
+    found <- uncertain_call("wind_speed_log_law", c("speed_ref", "z_ref", "z", "z0"), list(speed_ref, z_ref, z, z0), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_wind_speed_log_law, speed_ref, z_ref, z, z0))
   value
 }
 
 wind_speed_log_law_f32 <- function(speed_ref, z_ref, z, z0) {
+  if (!((is.numeric(speed_ref) && !is.object(speed_ref)) && (is.numeric(z_ref) && !is.object(z_ref)) && (is.numeric(z) && !is.object(z)) && (is.numeric(z0) && !is.object(z0)))) {
+    found <- uncertain_call("wind_speed_log_law", c("speed_ref", "z_ref", "z", "z0"), list(speed_ref, z_ref, z, z0), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_wind_speed_log_law_f32, speed_ref, z_ref, z, z0))
   value
 }
 
 wind_speed_site <- function(speed_met, z_met, alpha_met, delta_met, z, alpha, delta) {
+  if (!((is.numeric(speed_met) && !is.object(speed_met)) && (is.numeric(z_met) && !is.object(z_met)) && (is.numeric(alpha_met) && !is.object(alpha_met)) && (is.numeric(delta_met) && !is.object(delta_met)) && (is.numeric(z) && !is.object(z)) && (is.numeric(alpha) && !is.object(alpha)) && (is.numeric(delta) && !is.object(delta)))) {
+    found <- uncertain_call("wind_speed_site", c("speed_met", "z_met", "alpha_met", "delta_met", "z", "alpha", "delta"), list(speed_met, z_met, alpha_met, delta_met, z, alpha, delta), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_wind_speed_site, speed_met, z_met, alpha_met, delta_met, z, alpha, delta))
   value
 }
 
 wind_speed_site_f32 <- function(speed_met, z_met, alpha_met, delta_met, z, alpha, delta) {
+  if (!((is.numeric(speed_met) && !is.object(speed_met)) && (is.numeric(z_met) && !is.object(z_met)) && (is.numeric(alpha_met) && !is.object(alpha_met)) && (is.numeric(delta_met) && !is.object(delta_met)) && (is.numeric(z) && !is.object(z)) && (is.numeric(alpha) && !is.object(alpha)) && (is.numeric(delta) && !is.object(delta)))) {
+    found <- uncertain_call("wind_speed_site", c("speed_met", "z_met", "alpha_met", "delta_met", "z", "alpha", "delta"), list(speed_met, z_met, alpha_met, delta_met, z, alpha, delta), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_wind_speed_site_f32, speed_met, z_met, alpha_met, delta_met, z, alpha, delta))
   value
 }
 
 wind_pressure_at_height <- function(rho, cp, speed_ref, z_ref, z, alpha) {
+  if (!((is.numeric(rho) && !is.object(rho)) && (is.numeric(cp) && !is.object(cp)) && (is.numeric(speed_ref) && !is.object(speed_ref)) && (is.numeric(z_ref) && !is.object(z_ref)) && (is.numeric(z) && !is.object(z)) && (is.numeric(alpha) && !is.object(alpha)))) {
+    found <- uncertain_call("wind_pressure_at_height", c("rho", "cp", "speed_ref", "z_ref", "z", "alpha"), list(rho, cp, speed_ref, z_ref, z, alpha), FALSE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_wind_pressure_at_height, rho, cp, speed_ref, z_ref, z, alpha))
   value
 }
 
 wind_pressure_at_height_f32 <- function(rho, cp, speed_ref, z_ref, z, alpha) {
+  if (!((is.numeric(rho) && !is.object(rho)) && (is.numeric(cp) && !is.object(cp)) && (is.numeric(speed_ref) && !is.object(speed_ref)) && (is.numeric(z_ref) && !is.object(z_ref)) && (is.numeric(z) && !is.object(z)) && (is.numeric(alpha) && !is.object(alpha)))) {
+    found <- uncertain_call("wind_pressure_at_height", c("rho", "cp", "speed_ref", "z_ref", "z", "alpha"), list(rho, cp, speed_ref, z_ref, z, alpha), TRUE, parent.frame())
+    if (!is.null(found)) {
+      return(found)
+    }
+  }
   value <- checked(.Call(R_wind_pressure_at_height_f32, rho, cp, speed_ref, z_ref, z, alpha))
   value
 }
