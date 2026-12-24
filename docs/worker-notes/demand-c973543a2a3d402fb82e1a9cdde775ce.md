@@ -1,1 +1,2 @@
 Fix ruff lint findings in tools/gen_cobol_uncertain.py (ANN001, ANN201, D...) so gate is green.
+- 2026-12-24T18:41:28Z launcher: no commit for 60 s; 91 s elapsed. Files changed so far: docs/worker-notes/demand-c973543a2a3d402fb82e1a9cdde775ce.md, tools/lint/ruff-baseline.toml.
