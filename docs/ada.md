@@ -111,6 +111,85 @@ Energy (Wh): 63333.333
 Error: invalid input volume: must be finite and greater than 0
 ```
 
+## Uncertain numbers
+
+Plain calls do not change. Their signatures, results, errors and speed are the same as before. This section is optional: it adds a second call with the same name for numbers that have a standard deviation. At present the measured calls exist for `Balance_Point`, `Degree_Day_Energy` and `Ua_From_Energy`.
+
+A `Measured` has a `Value` and a `Std_Dev`. A `Std_Dev` of 0 means the number is exact. The measured call takes one `Measured` for each input, in the order of the plain call, and an optional `Corr`: a row-major correlation matrix with one row and one column for each input. Without `Corr`, the inputs are independent. The result has `Value` (the same bits as the plain result), `Std_Dev`, `Gradient` (one partial derivative for each input, exact inputs included), `Note` and `Error`.
+
+The two calls side by side, for the same inputs:
+
+```ada
+Plain    : constant B.Result := B.Balance_Point (21.0, 600.0, 200.0);
+Measured : constant B.U.Measured_Result :=
+  B.Balance_Point
+    ((Value => 21.0, Std_Dev => 0.0021),
+     (Value => 600.0, Std_Dev => 0.06),
+     (Value => 200.0, Std_Dev => 0.02));
+```
+
+An invalid deviation (negative, infinite or not a number) gives an `Invalid_Input` error that names `std_dev`. A plain input error keeps its name and reason.
+
+`Note` tells you about a valid result. `Near_Limit` means that the interval of two standard deviations of an input crosses a limit of the plain call; the call still returns a full result. `Unavailable` means that the value is not available: `Checked_Value` and `Checked_Std_Dev` raise `Unavailable_Value` for it. `Ricemath_Energy_Basic.Notes.Image (Result.Note)` gives the text, and it names the input.
+
+### Exact
+
+**In plain words:** Makes a `Measured` with no uncertainty from one number.
+
+**Ada call:** `Generic_Uncertain.Exact` (use the `U` package of an `F64_` or `F32_` package; for example `F64_Balance.U`).
+
+**Units and errors:** The units are those of the number. It cannot fail.
+
+**Example:**
+
+```ada
+M : constant F64_Balance.U.Measured := F64_Balance.U.Exact (21.0);
+```
+
+### Checked_Value
+
+**In plain words:** Reads the value of a measured result and raises `Unavailable_Value` when the note says the value is unavailable.
+
+**Ada call:** `Generic_Uncertain.Checked_Value`
+
+**Units and errors:** The unit is that of the function. Errors: raises `Ricemath_Energy_Basic.Notes.Unavailable_Value`.
+
+**Example:**
+
+```ada
+V : constant Long_Float := F64_Balance.U.Checked_Value (R);
+```
+
+### Checked_Std_Dev
+
+**In plain words:** Reads the standard deviation of a measured result and raises `Unavailable_Value` when the note says it is unavailable.
+
+**Ada call:** `Generic_Uncertain.Checked_Std_Dev`
+
+**Units and errors:** The unit is that of the function. Errors: raises `Ricemath_Energy_Basic.Notes.Unavailable_Value`.
+
+**Example:**
+
+```ada
+S : constant Long_Float := F64_Balance.U.Checked_Std_Dev (R);
+```
+
+### Propagate
+
+**In plain words:** The shared step of the measured calls. It takes the plain result, the complete gradient and the deviations, checks the deviations, and builds the result with the correlated variance and the near-limit note. Most users call a measured function instead.
+
+**Ada call:** `Generic_Uncertain.Propagate`
+
+**Units and errors:** Units are those of the function. Errors: `Invalid_Input` naming `std_dev` or `corr`; `No_Value` when the uncertainty is not finite; a plain error is passed on.
+
+**Example:**
+
+```ada
+R : constant F64_Balance.U.Measured_Result := F64_Balance.U.Propagate
+  (Nominal, Plain.Error, Values, Std_Devs, Grad, F64_Balance.U.No_Corr,
+   Limits, Names);
+```
+
 ## Functions
 
 Each section has the plain words of the function, the Ada call, the types, the units, the limits, the result, the errors and an example. The example shows the call. Its numbers are only samples.
