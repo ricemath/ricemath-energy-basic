@@ -1,6 +1,6 @@
 //! Fortran measured generics: the generated files are current, the Fortran test program
 //! (fortran/test/uncertain.f90) passes, and the Fortran page puts plain usage before uncertainty.
-//! The Fortran program checks the reference table tests/data/uncertain_reference.tsv.
+//! The Fortran program checks the reference table `tests/data/uncertain_reference.tsv`.
 
 use std::path::Path;
 use std::process::Command;
@@ -13,8 +13,7 @@ fn have(tool: &str) -> bool {
     Command::new(tool)
         .arg("--version")
         .output()
-        .map(|o| o.status.success())
-        .unwrap_or(false)
+        .is_ok_and(|o| o.status.success())
 }
 
 /// Scenario: Fortran gate and scope. The generated Fortran files equal the generator output.
