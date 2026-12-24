@@ -28,6 +28,8 @@ for m in re.finditer(
 split = re.search(
     r"pub unsafe extern \"C\" fn \$name\(([^)]*), out: \*mut \[\$t; 3\]", LIB
 )
+if split is None:
+    raise SystemExit("gain_split macro signature not found in capi/src/lib.rs")
 funcs.append(
     (
         "iso13790",
