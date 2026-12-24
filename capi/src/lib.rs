@@ -10,6 +10,9 @@ use ricemath_energy_basic::{
 };
 use ricemath_energy_basic::{Error, balance, daily, infiltration, monthly, rc1, sine};
 
+mod propagate;
+pub use propagate::*;
+
 // Core functions return errors and do not panic. A static library is the last Rust
 // artifact of a firmware image, so it must hold the handler. Firmware links one Rust static library only.
 #[cfg(all(not(feature = "std"), target_os = "none"))]
@@ -127,6 +130,7 @@ pub fn fault_of(e: &Error, inputs: &[&str]) -> Fault {
 }
 
 enum Fail {
+    Fault(Fault),
     Null(&'static str),
     Core(Error),
 }
@@ -191,6 +195,7 @@ fn guard(params: &[&str], f: impl FnOnce() -> Result<(), Fail>) -> Result<(), Fa
             reason: "the pointer is null",
         }),
         Ok(Err(Fail::Core(e))) => Err(fault_of(&e, params)),
+        Ok(Err(Fail::Fault(fault))) => Err(fault),
         Err(_) => Err(Fault {
             code: RM_ENERGYBASIC_PANIC,
             field: "",
