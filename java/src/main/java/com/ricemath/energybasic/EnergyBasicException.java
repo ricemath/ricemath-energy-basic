@@ -13,7 +13,9 @@ public final class EnergyBasicException extends RuntimeException {
         /** No finite result. */ NO_VALUE,
         /** Null pointer. */ NULL_POINTER,
         /** Native panic. */ PANIC,
-        /** Unrecognized error. */ UNKNOWN_ERROR;
+        /** Unrecognized error. */ UNKNOWN_ERROR,
+        /** A standard deviation that is negative, infinite or NaN. */ INVALID_STD_DEV,
+        /** A read of an output that the native call marked unavailable. */ OUTPUT_UNAVAILABLE;
         static Kind fromCode(int code) {
             return switch (code & 255) {
                 case 0 -> OK; case 1 -> INVALID_INPUT; case 2 -> NO_VALUE; case 3 -> NULL_POINTER;
@@ -21,6 +23,8 @@ public final class EnergyBasicException extends RuntimeException {
             };
         }
     }
+    /** Error category of a binding-side error, or null for a native one. */
+    private final Kind binding;
     /** Snapshot of C detail code. */
     private final int code;
     /** Snapshot of C detail set. */
@@ -39,9 +43,15 @@ public final class EnergyBasicException extends RuntimeException {
     private final String field;
     /** Snapshot of C detail reason. */
     private final String reason;
+    EnergyBasicException(Kind kind, String field, String reason, int position) {
+        super(kind + ": " + field + ": " + reason);
+        binding = kind; code = (position + 1) << 8; set = 0; expected = 0; found = 0; index = 0;
+        expectedValue = 0.0; foundValue = 0.0; this.field = field; this.reason = reason;
+    }
     EnergyBasicException(MemorySegment detail) {
         super(Kind.fromCode(detail.get(ValueLayout.JAVA_INT, 0)) + ": " + detail.getString(48)
             + ": " + detail.getString(80));
+        binding = null;
         code = detail.get(ValueLayout.JAVA_INT, 0);
         set = detail.get(ValueLayout.JAVA_INT, 4);
         expected = detail.get(ValueLayout.JAVA_LONG, 8);
@@ -54,7 +64,7 @@ public final class EnergyBasicException extends RuntimeException {
     /** Return the error category.
      * @return the error category
      */
-    public Kind kind() { return Kind.fromCode(code); }
+    public Kind kind() { return binding != null ? binding : Kind.fromCode(code); }
     /** Return the C argument position, or -1 if absent.
      * @return the C argument position, or -1 if absent
      */
