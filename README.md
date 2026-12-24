@@ -1559,7 +1559,19 @@ Not in this language: balance_point_batch, degree_day_energy_batch, ua_from_ener
 
 ## Uncertainty
 
-See [uncertain input examples](docs/pages/functions.md#uncertain-inputs).
+Plain calls do not change. Read this part only if your inputs have a measured error.
+Give each input as a pair (value, `std_dev`), in the same order:
+
+```rust
+let plain = hdd_mean(5.0, 15.0, 18.0)?;
+let measured = hdd_mean_u(Measured::new(5.0, 0.5)?, Measured::new(15.0, 0.5)?,
+                          Measured::new(18.0, 0.5)?)?;
+println!("{plain} and {measured}"); // 8 and 8 +/- 0.6123724356957945
+```
+
+The value is the same as the plain result. See the
+[guide](docs/guide/numbers-with-an-uncertainty.md) and the
+[uncertain input examples](docs/pages/functions.md#uncertain-inputs).
 
 - [`balance_point_u`](#balance_point_u): returns the value and standard deviation.
 - [`balance_point_propagate`](#balance_point_propagate): returns the value and standard deviation with its complete gradient.

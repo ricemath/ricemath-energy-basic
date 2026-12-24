@@ -19,6 +19,10 @@ Compute building heating and cooling degree days (°C·day or °F·day), air lea
 
 - [Step a building RC thermal model](building-rc-thermal-model.md): Compute exact constant-input steps, steady temperatures, and time constants for 1R1C and two-node 2R2C / 3R2C networks.
 
+## Numbers with an uncertainty
+
+- [Use numbers with an uncertainty](numbers-with-an-uncertainty.md): Give a value and a `std_dev` for each input and get a result with a `std_dev`. Plain calls do not change.
+
 ## Which function do I need?
 
 | Question or search term | Functions | Guide |

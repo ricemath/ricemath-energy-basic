@@ -42,6 +42,7 @@ BANNED = (
 PAGES = (
     "README.md", "python/README.md", "wasm/js/README.md",
     "go/README.md", "r/README.md", "java/README.md", "csharp/README.md",
+    "docs/guide/numbers-with-an-uncertainty.md",
 )
 PAGE_GLOBS = ("docs/*.md", "docs/pages/*.md")
 PLAIN = "**In plain words:**"
