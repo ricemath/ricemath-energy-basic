@@ -18,6 +18,16 @@ export class EnergyBasicError extends Error {
   }
 }
 
+/** @typedef {{value: number, stdDev: number}} Measure */
+
+/**
+ * True for an uncertain-number object of another library, which carries correlations.
+ * @param {any} x @returns {boolean}
+ */
+function isUncertainObject(x) {
+  return x.constructor?.name === "Uncertain" || x.isUncertain === true || typeof x.stdDev === "function";
+}
+
 /** @typedef {{cAir: number, cMass: number, gAirOut: number, gAirMass: number, gMassOut: number}} TwoNode */
 /** @typedef {(name: string, args: number[]) => Float64Array} Call */
 /** @typedef {{memory: WebAssembly.Memory} & Record<string, (...args: number[]) => number>} ABI */
@@ -47,6 +57,54 @@ function rcNet(net) {
 function list(values) {
   return [values.length, ...values.flat()];
 }
+
+/** Names of the functions that take real numbers and return one number. */
+const SCALAR_NAMES = [
+    "hddSingleTriangle",
+    "cddSingleTriangle",
+    "hddDoubleTriangle",
+    "cddDoubleTriangle",
+    "hddMonthlyHitchin",
+    "cddMonthlyHitchin",
+    "windSpeedPowerLaw",
+    "windSpeedLogLaw",
+    "windSpeedSite",
+    "windPressureAtHeight",
+    "achFromDecay",
+    "achFromConstantInjection",
+    "hddMean",
+    "cddMean",
+    "hddMetOffice",
+    "cddMetOffice",
+    "hddSingleSine",
+    "cddSingleSine",
+    "hddDoubleSine",
+    "cddDoubleSine",
+    "cddSingleSineHorizontal",
+    "cddSingleSineVertical",
+    "cddDoubleSineHorizontal",
+    "cddDoubleSineVertical",
+    "hddMonthlyErbs",
+    "cddMonthlyErbs",
+    "balancePoint",
+    "degreeDayEnergy",
+    "uaFromEnergy",
+    "rc1TimeConstant",
+    "rc1Steady",
+    "rc1Step",
+    "rc1HeatForSetpoint",
+    "shermanGrimsrudFlow",
+    "enhancedFlow",
+    "airChangesPerHour",
+    "stackPressure",
+    "windPressure",
+    "powerLawFlow",
+    "leakageArea",
+    "superposeFlows",
+];
+
+/** Names that also accept { value, stdDev } records: the scalar functions and the gain split. */
+const MEASURED = new Set([...SCALAR_NAMES, "iso13790GainSplit"]);
 
 // One member table shared by f64 and f32. Call numbers always come from the module.
 /** @type {Entry[]} */
@@ -102,50 +160,7 @@ const members = [
   }],
   ["achFromDecaySeries", (call) => (times, conc, cOut) => call("ach_from_decay_series", [cOut, ...list(times), ...list(conc)])[0]],
   ["degreeDaysHitchinMonths", (call) => (months, base, k, kind) => call("degree_days_hitchin_months", [base, k, kind, ...list(months)])[0]],
-  ...[
-    "hddSingleTriangle",
-    "cddSingleTriangle",
-    "hddDoubleTriangle",
-    "cddDoubleTriangle",
-    "hddMonthlyHitchin",
-    "cddMonthlyHitchin",
-    "windSpeedPowerLaw",
-    "windSpeedLogLaw",
-    "windSpeedSite",
-    "windPressureAtHeight",
-    "achFromDecay",
-    "achFromConstantInjection",
-
-    "hddMean",
-    "cddMean",
-    "hddMetOffice",
-    "cddMetOffice",
-    "hddSingleSine",
-    "cddSingleSine",
-    "hddDoubleSine",
-    "cddDoubleSine",
-    "cddSingleSineHorizontal",
-    "cddSingleSineVertical",
-    "cddDoubleSineHorizontal",
-    "cddDoubleSineVertical",
-    "hddMonthlyErbs",
-    "cddMonthlyErbs",
-    "balancePoint",
-    "degreeDayEnergy",
-    "uaFromEnergy",
-    "rc1TimeConstant",
-    "rc1Steady",
-    "rc1Step",
-    "rc1HeatForSetpoint",
-    "shermanGrimsrudFlow",
-    "enhancedFlow",
-    "airChangesPerHour",
-    "stackPressure",
-    "windPressure",
-    "powerLawFlow",
-    "leakageArea",
-    "superposeFlows",
-  ].map((name) => /** @type {Entry} */ ([name, (call) => (...args) => call(
+  ...SCALAR_NAMES.map((name) => /** @type {Entry} */ ([name, (call) => (...args) => call(
     name.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`), args)[0]])),
   ["twoNodeSteady", (call) => (net, tOut, qAir, qMass) =>
     Array.from(call("two_node_steady", [...network(net), tOut, qAir, qMass]))],
@@ -218,15 +233,15 @@ export async function load(source) {
   function error(code, field = "", reason = "") {
     return new EnergyBasicError(code, text(exports.rm_energybasic_wasm_status_name(code)), field, reason);
   }
-  /** @param {(functionNumber: number) => number} invoke */
-  function functions(invoke) {
-    /** @type {Call} */
-    const call = (name, args) => {
+  /** @param {(functionNumber: number) => number} invoke @param {(functionNumber: number) => number} propagate */
+  function functions(invoke, propagate) {
+    /** @param {string} name @param {number[]} args @param {(functionNumber: number) => number} run @returns {Float64Array} */
+    const invoked = (name, args, run) => {
       const number = functionNames.indexOf(name);
       if (number < 0) throw error(STATUS.BAD_CALL, "", "unknown function name");
       const address = exports.rm_energybasic_wasm_args(args.length);
       new Float64Array(exports.memory.buffer, address, args.length).set(args);
-      const code = invoke(number);
+      const code = run(number);
       if (code !== STATUS.OK) {
         const ptr = exports.rm_energybasic_wasm_error_ptr();
         const detailCode = new DataView(exports.memory.buffer).getInt32(ptr, true);
@@ -238,10 +253,75 @@ export async function load(source) {
       const length = exports.rm_energybasic_wasm_result_len();
       return new Float64Array(new Float64Array(exports.memory.buffer, ptr, length));
     };
-    return { call, ...Object.fromEntries(members.map(([name, bind]) => [name, bind(call)])) };
+    /** @type {Call} */
+    const call = (name, args) => invoked(name, args, invoke);
+    /**
+     * Measured call: records are read only here, after a non-number was found.
+     * @param {string} name @param {any[]} args
+     */
+    const measured = (name, args) => {
+      /** @type {number[]} */
+      const values = [];
+      /** @type {number[]} */
+      const spread = [];
+      for (const arg of args) {
+        if (typeof arg === "object" && arg !== null) {
+          if (isUncertainObject(arg)) {
+            throw new EnergyBasicError(STATUS.INVALID_INPUT, "invalid_input", "",
+              "an Uncertain object would lose its correlations; pass { value, stdDev } records and use the gradient");
+          }
+          values.push(arg.value);
+          spread.push(arg.stdDev);
+        } else {
+          values.push(arg);
+          spread.push(0);
+        }
+      }
+      const raw = invoked(name, [...values, ...spread], propagate);
+      const width = 3 + values.length;
+      const count = raw.length / width;
+      /** @type {string[]} */
+      const warnings = [];
+      /** @type {{index: number, reason: string}[]} */
+      const unavailable = [];
+      const results = Array.from({ length: count }, (_, k) => {
+        const at = k * width;
+        const note = raw[at + 2];
+        if ((note & 255) === 2) {
+          unavailable.push({ index: k, reason: "no finite uncertainty" });
+          return null;
+        }
+        if ((note & 255) === 1) {
+          const position = (note >> 8) - 1;
+          const address = exports.rm_energybasic_wasm_propagate_input_name(functionNames.indexOf(name), position);
+          warnings.push(`near_limit${address ? `: ${text(address)}` : ""}`);
+        }
+        return { value: raw[at], stdDev: raw[at + 1], gradient: Array.from(raw.subarray(at + 3, at + width)), warnings: [] };
+      });
+      for (const warning of warnings) globalThis.console?.warn(warning);
+      if (count === 1) {
+        const [only] = results;
+        if (only) only.warnings = warnings;
+        return only;
+      }
+      return Object.assign(results, { warnings, unavailable });
+    };
+    /** @param {string} member @param {Member} plain @returns {Member} */
+    const withRecords = (member, plain) => {
+      if (!MEASURED.has(member)) return plain;
+      const snake = member.replace(/[A-Z]/g, (letter) => `_${letter.toLowerCase()}`);
+      return (...args) => {
+        for (let i = 0; i < args.length; i += 1) {
+          if (typeof args[i] !== "number") return measured(snake, args);
+        }
+        return plain(...args);
+      };
+    };
+    return { call, ...Object.fromEntries(members.map(([name, bind]) => [name, withRecords(name, bind(call))])) };
   }
   return {
     version: text(exports.rm_energybasic_wasm_version()), exports: instance.exports, functionNames,
-    f64: functions(exports.rm_energybasic_wasm_call), f32: functions(exports.rm_energybasic_wasm_call_f32),
+    f64: functions(exports.rm_energybasic_wasm_call, exports.rm_energybasic_wasm_propagate),
+    f32: functions(exports.rm_energybasic_wasm_call_f32, exports.rm_energybasic_wasm_propagate_f32),
   };
 }

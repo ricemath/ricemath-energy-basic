@@ -442,6 +442,9 @@ awk '
 test -s target/wasm/example.expected
 diff -u target/wasm/example.expected target/wasm/example.actual
 node --test wasm/tests/readme.mjs
+step "WebAssembly: measured inputs"
+python3 -I tools/gen_wasm_uncertain.py --check
+node wasm/tests/uncertain.mjs target/wasm/ricemath_energy_basic_wasm.wasm
 
 step "Python: ruff check and ruff format --check (python/)"
 ruff check --config python/ruff.toml python && ruff format --config python/ruff.toml --check python
