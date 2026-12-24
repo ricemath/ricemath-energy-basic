@@ -3,6 +3,7 @@ use strict;
 use warnings;
 use Carp qw(croak carp);
 use Scalar::Util ();
+our @CARP_NOT = ('Math::RiceMath::EnergyBasic');
 use FFI::Platypus;
 use File::Basename qw(dirname);
 use File::Spec;

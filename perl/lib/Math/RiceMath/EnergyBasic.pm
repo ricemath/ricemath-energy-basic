@@ -6,6 +6,7 @@ use Exporter 'import';
 use Math::RiceMath::EnergyBasic::FFI;
 our $VERSION = 'v0.1.2';
 our @EXPORT_OK;
+our @CARP_NOT = ('Math::RiceMath::EnergyBasic::FFI');
 my @table = (
     [ 'balance_point',               [qw(t_set gains ua)] ],
     [ 'degree_day_energy',           [qw(ua degree_days efficiency)] ],
