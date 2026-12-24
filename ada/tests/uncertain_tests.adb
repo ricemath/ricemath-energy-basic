@@ -1,8 +1,8 @@
+with Ada.Characters.Latin_1;
 with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with Ricemath_Energy_Basic.F64_Balance;
-with Ricemath_Energy_Basic.F32_Balance;
 with Ricemath_Energy_Basic.Notes;
 with Uncertain_Example;
 
@@ -12,39 +12,192 @@ package body Uncertain_Tests with SPARK_Mode => Off is  --  Test code uses float
    use Ricemath_Energy_Basic;
    use type Ricemath_Energy_Basic.Notes.Note_Kind;
 
-   package B renames F64_Balance;
+   package B renames Ricemath_Energy_Basic.F64_Balance;
 
    type Triple is array (1 .. 3) of Long_Float;
 
    --  The three numbers of a comma list.
    function Parse (Text : String) return Triple is
-      Out_V : Triple;
-      First : Positive := Text'First;
-      Comma : Natural;
+      Result : Triple;
+      First  : Positive := Text'First;
+      Comma  : Natural;
    begin
       for I in 1 .. 3 loop
          Comma := Ada.Strings.Fixed.Index (Text (First .. Text'Last), ",");
          if Comma = 0 then
             Comma := Text'Last + 1;
          end if;
-         Out_V (I) := Long_Float'Value (Text (First .. Comma - 1));
+         Result (I) := Long_Float'Value (Text (First .. Comma - 1));
          First := Comma + 1;
       end loop;
-      return Out_V;
+      return Result;
    end Parse;
 
-   --  The tab-separated fields of a line.
-   function Fields (Line : String) return Ada.Strings.Fixed.Search_Result_Vector
-   is separate;
+   --  Field K (1 .. 5) of a tab-separated line.
+   function Field (Line : String; K : Positive) return String is
+      First : Positive := Line'First;
+      Tab   : Natural;
+   begin
+      for I in 1 .. K - 1 loop
+         Tab :=
+           Ada.Strings.Fixed.Index
+             (Line (First .. Line'Last), "" & Ada.Characters.Latin_1.HT);
+         First := Tab + 1;
+      end loop;
+      Tab :=
+        Ada.Strings.Fixed.Index
+          (Line (First .. Line'Last), "" & Ada.Characters.Latin_1.HT);
+      return Line (First .. (if Tab = 0 then Line'Last else Tab - 1));
+   end Field;
 
    function Close (Got, Want : Long_Float) return Boolean
    is (abs (Got - Want) <= 1.0e-12 + 1.0e-9 * abs Want);
 
-   function Measure (V, S : Triple) return B.U.Measured_Result is
+   function Measure
+     (F : Positive; V, S : Triple; C : B.U.Real_Array := B.U.No_Corr)
+      return B.U.Measured_Result is
    begin
-      return
-        B.Balance_Point
-          ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)));
+      case F is
+         when 1 =>
+            return
+              B.Balance_Point
+                ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), C);
+
+         when 2 =>
+            return
+              B.Degree_Day_Energy
+                ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), C);
+
+         when others =>
+            return
+              B.Ua_From_Energy
+                ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)), C);
+      end case;
    end Measure;
+
+   function Plain (F : Positive; V : Triple) return Long_Float is
+   begin
+      case F is
+         when 1 =>
+            return B.Balance_Point (V (1), V (2), V (3)).Value;
+
+         when 2 =>
+            return B.Degree_Day_Energy (V (1), V (2), V (3)).Value;
+
+         when others =>
+            return B.Ua_From_Energy (V (1), V (2), V (3)).Value;
+      end case;
+   end Plain;
+
+   procedure Reference is
+      File  : Ada.Text_IO.File_Type;
+      Seen  : Natural := 0;
+      Names : constant array (1 .. 3) of access constant String :=
+        [new String'("balance_point"), new String'("degree_day_energy"),
+         new String'("ua_from_energy")];
+   begin
+      Ada.Text_IO.Open
+        (File, Ada.Text_IO.In_File, "tests/data/uncertain_reference.tsv");
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#' then
+               for F in Names'Range loop
+                  if Field (Line, 1) = Names (F).all then
+                     declare
+                        V : constant Triple := Parse (Field (Line, 2));
+                        S : constant Triple := Parse (Field (Line, 3));
+                        G : constant Triple := Parse (Field (Line, 4));
+                        W : constant Long_Float :=
+                          Long_Float'Value (Field (Line, 5));
+                        R : constant B.U.Measured_Result := Measure (F, V, S);
+                     begin
+                        Assert (R.Error.Kind = Ok, "reference call ok");
+                        Assert (R.Value = Plain (F, V), "bit-for-bit value");
+                        Assert (Close (R.Std_Dev, W), "reference std_dev");
+                        for I in 1 .. 3 loop
+                           Assert (Close (R.Gradient (I), G (I)), "gradient");
+                        end loop;
+                        Seen := Seen + 1;
+                     end;
+                  end if;
+               end loop;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen = 3, "all three balance rows found");
+   end Reference;
+
+   procedure Correlation_And_Errors is
+      V      : constant Triple := [21.0, 600.0, 200.0];
+      S      : constant Triple := [0.0021, 0.06, 0.02];
+      Exact  : constant Triple := [0.0, 0.0, 0.0];
+      Ident  : constant B.U.Real_Array := [1.0, 0.0, 0.0, 0.0, 1.0, 0.0, 0.0, 0.0, 1.0];
+      Full   : constant B.U.Real_Array := [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0];
+      Base   : constant B.U.Measured_Result := Measure (1, V, S);
+      Id     : constant B.U.Measured_Result := Measure (1, V, S, Ident);
+      Corr   : constant B.U.Measured_Result := Measure (1, V, S, Full);
+      Zero   : constant B.U.Measured_Result := Measure (1, V, Exact);
+      Part   : constant B.U.Measured_Result :=
+        Measure (1, V, [0.0021, 0.0, 0.0]);
+      Sum    : constant Long_Float :=
+        Base.Gradient (1) * S (1) + Base.Gradient (2) * S (2)
+        + Base.Gradient (3) * S (3);
+      Bad    : constant B.U.Measured_Result := Measure (1, V, [0.0021, -1.0, 0.0]);
+      Inf    : Long_Float := Long_Float'Last;
+      Bad_Corr : constant B.U.Measured_Result := Measure (1, V, S, [1.0]);
+   begin
+      Assert (Base.Std_Dev = Id.Std_Dev, "identity is the default");
+      Assert (abs (Corr.Std_Dev - abs Sum) <= 1.0e-12, "full correlation");
+      Assert (Zero.Std_Dev = 0.0 and then Zero.Error.Kind = Ok, "exact inputs");
+      Assert (Part.Std_Dev = 0.0021, "partly exact: only t_set contributes");
+      Assert (Part.Gradient (2) /= 0.0, "gradient includes exact inputs");
+      Assert (Bad.Error.Kind = Invalid_Input and then Bad.Error.Name.all = "std_dev",
+              "negative deviation names std_dev");
+      Inf := Inf * 2.0;
+      Assert (Measure (1, V, [Inf, 0.0, 0.0]).Error.Name.all = "std_dev",
+              "infinite deviation names std_dev");
+      Assert (Measure (1, V, [Inf - Inf, 0.0, 0.0]).Error.Name.all = "std_dev",
+              "NaN deviation names std_dev");
+      Assert (Bad_Corr.Error.Name.all = "corr", "bad matrix names corr");
+      Assert
+        (Measure (1, [21.0, 600.0, 0.0], S).Error.Name.all = "ua",
+         "nominal range error is kept");
+   end Correlation_And_Errors;
+
+   procedure Notes is
+      V    : constant Triple := [21.0, 600.0, 200.0];
+      Near : constant B.U.Measured_Result := Measure (1, V, [0.0, 0.0, 120.0]);
+      Far  : constant B.U.Measured_Result := Measure (1, V, [0.0, 0.0, 1.0]);
+      Gone : B.U.Measured_Result (3);
+      Got  : Long_Float;
+   begin
+      Assert (Near.Error.Kind = Ok, "near limit is not an error");
+      Assert (Near.Note.Kind = Ricemath_Energy_Basic.Notes.Near_Limit,
+              "near_limit note");
+      Assert (Ada.Strings.Fixed.Index (Ricemath_Energy_Basic.Notes.Image (Near.Note), "ua") > 0,
+              "Image names the input");
+      Assert (Far.Note.Kind = Ricemath_Energy_Basic.Notes.None
+              and then Ricemath_Energy_Basic.Notes.Image (Far.Note) = "",
+              "no note far from the limit");
+      Gone.Note := (Kind => Ricemath_Energy_Basic.Notes.Unavailable, others => <>);
+      begin
+         Got := B.U.Checked_Value (Gone);
+         Assert (False, "read of unavailable value " & Got'Image);
+      exception
+         when Ricemath_Energy_Basic.Notes.Unavailable_Value =>
+            null;
+      end;
+   end Notes;
+
+   procedure Plain_Literals is
+   begin
+      Assert (Uncertain_Example.Plain_Text'Length > 0, "plain example runs");
+      Assert
+        (Ada.Strings.Fixed.Index (Uncertain_Example.Measured_Text, "+/-") > 0,
+         "measured example runs");
+   end Plain_Literals;
 
 end Uncertain_Tests;

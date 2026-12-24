@@ -14,6 +14,7 @@ with Power_Law_Tests;
 with Neutral_Level_Tests;
 with Rc_Tests;
 with Sine_Series_Tests;
+with Uncertain_Tests;
 with Ada.Strings.Fixed;
 with Ada.Characters.Latin_1;
 with Ada.Exceptions;
@@ -252,6 +253,15 @@ procedure Run_Tests is
       Neutral_Level_Tests.Properties;
    end Test_Neutral_Level;
 
+   procedure Test_Uncertain (F : in out Fixture) is
+      pragma Unreferenced (F);
+   begin
+      Uncertain_Tests.Reference;
+      Uncertain_Tests.Correlation_And_Errors;
+      Uncertain_Tests.Notes;
+      Uncertain_Tests.Plain_Literals;
+   end Test_Uncertain;
+
    procedure Test_Docs (F : in out Fixture) is
       pragma Unreferenced (F);
    begin
@@ -284,6 +294,7 @@ procedure Run_Tests is
       S.Add_Test (Caller.Create ("Sine and series", Test_Sine_Series'Unrestricted_Access));
       S.Add_Test (Caller.Create ("Ada page, example and Alire fields", Test_Docs'Unrestricted_Access));
       S.Add_Test (Caller.Create ("Neutral level and stack flows", Test_Neutral_Level'Unrestricted_Access));
+      S.Add_Test (Caller.Create ("Measured balance functions", Test_Uncertain'Unrestricted_Access));
       return S;
    end Suite;
 
