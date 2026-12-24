@@ -223,7 +223,9 @@ contains
     if (status /= 0 .or. (.not. same(r%value, p))) call fail('measured nominal equals plain', failed)
     call hdd_mean_f32(5.0, 15.0, 12.0, pf, status)
     call hdd_mean_f32(measured_f32(5.0, 0.1), measured_f32(15.0, 0.1), measured_f32(12.0, 0.1), rf, status)
-    if (status /= 0 .or. transfer(rf%value, 0_int32) /= transfer(pf, 0_int32) .or. size(rf%gradient) /= 3) call fail('f32 form', failed)
+    if (status /= 0 .or. transfer(rf%value, 0_int32) /= transfer(pf, 0_int32)) &
+        call fail('f32 form', failed)
+    if (size(rf%gradient) /= 3) call fail('f32 gradient', failed)
   end subroutine check_f32_and_plain
 
 end program uncertain
