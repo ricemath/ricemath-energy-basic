@@ -22,11 +22,11 @@ def functions():
     text = Path(EXPORTS).read_text()
     found = []
     for m in re.finditer(
-        r"^propagate_export! \{ rm_energybasic_(\w+?)_propagate, \S+ \S+, (\d+), (\d+), \(([^)]*)\)", text, re.M
+        r"^propagate_export! \{ rm_energybasic_(\w+?)_propagate, \S+ \S+, (\d+), (\d+), \(([^)]*)\)", text, re.MULTILINE
     ):
         names = re.findall(r'"(\w+)"', m.group(4))
         found.append((m.group(1), names, int(m.group(3))))
-    scope = set(re.findall(r"^\| `(\w+)` \| \w+ \| yes", Path(SCOPE).read_text(), re.M))
+    scope = set(re.findall(r"^\| `(\w+)` \| \w+ \| yes", Path(SCOPE).read_text(), re.MULTILINE))
     if {f[0] for f in found} != scope:
         missing = sorted(scope ^ {f[0] for f in found})
         raise SystemExit(f"gen_cobol_uncertain: scope and exports differ: {missing}")
