@@ -235,10 +235,9 @@ macro_rules! measured_export {
                 unsafe {
                     body::<$t, $n, $k>([$(stringify!($a)),+], &io, |v, s, c| $path(v, s, c).map(conv))
                 }?;
-                for i in 0..$k {
-                    let item = RmMeasuredOut { value: o[i], std_dev: os[i], note: on[i] };
+                for (i, ((value, std_dev), note)) in o.into_iter().zip(os).zip(on).enumerate() {
                     // SAFETY: the caller guarantees `out` is writable for `K` items.
-                    unsafe { out.add(i).write(item) };
+                    unsafe { out.add(i).write(RmMeasuredOut { value, std_dev, note }) };
                 }
                 Ok(())
             }), detail)
