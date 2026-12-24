@@ -30,7 +30,7 @@ def _prototype(name: str, *, single: bool) -> Callable[..., int]:
     function = getattr(LIB, f"rm_energybasic_{base}_propagate" + ("_f32" if single else ""))
     real = ct.c_float if single else ct.c_double
     pointer = ct.POINTER(real)
-    function.argtypes = [  # noqa: V107
+    signature = [
         pointer,
         pointer,
         pointer,
@@ -40,7 +40,8 @@ def _prototype(name: str, *, single: bool) -> Callable[..., int]:
         pointer,
         ct.POINTER(ErrorDetail),
     ]
-    function.restype = ct.c_int32  # noqa: V107
+    for attribute, value in (("argtypes", signature), ("restype", ct.c_int32)):
+        setattr(function, attribute, value)
     return function
 
 

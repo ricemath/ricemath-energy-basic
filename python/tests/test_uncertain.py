@@ -117,7 +117,7 @@ def test_mixed_inputs_and_exact_zero() -> None:
     name, values, devs, grad, _ = ROWS[0]
     function = getattr(energy, name)
     args = list(values)
-    args[0] = Lin.measured(values[0], devs[0], "a")  # pyright: ignore
+    args[0] = Lin.measured(values[0], devs[0], "a")  # pyright: ignore[reportArgumentType]
     result = function(*args)
     assert result.std_dev == pytest.approx(abs(grad[0]) * devs[0], rel=1e-9)
     exact = function(*[Lin(v) for v in values])
@@ -143,10 +143,10 @@ def test_correlation_is_passed_to_native(monkeypatch: pytest.MonkeyPatch) -> Non
     real_prototype = _uncertain._prototype  # noqa: SLF001 - spy on the native call
 
     def spy(*args: object, **kwargs: object) -> object:
-        native = real_prototype(*args, **kwargs)  # pyright: ignore
+        native = real_prototype(*args, **kwargs)  # pyright: ignore[reportCallIssue]
 
         def call(value: object, std_dev: object, corr: object, *rest: object) -> int:
-            seen.append(None if corr is None else list(corr))  # pyright: ignore
+            seen.append(None if corr is None else list(corr))  # pyright: ignore[reportArgumentType]
             return native(value, std_dev, corr, *rest)
 
         return call
@@ -168,13 +168,13 @@ def test_invalid_measurements() -> None:
     """Given bad deviations, nominals or batch elements, then the named error is raised."""
     for bad in (-1.0, math.inf, math.nan):
         with pytest.raises(energy.InvalidInputError, match="std_dev"):
-            energy.balance_point(Bad(20.0, bad), 600.0, 200.0)  # pyright: ignore
+            energy.balance_point(Bad(20.0, bad), 600.0, 200.0)  # pyright: ignore[reportArgumentType]
     with pytest.raises(energy.InvalidInputError):
-        energy.balance_point(Bad(math.nan, 0.1), 600.0, 200.0)  # pyright: ignore
+        energy.balance_point(Bad(math.nan, 0.1), 600.0, 200.0)  # pyright: ignore[reportArgumentType]
     with pytest.raises(TypeError, match="t_set"):
-        energy.balance_point(Bad("x", 0.1), 600.0, 200.0)  # pyright: ignore
+        energy.balance_point(Bad("x", 0.1), 600.0, 200.0)  # pyright: ignore[reportArgumentType]
     with pytest.raises(TypeError, match="batch"):
-        energy.balance_point([Lin.measured(1.0, 0.1, 0)], 600.0, 200.0)  # pyright: ignore
+        energy.balance_point([Lin.measured(1.0, 0.1, 0)], 600.0, 200.0)  # pyright: ignore[reportArgumentType]
 
 
 def test_near_limit_warning() -> None:
