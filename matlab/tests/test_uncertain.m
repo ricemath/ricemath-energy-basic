@@ -21,7 +21,8 @@ end
 %!         continue
 %!     end
 %!     fields = strsplit(lines{k}, "\t");
-%!     wrapper = fullfile(root, 'matlab', 'generated', '+ricemath', '+energybasic', [fields{1} '.m']);
+%!     wrapper = fullfile(root, 'matlab', 'generated', '+ricemath', '+energybasic', ...
+%!                        [fields{1} '.m']);
 %!     if ~exist(wrapper, 'file')
 %!         continue
 %!     end
