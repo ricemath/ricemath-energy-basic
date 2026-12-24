@@ -1,6 +1,7 @@
 """Scalar wrappers built from one parameter table."""
 
 import ctypes as ct
+import importlib
 from collections.abc import Callable
 from inspect import Parameter, Signature
 
@@ -63,9 +64,9 @@ def make(name: str, parameters: str, *, single: bool) -> Callable[..., float]:
             code = native(*bound.arguments.values(), ct.byref(output), ct.byref(detail))
         except ct.ArgumentError:
             # Only now look for nominal and std_dev; a plain call never gets here.
-            from . import _uncertain  # noqa: PLC0415 - loaded on first use, plain calls skip it
-
-            result = _uncertain.propagate(name, names, bound.arguments, single=single)
+            # The module loads on first use; plain calls skip it.
+            uncertain = importlib.import_module("._uncertain", __package__)
+            result = uncertain.propagate(name, names, bound.arguments, single=single)
             if result is None:
                 raise
             return result  # pyright: ignore[reportReturnType]

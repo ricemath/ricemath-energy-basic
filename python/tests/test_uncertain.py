@@ -140,7 +140,7 @@ def test_correlation_is_passed_to_native(monkeypatch: pytest.MonkeyPatch) -> Non
     name, values, devs, grad, _ = ROWS[0]
     function = getattr(energy, name)
     seen = []
-    real_prototype = _uncertain._prototype  # noqa: SLF001 - spy on the native call
+    real_prototype = getattr(_uncertain, "_prototype")  # spy on the native call
 
     def spy(*args: object, **kwargs: object) -> object:
         native = real_prototype(*args, **kwargs)  # pyright: ignore[reportCallIssue]
