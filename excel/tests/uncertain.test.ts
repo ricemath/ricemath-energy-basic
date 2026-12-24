@@ -25,7 +25,7 @@ const near = (got: unknown, want: number): void => {
   const value = got as number;
   assert.ok(
     Math.abs(value - want) <= Math.max(1e-12, 1e-9 * Math.abs(want)),
-    `${value} vs ${want}`,
+    `${String(value)} vs ${String(want)}`,
   );
 };
 const call = (name: string, args: number[]): Cell[][] =>
@@ -45,7 +45,7 @@ await test("_U functions agree with the reference table", (): void => {
     near(row[1], Number(sd));
     const exact = plainCall(name, numbers(values));
     const want = split ? (exact as number[][])[0]?.[parts.indexOf((label ?? "").slice(20))] : exact;
-    assert.ok(Object.is(row[0], want), `${label}: value bits`);
+    assert.ok(Object.is(row[0], want), `${label ?? ""}: value bits`);
     count += 1;
   }
   assert.ok(count > 30);
