@@ -62,7 +62,7 @@ Use the normal archive unless you have a reason not to. It runs on every process
 
 The archives for a fixed processor level are named `ricemath-energy-basic-capi-<version>-<target>-<level>`.
 They are built with `-C target-feature=-fma`, so no fused multiply-add changes a result bit.
-Each one is replayed against the baseline fixture results before it is packed.
+Each one is replayed against the baseline results before it is packed.
 When the build machine has no x86-64-v4 processor, the archive is built and not run. The release text then says `<target> x86-64-v4: built and not run`.
 
 To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help`. The end of the output lists `x86-64-v3 (supported, searched)` and `x86-64-v4 (supported, searched)` for the levels that the processor has.
