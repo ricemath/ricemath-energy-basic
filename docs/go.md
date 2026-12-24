@@ -190,6 +190,30 @@ field=t_min reason=must be finite
 invalid input t_min: must be finite
 ```
 
+## Optional uncertainty calls
+
+Use this section only when an input has a measured standard deviation. Plain calls do not change: their signatures, errors, result types and result bits stay as shown above. Each in-scope function also has a `...U` form that takes `Measured` inputs and a `...Propagate` form that takes slices and an optional correlation matrix. Both return a `Result` with the value, `StdDev`, the complete `Gradient`, an optional `Warning` and an `Err`.
+
+The plain call and the uncertain call side by side:
+
+```go
+plain, _ := energybasic.BalancePoint(18.0, -100.0, 50.0)
+r, err := energybasic.BalancePointU(
+	energybasic.Exact(18.0), energybasic.Exact(-100.0), energybasic.Measured[float64]{Value: 50, StdDev: 1})
+if err != nil {
+	panic(err)
+}
+fmt.Printf("plain %.10g\nuncertain %.10g +/- %.4g\nsame value: %t\n", plain, r.Value, r.StdDev, plain == r.Value)
+```
+
+```text
+plain 20
+uncertain 20 +/- 0.04
+same value: true
+```
+
+A bad standard deviation returns `*BadStdDevError`, a bad correlation matrix returns `*BadCorrelationError`, and `errors.As` reads both. A warning (`near_limit: input`) appears in `Result.String` and the call error is nil. An output with no finite linear uncertainty has `NaN` for `StdDev` and the gradient, and `Err` is an `*UnavailableError`. The tests in `go/uncertain_parity_test.go` replay `tests/data/uncertain_reference.tsv` and the Rust diagnostics against these functions.
+
 ## cgo package
 
 Import `ricemath.com/energy-basic/cgo` as `energybasiccgo` to obtain the Rust results through the C library. Build the static archive from the repository root before building the Go package:
