@@ -1072,6 +1072,46 @@ The message is `statusName (code N)`, then the field and the reason when they ex
 - **Units:** the package checks and converts no unit. Use one consistent set of units. Stack temperatures must be absolute.
 - **TypeScript:** `energy-basic.d.ts` has the types `Functions`, `TwoNode`, `PowerLawFit`, `DegreeDayRegression`, `VariableBaseFit`, `EnergyBasic` and `EnergyBasicError`.
 
+## Measured inputs and uncertainty
+
+This section is separate from the plain calls above. A plain call takes numbers and returns a number. It does not change.
+
+Each real input of the functions in `docs/uncertainty-scope.md` can also be a record `{ value, stdDev }`. Use the same function name and the same argument order. You can mix records and numbers. A number is an exact input. The function then returns `{ value, stdDev, gradient, warnings }` instead of a number.
+
+```js
+import { load } from '@ricemath/energy-basic';
+
+const m = await load();
+const plain = m.f64.hddMean(5, 15, 18);
+const measured = m.f64.hddMean({ value: 5, stdDev: 0.5 }, 15, { value: 18, stdDev: 0.5 });
+console.log(plain); // prints: 8
+console.log(measured.value, measured.stdDev.toFixed(4)); // prints: 8 0.5590
+console.log(measured.gradient.join(' ')); // prints: -0.5 -0.5 1
+```
+
+- **Plain calls do not change:** the result bits, the errors and the return type are the same as before.
+- **Independent inputs:** the standard deviations are combined as if the inputs are independent. The package does not take a correlation matrix.
+- **Gradient:** `gradient` has the partial derivative of the result for each input, in argument order, also for exact inputs.
+- **Warnings:** when two standard deviations reach a limit of an input, `warnings` has `near_limit: <input>` and `console.warn` prints it. The value is still valid.
+- **Errors:** a negative, infinite or NaN `stdDev` throws `EnergyBasicError` with the field `std_dev`. A result with no finite uncertainty (for example a jump at a seam) throws with status `NO_VALUE`. A function with several outputs gives `null` for an output with no uncertainty and names the reason in `unavailable`.
+- **Uncertain objects:** an `Uncertain` object of RiceMath is rejected. It would lose its correlations. Pass a record instead.
+
+### Correlated inputs
+
+For inputs that are not independent, use the gradient `g` and your covariance matrix `C`. The standard deviation of the result is `sqrt(g C gᵀ)`:
+
+```js
+import { load } from '@ricemath/energy-basic';
+
+const m = await load();
+const r = m.f64.hddMean({ value: 5, stdDev: 0.5 }, 15, { value: 18, stdDev: 0.5 });
+const cov = [[0.25, 0, 0.2], [0, 0, 0], [0.2, 0, 0.25]];
+const g = r.gradient;
+let variance = 0;
+for (let i = 0; i < 3; i += 1) for (let j = 0; j < 3; j += 1) variance += g[i] * cov[i][j] * g[j];
+console.log(Math.sqrt(variance).toFixed(4)); // prints: 0.3354
+```
+
 ## Accuracy
 
 The tests of the repository run the native Rust results through the module, in both precisions. They compare 2526 results for each precision, bit by bit. Each result has the same bits as the Rust library. The largest difference is 0.
