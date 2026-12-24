@@ -1013,6 +1013,22 @@ pub extern "C" fn rm_energybasic_error_kind_name(code: i32) -> *const c_char {
     .as_ptr()
 }
 
+/// Returns the static, nul-terminated meaning of an output note (kind + 256 * (input position + 1)).
+#[unsafe(no_mangle)]
+pub extern "C" fn rm_energybasic_note_text(note: i32) -> *const c_char {
+    if note == 0 {
+        return c"no note".as_ptr();
+    }
+    match note & 255 {
+        1 if note > 0 => {
+            c"near_limit: an input is near a validity limit; the value is still returned"
+        }
+        2 if note > 0 => c"unavailable: value and std_dev are NaN",
+        _ => c"unknown note",
+    }
+    .as_ptr()
+}
+
 /// Returns the static, nul-terminated library version.
 #[unsafe(no_mangle)]
 pub extern "C" fn rm_energybasic_version() -> *const c_char {
