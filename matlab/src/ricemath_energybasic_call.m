@@ -12,9 +12,14 @@ function [value, err] = ricemath_energybasic_call(name, outputs, varargin)
               'iso13790_gain_split', 'rc_network_steady', 'rc_network_time_constants', ...
               'rc_network_step_exact', 'rc_network_step_cn'};
     special = any(strcmp(name, slices));
+    measured = false;
     for index = 1:numel(varargin)
         arg = varargin{index};
         if ~isnumeric(arg) || ~isreal(arg) || issparse(arg)
+            if isstruct(arg) && ~special
+                measured = true;
+                continue
+            end
             error('ricemath:energybasic:invalid_input', 'Expected full real arrays');
         end
         if isa(arg, 'single')
@@ -32,17 +37,7 @@ function [value, err] = ricemath_energybasic_call(name, outputs, varargin)
         change = shape == 1;
         shape(change) = dims(change);
     end
-    for index = 1:numel(varargin)
-        if special
-            varargin{index} = cast(varargin{index}, precision);
-            continue
-        end
-        dims = size(varargin{index});
-        dims(end + 1:numel(shape)) = 1;
-        copies = ones(size(shape));
-        copies(dims == 1) = shape(dims == 1);
-        varargin{index} = repmat(cast(varargin{index}, precision), copies);
-    end
+    varargin = prepare(varargin, special, measured, precision, shape);
     [value, err] = ricemath_energybasic_mex(name, varargin{:});
     if ~isempty(err)
         if strcmp(err.kind_name, 'invalid_input')
@@ -55,5 +50,26 @@ function [value, err] = ricemath_energybasic_call(name, outputs, varargin)
         if outputs < 2
             error(['ricemath:energybasic:', err.kind_name], '%s', err.message);
         end
+    end
+end
+
+function args = prepare(args, special, measured, precision, shape)
+    % PREPARE Cast the arguments, and broadcast them unless they are slices or measured.
+    for index = 1:numel(args)
+        if measured
+            if isnumeric(args{index})
+                args{index} = double(args{index});
+            end
+            continue
+        end
+        if special
+            args{index} = cast(args{index}, precision);
+            continue
+        end
+        dims = size(args{index});
+        dims(end + 1:numel(shape)) = 1;
+        copies = ones(size(shape));
+        copies(dims == 1) = shape(dims == 1);
+        args{index} = repmat(cast(args{index}, precision), copies);
     end
 end

@@ -1076,6 +1076,47 @@ fprintf('%.12g\n', result);
 
 - **Method:** It uses the exact solution of the two linked equations over the step.
 
+## Optional uncertainty calls
+
+Use this section only when an input has a measured standard deviation. Plain calls do not change: their names, argument order, errors, return types and result bits stay as shown above. Each function that takes real numbers and returns one number or a few numbers also accepts a scalar struct with the fields `value` and `std_dev` in place of any number, mixed with plain numbers. The call then returns a struct with `value`, `std_dev`, `gradient` (one row for each output and one column for each input, in argument order) and `unavailable` (a cell with the reason for each output that has no result, or an empty text). The standard deviation is in the unit of the value; for a temperature it is a difference. A struct input must be a scalar: a struct array is refused. Arrays of plain numbers keep their plain meaning and are not mixed with structs.
+
+The plain call and the call with a measured input side by side. The calls treat the inputs as independent. A plain number is an exact input.
+
+```matlab
+plain = ricemath.energybasic.balance_point(18, -100, 50);
+r = ricemath.energybasic.balance_point(18, -100, struct('value', 50, 'std_dev', 1));
+printf('plain %.10g\nmeasured %.10g +/- %.4g\nsame value: %d\n', plain, r.value, r.std_dev, plain == r.value);
+```
+
+```text
+plain 20
+measured 20 +/- 0.04
+same value: 1
+```
+
+If inputs are correlated, use the gradient. The variance is the sum of g(i) g(j) u(i) u(j) rho(i, j) over all pairs. This example gives two inputs a correlation of 0.5:
+
+```matlab
+r = ricemath.energybasic.balance_point(struct('value', 18, 'std_dev', 0.5), ...
+                                       struct('value', -100, 'std_dev', 10), 50);
+g = r.gradient;
+u = [0.5 10];
+rho = 0.5;
+independent = sqrt((g(1) * u(1))^2 + (g(2) * u(2))^2);
+correlated = sqrt(independent^2 + 2 * rho * g(1) * u(1) * g(2) * u(2));
+printf('independent %.6f\nfrom std_dev %.6f\ncorrelated %.6f\n', independent, r.std_dev, correlated);
+```
+
+```text
+independent 0.538516
+from std_dev 0.538516
+correlated 0.435890
+```
+
+A negative, infinite or NaN `std_dev` raises `ricemath:energybasic:invalid_input` and names `std_dev`. A struct array raises the same identifier and says that struct arrays are not supported. When two standard deviations bring an input to a limit or a formula seam, the call returns the full result and warns with the identifier `ricemath:energybasic:near_limit` and the input name. When an output has no finite uncertainty (a jump across a seam), that output is NaN and its reason is in `unavailable`; the other outputs stay normal, and the call raises an error when no output is left.
+
+A RiceMath Uncertain handle that was stored as a plain double cannot be recognized. MATLAB and Octave pass such a handle to the function as an ordinary number, with nothing to tell it from a measurement, so the call treats it as an exact input. Pass a struct with `value` and `std_dev` instead.
+
 ## Errors
 
 A call that fails in the library throws an error. The identifier is `ricemath:energybasic:<kind>`. The kinds are `invalid_input`, `no_value`, `null_pointer`, `panic` and `unknown_error`.

@@ -1,11 +1,17 @@
 /* One translation unit for the generated C bindings. */
 #include "mex.h"
 #include "ricemath_energybasic.h"
+#include "ricemath_energybasic_uncertain.h"
 #include <stdio.h>
 #include <string.h>
 
 typedef int32_t (*Invoke)(const mxArray **, size_t, void *, rm_energybasic_error_detail *);
 typedef struct { const char *name; int count; Invoke wide; Invoke narrow; const char *forms; size_t output; size_t (*output_size)(const mxArray **); } Binding;
+
+typedef int32_t (*UCall)(const double *, const double *, const double *, double *, double *,
+                         int32_t *, double *, rm_energybasic_error_detail *);
+typedef struct { const char *name; size_t inputs; size_t outputs; UCall call; const char *names[8]; } UBinding;
+#define MAX_OUTPUTS 8
 
 static int32_t bad_shape(rm_energybasic_error_detail *d, const char *field)
 {
@@ -14,6 +20,7 @@ static int32_t bad_shape(rm_energybasic_error_detail *d, const char *field)
     return RM_ENERGYBASIC_INVALID_INPUT;
 }
 #include "ricemath_energybasic_mex_table.h"
+#include "ricemath_energybasic_mex_uncertain.h"
 
 static void fail(const char *reason)
 {
@@ -73,6 +80,125 @@ static mxArray *error_detail(int32_t status, const rm_energybasic_error_detail *
     return err;
 }
 
+static int has_record(int count, const mxArray **args)
+{
+    for (int j = 0; j < count; ++j) {
+        if (mxIsStruct(args[j])) { return 1; }
+    }
+    return 0;
+}
+
+static int32_t bad_record(rm_energybasic_error_detail *d, const char *field, const char *reason)
+{
+    (void)snprintf(d->field, sizeof(d->field), "%s", field);
+    (void)snprintf(d->reason, sizeof(d->reason), "%s", reason);
+    return RM_ENERGYBASIC_INVALID_INPUT;
+}
+
+static int real_scalar(const mxArray *arg)
+{
+    return mxIsDouble(arg) && !mxIsComplex(arg) && !mxIsSparse(arg) && mxGetNumberOfElements(arg) == 1;
+}
+
+/* A plain number is exact (std_dev 0); a scalar struct gives value and std_dev. */
+static int32_t read_measured(const mxArray *arg, const char *name, double *pair, rm_energybasic_error_detail *d)
+{
+    pair[1] = 0;
+    if (!mxIsStruct(arg)) {
+        if (!real_scalar(arg)) { return bad_record(d, name, "expected a real scalar number or a measured struct"); }
+        pair[0] = mxGetScalar(arg);
+        return RM_ENERGYBASIC_OK;
+    }
+    if (mxGetNumberOfElements(arg) != 1) {
+        return bad_record(d, name, "struct arrays are not supported; pass a scalar struct with value and std_dev");
+    }
+    const mxArray *value = mxGetField(arg, 0, "value");
+    const mxArray *deviation = mxGetField(arg, 0, "std_dev");
+    if (value == NULL || deviation == NULL) {
+        return bad_record(d, name, "a measured struct needs the fields value and std_dev");
+    }
+    if (!real_scalar(value)) { return bad_record(d, name, "value must be a real double scalar"); }
+    if (!real_scalar(deviation)) { return bad_record(d, "std_dev", "std_dev must be a real double scalar"); }
+    pair[0] = mxGetScalar(value);
+    pair[1] = mxGetScalar(deviation);
+    return RM_ENERGYBASIC_OK;
+}
+
+static void report_notes(const UBinding *u, const int32_t *note, mxArray *unavailable)
+{
+    for (size_t i = 0; i < u->outputs; ++i) {
+        const int32_t kind = note[i] & 255;
+        const int32_t position = (note[i] >> 8) - 1;
+        if (kind == RM_ENERGYBASIC_NOTE_UNAVAILABLE) {
+            mxSetCell(unavailable, (mwIndex)i, mxCreateString(rm_energybasic_note_text(note[i])));
+        } else {
+            mxSetCell(unavailable, (mwIndex)i, mxCreateString(""));
+        }
+        if (kind == RM_ENERGYBASIC_NOTE_NEAR_LIMIT) {
+            mexWarnMsgIdAndTxt("ricemath:energybasic:near_limit", "input %s: %s",
+                               position >= 0 && (size_t)position < u->inputs ? u->names[position] : "none",
+                               rm_energybasic_note_text(note[i]));
+        }
+    }
+}
+
+static mxArray *measured_result(const UBinding *u, const double *out, const double *deviation,
+                                const double *grad, const int32_t *note)
+{
+    const char *fields[] = {"value", "std_dev", "gradient", "unavailable"};
+    mxArray *result = mxCreateStructMatrix(1, 1, 4, fields);
+    mxArray *values = mxCreateDoubleMatrix((mwSize)u->outputs, 1, mxREAL);
+    mxArray *spreads = mxCreateDoubleMatrix((mwSize)u->outputs, 1, mxREAL);
+    mxArray *gradient = mxCreateDoubleMatrix((mwSize)u->outputs, (mwSize)u->inputs, mxREAL);
+    mxArray *unavailable = mxCreateCellMatrix(1, (mwSize)u->outputs);
+    for (size_t i = 0; i < u->outputs; ++i) {
+        mxGetPr(values)[i] = out[i];
+        mxGetPr(spreads)[i] = deviation[i];
+        for (size_t j = 0; j < u->inputs; ++j) {
+            mxGetPr(gradient)[j * u->outputs + i] = grad[i * u->inputs + j];
+        }
+    }
+    report_notes(u, note, unavailable);
+    mxSetField(result, 0, "value", values);
+    mxSetField(result, 0, "std_dev", spreads);
+    mxSetField(result, 0, "gradient", gradient);
+    mxSetField(result, 0, "unavailable", unavailable);
+    return result;
+}
+
+/* Entered only when the numeric path met a struct; all inputs are independent. */
+static mxArray *evaluate_uncertain(const char *name, int count, const mxArray **args, mxArray **err)
+{
+    const size_t bindings_count = sizeof(ubindings) / sizeof(ubindings[0]);
+    const UBinding *u = NULL;
+    for (size_t i = 0; i < bindings_count; ++i) {
+        if (strcmp(name, ubindings[i].name) == 0) { u = &ubindings[i]; }
+    }
+    rm_energybasic_error_detail detail = {0};
+    int32_t status = u == NULL ? bad_record(&detail, "function", "measured structs are not supported by this function")
+                               : RM_ENERGYBASIC_OK;
+    double value[8] = {0};
+    double deviation[8] = {0};
+    for (int j = 0; status == RM_ENERGYBASIC_OK && j < count; ++j) {
+        double pair[2];
+        status = read_measured(args[j], u->names[j], pair, &detail);
+        value[j] = pair[0];
+        deviation[j] = pair[1];
+    }
+    double out[MAX_OUTPUTS];
+    double spread[MAX_OUTPUTS];
+    int32_t note[MAX_OUTPUTS];
+    double grad[MAX_OUTPUTS * 8];
+    if (status == RM_ENERGYBASIC_OK) {
+        status = u->call(value, deviation, NULL, out, spread, note, grad, &detail);
+    }
+    if (status != RM_ENERGYBASIC_OK) {
+        *err = error_detail(status, &detail);
+        return mxCreateDoubleMatrix(0, 0, mxREAL);
+    }
+    return measured_result(u, out, spread, grad, note);
+}
+
 static mxArray *evaluate(const Binding *binding, int count, const mxArray **args, mxArray **err)
 {
     if (count != binding->count) { fail("Wrong input count"); return NULL; }
@@ -87,6 +213,7 @@ static mxArray *evaluate(const Binding *binding, int count, const mxArray **args
             (special ? !valid_form(args[j], binding->forms[j]) :
              (mxGetNumberOfDimensions(args[j]) != dimensions ||
               memcmp(shape, mxGetDimensions(args[j]), (size_t)dimensions * sizeof(*shape)) != 0))) {
+            if (has_record(count, args)) { return evaluate_uncertain(binding->name, count, args, err); }
             fail("Expected matching full real single or double arrays"); return NULL;
         }
     }
