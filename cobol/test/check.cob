@@ -205,6 +205,7 @@
            IF ST NOT = 0
                ADD 1 TO FAILED
                DISPLAY "FAIL: status " ST " for " FN-NAME
+                   " n1 " N1 " a1 " A-VAL(1) " l1 " L1-VAL(1)
            ELSE
                IF DIFF > TOL
                    ADD 1 TO FAILED
