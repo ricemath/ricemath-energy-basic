@@ -135,7 +135,7 @@ static void report_notes(const UBinding *u, const int32_t *note, mxArray *unavai
             mxSetCell(unavailable, (mwIndex)i, mxCreateString(""));
         }
         if (kind == RM_ENERGYBASIC_NOTE_NEAR_LIMIT) {
-            mexWarnMsgIdAndTxt("ricemath:energybasic:near_limit", "near_limit: input %s: %s",
+            mexWarnMsgIdAndTxt("ricemath:energybasic:near_limit", "input %s: %s",
                                position >= 0 && (size_t)position < u->inputs ? u->names[position] : "none",
                                rm_energybasic_note_text(note[i]));
         }
