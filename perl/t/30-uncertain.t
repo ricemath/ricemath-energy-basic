@@ -41,12 +41,15 @@ while ( my $line = <$fh> ) {
     next if $line =~ m{\A\#}xms;
     my ( $name, $values, $spread, $gradient, $sd ) = split /\t/xms, $line;
     next if !Math::RiceMath::EnergyBasic->can($name);
-    my @v = split /,/xms, $values;
-    my @u = split /,/xms, $spread;
-    my @g = split /,/xms, $gradient;
+    my @v     = split /,/xms, $values;
+    my @u     = split /,/xms, $spread;
+    my @g     = split /,/xms, $gradient;
     my $plain = invoke( $name, @v );
     my ( $got, @warn ) = warnings_of(
-        sub { invoke( $name, map { { value => $v[$_], std_dev => $u[$_] } } 0 .. $#v ) } );
+        sub {
+            invoke( $name, map { { value => $v[$_], std_dev => $u[$_] } } 0 .. $#v );
+        }
+    );
     $rows++;
     is( $got->{value}, $plain, "$name value bits equal the plain result" );
     ok( close_to( $got->{std_dev}, $sd ), "$name std_dev matches the reference" )
@@ -59,7 +62,7 @@ while ( my $line = <$fh> ) {
     my @same  = @mixed;
     $same[0] = $v[0];
     $mixed[0]{std_dev} = 0;
-    my ($left) = warnings_of( sub { invoke( $name, @mixed ) } );
+    my ($left)  = warnings_of( sub { invoke( $name, @mixed ) } );
     my ($right) = warnings_of( sub { invoke( $name, @same ) } );
     is( $left, $right, "$name plain number equals zero deviation" );
 }
@@ -70,7 +73,7 @@ ok( $rows > 30, "the table was replayed ($rows rows)" );
 {
     my $r = Math::RiceMath::EnergyBasic::hdd_met_office( { value => 5, std_dev => 0 }, 20, 12 );
     is( $r->{std_dev}, 0, 'all-exact inputs have zero deviation' );
-    is( $r->{value}, Math::RiceMath::EnergyBasic::hdd_met_office( 5, 20, 12 ), 'exact value' );
+    is( $r->{value},   Math::RiceMath::EnergyBasic::hdd_met_office( 5, 20, 12 ), 'exact value' );
 }
 
 # Given invalid deviations, an Uncertain object or an out-of-range input, then the reason is reported.
@@ -81,9 +84,15 @@ ok( $rows > 30, "the table was replayed ($rows rows)" );
         like( "$e", qr{std_dev}xms, "std_dev $bad is rejected by name" );
     }
     my $object = bless { value => 5 }, 'Math::RiceMath::Uncertain';
-    like( dies { $f->( $object, 20, 12 ) }, qr{correlation}xms, 'Uncertain object explains correlation loss' );
-    like( dies { Math::RiceMath::EnergyBasic::rc1_time_constant( { value => -1, std_dev => 0.1 }, 2 ) },
-        qr{\br\b}xms, 'out-of-range nominal input names the input' );
+    like( dies { $f->( $object, 20, 12 ) },
+        qr{correlation}xms, 'Uncertain object explains correlation loss' );
+    like(
+        dies {
+            Math::RiceMath::EnergyBasic::rc1_time_constant( { value => -1, std_dev => 0.1 }, 2 )
+        },
+        qr{\br\b}xms,
+        'out-of-range nominal input names the input'
+    );
 }
 
 # Given a valid nominal value with two deviations beyond its range, then carp reports near_limit and the input.
@@ -101,7 +110,8 @@ ok( $rows > 30, "the table was replayed ($rows rows)" );
 {
     my ( $r, @warn ) = warnings_of(
         sub {
-            Math::RiceMath::EnergyBasic::hdd_single_triangle( 2, 12, { value => 2.05, std_dev => 0.1 } );
+            Math::RiceMath::EnergyBasic::hdd_single_triangle( 2, 12,
+                { value => 2.05, std_dev => 0.1 } );
         }
     );
     ok( $r->{std_dev} > 0, 'corner keeps a positive deviation' );
@@ -118,5 +128,9 @@ ok( $rows > 30, "the table was replayed ($rows rows)" );
 
 # Given plain numbers, then the plain path is unchanged and bad records are not read there.
 is( Math::RiceMath::EnergyBasic::hdd_met_office( 5, 20, 15.5 ), 4.125, 'plain call unchanged' );
-like( dies { Math::RiceMath::EnergyBasic::hdd_met_office( 5, 20 ) }, qr{argument\ count}xms, 'plain arity error' );
+like(
+    dies { Math::RiceMath::EnergyBasic::hdd_met_office( 5, 20 ) },
+    qr{argument\ count}xms,
+    'plain arity error'
+);
 done_testing;

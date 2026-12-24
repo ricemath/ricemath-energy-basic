@@ -97,7 +97,9 @@ for my $row (@table) {
             if ($with_records) {
                 for my $arg (@_) {
                     next if !ref $arg;
-                    $records //= Math::RiceMath::EnergyBasic::FFI::make_measured( $name, $args, $single, $bound );
+                    $records
+                        //= Math::RiceMath::EnergyBasic::FFI::make_measured( $name, $args, $single,
+                        $bound );
                     return $records->(@_);
                 }
             }

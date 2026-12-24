@@ -1,7 +1,7 @@
 package Math::RiceMath::EnergyBasic::FFI;
 use strict;
 use warnings;
-use Carp qw(croak carp);
+use Carp         qw(croak carp);
 use Scalar::Util ();
 our @CARP_NOT = ('Math::RiceMath::EnergyBasic');
 use FFI::Platypus;
@@ -271,6 +271,7 @@ sub make_function {
         return { map { $_ => $fit ? $out->$_ : shift @out } @fields };
     };
 }
+
 sub invalid_input {
     my ( $field, $reason ) = @_;
     croak bless {
@@ -295,7 +296,7 @@ sub measured_pair {
     invalid_input( $arg, 'must be a number or a { value => ..., std_dev => ... } record' )
         if defined $kind || ref $item ne 'HASH';
     my ( $value, $spread ) = @{$item}{qw(value std_dev)};
-    invalid_input( $arg, 'record needs a scalar value' ) if !defined $value  || ref $value;
+    invalid_input( $arg,      'record needs a scalar value' ) if !defined $value || ref $value;
     invalid_input( 'std_dev', "record of $arg needs a scalar std_dev" )
         if !defined $spread || ref $spread;
     return ( $value, $spread );
@@ -326,12 +327,17 @@ sub make_measured {
         my ( $out, $std, $note, @grad ) = ( 0, 0, 0, (0) x $count );
         my @value_copy  = @value;
         my @spread_copy = @spread;
-        my $code = $function->call( \@value_copy, \@spread_copy, undef, \$out, \$std, \$note, \@grad,
+        my $code
+            = $function->call( \@value_copy, \@spread_copy, undef, \$out, \$std, \$note, \@grad,
             $detail );
         Math::RiceMath::EnergyBasic::Error->throw($detail) if $code;
         croak bless {
-            status => 2, kind => 2, kind_name => 'no_value', field => $name,
-            reason => 'no finite uncertainty', position => undef
+            status    => 2,
+            kind      => 2,
+            kind_name => 'no_value',
+            field     => $name,
+            reason    => 'no finite uncertainty',
+            position  => undef
             },
             'Math::RiceMath::EnergyBasic::Error::NoValue'
             if ( $note & 255 ) == 2;
