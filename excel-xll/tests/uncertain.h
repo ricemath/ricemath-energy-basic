@@ -51,7 +51,7 @@ static void uncertain_cells(HMODULE dll, const MeasuredRow *row, const double *i
     const XLOPER12 *plain = address == NULL ? NULL : invoke_plain(address, input, n);
     check(plain != NULL && plain->xltype == xltypeNum && bits(plain->val.num) == bits(cells[0].val.num), "_U value has the bits of the plain call");
 }
-static void uncertain_row(HMODULE dll, const MeasuredRow *row, char *values_text, char *sds_text, double want_sd) {
+static void uncertain_row(HMODULE dll, const MeasuredRow *row, const char *values_text, const char *sds_text, double want_sd) {
     double input[16] = {0}; double spread[8] = {0};
     size_t n = parse_list(values_text, input);
     int same = n == row->n && parse_list(sds_text, spread) == n;
