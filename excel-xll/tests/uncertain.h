@@ -1,0 +1,83 @@
+/* Included by harness.c so the _U functions run in the existing gate. */
+static const XLOPER12 *invoke_measured(FARPROC address, const double *a, size_t n) {
+    switch (n) {
+        case 2: { typedef XLOPER12 *(*Function)(double, double, double, double); Function function = NULL; memcpy((void *)&function, (const void *)&address, sizeof function); return function(a[0], a[1], a[2], a[3]); }
+        case 3: { typedef XLOPER12 *(*Function)(double, double, double, double, double, double); Function function = NULL; memcpy((void *)&function, (const void *)&address, sizeof function); return function(a[0], a[1], a[2], a[3], a[4], a[5]); }
+        case 4: { typedef XLOPER12 *(*Function)(double, double, double, double, double, double, double, double); Function function = NULL; memcpy((void *)&function, (const void *)&address, sizeof function); return function(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7]); }
+        case 5: { typedef XLOPER12 *(*Function)(double, double, double, double, double, double, double, double, double, double); Function function = NULL; memcpy((void *)&function, (const void *)&address, sizeof function); return function(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9]); }
+        case 6: { typedef XLOPER12 *(*Function)(double, double, double, double, double, double, double, double, double, double, double, double); Function function = NULL; memcpy((void *)&function, (const void *)&address, sizeof function); return function(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11]); }
+        case 7: { typedef XLOPER12 *(*Function)(double, double, double, double, double, double, double, double, double, double, double, double, double, double); Function function = NULL; memcpy((void *)&function, (const void *)&address, sizeof function); return function(a[0], a[1], a[2], a[3], a[4], a[5], a[6], a[7], a[8], a[9], a[10], a[11], a[12], a[13]); }
+        default: return NULL;
+    }
+}
+typedef struct { const char *fn; size_t n; } MeasuredRow;
+static const MeasuredRow measured_rows[] = {
+#define UDFU(fn, id, n, k, names, help) {#fn, n},
+#include "udf_u_list.h"
+#undef UDFU
+};
+static size_t parse_list(char *text, double *out) {
+    size_t count = 0;
+    for (char *word = text; *word != '\0' && count < 8; ) {
+        char *end = NULL; out[count++] = strtod(word, &end);
+        word = *end == ',' ? end + 1 : end;
+        if (end == word && *end != '\0') { break; }
+    }
+    return count;
+}
+static int close_enough(double got, double want) {
+    double scale = want < 0 ? -want : want; double limit = 1e-9 * scale > 1e-12 ? 1e-9 * scale : 1e-12;
+    double diff = got - want; return (diff < 0 ? -diff : diff) <= limit;
+}
+static void uncertain_row(HMODULE dll, const MeasuredRow *row, char *values_text, char *sds_text, double want_sd) {
+    double input[16] = {0}; double spread[8] = {0};
+    size_t n = parse_list(values_text, input);
+    check(n == row->n && parse_list(sds_text, spread) == n, "reference row width");
+    if (n != row->n) { return; }
+    for (size_t idx = 0; idx < n; ++idx) { input[n + idx] = spread[idx]; }
+    char symbol[96];
+    (void)snprintf(symbol, sizeof symbol, "xll_%s_u", row->fn);
+    FARPROC address = GetProcAddress(dll, symbol);
+    check(address != NULL, "_U export");
+    if (address == NULL) { return; }
+    const XLOPER12 *actual = invoke_measured(address, input, n);
+    check(actual != NULL && actual->xltype == xltypeMulti && actual->val.array.rows == 1 && actual->val.array.columns == 3, "_U result row");
+    if (actual == NULL || actual->xltype != xltypeMulti) { return; }
+    const XLOPER12 *cells = actual->val.array.lparray;
+    check(cells[0].xltype == xltypeNum && cells[1].xltype == xltypeNum && cells[2].xltype == xltypeStr, "_U cell types");
+    check(close_enough(cells[1].val.num, want_sd), "_U std_dev equals the reference");
+    (void)snprintf(symbol, sizeof symbol, "xll_%s", row->fn);
+    address = GetProcAddress(dll, symbol);
+    const XLOPER12 *plain = address == NULL ? NULL : (n == 2 ? invoke_scalar2 : n == 3 ? invoke_scalar3 : n == 4 ? invoke_scalar4 : n == 5 ? invoke_scalar5 : n == 6 ? invoke_scalar6 : invoke_scalar7)(address, input, n);
+    check(plain != NULL && plain->xltype == xltypeNum && bits(plain->val.num) == bits(cells[0].val.num), "_U value has the bits of the plain call");
+}
+static void uncertain_check(HMODULE dll) {
+    FILE *file = fopen("tests/data/uncertain_reference.tsv", "r");
+    check(file != NULL, "open uncertain_reference.tsv");
+    unsigned compared = 0;
+    char line[4096];
+    while (file != NULL && fgets(line, sizeof line, file) != NULL) {
+        char *fields[5]; size_t count = 0;
+        if (line[0] == '#') { continue; }
+        for (char *at = line; count < 5; ++at) {
+            if (count == 0 || at[-1] == '\0') { fields[count++] = at; }
+            while (*at != '\0' && *at != '\t' && *at != '\n') { ++at; }
+            if (*at == '\0') { break; }
+            *at = '\0';
+        }
+        if (count != 5) { continue; }
+        for (size_t idx = 0; idx < sizeof measured_rows / sizeof measured_rows[0]; ++idx) {
+            if (strcmp(fields[0], measured_rows[idx].fn) == 0) { uncertain_row(dll, &measured_rows[idx], fields[1], fields[2], strtod(fields[4], NULL)); ++compared; }
+        }
+    }
+    if (file != NULL) { (void)fclose(file); }
+    check(compared > 20, "reference rows compared");
+    FARPROC address = GetProcAddress(dll, "xll_hdd_mean_u");
+    const double bad[6] = {5, 15, 18, -1, 0, 0};
+    const XLOPER12 *refused = address == NULL ? NULL : invoke_measured(address, bad, 3);
+    check(refused != NULL && refused->xltype == xltypeErr && refused->val.err == xlerrNum, "negative std_dev gives #NUM!");
+    address = GetProcAddress(dll, "xll_air_changes_per_hour_u");
+    const double limit[4] = {0.05, 1, 0, 0.6};
+    const XLOPER12 *warned = address == NULL ? NULL : invoke_measured(address, limit, 2);
+    check(warned != NULL && warned->xltype == xltypeMulti && equals(&warned->val.array.lparray[2], "near_limit: volume"), "near_limit note names the input");
+}
