@@ -2762,3 +2762,45 @@ error code=257 kind=1 name=invalid_input position=0 field=c_air reason=must be f
 ## Optional uncertainty header
 
 `capi/include/ricemath_energybasic_uncertain.h` is optional; the plain header is unchanged. It defines `rm_measured`, `rm_measured_out`, `rm_measured_f32` and `rm_measured_out_f32`, each under its own guard (`RM_MEASURED_DEFINED` and the like), so headers of several libraries can be included in any order. Read `note` of an output as follows: 0 is nothing to report; otherwise `note = kind + 256 * (input position + 1)`. Kind 1 is `near_limit`; kind 2 is `unavailable` (value and std_dev are NaN). Kind alone is a seam with no named input. A call with a note returns status 0. `rm_energybasic_note_text(note)` returns static text.
+
+## Numbers with an uncertainty
+
+Every function that takes real numbers and returns a number or a small record has a measured form. Include `ricemath_energybasic_uncertain.h` after the plain header. The plain calls above do not change.
+
+- `rm_energybasic_<name>_u` (double) and `rm_energybasic_<name>_f32_u` (float) take each real input as an `rm_measured` (value, then std_dev) in the plain order, then `out`, then `detail` last. For a function with several outputs, `out` points to an array of `rm_measured_out`.
+- `std_dev` is in the unit of the input; a negative, infinite or NaN `std_dev` is an error that names `std_dev`. On any error the memory at `out` is not changed.
+- Reading `note` of an output: 0 is nothing to report. Otherwise `note = kind + 256 * (input position + 1)`. Kind 1 is `near_limit` (an input is within 2 standard deviations of a limit; the value is valid and status is 0). Kind 2 is `unavailable` (value and std_dev are NaN). `rm_energybasic_note_text(note)` gives the text.
+- The lower-level form `rm_energybasic_<name>_propagate` (and `_f32`) takes flat arrays and an optional correlation matrix, and can return the full gradient.
+
+The example calls the plain function, the measured function and the propagation function with the same inputs.
+
+```c
+#include <stdio.h>
+#include "ricemath_energybasic.h"
+#include "ricemath_energybasic_uncertain.h"
+
+int main(void) {
+    double plain = 0.0;
+    rm_measured_out m = {0.0, 0.0, 0};
+    const double v[3] = {21.0, 600.0, 200.0};
+    const double s[3] = {0.5, 30.0, 5.0};
+    double out = 0.0;
+    double out_sd = 0.0;
+    double grad[3];
+    int32_t note = 0;
+    rm_energybasic_balance_point(21.0, 600.0, 200.0, &plain, NULL);
+    printf("plain %.6f\n", plain);
+    rm_energybasic_balance_point_u((rm_measured){21.0, 0.5}, (rm_measured){600.0, 30.0},
+                                   (rm_measured){200.0, 5.0}, &m, NULL);
+    printf("measured %.6f +/- %.6f note %d\n", m.value, m.std_dev, (int)m.note);
+    rm_energybasic_balance_point_propagate(v, s, NULL, &out, &out_sd, &note, grad, NULL);
+    printf("propagate %.6f +/- %.6f d/dt_set %.6f\n", out, out_sd, grad[0]);
+    return 0;
+}
+```
+
+```text
+plain 18.000000
+measured 18.000000 +/- 0.527376 note 0
+propagate 18.000000 +/- 0.527376 d/dt_set 1.000000
+```
