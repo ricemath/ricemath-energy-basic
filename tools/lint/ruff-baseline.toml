@@ -2,3 +2,4 @@ extend = "ruff.toml"
 
 [lint.extend-per-file-ignores]
 "tools/gen_fortran_uncertain.py" = ["ANN201", "D103", "D401", "E501", "PERF401"]
+"tools/gen_cobol_uncertain.py" = ["ANN001", "ANN201", "D103", "E501", "EM102", "Q003", "TRY003"]
