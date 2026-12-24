@@ -18,7 +18,7 @@ The XLL binds the f64 C library; it does not implement the formulas again.
 
 ## Functions
 
-These are all 36 registered UDFs. Arguments appear in call order. The C column
+These are all 36 registered plain UDFs. Arguments appear in call order. The C column
 names the calculation called by the exported `xll_<function>` wrapper; see the
 [C API guide](c-api.md) for validation and C output/detail arguments.
 
@@ -76,6 +76,44 @@ minimum/maximum pair per row. The fit takes matching pressure and flow ranges.
 `net` has five values in order: c_air, c_mass (J/K), g_air_out, g_air_mass,
 g_mass_out (W/K). Set g_mass_out to zero for a 2R2C network. `state` has air,
 mass temperatures in that order. Multi-value results occupy one horizontal row.
+
+## Uncertainty
+
+The functions above are the plain calls and do not change. Beside each function that takes numbers there is a function with `_U` at the end of its name. The name is different because a cell holds one number. The arguments are the inputs in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0. The result is a row of three cells: value, std_dev and note. The value has the same bits as the plain call. The note cell is empty, or it has the text `near_limit: <input>`. An output that is not available has `#N/A` in the first two cells and the reason in the note cell. A refused call, such as a negative standard deviation, shows `#NUM!`. An XLL error cell cannot hold text, so the reason is not shown; use the Office add-in when the hover text is needed. See the section Uncertainty of the [Excel](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/excel.md) page for a plain and an uncertain formula side by side. Existing formulas do not change.
+
+These are the 29 registered `_U` UDFs. The C column names the propagating calculation.
+
+| Excel name | Arguments | C function | Result |
+|---|---|---|---|
+| `ENERGYBASIC.BALANCE_POINT_U` | t_set, gains, ua, then t_set_sd, gains_sd, ua_sd | `rm_energybasic_balance_point_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.DEGREE_DAY_ENERGY_U` | ua, degree_days, efficiency, then ua_sd, degree_days_sd, efficiency_sd | `rm_energybasic_degree_day_energy_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.UA_FROM_ENERGY_U` | energy, degree_days, efficiency, then energy_sd, degree_days_sd, efficiency_sd | `rm_energybasic_ua_from_energy_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.HDD_MEAN_U` | t_min, t_max, base, then t_min_sd, t_max_sd, base_sd | `rm_energybasic_hdd_mean_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.CDD_MEAN_U` | t_min, t_max, base, then t_min_sd, t_max_sd, base_sd | `rm_energybasic_cdd_mean_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.HDD_MET_OFFICE_U` | t_min, t_max, base, then t_min_sd, t_max_sd, base_sd | `rm_energybasic_hdd_met_office_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.CDD_MET_OFFICE_U` | t_min, t_max, base, then t_min_sd, t_max_sd, base_sd | `rm_energybasic_cdd_met_office_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.SHERMAN_GRIMSRUD_FLOW_U` | ela, dt, wind, c_stack, c_wind, then ela_sd, dt_sd, wind_sd, c_stack_sd, c_wind_sd | `rm_energybasic_sherman_grimsrud_flow_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.ENHANCED_FLOW_U` | c, n, dt, wind, c_stack, c_wind, shelter, then c_sd, n_sd, dt_sd, wind_sd, c_stack_sd, c_wind_sd, shelter_sd | `rm_energybasic_enhanced_flow_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.AIR_CHANGES_PER_HOUR_U` | flow, volume, then flow_sd, volume_sd | `rm_energybasic_air_changes_per_hour_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.HDD_MONTHLY_ERBS_U` | t_mean, sigma, base, days, then t_mean_sd, sigma_sd, base_sd, days_sd | `rm_energybasic_hdd_monthly_erbs_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.CDD_MONTHLY_ERBS_U` | t_mean, sigma, base, days, then t_mean_sd, sigma_sd, base_sd, days_sd | `rm_energybasic_cdd_monthly_erbs_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.STACK_PRESSURE_U` | rho_out, g, height, t_in, t_out, then rho_out_sd, g_sd, height_sd, t_in_sd, t_out_sd | `rm_energybasic_stack_pressure_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.WIND_PRESSURE_U` | rho, cp, speed, then rho_sd, cp_sd, speed_sd | `rm_energybasic_wind_pressure_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.POWER_LAW_FLOW_U` | c, n, dp, then c_sd, n_sd, dp_sd | `rm_energybasic_power_law_flow_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.LEAKAGE_AREA_U` | c, n, dp_ref, rho, cd, then c_sd, n_sd, dp_ref_sd, rho_sd, cd_sd | `rm_energybasic_leakage_area_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.SUPERPOSE_FLOWS_U` | q_stack, q_wind, n, b, then q_stack_sd, q_wind_sd, n_sd, b_sd | `rm_energybasic_superpose_flows_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.RC1_TIME_CONSTANT_U` | r, c, then r_sd, c_sd | `rm_energybasic_rc1_time_constant_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.RC1_STEADY_U` | r, t_out, q, then r_sd, t_out_sd, q_sd | `rm_energybasic_rc1_steady_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.RC1_STEP_U` | r, c, dt, t0, t_out, q, then r_sd, c_sd, dt_sd, t0_sd, t_out_sd, q_sd | `rm_energybasic_rc1_step_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.RC1_HEAT_FOR_SETPOINT_U` | r, c, dt, t0, t_out, t_set, then r_sd, c_sd, dt_sd, t0_sd, t_out_sd, t_set_sd | `rm_energybasic_rc1_heat_for_setpoint_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.HDD_SINGLE_SINE_U` | t_min, t_max, base, then t_min_sd, t_max_sd, base_sd | `rm_energybasic_hdd_single_sine_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.CDD_SINGLE_SINE_U` | t_min, t_max, base, then t_min_sd, t_max_sd, base_sd | `rm_energybasic_cdd_single_sine_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.HDD_DOUBLE_SINE_U` | t_min, t_max, t_min_next, base, then t_min_sd, t_max_sd, t_min_next_sd, base_sd | `rm_energybasic_hdd_double_sine_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.CDD_DOUBLE_SINE_U` | t_min, t_max, t_min_next, base, then t_min_sd, t_max_sd, t_min_next_sd, base_sd | `rm_energybasic_cdd_double_sine_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.CDD_SINGLE_SINE_HORIZONTAL_U` | t_min, t_max, base, upper, then t_min_sd, t_max_sd, base_sd, upper_sd | `rm_energybasic_cdd_single_sine_horizontal_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.CDD_SINGLE_SINE_VERTICAL_U` | t_min, t_max, base, upper, then t_min_sd, t_max_sd, base_sd, upper_sd | `rm_energybasic_cdd_single_sine_vertical_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.CDD_DOUBLE_SINE_HORIZONTAL_U` | t_min, t_max, t_min_next, base, upper, then t_min_sd, t_max_sd, t_min_next_sd, base_sd, upper_sd | `rm_energybasic_cdd_double_sine_horizontal_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.CDD_DOUBLE_SINE_VERTICAL_U` | t_min, t_max, t_min_next, base, upper, then t_min_sd, t_max_sd, t_min_next_sd, base_sd, upper_sd | `rm_energybasic_cdd_double_sine_vertical_propagate` | Row: value, std_dev, note |
 
 ## Errors
 
