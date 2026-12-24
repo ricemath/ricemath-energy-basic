@@ -115,4 +115,78 @@ is
           (Energy * Efficiency / (Real (C24) * Degree_Days), Why_Ua'Access);
    end Ua_From_Energy;
 
+   --  Measured calls. The nominal call is the plain call, so the value and
+   --  the nominal errors are those of the plain function.
+
+   function Balance_Point
+     (T_Set, Gains, Ua : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result
+   is
+      Plain : constant Result :=
+        Balance_Point (T_Set.Value, Gains.Value, Ua.Value);
+      G     : U.Real_Array (1 .. 3) := [others => 0.0];
+   begin
+      if Plain.Error.Kind = Ok then
+         G := [1.0, -1.0 / Ua.Value, Gains.Value / (Ua.Value * Ua.Value)];
+      end if;
+      return
+        U.Propagate
+          (Plain.Value, Plain.Error, [T_Set.Value, Gains.Value, Ua.Value],
+           [T_Set.Std_Dev, Gains.Std_Dev, Ua.Std_Dev], G, Corr,
+           [U.Unbounded, U.Unbounded, U.Above_Zero],
+           [Name_T_Set'Access, Name_Gains'Access, Name_Ua'Access]);
+   end Balance_Point;
+
+   function Degree_Day_Energy
+     (Ua, Degree_Days, Efficiency : U.Measured;
+      Corr                        : U.Real_Array := U.No_Corr)
+      return U.Measured_Result
+   is
+      Plain : constant Result :=
+        Degree_Day_Energy (Ua.Value, Degree_Days.Value, Efficiency.Value);
+      G     : U.Real_Array (1 .. 3) := [others => 0.0];
+   begin
+      if Plain.Error.Kind = Ok then
+         G :=
+           [Real (C24) * Degree_Days.Value / Efficiency.Value,
+            Real (C24) * Ua.Value / Efficiency.Value,
+            -(Real (C24) * Ua.Value * Degree_Days.Value
+              / (Efficiency.Value * Efficiency.Value))];
+      end if;
+      return
+        U.Propagate
+          (Plain.Value, Plain.Error,
+           [Ua.Value, Degree_Days.Value, Efficiency.Value],
+           [Ua.Std_Dev, Degree_Days.Std_Dev, Efficiency.Std_Dev], G, Corr,
+           [U.At_Least_Zero, U.At_Least_Zero, U.Above_Zero],
+           [Name_Ua'Access, Name_Degree_Days'Access,
+            Name_Efficiency'Access]);
+   end Degree_Day_Energy;
+
+   function Ua_From_Energy
+     (Energy, Degree_Days, Efficiency : U.Measured;
+      Corr                            : U.Real_Array := U.No_Corr)
+      return U.Measured_Result
+   is
+      Plain : constant Result :=
+        Ua_From_Energy (Energy.Value, Degree_Days.Value, Efficiency.Value);
+      G     : U.Real_Array (1 .. 3) := [others => 0.0];
+   begin
+      if Plain.Error.Kind = Ok then
+         G :=
+           [Efficiency.Value / (Real (C24) * Degree_Days.Value),
+            -(Energy.Value * Efficiency.Value
+              / (Real (C24) * Degree_Days.Value * Degree_Days.Value)),
+            Energy.Value / (Real (C24) * Degree_Days.Value)];
+      end if;
+      return
+        U.Propagate
+          (Plain.Value, Plain.Error,
+           [Energy.Value, Degree_Days.Value, Efficiency.Value],
+           [Energy.Std_Dev, Degree_Days.Std_Dev, Efficiency.Std_Dev], G,
+           Corr, [U.At_Least_Zero, U.Above_Zero, U.Above_Zero],
+           [Name_Energy'Access, Name_Degree_Days'Access,
+            Name_Efficiency'Access]);
+   end Ua_From_Energy;
+
 end Ricemath_Energy_Basic.Generic_Balance;
