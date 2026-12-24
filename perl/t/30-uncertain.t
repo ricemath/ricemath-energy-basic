@@ -35,8 +35,10 @@ sub warnings_of {
 }
 
 open my $fh, '<', $table or croak "Cannot read $table: $!";
+my @lines = <$fh>;
+close $fh or croak 'Cannot close table';
 my $rows = 0;
-while ( my $line = <$fh> ) {
+for my $line (@lines) {
     chomp $line;
     next if $line =~ m{\A\#}xms;
     my ( $name, $values, $spread, $gradient, $sd ) = split /\t/xms, $line;
@@ -62,11 +64,10 @@ while ( my $line = <$fh> ) {
     my @same  = @mixed;
     $same[0] = $v[0];
     $mixed[0]{std_dev} = 0;
-    my ($left)  = warnings_of( sub { invoke( $name, @mixed ) } );
-    my ($right) = warnings_of( sub { invoke( $name, @same ) } );
-    is( $left, $right, "$name plain number equals zero deviation" );
+    my ($with_zero)  = warnings_of( sub { invoke( $name, @mixed ) } );
+    my ($with_plain) = warnings_of( sub { invoke( $name, @same ) } );
+    is( $with_zero, $with_plain, "$name plain number equals zero deviation" );
 }
-close $fh or croak 'Cannot close table';
 ok( $rows > 30, "the table was replayed ($rows rows)" );
 
 # Given all-exact records, then std_dev is zero.
@@ -134,3 +135,4 @@ like(
     'plain arity error'
 );
 done_testing;
+1;
