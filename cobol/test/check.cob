@@ -137,7 +137,7 @@
            END-PERFORM
            MOVE SPACES TO LIST-1 LIST-2
            MOVE 0 TO N1 N2
-           IF C-LIST(1:1) NOT = "-"
+           IF NOT (C-LIST(1:1) = "-" AND C-LIST(2:1) = SPACE)
                UNSTRING C-LIST DELIMITED BY "|" INTO LIST-1 LIST-2
                END-UNSTRING
                MOVE LIST-1 TO W-TEXT
@@ -205,7 +205,6 @@
            IF ST NOT = 0
                ADD 1 TO FAILED
                DISPLAY "FAIL: status " ST " for " FN-NAME
-                   " n1 " N1 " a1 " A-VAL(1) " l1 " L1-VAL(1)
            ELSE
                IF DIFF > TOL
                    ADD 1 TO FAILED
