@@ -110,6 +110,21 @@ g_mass_out (W/K). Set g_mass_out to zero for a 2R2C network. `state` has air,
 mass temperatures in that order. Multi-value results occupy one horizontal row, except the series results (`RC1_SIMULATE`, `RC1_HEAT_FOR_SETPOINTS`, `TEMPERATURE_BINS`, `STACK_FLOWS`), which occupy one column, and `TWO_NODE_SIMULATE`, which has one row per step. A one-value result is a plain number. A result of more than 4096 cells gives #VALUE!.
 An RC network has 1 to 8 nodes: `capacitance` and `g_out` have n cells and `g` has n by n cells, symmetric with a zero diagonal. `building` has six cells and `input` five cells, in the order of the table. Series ranges have equal nonzero lengths. A wrong range size, a text cell or an invalid number gives #NUM!. The 5R1C and network functions are in the Excel add-in under the names `FIVE_R1C_*` and `RC_NETWORK_*`.
 
+## Range functions added
+
+The XLL has 21 more functions that take ranges: `ACH_FROM_DECAY_SERIES`, `BIN_ENERGY`, `DEGREE_DAYS_FROM_BINS`, `DEGREE_DAY_REGRESSION`, `VARIABLE_BASE_FIT`, `DEGREE_DAYS_HITCHIN_MONTHS`, `NEUTRAL_LEVEL`, `STACK_FLOWS`, `RC1_SIMULATE`, `RC1_HEAT_FOR_SETPOINTS`, `TWO_NODE_SIMULATE`, `TEMPERATURE_BINS`, `ISO13790_5R1C_STEP_CN`, `ISO13790_5R1C_STEP_EXACT`, `ISO13790_5R1C_DEMAND_CN`, `ISO13790_GAIN_SPLIT`, `RC_NETWORK_STEADY`, `RC_NETWORK_TIME_CONSTANTS`, `RC_NETWORK_STEP_CN` and `RC_NETWORK_STEP_EXACT`. Units are in the function table. A range that has a text cell, a wrong size or an invalid number gives `#NUM!`, as does any input that the C function rejects. Excel cannot pass a callback across the C call, so none is used. An RC network has at most 8 nodes. The harness replays every row of the reference files for these functions and compares the result bits with the C library. It also tests one invalid input for each function that the reference rows do not reject. Example, with the real output of the C function behind it:
+
+```text
+=ENERGYBASIC.DEGREE_DAYS_FROM_BINS({10;20},{24;24},18,0)
+8
+=ENERGYBASIC.TEMPERATURE_BINS({-1;1;9},0,1,{0;0})
+{1;2}   (a column)
+=ENERGYBASIC.RC_NETWORK_STEADY({1000000;2000000},{10;0},{0,5;5,0},0,{100;0})
+{10,10}   (a row)
+=ENERGYBASIC.RC_NETWORK_STEADY({-1;2000000},{10;0},{0,5;5,0},0,{100;0})
+#NUM!
+```
+
 ## Uncertainty
 
 The functions above are the plain calls and do not change. Beside each function that takes numbers there is a function with `_U` at the end of its name. The name is different because a cell holds one number. The arguments are the inputs in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0. The result is a row of three cells: value, std_dev and note. The value has the same bits as the plain call. The note cell is empty, or it has the text `near_limit: <input>`. An output that is not available has `#N/A` in the first two cells and the reason in the note cell. A refused call, such as a negative standard deviation, shows `#NUM!`. An XLL error cell cannot hold text, so the reason is not shown; use the Office add-in when the hover text is needed. See the section Uncertainty of the [Excel](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/excel.md) page for a plain and an uncertain formula side by side. Existing formulas do not change.

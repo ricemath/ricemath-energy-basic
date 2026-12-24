@@ -633,3 +633,9 @@ Nonnegative inputs and positive denominators warn at zero; concentration differe
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-energy-basic/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-energy-basic/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## New in the language folders
+
+The R and Perl folders now have `iso13790_5r1c_demand_cn`, `iso13790_5r1c_step_cn`, `iso13790_5r1c_step_exact`, `iso13790_gain_split`, `rc_network_steady`, `rc_network_step_cn`, `rc_network_step_exact` and `rc_network_time_constants`. The Excel add-in has the three 5R1C functions as `FIVE_R1C_STEP_CN`, `FIVE_R1C_STEP_EXACT` and `FIVE_R1C_DEMAND_CN`. The Excel XLL has 21 more range functions (see `docs/excel-xll.md`): the tracer series, bin, regression, Hitchin month, neutral level, stack flow, series, two-node, 5R1C and RC network functions. Some functions of the XLL list in the work text were already there in the XLL under the same name: the tracer, triangle, Hitchin month and wind functions.
+
+Example (XLL, units in `docs/excel-xll.md`): `=ENERGYBASIC.DEGREE_DAYS_FROM_BINS({10;20},{24;24},18,0)` gives `8` temperature-days. Invalid input, for example a negative capacity in `ENERGYBASIC.RC_NETWORK_STEADY`, gives `#NUM!`.
