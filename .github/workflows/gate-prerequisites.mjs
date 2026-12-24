@@ -7,7 +7,7 @@ import test, { after } from 'node:test';
 
 const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
 const tools = (
-  'aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint ' +
+  'aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports golangci-lint ' +
   'mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove R Rscript ' +
   'python3 qemu-aarch64-static ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'
 ).split(' ');
