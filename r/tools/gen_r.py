@@ -95,6 +95,36 @@ def parse_params(text: str) -> list[Param]:
     return parse_plain(text)
 
 
+STRUCT_ROLES = (
+    ("two_node", "net"),
+    ("five_r_one_c_state", "bstate"),
+    ("five_r_one_c_input", "binput"),
+    ("five_r_one_c", "building"),
+)
+
+
+def struct_role(ctype: str) -> str | None:
+    """Return the record role of a C type, or None."""
+    return next((role for key, role in STRUCT_ROLES if key in ctype), None)
+
+
+def plain_param(
+    ctype: str, name: str, const: bool, pointer: bool, size: int | None, sized: bool
+) -> Param:
+    """Return the parameter for one declaration; `sized` has a length after it."""
+    role = struct_role(ctype)
+    if role:
+        return Param(role, ctype, name)
+    if sized and (pointer or size):
+        width = 2 if size else WIDTHS.get(name, 1)
+        return Param("array" if const else "buffer", ctype, name, width)
+    if size:
+        return Param("array" if const else "pair", ctype, name, size)
+    if pointer:
+        return Param("fit" if "fit_result" in ctype else "out", ctype, name)
+    return Param("int" if name in INTS else "scalar", ctype, name)
+
+
 def parse_plain(text: str) -> list[Param]:
     """Return the parameters of one prototype that has no network."""
     parts = [p.strip() for p in text.split(",")]
@@ -102,35 +132,22 @@ def parse_plain(text: str) -> list[Param]:
     index = 0
     while index < len(parts):
         words = parts[index].split()
-        const = words[0] == "const"
-        ctype, name = words[-2], words[-1]
         index += 1
-        pointer = name.startswith("*")
-        name = name.lstrip("*")
-        size = re.search(r"\[(\d)\]$", name)
-        pair = size is not None
-        name = re.sub(r"\[\d\]$", "", name)
-        sized = index < len(parts) and re.fullmatch(rf"size_t ({name}_len|n|out_len)", parts[index])
+        raw = words[-1]
+        name = re.sub(r"\[\d\]$", "", raw.lstrip("*"))
         if name == "detail":
             continue
-        if "two_node" in ctype:
-            found.append(Param("net", ctype, name))
-        elif "five_r_one_c_state" in ctype:
-            found.append(Param("bstate", ctype, name))
-        elif "five_r_one_c_input" in ctype:
-            found.append(Param("binput", ctype, name))
-        elif "five_r_one_c" in ctype:
-            found.append(Param("building", ctype, name))
-        elif sized and (pointer or pair):
+        match = re.search(r"\[(\d)\]$", raw)
+        size = int(match[1]) if match else None
+        sized = index < len(parts) and bool(
+            re.fullmatch(rf"size_t ({name}_len|n|out_len)", parts[index])
+        )
+        param = plain_param(
+            words[-2], name, words[0] == "const", raw.startswith("*"), size, sized
+        )
+        if param.role in ("array", "buffer") and sized and (raw.startswith("*") or size):
             index += 1
-            width = 2 if pair else WIDTHS.get(name, 1)
-            found.append(Param("array" if const else "buffer", ctype, name, width))
-        elif pair:
-            found.append(Param("array" if const else "pair", ctype, name, int(size[1])))
-        elif pointer:
-            found.append(Param("fit" if "fit_result" in ctype else "out", ctype, name))
-        else:
-            found.append(Param("int" if name in INTS else "scalar", ctype, name))
+        found.append(param)
     return found
 
 
@@ -163,8 +180,7 @@ def _array_lines(
     n = p.name
     single = real == "float"
     length = f"(size_t)XLENGTH(v_{n})" + (f" / {p.width}" if p.width > 1 else "")
-    lines.append(f'    SEXP v_{n} = PROTECT(numbers(s_{n}, "{n}"));')
-    lines.append("    protected_count++;")
+    lines.extend((f'    SEXP v_{n} = PROTECT(numbers(s_{n}, "{n}"));', "    protected_count++;"))
     if p.role == "array" and not single:
         lines.append(f"    const double *{n} = REAL(v_{n});")
     else:
@@ -186,8 +202,7 @@ def _net_lines(p: Param, real: str, lines: list[str], call: list[str]) -> None:
     """Add the lines of the two node network input."""
     n = p.name
     suffix = "_f32" if real == "float" else ""
-    lines.append(f'    SEXP v_net = PROTECT(numbers(s_{n}, "{n}"));')
-    lines.append("    protected_count++;")
+    lines.extend((f'    SEXP v_net = PROTECT(numbers(s_{n}, "{n}"));', "    protected_count++;"))
     lines.append('    if (XLENGTH(v_net) != 5) Rf_error("net must have 5 values");')
     fields = ", ".join(f"({real})REAL(v_net)[{i}]" for i in range(len(NET)))
     lines.append(f"    rm_energybasic_two_node{suffix} net = {{{fields}}};")
@@ -217,13 +232,10 @@ def _result_lines(p: Param, real: str, lines: list[str], call: list[str], output
 
 def _tail_lines(lines: list[str], outputs: Outputs) -> None:
     """Add the status check and the result copy."""
-    lines.append("    if (status != 0) {")
-    lines.append("        UNPROTECT(protected_count);")
-    lines.append("        return failure(status, &detail);")
-    lines.append("    }")
+    lines.extend(("    if (status != 0) {", "        UNPROTECT(protected_count);"))
+    lines.extend(("        return failure(status, &detail);", "    }"))
     total = " + ".join(size for size, _ in outputs)
-    lines.append(f"    SEXP result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)({total})));")
-    lines.append("    double *to = REAL(result);")
+    lines.extend((f"    SEXP result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)({total})));", "    double *to = REAL(result);"))
     for size, value in outputs:
         if size == "1":
             lines.append(f"    *to++ = (double){value};")
@@ -237,8 +249,7 @@ def _struct_lines(p: Param, real: str, lines: list[str], call: list[str]) -> Non
     """Add the lines of a 5R1C building or input record, read from a numeric vector."""
     n = p.name
     count = 6 if p.role == "building" else 5
-    lines.append(f'    SEXP v_{n} = PROTECT(numbers(s_{n}, "{n}"));')
-    lines.append("    protected_count++;")
+    lines.extend((f'    SEXP v_{n} = PROTECT(numbers(s_{n}, "{n}"));', "    protected_count++;"))
     lines.append(f'    if (XLENGTH(v_{n}) != {count}) Rf_error("{n} must have {count} values");')
     fields = ", ".join(f"({real})REAL(v_{n})[{i}]" for i in range(count))
     lines.append(f"    {p.ctype} {n} = {{{fields}}};")
@@ -253,8 +264,7 @@ def c_network(function: Function, real: str) -> str:
     sizes = {"nvec": "n", "nmat": "n * n"}
     for p in function.inputs:
         if p.role in sizes:
-            lines.append(f'    SEXP v_{p.name} = PROTECT(numbers(s_{p.name}, "{p.name}"));')
-            lines.append("    protected_count++;")
+            lines.extend((f'    SEXP v_{p.name} = PROTECT(numbers(s_{p.name}, "{p.name}"));', "    protected_count++;"))
     lines.append("    size_t n = (size_t)XLENGTH(v_capacitance);")
     for p in function.inputs:
         if p.role in sizes:
