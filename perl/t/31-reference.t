@@ -31,7 +31,8 @@ sub rows {
 }
 
 sub numbers {
-    return [ map { $_ + 0 } split /;/xms, $_[0] ];
+    my ($text) = @_;
+    return [ map { $_ + 0 } split /;/xms, $text ];
 }
 
 sub close_to {
