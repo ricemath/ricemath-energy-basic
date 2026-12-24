@@ -112,11 +112,82 @@ fn tracer_plain_bits() -> TestResult {
     );
     Ok(())
 }
+type Row = (Vec<f64>, f64);
+fn gain_split(values: Vec<f64>, u: Vec<f64>, k: usize) -> Result<Row, Box<dyn core::error::Error>> {
+    let p = iso13790::iso13790_gain_split_propagate(
+        values.try_into().map_err(|_| "values length")?,
+        u.try_into().map_err(|_| "std_dev length")?,
+        None,
+    )?;
+    let p = p[k];
+    Ok((p.gradient.to_vec(), p.output.std_dev))
+}
+fn replay_row(
+    name: &str,
+    values: Vec<f64>,
+    u: Vec<f64>,
+) -> Result<Row, Box<dyn core::error::Error>> {
+    macro_rules! replay {
+        ($f:path) => {{
+            let p = $f(
+                values.try_into().map_err(|_| "values length")?,
+                u.try_into().map_err(|_| "std_dev length")?,
+                None,
+            )?;
+            (p.gradient.to_vec(), p.output.std_dev)
+        }};
+    }
+    Ok(match name {
+        "balance_point" => replay!(balance::balance_point_propagate),
+        "degree_day_energy" => replay!(balance::degree_day_energy_propagate),
+        "ua_from_energy" => replay!(balance::ua_from_energy_propagate),
+        "hdd_single_triangle" => replay!(daily::hdd_single_triangle_propagate),
+        "cdd_single_triangle" => replay!(daily::cdd_single_triangle_propagate),
+        "hdd_double_triangle" => replay!(daily::hdd_double_triangle_propagate),
+        "cdd_double_triangle" => replay!(daily::cdd_double_triangle_propagate),
+        "hdd_mean" => replay!(daily::hdd_mean_propagate),
+        "cdd_mean" => replay!(daily::cdd_mean_propagate),
+        "hdd_met_office" => replay!(daily::hdd_met_office_propagate),
+        "cdd_met_office" => replay!(daily::cdd_met_office_propagate),
+        "sherman_grimsrud_flow" => replay!(infiltration::sherman_grimsrud_flow_propagate),
+        "enhanced_flow" => replay!(infiltration::enhanced_flow_propagate),
+        "air_changes_per_hour" => replay!(infiltration::air_changes_per_hour_propagate),
+        "ach_from_decay" => replay!(infiltration::ach_from_decay_propagate),
+        "ach_from_constant_injection" => {
+            replay!(infiltration::ach_from_constant_injection_propagate)
+        }
+        "hdd_monthly_erbs" => replay!(monthly::hdd_monthly_erbs_propagate),
+        "cdd_monthly_erbs" => replay!(monthly::cdd_monthly_erbs_propagate),
+        "hdd_monthly_hitchin" => replay!(monthly::hdd_monthly_hitchin_propagate),
+        "cdd_monthly_hitchin" => replay!(monthly::cdd_monthly_hitchin_propagate),
+        "stack_pressure" => replay!(power_law::stack_pressure_propagate),
+        "wind_pressure" => replay!(power_law::wind_pressure_propagate),
+        "wind_speed_power_law" => replay!(power_law::wind_speed_power_law_propagate),
+        "wind_speed_log_law" => replay!(power_law::wind_speed_log_law_propagate),
+        "wind_speed_site" => replay!(power_law::wind_speed_site_propagate),
+        "wind_pressure_at_height" => replay!(power_law::wind_pressure_at_height_propagate),
+        "power_law_flow" => replay!(power_law::power_law_flow_propagate),
+        "leakage_area" => replay!(power_law::leakage_area_propagate),
+        "superpose_flows" => replay!(power_law::superpose_flows_propagate),
+        "rc1_time_constant" => replay!(rc1::rc1_time_constant_propagate),
+        "rc1_steady" => replay!(rc1::rc1_steady_propagate),
+        "rc1_step" => replay!(rc1::rc1_step_propagate),
+        "rc1_heat_for_setpoint" => replay!(rc1::rc1_heat_for_setpoint_propagate),
+        "hdd_single_sine" => replay!(sine::hdd_single_sine_propagate),
+        "cdd_single_sine" => replay!(sine::cdd_single_sine_propagate),
+        "hdd_double_sine" => replay!(sine::hdd_double_sine_propagate),
+        "cdd_double_sine" => replay!(sine::cdd_double_sine_propagate),
+        "cdd_single_sine_horizontal" => replay!(sine::cdd_single_sine_horizontal_propagate),
+        "cdd_single_sine_vertical" => replay!(sine::cdd_single_sine_vertical_propagate),
+        "cdd_double_sine_horizontal" => replay!(sine::cdd_double_sine_horizontal_propagate),
+        "cdd_double_sine_vertical" => replay!(sine::cdd_double_sine_vertical_propagate),
+        "iso13790_gain_split_air" => gain_split(values, u, 0)?,
+        "iso13790_gain_split_surface" => gain_split(values, u, 1)?,
+        "iso13790_gain_split_mass" => gain_split(values, u, 2)?,
+        _ => return Err("unknown function".into()),
+    })
+}
 #[test]
-#[expect(
-    clippy::too_many_lines,
-    reason = "one replay loop over every reference row"
-)]
 fn reference_derivatives_and_deviations() -> TestResult {
     for line in include_str!("data/uncertain_reference.tsv")
         .lines()
@@ -131,89 +202,7 @@ fn reference_derivatives_and_deviations() -> TestResult {
         let u = parse(fields.next().ok_or("std_dev")?)?;
         let expected = parse(fields.next().ok_or("gradient")?)?;
         let deviation: f64 = fields.next().ok_or("deviation")?.parse()?;
-        macro_rules! replay {
-            ($f:path) => {{
-                let p = $f(
-                    values.try_into().map_err(|_| "values length")?,
-                    u.try_into().map_err(|_| "std_dev length")?,
-                    None,
-                )?;
-                (p.gradient.to_vec(), p.output.std_dev)
-            }};
-        }
-        let (gradient, std_dev) = match name {
-            "balance_point" => replay!(balance::balance_point_propagate),
-            "degree_day_energy" => replay!(balance::degree_day_energy_propagate),
-            "ua_from_energy" => replay!(balance::ua_from_energy_propagate),
-            "hdd_single_triangle" => replay!(daily::hdd_single_triangle_propagate),
-            "cdd_single_triangle" => replay!(daily::cdd_single_triangle_propagate),
-            "hdd_double_triangle" => replay!(daily::hdd_double_triangle_propagate),
-            "cdd_double_triangle" => replay!(daily::cdd_double_triangle_propagate),
-            "hdd_mean" => replay!(daily::hdd_mean_propagate),
-            "cdd_mean" => replay!(daily::cdd_mean_propagate),
-            "hdd_met_office" => replay!(daily::hdd_met_office_propagate),
-            "cdd_met_office" => replay!(daily::cdd_met_office_propagate),
-            "sherman_grimsrud_flow" => replay!(infiltration::sherman_grimsrud_flow_propagate),
-            "enhanced_flow" => replay!(infiltration::enhanced_flow_propagate),
-            "air_changes_per_hour" => replay!(infiltration::air_changes_per_hour_propagate),
-            "ach_from_decay" => replay!(infiltration::ach_from_decay_propagate),
-            "ach_from_constant_injection" => {
-                replay!(infiltration::ach_from_constant_injection_propagate)
-            }
-            "hdd_monthly_erbs" => replay!(monthly::hdd_monthly_erbs_propagate),
-            "cdd_monthly_erbs" => replay!(monthly::cdd_monthly_erbs_propagate),
-            "hdd_monthly_hitchin" => replay!(monthly::hdd_monthly_hitchin_propagate),
-            "cdd_monthly_hitchin" => replay!(monthly::cdd_monthly_hitchin_propagate),
-            "stack_pressure" => replay!(power_law::stack_pressure_propagate),
-            "wind_pressure" => replay!(power_law::wind_pressure_propagate),
-            "wind_speed_power_law" => replay!(power_law::wind_speed_power_law_propagate),
-            "wind_speed_log_law" => replay!(power_law::wind_speed_log_law_propagate),
-            "wind_speed_site" => replay!(power_law::wind_speed_site_propagate),
-            "wind_pressure_at_height" => replay!(power_law::wind_pressure_at_height_propagate),
-            "power_law_flow" => replay!(power_law::power_law_flow_propagate),
-            "leakage_area" => replay!(power_law::leakage_area_propagate),
-            "superpose_flows" => replay!(power_law::superpose_flows_propagate),
-            "rc1_time_constant" => replay!(rc1::rc1_time_constant_propagate),
-            "rc1_steady" => replay!(rc1::rc1_steady_propagate),
-            "rc1_step" => replay!(rc1::rc1_step_propagate),
-            "rc1_heat_for_setpoint" => replay!(rc1::rc1_heat_for_setpoint_propagate),
-            "hdd_single_sine" => replay!(sine::hdd_single_sine_propagate),
-            "cdd_single_sine" => replay!(sine::cdd_single_sine_propagate),
-            "hdd_double_sine" => replay!(sine::hdd_double_sine_propagate),
-            "cdd_double_sine" => replay!(sine::cdd_double_sine_propagate),
-            "cdd_single_sine_horizontal" => replay!(sine::cdd_single_sine_horizontal_propagate),
-            "cdd_single_sine_vertical" => replay!(sine::cdd_single_sine_vertical_propagate),
-            "cdd_double_sine_horizontal" => replay!(sine::cdd_double_sine_horizontal_propagate),
-            "cdd_double_sine_vertical" => replay!(sine::cdd_double_sine_vertical_propagate),
-            "iso13790_gain_split_air" => {
-                let p = iso13790::iso13790_gain_split_propagate(
-                    values.try_into().map_err(|_| "values length")?,
-                    u.try_into().map_err(|_| "std_dev length")?,
-                    None,
-                )?;
-                let p = p[0];
-                (p.gradient.to_vec(), p.output.std_dev)
-            }
-            "iso13790_gain_split_surface" => {
-                let p = iso13790::iso13790_gain_split_propagate(
-                    values.try_into().map_err(|_| "values length")?,
-                    u.try_into().map_err(|_| "std_dev length")?,
-                    None,
-                )?;
-                let p = p[1];
-                (p.gradient.to_vec(), p.output.std_dev)
-            }
-            "iso13790_gain_split_mass" => {
-                let p = iso13790::iso13790_gain_split_propagate(
-                    values.try_into().map_err(|_| "values length")?,
-                    u.try_into().map_err(|_| "std_dev length")?,
-                    None,
-                )?;
-                let p = p[2];
-                (p.gradient.to_vec(), p.output.std_dev)
-            }
-            _ => return Err("unknown function".into()),
-        };
+        let (gradient, std_dev) = replay_row(name, values, u)?;
         for (g, wanted) in gradient.into_iter().zip(expected) {
             close(g, wanted);
         }
