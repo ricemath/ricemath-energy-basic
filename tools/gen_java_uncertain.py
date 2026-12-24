@@ -22,6 +22,7 @@ GAIN_OUTPUTS = ["phi_air", "phi_surface", "phi_mass"]
 
 
 def camel(name: str) -> str:
+    """Return the lower camel case form of a snake case name."""
     head, *tail = name.split("_")
     return head + "".join(part[:1].upper() + part[1:] for part in tail)
 
@@ -31,34 +32,50 @@ count = 0
 for m in LINE.finditer(EXPORTS):
     fn, n, k, names = m.group(1), int(m.group(2)), int(m.group(3)), m.group(4)
     inputs = re.findall(r'"(\w+)"', names)
-    assert len(inputs) == n
     outputs = GAIN_OUTPUTS if k == 3 else ["value"]
-    assert len(outputs) == k
+    if len(inputs) != n or len(outputs) != k:
+        sys.exit(f"{fn}: counts disagree with the export line")
     method = camel(fn)
     args = [camel(a) for a in inputs]
     in_q = ", ".join(f'"{a}"' for a in inputs)
     out_q = ", ".join(f'"{a}"' for a in outputs)
     ret = "MeasuredResult[]" if k == 3 else "MeasuredResult"
     pick = "" if k == 3 else "[0]"
-    doc_in = "\n".join(f"     * @param {a} the {a} input with its standard deviation" for a in args)
+    doc_in = "\n".join(
+        f"     * @param {a} the {a} input with its standard deviation" for a in args
+    )
+    what = "results, in output order" if k == 3 else "result"
+    what2 = "results, in output order" if k == 3 else "results, one per output"
     params = ", ".join(f"Measured {a}" for a in args)
     body += [
         f"    /** Calls the C {fn} propagation with one measured input per plain input.",
         doc_in,
-        f"     * @return the {'results, in output order' if k == 3 else 'result'} with standard deviation and gradient",
+        f"     * @return the {what} with standard deviation and gradient",
         "     * @throws EnergyBasicException for an invalid input or when no output is available */",
         f"    public static {ret} {method}({params}) {{",
         f"        Measured[] inputs = {{{', '.join(args)}}};",
-        f"        return {method}Propagate(Propagation.values(inputs), Propagation.deviations(inputs), null){pick};",
+        (
+            f"        return {method}Propagate(Propagation.values(inputs),"
+            f" Propagation.deviations(inputs), null){pick};"
+        ),
         "    }",
         f"    /** Calls the C {fn}_propagate function with arrays and a correlation matrix.",
         "     * @param value the input values, in plain order",
         "     * @param stdDev the input standard deviations, in plain order",
         "     * @param corr the correlation matrix by row, or null for the identity",
-        f"     * @return the {'results, in output order' if k == 3 else 'results, one per output'} with standard deviation and gradient",
-        "     * @throws EnergyBasicException for an invalid input, standard deviation or matrix, or when no output is available */",
-        f"    public static MeasuredResult[] {method}Propagate(double[] value, double[] stdDev, double[][] corr) {{",
-        f'        return Propagation.run("{fn}_propagate", new String[] {{{out_q}}}, new String[] {{{in_q}}}, value, stdDev, corr);',
+        f"     * @return the {what2} with standard deviation and gradient",
+        (
+            "     * @throws EnergyBasicException for an invalid input, standard deviation"
+            " or matrix, or when no output is available */"
+        ),
+        (
+            f"    public static MeasuredResult[] {method}Propagate(double[] value,"
+            " double[] stdDev, double[][] corr) {"
+        ),
+        (
+            f'        return Propagation.run("{fn}_propagate", new String[] {{{out_q}}},'
+            f" new String[] {{{in_q}}}, value, stdDev, corr);"
+        ),
         "    }",
     ]
     count += 1
@@ -72,7 +89,7 @@ else:
     text = text[:cut] + block + "\n}\n"
 if "--check" in sys.argv:
     if TARGET.read_text() != text:
-        raise SystemExit("EnergyBasic.java is out of date")
+        sys.exit("EnergyBasic.java is out of date")
 else:
     TARGET.write_text(text)
 print(count, "functions")
