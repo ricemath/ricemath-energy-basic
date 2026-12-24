@@ -54,11 +54,15 @@ for module, fn, names, k in funcs:
     quoted = ", ".join(f'"{a}"' for a in names)
     rs.extend(
         (
-            f"propagate_export! {{ rm_energybasic_{fn}_propagate, "
-            f"rm_energybasic_{fn}_propagate_f32, {module}::{fn}_propagate, "
-            f"{n}, {k}, ({quoted}), {conv} }}",
-            f"measured_export! {{ rm_energybasic_{fn}_u, rm_energybasic_{fn}_f32_u, "
-            f"{module}::{fn}_propagate, {n}, {k}, ({', '.join(names)}), {conv} }}",
+            (
+                f"propagate_export! {{ rm_energybasic_{fn}_propagate, "
+                f"rm_energybasic_{fn}_propagate_f32, {module}::{fn}_propagate, "
+                f"{n}, {k}, ({quoted}), {conv} }}"
+            ),
+            (
+                f"measured_export! {{ rm_energybasic_{fn}_u, rm_energybasic_{fn}_f32_u, "
+                f"{module}::{fn}_propagate, {n}, {k}, ({', '.join(names)}), {conv} }}"
+            ),
         )
     )
     tab.append(
