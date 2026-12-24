@@ -6,3 +6,4 @@ XLL code written (xll.c, udf_list.h, harness, replay.h); building with mingw+win
 - 2026-12-24T23:20:43Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: docs/worker-notes/demand-bebc46b2a60f4f369eac7fa6b2d4e961.md, excel-xll/src/udf_list.h, excel-xll/src/xll.c, excel-xll/tests/harness.c, excel-xll/tests/replay.h.
 XLL builds & links; fixing replay diffs and docs/excel-xll.md table rows.
 - 2026-12-24T23:24:15Z launcher: no commit for 60 s; 514 s elapsed. Files changed so far: docs/excel-xll.md, docs/worker-notes/demand-bebc46b2a60f4f369eac7fa6b2d4e961.md, excel-xll/src/udf_list.h, excel-xll/src/xll.c, excel-xll/tests/harness.c, excel-xll/tests/replay.h, tools/gate.sh.
+- 2026-12-24T23:25:46Z launcher: no commit for 60 s; 606 s elapsed. Files changed so far: docs/excel-xll.md, docs/worker-notes/demand-bebc46b2a60f4f369eac7fa6b2d4e961.md, excel-xll/src/udf_list.h, excel-xll/src/xll.c, excel-xll/tests/harness.c, excel-xll/tests/replay.h, tools/gate.sh.
