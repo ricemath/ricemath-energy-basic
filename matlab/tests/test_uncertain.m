@@ -21,7 +21,8 @@ end
 %!         continue
 %!     end
 %!     fields = strsplit(lines{k}, "\t");
-%!     if ~exist(fullfile(root, 'matlab', 'generated', '+ricemath', '+energybasic', [fields{1} '.m']), 'file')
+%!     wrapper = fullfile(root, 'matlab', 'generated', '+ricemath', '+energybasic', [fields{1} '.m']);
+%!     if ~exist(wrapper, 'file')
 %!         continue
 %!     end
 %!     values = str2double(strsplit(fields{2}, ','));
@@ -33,7 +34,8 @@ end
 %!         continue
 %!     end
 %!     plain = num2cell(values);
-%!     assert(typecast(result.value, 'uint64'), typecast(ricemath.energybasic.(fields{1})(plain{:}), 'uint64'));
+%!     exact = ricemath.energybasic.(fields{1})(plain{:});
+%!     assert(typecast(result.value, 'uint64'), typecast(exact, 'uint64'));
 %!     assert(result.std_dev, expected, 1e-9 * abs(expected) + 1e-12);
 %!     assert(result.gradient, gradient, 1e-9 * max(abs(gradient)) + 1e-12);
 %!     checked = checked + 1;
@@ -74,7 +76,8 @@ end
 %!test
 %! % Given a nominal value near a limit, the full result comes with the near_limit warning.
 %! lastwarn('');
-%! result = ricemath.energybasic.hdd_mean(struct('value', 2, 'std_dev', 0.1), 12, struct('value', 7, 'std_dev', 0.1));
+%! result = ricemath.energybasic.hdd_mean(struct('value', 2, 'std_dev', 0.1), 12, ...
+%!                                        struct('value', 7, 'std_dev', 0.1));
 %! [~, identifier] = lastwarn();
 %! assert(identifier, 'ricemath:energybasic:near_limit');
 %! assert(isfinite(result.std_dev));
