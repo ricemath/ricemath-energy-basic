@@ -75,3 +75,19 @@ await test("a bad std_dev or input is refused with the add-in error", (): void =
 await test("the plain functions keep their result", (): void => {
   assert.equal(plain.hdd_mean(5, 15, 18), 8);
 });
+
+await test("every _U function is in the metadata and in the registration", async (): Promise<void> => {
+  const json = JSON.parse(
+    await readFile(new URL("../generated/functions.json", import.meta.url), "utf8"),
+  ) as { functions: { id: string; parameters: unknown[] }[] };
+  const ids = json.functions.filter((fn): boolean => fn.id.endsWith("_U"));
+  assert.deepEqual(
+    ids.map((fn): string => fn.id).sort(),
+    Object.keys(measured)
+      .map((name): string => name.toUpperCase())
+      .sort(),
+  );
+  for (const fn of ids) assert.equal(fn.parameters.length % 2, 0);
+  const register = await readFile(new URL("../src/register.ts", import.meta.url), "utf8");
+  assert.ok(register.includes("functions_u.ts"));
+});
