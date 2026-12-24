@@ -97,8 +97,7 @@ def ts_text(chosen: list[tuple[str, dict]]) -> str:
     for fn, info in chosen:
         k = OUTPUTS.get(fn, 1)
         params = info["params"]
-        out.append("// prettier-ignore")
-        out.append("/**")
+        out.extend(("// prettier-ignore", "/**"))
         out.append(
             f" * {info['description']} With a standard deviation for each input; the result is "
             + ("one row for each output of" if k > 1 else "one row of")
@@ -111,19 +110,25 @@ def ts_text(chosen: list[tuple[str, dict]]) -> str:
             out.append(
                 f" * @param {name}_sd Standard deviation of {name}, in its unit; empty counts as 0."
             )
-        out.append(
-            " * @returns Value, std_dev and note; the note is empty or a near_limit warning."
+        out.extend(
+            (
+                " * @returns Value, std_dev and note; the note is empty or a near_limit warning.",
+                " */",
+            )
         )
-        out.append(" */")
         sig = ", ".join(
             [f"{n}: number" for n, _ in params] + [f"{n}_sd: number" for n, _ in params]
         )
         values = ", ".join(n for n, _ in params)
         sds = ", ".join(f"{n}_sd" for n, _ in params)
-        out.append(f"export function {fn}_u({sig}): Cell[][] {{")
-        out.append(f'  return measuredRows("{camel(fn)}", [{values}], [{sds}]);')
-        out.append("}")
-        out.append("")
+        out.extend(
+            (
+                f"export function {fn}_u({sig}): Cell[][] {{",
+                f'  return measuredRows("{camel(fn)}", [{values}], [{sds}]);',
+                "}",
+                "",
+            )
+        )
     return "\n".join(out)
 
 
