@@ -78,10 +78,6 @@ pub fn iso13790_gain_split_propagate<T: Float>(
     run(values, std_dev, correlation, true)
 }
 
-#[expect(
-    clippy::similar_names,
-    reason = "names follow the symbols of the formula"
-)]
 fn run<T: Float>(
     values: [T; 7],
     std_dev: [T; 7],
@@ -93,10 +89,10 @@ fn run<T: Float>(
     let [pi, ps, af, am, at, hw, hs] = values.map(Float::to_f64);
     let rest = (1.0 - af) * pi + ps;
     let d_rest = [1.0 - af, 1.0, -pi, 0.0, 0.0, 0.0, 0.0];
-    let mp = am / at;
-    let d_mp = [0.0, 0.0, 0.0, 1.0 / at, -am / (at * at), 0.0, 0.0];
-    let sp = 1.0 - mp - hw / (hs * at);
-    let d_sp = [
+    let mass_share = am / at;
+    let d_mass_share = [0.0, 0.0, 0.0, 1.0 / at, -am / (at * at), 0.0, 0.0];
+    let surface_share = 1.0 - mass_share - hw / (hs * at);
+    let d_surface_share = [
         0.0,
         0.0,
         0.0,
@@ -113,10 +109,10 @@ fn run<T: Float>(
     for i in 0..7 {
         let r = d_rest.get(i).copied().unwrap_or(0.0);
         if let Some(s) = surface.get_mut(i) {
-            *s = d_sp.get(i).copied().unwrap_or(0.0) * rest + sp * r;
+            *s = d_surface_share.get(i).copied().unwrap_or(0.0) * rest + surface_share * r;
         }
         if let Some(m) = mass.get_mut(i) {
-            *m = d_mp.get(i).copied().unwrap_or(0.0) * rest + mp * r;
+            *m = d_mass_share.get(i).copied().unwrap_or(0.0) * rest + mass_share * r;
         }
     }
     let limits = [
