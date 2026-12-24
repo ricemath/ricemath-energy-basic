@@ -5,7 +5,7 @@ use ricemath_energy_basic::{hdd_mean, hdd_mean_u};
 const PAGE: &str = include_str!("../docs/guide/numbers-with-an-uncertainty.md");
 
 /// The example of the page, with the same calls. Returns what the page prints.
-fn example() -> Result<String, Box<dyn std::error::Error>> {
+fn example() -> Result<String, Box<dyn core::error::Error>> {
     let mut out = Vec::new();
     let plain = hdd_mean(5.0, 15.0, 18.0)?;
     out.push(format!("plain: {plain}"));
