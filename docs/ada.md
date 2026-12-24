@@ -111,6 +111,27 @@ Energy (Wh): 63333.333
 Error: invalid input volume: must be finite and greater than 0
 ```
 
+## Uncertain numbers
+
+Plain calls do not change. Their signatures, results, errors and speed are the same as before. This section is optional: it adds a second call with the same name for numbers that have a standard deviation. At present the measured calls exist for `Balance_Point`, `Degree_Day_Energy` and `Ua_From_Energy`.
+
+A `Measured` has a `Value` and a `Std_Dev`. A `Std_Dev` of 0 means the number is exact. The measured call takes one `Measured` for each input, in the order of the plain call, and an optional `Corr`: a row-major correlation matrix with one row and one column for each input. Without `Corr`, the inputs are independent. The result has `Value` (the same bits as the plain result), `Std_Dev`, `Gradient` (one partial derivative for each input, exact inputs included), `Note` and `Error`.
+
+The two calls side by side, for the same inputs:
+
+```ada
+Plain    : constant B.Result := B.Balance_Point (21.0, 600.0, 200.0);
+Measured : constant B.U.Measured_Result :=
+  B.Balance_Point
+    ((Value => 21.0, Std_Dev => 0.0021),
+     (Value => 600.0, Std_Dev => 0.06),
+     (Value => 200.0, Std_Dev => 0.02));
+```
+
+An invalid deviation (negative, infinite or not a number) gives an `Invalid_Input` error that names `std_dev`. A plain input error keeps its name and reason.
+
+`Note` tells you about a valid result. `Near_Limit` means that the interval of two standard deviations of an input crosses a limit of the plain call; the call still returns a full result. `Unavailable` means that the value is not available: `Checked_Value` and `Checked_Std_Dev` raise `Unavailable_Value` for it. `Ricemath_Energy_Basic.Notes.Image (Result.Note)` gives the text, and it names the input.
+
 ## Functions
 
 Each section has the plain words of the function, the Ada call, the types, the units, the limits, the result, the errors and an example. The example shows the call. Its numbers are only samples.
