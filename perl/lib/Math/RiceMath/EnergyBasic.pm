@@ -107,6 +107,7 @@ for my $row (@table) {
         };
     }
 }
+
 # Functions with hash records or node lists; each has a binder in the FFI module.
 my %binder = (
     iso13790_5r1c_step_cn     => sub { Math::RiceMath::EnergyBasic::FFI::make_five_r_one_c(@_) },

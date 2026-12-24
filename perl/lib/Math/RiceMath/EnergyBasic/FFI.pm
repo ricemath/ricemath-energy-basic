@@ -383,7 +383,7 @@ sub make_five_r_one_c {
     my $function = instance()->function(
         "rm_energybasic_$name" . ( $single ? '_f32' : q{} ),
         [   "$real\[6]", $real, $real, "$real\[5]",
-            ( $demand ? $real : () ),
+            ( $demand ? $real    : () ),
             ( $demand ? "$real*" : "$real\[4]" ),
             'record(Math::RiceMath::EnergyBasic::FFI::Detail)*'
         ],
@@ -409,12 +409,11 @@ sub make_five_r_one_c {
 
 sub make_gain_split {
     my ($single) = @_;
-    my $real     = $single ? 'float' : 'double';
-    my $function = instance()->function(
-        'rm_energybasic_iso13790_gain_split' . ( $single ? '_f32' : q{} ),
+    my $real = $single ? 'float' : 'double';
+    my $function
+        = instance()->function( 'rm_energybasic_iso13790_gain_split' . ( $single ? '_f32' : q{} ),
         [ ($real) x 7, "$real\[3]", 'record(Math::RiceMath::EnergyBasic::FFI::Detail)*' ],
-        'sint32'
-    );
+        'sint32' );
     my @names = qw(phi_int phi_sol air_fraction a_m a_t h_w h_surface);
     return sub {
         croak 'Wrong argument count' if @_ != @names;
@@ -428,7 +427,7 @@ sub make_gain_split {
 
 sub node_list {
     my ( $arg, $value, $size ) = @_;
-    invalid_input( $arg, 'must be an array reference' ) if ref $value ne 'ARRAY';
+    invalid_input( $arg, 'must be an array reference' )       if ref $value ne 'ARRAY';
     invalid_input( $arg, "wrong length: needs $size values" ) if @{$value} != $size;
     invalid_input( $arg, 'values must be scalars' ) if grep { !defined $_ || ref $_ } @{$value};
     return [ @{$value} ];
@@ -436,7 +435,7 @@ sub node_list {
 
 sub node_matrix {
     my ( $value, $n ) = @_;
-    invalid_input( 'g', 'must be an array reference' ) if ref $value ne 'ARRAY';
+    invalid_input( 'g', 'must be an array reference' )  if ref $value ne 'ARRAY';
     invalid_input( 'g', "wrong length: needs $n rows" ) if @{$value} != $n;
     return [ map { @{ node_list( 'g', $_, $n ) } } @{$value} ];
 }
@@ -445,20 +444,17 @@ sub node_matrix {
 sub make_network {
     my ( $name, $single ) = @_;
     my $real = $single ? 'float' : 'double';
-    my @args = $name =~ m{steady}xms ? qw(capacitance g_out g t_out heat)
+    my @args
+        = $name =~ m{steady}xms         ? qw(capacitance g_out g t_out heat)
         : $name =~ m{time_constants}xms ? qw(capacitance g_out g)
         :                                 qw(capacitance g_out g dt state t_out heat);
-    my %is_list = map { $_ => 1 } qw(capacitance g_out g state heat);
-    my @types   = map { $is_list{$_} ? "$real\[]" : $real } @args;
-    my $function = instance()->function(
-        "rm_energybasic_$name" . ( $single ? '_f32' : q{} ),
-        [   'size_t', @types,
-            "$real\[]", 'record(Math::RiceMath::EnergyBasic::FFI::Detail)*'
-        ],
-        'sint32'
-    );
+    my %is_list  = map { $_ => 1 } qw(capacitance g_out g state heat);
+    my @types    = map { $is_list{$_} ? "$real\[]" : $real } @args;
+    my $function = instance()->function( "rm_energybasic_$name" . ( $single ? '_f32' : q{} ),
+        [ 'size_t', @types, "$real\[]", 'record(Math::RiceMath::EnergyBasic::FFI::Detail)*' ],
+        'sint32' );
     return sub {
-        croak 'Wrong argument count' if @_ != @args;
+        croak 'Wrong argument count'                                 if @_ != @args;
         invalid_input( 'capacitance', 'must be an array reference' ) if ref $_[0] ne 'ARRAY';
         my $n = @{ $_[0] };
         invalid_input( 'capacitance', 'wrong length: needs 1 to 8 nodes' ) if $n < 1 || $n > 8;
