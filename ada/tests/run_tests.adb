@@ -17,11 +17,13 @@ with Sine_Series_Tests;
 with Ada.Strings.Fixed;
 with Ada.Characters.Latin_1;
 with Ada.Exceptions;
+with Ada.Command_Line;
 
 procedure Run_Tests is
 
    use AUnit.Assertions;
    use Ricemath_Energy_Basic;
+   use type AUnit.Status;
 
    type Fixture is new AUnit.Test_Fixtures.Test_Fixture with null record;
 
@@ -285,8 +287,13 @@ procedure Run_Tests is
       return S;
    end Suite;
 
-   procedure Run is new AUnit.Run.Test_Runner (Suite);
+   function Run is new AUnit.Run.Test_Runner_With_Status (Suite);
    Reporter : AUnit.Reporter.Text.Text_Reporter;
+   Result   : AUnit.Status;
 begin
-   Run (Reporter);
+   Result := Run (Reporter);
+   --  A failed or crashed test gives a non-zero exit status, so the gate step fails.
+   if Result /= AUnit.Success then
+      Ada.Command_Line.Set_Exit_Status (Ada.Command_Line.Failure);
+   end if;
 end Run_Tests;
