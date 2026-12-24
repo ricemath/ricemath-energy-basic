@@ -125,7 +125,8 @@ public final class ReplayTest {
         Method selected = null;
         for (Method method : EnergyBasic.class.getDeclaredMethods()) {
             boolean hasFloat = Arrays.stream(method.getParameterTypes()).anyMatch(t -> t == float.class || t == float[].class || t.getSimpleName().endsWith("F32"));
-            if (method.getName().equals(name) && hasFloat == single) selected = method;
+            boolean measured = Arrays.stream(method.getParameterTypes()).anyMatch(t -> t == Measured.class);
+            if (method.getName().equals(name) && !measured && hasFloat == single) selected = method;
         }
         BindingTest.check(selected != null, "missing replay method " + name);
         double[] values = row[4].isEmpty() ? new double[0] : Arrays.stream(row[4].split(","))
