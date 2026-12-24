@@ -1,0 +1,1 @@
+Start: fix Go standalone-module gate failure: uncertain_parity_test.go opens ../tests/data/uncertain_reference.tsv, absent in copy of go/. Plan: copy fixture to go/testdata (byte-equality test) and use it.

@@ -29,7 +29,7 @@ func floatList(t *testing.T, text string) []float64 {
 }
 
 func TestUncertainReferenceReplay(t *testing.T) {
-	data, err := os.ReadFile("../tests/data/uncertain_reference.tsv")
+	data, err := os.ReadFile("testdata/uncertain_reference.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -93,6 +93,18 @@ func TestUncertainReferenceReplay(t *testing.T) {
 	}
 	if replayed < len(funcs) {
 		t.Fatalf("replayed %d rows for %d functions", replayed, len(funcs))
+	}
+}
+
+// The standalone copy of the reference table is byte-identical to the original.
+func TestUncertainReferenceCopyIsIdentical(t *testing.T) {
+	want := repoFile(t, "tests/data/uncertain_reference.tsv")
+	got, err := os.ReadFile("testdata/uncertain_reference.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if string(got) != string(want) {
+		t.Error("go/testdata copy differs from tests/data/uncertain_reference.tsv")
 	}
 }
 
