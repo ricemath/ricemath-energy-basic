@@ -26,6 +26,17 @@ gprbuild -P ada/ricemath_energy_basic.gpr
 
 In your project file, add `with "ricemath_energy_basic.gpr";`. A GNAT compiler with Ada 2022 support is required.
 
+## Tests
+
+The AUnit tests are in `ada/tests/`. They need AUnit on `GPR_PROJECT_PATH`; the gate adds `/usr/share/gpr`, `/usr/local/share/gpr` and `$HOME/.local/share/gpr` to it. Run them from the repository root, because the test data are read by relative path:
+
+```sh
+gprbuild -P ada/tests/ricemath_energy_basic_tests.gpr
+target/ada/bin/run_tests
+```
+
+`tools/gate.sh` builds the tests in a clean folder and runs them. A missing `gprbuild` or AUnit fails the gate and names the tool; a failed test gives a non-zero exit status and fails the gate.
+
 ## Choose a precision
 
 Each calculation package is generic over a floating-point type. The ready packages are:
