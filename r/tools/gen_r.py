@@ -217,15 +217,89 @@ def c_wrapper(function: Function) -> str:
     return "\n".join(lines) + "\n"
 
 
+PROPAGATE = re.compile(r"rm_energybasic_(\w+?)_propagate\(")
+PROPAGATE_C = """typedef int32_t (*propagate_double)(const double *, const double *, const double *,
+    double *, double *, int32_t *, double *, rm_energybasic_error_detail *);
+typedef int32_t (*propagate_float)(const float *, const float *, const float *,
+    float *, float *, int32_t *, float *, rm_energybasic_error_detail *);
+
+static const struct {
+    const char *name;
+    propagate_double plain;
+    propagate_float single;
+} propagators[] = {
+%s    {NULL, NULL, NULL}
+};
+
+/* One propagated call: returns c(value, std_dev, note, gradient) or a failure list. */
+static SEXP R_propagate(SEXP s_name, SEXP s_value, SEXP s_std_dev, SEXP s_corr, SEXP s_single)
+{
+    const char *name = Rf_isString(s_name) && XLENGTH(s_name) == 1 ? CHAR(STRING_ELT(s_name, 0)) : "";
+    size_t k = 0;
+    while (propagators[k].name && strcmp(propagators[k].name, name) != 0) k++;
+    if (!propagators[k].name) Rf_error("no propagation for %%s", name);
+    int single = Rf_asLogical(s_single) == 1;
+    SEXP value = PROTECT(numbers(s_value, "value"));
+    SEXP sigma = PROTECT(numbers(s_std_dev, "std_dev"));
+    size_t n = (size_t)XLENGTH(value);
+    int has_corr = s_corr != R_NilValue;
+    SEXP corr = has_corr ? PROTECT(numbers(s_corr, "corr")) : R_NilValue;
+    if ((size_t)XLENGTH(sigma) != n || (has_corr && (size_t)XLENGTH(corr) != n * n))
+        Rf_error("value, std_dev and corr have inconsistent lengths");
+    rm_energybasic_error_detail detail = {0};
+    int32_t note = 0, status;
+    double out = 0, out_sd = 0;
+    double *grad = (double *)R_alloc(n + 1, sizeof(double));
+    if (single) {
+        float fo = 0, fs = 0;
+        float *g = (float *)R_alloc(n + 1, sizeof(float));
+        status = propagators[k].single(copy_float(value), copy_float(sigma),
+            has_corr ? copy_float(corr) : NULL, &fo, &fs, &note, g, &detail);
+        out = fo;
+        out_sd = fs;
+        for (size_t i = 0; i < n; i++) grad[i] = g[i];
+    } else {
+        status = propagators[k].plain(REAL(value), REAL(sigma), has_corr ? REAL(corr) : NULL,
+            &out, &out_sd, &note, grad, &detail);
+    }
+    UNPROTECT(has_corr ? 3 : 2);
+    if (status != 0) return failure(status, &detail);
+    SEXP result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)(n + 3)));
+    REAL(result)[0] = out;
+    REAL(result)[1] = out_sd;
+    REAL(result)[2] = (double)note;
+    for (size_t i = 0; i < n; i++) REAL(result)[3 + i] = grad[i];
+    UNPROTECT(1);
+    return result;
+}
+"""
+
+
+def propagators() -> list[str]:
+    """Return the names with a propagate call in the uncertain header that R binds."""
+    text = (ROOT / "capi/include/ricemath_energybasic_uncertain.h").read_text(encoding="utf-8")
+    found = PROPAGATE.findall(text)
+    return [n for n in found if not n.startswith(NOT_BOUND) and not n.endswith("_f32")]
+
+
 def c_source(items: list[Function]) -> str:
     """Return r/src/wrappers.c."""
-    parts = [f"/* {NOTE} */\n", '#include "common.h"\n']
+    parts = [
+        f"/* {NOTE} */\n",
+        '#include "common.h"\n#include "ricemath_energybasic_uncertain.h"\n',
+    ]
     parts += [c_wrapper(f) for f in items]
+    rows = "".join(
+        f'    {{"{n}", rm_energybasic_{n}_propagate, rm_energybasic_{n}_propagate_f32}},\n'
+        for n in propagators()
+    )
+    parts.append(PROPAGATE_C % rows)
     table = "".join(
         f'    {{"R_{f.name}", (DL_FUNC)&R_{f.name}, {len(f.inputs)}}},\n' for f in items
     )
     parts.append(
         "static const R_CallMethodDef calls[] = {\n" + table
+        + '    {"R_propagate", (DL_FUNC)&R_propagate, 5},\n'
         + '    {"R_version", (DL_FUNC)&R_version, 0},\n    {NULL, NULL, 0}\n};\n'
     )
     parts.append(
@@ -279,12 +353,28 @@ def r_signature(function: Function) -> str:
     return ", ".join(args)
 
 
+def r_guard(f: Function) -> list[str]:
+    """Return the lines that send a call with an uncertain input to the propagate path."""
+    if f.base not in propagators() or any(p.role != "scalar" for p in f.inputs):
+        return []
+    names = [p.name for p in f.inputs]
+    plain = " && ".join(f"(is.numeric({n}) && !is.object({n}))" for n in names)
+    quoted = ", ".join(f'"{n}"' for n in names)
+    single = "TRUE" if f.name.endswith("_f32") else "FALSE"
+    found = (
+        f'    found <- uncertain_call("{f.base}", c({quoted}), '
+        f"list({', '.join(names)}), {single}, parent.frame())"
+    )
+    return [f"  if (!({plain})) {{", found, "    if (!is.null(found)) {", "      return(found)", "    }", "  }"]
+
+
 def r_source(items: list[Function]) -> str:
     """Return r/R/functions.R."""
     parts = [f"# {NOTE}\n"]
     for f in items:
         call = ", ".join([f"R_{f.name}"] + [r_argument(p) for p in f.inputs])
-        lines = [f"{f.name} <- function({r_signature(f)}) {{", f"  value <- checked(.Call({call}))"]
+        lines = [f"{f.name} <- function({r_signature(f)}) {{", *r_guard(f)]
+        lines.append(f"  value <- checked(.Call({call}))")
         parts.append("\n".join(lines + r_result(f) + ["}"]) + "\n")
     return "\n".join(parts)
 
