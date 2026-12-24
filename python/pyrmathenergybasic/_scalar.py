@@ -1,6 +1,7 @@
 """Scalar wrappers built from one parameter table."""
 
 import ctypes as ct
+import importlib
 from collections.abc import Callable
 from inspect import Parameter, Signature
 
@@ -52,13 +53,24 @@ def make(name: str, parameters: str, *, single: bool) -> Callable[..., float]:
         ],
         return_annotation=float,
     )
+    names = parameters.split()
     real = ct.c_float if single else ct.c_double
     native = getattr(LIB, "rm_energybasic_" + name)
 
     def call(*args: float, **kwargs: float) -> float:
         bound = signature.bind(*args, **kwargs)
         output, detail = real(), ErrorDetail()
-        check(native(*bound.arguments.values(), ct.byref(output), ct.byref(detail)), detail)
+        try:
+            code = native(*bound.arguments.values(), ct.byref(output), ct.byref(detail))
+        except ct.ArgumentError:
+            # Only now look for nominal and std_dev; a plain call never gets here.
+            # The module loads on first use; plain calls skip it.
+            uncertain = importlib.import_module("._uncertain", __package__)
+            result = uncertain.propagate(name, names, bound.arguments, single=single)
+            if result is None:
+                raise
+            return result  # pyright: ignore[reportReturnType]
+        check(code, detail)
         return output.value
 
     call.__name__ = call.__qualname__ = name
