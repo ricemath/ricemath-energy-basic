@@ -37,7 +37,8 @@ test('JavaScript matches uncertainty references', () => {
       const one = split ? got[['air', 'surface', 'mass'].indexOf(name.slice(20))] : got;
       close(one.stdDev, Number(sd));
       list(gradient).forEach((g, i) => close(one.gradient[i], g));
-      assert.equal(Object.is(one.value, m[kind][fn](...v)[split ? ['air', 'surface', 'mass'].indexOf(name.slice(20)) : undefined] ?? m[kind][fn](...v)), true);
+      const plain = m[kind][fn](...v);
+      assert.equal(Object.is(one.value, split ? plain[['air', 'surface', 'mass'].indexOf(name.slice(20))] : plain), true);
     }
     const mixed = m.f64[fn](...v.map((value, i) => (i === 0 ? { value, stdDev: 0 } : value)));
     const exact = split ? mixed[0] : mixed;
@@ -69,13 +70,17 @@ test('JavaScript preserves corner gradients', () => {
   assert.ok(Number.isFinite(r.stdDev));
   assert.equal(r.gradient.length, 3);
   assert.equal(r.warnings.length, warnings.length);
+  const near = m.f64.hddSingleTriangle({ value: 5, stdDev: 0.5 }, 15, { value: 15.2, stdDev: 0.5 });
+  assert.deepEqual(near.warnings, ['near_limit: base']);
+  assert.deepEqual(warnings.at(-1), 'near_limit: base');
+  assert.equal(near.gradient[1], -0.5);
 });
 
 test('JavaScript isolates jumps', () => {
   const r = m.f64.iso13790GainSplit(100, 200, 0.5, 80, 100, 10, { value: 3.45, stdDev: 0 });
   assert.equal(r.length, 3);
   assert.deepEqual(r.unavailable, []);
-  assert.throws(() => m.f64.powerLawFlow({ value: 0.1, stdDev: 0.01 }, { value: 0.5, stdDev: 0.01 }, { value: 0, stdDev: 0.01 }), js.EnergyBasicError);
+  assert.throws(() => m.f64.powerLawFlow({ value: 0.1, stdDev: 0.01 }, { value: 0.5, stdDev: 0.01 }, { value: 0, stdDev: 0.01 }), (e) => e instanceof js.EnergyBasicError && e.status === 2 && /dp/.test(e.reason));
 });
 
 test('f32 and f64 agree on measured calls', () => {
