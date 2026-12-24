@@ -40,7 +40,8 @@ text += ["        }", "    };", "}", ""]
 body = "\n".join(text)
 if "--check" in sys.argv:
     if OUT.read_text() != body:
-        raise SystemExit("wasm/src/propagate_table.rs is out of date")
+        STALE = "wasm/src/propagate_table.rs is out of date"
+        raise SystemExit(STALE)
 else:
     OUT.write_text(body)
 print(len(rows), "functions")

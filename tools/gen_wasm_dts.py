@@ -15,7 +15,8 @@ block = JS[start : JS.index("];", start)]
 names = set(re.findall(r"\"(\w+)\"", block)) | {"iso13790GainSplit"}
 text = DTS.read_text()
 if "interface Measure " in text:
-    raise SystemExit("overloads exist")
+    EXISTS = "overloads exist"
+    raise SystemExit(EXISTS)
 out = []
 for line in text.split("\n"):
     out.append(line)
@@ -29,6 +30,7 @@ export interface Measure { value: number; stdDev: number; }
 /** Result of the measured call: independent inputs, with the gradient in argument order. */
 export interface Measured { value: number; stdDev: number; gradient: number[]; warnings: string[]; }
 /** Results of a measured call with several outputs; an output with no uncertainty is null. */
-export type MeasuredList = (Measured | null)[] & { warnings: string[]; unavailable: { index: number; reason: string }[] };
+export type MeasuredList = (Measured | null)[] & {
+  warnings: string[]; unavailable: { index: number; reason: string }[] };
 export interface Functions {"""
 DTS.write_text("\n".join(out).replace("export interface Functions {", head, 1))
