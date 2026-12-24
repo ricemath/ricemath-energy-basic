@@ -68,7 +68,7 @@ def make(name: str, parameters: str, *, single: bool) -> Callable[..., float]:
             result = _uncertain.propagate(name, names, bound.arguments, single=single)
             if result is None:
                 raise
-            return result
+            return result  # pyright: ignore[reportReturnType]
         check(code, detail)
         return output.value
 

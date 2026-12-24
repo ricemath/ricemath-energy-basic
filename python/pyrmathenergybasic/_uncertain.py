@@ -30,7 +30,7 @@ def _prototype(name: str, *, single: bool) -> Callable[..., int]:
     function = getattr(LIB, f"rm_energybasic_{base}_propagate" + ("_f32" if single else ""))
     real = ct.c_float if single else ct.c_double
     pointer = ct.POINTER(real)
-    function.argtypes = [
+    function.argtypes = [  # noqa: V107
         pointer,
         pointer,
         pointer,
@@ -40,7 +40,7 @@ def _prototype(name: str, *, single: bool) -> Callable[..., int]:
         pointer,
         ct.POINTER(ErrorDetail),
     ]
-    function.restype = ct.c_int32
+    function.restype = ct.c_int32  # noqa: V107
     return function
 
 
@@ -85,7 +85,7 @@ def _correlation(
             if not _is_number(r):
                 message = f"{names[i]}, {names[j]}: correlation must be a real number"
                 raise TypeError(message)
-            matrix[i][j] = matrix[j][i] = float(r)
+            matrix[i][j] = matrix[j][i] = float(r)  # pyright: ignore[reportArgumentType]
             found = True
     return [r for row in matrix for r in row] if found else None
 
