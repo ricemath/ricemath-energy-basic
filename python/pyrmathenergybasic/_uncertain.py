@@ -9,6 +9,7 @@ import ctypes as ct
 import numbers
 import warnings
 from collections.abc import Callable, Mapping, Sequence
+from itertools import chain
 
 from ._native import LIB, ErrorDetail, check
 
@@ -88,7 +89,7 @@ def _correlation(
                 raise TypeError(message)
             matrix[i][j] = matrix[j][i] = float(r)  # pyright: ignore[reportArgumentType]
             found = True
-    return [r for row in matrix for r in row] if found else None
+    return list(chain.from_iterable(matrix)) if found else None
 
 
 def reject_batch(names: Sequence[str], values: Sequence[object]) -> None:

@@ -4,6 +4,7 @@ No Rust derivative is imported or evaluated. mpmath differentiates the scalar eq
 Run from the repository root with python3 tools/oracle/uncertain_reference.py.
 """
 
+import operator
 from collections.abc import Iterator, Sequence
 from pathlib import Path
 
@@ -154,7 +155,7 @@ def superpose(qs: Mpf, qw: Mpf, n: Mpf, b: Mpf) -> Mpf:
 
 PART2 = {
     "superpose_flows": superpose,
-    "rc1_time_constant": lambda r, c: r * c,
+    "rc1_time_constant": operator.mul,
     "rc1_steady": lambda r, to, q: to + r * q,
     "rc1_step": lambda r, c, dt, t0, to, q: t0 + (to + r * q - t0) * rc1_decay(r, c, dt),
     "rc1_heat_for_setpoint": lambda r, c, dt, t0, to, ts: (
