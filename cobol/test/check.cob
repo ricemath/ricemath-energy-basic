@@ -74,9 +74,15 @@
        01 EOF-FLAG PIC 9 VALUE 0.
        01 BAD-F COMP-2.
        01 TXT-PTR USAGE POINTER.
-       01 F32-A COMP-1.
-       01 F32-B COMP-1.
-       01 F32-C COMP-1.
+      * GnuCOBOL calls a STATIC entry without a prototype, so C promotes
+      * a COMP-1 argument to double. A C float is read from the low 32 bits
+      * of the first register, so each float goes in the low bits of a COMP-2.
+       01 F32-A-BITS PIC S9(18) COMP-5.
+       01 F32-A REDEFINES F32-A-BITS COMP-2.
+       01 F32-B-BITS PIC S9(18) COMP-5.
+       01 F32-B REDEFINES F32-B-BITS COMP-2.
+       01 F32-C-BITS PIC S9(18) COMP-5.
+       01 F32-C REDEFINES F32-C-BITS COMP-2.
        01 F32-R COMP-1.
        01 LINK-ZERO PIC S9(9) COMP-5 VALUE 0.
        01 SHOW-F PIC -9(9).9(9).
@@ -453,9 +459,10 @@
 
       * float is COMP-1.
        CHECK-F32.
-           MOVE 0 TO F32-A
-           MOVE 10 TO F32-B
-           MOVE 15 TO F32-C
+      * IEEE single bits of 0.0, 10.0 and 15.0.
+           MOVE 0 TO F32-A-BITS
+           MOVE 1092616192 TO F32-B-BITS
+           MOVE 1097859072 TO F32-C-BITS
            MOVE 0 TO F32-R
            CALL STATIC "rm_energybasic_hdd_mean_f32" USING
                BY VALUE F32-A F32-B F32-C
