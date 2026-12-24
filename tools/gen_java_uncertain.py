@@ -51,7 +51,10 @@ for m in LINE.finditer(EXPORTS):
         f"    /** Calls the C {fn} propagation with one measured input per plain input.",
         doc_in,
         f"     * @return the {what} with standard deviation and gradient",
-        "     * @throws EnergyBasicException for an invalid input or when no output is available */",
+        (
+            "     * @throws EnergyBasicException for an invalid input"
+            " or when no output is available */"
+        ),
         f"    public static {ret} {method}({params}) {{",
         f"        Measured[] inputs = {{{', '.join(args)}}};",
         (
