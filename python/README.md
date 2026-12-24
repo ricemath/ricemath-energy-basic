@@ -67,6 +67,37 @@ status name: invalid_input
 is a ValueError: True
 ```
 
+## Uncertain inputs
+
+Plain calls do not change. A call with numbers gives a number, as in the quick start. This part is
+for the case where you know how far an input can be wrong.
+
+An uncertain input is any object that has the numbers `nominal` and `std_dev` (a standard
+deviation), for example a value from the `pyrmathuncertain` package. This package does not import
+that package. Pass it in the same place and in the same argument order as a number. The result is an
+uncertain value of the same kind, and its `std_dev` follows from the inputs. Two inputs that come
+from one measurement are treated as linked, so a difference of two results from the same input has
+the combined deviation and not that of independent values.
+
+Plain and uncertain calls side by side:
+
+```python
+import pyrmathenergybasic as energy
+
+# `outside` is an uncertain input: outside.nominal is 5 and outside.std_dev is 0.5.
+plain = energy.hdd_met_office(5, 20, 15.5)          # a number
+measured = energy.hdd_met_office(outside, 20, 15.5)  # an uncertain value
+print(measured.nominal == plain)                      # True: the nominal result is the plain result
+print(measured.std_dev)                               # the deviation of the result
+```
+
+- A deviation of 0 adds no deviation to the result. A temperature deviation is a difference in degrees.
+- When an input is within two standard deviations of a limit or of a switch in a formula, the call
+  gives the result and a `NearLimitWarning`. The result is valid.
+- An input outside its range raises the error class of the package, and the error names the input,
+  as for a plain call.
+- Give one uncertain value per input. A sequence of uncertain values is not accepted: call once for each.
+
 ## Functions
 
 Each function takes plain Python numbers. The package does not convert units: use one set of units for all inputs. Each function also has an `_f32` form that does its sums in 32-bit numbers.

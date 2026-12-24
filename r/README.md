@@ -42,6 +42,34 @@ The output is:
 invalid_input (t_max): must be at least t_min 
 ```
 
+## Uncertain inputs
+
+Plain calls do not change. A call with numbers gives numbers, as in the example above. This part is
+for the case where you know how far an input can be wrong.
+
+An uncertain input is an object of the S3 class `"uncertain"`. The package looks for the
+functions `nominal(x)` and `std_dev(x)` in your session, and for `correlation(x, y)` if you
+define it. The package adds no new dependency. Pass the object in the same place and in the same
+argument order as a number. Two results that come from one input are linked, so their difference
+has the combined deviation and not that of independent values.
+
+Plain and uncertain calls side by side:
+
+```r
+plain <- hdd_met_office(5, 20, 15.5)          # a number
+measured <- hdd_met_office(outside, 20, 15.5) # an uncertain value, with outside = 5 plus or minus 0.5
+std_dev(measured)                             # the deviation of the result
+nominal(measured) == plain                    # TRUE
+```
+
+- A deviation of 0 adds no deviation to the result. A temperature deviation is a difference in degrees.
+- When an input is within two standard deviations of a limit or of a switch in a formula, the call
+  gives the result and a warning of class `near_limit`. The result is valid.
+- When the deviation is not available at a formula seam, the call stops with an error of class
+  `energybasic_unavailable`.
+- An input outside its range raises `energybasic_error`, and the error names the input.
+- Give one uncertain value per input. A list of uncertain values is not accepted: call once for each.
+
 ## Read an error
 
 A function stops with an R error when the library rejects an input. Your R session goes on.
