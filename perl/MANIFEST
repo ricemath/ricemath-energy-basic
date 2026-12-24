@@ -17,6 +17,7 @@ t/10-replay.t
 t/20-docs.t
 t/21-dist.t
 t/22-pages.t
+t/30-uncertain.t
 t/22-pod.t
 t/lib/Replay.pm
 t/lib/Native.pm

@@ -6,6 +6,7 @@ use Exporter 'import';
 use Math::RiceMath::EnergyBasic::FFI;
 our $VERSION = 'v0.1.2';
 our @EXPORT_OK;
+our @CARP_NOT = ('Math::RiceMath::EnergyBasic::FFI');
 my @table = (
     [ 'balance_point',               [qw(t_set gains ua)] ],
     [ 'degree_day_energy',           [qw(ua degree_days efficiency)] ],
@@ -69,14 +70,39 @@ my @table = (
     [ 'bin_energy',                  [qw(bin_temps hours ua balance efficiency)] ],
 );
 
+# Functions that also take { value => ..., std_dev => ... } records (docs/uncertainty-scope.md).
+my %measured = map { $_ => 1 } qw(
+    balance_point degree_day_energy ua_from_energy
+    hdd_single_triangle hdd_double_triangle hdd_mean hdd_met_office
+    cdd_single_triangle cdd_double_triangle cdd_mean cdd_met_office
+    sherman_grimsrud_flow enhanced_flow air_changes_per_hour ach_from_decay
+    ach_from_constant_injection hdd_monthly_erbs hdd_monthly_hitchin
+    cdd_monthly_erbs cdd_monthly_hitchin stack_pressure wind_pressure
+    wind_speed_power_law wind_speed_log_law wind_speed_site wind_pressure_at_height
+    power_law_flow leakage_area superpose_flows rc1_time_constant rc1_steady rc1_step
+    rc1_heat_for_setpoint hdd_single_sine cdd_single_sine hdd_double_sine cdd_double_sine
+    cdd_single_sine_horizontal cdd_single_sine_vertical
+    cdd_double_sine_horizontal cdd_double_sine_vertical
+);
+
 for my $row (@table) {
     my ( $name, $args ) = @{$row};
     for my $single ( 0, 1 ) {
         my $public = $name . ( $single ? '_f32' : q{} );
         push @EXPORT_OK, $public;
-        my $bound;
+        my ( $bound, $records );
+        my $with_records = $measured{$name};
         *{ qualify_to_ref( $public, __PACKAGE__ ) } = sub {
             $bound //= Math::RiceMath::EnergyBasic::FFI::make_function( $public, $args, $single );
+            if ($with_records) {
+                for my $arg (@_) {
+                    next if !ref $arg;
+                    $records
+                        //= Math::RiceMath::EnergyBasic::FFI::make_measured( $name, $args, $single,
+                        $bound );
+                    return $records->(@_);
+                }
+            }
             return $bound->(@_);
         };
     }

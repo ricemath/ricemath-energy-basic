@@ -13,7 +13,7 @@ Changes after the last release. These parts are in this repository only. They ar
 - Rust batch functions: optional `simd` selects AVX2 at run time on x86-64 with `std`.
   ARM64 uses NEON with or without `std`. Results keep the scalar bits.
   Other targets use scalar kernels. x86-64 without `std` also uses scalar kernels.
-- Go package: `go get` does not work yet. Build it from a checkout, as `docs/go.md` shows.
+- Go package: `go get ricemath.com/energy-basic@v0.1.2` installs v0.1.2 (released). Build unreleased changes from a checkout, as `docs/go.md` shows.
 - C library: build it from a checkout, as `docs/c-api.md` shows.
 - Perl, MATLAB and Octave, and Excel: each is in this repository. Build each from a checkout, as `docs/perl.md`, `docs/matlab.md` and `docs/excel.md` show.
 

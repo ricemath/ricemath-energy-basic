@@ -1711,6 +1711,52 @@ Arrays are array references, without a length argument. `kind` is `0` (heating) 
 - **Example:** Call it as in the **Call** line, with values from the same units. This page checks a printed result only for the functions that the library root exports. The calculation is in the table row above.
 - **Method:** Heating energy from bins.
 
+## Optional uncertainty calls
+
+Use this section only when an input has a measured standard deviation. Plain calls do not change: their names, argument order, errors, return types and result bits stay as shown above. Each function that takes real numbers and returns one number also accepts a record `{ value => ..., std_dev => ... }` in place of any number, mixed with plain numbers. The call then returns a hash reference with `value`, `std_dev` and `gradient` (one partial derivative for each input, in argument order). The standard deviation is in the unit of the value; for a temperature it is a difference.
+
+The plain call and the call with a measured input side by side. The calls treat the inputs as independent. A plain number is an exact input.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::EnergyBasic qw(balance_point);
+
+my $plain = balance_point( 18, -100, 50 );
+my $r     = balance_point( 18, -100, { value => 50, std_dev => 1 } );
+printf "plain %.10g\nmeasured %.10g +/- %.4g\nsame value: %s\n",
+    $plain, $r->{value}, $r->{std_dev}, $plain == $r->{value} ? 'true' : 'false';
+```
+
+```text
+plain 20
+measured 20 +/- 0.04
+same value: true
+```
+
+If inputs are correlated, use the gradient. The variance is the sum of g[i] g[j] u[i] u[j] rho[i][j] over all pairs. This example gives two inputs a correlation of 0.5:
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::EnergyBasic qw(balance_point);
+
+my $r = balance_point( { value => 18, std_dev => 0.5 }, { value => -100, std_dev => 10 }, 50 );
+my @g = @{ $r->{gradient} };
+my ( $u_set, $u_gains, $rho ) = ( 0.5, 10, 0.5 );
+my $independent = sqrt( ( $g[0] * $u_set )**2 + ( $g[1] * $u_gains )**2 );
+my $correlated  = sqrt( $independent**2 + 2 * $rho * $g[0] * $u_set * $g[1] * $u_gains );
+printf "independent %.6f\nfrom std_dev %.6f\ncorrelated %.6f\n", $independent, $r->{std_dev}, $correlated;
+```
+
+```text
+independent 0.538516
+from std_dev 0.538516
+correlated 0.435890
+```
+
+A negative, infinite or NaN `std_dev` throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` and names `std_dev`. A `Math::RiceMath::Uncertain` object is refused, because it would lose its correlations: pass records and use the gradient. When two standard deviations bring an input to a limit or a formula seam, the call returns the full result and `carp` warns `near_limit: input`. When an output has no finite uncertainty (a jump across a seam), the call throws `Math::RiceMath::EnergyBasic::Error::NoValue`. The tests in `perl/t/30-uncertain.t` replay `tests/data/uncertain_reference.tsv` against these functions.
+
 ## Errors
 
 A failed call throws an object of the class `Math::RiceMath::EnergyBasic::Error` or of one of its subclasses: `InvalidInput`, `NoValue`, `NullPointer`, `Panic` and `UnknownError`, all in that namespace. The object turns into a message text when you print it.
@@ -1755,7 +1801,7 @@ The library was compared with high-precision reference values. The report covers
 
 Newest first. These notes list only what a Perl user can see. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/CHANGELOG.md).
 
-- **Unreleased (this repository only):** the Perl module `Math::RiceMath::EnergyBasic` 0.1.2 is in `perl/`. It is not on CPAN. Build it from a checkout, as the Install section shows. This page now has a section for each function.
+- **Released 0.1.2:** `cpanm Math::RiceMath::EnergyBasic` installs the Perl module 0.1.2 from CPAN. Unreleased changes are in `perl/` of this repository: build them from a checkout, as the Install section shows. This page now has a section for each function.
 - **Rust 0.1.1 (2026-12-08) and 0.1.0 (2026-12-07):** the library that the Perl module calls. The first release has the 32 functions: degree days, monthly degree days, balance point, infiltration, power-law flow and fit, and one-node and two-node thermal models. The results have the same bits as the Rust library.
 
 ## Help
