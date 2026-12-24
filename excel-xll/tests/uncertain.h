@@ -57,13 +57,11 @@ static void uncertain_check(HMODULE dll) {
     unsigned compared = 0;
     char line[4096];
     while (file != NULL && fgets(line, sizeof line, file) != NULL) {
-        char *fields[5]; size_t count = 0;
+        char *fields[5]; size_t count = 1; fields[0] = line;
         if (line[0] == '#') { continue; }
-        for (char *at = line; count < 5; ++at) {
-            if (count == 0 || at[-1] == '\0') { fields[count++] = at; }
-            while (*at != '\0' && *at != '\t' && *at != '\n') { ++at; }
-            if (*at == '\0') { break; }
-            *at = '\0';
+        for (char *at = line; *at != '\0'; ++at) {
+            if (*at == '\t' && count < 5) { *at = '\0'; fields[count++] = at + 1; }
+            else if (*at == '\n') { *at = '\0'; }
         }
         if (count != 5) { continue; }
         for (size_t idx = 0; idx < sizeof measured_rows / sizeof measured_rows[0]; ++idx) {
