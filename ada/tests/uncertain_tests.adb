@@ -92,9 +92,11 @@ package body Uncertain_Tests with SPARK_Mode => Off is  --  Test code uses float
    procedure Reference is
       File  : Ada.Text_IO.File_Type;
       Seen  : Natural := 0;
-      Names : constant array (1 .. 3) of access constant String :=
-        [new String'("balance_point"), new String'("degree_day_energy"),
-         new String'("ua_from_energy")];
+      function Name_Of (F : Positive) return String
+      is (case F is
+            when 1      => "balance_point",
+            when 2      => "degree_day_energy",
+            when others => "ua_from_energy");
    begin
       Ada.Text_IO.Open
         (File, Ada.Text_IO.In_File, "tests/data/uncertain_reference.tsv");
@@ -103,8 +105,8 @@ package body Uncertain_Tests with SPARK_Mode => Off is  --  Test code uses float
             Line : constant String := Ada.Text_IO.Get_Line (File);
          begin
             if Line'Length > 0 and then Line (Line'First) /= '#' then
-               for F in Names'Range loop
-                  if Field (Line, 1) = Names (F).all then
+               for F in 1 .. 3 loop
+                  if Field (Line, 1) = Name_Of (F) then
                      declare
                         V : constant Triple := Parse (Field (Line, 2));
                         S : constant Triple := Parse (Field (Line, 3));
