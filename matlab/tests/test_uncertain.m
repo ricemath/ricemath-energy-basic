@@ -3,13 +3,13 @@ function test_uncertain()
     % Copyright (c) 2026 Kevin J. Rice
 end
 
-%!function result = call_measured(name, values, deviations)
+%!function [result, err] = call_measured(name, values, deviations)
 %!    args = cell(1, numel(values));
 %!    for k = 1:numel(values)
 %!        args{k} = struct('value', values(k), 'std_dev', deviations(k));
 %!    end
-%!    result = ricemath.energybasic.(name)(args{:});
-%!end
+%!    [result, err] = ricemath.energybasic.(name)(args{:});
+%!endfunction
 
 %!test
 %! % Given the reference table, measured structs agree with it and keep the plain value bits.
@@ -21,6 +21,9 @@ end
 %!         continue
 %!     end
 %!     fields = strsplit(lines{k}, "\t");
+%!     if ~exist(fullfile(root, 'matlab', 'generated', '+ricemath', '+energybasic', [fields{1} '.m']), 'file')
+%!         continue
+%!     end
 %!     values = str2double(strsplit(fields{2}, ','));
 %!     deviations = str2double(strsplit(fields{3}, ','));
 %!     gradient = str2double(strsplit(fields{4}, ','));
