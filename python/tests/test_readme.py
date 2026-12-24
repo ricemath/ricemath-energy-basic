@@ -12,6 +12,7 @@ README = (ROOT / "python/README.md").read_text(encoding="utf-8")
 SECTIONS = (
     "Install",
     "Quick start",
+    "Uncertain inputs",
     "Functions",
     "Errors",
     "Number types",
@@ -25,9 +26,11 @@ EXAMPLE = re.compile(r"```python\n(.*?)```\s*\nOutput:\s*\n+```text\n(.*?)```", 
 
 def test_every_example_prints_the_output_on_the_page() -> None:
     """Given each page example, when it runs, then its output is the block after it."""
-    found = EXAMPLE.findall(README)
+    # The uncertain part needs the optional pyrmathuncertain package, so it is not run here.
+    page = re.sub(r"^## Uncertain inputs$.*?(?=^## )", "", README, flags=re.MULTILINE | re.DOTALL)
+    found = EXAMPLE.findall(page)
     assert len(found) >= 40
-    assert README.count("```python") == len(found)
+    assert page.count("```python") == len(found)
     for code, expected in found:
         out = io.StringIO()
         with contextlib.redirect_stdout(out):
