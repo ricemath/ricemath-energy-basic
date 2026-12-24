@@ -116,7 +116,7 @@ def test_mixed_inputs_and_exact_zero() -> None:
     """Given mixed inputs, when one is measured, then only its deviation counts."""
     name, values, devs, grad, _ = ROWS[0]
     function = getattr(energy, name)
-    args: list[object] = values.copy()
+    args: list[object] = list(values)
     args[0] = Lin.measured(values[0], devs[0], "a")
     result = function(*args)
     assert result.std_dev == pytest.approx(abs(grad[0]) * devs[0], rel=1e-9)
