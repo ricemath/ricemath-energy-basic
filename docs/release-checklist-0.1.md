@@ -31,10 +31,10 @@ functions, and does not build or pass in the packed copy. Each still runs in the
    a GitHub publisher: repository `ricemath/ricemath-energy-basic-rust`, workflow `release.yml`,
    environment `crates-io`.
 3. GitHub: in the repository settings, make the environment `crates-io` with required reviewers.
-4. A later version: set the version in `Cargo.toml`, then push the tag `v<version>`. The job `check`
-   of `release.yml` runs the gate and `cargo publish --dry-run --locked`; the job `publish-crate`
-   publishes only a version that is not on crates.io. While `publish = false` is set, the dry run
-   fails, so the workflow publishes nothing.
+4. A later version: set the version in `Cargo.toml`, then push the tag `v<version>`. A tag `v*` starts
+   a light check in `release.yml` (tests, the tag against `Cargo.toml`, `cargo package --locked`).
+   Trusted publishing sends the crate in the job `publish-crate`, and only for a version that is not
+   on crates.io. While `publish = false` is set, `cargo publish` fails, so the workflow publishes nothing.
 
 ### Proof of the packed crate (run once, 2026-12-07)
 
