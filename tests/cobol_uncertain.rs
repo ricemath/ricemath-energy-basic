@@ -42,7 +42,7 @@ fn every_function_in_scope_has_an_entry() {
     let mut count = 0;
     for line in scope.lines().filter(|l| l.starts_with("| `")) {
         let cells: Vec<&str> = line.split('|').map(str::trim).collect();
-        if cells.get(4) == Some(&"yes") {
+        if cells.get(3) == Some(&"yes") {
             let name = cells[1].trim_matches('`');
             let entry = format!("       {}-U.", name.to_uppercase().replace('_', "-"));
             assert!(copy.contains(&entry), "no entry for {name}");
