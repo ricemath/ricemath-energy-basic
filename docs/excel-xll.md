@@ -66,6 +66,18 @@ Coefficients must match the selected units; no handbook coefficient table is sup
 | `ENERGYBASIC.HDD_HOURLY` | temps (hourly T range), base (T) | `rm_energybasic_hdd_hourly` | DD |
 | `ENERGYBASIC.CDD_HOURLY` | temps (hourly T range), base (T) | `rm_energybasic_cdd_hourly` | DD |
 | `ENERGYBASIC.DEGREE_DAY_SUM` | days (two-column T range), base (T), kind, method (enum numbers) | `rm_energybasic_degree_day_sum` | DD |
+| `ENERGYBASIC.ACH_FROM_CONSTANT_INJECTION` | rate (Q), conc, c_out (one unit), volume (Q·s) | `rm_energybasic_ach_from_constant_injection` | 1/h |
+| `ENERGYBASIC.ACH_FROM_DECAY` | c0, c1, c_out (one unit), dt (s) | `rm_energybasic_ach_from_decay` | 1/h |
+| `ENERGYBASIC.HDD_SINGLE_TRIANGLE` | t_min, t_max, base (T) | `rm_energybasic_hdd_single_triangle` | DD |
+| `ENERGYBASIC.CDD_SINGLE_TRIANGLE` | t_min, t_max, base (T) | `rm_energybasic_cdd_single_triangle` | DD |
+| `ENERGYBASIC.HDD_DOUBLE_TRIANGLE` | t_min, t_max, t_min_next, base (T) | `rm_energybasic_hdd_double_triangle` | DD |
+| `ENERGYBASIC.CDD_DOUBLE_TRIANGLE` | t_min, t_max, t_min_next, base (T) | `rm_energybasic_cdd_double_triangle` | DD |
+| `ENERGYBASIC.HDD_MONTHLY_HITCHIN` | t_mean, base (T), k (1), days (d) | `rm_energybasic_hdd_monthly_hitchin` | DD |
+| `ENERGYBASIC.CDD_MONTHLY_HITCHIN` | t_mean, base (T), k (1), days (d) | `rm_energybasic_cdd_monthly_hitchin` | DD |
+| `ENERGYBASIC.WIND_SPEED_POWER_LAW` | speed_ref (m/s), z_ref, z (m), alpha (1) | `rm_energybasic_wind_speed_power_law` | m/s |
+| `ENERGYBASIC.WIND_SPEED_LOG_LAW` | speed_ref (m/s), z_ref, z, z0 (m) | `rm_energybasic_wind_speed_log_law` | m/s |
+| `ENERGYBASIC.WIND_PRESSURE_AT_HEIGHT` | rho (kg/m³), cp (1), speed_ref (m/s), z_ref, z (m), alpha (1) | `rm_energybasic_wind_pressure_at_height` | Pa |
+| `ENERGYBASIC.WIND_SPEED_SITE` | speed_met (m/s), z_met (m), alpha_met (1), delta_met (m), z (m), alpha (1), delta (m) | `rm_energybasic_wind_speed_site` | m/s |
 
 `kind`: 0 = heating, 1 = cooling. `method`: 0 = mean, 1 = Met Office,
 2 = single sine. Other numbers, including fractional selectors, are rejected.
