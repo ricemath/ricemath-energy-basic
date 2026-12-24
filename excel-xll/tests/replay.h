@@ -119,7 +119,10 @@ static const char *const required[] = {
         "rc1_time_constant", "rc1_steady", "rc1_step", "rc1_heat_for_setpoint",
         "two_node_steady", "two_node_time_constants", "two_node_step", "hdd_single_sine", "cdd_single_sine",
         "hdd_double_sine", "cdd_double_sine", "cdd_single_sine_horizontal", "cdd_single_sine_vertical",
-        "cdd_double_sine_horizontal", "cdd_double_sine_vertical", "hdd_hourly", "cdd_hourly", "degree_day_sum"
+        "cdd_double_sine_horizontal", "cdd_double_sine_vertical", "hdd_hourly", "cdd_hourly", "degree_day_sum",
+        "ach_from_constant_injection", "ach_from_decay", "hdd_single_triangle", "cdd_single_triangle",
+        "hdd_double_triangle", "cdd_double_triangle", "hdd_monthly_hitchin", "cdd_monthly_hitchin",
+        "wind_speed_power_law", "wind_speed_log_law", "wind_pressure_at_height", "wind_speed_site"
     };
 typedef struct { unsigned total; unsigned replayed; unsigned skipped; unsigned differences; unsigned end_count; unsigned valid[sizeof replay_rows / sizeof replay_rows[0]]; } Replay;
 static int record(HMODULE dll, char *line, Replay *state) {
