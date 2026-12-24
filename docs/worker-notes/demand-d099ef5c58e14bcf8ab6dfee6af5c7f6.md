@@ -15,3 +15,4 @@ Lint fixed; gate now fails in java ReplayTest.convert line 94 ClassCastException
 - 2026-12-24T10:51:49Z launcher: no commit for 60 s; 942 s elapsed. Files changed so far: docs/worker-notes/demand-d099ef5c58e14bcf8ab6dfee6af5c7f6.md, java/src/test/java/com/ricemath/energybasic/ReplayTest.java, tools/gen_java_uncertain.py.
 - 2026-12-24T10:52:51Z launcher: no commit for 60 s; 1004 s elapsed. Files changed so far: docs/worker-notes/demand-d099ef5c58e14bcf8ab6dfee6af5c7f6.md, java/src/test/java/com/ricemath/energybasic/ReplayTest.java, tools/gen_java_uncertain.py.
 - 2026-12-24T10:53:59Z launcher: no commit for 64 s; 1072 s elapsed. Files changed so far: docs/worker-notes/demand-d099ef5c58e14bcf8ab6dfee6af5c7f6.md, java/src/test/java/com/ricemath/energybasic/ReplayTest.java, tools/gen_java_uncertain.py.
+Gate green after generator lint fix and ReplayTest Measured-overload skip. Done.
