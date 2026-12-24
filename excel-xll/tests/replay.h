@@ -202,7 +202,7 @@ static int decode(const char *text, Values *values) {
     const char *word = text;
     while (word != NULL) {
         char *end = NULL; errno = 0; uint64_t raw = strtoull(word, &end, 16);
-        if (end - word != 16 || (*end != '\0' && *end != ',') || errno != 0 || values->length == 2048) { return 0; }
+        if (end - word != 16 || (*end != '\0' && *end != ',') || errno != 0 || values->length == 6000) { return 0; }
         memcpy(&values->data[values->length++], &raw, sizeof raw);
         word = *end == '\0' ? NULL : end + 1;
     }
@@ -252,7 +252,7 @@ static int record(HMODULE dll, char *line, Replay *state) {
     size_t row = 0;
     while (row < sizeof replay_rows / sizeof replay_rows[0] && strcmp(fields[2], replay_rows[row].name) != 0) { ++row; }
     if (row == sizeof replay_rows / sizeof replay_rows[0]) { ++state->skipped; return 1; }
-    double inputs[2048]; double outputs[2048]; Values args = {inputs, 0}; Values expected = {outputs, 0};
+    double inputs[6000]; double outputs[6000]; Values args = {inputs, 0}; Values expected = {outputs, 0};
     if (!decode(fields[4], &args) || !decode(fields[6], &expected)) { check(0, "hex results"); return 0; }
     int status = (int)strtol(fields[5], NULL, 10); const XLOPER12 *actual = invoke(dll, row, args);
     if (!same_result(actual, status, expected)) {
