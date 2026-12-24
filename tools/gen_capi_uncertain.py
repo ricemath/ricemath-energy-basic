@@ -52,14 +52,14 @@ for module, fn, names, k in funcs:
     n = len(names)
     conv = "|r| r" if k == 3 else "|r| [r]"
     quoted = ", ".join(f'"{a}"' for a in names)
-    rs.append(
-        f"propagate_export! {{ rm_energybasic_{fn}_propagate, "
-        f"rm_energybasic_{fn}_propagate_f32, {module}::{fn}_propagate, "
-        f"{n}, {k}, ({quoted}), {conv} }}"
-    )
-    rs.append(
-        f"measured_export! {{ rm_energybasic_{fn}_u, rm_energybasic_{fn}_f32_u, "
-        f"{module}::{fn}_propagate, {n}, {k}, ({', '.join(names)}), {conv} }}"
+    rs.extend(
+        (
+            f"propagate_export! {{ rm_energybasic_{fn}_propagate, "
+            f"rm_energybasic_{fn}_propagate_f32, {module}::{fn}_propagate, "
+            f"{n}, {k}, ({quoted}), {conv} }}",
+            f"measured_export! {{ rm_energybasic_{fn}_u, rm_energybasic_{fn}_f32_u, "
+            f"{module}::{fn}_propagate, {n}, {k}, ({', '.join(names)}), {conv} }}",
+        )
     )
     tab.append(
         f'            ("{fn}", rm_energybasic_{fn}_propagate, '
