@@ -183,7 +183,7 @@ static void note_text(XCHAR *buffer, int32_t note, const char *names) {
     char line[256]; size_t at = 0;
     const char *source = rm_energybasic_note_text(note);
     if ((note & 255) == 1) { source = "near_limit"; }
-    for (; source[at] != '\0' && at < 120; ++at) { line[at] = source[at]; }
+    for (; at < 120 && source[at] != '\0'; ++at) { line[at] = source[at]; }
     int32_t position = (note >> 8) - 1;
     if ((note & 255) == 1 && position >= 0) {
         const char *name = names;
@@ -196,6 +196,16 @@ static void note_text(XCHAR *buffer, int32_t note, const char *names) {
     buffer[0] = (XCHAR)at;
     for (size_t idx = 0; idx < at; ++idx) { buffer[idx + 1] = (XCHAR)(unsigned char)line[idx]; }
 }
+static void fill_row(size_t row, double value, double spread, int32_t note, const char *names) {
+    XLOPER12 *cells = &u_cells[row * 3];
+    int unavailable = (note & 255) == 2;
+    cells[0].xltype = unavailable ? xltypeErr : xltypeNum;
+    cells[1].xltype = unavailable ? xltypeErr : xltypeNum;
+    if (unavailable) { cells[0].val.err = xlerrNA; cells[1].val.err = xlerrNA; }
+    else { cells[0].val.num = value; cells[1].val.num = spread; }
+    cells[2].xltype = xltypeStr; cells[2].val.str = u_text[row];
+    if (note == 0) { u_text[row][0] = 0; } else { note_text(u_text[row], note, names); }
+}
 static XLOPER12 *propagated(Propagate fn, size_t n, size_t k, const char *names, const double *input) {
     double value[3] = {0}; double spread[3] = {0}; int32_t note[3] = {0};
     int32_t status = fn(input, input + n, NULL, value, spread, note, NULL, NULL);
@@ -203,16 +213,7 @@ static XLOPER12 *propagated(Propagate fn, size_t n, size_t k, const char *names,
         int32_t kind = rm_energybasic_error_kind(status);
         return error_result(kind == RM_ENERGYBASIC_INVALID_INPUT || kind == RM_ENERGYBASIC_NO_VALUE ? xlerrNum : xlerrValue);
     }
-    for (size_t row = 0; row < k; ++row) {
-        XLOPER12 *cells = &u_cells[row * 3];
-        int unavailable = (note[row] & 255) == 2;
-        for (size_t col = 0; col < 2; ++col) {
-            cells[col].xltype = unavailable ? xltypeErr : xltypeNum;
-            if (unavailable) { cells[col].val.err = xlerrNA; } else { cells[col].val.num = col == 0 ? value[row] : spread[row]; }
-        }
-        cells[2].xltype = xltypeStr; cells[2].val.str = u_text[row];
-        if (note[row] == 0) { u_text[row][0] = 0; } else { note_text(u_text[row], note[row], names); }
-    }
+    for (size_t row = 0; row < k; ++row) { fill_row(row, value[row], spread[row], note[row], names); }
     result.xltype = xltypeMulti; result.val.array.lparray = u_cells;
     result.val.array.rows = (int32_t)k; result.val.array.columns = 3; return &result;
 }

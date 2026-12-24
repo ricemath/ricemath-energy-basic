@@ -18,7 +18,7 @@ static const MeasuredRow measured_rows[] = {
 };
 static size_t parse_list(char *text, double *out) {
     size_t count = 0;
-    for (char *word = text; *word != '\0' && count < 8; ) {
+    for (const char *word = text; *word != '\0' && count < 8; ) {
         char *end = NULL; out[count++] = strtod(word, &end);
         word = *end == ',' ? end + 1 : end;
         if (end == word && *end != '\0') { break; }
@@ -29,13 +29,13 @@ static int close_enough(double got, double want) {
     double scale = want < 0 ? -want : want; double limit = 1e-9 * scale > 1e-12 ? 1e-9 * scale : 1e-12;
     double diff = got - want; return (diff < 0 ? -diff : diff) <= limit;
 }
-static void uncertain_row(HMODULE dll, const MeasuredRow *row, char *values_text, char *sds_text, double want_sd) {
-    double input[16] = {0}; double spread[8] = {0};
-    size_t n = parse_list(values_text, input);
-    check(n == row->n && parse_list(sds_text, spread) == n, "reference row width");
-    if (n != row->n) { return; }
-    for (size_t idx = 0; idx < n; ++idx) { input[n + idx] = spread[idx]; }
+static const XLOPER12 *invoke_plain(FARPROC address, const double *a, size_t n) {
+    static const Invoker table[] = {NULL, NULL, invoke_scalar2, invoke_scalar3, invoke_scalar4, invoke_scalar5, invoke_scalar6, invoke_scalar7};
+    return n >= 2 && n <= 7 ? table[n](address, a, n) : NULL;
+}
+static void uncertain_cells(HMODULE dll, const MeasuredRow *row, const double *input, double want_sd) {
     char symbol[96];
+    size_t n = row->n;
     (void)snprintf(symbol, sizeof symbol, "xll_%s_u", row->fn);
     FARPROC address = GetProcAddress(dll, symbol);
     check(address != NULL, "_U export");
@@ -48,8 +48,31 @@ static void uncertain_row(HMODULE dll, const MeasuredRow *row, char *values_text
     check(close_enough(cells[1].val.num, want_sd), "_U std_dev equals the reference");
     (void)snprintf(symbol, sizeof symbol, "xll_%s", row->fn);
     address = GetProcAddress(dll, symbol);
-    const XLOPER12 *plain = address == NULL ? NULL : (n == 2 ? invoke_scalar2 : n == 3 ? invoke_scalar3 : n == 4 ? invoke_scalar4 : n == 5 ? invoke_scalar5 : n == 6 ? invoke_scalar6 : invoke_scalar7)(address, input, n);
+    const XLOPER12 *plain = address == NULL ? NULL : invoke_plain(address, input, n);
     check(plain != NULL && plain->xltype == xltypeNum && bits(plain->val.num) == bits(cells[0].val.num), "_U value has the bits of the plain call");
+}
+static void uncertain_row(HMODULE dll, const MeasuredRow *row, char *values_text, char *sds_text, double want_sd) {
+    double input[16] = {0}; double spread[8] = {0};
+    size_t n = parse_list(values_text, input);
+    int same = n == row->n && parse_list(sds_text, spread) == n;
+    check(same, "reference row width");
+    if (!same) { return; }
+    for (size_t idx = 0; idx < n; ++idx) { input[n + idx] = spread[idx]; }
+    uncertain_cells(dll, row, input, want_sd);
+}
+static void uncertain_refusals(HMODULE dll);
+static unsigned uncertain_line(HMODULE dll, char *line) {
+    char *fields[5] = {line, NULL, NULL, NULL, NULL}; size_t count = 1; unsigned compared = 0;
+    for (char *at = line; *at != '\0'; ++at) {
+        if (*at == '\t' && count < 5) { *at = '\0'; fields[count++] = at + 1; }
+        else if (*at == '\n') { *at = '\0'; }
+    }
+    if (count != 5) { return 0; }
+    for (size_t idx = 0; idx < sizeof measured_rows / sizeof measured_rows[0]; ++idx) {
+        if (strcmp(fields[0], measured_rows[idx].fn) != 0) { continue; }
+        uncertain_row(dll, &measured_rows[idx], fields[1], fields[2], strtod(fields[4], NULL)); ++compared;
+    }
+    return compared;
 }
 static void uncertain_check(HMODULE dll) {
     FILE *file = fopen("tests/data/uncertain_reference.tsv", "r");
@@ -57,19 +80,13 @@ static void uncertain_check(HMODULE dll) {
     unsigned compared = 0;
     char line[4096];
     while (file != NULL && fgets(line, sizeof line, file) != NULL) {
-        char *fields[5] = {line, NULL, NULL, NULL, NULL}; size_t count = 1;
-        if (line[0] == '#') { continue; }
-        for (char *at = line; *at != '\0'; ++at) {
-            if (*at == '\t' && count < 5) { *at = '\0'; fields[count++] = at + 1; }
-            else if (*at == '\n') { *at = '\0'; }
-        }
-        if (count != 5) { continue; }
-        for (size_t idx = 0; idx < sizeof measured_rows / sizeof measured_rows[0]; ++idx) {
-            if (strcmp(fields[0], measured_rows[idx].fn) == 0) { uncertain_row(dll, &measured_rows[idx], fields[1], fields[2], strtod(fields[4], NULL)); ++compared; }
-        }
+        if (line[0] != '#') { compared += uncertain_line(dll, line); }
     }
     if (file != NULL) { (void)fclose(file); }
     check(compared > 20, "reference rows compared");
+    uncertain_refusals(dll);
+}
+static void uncertain_refusals(HMODULE dll) {
     FARPROC address = GetProcAddress(dll, "xll_hdd_mean_u");
     const double bad[6] = {5, 15, 18, -1, 0, 0};
     const XLOPER12 *refused = address == NULL ? NULL : invoke_measured(address, bad, 3);

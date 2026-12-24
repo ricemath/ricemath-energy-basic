@@ -146,7 +146,8 @@ def xll_text(chosen: list[tuple[str, dict]]) -> str:
         names = ",".join(n for n, _ in info["params"])
         help_text = (info["description"] + " Row: value, std_dev, note.").replace('"', "'")
         out.append(
-            f'UDFU({fn}, {fn.upper()}_U, {len(info["params"])}, {k}, "{names}", "{help_text[:240]}")'
+            f"UDFU({fn}, {fn.upper()}_U, {len(info['params'])}, {k}, "
+            f'"{names}", "{help_text[:240]}")'
         )
     return "\n".join(out) + "\n"
 
