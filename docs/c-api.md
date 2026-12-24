@@ -45,15 +45,30 @@ It also contains `LICENSE-MIT`, `LICENSE-APACHE`, and `NOTICE`.
 The archive name is `ricemath-energy-basic-capi-<version>-<target>.tar.gz`.
 Windows archives use `ricemath-energy-basic-capi-<version>-<target>.zip`.
 
-| Target | System | Libraries |
+Use the normal archive unless you have a reason not to. It runs on every processor of its target and is the recommended download.
+
+| Archive | System | Libraries |
 |---|---|---|
-| `x86_64-unknown-linux-gnu` | Linux, x86-64 | Shared `.so` and static `.a` |
+| `x86_64-unknown-linux-gnu` (normal, recommended) | Linux, x86-64 | Shared `.so` and static `.a` |
 | `aarch64-unknown-linux-gnu` | Linux, ARM64 | Shared `.so` and static `.a` |
 | `x86_64-apple-darwin` | macOS, Intel | Shared `.dylib` and static `.a` |
 | `aarch64-apple-darwin` | macOS, Apple silicon | Shared `.dylib` and static `.a` |
 | `x86_64-pc-windows-msvc` | Windows, x86-64, MSVC | Shared `.dll`, import `.dll.lib`, and static `.lib` when built |
+| `aarch64-pc-windows-msvc` | Windows, ARM64, MSVC | Shared `.dll`, import `.dll.lib`, and static `.lib` when built |
+| `x86_64-unknown-linux-gnu-x86-64-v3` | Linux, x86-64-v3 processors | Shared `.so` and static `.a` |
+| `x86_64-unknown-linux-gnu-x86-64-v4` | Linux, x86-64-v4 processors | Shared `.so` and static `.a` |
+| `x86_64-pc-windows-msvc-x86-64-v3` | Windows, x86-64-v3 processors | Shared `.dll`, import `.dll.lib`, and static `.lib` when built |
+| `x86_64-pc-windows-msvc-x86-64-v4` | Windows, x86-64-v4 processors | Shared `.dll`, import `.dll.lib`, and static `.lib` when built |
 
-Download `SHA256SUMS.txt` and all five archives from the same release.
+The archives for a fixed processor level are named `ricemath-energy-basic-capi-<version>-<target>-<level>`.
+They are built with `-C target-feature=-fma`, so no fused multiply-add changes a result bit.
+Each one is replayed against the baseline fixture results before it is packed.
+When the build machine has no x86-64-v4 processor, the archive is built and not run. The release text then says `<target> x86-64-v4: built and not run`.
+
+To see the level of a Linux processor, run `/lib64/ld-linux-x86-64.so.2 --help`. The end of the output lists `x86-64-v3 (supported, searched)` and `x86-64-v4 (supported, searched)` for the levels that the processor has.
+A program from a level archive stops on a processor below that level.
+
+Download `SHA256SUMS.txt` and all ten archives from the same release.
 Put these files in one folder.
 Run this command in that folder before you extract an archive:
 
