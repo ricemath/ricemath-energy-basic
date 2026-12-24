@@ -1,4 +1,5 @@
 import * as functions from "./functions.ts";
+import * as measured from "./functions_u.ts";
 import { setEngine, setErrorFactory } from "./engine.ts";
 import { load } from "../../wasm/js/energy-basic.js";
 
@@ -90,4 +91,6 @@ Office.onReady(async (): Promise<void> => {
   };
   setErrorFactory((code, message): Error => new CustomFunctions.Error(codes[code], message));
   for (const [id, fn] of Object.entries(registrations)) CustomFunctions.associate(id, fn);
+  for (const [name, fn] of Object.entries(measured))
+    CustomFunctions.associate(name.toUpperCase(), fn);
 });
