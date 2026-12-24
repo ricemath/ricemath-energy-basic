@@ -6,16 +6,24 @@ const PAGE: &str = include_str!("../docs/guide/numbers-with-an-uncertainty.md");
 
 /// The example of the page, with the same calls. Returns what the page prints.
 fn example() -> Result<String, Box<dyn std::error::Error>> {
-    let mut out = String::new();
+    let mut out = Vec::new();
     let plain = hdd_mean(5.0, 15.0, 18.0)?;
-    out += &format!("plain: {plain}\n");
-    let measured = hdd_mean_u(Measured::new(5.0, 0.5)?, Measured::new(15.0, 0.5)?, Measured::new(18.0, 0.5)?)?;
-    out += &format!("uncertain: {measured}\n");
-    let near = hdd_mean_u(Measured::new(5.0, 0.5)?, Measured::new(15.0, 0.5)?, Measured::new(10.5, 0.5)?)?;
-    out += &format!("near a corner: {near}\n");
+    out.push(format!("plain: {plain}"));
+    let measured = hdd_mean_u(
+        Measured::new(5.0, 0.5)?,
+        Measured::new(15.0, 0.5)?,
+        Measured::new(18.0, 0.5)?,
+    )?;
+    out.push(format!("uncertain: {measured}"));
+    let near = hdd_mean_u(
+        Measured::new(5.0, 0.5)?,
+        Measured::new(15.0, 0.5)?,
+        Measured::new(10.5, 0.5)?,
+    )?;
+    out.push(format!("near a corner: {near}"));
     let bad = Measured::new(5.0, -1.0).expect_err("negative std_dev");
-    out += &format!("error: {bad}\n");
-    Ok(out)
+    out.push(format!("error: {bad}"));
+    Ok(out.join("\n") + "\n")
 }
 
 fn block_after<'a>(text: &'a str, marker: &str) -> &'a str {
@@ -27,7 +35,10 @@ fn block_after<'a>(text: &'a str, marker: &str) -> &'a str {
 #[test]
 fn page_example_output_equals_the_run() {
     // Given the example on the page, when it runs, then its output is the output on the page.
-    assert_eq!(example().expect("example runs"), block_after(PAGE, "<!-- output of the example -->\n"));
+    assert_eq!(
+        example().expect("example runs"),
+        block_after(PAGE, "<!-- output of the example -->\n")
+    );
 }
 
 #[test]
@@ -35,7 +46,13 @@ fn page_has_the_sections_in_order() {
     // Given the page, when reading it, then the second section says nothing changes without uncertainty.
     let heads: Vec<&str> = PAGE.lines().filter(|l| l.starts_with("## ")).collect();
     assert_eq!(heads[1], "## Without uncertainty nothing changes");
-    for word in ["near_limit", "unavailable", "correlat", "first order", "independent"] {
+    for word in [
+        "near_limit",
+        "unavailable",
+        "correlat",
+        "first order",
+        "independent",
+    ] {
         assert!(PAGE.contains(word), "{word}");
     }
 }
