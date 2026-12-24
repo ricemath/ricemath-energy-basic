@@ -8,13 +8,14 @@
 #include "ricemath_energybasic_uncertain.h"
 
 static int failures;
-#define CHECK(c)                                        \
-    do {                                                \
-        if (!(c)) {                                     \
-            printf("fail line %d: %s\n", __LINE__, #c); \
-            failures++;                                 \
-        }                                               \
-    } while (0)
+static void check_fn(int ok, int line, const char *text) {
+    if (!ok) {
+        printf("fail line %d: %s\n", line, text);
+        failures++;
+    }
+}
+/* A function call keeps the lint complexity count flat; the old macro added one branch per check. */
+#define CHECK(c) check_fn((c) ? 1 : 0, __LINE__, #c)
 
 static int same_bits(double a, double b) {
     uint64_t x = 0;
