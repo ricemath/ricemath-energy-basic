@@ -28,6 +28,8 @@ Ops.uncertain <- function(e1, e2) {
   structure(list(nominal = a$nominal + sign * b$nominal, terms = combine(a, b, sign)), class = "uncertain")
 }
 
+registerS3method("Ops", "uncertain", Ops.uncertain)
+
 reference <- function() {
   path <- "../../../tests/data/uncertain_reference.tsv"
   skip_if_not(file.exists(path), "reference file not found")
