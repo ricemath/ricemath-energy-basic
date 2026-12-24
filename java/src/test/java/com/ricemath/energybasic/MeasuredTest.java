@@ -38,7 +38,7 @@ public final class MeasuredTest {
         };
         logger.addHandler(handler);
         try {
-            var r = new MeasuredResult("flow", 4.0, 0.5, 1 + 256 * 2, new double[] {1.0, 2.0, 3.0},
+            var r = new MeasuredResult("flow", 4.0, 0.5, 1 + 256 * 3, new double[] {1.0, 2.0, 3.0},
                 List.of("c", "n", "dp"), null);
             check(r.value() == 4.0 && r.stdDev() == 0.5 && r.gradient()[2] == 3.0, "readable");
             check(r.isAvailable(), "available");
