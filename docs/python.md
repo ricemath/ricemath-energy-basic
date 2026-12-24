@@ -146,6 +146,7 @@ stack temperatures must be absolute. The binding does no unit conversion.
 | `FiveRoneCState` | 5R1C step result |
 | `RcNetwork` | Network of 1 to 8 nodes |
 | `LibraryNotFoundError` | Library loading failure; an `OSError`, without native error fields |
+| `NearLimitWarning` | A `UserWarning`: an input is within two deviations of a limit or seam |
 
 For native errors, `code` is the complete C status code, `status` its kind, and
 `status_name` its kind name. `position` is the zero-based C argument position,

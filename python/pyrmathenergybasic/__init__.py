@@ -2,6 +2,7 @@
 
 from . import _building, _general, _scalar
 from ._native import LIB, LibraryNotFoundError
+from ._uncertain import NearLimitWarning
 
 try:
     from . import _native_pyo3 as _backend
@@ -45,6 +46,7 @@ __all__ = [  # pyright: ignore[reportUnsupportedDunderAll]
     "FiveRoneCState",
     "InvalidInputError",
     "LibraryNotFoundError",
+    "NearLimitWarning",
     "NoValueError",
     "PowerLawFit",
     "RcNetwork",
