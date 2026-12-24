@@ -212,7 +212,8 @@
                ADD 1 TO FAILED
                DISPLAY "FAIL: status " ST " for " FN-NAME
            ELSE
-               IF DIFF > TOL
+      * A signed zero equals zero: decimal arithmetic of COMP-2 keeps -0.
+               IF DIFF > TOL AND R-VAL NOT = EXPECT-O
                    ADD 1 TO FAILED
                    DISPLAY "FAIL: value " FN-NAME " "
                        R-VAL " " EXPECT-O
