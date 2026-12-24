@@ -1564,9 +1564,11 @@ Give each input as a pair (value, `std_dev`), in the same order:
 
 ```rust
 let plain = hdd_mean(5.0, 15.0, 18.0)?;
-let measured = hdd_mean_u(Measured::new(5.0, 0.5)?, Measured::new(15.0, 0.5)?,
-                          Measured::new(18.0, 0.5)?)?;
-println!("{plain} and {measured}"); // 8 and 8 +/- 0.6123724356957945
+let t_min = Measured::new(5.0, 0.5)?;
+let t_max = Measured::new(15.0, 0.5)?;
+let base = Measured::new(18.0, 0.5)?;
+let measured = hdd_mean_u(t_min, t_max, base)?;
+println!("{plain} and {measured}"); // 8 and 8 +/- 0.61237
 ```
 
 The value is the same as the plain result. See the
