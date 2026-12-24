@@ -132,3 +132,4 @@ like(
 $bad = dies { rc_network_time_constants( [ 1, -1 ], [ 1, 1 ], [ [ 0, 5 ], [ 5, 0 ] ] ) };
 isa_ok( $bad, ['Math::RiceMath::EnergyBasic::Error::InvalidInput'], 'negative capacitance' );
 done_testing;
+1;
