@@ -13,7 +13,9 @@ my %not_in_stream = map { $_ => 1 } qw(
     iso13790_5r1c_demand_cn iso13790_5r1c_step_cn iso13790_5r1c_step_exact iso13790_gain_split
     rc_network_steady rc_network_step_cn rc_network_step_exact rc_network_time_constants
 );
-for my $name ( grep { !/_f32\z/xms && !$not_in_stream{$_} } @Math::RiceMath::EnergyBasic::EXPORT_OK ) {
+for my $name ( grep { !/_f32\z/xms && !$not_in_stream{$_} }
+    @Math::RiceMath::EnergyBasic::EXPORT_OK )
+{
     $functions{$name} = [ Math::RiceMath::EnergyBasic->can($name), [] ];
 }
 $functions{degree_day_sum}[1]             = [ 1, 2 ];
