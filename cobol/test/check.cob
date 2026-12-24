@@ -35,6 +35,9 @@
        01 W-TOK PIC X(100).
        01 W-PTR PIC 9(9) COMP-5.
        01 W-N PIC 9(9) COMP-5.
+      * The IEEE bit pattern of nan, inf and -inf, read as a double.
+       01 W-BITS PIC S9(18) COMP-5.
+       01 W-FLOAT REDEFINES W-BITS COMP-2.
        01 W-VALS.
           05 W-VAL COMP-2 OCCURS 1000.
        01 A-TAB.
@@ -227,7 +230,19 @@
                    INTO W-TOK WITH POINTER W-PTR
                END-UNSTRING
                ADD 1 TO W-N
-               COMPUTE W-VAL(W-N) = FUNCTION NUMVAL-F(W-TOK)
+               EVALUATE TRUE
+               WHEN W-TOK(1:3) = "nan"
+                   MOVE 9221120237041090560 TO W-BITS
+                   MOVE W-FLOAT TO W-VAL(W-N)
+               WHEN W-TOK(1:3) = "inf"
+                   MOVE 9218868437227405312 TO W-BITS
+                   MOVE W-FLOAT TO W-VAL(W-N)
+               WHEN W-TOK(1:4) = "-inf"
+                   MOVE -4503599627370496 TO W-BITS
+                   MOVE W-FLOAT TO W-VAL(W-N)
+               WHEN OTHER
+                   COMPUTE W-VAL(W-N) = FUNCTION NUMVAL-F(W-TOK)
+               END-EVALUATE
            END-PERFORM.
 
        CALL-SPECIAL.
