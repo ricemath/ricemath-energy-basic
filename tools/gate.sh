@@ -690,6 +690,7 @@ RICEMATH_ENERGY_BASIC_RESULTS="$PWD/target/matlab/fixture_results.tsv" octave --
 step "Excel: functions.json matches the JSDoc"
 if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs functions-json --check
+  python3 -I tools/gen_excel_uncertain.py --check
 else
   echo "SKIPPED: excel/tools/addin.mjs is missing; functions.json"
 fi

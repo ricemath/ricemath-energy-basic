@@ -81,6 +81,15 @@ mass temperatures in that order. Multi-value results occupy one horizontal row.
 
 The functions above are the plain calls and do not change. Beside each function that takes numbers there is a function with `_U` at the end of its name. The name is different because a cell holds one number. The arguments are the inputs in the same order, then one standard deviation for each input in the same order. An empty standard deviation cell counts as 0. The result is a row of three cells: value, std_dev and note. The value has the same bits as the plain call. The note cell is empty, or it has the text `near_limit: <input>`. An output that is not available has `#N/A` in the first two cells and the reason in the note cell. A refused call, such as a negative standard deviation, shows `#NUM!`. An XLL error cell cannot hold text, so the reason is not shown; use the Office add-in when the hover text is needed. See the section Uncertainty of the [Excel](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/excel.md) page for a plain and an uncertain formula side by side. Existing formulas do not change.
 
+The plain and the uncertain call, with a standard deviation of 0.5 on each input:
+
+```text
+=ENERGYBASIC.HDD_MET_OFFICE(5,20,15.5)
+4.125
+=ENERGYBASIC.HDD_MET_OFFICE_U(5,20,15.5,0.5,0.5,0.5)
+4.125   0.467707173347   (empty note)
+```
+
 These are the 29 registered `_U` UDFs. The C column names the propagating calculation.
 
 | Excel name | Arguments | C function | Result |
