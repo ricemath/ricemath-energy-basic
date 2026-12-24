@@ -4,3 +4,4 @@ XLL: 20 functions left (R, Perl, excel addin done/under five_r1c). Adding to xll
 XLL design: new shapes in xll.c (ranges to C slices), replay invokers in replay.h, harness signature table, udf_list.h rows, docs.
 XLL code written (xll.c, udf_list.h, harness, replay.h); building with mingw+wine to test.
 - 2026-12-24T23:20:43Z launcher: no commit for 60 s; 302 s elapsed. Files changed so far: docs/worker-notes/demand-bebc46b2a60f4f369eac7fa6b2d4e961.md, excel-xll/src/udf_list.h, excel-xll/src/xll.c, excel-xll/tests/harness.c, excel-xll/tests/replay.h.
+XLL builds & links; fixing replay diffs and docs/excel-xll.md table rows.
