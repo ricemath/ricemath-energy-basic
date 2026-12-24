@@ -330,6 +330,7 @@ javadoc --release 22 -quiet -Xdoclint:all -Werror -d target/java-doc java/src/ma
 cargo run --offline --locked $J --quiet -p ricemath-energy-basic-wasm --example fixture_results -- --x24 > target/java/reference.tsv
 java --enable-native-access=ALL-UNNAMED -Dricemath.energy-basic.lib="$PWD/target/release/libricemath_energy_basic_capi.so" -cp target/java com.ricemath.energybasic.BindingTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.energy-basic.lib="$PWD/target/release/libricemath_energy_basic_capi.so" -cp target/java com.ricemath.energybasic.ReplayTest target/java/reference.tsv
+java -cp target/java com.ricemath.energybasic.MeasuredTest
 java --enable-native-access=ALL-UNNAMED -cp target/java com.ricemath.energybasic.LoaderTest "$PWD/target/release/libricemath_energy_basic_capi.so"
 # Jar for this platform: classes plus native/<os>-<arch>/<file>; replay with no library property or path.
 JAVA_ARCH=$(java -XshowSettings:properties -version 2>&1 | sed -n 's/^ *os.arch = //p')
