@@ -9,3 +9,4 @@ Fixed ruff findings in tools/gen_java_uncertain.py (docstring, line length, sys.
 Lint fixed; gate now fails in java ReplayTest.convert line 94 ClassCastException; investigating.
 - 2026-12-24T10:46:33Z launcher: no commit for 60 s; 626 s elapsed. Files changed so far: docs/worker-notes/demand-d099ef5c58e14bcf8ab6dfee6af5c7f6.md, java/src/test/java/com/ricemath/energybasic/ReplayTest.java, tools/gen_java_uncertain.py.
 - 2026-12-24T10:47:37Z launcher: no commit for 62 s; 690 s elapsed. Files changed so far: docs/worker-notes/demand-d099ef5c58e14bcf8ab6dfee6af5c7f6.md, java/src/test/java/com/ricemath/energybasic/ReplayTest.java, tools/gen_java_uncertain.py.
+- 2026-12-24T10:48:39Z launcher: no commit for 60 s; 752 s elapsed. Files changed so far: docs/worker-notes/demand-d099ef5c58e14bcf8ab6dfee6af5c7f6.md, java/src/test/java/com/ricemath/energybasic/ReplayTest.java, tools/gen_java_uncertain.py.
