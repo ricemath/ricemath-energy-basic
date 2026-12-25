@@ -1,2 +1,3 @@
 Plan: read AGENTS.md, edit pyo3 Cargo/lib.rs, keep.rs+gen_keep.py, sdist script, workflow, gate, docs.
 keep.rs, gen_keep.py, Cargo features done; next clippy, ctypes fallback, sdist script, workflow, gate, docs
+- 2026-12-25T05:06:43Z launcher: no commit for 61 s; 345 s elapsed. Files changed so far: docs/worker-notes/demand-8b60bf765c914c2babce14017ecbacdc.md, python/pyo3/Cargo.lock, python/pyo3/Cargo.toml, python/pyo3/src/keep.rs, python/pyo3/src/lib.rs, python/pyproject.toml, python/pyrmathenergybasic/_native.py, tools/gen_keep.py, tools/python/build_sdist.sh, tools/python/sdist_install_check.sh.
