@@ -88,4 +88,14 @@ is
       Corr                       : U.Real_Array := U.No_Corr)
       return U.Measured_Result;
 
+   function Wind_Speed_Site
+     (Speed_Met, Z_Met, Alpha_Met, Delta_Met, Z, Alpha, Delta_Site :
+        U.Measured;
+      Corr : U.Real_Array := U.No_Corr) return U.Measured_Result;
+
+   function Wind_Pressure_At_Height
+     (Rho, Cp, Speed_Ref, Z_Ref, Z, Alpha : U.Measured;
+      Corr                                : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
+
 end Ricemath_Energy_Basic.Generic_Power_Law;

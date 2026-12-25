@@ -526,4 +526,89 @@ is
             N_Alpha'Access]);
    end Wind_Speed_Power_Law;
 
+   function Wind_Speed_Site
+     (Speed_Met, Z_Met, Alpha_Met, Delta_Met, Z, Alpha, Delta_Site :
+        U.Measured;
+      Corr : U.Real_Array := U.No_Corr) return U.Measured_Result
+   is
+      Plain : constant Result :=
+        Wind_Speed_Site
+          (Speed_Met.Value, Z_Met.Value, Alpha_Met.Value, Delta_Met.Value,
+           Z.Value, Alpha.Value, Delta_Site.Value);
+      Gr    : U.Real_Array (1 .. 7) := [others => 0.0];
+   begin
+      if Plain.Error.Kind = Ok then
+         declare
+            P1 : constant Real :=
+              H.Powf (Delta_Met.Value / Z_Met.Value, Alpha_Met.Value);
+            P2 : constant Real :=
+              H.Powf (Z.Value / Delta_Site.Value, Alpha.Value);
+            W  : constant Real := Speed_Met.Value * P1 * P2;
+         begin
+            Gr :=
+              [P1 * P2,
+               -W * Alpha_Met.Value / Z_Met.Value,
+               W * H.Ln (Delta_Met.Value / Z_Met.Value),
+               W * Alpha_Met.Value / Delta_Met.Value,
+               W * Alpha.Value / Z.Value,
+               W * H.Ln (Z.Value / Delta_Site.Value),
+               -W * Alpha.Value / Delta_Site.Value];
+         end;
+      end if;
+      return
+        U.Propagate
+          (Plain.Value, Plain.Error,
+           [Speed_Met.Value, Z_Met.Value, Alpha_Met.Value, Delta_Met.Value,
+            Z.Value, Alpha.Value, Delta_Site.Value],
+           [Speed_Met.Std_Dev, Z_Met.Std_Dev, Alpha_Met.Std_Dev,
+            Delta_Met.Std_Dev, Z.Std_Dev, Alpha.Std_Dev,
+            Delta_Site.Std_Dev],
+           Gr, Corr,
+           [U.At_Least_Zero, U.Above_Zero, U.At_Least_Zero, U.Above_Zero,
+            U.Above_Zero, U.At_Least_Zero, U.Above_Zero],
+           [N_Speed_Met'Access, N_Z_Met'Access, N_Alpha_Met'Access,
+            N_Delta_Met'Access, N_Z'Access, N_Alpha'Access,
+            N_Delta'Access]);
+   end Wind_Speed_Site;
+
+   function Wind_Pressure_At_Height
+     (Rho, Cp, Speed_Ref, Z_Ref, Z, Alpha : U.Measured;
+      Corr                                : U.Real_Array := U.No_Corr)
+      return U.Measured_Result
+   is
+      Plain : constant Result :=
+        Wind_Pressure_At_Height
+          (Rho.Value, Cp.Value, Speed_Ref.Value, Z_Ref.Value, Z.Value,
+           Alpha.Value);
+      Gr    : U.Real_Array (1 .. 6) := [others => 0.0];
+   begin
+      if Plain.Error.Kind = Ok then
+         declare
+            P : constant Real := H.Powf (Z.Value / Z_Ref.Value, Alpha.Value);
+            W : constant Real := Speed_Ref.Value * P;
+            K : constant Real := Rho.Value * Cp.Value * W;
+         begin
+            Gr :=
+              [0.5 * Cp.Value * W * W,
+               0.5 * Rho.Value * W * W,
+               K * P,
+               -K * W * Alpha.Value / Z_Ref.Value,
+               K * W * Alpha.Value / Z.Value,
+               K * W * H.Ln (Z.Value / Z_Ref.Value)];
+         end;
+      end if;
+      return
+        U.Propagate
+          (Plain.Value, Plain.Error,
+           [Rho.Value, Cp.Value, Speed_Ref.Value, Z_Ref.Value, Z.Value,
+            Alpha.Value],
+           [Rho.Std_Dev, Cp.Std_Dev, Speed_Ref.Std_Dev, Z_Ref.Std_Dev,
+            Z.Std_Dev, Alpha.Std_Dev],
+           Gr, Corr,
+           [U.Above_Zero, U.Unbounded, U.At_Least_Zero, U.Above_Zero,
+            U.Above_Zero, U.At_Least_Zero],
+           [N_Rho'Access, N_Cp'Access, N_Speed_Ref'Access, N_Z_Ref'Access,
+            N_Z'Access, N_Alpha'Access]);
+   end Wind_Pressure_At_Height;
+
 end Ricemath_Energy_Basic.Generic_Power_Law;
