@@ -171,6 +171,7 @@ func (c *sineCtx) joins(half int, at sinePlaces, warning **Warning) ([2]bool, er
 }
 
 // half returns the gradients to compare for one day: one, or one for each side of a reached join.
+//nolint:gocyclo // join and seam branches, mirrors the Rust core
 func (c *sineCtx) half(half int, warning **Warning) ([][]float64, error) {
 	loAt, baseAt := 0, 2
 	if half != 0 {
@@ -236,6 +237,7 @@ func (c *sineCtx) half(half int, warning **Warning) ([][]float64, error) {
 	return [][]float64{c.embed(g, at, weight)}, nil
 }
 
+//nolint:gocyclo // one branch per sine kind, mirrors the Rust core
 func sineRun[T Float](kind int, double bool, values, std []T, corr [][]T, full bool) (Result[T], error) {
 	var names []string
 	switch {

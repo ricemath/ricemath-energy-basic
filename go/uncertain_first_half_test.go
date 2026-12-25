@@ -14,6 +14,7 @@ type firstHalfCase struct {
 	prop   func(v, s []float64, c [][]float64) (Result[float64], error)
 }
 
+//nolint:funlen // one table of cases, one row per function
 func firstHalfCases() []firstHalfCase {
 	m := func(f func(a ...Measured[float64]) (Result[float64], error)) func([]Measured[float64]) (Result[float64], error) {
 		return func(x []Measured[float64]) (Result[float64], error) { return f(x...) }
