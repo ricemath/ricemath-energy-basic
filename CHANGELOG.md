@@ -4,6 +4,8 @@ Each release below is in a package registry. The date is the day of the release.
 
 ## Unreleased
 
+- Tests: `cargo test` skips a test that needs another program (python3, cc, c++, cobc, octave, gfortran) when the program is missing; the gate (`RICEMATH_REPO_TESTS=1`) still fails.
+
 Changes after the last release. These parts are in this repository only. They are in no package registry. Build them from a checkout:
 
 - Go: a test reads `capi/include/ricemath_energybasic.h` and fails when a C function has no Go function in `go/`. The three ISO 13790 5R1C functions are in Go under the names `Iso13790FiveRoneCStepCn`, `Iso13790FiveRoneCStepExact` and `Iso13790FiveRoneCDemandCn`.

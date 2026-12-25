@@ -9,6 +9,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 struct Example {
     code: String,
     expected: String,
@@ -90,10 +93,15 @@ fn run(dir: &Path, name: &str, source: &str, lib: &Path) -> String {
         .unwrap_or_default()
 }
 
+#[cfg(all(unix, not(target_env = "musl")))]
 #[test]
 fn page_examples_print_what_the_page_shows() {
     // Given docs/c-api.md, when each C example is built and run, then its output is the text block after it.
-    let list = examples();
+    let list_first = examples();
+    if !tool_present("cc", "--version") {
+        return;
+    }
+    let list = list_first;
     assert!(
         list.len() >= 60,
         "the page has an example for each function, found {}",
