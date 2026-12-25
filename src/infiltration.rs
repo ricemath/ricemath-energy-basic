@@ -2,7 +2,7 @@
 //! effective leakage area), the enhanced model (flow coefficient and exponent), and the air
 //! changes per hour.
 //!
-//! Row `INFILTRATION-MODELS`; replay and property tests are in `tests/infiltration.rs`.
+//! The replay and property tests are in `tests/infiltration.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):

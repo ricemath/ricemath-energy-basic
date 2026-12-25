@@ -1,7 +1,7 @@
 //! The two-node thermal network (2R2C, 3R2C): steady temperatures, the two time
 //! constants, and the exact step of both node temperatures.
 //!
-//! Row: `RC-TWO-NODE`. Spec: `spec/rc2.yaml`. Fixtures: `tests/fixtures/values.tsv`
+//! The specification is in `spec/rc2.yaml`. Fixtures: `tests/fixtures/values.tsv`
 //! and `values_f32.tsv`. The model is `dx/dt = A x + b`:
 //! `c_air dTa/dt = g_air_out (t_out - Ta) + g_air_mass (Tm - Ta) + q_air`,
 //! `c_mass dTm/dt = g_air_mass (Ta - Tm) + g_mass_out (t_out - Tm) + q_mass`.

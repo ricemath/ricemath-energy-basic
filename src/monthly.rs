@@ -1,7 +1,7 @@
 //! Monthly degree days from the monthly mean temperature and the standard deviation of the
 //! daily mean temperatures, by the method of Erbs, for heating and for cooling.
 //!
-//! Row: `MONTHLY-ERBS`. Spec: `spec/monthly.yaml`. Fixture rows: `tests/fixtures/values.tsv`
+//! The specification is in `spec/monthly.yaml`. Fixture rows: `tests/fixtures/values.tsv`
 //! (and the `_f32` twin), functions `hdd_monthly_erbs` and `cdd_monthly_erbs`.
 //!
 //! `t_mean` is the mean temperature of the month, `sigma` the standard deviation of its

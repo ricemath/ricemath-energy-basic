@@ -1,7 +1,7 @@
 //! Degree days of one day by the single sine and the double sine methods, for heating and
 //! for cooling.
 //!
-//! Row `SINE-DEGREE-DAYS`. Spec: `spec/sine.yaml`. Tests: `tests/sine.rs`.
+//! The specification is in `spec/sine.yaml` and the tests are in `tests/sine.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):
