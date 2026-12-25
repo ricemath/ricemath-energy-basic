@@ -19,54 +19,118 @@ func firstHalfCases() []firstHalfCase {
 		return func(x []Measured[float64]) (Result[float64], error) { return f(x...) }
 	}
 	return []firstHalfCase{
-		{"cdd_single_triangle", []float64{2, 12, 8}, func(v []float64) (float64, error) { return CddSingleTriangle(v[0], v[1], v[2]) },
-			m(func(a ...Measured[float64]) (Result[float64], error) { return CddSingleTriangleU(a[0], a[1], a[2]) }), CddSingleTrianglePropagate[float64]},
-		{"hdd_double_triangle", []float64{2, 12, 3, 8}, func(v []float64) (float64, error) { return HddDoubleTriangle(v[0], v[1], v[2], v[3]) },
+		{
+			"cdd_single_triangle",
+			[]float64{2, 12, 8},
+			func(v []float64) (float64, error) { return CddSingleTriangle(v[0], v[1], v[2]) },
+			m(func(a ...Measured[float64]) (Result[float64], error) { return CddSingleTriangleU(a[0], a[1], a[2]) }), CddSingleTrianglePropagate[float64],
+		},
+		{
+			"hdd_double_triangle",
+			[]float64{2, 12, 3, 8},
+			func(v []float64) (float64, error) { return HddDoubleTriangle(v[0], v[1], v[2], v[3]) },
 			m(func(a ...Measured[float64]) (Result[float64], error) {
 				return HddDoubleTriangleU(a[0], a[1], a[2], a[3])
-			}), HddDoubleTrianglePropagate[float64]},
-		{"cdd_double_triangle", []float64{2, 12, 3, 8}, func(v []float64) (float64, error) { return CddDoubleTriangle(v[0], v[1], v[2], v[3]) },
+			}), HddDoubleTrianglePropagate[float64],
+		},
+		{
+			"cdd_double_triangle",
+			[]float64{2, 12, 3, 8},
+			func(v []float64) (float64, error) { return CddDoubleTriangle(v[0], v[1], v[2], v[3]) },
 			m(func(a ...Measured[float64]) (Result[float64], error) {
 				return CddDoubleTriangleU(a[0], a[1], a[2], a[3])
-			}), CddDoubleTrianglePropagate[float64]},
-		{"hdd_mean", []float64{2, 12, 8}, func(v []float64) (float64, error) { return HddMean(v[0], v[1], v[2]) },
-			m(func(a ...Measured[float64]) (Result[float64], error) { return HddMeanU(a[0], a[1], a[2]) }), HddMeanPropagate[float64]},
-		{"cdd_mean", []float64{2, 12, 5}, func(v []float64) (float64, error) { return CddMean(v[0], v[1], v[2]) },
-			m(func(a ...Measured[float64]) (Result[float64], error) { return CddMeanU(a[0], a[1], a[2]) }), CddMeanPropagate[float64]},
-		{"cdd_met_office", []float64{2, 12, 5}, func(v []float64) (float64, error) { return CddMetOffice(v[0], v[1], v[2]) },
-			m(func(a ...Measured[float64]) (Result[float64], error) { return CddMetOfficeU(a[0], a[1], a[2]) }), CddMetOfficePropagate[float64]},
-		{"cdd_single_sine", []float64{2, 12, 5}, func(v []float64) (float64, error) { return CddSingleSine(v[0], v[1], v[2]) },
-			m(func(a ...Measured[float64]) (Result[float64], error) { return CddSingleSineU(a[0], a[1], a[2]) }), CddSingleSinePropagate[float64]},
-		{"hdd_double_sine", []float64{2, 12, 3, 8}, func(v []float64) (float64, error) { return HddDoubleSine(v[0], v[1], v[2], v[3]) },
-			m(func(a ...Measured[float64]) (Result[float64], error) { return HddDoubleSineU(a[0], a[1], a[2], a[3]) }), HddDoubleSinePropagate[float64]},
-		{"cdd_double_sine", []float64{2, 12, 3, 8}, func(v []float64) (float64, error) { return CddDoubleSine(v[0], v[1], v[2], v[3]) },
-			m(func(a ...Measured[float64]) (Result[float64], error) { return CddDoubleSineU(a[0], a[1], a[2], a[3]) }), CddDoubleSinePropagate[float64]},
-		{"cdd_single_sine_horizontal", []float64{2, 12, 5, 9}, func(v []float64) (float64, error) { return CddSingleSineHorizontal(v[0], v[1], v[2], v[3]) },
+			}), CddDoubleTrianglePropagate[float64],
+		},
+		{
+			"hdd_mean",
+			[]float64{2, 12, 8},
+			func(v []float64) (float64, error) { return HddMean(v[0], v[1], v[2]) },
+			m(func(a ...Measured[float64]) (Result[float64], error) { return HddMeanU(a[0], a[1], a[2]) }), HddMeanPropagate[float64],
+		},
+		{
+			"cdd_mean",
+			[]float64{2, 12, 5},
+			func(v []float64) (float64, error) { return CddMean(v[0], v[1], v[2]) },
+			m(func(a ...Measured[float64]) (Result[float64], error) { return CddMeanU(a[0], a[1], a[2]) }), CddMeanPropagate[float64],
+		},
+		{
+			"cdd_met_office",
+			[]float64{2, 12, 5},
+			func(v []float64) (float64, error) { return CddMetOffice(v[0], v[1], v[2]) },
+			m(func(a ...Measured[float64]) (Result[float64], error) { return CddMetOfficeU(a[0], a[1], a[2]) }), CddMetOfficePropagate[float64],
+		},
+		{
+			"cdd_single_sine",
+			[]float64{2, 12, 5},
+			func(v []float64) (float64, error) { return CddSingleSine(v[0], v[1], v[2]) },
+			m(func(a ...Measured[float64]) (Result[float64], error) { return CddSingleSineU(a[0], a[1], a[2]) }), CddSingleSinePropagate[float64],
+		},
+		{
+			"hdd_double_sine",
+			[]float64{2, 12, 3, 8},
+			func(v []float64) (float64, error) { return HddDoubleSine(v[0], v[1], v[2], v[3]) },
+			m(func(a ...Measured[float64]) (Result[float64], error) { return HddDoubleSineU(a[0], a[1], a[2], a[3]) }), HddDoubleSinePropagate[float64],
+		},
+		{
+			"cdd_double_sine",
+			[]float64{2, 12, 3, 8},
+			func(v []float64) (float64, error) { return CddDoubleSine(v[0], v[1], v[2], v[3]) },
+			m(func(a ...Measured[float64]) (Result[float64], error) { return CddDoubleSineU(a[0], a[1], a[2], a[3]) }), CddDoubleSinePropagate[float64],
+		},
+		{
+			"cdd_single_sine_horizontal",
+			[]float64{2, 12, 5, 9},
+			func(v []float64) (float64, error) { return CddSingleSineHorizontal(v[0], v[1], v[2], v[3]) },
 			m(func(a ...Measured[float64]) (Result[float64], error) {
 				return CddSingleSineHorizontalU(a[0], a[1], a[2], a[3])
-			}), CddSingleSineHorizontalPropagate[float64]},
-		{"cdd_single_sine_vertical", []float64{2, 12, 5, 9}, func(v []float64) (float64, error) { return CddSingleSineVertical(v[0], v[1], v[2], v[3]) },
+			}), CddSingleSineHorizontalPropagate[float64],
+		},
+		{
+			"cdd_single_sine_vertical",
+			[]float64{2, 12, 5, 9},
+			func(v []float64) (float64, error) { return CddSingleSineVertical(v[0], v[1], v[2], v[3]) },
 			m(func(a ...Measured[float64]) (Result[float64], error) {
 				return CddSingleSineVerticalU(a[0], a[1], a[2], a[3])
-			}), CddSingleSineVerticalPropagate[float64]},
-		{"cdd_double_sine_horizontal", []float64{2, 12, 3, 5, 9}, func(v []float64) (float64, error) { return CddDoubleSineHorizontal(v[0], v[1], v[2], v[3], v[4]) },
+			}), CddSingleSineVerticalPropagate[float64],
+		},
+		{
+			"cdd_double_sine_horizontal",
+			[]float64{2, 12, 3, 5, 9},
+			func(v []float64) (float64, error) { return CddDoubleSineHorizontal(v[0], v[1], v[2], v[3], v[4]) },
 			m(func(a ...Measured[float64]) (Result[float64], error) {
 				return CddDoubleSineHorizontalU(a[0], a[1], a[2], a[3], a[4])
-			}), CddDoubleSineHorizontalPropagate[float64]},
-		{"cdd_double_sine_vertical", []float64{2, 12, 3, 5, 9}, func(v []float64) (float64, error) { return CddDoubleSineVertical(v[0], v[1], v[2], v[3], v[4]) },
+			}), CddDoubleSineHorizontalPropagate[float64],
+		},
+		{
+			"cdd_double_sine_vertical",
+			[]float64{2, 12, 3, 5, 9},
+			func(v []float64) (float64, error) { return CddDoubleSineVertical(v[0], v[1], v[2], v[3], v[4]) },
 			m(func(a ...Measured[float64]) (Result[float64], error) {
 				return CddDoubleSineVerticalU(a[0], a[1], a[2], a[3], a[4])
-			}), CddDoubleSineVerticalPropagate[float64]},
-		{"cdd_monthly_erbs", []float64{12, 3, 15, 30}, func(v []float64) (float64, error) { return CddMonthlyErbs(v[0], v[1], v[2], v[3]) },
-			m(func(a ...Measured[float64]) (Result[float64], error) { return CddMonthlyErbsU(a[0], a[1], a[2], a[3]) }), CddMonthlyErbsPropagate[float64]},
-		{"cdd_monthly_hitchin", []float64{18, 15, 0.5, 30}, func(v []float64) (float64, error) { return CddMonthlyHitchin(v[0], v[1], v[2], v[3]) },
+			}), CddDoubleSineVerticalPropagate[float64],
+		},
+		{
+			"cdd_monthly_erbs",
+			[]float64{12, 3, 15, 30},
+			func(v []float64) (float64, error) { return CddMonthlyErbs(v[0], v[1], v[2], v[3]) },
+			m(func(a ...Measured[float64]) (Result[float64], error) { return CddMonthlyErbsU(a[0], a[1], a[2], a[3]) }), CddMonthlyErbsPropagate[float64],
+		},
+		{
+			"cdd_monthly_hitchin",
+			[]float64{18, 15, 0.5, 30},
+			func(v []float64) (float64, error) { return CddMonthlyHitchin(v[0], v[1], v[2], v[3]) },
 			m(func(a ...Measured[float64]) (Result[float64], error) {
 				return CddMonthlyHitchinU(a[0], a[1], a[2], a[3])
-			}), CddMonthlyHitchinPropagate[float64]},
-		{"enhanced_flow", []float64{0.5, 0.65, 10, 4, 0.02, 0.03, 0.9}, func(v []float64) (float64, error) { return EnhancedFlow(v[0], v[1], v[2], v[3], v[4], v[5], v[6]) },
+			}), CddMonthlyHitchinPropagate[float64],
+		},
+		{
+			"enhanced_flow",
+			[]float64{0.5, 0.65, 10, 4, 0.02, 0.03, 0.9},
+			func(v []float64) (float64, error) { return EnhancedFlow(v[0], v[1], v[2], v[3], v[4], v[5], v[6]) },
 			m(func(a ...Measured[float64]) (Result[float64], error) {
 				return EnhancedFlowU(a[0], a[1], a[2], a[3], a[4], a[5], a[6])
-			}), EnhancedFlowPropagate[float64]},
+			}), EnhancedFlowPropagate[float64],
+		},
 	}
 }
 
