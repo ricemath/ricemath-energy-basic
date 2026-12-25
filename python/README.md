@@ -16,6 +16,12 @@ pip install pyrmathenergybasic
 - Platforms: Linux, macOS and Windows. The wheel for each platform holds the compiled library.
 - Import line: `import pyrmathenergybasic as energy`
 
+| Platform | Package | State |
+| --- | --- | --- |
+| Linux, macOS and Windows | wheel | on PyPI |
+| Other platforms with Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
+| Free-threaded Python 3.14t | wheel | built by the release workflow, not on PyPI yet |
+
 More help:
 
 - The [install guide](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/python-install.md) has the steps for each platform.
