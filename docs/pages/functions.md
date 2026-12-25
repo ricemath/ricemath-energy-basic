@@ -682,6 +682,83 @@ Nonnegative inputs and positive denominators warn at zero; concentration differe
 **It fails when:** Same as `neutral_level`. The length of `out` must be the number of leaks.
 **Example:** the leaks of the example above, with `t_in` 280 and `t_out` 300 and a third leak at 1 m, give an inflow of 0.03069 m3/s (test: `neutral_level.tsv`).
 
+### rc_network_steady
+**In plain words:** Gives the steady temperature of each node in a network of up to 8 nodes, each with a heat store, joined by heat conductances, when heat flows have stayed constant for a long time.
+**Inputs:** `n` (number of nodes, 1 to 8), `capacitance` (J/K, one per node), `g_out` (W/K, node to outside, one per node), `g` (W/K, an n by n table in row order, symmetric, zero on the diagonal), `t_out` (outdoor temperature, deg C) and `heat` (W, one per node).
+**Result:** `out` holds the steady temperature of each node in deg C.
+**It fails when:** `n` is 0 or above 8, an input is not finite, a conductance or capacitance is negative, or no steady state exists (No Value).
+**Example:** Three nodes with `t_out` -5 and `heat` 500, 0 and 100 give 4.7203, 4.6737 and 4.4988 deg C (test: `rc_network.tsv`).
+
+### rc_network_time_constants
+**In plain words:** Gives the time constants of the network: how fast each mode of the network settles.
+**Inputs:** `n`, `capacitance`, `g_out` and `g` as for `rc_network_steady`.
+**Result:** `out` holds `n` time constants in seconds, from the largest to the smallest.
+**It fails when:** Same as `rc_network_steady`.
+**Example:** The five-node network of the test file gives 6743816.34 s as its largest time constant (test: `rc_network.tsv`).
+
+### rc_network_step_exact
+**In plain words:** Moves the node temperatures forward by one time step. The step is exact for constant inputs.
+**Inputs:** `n`, `capacitance`, `g_out`, `g`, `dt` (s, zero or more), `state` (node temperatures, deg C), `t_out` (deg C) and `heat` (W, one per node).
+**Result:** `out` holds the node temperatures after `dt`, in deg C.
+**It fails when:** `dt` is negative, or as for `rc_network_steady`.
+**Example:** The three-node network of the steady example, from 20, 15 and 10 deg C with `dt` 3600 s, gives 13.2963, 14.5609 and 10.1214 deg C (test: `rc_network.tsv`).
+
+### rc_network_step_cn
+**In plain words:** The same step with the Crank-Nicolson method. It is stable for any step and a little less exact than the exact step.
+**Inputs:** The same as `rc_network_step_exact`.
+**Result:** `out` holds the node temperatures after `dt`, in deg C.
+**It fails when:** Same as `rc_network_step_exact`.
+**Example:** The same inputs give 10.0469, 14.7017 and 10.1210 deg C (test: `rc_network.tsv`).
+
+### iso13790_5r1c_step_exact
+**In plain words:** Moves a building of the ISO 13790 5R1C model forward by one step. The step is exact for constant inputs.
+**Inputs:** `building` (a record of six numbers: `h_ve`, `h_is`, `h_w`, `h_ms`, `h_em` in W/K and `c_m` in J/K), `dt` (s), `mass` (the mass temperature at the start, deg C) and `input` (a record of five numbers: `t_sup` and `t_ext` in deg C, `phi_air`, `phi_surface` and `phi_mass` in W).
+**Result:** A record of four temperatures in deg C: `mass_end`, `mass_mean`, `surface` and `air`.
+**It fails when:** `dt` is negative, a conductance or the capacity is not positive, or an input is not finite.
+**Example:** The building of the test file with `dt` 3600 s, `mass` 20 deg C, `t_sup` -5, `t_ext` -5 and the gains 200, 300 and 250 W gives an air temperature of 17.5522 deg C (test: `iso13790.tsv`).
+
+### iso13790_5r1c_step_cn
+**In plain words:** The same step with the Crank-Nicolson method.
+**Inputs:** The same as `iso13790_5r1c_step_exact`.
+**Result:** The same four temperatures. For the example of the exact step the air temperature is 17.5542 deg C.
+**It fails when:** Same as `iso13790_5r1c_step_exact`.
+**Example:** See the exact step (test: `iso13790.tsv`).
+
+### iso13790_5r1c_demand_cn
+**In plain words:** Gives the heat power that keeps the air at a set temperature over one step.
+**Inputs:** The same as `iso13790_5r1c_step_exact`, and `set_air` (the wanted air temperature, deg C).
+**Result:** The power in W. A positive value is heating. A negative value is cooling.
+**It fails when:** Same as `iso13790_5r1c_step_exact`.
+**Example:** The example of the exact step with `set_air` 21 deg C gives 2284.33 W (test: `iso13790.tsv`).
+
+### rc1_simulate
+**In plain words:** Runs a one-node model (one resistance, one heat store) over a series of steps and gives the temperature after each step.
+**Inputs:** `r` (K/W), `c` (J/K), `dt` (s), `t0` (the start temperature, deg C), `t_out` (a table of outdoor temperatures, deg C, one per step), `q` (a table of heat inputs in W, one per step) and `out` (a table with one place for each step).
+**Result:** `out` holds the temperature after each step in deg C.
+**It fails when:** An input is not finite, `r`, `c` or `dt` is not positive, the tables have different lengths, or `out` is too short.
+**Example:** `r` 0.002, `c` 200000, `dt` 60, `t0` -5, one step with `t_out` 10 and `q` 110 gives -2.8800 deg C (test: `rc1_series.tsv`).
+
+### rc1_heat_for_setpoints
+**In plain words:** Gives the heat power that is needed in each step to reach a set temperature at the end of the step.
+**Inputs:** `r`, `c`, `dt` and `t0` as for `rc1_simulate`, `t_out` (a table, deg C), `t_set` (a table of set temperatures, deg C) and `out` (a table with one place for each step).
+**Result:** `out` holds the power of each step in W. Negative means cooling.
+**It fails when:** Same as `rc1_simulate`.
+**Example:** The values of the example above with `t_set` -3 give -320.84 W for the step (test: `rc1_series.tsv`).
+
+### two_node_simulate
+**In plain words:** Runs a model with an air node and a mass node over a series of steps.
+**Inputs:** `net` (a record of five numbers: `c_air` and `c_mass` in J/K, `g_air_out`, `g_air_mass` and `g_mass_out` in W/K), `dt` (s), `state` (the air and mass temperatures at the start, deg C), `t_out`, `q_air` and `q_mass` (tables with one value for each step, deg C and W) and `out` (a table of pairs, air then mass, one pair for each step).
+**Result:** `out` holds the air and mass temperature after each step in deg C.
+**It fails when:** An input is not finite, `dt` is negative, the tables differ in length, or the network has no path to the outside (No Value).
+**Example:** `c_air` 1000000, `c_mass` 10000000, `g_air_out` 100, `g_air_mass` 500, `g_mass_out` 0, `dt` 0.1, `state` 20 and -5, `t_out` -4, no heat gives an air temperature of 19.99851 deg C (test: `rc2_series.tsv`).
+
+### degree_days_hitchin_months
+**In plain words:** Adds up the degree days of many months with the Hitchin method. The method gives the degree days of one month from the mean temperature of the month.
+**Inputs:** `months` (a table of pairs: the mean temperature in deg C and the number of days), `base` (deg C), `k` (the spread of the day temperatures, in K, above 0) and `kind` (0 heating, 1 cooling).
+**Result:** The total degree days in K days.
+**It fails when:** An input is not finite, `k` is not above 0, or a month has no days.
+**Example:** One month with a mean of -60 deg C, 28 days, base 0 and `k` 0.2 gives 1680.01 K days (test: `hitchin.tsv`).
+
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
