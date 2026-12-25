@@ -7,3 +7,4 @@ Monthly done+tests pass (18 ok). Next: sine 8 fns.
 Wrote sine measured Ada; compiling.
 - 2026-12-25T10:42:05Z launcher: no commit for 60 s; 455 s elapsed. Files changed so far: ada/src/ricemath_energy_basic-generic_monthly.adb, ada/src/ricemath_energy_basic-generic_monthly.ads, ada/src/ricemath_energy_basic-generic_sine.adb, ada/src/ricemath_energy_basic-generic_sine.ads, ada/tests/run_tests.adb, ada/tests/uncertain_tests.adb, ada/tests/uncertain_tests.ads, docs/worker-notes/demand-a8dbd2e489a5417798b6f9cb5bd9dc63.md.
 Sine done, Ada tests 18 ok incl 28 sine rows. Next: coverage test, docs (ada.md, pages, scope, changelog).
+docs/ada.md section added. Next: scope doc, changelog, gate checks.
