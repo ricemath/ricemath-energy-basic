@@ -1,7 +1,8 @@
 """Check four threads against one thread, and that the import keeps the GIL state."""
 
+import importlib
+import multiprocessing
 import struct
-import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from threading import Barrier
@@ -51,16 +52,18 @@ def test_four_threads_equal_one_thread_bits() -> None:
     assert results == [serial] * 4
 
 
+def import_in_new_process() -> None:
+    """Import the package in a new process and check the GIL state before and after."""
+    check = getattr(sys, "_is_gil_enabled", None)
+    before = check() if check else None
+    importlib.import_module("pyrmathenergybasic")
+    if before is False:
+        assert check() is False
+
+
 def test_import_keeps_the_gil_state_off() -> None:
     """Given the GIL is off before the import, when the package is imported, then it stays off."""
-    code = (
-        "import sys\n"
-        "check = getattr(sys, '_is_gil_enabled', None)\n"
-        "before = check() if check else None\n"
-        "import pyrmathenergybasic\n"
-        "if before is False:\n"
-        "    assert check() is False\n"
-    )
-    argv = [sys.executable, "-c", code]  # fixed text, no outside input
-    done = subprocess.run(argv, check=False, capture_output=True, text=True)  # noqa: S603
-    assert done.returncode == 0, done.stderr
+    process = multiprocessing.get_context("spawn").Process(target=import_in_new_process)
+    process.start()
+    process.join(timeout=60)
+    assert process.exitcode == 0
