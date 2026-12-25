@@ -37,7 +37,7 @@ def camel(name: str) -> str:
     return p[:1].lower() + p[1:]
 
 
-def struct_cs(cname: str, single: bool) -> str:
+def struct_cs(cname: str, *, single: bool) -> str:
     """Return the C# record name of a C struct."""
     base = cname.replace("rm_energybasic_", "")
     base = base.removesuffix("_f32")
@@ -85,7 +85,7 @@ def _classify_pointer(ps: list[dict], i: int, ctx: dict) -> None:
     pub, outs = ctx["pub"], ctx["outs"]
     t = p["type"]
     if t.startswith("rm_energybasic_"):
-        sc = struct_cs(t, ctx["single"])
+        sc = struct_cs(t, single=ctx["single"])
         if p["const"]:
             pub.append({"kind": "struct", "cs": sc, "name": n, "c": p["name"], "cs_native": sc})
         else:
@@ -216,7 +216,7 @@ def native_decl(f: dict) -> str:
         elif t == "int32_t":
             parts.append("int " + camel(p["name"]))
         elif t.startswith("rm_energybasic_"):
-            parts.append(f"{struct_cs(t, single)}* {n}")
+            parts.append(f"{struct_cs(t, single=single)}* {n}")
         elif p["ptr"] or p["arr"]:
             parts.append(f"{t}* {n}")
         else:
@@ -397,7 +397,7 @@ def _dispatch_case(mo: dict) -> str:
             conv.append(f"o{i}")
             outlocals.append(f"o{i}")
         elif kind == "struct":
-            cname = next(k for k in STRUCTS if struct_cs(k, single) == p["cs"])
+            cname = next(k for k in STRUCTS if struct_cs(k, single=single) == p["cs"])
             n = len(STRUCTS[cname])
             cast = "(float)" if single else ""
             vals = ", ".join(f"{cast}v{i}[{j}]" for j in range(n))
@@ -420,7 +420,7 @@ def _records(funcs_records: list[str]) -> list[str]:
     records = list(funcs_records)
     for cname, fields in STRUCTS.items():
         single = cname.endswith("_f32")
-        cs = struct_cs(cname, single)
+        cs = struct_cs(cname, single=single)
         elem = "float" if single else "double"
         names = ", ".join(f"{elem} {pascal(n)}" for _t, n in fields)
         records.append(
