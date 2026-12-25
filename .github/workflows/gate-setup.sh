@@ -14,7 +14,7 @@ for suite in noble noble-updates noble-security; do
 done
 apt_options=(-o "Dir::Etc::sourcelist=$apt_sources" -o Dir::Etc::sourceparts=-)
 sudo apt-get "${apt_options[@]}" update
-sudo apt-get "${apt_options[@]}" install -y binutils build-essential clang-tidy cppcheck \
+sudo apt-get "${apt_options[@]}" install -y binutils build-essential clang-tidy cppcheck gnucobol \
   gcc-aarch64-linux-gnu gcc-mingw-w64-x86-64 qemu-user-static libffi-platypus-perl octave-dev libperl-critic-perl \
   libtest2-suite-perl octave perltidy python3-venv r-base r-cran-testthat wine wine64
 rustup target add aarch64-unknown-linux-gnu thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu
