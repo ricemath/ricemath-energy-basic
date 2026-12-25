@@ -108,7 +108,10 @@ fn missing(header: &str, ada: &str) -> Vec<String> {
 fn each_uncertainty_function_has_an_ada_form_or_a_reason() -> Result<(), String> {
     let header = read("capi/include/ricemath_energybasic_uncertain.h")?;
     let ada = ada_sources()?;
-    assert!(header_functions(&header).len() >= 40, "header scan found too few");
+    assert!(
+        header_functions(&header).len() >= 40,
+        "header scan found too few"
+    );
     let m = missing(&header, &ada);
     assert!(m.is_empty(), "no Ada measured form for: {}", m.join(", "));
     Ok(())
@@ -120,7 +123,10 @@ fn removing_one_ada_form_fails_and_names_it() -> Result<(), String> {
     let ada = ada_sources()?;
     assert!(has_measured_form(&ada, "balance_point"));
     // Rename the measured overload only: the plain function stays.
-    let broken = ada.replace("(T_Set, Gains, Ua : U.Measured;", "(T_Set, Gains, Ua : Float;");
+    let broken = ada.replace(
+        "(T_Set, Gains, Ua : U.Measured;",
+        "(T_Set, Gains, Ua : Float;",
+    );
     assert!(missing(&header, &broken).contains(&"balance_point".to_string()));
     Ok(())
 }
@@ -129,6 +135,9 @@ fn removing_one_ada_form_fails_and_names_it() -> Result<(), String> {
 fn reasons_are_real() {
     for (name, why) in REASONED {
         let w = why.to_ascii_lowercase();
-        assert!(why.len() > 15 && !w.contains("not written") && !w.contains("todo"), "{name}");
+        assert!(
+            why.len() > 15 && !w.contains("not written") && !w.contains("todo"),
+            "{name}"
+        );
     }
 }
