@@ -71,28 +71,32 @@ is
    package U is new Ricemath_Energy_Basic.Generic_Uncertain (Real);
 
    function Hdd_Single_Sine
-     (T_Min, T_Max, Base : U.Measured;
-      Corr : U.Real_Array := U.No_Corr) return U.Measured_Result;
+     (T_Min, T_Max, Base : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
    function Cdd_Single_Sine
-     (T_Min, T_Max, Base : U.Measured;
-      Corr : U.Real_Array := U.No_Corr) return U.Measured_Result;
+     (T_Min, T_Max, Base : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
    function Hdd_Double_Sine
      (T_Min, T_Max, T_Min_Next, Base : U.Measured;
-      Corr : U.Real_Array := U.No_Corr) return U.Measured_Result;
+      Corr                           : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
    function Cdd_Double_Sine
      (T_Min, T_Max, T_Min_Next, Base : U.Measured;
-      Corr : U.Real_Array := U.No_Corr) return U.Measured_Result;
+      Corr                           : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
    function Cdd_Single_Sine_Horizontal
-     (T_Min, T_Max, Base, Upper : U.Measured;
-      Corr : U.Real_Array := U.No_Corr) return U.Measured_Result;
+     (T_Min, T_Max, Base, Upper : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
    function Cdd_Single_Sine_Vertical
-     (T_Min, T_Max, Base, Upper : U.Measured;
-      Corr : U.Real_Array := U.No_Corr) return U.Measured_Result;
+     (T_Min, T_Max, Base, Upper : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
    function Cdd_Double_Sine_Horizontal
      (T_Min, T_Max, T_Min_Next, Base, Upper : U.Measured;
-      Corr : U.Real_Array := U.No_Corr) return U.Measured_Result;
+      Corr                                  : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
    function Cdd_Double_Sine_Vertical
      (T_Min, T_Max, T_Min_Next, Base, Upper : U.Measured;
-      Corr : U.Real_Array := U.No_Corr) return U.Measured_Result;
+      Corr                                  : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
 
 end Ricemath_Energy_Basic.Generic_Sine;

@@ -356,8 +356,13 @@ is
    is
       Plain   : constant Triple_Result :=
         Gain_Split
-          (Phi_Int.Value, Phi_Sol.Value, Air_Fraction.Value, A_M.Value,
-           A_T.Value, H_W.Value, H_Surface.Value);
+          (Phi_Int.Value,
+           Phi_Sol.Value,
+           Air_Fraction.Value,
+           A_M.Value,
+           A_T.Value,
+           H_W.Value,
+           H_Surface.Value);
       Pi      : constant Real := Phi_Int.Value;
       Ps      : constant Real := Phi_Sol.Value;
       Af      : constant Real := Air_Fraction.Value;
@@ -372,14 +377,28 @@ is
       Values  : constant U.Real_Array (1 .. 7) :=
         [Pi, Ps, Af, Am, At_V, Hw, Hs];
       Sd      : constant U.Real_Array (1 .. 7) :=
-        [Phi_Int.Std_Dev, Phi_Sol.Std_Dev, Air_Fraction.Std_Dev,
-         A_M.Std_Dev, A_T.Std_Dev, H_W.Std_Dev, H_Surface.Std_Dev];
+        [Phi_Int.Std_Dev,
+         Phi_Sol.Std_Dev,
+         Air_Fraction.Std_Dev,
+         A_M.Std_Dev,
+         A_T.Std_Dev,
+         H_W.Std_Dev,
+         H_Surface.Std_Dev];
       Lims    : constant U.Limit_Array (1 .. 7) :=
-        [U.Unbounded, U.Unbounded, U.Unbounded, U.Above_Zero, U.Unbounded,
-         U.At_Least_Zero, U.Above_Zero];
+        [U.Unbounded,
+         U.Unbounded,
+         U.Unbounded,
+         U.Above_Zero,
+         U.Unbounded,
+         U.At_Least_Zero,
+         U.Above_Zero];
       Names   : constant U.Name_Array (1 .. 7) :=
-        [Name_Phi_Int'Access, Name_Phi_Sol'Access, Name_Air_Fraction'Access,
-         Name_A_M'Access, Name_A_T'Access, Name_H_W'Access,
+        [Name_Phi_Int'Access,
+         Name_Phi_Sol'Access,
+         Name_Air_Fraction'Access,
+         Name_A_M'Access,
+         Name_A_T'Access,
+         Name_H_W'Access,
          Name_H_Surface'Access];
    begin
       if Plain.Error.Kind = Ok then
@@ -392,9 +411,13 @@ is
               [0.0, 0.0, 0.0, 1.0 / At_V, -Am / (At_V * At_V), 0.0, 0.0];
             Sp     : constant Real := 1.0 - Mp - Hw / (Hs * At_V);
             D_Sp   : constant U.Real_Array (1 .. 7) :=
-              [0.0, 0.0, 0.0, -1.0 / At_V,
+              [0.0,
+               0.0,
+               0.0,
+               -1.0 / At_V,
                Am / (At_V * At_V) + Hw / (Hs * At_V * At_V),
-               -1.0 / (Hs * At_V), Hw / (Hs * Hs * At_V)];
+               -1.0 / (Hs * At_V),
+               Hw / (Hs * Hs * At_V)];
          begin
             Air (1) := Af;
             Air (3) := Pi;
@@ -408,12 +431,16 @@ is
          Out_R (K) :=
            U.Propagate
              ((if Plain.Error.Kind = Ok then Plain.Values (K) else 0.0),
-              Plain.Error, Values, Sd,
+              Plain.Error,
+              Values,
+              Sd,
               (case K is
-                 when 1 => Air,
-                 when 2 => Surface,
+                 when 1      => Air,
+                 when 2      => Surface,
                  when others => Mass),
-              Corr, Lims, Names);
+              Corr,
+              Lims,
+              Names);
       end loop;
       return Out_R;
    end Gain_Split;

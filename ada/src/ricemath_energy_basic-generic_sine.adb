@@ -231,11 +231,11 @@ is
    package Nt renames Ricemath_Energy_Basic.Notes;
    use type Nt.Note_Kind;
 
-   Name_Input : aliased constant String := "input";
+   Name_Input    : aliased constant String := "input";
    Collapsed_Why : aliased constant String :=
      "t_min, t_max and the base or upper limit have direction-dependent"
      & " slopes at a collapsed day";
-   No_Slope_Why : aliased constant String :=
+   No_Slope_Why  : aliased constant String :=
      "input has no finite single derivative";
 
    subtype Vec is U.Real_Array (1 .. 5);
@@ -273,9 +273,9 @@ is
    function Day (Heat : Boolean; Lo, Hi, X : Real) return G3;
 
    function Day (Heat : Boolean; Lo, Hi, X : Real) return G3 is
-      Half_Pi         : constant Real := H.Pi * H.Half;
+      Half_Pi            : constant Real := H.Pi * H.Half;
       D_Mean, D_Amp, D_X : Real;
-      S, Th, Cs       : Real;
+      S, Th, Cs          : Real;
    begin
       if (Heat and then X >= Hi) then
          D_Mean := -1.0;
@@ -324,13 +324,14 @@ is
      (Vertical : Boolean; Region : Natural; Lo, Hi, Base, Upper : Real)
       return G4
    is
-      B : constant G3 := Day (False, Lo, Hi, Base);
-      T : constant G3 := Day (False, Lo, Hi, Upper);
-      Hz : constant G4 := [B (1) - T (1), B (2) - T (2), B (3), -T (3)];
-      Gap : constant Real := Upper - Base;
+      B                       : constant G3 := Day (False, Lo, Hi, Base);
+      T                       : constant G3 := Day (False, Lo, Hi, Upper);
+      Hz                      : constant G4 :=
+        [B (1) - T (1), B (2) - T (2), B (3), -T (3)];
+      Gap                     : constant Real := Upper - Base;
       W, Amp, Uc, S, Frac, Cs : Real;
-      Ds_Lo, Ds_Hi, Ds_Up : Real;
-      V : G4;
+      Ds_Lo, Ds_Hi, Ds_Up     : Real;
+      V                       : G4;
       function D_Frac (Ds : Real) return Real
       is (if Ds = 0.0 then 0.0 else -Ds / (H.Pi * Cs));
    begin
@@ -344,26 +345,27 @@ is
          Amp := 0.5 * Hi - 0.5 * Lo;
          Uc := Real'Min (Real'Max (Upper, Lo), Hi);
          S :=
-           Real'Min
-             (Real'Max ((Uc - 0.5 * Lo - 0.5 * Hi) / Amp, -1.0), 1.0);
+           Real'Min (Real'Max ((Uc - 0.5 * Lo - 0.5 * Hi) / Amp, -1.0), 1.0);
          Frac := (0.5 * H.Pi - H.Asin (S)) / H.Pi;
          Cs := H.Sqrt ((1.0 - S) * (1.0 + S));
          Ds_Lo := -2.0 * (Hi - Uc) / (W * W);
          Ds_Hi := -2.0 * (Uc - Lo) / (W * W);
          Ds_Up := 1.0 / Amp;
          V :=
-           [Gap * D_Frac (Ds_Lo), Gap * D_Frac (Ds_Hi), -Frac,
+           [Gap * D_Frac (Ds_Lo),
+            Gap * D_Frac (Ds_Hi),
+            -Frac,
             Frac + Gap * D_Frac (Ds_Up)];
       end if;
       return [Hz (1) - V (1), Hz (2) - V (2), Hz (3) - V (3), Hz (4) - V (4)];
    end Cutoff_Grad;
 
    --  Places a day gradient in the input order with a weight.
-   function Embed (G : G4; At_P : Places; Weight : Real; N : Natural)
-      return Vec;
+   function Embed
+     (G : G4; At_P : Places; Weight : Real; N : Natural) return Vec;
 
-   function Embed (G : G4; At_P : Places; Weight : Real; N : Natural)
-      return Vec
+   function Embed
+     (G : G4; At_P : Places; Weight : Real; N : Natural) return Vec
    is
       Out_V : Vec := [others => 0.0];
    begin
@@ -376,39 +378,47 @@ is
    end Embed;
 
    function Run
-     (Kind    : Positive;
-      Double  : Boolean;
-      Plain   : Result;
-      V, Sd   : Vec;
-      N       : Positive;
-      Corr    : U.Real_Array) return U.Measured_Result;
+     (Kind   : Positive;
+      Double : Boolean;
+      Plain  : Result;
+      V, Sd  : Vec;
+      N      : Positive;
+      Corr   : U.Real_Array) return U.Measured_Result;
 
    function Run
-     (Kind    : Positive;
-      Double  : Boolean;
-      Plain   : Result;
-      V, Sd   : Vec;
-      N       : Positive;
-      Corr    : U.Real_Array) return U.Measured_Result
+     (Kind   : Positive;
+      Double : Boolean;
+      Plain  : Result;
+      V, Sd  : Vec;
+      N      : Positive;
+      Corr   : U.Real_Array) return U.Measured_Result
    is
-      Cut     : constant Boolean := Kind >= 3;
-      Weight  : constant Real := (if Double then 0.5 else 1.0);
-      Names   : constant U.Name_Array (1 .. 5) :=
+      Cut           : constant Boolean := Kind >= 3;
+      Weight        : constant Real := (if Double then 0.5 else 1.0);
+      Names         : constant U.Name_Array (1 .. 5) :=
         (if Double
-         then [Name_T_Min'Access, Name_T_Max'Access, Name_Next'Access,
-               Name_Base'Access, Name_Upper'Access]
-         else [Name_T_Min'Access, Name_T_Max'Access, Name_Base'Access,
-               Name_Upper'Access, Name_Input'Access]);
-      Warn    : Nt.Note;
-      Unavail : Boolean := False;
-      Reason  : Nt.Name_Access := null;
+         then
+           [Name_T_Min'Access,
+            Name_T_Max'Access,
+            Name_Next'Access,
+            Name_Base'Access,
+            Name_Upper'Access]
+         else
+           [Name_T_Min'Access,
+            Name_T_Max'Access,
+            Name_Base'Access,
+            Name_Upper'Access,
+            Name_Input'Access]);
+      Warn          : Nt.Note;
+      Unavail       : Boolean := False;
+      Reason        : Nt.Name_Access := null;
       First, Second : Candidates := [others => [others => 0.0]];
       Has1, Has2    : Flags := [others => False];
-      Best    : Vec := [others => 0.0];
-      Largest : Real := -1.0;
-      G       : Vec;
-      Size    : Real;
-      Res     : U.Measured_Result (N);
+      Best          : Vec := [others => 0.0];
+      Largest       : Real := -1.0;
+      G             : Vec;
+      Size          : Real;
+      Res           : U.Measured_Result (N);
 
       procedure Warn_At (Pos : Positive);
 
@@ -435,15 +445,17 @@ is
       procedure Joins
         (Half_No : Natural; At_P : Places; Reach : out Boolean_Pair)
       is
-         Lo      : constant Real := Val (At_P, 1);
-         Hi      : constant Real := Val (At_P, 2);
-         Base    : constant Real := Val (At_P, 3);
-         Upper   : constant Real := Val (At_P, 4);
-         Width   : constant Real := Hi - Lo;
-         Mean    : constant Real := 0.5 * Lo + 0.5 * Hi;
-         Width_U : constant Real := Dev4 ([-1.0, 1.0, 0.0, 0.0], At_P);
-         Gap_U   : constant Real := Dev4 ([0.0, 0.0, -1.0, 1.0], At_P);
-         P, Seam, Du, Mean_U : Real;
+         Lo                    : constant Real := Val (At_P, 1);
+         Hi                    : constant Real := Val (At_P, 2);
+         Base                  : constant Real := Val (At_P, 3);
+         Upper                 : constant Real := Val (At_P, 4);
+         Width                 : constant Real := Hi - Lo;
+         Mean                  : constant Real := 0.5 * Lo + 0.5 * Hi;
+         Width_U               : constant Real :=
+           Dev4 ([-1.0, 1.0, 0.0, 0.0], At_P);
+         Gap_U                 : constant Real :=
+           Dev4 ([0.0, 0.0, -1.0, 1.0], At_P);
+         P, Seam, Du, Mean_U   : Real;
          To_Lo, To_Hi, To_Mean : G4;
       begin
          Reach := [others => False];
@@ -453,10 +465,12 @@ is
          for Slot in 3 .. (if Cut then 4 else 3) loop
             P := (if Slot = 3 then Base else Upper);
             To_Lo :=
-              (if Slot = 3 then [-1.0, 0.0, 1.0, 0.0]
+              (if Slot = 3
+               then [-1.0, 0.0, 1.0, 0.0]
                else [-1.0, 0.0, 0.0, 1.0]);
             To_Hi :=
-              (if Slot = 3 then [0.0, -1.0, 1.0, 0.0]
+              (if Slot = 3
+               then [0.0, -1.0, 1.0, 0.0]
                else [0.0, -1.0, 0.0, 1.0]);
             for K in 1 .. 2 loop
                Seam := (if K = 1 then Lo else Hi);
@@ -491,19 +505,19 @@ is
       procedure Half
         (Half_No : Natural; Cand : out Candidates; Has : out Flags)
       is
-         Lo_At   : constant Positive := (if Half_No = 0 then 1 else 3);
-         Base_At : constant Positive := (if Double then 4 else 3);
-         At_P    : constant Places :=
+         Lo_At     : constant Positive := (if Half_No = 0 then 1 else 3);
+         Base_At   : constant Positive := (if Double then 4 else 3);
+         At_P      : constant Places :=
            [Lo_At, 2, Base_At, (if Cut then Base_At + 1 else 0)];
-         Reach   : Boolean_Pair;
-         Lo      : constant Real := Val (At_P, 1);
-         Hi      : constant Real := Val (At_P, 2);
-         Base    : constant Real := Val (At_P, 3);
-         Upper   : constant Real := Val (At_P, 4);
-         Nominal : Natural;
+         Reach     : Boolean_Pair;
+         Lo        : constant Real := Val (At_P, 1);
+         Hi        : constant Real := Val (At_P, 2);
+         Base      : constant Real := Val (At_P, 3);
+         Upper     : constant Real := Val (At_P, 4);
+         Nominal   : Natural;
          Low, High : Boolean;
-         At_Join : Real;
-         Wanted  : Boolean;
+         At_Join   : Real;
+         Wanted    : Boolean;
       begin
          Cand := [others => [others => 0.0]];
          Has := [others => False];
@@ -520,16 +534,17 @@ is
             for Region in 0 .. 2 loop
                Wanted :=
                  Region = Nominal
-                 or else
-                   (case Region is
-                      when 0      => Low,
-                      when 1      => Low or else High,
-                      when others => High);
+                 or else (case Region is
+                            when 0      => Low,
+                            when 1      => Low or else High,
+                            when others => High);
                if Wanted then
                   Cand (Region + 1) :=
                     Embed
                       (Cutoff_Grad (True, Region, Lo, Hi, Base, At_Join),
-                       At_P, Weight, N);
+                       At_P,
+                       Weight,
+                       N);
                   Has (Region + 1) := True;
                end if;
             end loop;
@@ -539,7 +554,9 @@ is
                 ((if Cut
                   then Cutoff_Grad (False, 2, Lo, Hi, Base, Upper)
                   else Day_Grad (Kind = 1, Lo, Hi, Base)),
-                 At_P, Weight, N);
+                 At_P,
+                 Weight,
+                 N);
             Has (1) := True;
          end if;
       end Half;
@@ -547,15 +564,26 @@ is
       if Plain.Error.Kind /= Ok then
          return
            U.Propagate
-             (Plain.Value, Plain.Error, V (1 .. N), Sd (1 .. N),
-              [1 .. N => 0.0], Corr, [1 .. N => U.Unbounded], Names (1 .. N));
+             (Plain.Value,
+              Plain.Error,
+              V (1 .. N),
+              Sd (1 .. N),
+              [1 .. N => 0.0],
+              Corr,
+              [1 .. N => U.Unbounded],
+              Names (1 .. N));
       end if;
       for I in 1 .. N loop
          if not (H.Is_Finite (Sd (I)) and then Sd (I) >= 0.0) then
             return
               U.Propagate
-                (Plain.Value, Plain.Error, V (1 .. N), Sd (1 .. N),
-                 [1 .. N => 0.0], Corr, [1 .. N => U.Unbounded],
+                (Plain.Value,
+                 Plain.Error,
+                 V (1 .. N),
+                 Sd (1 .. N),
+                 [1 .. N => 0.0],
+                 Corr,
+                 [1 .. N => U.Unbounded],
                  Names (1 .. N));
          end if;
       end loop;
@@ -592,109 +620,161 @@ is
       end if;
       Res :=
         U.Propagate
-          (Plain.Value, Plain.Error, V (1 .. N), Sd (1 .. N),
-           (if Unavail then [1 .. N => 0.0] else Best (1 .. N)), Corr,
-           [1 .. N => U.Unbounded], Names (1 .. N));
+          (Plain.Value,
+           Plain.Error,
+           V (1 .. N),
+           Sd (1 .. N),
+           (if Unavail then [1 .. N => 0.0] else Best (1 .. N)),
+           Corr,
+           [1 .. N => U.Unbounded],
+           Names (1 .. N));
       if Res.Error.Kind /= Ok then
          return Res;
       end if;
       Res.Note :=
         (if Unavail
          then
-           (Kind => Nt.Unavailable, Input => 0, Name => null,
-            Reason => Reason)
+           (Kind => Nt.Unavailable, Input => 0, Name => null, Reason => Reason)
          else Warn);
       return Res;
    end Run;
 
    function Hdd_Single_Sine
-     (T_Min, T_Max, Base : U.Measured;
-      Corr : U.Real_Array := U.No_Corr) return U.Measured_Result
+     (T_Min, T_Max, Base : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result
    is (Run
-         (1, False, Hdd_Single_Sine (T_Min.Value, T_Max.Value, Base.Value),
+         (1,
+          False,
+          Hdd_Single_Sine (T_Min.Value, T_Max.Value, Base.Value),
           [T_Min.Value, T_Max.Value, Base.Value, 0.0, 0.0],
-          [T_Min.Std_Dev, T_Max.Std_Dev, Base.Std_Dev, 0.0, 0.0], 3, Corr));
+          [T_Min.Std_Dev, T_Max.Std_Dev, Base.Std_Dev, 0.0, 0.0],
+          3,
+          Corr));
 
    function Cdd_Single_Sine
-     (T_Min, T_Max, Base : U.Measured;
-      Corr : U.Real_Array := U.No_Corr) return U.Measured_Result
+     (T_Min, T_Max, Base : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result
    is (Run
-         (2, False, Cdd_Single_Sine (T_Min.Value, T_Max.Value, Base.Value),
+         (2,
+          False,
+          Cdd_Single_Sine (T_Min.Value, T_Max.Value, Base.Value),
           [T_Min.Value, T_Max.Value, Base.Value, 0.0, 0.0],
-          [T_Min.Std_Dev, T_Max.Std_Dev, Base.Std_Dev, 0.0, 0.0], 3, Corr));
+          [T_Min.Std_Dev, T_Max.Std_Dev, Base.Std_Dev, 0.0, 0.0],
+          3,
+          Corr));
 
    function Hdd_Double_Sine
      (T_Min, T_Max, T_Min_Next, Base : U.Measured;
-      Corr : U.Real_Array := U.No_Corr) return U.Measured_Result
+      Corr                           : U.Real_Array := U.No_Corr)
+      return U.Measured_Result
    is (Run
-         (1, True,
+         (1,
+          True,
           Hdd_Double_Sine
             (T_Min.Value, T_Max.Value, T_Min_Next.Value, Base.Value),
           [T_Min.Value, T_Max.Value, T_Min_Next.Value, Base.Value, 0.0],
-          [T_Min.Std_Dev, T_Max.Std_Dev, T_Min_Next.Std_Dev, Base.Std_Dev,
+          [T_Min.Std_Dev,
+           T_Max.Std_Dev,
+           T_Min_Next.Std_Dev,
+           Base.Std_Dev,
            0.0],
-          4, Corr));
+          4,
+          Corr));
 
    function Cdd_Double_Sine
      (T_Min, T_Max, T_Min_Next, Base : U.Measured;
-      Corr : U.Real_Array := U.No_Corr) return U.Measured_Result
+      Corr                           : U.Real_Array := U.No_Corr)
+      return U.Measured_Result
    is (Run
-         (2, True,
+         (2,
+          True,
           Cdd_Double_Sine
             (T_Min.Value, T_Max.Value, T_Min_Next.Value, Base.Value),
           [T_Min.Value, T_Max.Value, T_Min_Next.Value, Base.Value, 0.0],
-          [T_Min.Std_Dev, T_Max.Std_Dev, T_Min_Next.Std_Dev, Base.Std_Dev,
+          [T_Min.Std_Dev,
+           T_Max.Std_Dev,
+           T_Min_Next.Std_Dev,
+           Base.Std_Dev,
            0.0],
-          4, Corr));
+          4,
+          Corr));
 
    function Cdd_Single_Sine_Horizontal
-     (T_Min, T_Max, Base, Upper : U.Measured;
-      Corr : U.Real_Array := U.No_Corr) return U.Measured_Result
+     (T_Min, T_Max, Base, Upper : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result
    is (Run
-         (3, False,
+         (3,
+          False,
           Cdd_Single_Sine_Horizontal
             (T_Min.Value, T_Max.Value, Base.Value, Upper.Value),
           [T_Min.Value, T_Max.Value, Base.Value, Upper.Value, 0.0],
           [T_Min.Std_Dev, T_Max.Std_Dev, Base.Std_Dev, Upper.Std_Dev, 0.0],
-          4, Corr));
+          4,
+          Corr));
 
    function Cdd_Single_Sine_Vertical
-     (T_Min, T_Max, Base, Upper : U.Measured;
-      Corr : U.Real_Array := U.No_Corr) return U.Measured_Result
+     (T_Min, T_Max, Base, Upper : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result
    is (Run
-         (4, False,
+         (4,
+          False,
           Cdd_Single_Sine_Vertical
             (T_Min.Value, T_Max.Value, Base.Value, Upper.Value),
           [T_Min.Value, T_Max.Value, Base.Value, Upper.Value, 0.0],
           [T_Min.Std_Dev, T_Max.Std_Dev, Base.Std_Dev, Upper.Std_Dev, 0.0],
-          4, Corr));
+          4,
+          Corr));
 
    function Cdd_Double_Sine_Horizontal
      (T_Min, T_Max, T_Min_Next, Base, Upper : U.Measured;
-      Corr : U.Real_Array := U.No_Corr) return U.Measured_Result
+      Corr                                  : U.Real_Array := U.No_Corr)
+      return U.Measured_Result
    is (Run
-         (3, True,
+         (3,
+          True,
           Cdd_Double_Sine_Horizontal
-            (T_Min.Value, T_Max.Value, T_Min_Next.Value, Base.Value,
+            (T_Min.Value,
+             T_Max.Value,
+             T_Min_Next.Value,
+             Base.Value,
              Upper.Value),
-          [T_Min.Value, T_Max.Value, T_Min_Next.Value, Base.Value,
+          [T_Min.Value,
+           T_Max.Value,
+           T_Min_Next.Value,
+           Base.Value,
            Upper.Value],
-          [T_Min.Std_Dev, T_Max.Std_Dev, T_Min_Next.Std_Dev, Base.Std_Dev,
+          [T_Min.Std_Dev,
+           T_Max.Std_Dev,
+           T_Min_Next.Std_Dev,
+           Base.Std_Dev,
            Upper.Std_Dev],
-          5, Corr));
+          5,
+          Corr));
 
    function Cdd_Double_Sine_Vertical
      (T_Min, T_Max, T_Min_Next, Base, Upper : U.Measured;
-      Corr : U.Real_Array := U.No_Corr) return U.Measured_Result
+      Corr                                  : U.Real_Array := U.No_Corr)
+      return U.Measured_Result
    is (Run
-         (4, True,
+         (4,
+          True,
           Cdd_Double_Sine_Vertical
-            (T_Min.Value, T_Max.Value, T_Min_Next.Value, Base.Value,
+            (T_Min.Value,
+             T_Max.Value,
+             T_Min_Next.Value,
+             Base.Value,
              Upper.Value),
-          [T_Min.Value, T_Max.Value, T_Min_Next.Value, Base.Value,
+          [T_Min.Value,
+           T_Max.Value,
+           T_Min_Next.Value,
+           Base.Value,
            Upper.Value],
-          [T_Min.Std_Dev, T_Max.Std_Dev, T_Min_Next.Std_Dev, Base.Std_Dev,
+          [T_Min.Std_Dev,
+           T_Max.Std_Dev,
+           T_Min_Next.Std_Dev,
+           Base.Std_Dev,
            Upper.Std_Dev],
-          5, Corr));
+          5,
+          Corr));
 
 end Ricemath_Energy_Basic.Generic_Sine;

@@ -40,19 +40,15 @@ is
    package U is new Ricemath_Energy_Basic.Generic_Uncertain (Real);
 
    function Hdd_Monthly_Erbs
-     (T_Mean, Sigma, Base, Days : U.Measured;
-      Corr                      : U.Real_Array := U.No_Corr)
+     (T_Mean, Sigma, Base, Days : U.Measured; Corr : U.Real_Array := U.No_Corr)
       return U.Measured_Result;
    function Cdd_Monthly_Erbs
-     (T_Mean, Sigma, Base, Days : U.Measured;
-      Corr                      : U.Real_Array := U.No_Corr)
+     (T_Mean, Sigma, Base, Days : U.Measured; Corr : U.Real_Array := U.No_Corr)
       return U.Measured_Result;
    function Hdd_Monthly_Hitchin
-     (T_Mean, Base, K, Days : U.Measured;
-      Corr                  : U.Real_Array := U.No_Corr)
+     (T_Mean, Base, K, Days : U.Measured; Corr : U.Real_Array := U.No_Corr)
       return U.Measured_Result;
    function Cdd_Monthly_Hitchin
-     (T_Mean, Base, K, Days : U.Measured;
-      Corr                  : U.Real_Array := U.No_Corr)
+     (T_Mean, Base, K, Days : U.Measured; Corr : U.Real_Array := U.No_Corr)
       return U.Measured_Result;
 end Ricemath_Energy_Basic.Generic_Monthly;

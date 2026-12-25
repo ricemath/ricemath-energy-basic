@@ -23,8 +23,7 @@ is
 
    function Check (Name : Text; V : Real; R : Rule) return Error;
    function Finite_Result (V : Real) return Result;
-   procedure Response
-     (R, C, Dt : Real; E : out Real; D : out U.Real_Array);
+   procedure Response (R, C, Dt : Real; E : out Real; D : out U.Real_Array);
    function Check_Six
      (R, C, Dt, T0, T_Out, X : Real; Dt_Rule : Rule; X_Name : Text)
       return Error;
@@ -147,9 +146,7 @@ is
    --  Measured calls. The nominal call is the plain call.
 
    --  The response e = 1 - exp (-dt / (r c)) and its slopes for r, c, dt.
-   procedure Response
-     (R, C, Dt : Real; E : out Real; D : out U.Real_Array)
-   is
+   procedure Response (R, C, Dt : Real; E : out Real; D : out U.Real_Array) is
       Tau   : constant Real := R * C;
       X     : constant Real := Dt / Tau;
       Decay : constant Real := H.Exp (-X);
@@ -171,9 +168,13 @@ is
       end if;
       return
         U.Propagate
-          (Plain.Value, Plain.Error,
-           [R.Value, C.Value], [R.Std_Dev, C.Std_Dev],
-           G, Corr, [U.Above_Zero, U.Above_Zero],
+          (Plain.Value,
+           Plain.Error,
+           [R.Value, C.Value],
+           [R.Std_Dev, C.Std_Dev],
+           G,
+           Corr,
+           [U.Above_Zero, U.Above_Zero],
            [Name_R'Access, Name_C'Access]);
    end Time_Constant;
 
@@ -189,10 +190,13 @@ is
       end if;
       return
         U.Propagate
-          (Plain.Value, Plain.Error,
+          (Plain.Value,
+           Plain.Error,
            [R.Value, T_Out.Value, Q.Value],
            [R.Std_Dev, T_Out.Std_Dev, Q.Std_Dev],
-           G, Corr, [U.Above_Zero, U.Unbounded, U.Unbounded],
+           G,
+           Corr,
+           [U.Above_Zero, U.Unbounded, U.Unbounded],
            [Name_R'Access, Name_T_Out'Access, Name_Q'Access]);
    end Steady;
 
@@ -223,15 +227,29 @@ is
       end if;
       return
         U.Propagate
-          (Plain.Value, Plain.Error,
+          (Plain.Value,
+           Plain.Error,
            [R.Value, C.Value, Dt.Value, T0.Value, T_Out.Value, Q.Value],
-           [R.Std_Dev, C.Std_Dev, Dt.Std_Dev, T0.Std_Dev, T_Out.Std_Dev,
+           [R.Std_Dev,
+            C.Std_Dev,
+            Dt.Std_Dev,
+            T0.Std_Dev,
+            T_Out.Std_Dev,
             Q.Std_Dev],
-           G, Corr,
-           [U.Above_Zero, U.Above_Zero, U.At_Least_Zero, U.Unbounded,
-            U.Unbounded, U.Unbounded],
-           [Name_R'Access, Name_C'Access, Name_Dt'Access, Name_T0'Access,
-            Name_T_Out'Access, Name_Q'Access]);
+           G,
+           Corr,
+           [U.Above_Zero,
+            U.Above_Zero,
+            U.At_Least_Zero,
+            U.Unbounded,
+            U.Unbounded,
+            U.Unbounded],
+           [Name_R'Access,
+            Name_C'Access,
+            Name_Dt'Access,
+            Name_T0'Access,
+            Name_T_Out'Access,
+            Name_Q'Access]);
    end Step;
 
    function Heat_For_Setpoint
@@ -263,15 +281,29 @@ is
       end if;
       return
         U.Propagate
-          (Plain.Value, Plain.Error,
+          (Plain.Value,
+           Plain.Error,
            [R.Value, C.Value, Dt.Value, T0.Value, T_Out.Value, T_Set.Value],
-           [R.Std_Dev, C.Std_Dev, Dt.Std_Dev, T0.Std_Dev, T_Out.Std_Dev,
+           [R.Std_Dev,
+            C.Std_Dev,
+            Dt.Std_Dev,
+            T0.Std_Dev,
+            T_Out.Std_Dev,
             T_Set.Std_Dev],
-           G, Corr,
-           [U.Above_Zero, U.Above_Zero, U.Above_Zero, U.Unbounded,
-            U.Unbounded, U.Unbounded],
-           [Name_R'Access, Name_C'Access, Name_Dt'Access, Name_T0'Access,
-            Name_T_Out'Access, Name_T_Set'Access]);
+           G,
+           Corr,
+           [U.Above_Zero,
+            U.Above_Zero,
+            U.Above_Zero,
+            U.Unbounded,
+            U.Unbounded,
+            U.Unbounded],
+           [Name_R'Access,
+            Name_C'Access,
+            Name_Dt'Access,
+            Name_T0'Access,
+            Name_T_Out'Access,
+            Name_T_Set'Access]);
    end Heat_For_Setpoint;
 
 end Ricemath_Energy_Basic.Generic_Rc1;

@@ -1,4 +1,5 @@
 with Ricemath_Energy_Basic.Notes;
+
 package body Ricemath_Energy_Basic.Generic_Power_Law
   with SPARK_Mode => Off  --  Float arithmetic is outside SPARK.
 is
@@ -454,21 +455,35 @@ is
               [G.Value * Height.Value * F,
                Rho_Out.Value * Height.Value * F,
                Rho_Out.Value * G.Value * F,
-               Rho_Out.Value * G.Value * Height.Value * T_Out.Value
+               Rho_Out.Value
+               * G.Value
+               * Height.Value
+               * T_Out.Value
                / (T_In.Value * T_In.Value),
                -Rho_Out.Value * G.Value * Height.Value / T_In.Value];
          end;
       end if;
       return
         U.Propagate
-          (Plain.Value, Plain.Error,
+          (Plain.Value,
+           Plain.Error,
            [Rho_Out.Value, G.Value, Height.Value, T_In.Value, T_Out.Value],
-           [Rho_Out.Std_Dev, G.Std_Dev, Height.Std_Dev, T_In.Std_Dev,
+           [Rho_Out.Std_Dev,
+            G.Std_Dev,
+            Height.Std_Dev,
+            T_In.Std_Dev,
             T_Out.Std_Dev],
-           Gr, Corr,
-           [U.Above_Zero, U.Above_Zero, U.Unbounded, U.Above_Zero,
+           Gr,
+           Corr,
+           [U.Above_Zero,
+            U.Above_Zero,
+            U.Unbounded,
+            U.Above_Zero,
             U.Above_Zero],
-           [N_Rho_Out'Access, N_G'Access, N_Height'Access, N_T_In'Access,
+           [N_Rho_Out'Access,
+            N_G'Access,
+            N_Height'Access,
+            N_T_In'Access,
             N_T_Out'Access]);
    end Stack_Pressure;
 
@@ -488,10 +503,13 @@ is
       end if;
       return
         U.Propagate
-          (Plain.Value, Plain.Error,
+          (Plain.Value,
+           Plain.Error,
            [Rho.Value, Cp.Value, Speed.Value],
            [Rho.Std_Dev, Cp.Std_Dev, Speed.Std_Dev],
-           Gr, Corr, [U.Above_Zero, U.Unbounded, U.At_Least_Zero],
+           Gr,
+           Corr,
+           [U.Above_Zero, U.Unbounded, U.At_Least_Zero],
            [N_Rho'Access, N_Cp'Access, N_Speed'Access]);
    end Wind_Pressure;
 
@@ -519,24 +537,31 @@ is
       end if;
       return
         U.Propagate
-          (Plain.Value, Plain.Error,
+          (Plain.Value,
+           Plain.Error,
            [Speed_Ref.Value, Z_Ref.Value, Z.Value, Alpha.Value],
            [Speed_Ref.Std_Dev, Z_Ref.Std_Dev, Z.Std_Dev, Alpha.Std_Dev],
-           Gr, Corr,
+           Gr,
+           Corr,
            [U.At_Least_Zero, U.Above_Zero, U.Above_Zero, U.At_Least_Zero],
-           [N_Speed_Ref'Access, N_Z_Ref'Access, N_Z'Access,
-            N_Alpha'Access]);
+           [N_Speed_Ref'Access, N_Z_Ref'Access, N_Z'Access, N_Alpha'Access]);
    end Wind_Speed_Power_Law;
 
    function Wind_Speed_Site
      (Speed_Met, Z_Met, Alpha_Met, Delta_Met, Z, Alpha, Delta_Site :
         U.Measured;
-      Corr : U.Real_Array := U.No_Corr) return U.Measured_Result
+      Corr                                                         :
+        U.Real_Array := U.No_Corr) return U.Measured_Result
    is
       Plain : constant Result :=
         Wind_Speed_Site
-          (Speed_Met.Value, Z_Met.Value, Alpha_Met.Value, Delta_Met.Value,
-           Z.Value, Alpha.Value, Delta_Site.Value);
+          (Speed_Met.Value,
+           Z_Met.Value,
+           Alpha_Met.Value,
+           Delta_Met.Value,
+           Z.Value,
+           Alpha.Value,
+           Delta_Site.Value);
       Gr    : U.Real_Array (1 .. 7) := [others => 0.0];
    begin
       if Plain.Error.Kind = Ok then
@@ -559,17 +584,37 @@ is
       end if;
       return
         U.Propagate
-          (Plain.Value, Plain.Error,
-           [Speed_Met.Value, Z_Met.Value, Alpha_Met.Value, Delta_Met.Value,
-            Z.Value, Alpha.Value, Delta_Site.Value],
-           [Speed_Met.Std_Dev, Z_Met.Std_Dev, Alpha_Met.Std_Dev,
-            Delta_Met.Std_Dev, Z.Std_Dev, Alpha.Std_Dev,
+          (Plain.Value,
+           Plain.Error,
+           [Speed_Met.Value,
+            Z_Met.Value,
+            Alpha_Met.Value,
+            Delta_Met.Value,
+            Z.Value,
+            Alpha.Value,
+            Delta_Site.Value],
+           [Speed_Met.Std_Dev,
+            Z_Met.Std_Dev,
+            Alpha_Met.Std_Dev,
+            Delta_Met.Std_Dev,
+            Z.Std_Dev,
+            Alpha.Std_Dev,
             Delta_Site.Std_Dev],
-           Gr, Corr,
-           [U.At_Least_Zero, U.Above_Zero, U.At_Least_Zero, U.Above_Zero,
-            U.Above_Zero, U.At_Least_Zero, U.Above_Zero],
-           [N_Speed_Met'Access, N_Z_Met'Access, N_Alpha_Met'Access,
-            N_Delta_Met'Access, N_Z'Access, N_Alpha'Access,
+           Gr,
+           Corr,
+           [U.At_Least_Zero,
+            U.Above_Zero,
+            U.At_Least_Zero,
+            U.Above_Zero,
+            U.Above_Zero,
+            U.At_Least_Zero,
+            U.Above_Zero],
+           [N_Speed_Met'Access,
+            N_Z_Met'Access,
+            N_Alpha_Met'Access,
+            N_Delta_Met'Access,
+            N_Z'Access,
+            N_Alpha'Access,
             N_Delta'Access]);
    end Wind_Speed_Site;
 
@@ -580,7 +625,11 @@ is
    is
       Plain : constant Result :=
         Wind_Pressure_At_Height
-          (Rho.Value, Cp.Value, Speed_Ref.Value, Z_Ref.Value, Z.Value,
+          (Rho.Value,
+           Cp.Value,
+           Speed_Ref.Value,
+           Z_Ref.Value,
+           Z.Value,
            Alpha.Value);
       Gr    : U.Real_Array (1 .. 6) := [others => 0.0];
    begin
@@ -601,26 +650,42 @@ is
       end if;
       return
         U.Propagate
-          (Plain.Value, Plain.Error,
-           [Rho.Value, Cp.Value, Speed_Ref.Value, Z_Ref.Value, Z.Value,
+          (Plain.Value,
+           Plain.Error,
+           [Rho.Value,
+            Cp.Value,
+            Speed_Ref.Value,
+            Z_Ref.Value,
+            Z.Value,
             Alpha.Value],
-           [Rho.Std_Dev, Cp.Std_Dev, Speed_Ref.Std_Dev, Z_Ref.Std_Dev,
-            Z.Std_Dev, Alpha.Std_Dev],
-           Gr, Corr,
-           [U.Above_Zero, U.Unbounded, U.At_Least_Zero, U.Above_Zero,
-            U.Above_Zero, U.At_Least_Zero],
-           [N_Rho'Access, N_Cp'Access, N_Speed_Ref'Access, N_Z_Ref'Access,
-            N_Z'Access, N_Alpha'Access]);
+           [Rho.Std_Dev,
+            Cp.Std_Dev,
+            Speed_Ref.Std_Dev,
+            Z_Ref.Std_Dev,
+            Z.Std_Dev,
+            Alpha.Std_Dev],
+           Gr,
+           Corr,
+           [U.Above_Zero,
+            U.Unbounded,
+            U.At_Least_Zero,
+            U.Above_Zero,
+            U.Above_Zero,
+            U.At_Least_Zero],
+           [N_Rho'Access,
+            N_Cp'Access,
+            N_Speed_Ref'Access,
+            N_Z_Ref'Access,
+            N_Z'Access,
+            N_Alpha'Access]);
    end Wind_Pressure_At_Height;
 
    function Wind_Speed_Log_Law
-     (Speed_Ref, Z_Ref, Z, Z0 : U.Measured;
-      Corr                    : U.Real_Array := U.No_Corr)
+     (Speed_Ref, Z_Ref, Z, Z0 : U.Measured; Corr : U.Real_Array := U.No_Corr)
       return U.Measured_Result
    is
       Plain : constant Result :=
-        Wind_Speed_Log_Law
-          (Speed_Ref.Value, Z_Ref.Value, Z.Value, Z0.Value);
+        Wind_Speed_Log_Law (Speed_Ref.Value, Z_Ref.Value, Z.Value, Z0.Value);
       Gr    : U.Real_Array (1 .. 4) := [others => 0.0];
    begin
       if Plain.Error.Kind = Ok then
@@ -638,17 +703,18 @@ is
       end if;
       return
         U.Propagate
-          (Plain.Value, Plain.Error,
+          (Plain.Value,
+           Plain.Error,
            [Speed_Ref.Value, Z_Ref.Value, Z.Value, Z0.Value],
            [Speed_Ref.Std_Dev, Z_Ref.Std_Dev, Z.Std_Dev, Z0.Std_Dev],
-           Gr, Corr,
+           Gr,
+           Corr,
            [U.At_Least_Zero, U.Above_Zero, U.Above_Zero, U.Above_Zero],
            [N_Speed_Ref'Access, N_Z_Ref'Access, N_Z'Access, N_Z0'Access]);
    end Wind_Speed_Log_Law;
 
    function Leakage_Area
-     (C, N, Dp_Ref, Rho, Cd : U.Measured;
-      Corr                  : U.Real_Array := U.No_Corr)
+     (C, N, Dp_Ref, Rho, Cd : U.Measured; Corr : U.Real_Array := U.No_Corr)
       return U.Measured_Result
    is
       Plain : constant Result :=
@@ -659,7 +725,8 @@ is
          declare
             Base : constant Real :=
               H.Powf (Dp_Ref.Value, N.Value)
-              * H.Sqrt (Rho.Value / (2.0 * Dp_Ref.Value)) / Cd.Value;
+              * H.Sqrt (Rho.Value / (2.0 * Dp_Ref.Value))
+              / Cd.Value;
             L    : constant Real := C.Value * Base;
          begin
             Gr :=
@@ -672,13 +739,21 @@ is
       end if;
       return
         U.Propagate
-          (Plain.Value, Plain.Error,
+          (Plain.Value,
+           Plain.Error,
            [C.Value, N.Value, Dp_Ref.Value, Rho.Value, Cd.Value],
            [C.Std_Dev, N.Std_Dev, Dp_Ref.Std_Dev, Rho.Std_Dev, Cd.Std_Dev],
-           Gr, Corr,
-           [U.At_Least_Zero, U.Above_Zero, U.Above_Zero, U.Above_Zero,
+           Gr,
+           Corr,
+           [U.At_Least_Zero,
+            U.Above_Zero,
+            U.Above_Zero,
+            U.Above_Zero,
             U.Above_Zero],
-           [N_C'Access, N_N'Access, N_Dp_Ref'Access, N_Rho'Access,
+           [N_C'Access,
+            N_N'Access,
+            N_Dp_Ref'Access,
+            N_Rho'Access,
             N_Cd'Access]);
    end Leakage_Area;
 
@@ -704,7 +779,8 @@ is
                Gr :=
                  [Sign * P,
                   C.Value * Sign * P * H.Ln (Mag),
-                  (if C.Value = 0.0 then 0.0
+                  (if C.Value = 0.0
+                   then 0.0
                    else C.Value * N.Value * H.Powf (Mag, N.Value - 1.0))];
             end;
          elsif N.Value < 1.0 then
@@ -715,19 +791,24 @@ is
       end if;
       R :=
         U.Propagate
-          (Plain.Value, Plain.Error,
+          (Plain.Value,
+           Plain.Error,
            [C.Value, N.Value, Dp.Value],
            [C.Std_Dev, N.Std_Dev, Dp.Std_Dev],
-           Gr, Corr,
+           Gr,
+           Corr,
            [U.At_Least_Zero, U.Above_Zero, U.Unbounded],
            [N_C'Access, N_N'Access, N_Dp'Access]);
       if R.Error.Kind = Ok
         and then R.Note.Kind = Ricemath_Energy_Basic.Notes.None
-        and then N.Std_Dev > 0.0 and then N.Value + 2.0 * N.Std_Dev >= 1.0
+        and then N.Std_Dev > 0.0
+        and then N.Value + 2.0 * N.Std_Dev >= 1.0
       then
          R.Note :=
            (Kind   => Ricemath_Energy_Basic.Notes.Near_Limit,
-            Input  => 2, Name => N_N'Access, Reason => null);
+            Input  => 2,
+            Name   => N_N'Access,
+            Reason => null);
       end if;
       if Cusp and then R.Error.Kind = Ok and then Dp.Std_Dev > 0.0 then
          R.Note :=
@@ -769,11 +850,14 @@ is
             Gw    : constant Real :=
               (if Qw > 0.0 then Inv * W / Qw else 0.0) + B.Value * Mix_W;
             Gi    : constant Real :=
-              A * Lnq (Qs) + W * Lnq (Qw)
+              A
+              * Lnq (Qs)
+              + W * Lnq (Qw)
               + B.Value * Cm * 0.5 * (Lnq (Qs) + Lnq (Qw));
             Gn    : constant Real := -Gi / (N.Value * N.Value);
             Fac   : constant Real :=
-              (if Inner > 0.0 then N.Value * H.Powf (Inner, N.Value - 1.0)
+              (if Inner > 0.0
+               then N.Value * H.Powf (Inner, N.Value - 1.0)
                else 1.0);
             Out_V : constant Real :=
               (if Inner > 0.0 then H.Powf (Inner, N.Value) else 0.0);
@@ -785,19 +869,24 @@ is
       end if;
       R :=
         U.Propagate
-          (Plain.Value, Plain.Error,
+          (Plain.Value,
+           Plain.Error,
            [Qs, Qw, N.Value, B.Value],
            [Q_Stack.Std_Dev, Q_Wind.Std_Dev, N.Std_Dev, B.Std_Dev],
-           Gr, Corr,
+           Gr,
+           Corr,
            [U.At_Least_Zero, U.At_Least_Zero, U.Above_Zero, U.Unbounded],
            [N_Q_Stack'Access, N_Q_Wind'Access, N_N'Access, N_B'Access]);
       if R.Error.Kind = Ok
         and then R.Note.Kind = Ricemath_Energy_Basic.Notes.None
-        and then N.Std_Dev > 0.0 and then N.Value + 2.0 * N.Std_Dev >= 1.0
+        and then N.Std_Dev > 0.0
+        and then N.Value + 2.0 * N.Std_Dev >= 1.0
       then
          R.Note :=
            (Kind   => Ricemath_Energy_Basic.Notes.Near_Limit,
-            Input  => 3, Name => N_N'Access, Reason => null);
+            Input  => 3,
+            Name   => N_N'Access,
+            Reason => null);
       end if;
       return R;
    end Superpose_Flows;

@@ -91,7 +91,8 @@ is
    function Wind_Speed_Site
      (Speed_Met, Z_Met, Alpha_Met, Delta_Met, Z, Alpha, Delta_Site :
         U.Measured;
-      Corr : U.Real_Array := U.No_Corr) return U.Measured_Result;
+      Corr                                                         :
+        U.Real_Array := U.No_Corr) return U.Measured_Result;
 
    function Wind_Pressure_At_Height
      (Rho, Cp, Speed_Ref, Z_Ref, Z, Alpha : U.Measured;
@@ -99,13 +100,11 @@ is
       return U.Measured_Result;
 
    function Wind_Speed_Log_Law
-     (Speed_Ref, Z_Ref, Z, Z0 : U.Measured;
-      Corr                    : U.Real_Array := U.No_Corr)
+     (Speed_Ref, Z_Ref, Z, Z0 : U.Measured; Corr : U.Real_Array := U.No_Corr)
       return U.Measured_Result;
 
    function Leakage_Area
-     (C, N, Dp_Ref, Rho, Cd : U.Measured;
-      Corr                  : U.Real_Array := U.No_Corr)
+     (C, N, Dp_Ref, Rho, Cd : U.Measured; Corr : U.Real_Array := U.No_Corr)
       return U.Measured_Result;
 
    function Power_Law_Flow

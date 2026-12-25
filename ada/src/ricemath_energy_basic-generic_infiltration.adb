@@ -391,29 +391,29 @@ is
       end if;
       return R;
    end Ach_From_Constant_Injection;
-   Why_Dt_Slope : aliased constant String :=
+   Why_Dt_Slope   : aliased constant String :=
      "dt has no finite single derivative near zero";
    Why_Stack_Wind : aliased constant String :=
      "c_stack and c_wind have direction-dependent slopes near zero flow";
 
    --  Both sides of the dt seam: the result with the larger deviation.
    function Seam_Result
-     (Plain             : Result;
-      Values, Sd        : U.Real_Array;
-      G                 : U.Real_Array;
-      Index             : Standard.Positive;
-      Corr              : U.Real_Array;
-      Limits            : U.Limit_Array;
-      Names             : U.Name_Array) return U.Measured_Result;
+     (Plain      : Result;
+      Values, Sd : U.Real_Array;
+      G          : U.Real_Array;
+      Index      : Standard.Positive;
+      Corr       : U.Real_Array;
+      Limits     : U.Limit_Array;
+      Names      : U.Name_Array) return U.Measured_Result;
 
    function Seam_Result
-     (Plain             : Result;
-      Values, Sd        : U.Real_Array;
-      G                 : U.Real_Array;
-      Index             : Standard.Positive;
-      Corr              : U.Real_Array;
-      Limits            : U.Limit_Array;
-      Names             : U.Name_Array) return U.Measured_Result
+     (Plain      : Result;
+      Values, Sd : U.Real_Array;
+      G          : U.Real_Array;
+      Index      : Standard.Positive;
+      Corr       : U.Real_Array;
+      Limits     : U.Limit_Array;
+      Names      : U.Name_Array) return U.Measured_Result
    is
       First : constant U.Measured_Result :=
         U.Propagate
@@ -425,10 +425,17 @@ is
          declare
             Second : U.Measured_Result :=
               U.Propagate
-                (Plain.Value, Plain.Error, Values, Sd, Other, Corr, Limits,
+                (Plain.Value,
+                 Plain.Error,
+                 Values,
+                 Sd,
+                 Other,
+                 Corr,
+                 Limits,
                  Names);
          begin
-            if Second.Error.Kind = Ok and then First.Error.Kind = Ok
+            if Second.Error.Kind = Ok
+              and then First.Error.Kind = Ok
               and then Second.Std_Dev > First.Std_Dev
             then
                Second.Note := First.Note;
@@ -470,7 +477,10 @@ is
       D     : constant Real := C_Stack.Value;
       E     : constant Real := C_Wind.Value;
       Sd    : constant U.Real_Array (1 .. 5) :=
-        [Ela.Std_Dev, Dt.Std_Dev, Wind.Std_Dev, C_Stack.Std_Dev,
+        [Ela.Std_Dev,
+         Dt.Std_Dev,
+         Wind.Std_Dev,
+         C_Stack.Std_Dev,
          C_Wind.Std_Dev];
       R     : U.Measured_Result (5);
    begin
@@ -486,17 +496,31 @@ is
                Bad := [False, D > 0.0, False, abs B > 0.0, C > 0.0];
             else
                G :=
-                 [Root, A * D * Sg / (2.0 * Root), A * E * C / Root,
-                  A * abs B / (2.0 * Root), A * C * C / (2.0 * Root)];
+                 [Root,
+                  A * D * Sg / (2.0 * Root),
+                  A * E * C / Root,
+                  A * abs B / (2.0 * Root),
+                  A * C * C / (2.0 * Root)];
             end if;
          end;
       end if;
       R :=
         Seam_Result
-          (Plain, [A, B, C, D, E], Sd, G, 2, Corr,
-           [U.Above_Zero, U.Unbounded, U.Above_Zero, U.Above_Zero,
+          (Plain,
+           [A, B, C, D, E],
+           Sd,
+           G,
+           2,
+           Corr,
+           [U.Above_Zero,
+            U.Unbounded,
+            U.Above_Zero,
+            U.Above_Zero,
             U.Above_Zero],
-           [N_Ela'Access, N_Dt'Access, N_Wind'Access, N_C_Stack'Access,
+           [N_Ela'Access,
+            N_Dt'Access,
+            N_Wind'Access,
+            N_C_Stack'Access,
             N_C_Wind'Access]);
       Mark_Dt (R, 2, B, Dt.Std_Dev);
       if R.Error.Kind = Ok then
@@ -521,8 +545,13 @@ is
    is
       Plain : constant Result :=
         Enhanced_Flow
-          (C.Value, N.Value, Dt.Value, Wind.Value, C_Stack.Value,
-           C_Wind.Value, Shelter.Value);
+          (C.Value,
+           N.Value,
+           Dt.Value,
+           Wind.Value,
+           C_Stack.Value,
+           C_Wind.Value,
+           Shelter.Value);
       A     : constant Real := C.Value;
       B     : constant Real := N.Value;
       Cc    : constant Real := Dt.Value;
@@ -533,17 +562,22 @@ is
       G     : U.Real_Array (1 .. 7) := [others => 0.0];
       Bad   : Boolean := False;
       Sd    : constant U.Real_Array (1 .. 7) :=
-        [C.Std_Dev, N.Std_Dev, Dt.Std_Dev, Wind.Std_Dev, C_Stack.Std_Dev,
-         C_Wind.Std_Dev, Shelter.Std_Dev];
+        [C.Std_Dev,
+         N.Std_Dev,
+         Dt.Std_Dev,
+         Wind.Std_Dev,
+         C_Stack.Std_Dev,
+         C_Wind.Std_Dev,
+         Shelter.Std_Dev];
       R     : U.Measured_Result (7);
    begin
       if Plain.Error.Kind = Ok then
          declare
-            P      : constant Real := H.Powf (abs Cc, B);
-            Q      : constant Real := H.Powf (Hh * D, 2.0 * B);
-            Stack  : constant Real := E * P;
-            Windq  : constant Real := F * Q;
-            Norm   : constant Real := H.Sqrt (Stack * Stack + Windq * Windq);
+            P     : constant Real := H.Powf (abs Cc, B);
+            Q     : constant Real := H.Powf (Hh * D, 2.0 * B);
+            Stack : constant Real := E * P;
+            Windq : constant Real := F * Q;
+            Norm  : constant Real := H.Sqrt (Stack * Stack + Windq * Windq);
          begin
             if A = 0.0 then
                G (1) := Norm;
@@ -555,34 +589,71 @@ is
                   W    : constant Real := Windq / Norm;
                   Expo : constant Real :=
                     (if Cc = 0.0 then 0.0 else S * Stack * H.Ln (abs Cc))
-                    + (if Hh * D = 0.0 then 0.0
+                    + (if Hh * D = 0.0
+                       then 0.0
                        else 2.0 * W * Windq * H.Ln (Hh * D));
                   Dts  : constant Real :=
-                    (if E = 0.0 then 0.0
-                     else E * E * B * H.Powf (abs Cc, 2.0 * B - 1.0)
-                          * (if Cc > 0.0 then 1.0 elsif Cc < 0.0 then -1.0
-                             else 0.0) / Norm);
+                    (if E = 0.0
+                     then 0.0
+                     else
+                       E
+                       * E
+                       * B
+                       * H.Powf (abs Cc, 2.0 * B - 1.0)
+                       * (if Cc > 0.0
+                          then 1.0
+                          elsif Cc < 0.0
+                          then -1.0
+                          else 0.0)
+                       / Norm);
                   Ws   : constant Real :=
-                    (if F = 0.0 then 0.0
-                     else F * F * 2.0 * B * H.Powf (Hh * D, 4.0 * B - 1.0)
-                          / Norm);
+                    (if F = 0.0
+                     then 0.0
+                     else
+                       F
+                       * F
+                       * 2.0
+                       * B
+                       * H.Powf (Hh * D, 4.0 * B - 1.0)
+                       / Norm);
                begin
                   G :=
-                    [Norm, A * Expo, A * Dts, A * Ws * Hh, A * S * P,
-                     A * W * Q, A * Ws * D];
+                    [Norm,
+                     A * Expo,
+                     A * Dts,
+                     A * Ws * Hh,
+                     A * S * P,
+                     A * W * Q,
+                     A * Ws * D];
                end;
             end if;
          end;
       end if;
       R :=
         Seam_Result
-          (Plain, [A, B, Cc, D, E, F, Hh], Sd, G, 3, Corr,
-           [U.Above_Zero, U.Above_Zero, U.Unbounded, U.Above_Zero,
-            U.Above_Zero, U.Above_Zero, U.Above_Zero],
-           [N_C'Access, N_N'Access, N_Dt'Access, N_Wind'Access,
-            N_C_Stack'Access, N_C_Wind'Access, N_Shelter'Access]);
+          (Plain,
+           [A, B, Cc, D, E, F, Hh],
+           Sd,
+           G,
+           3,
+           Corr,
+           [U.Above_Zero,
+            U.Above_Zero,
+            U.Unbounded,
+            U.Above_Zero,
+            U.Above_Zero,
+            U.Above_Zero,
+            U.Above_Zero],
+           [N_C'Access,
+            N_N'Access,
+            N_Dt'Access,
+            N_Wind'Access,
+            N_C_Stack'Access,
+            N_C_Wind'Access,
+            N_Shelter'Access]);
       Mark_Dt (R, 3, Cc, Dt.Std_Dev);
-      if R.Error.Kind = Ok and then N.Std_Dev > 0.0
+      if R.Error.Kind = Ok
+        and then N.Std_Dev > 0.0
         and then B + 2.0 * N.Std_Dev >= 1.0
       then
          R.Note :=
@@ -591,8 +662,10 @@ is
             Name   => N_N'Access,
             Reason => null);
       end if;
-      if R.Error.Kind = Ok and then Dt.Std_Dev > 0.0
-        and then abs Cc <= 2.0 * Dt.Std_Dev and then E > 0.0
+      if R.Error.Kind = Ok
+        and then Dt.Std_Dev > 0.0
+        and then abs Cc <= 2.0 * Dt.Std_Dev
+        and then E > 0.0
         and then (B < 0.5 or else (F * Hh * D = 0.0 and then B < 1.0))
       then
          R.Note :=
