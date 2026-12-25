@@ -138,7 +138,7 @@ The plain and the uncertain call, with a standard deviation of 0.5 on each input
 4.125   0.467707173347   (empty note)
 ```
 
-These are the 29 registered `_U` UDFs. The C column names the propagating calculation.
+These are the 41 registered `_U` UDFs. The C column names the propagating calculation.
 
 | Excel name | Arguments | C function | Result |
 |---|---|---|---|
@@ -171,6 +171,18 @@ These are the 29 registered `_U` UDFs. The C column names the propagating calcul
 | `ENERGYBASIC.CDD_SINGLE_SINE_VERTICAL_U` | t_min, t_max, base, upper, then t_min_sd, t_max_sd, base_sd, upper_sd | `rm_energybasic_cdd_single_sine_vertical_propagate` | Row: value, std_dev, note |
 | `ENERGYBASIC.CDD_DOUBLE_SINE_HORIZONTAL_U` | t_min, t_max, t_min_next, base, upper, then t_min_sd, t_max_sd, t_min_next_sd, base_sd, upper_sd | `rm_energybasic_cdd_double_sine_horizontal_propagate` | Row: value, std_dev, note |
 | `ENERGYBASIC.CDD_DOUBLE_SINE_VERTICAL_U` | t_min, t_max, t_min_next, base, upper, then t_min_sd, t_max_sd, t_min_next_sd, base_sd, upper_sd | `rm_energybasic_cdd_double_sine_vertical_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.HDD_SINGLE_TRIANGLE_U` | t_min, t_max, base, then t_min_sd, t_max_sd, base_sd | `rm_energybasic_hdd_single_triangle_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.CDD_SINGLE_TRIANGLE_U` | t_min, t_max, base, then t_min_sd, t_max_sd, base_sd | `rm_energybasic_cdd_single_triangle_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.HDD_DOUBLE_TRIANGLE_U` | t_min, t_max, t_min_next, base, then t_min_sd, t_max_sd, t_min_next_sd, base_sd | `rm_energybasic_hdd_double_triangle_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.CDD_DOUBLE_TRIANGLE_U` | t_min, t_max, t_min_next, base, then t_min_sd, t_max_sd, t_min_next_sd, base_sd | `rm_energybasic_cdd_double_triangle_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.ACH_FROM_DECAY_U` | c0, c1, c_out, dt, then c0_sd, c1_sd, c_out_sd, dt_sd | `rm_energybasic_ach_from_decay_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.ACH_FROM_CONSTANT_INJECTION_U` | rate, conc, c_out, volume, then rate_sd, conc_sd, c_out_sd, volume_sd | `rm_energybasic_ach_from_constant_injection_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.HDD_MONTHLY_HITCHIN_U` | t_mean, base, k, days, then t_mean_sd, base_sd, k_sd, days_sd | `rm_energybasic_hdd_monthly_hitchin_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.CDD_MONTHLY_HITCHIN_U` | t_mean, base, k, days, then t_mean_sd, base_sd, k_sd, days_sd | `rm_energybasic_cdd_monthly_hitchin_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.WIND_SPEED_POWER_LAW_U` | speed_ref, z_ref, z, alpha, then speed_ref_sd, z_ref_sd, z_sd, alpha_sd | `rm_energybasic_wind_speed_power_law_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.WIND_SPEED_LOG_LAW_U` | speed_ref, z_ref, z, z0, then speed_ref_sd, z_ref_sd, z_sd, z0_sd | `rm_energybasic_wind_speed_log_law_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.WIND_SPEED_SITE_U` | speed_met, z_met, alpha_met, delta_met, z, alpha, delta, then speed_met_sd, z_met_sd, alpha_met_sd, delta_met_sd, z_sd, alpha_sd, delta_sd | `rm_energybasic_wind_speed_site_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.WIND_PRESSURE_AT_HEIGHT_U` | rho, cp, speed_ref, z_ref, z, alpha, then rho_sd, cp_sd, speed_ref_sd, z_ref_sd, z_sd, alpha_sd | `rm_energybasic_wind_pressure_at_height_propagate` | Row: value, std_dev, note |
 
 ## Errors
 

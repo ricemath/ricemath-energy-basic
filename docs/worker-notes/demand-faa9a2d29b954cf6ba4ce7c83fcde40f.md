@@ -36,3 +36,5 @@ Plan: fix gate failures (xll udf_u_list.h generator diff, excel functions.json v
 - 2026-12-25T04:39:15Z launcher: no commit for 60 s; 2152 s elapsed. Files changed so far: docs/worker-notes/demand-faa9a2d29b954cf6ba4ce7c83fcde40f.md.
 - 2026-12-25T04:40:16Z launcher: no commit for 60 s; 2213 s elapsed. Files changed so far: docs/worker-notes/demand-faa9a2d29b954cf6ba4ce7c83fcde40f.md.
 - 2026-12-25T04:41:17Z launcher: no commit for 60 s; 2274 s elapsed. Files changed so far: docs/worker-notes/demand-faa9a2d29b954cf6ba4ce7c83fcde40f.md.
+gate run 1: XLL section fails: docs/excel-xll.md function table rows / 12 failures
+added 12 _U rows to docs/excel-xll.md; rerun gate
