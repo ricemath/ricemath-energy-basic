@@ -1,2 +1,3 @@
 - Plan: remove task names, 'plan row' and private file names from user-facing text (src/fit.rs line 32 first), add tools/check_user_text.py with self-test, add gate step.
 - Run only focused checks (python self-test, check_specs if changed); not the whole gate.
+- Done: fit.rs header fixed, check_user_text.py + self-test pass, gate step added, variable_base tests pass.
