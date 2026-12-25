@@ -7,7 +7,7 @@ This library does the small sums that a building energy study needs. You give it
 The crate is unit-neutral: use one consistent set of units in each call.
 - `no_std`: disable the default feature `std`.
 - No allocation.
-- No unsafe code (`#![forbid(unsafe_code)]`).
+- No unsafe code in the default build (`#![forbid(unsafe_code)]`). The optional feature `simd` uses unsafe code for the processor instructions, in `src/simd/` only (`#![deny(unsafe_code)]` with that feature).
 - Each function accepts `f32` and `f64`.
 - The same result bits on every platform: all transcendental math uses `libm`.
 - Every function returns a `Result`.
@@ -41,7 +41,7 @@ The same library is in other languages. The Languages line at the top of this pa
 - Python: `pip install pyrmathenergybasic` (PyPI, release 0.1.1).
 - JavaScript and TypeScript: `npm install @ricemath/energy-basic` (npm, release 0.1.1). See [docs/wasm.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/wasm.md).
 - Go: `go get ricemath.com/energy-basic@v0.1.2` (Go module proxy). Build it from a checkout of this repository for unreleased changes, as [docs/go.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/go.md) shows.
-- Ada: `alr with ricemath_energy_basic` (Alire), or build it from a checkout. The native power-law package includes `Neutral_Level` and `Stack_Flows` for Float and Long_Float. See [docs/ada.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/ada.md).
+- Ada: the package is not in the Alire index yet. Build it from a copy of this repository: see the source steps in [docs/ada.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/ada.md). The native power-law package includes `Neutral_Level` and `Stack_Flows` for Float and Long_Float. See [docs/ada.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/ada.md).
 - Perl: `cpanm Math::RiceMath::EnergyBasic` (CPAN). See [docs/perl.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/perl.md) for the install steps and the C library.
 - C, MATLAB and Octave, and Excel: they are in this repository and in no package registry. Build each from a checkout, as [docs/c-api.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/c-api.md), [docs/matlab.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/matlab.md), [docs/excel.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/excel.md) and [docs/excel-xll.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/excel-xll.md) show.
 

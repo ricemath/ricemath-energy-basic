@@ -8,12 +8,6 @@
 
 Under construction. A Kotlin package will let you call the library from Kotlin code on the JVM. Until then, call the C library from Kotlin. Use the [C page](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/c-api.md).
 
-<a id="fortran"></a>
-
-## Fortran
-
-Under construction. A Fortran module will let you call the library from Fortran code, with real arrays. Until then, call the C library from Fortran. Use the [C page](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/c-api.md).
-
 <a id="php"></a>
 
 ## PHP

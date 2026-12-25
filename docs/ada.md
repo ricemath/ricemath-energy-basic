@@ -10,16 +10,21 @@ An error is a value, not an exception. Each function returns a record with a `Va
 
 ## Install
 
-With Alire, add the crate to your project:
-
-```sh
-alr with ricemath_energy_basic
-```
-
-From a clone of the repository:
+The package is not in the Alire index yet. Use a copy of this repository:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-energy-basic
+```
+
+With Alire, add the crate from the copy. The crate name is the name in `ada/alire.toml`:
+
+```sh
+alr with ricemath_energy_basic --use=<path of the copy>/ada
+```
+
+Without Alire, build the project file in `ada/` with `gprbuild`:
+
+```sh
 cd ricemath-energy-basic
 gprbuild -P ada/ricemath_energy_basic.gpr
 ```

@@ -8,7 +8,27 @@ Java 22 or newer is required. No third-party Java package is needed.
 
 ## Install
 
-Add one dependency. The jar holds the C library for each platform, so you install nothing else.
+The package is not on Maven Central yet. Until then, build it from the source. Work in a copy of this repository:
+
+1. Build the C library: `cargo build --release -p ricemath-energy-basic-capi`.
+   The file is `target/release/libricemath_energy_basic_capi.so` (on macOS `.dylib`, on Windows `ricemath_energy_basic_capi.dll`).
+2. Compile the sources and make a jar:
+
+```sh
+javac --release 22 -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/energybasic/*.java
+jar --create --file target/energy-basic.jar -C target/java com/ricemath/energybasic
+```
+
+3. Put the jar on your class path. Set the system property `ricemath.energy-basic.lib` to the full path of the C library file.
+   The environment variable `RICEMATH_ENERGY_BASIC_LIB` also works.
+
+The loader uses the property first, then the variable, then a library resource
+in the jar at `/native/<os>-<arch>/<filename>`, then `java.library.path`.
+The os is `linux`, `macos` or `windows`; the arch is `x86_64` or `aarch64`.
+An explicit file that cannot load gives an error. It does not silently select another library.
+The jar made above has Java classes only; the C library is a separate file.
+
+When the package is on Maven Central, one dependency adds it. The jar will hold the C library for each platform, so you install nothing else.
 
 Maven:
 
