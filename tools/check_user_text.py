@@ -19,6 +19,7 @@ Run: python3 -I tools/check_user_text.py          (check the repository)
 
 import re
 import sys
+import tempfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -43,10 +44,12 @@ SPEC_KEY = re.compile(r"^(\s*)(?:- )?(source|via|read|locator|note):")
 
 
 def problems_in_line(text: str) -> list[str]:
+    """Return the reason for each pattern that the line matches."""
     return [reason for pattern, reason in PATTERNS if pattern.search(text)]
 
 
 def check_markdown(path: Path, rel: str) -> list[str]:
+    """Check the prose lines of a Markdown file, skipping fenced code blocks."""
     out = []
     in_fence = False
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
@@ -60,6 +63,7 @@ def check_markdown(path: Path, rel: str) -> list[str]:
 
 
 def check_spec(path: Path, rel: str) -> list[str]:
+    """Check the citation fields of a spec file; the row key is not checked."""
     out = []
     field_indent = None  # indent of the citation key being read, or None
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
@@ -67,27 +71,35 @@ def check_spec(path: Path, rel: str) -> list[str]:
         if match:
             field_indent = len(match.group(1))
             text = line
-        elif field_indent is not None and line.strip() and (len(line) - len(line.lstrip())) > field_indent:
+        elif (
+            field_indent is not None
+            and line.strip()
+            and (len(line) - len(line.lstrip())) > field_indent
+        ):
             text = line  # continuation of a citation value
         else:
             field_indent = None
             continue
-        for reason in problems_in_line(text):
-            out.append(f"{rel}:{number}: {reason}: {line.strip()}")
+        out += [f"{rel}:{number}: {reason}: {line.strip()}" for reason in problems_in_line(text)]
     return out
 
 
 def check_src(path: Path, rel: str) -> list[str]:
+    """Check the doc comments of a Rust source file."""
     out = []
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
         stripped = line.lstrip()
         if not stripped.startswith(("///", "//!")):
             continue
-        out += [f"{rel}:{number}: {reason}: {stripped.strip()}" for reason in problems_in_line(stripped)]
+        out += [
+            f"{rel}:{number}: {reason}: {stripped.strip()}"
+            for reason in problems_in_line(stripped)
+        ]
     return out
 
 
 def collect(root: Path) -> list[str]:
+    """Return every problem found under the repository root."""
     problems: list[str] = []
     md_files: set[Path] = set()
     for pattern in ("README.md", "CHANGELOG.md", "*/README.md", "docs/*.md"):
@@ -109,8 +121,7 @@ def collect(root: Path) -> list[str]:
 
 
 def self_test() -> int:
-    import tempfile
-
+    """Run the built-in cases; return 0 when all pass."""
     cases = [
         ("plan row BUILD-6 is in the table", True),
         ("See the plan rows for this.", True),
@@ -162,6 +173,7 @@ def self_test() -> int:
 
 
 def main() -> int:
+    """Run the self-test or check the repository."""
     if "--self-test" in sys.argv[1:]:
         return self_test()
     problems = collect(ROOT)

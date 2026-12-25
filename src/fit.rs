@@ -1,7 +1,7 @@
 //! The fit of the power law `q = c dp^n` to the points of a blower-door test, by least
 //! squares in the logarithms.
 //!
-//! Row: `BLOWER-DOOR-FIT`. Spec: `spec/fit.yaml`. Fixture rows: `tests/fixtures/values.tsv`
+//! The specification is in `spec/fit.yaml`. Fixture rows: `tests/fixtures/values.tsv`
 //! (and the `_f32` twin), function `power_law_fit`.
 //!
 //! `dp` are the pressure differences and `q` the measured flows of the test points, in one

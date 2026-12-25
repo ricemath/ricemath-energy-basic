@@ -1,7 +1,7 @@
 //! Degree days from many values: hourly temperatures, and the sum of the daily degree days
 //! of many days by a chosen method.
 //!
-//! Row: `DEGREE-DAY-SERIES`. Spec: `spec/series.yaml`. Fixture rows:
+//! The specification is in `spec/series.yaml`. Fixture rows:
 //! `tests/fixtures/values.tsv` (and the `_f32` twin), functions `hdd_hourly`, `cdd_hourly`
 //! and `degree_day_sum`.
 //!
