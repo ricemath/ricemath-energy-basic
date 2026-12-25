@@ -93,6 +93,8 @@
        01 GOT COMP-2.
        01 SCL COMP-2.
        01 NAN-V COMP-2.
+       01 REL-11 COMP-2.
+       01 REL-12 COMP-2.
        01 IX PIC 9(9) COMP-5.
        01 JX PIC 9(9) COMP-5.
        01 NWANT PIC 9(9) COMP-5.
@@ -108,6 +110,8 @@
        PROCEDURE DIVISION.
        MAIN.
            COMPUTE EPS = 2 ** -52
+           COMPUTE REL-11 = 1 / (10 ** 11)
+           COMPUTE REL-12 = 1 / (10 ** 12)
            MOVE 9221120237041090560 TO W-BITS
            MOVE W-FLOAT TO NAN-V
            ACCEPT MODE-NAME FROM ARGUMENT-VALUE
@@ -484,6 +488,7 @@
                MOVE P-VAL(4, IX) TO LC-V(IX)
            END-PERFORM.
 
+      * Bad input: dt is -1.
        CALL-RC2.
            PERFORM VARYING IX FROM 1 BY 1 UNTIL IX > 5
                MOVE P-VAL(1, IX) TO N-VAL(IX)
@@ -493,8 +498,11 @@
            MOVE P-N(2) TO LEN-A
            MOVE P-N(3) TO LEN-B
            MOVE P-N(4) TO LEN-C
-           COMPUTE LEN-O = 2 * P-N(2)
+           MOVE P-N(2) TO LEN-O
            PERFORM COPY-LISTS
+           IF DO-BAD = 1
+               COMPUTE P-VAL(1, 6) = -1
+           END-IF
            CALL STATIC "rm_energybasic_two_node_simulate" USING
                BY REFERENCE NETW
                BY VALUE P-VAL(1, 6)
@@ -531,15 +539,15 @@
                    MOVE P-VAL(8, IX) TO E-O
                    MOVE R-VAL(IX) TO GOT
                    COMPUTE SCL = FUNCTION MAX(FUNCTION ABS(E-O), 1)
-                   COMPUTE TOL = 1E-11 * SCL
+                   COMPUTE TOL = REL-11 * SCL
                    PERFORM COMPARE-ONE
                END-PERFORM
            WHEN "iso"
                IF FN-NAME(1:6) = "demand"
                    MOVE P-VAL(3, 1) TO E-O
                    MOVE R-VAL(1) TO GOT
-                   COMPUTE TOL = 1E-12 * (P-VAL(1, 1) + P-VAL(1, 2))
-                       * 20
+                   COMPUTE SCL = (P-VAL(1, 1) + P-VAL(1, 2)) * 20
+                   COMPUTE TOL = REL-12 * SCL
                    PERFORM COMPARE-ONE
                ELSE
                    PERFORM VARYING IX FROM 1 BY 1 UNTIL IX > 4
@@ -547,7 +555,7 @@
                        MOVE R-VAL(IX) TO GOT
                        COMPUTE SCL =
                            FUNCTION MAX(FUNCTION ABS(E-O), 1)
-                       COMPUTE TOL = 1E-12 * SCL
+                       COMPUTE TOL = REL-12 * SCL
                        PERFORM COMPARE-ONE
                    END-PERFORM
                END-IF

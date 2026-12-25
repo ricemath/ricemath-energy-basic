@@ -11,3 +11,9 @@ cobc -x -static -I cobol/copy cobol/test/neutral.cob "$lib" -ldl -lpthread -lm -
 for file in bins tracer_gas variable_base; do
   "$out/series" "tests/data/$file.tsv"
 done
+cobc -x -Wall -static -I cobol/copy cobol/test/funcs.cob "$lib" -ldl -lpthread -lm -o "$out/funcs"
+"$out/funcs" net tests/data/rc_network.tsv
+"$out/funcs" iso tests/data/iso13790.tsv
+"$out/funcs" rc1 tests/data/rc1_series.tsv
+"$out/funcs" rc2 tests/data/rc2_series.tsv
+"$out/funcs" hitchin tests/data/hitchin.tsv
