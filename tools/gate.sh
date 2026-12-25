@@ -616,6 +616,7 @@ if ada_have gnatcheck; then
   # Remove an old file first, so that this run cannot print findings of an earlier run.
   gnatcheck_out="$RICEMATH_ADA_OBJ/lib/gnatcheck.out"
   gnatcheck_log="$RICEMATH_ADA_OBJ/gnatcheck.stdout"
+  mkdir -p "$RICEMATH_ADA_OBJ/lib"
   rm -f "$gnatcheck_out" "$gnatcheck_log"
   if ! gnatcheck -q -P ada/ricemath_energy_basic.gpr -rules -from=ada/gnatcheck.rules >"$gnatcheck_log" 2>&1; then
     echo "gnatcheck found rule violations. Findings (source file, line, column and rule text):"
