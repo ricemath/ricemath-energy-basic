@@ -150,14 +150,19 @@ def ref_faults(name, ref, works):
     return [f"{where}: {msg}" for bad, msg in checks if bad]
 
 
-def entry_faults(root, name, entry, works, funcs, src):
+def name_faults(name, src):
     where = f"functions.toml [{name}]"
-    errors = []
     if name.endswith("::*"):
         if not any(n.startswith(name[:-1]) for n in src):
-            errors.append(f"{where}: no such type in src/")
+            return [f"{where}: no such type in src/"]
     elif name not in src:
-        errors.append(f"{where}: the name does not exist in src/; remove it")
+        return [f"{where}: the name does not exist in src/; remove it"]
+    return []
+
+
+def entry_faults(root, name, entry, works, funcs, src):
+    where = f"functions.toml [{name}]"
+    errors = name_faults(name, src)
     kind = entry.get("kind")
     if kind not in KINDS:
         errors.append(f"{where}: kind must be one of {', '.join(KINDS)}")
@@ -166,11 +171,10 @@ def entry_faults(root, name, entry, works, funcs, src):
             errors.append(f"{where}: `of` names no function")
         return errors
     method = entry.get("method", "")
-    if method:
-        rel, _, anchor = method.partition("#")
-        if anchor not in headings(root, rel):
-            errors.append(f"{where}: add the heading {anchor} to {rel}")
-    elif kind in ("definition", "derived"):
+    rel, _, anchor = method.partition("#")
+    if method and anchor not in headings(root, rel):
+        errors.append(f"{where}: add the heading {anchor} to {rel}")
+    elif not method and kind in ("definition", "derived"):
         errors.append(f"{where}: write method = docs/methods/<module>.md#<heading>")
     for ref in entry.get("refs", []):
         errors += ref_faults(name, ref, works)
