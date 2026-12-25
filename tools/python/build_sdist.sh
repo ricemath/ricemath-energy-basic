@@ -4,7 +4,8 @@
 # licence files from the repository root, and a second copy makes maturin stop.
 set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
-OUT="$1"
+mkdir -p "$1"
+OUT="$(cd "$1" && pwd)"
 ASIDE="$(mktemp -d)"
 restore() {
   for name in LICENSE-MIT LICENSE-APACHE; do
@@ -15,7 +16,6 @@ trap restore EXIT
 for name in LICENSE-MIT LICENSE-APACHE; do
   if [ -e "$ROOT/python/$name" ]; then mv "$ROOT/python/$name" "$ASIDE/$name"; fi
 done
-mkdir -p "$OUT"
 cd "$ROOT/python"
 if python3 -c 'import maturin' 2>/dev/null; then
   python3 -m maturin sdist --out "$OUT"
