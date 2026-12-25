@@ -701,6 +701,10 @@ else
   echo "SKIPPED: excel/tools/addin.mjs is missing; functions.json"
 fi
 
+step "Excel XLL: every uncertainty form of the C header has a _U function"
+python3 -I tools/check_xll_uncertain.py
+python3 -I tools/check_xll_uncertain.py --selftest
+
 step "Excel: tsc --strict --noEmit"
 tsc -p excel/tsconfig.json --noEmit
 tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
