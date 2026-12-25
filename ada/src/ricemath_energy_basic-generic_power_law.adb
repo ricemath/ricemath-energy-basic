@@ -746,7 +746,8 @@ is
            Gr, Corr,
            [U.At_Least_Zero, U.Above_Zero, U.Unbounded],
            [N_C'Access, N_N'Access, N_Dp'Access]);
-      if R.Error.Kind = Ok and then R.Note.Kind = Ricemath_Energy_Basic.Notes.None
+      if R.Error.Kind = Ok
+        and then R.Note.Kind = Ricemath_Energy_Basic.Notes.None
         and then N.Std_Dev > 0.0 and then N.Value + 2.0 * N.Std_Dev >= 1.0
       then
          R.Note :=
@@ -810,7 +811,8 @@ is
            Gr, Corr,
            [U.At_Least_Zero, U.At_Least_Zero, U.Above_Zero, U.Unbounded],
            [N_Q_Stack'Access, N_Q_Wind'Access, N_N'Access, N_B'Access]);
-      if R.Error.Kind = Ok and then R.Note.Kind = Ricemath_Energy_Basic.Notes.None
+      if R.Error.Kind = Ok
+        and then R.Note.Kind = Ricemath_Energy_Basic.Notes.None
         and then N.Std_Dev > 0.0 and then N.Value + 2.0 * N.Std_Dev >= 1.0
       then
          R.Note :=
