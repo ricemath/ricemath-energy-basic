@@ -57,7 +57,7 @@ def import_in_new_process() -> None:
     check = getattr(sys, "_is_gil_enabled", None)
     before = check() if check else None
     importlib.import_module("pyrmathenergybasic")
-    if before is False:
+    if check is not None and before is False:
         assert check() is False
 
 
