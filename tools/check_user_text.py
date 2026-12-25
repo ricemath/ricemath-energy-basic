@@ -43,11 +43,7 @@ SPEC_KEY = re.compile(r"^(\s*)(?:- )?(source|via|read|locator|note):")
 
 
 def problems_in_line(text: str) -> list[str]:
-    found = []
-    for pattern, reason in PATTERNS:
-        if pattern.search(text):
-            found.append(reason)
-    return found
+    return [reason for pattern, reason in PATTERNS if pattern.search(text)]
 
 
 def check_markdown(path: Path, rel: str) -> list[str]:
