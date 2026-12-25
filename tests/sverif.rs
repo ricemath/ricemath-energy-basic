@@ -941,7 +941,7 @@ fn every_spec_function_exists_in_src_and_in_each_binding() {
         .iter()
         .partition(|m| m.ends_with("@gocgo") || m.ends_with("@python"));
     assert!(early.is_empty(), "missing: {early:?}");
-    assert_eq!(late.len(), 49, "unbound in go/cgo or python: {late:?}");
+    assert_eq!(late.len(), 57, "unbound in go/cgo or python: {late:?}");
     assert!(
         !late
             .iter()
