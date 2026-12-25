@@ -33,18 +33,19 @@ def render() -> str:
         "//!",
         "//! Made by `tools/gen_keep.py` from the C headers. Do not edit by hand.",
         "",
-        "use core::ptr;",
         "use core::sync::atomic::AtomicPtr;",
         "",
         "/// One pointer to each exported C function.",
         "#[used]",
         f"pub(crate) static KEEP: [AtomicPtr<()>; {len(functions)}] = [",
     ]
-    lines += [
-        f"    AtomicPtr::new({CRATE}::{name} as *const () as *mut ())," for name in functions
-    ]
+    for name in functions:
+        item = f"{CRATE}::{name} as *mut ()"
+        one = f"    AtomicPtr::new({item}),"
+        # rustfmt breaks a line over 100 characters in this way.
+        lines += [one] if len(one) <= 100 else ["    AtomicPtr::new(", f"        {item},", "    "+"),"]
     lines += ["];", ""]
-    return "\n".join(lines).replace("use core::ptr;\n", "")
+    return "\n".join(lines)
 
 
 def main(argv: list[str]) -> int:
