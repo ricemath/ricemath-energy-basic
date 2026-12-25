@@ -3,6 +3,9 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 const OTHER: &str = "#ifndef RM_MEASURED_DEFINED\n#define RM_MEASURED_DEFINED\ntypedef struct { double value, std_dev; } rm_measured;\n#endif\n#ifndef RM_MEASURED_OUT_DEFINED\n#define RM_MEASURED_OUT_DEFINED\ntypedef struct { double value, std_dev; int32_t note; } rm_measured_out;\n#endif\n";
 
 fn root() -> PathBuf {
@@ -22,6 +25,9 @@ fn compile(lang: &str, std: &str, source: &str, name: &str) {
     // A second library header: same types under the same guards, written by the test.
     assert!(fs::write(dir.join("other.h"), OTHER).is_ok());
     let cc = if lang == "c" { "cc" } else { "c++" };
+    if !tool_present(cc, "--version") {
+        return;
+    }
     let out = Command::new(cc)
         .args([
             &format!("-std={std}"),

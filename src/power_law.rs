@@ -2,7 +2,7 @@
 //! through the envelope, the leakage area at a reference pressure, and the superposition of
 //! the stack and the wind flows.
 //!
-//! Row: `POWER-LAW-LEAKAGE`. Spec: `spec/power_law.yaml`. Fixture rows:
+//! The specification is in `spec/power_law.yaml`. Fixture rows:
 //! `tests/fixtures/values.tsv` (and the `_f32` twin), functions `stack_pressure`,
 //! `wind_pressure`, `power_law_flow`, `leakage_area` and `superpose_flows`.
 //!

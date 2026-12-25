@@ -4,11 +4,17 @@ Each release below is in a package registry. The date is the day of the release.
 
 ## Unreleased
 
+- Tests: `cargo test` skips a test that needs another program (python3, cc, c++, cobc, octave, gfortran) when the program is missing; the gate (`RICEMATH_REPO_TESTS=1`) still fails.
+
 Changes after the last release. These parts are in this repository only. They are in no package registry. Build them from a checkout:
 
+- Go: a test reads `capi/include/ricemath_energybasic.h` and fails when a C function has no Go function in `go/`. The three ISO 13790 5R1C functions are in Go under the names `Iso13790FiveRoneCStepCn`, `Iso13790FiveRoneCStepExact` and `Iso13790FiveRoneCDemandCn`.
 - Python: `wheels.yml` builds a source package (no built library; the pyo3 module keeps the C exports) and wheels for free-threaded Python 3.14t, as `extra-` artifacts that are not published
 - Excel XLL: 21 range functions for series, bins, regression, neutral level, stack flows, two-node series, 5R1C and RC networks; the R, Perl and Excel add-in folders have the 5R1C and RC network functions (the add-in under the `FIVE_R1C_*` names). The gate replays them against the C library.
 - C archives: the release has an archive for Windows on ARM64 and archives for x86-64-v3 and x86-64-v4 (Linux and Windows, built with `-fma` off and replayed against the baseline results); the normal archives stay baseline
+- Go: `U` and `Propagate` forms for the first half of the functions that had none (`cdd_*`, `hdd_double_*`, `hdd_mean`, `enhanced_flow`); native Go, same bits as the plain call. Plain calls do not change.
+- Go: `U` and `Propagate` forms for the remaining 13 functions (`hdd_single_triangle`, `hdd_met_office`, `hdd_single_sine`, `sherman_grimsrud_flow`, the power-law group and `superpose_flows`); native Go, same bits as the plain call. With these, go/ has every `_u` and `_propagate` form of the C header (the `_f32` forms are the `float32` instance of each generic function). Plain calls do not change.
+- Gate: `tests/go_uncertain_coverage.rs` (a Rust test) reads the C header and `go/` and fails, with the function names, when a function with a `_u` or `_propagate` form has no Go `U` or `Propagate` form and no reason in its list. The list is empty. `docs/go.md` lists all 42 functions with their forms.
 - Excel: each function that takes numbers has a `_U` form in the add-in and in the XLL. It takes the inputs, then one standard deviation for each input, and gives a row of value, std_dev and note. The plain functions do not change. See the Uncertainty section of `docs/excel.md`.
 - C#: each method that the uncertainty scope lists as in scope has an overload with `Measured` for each input and a `Propagate` method with spans and a correlation matrix. Plain calls do not change.
 - Excel XLL: `_U` forms for 13 more functions (triangle and Hitchin degree days, wind speed and pressure at height, tracer air change rate, gain split), so the XLL has all 42 uncertainty forms of the C header. The gate runs `tools/check_xll_uncertain.py`.

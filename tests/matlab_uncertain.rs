@@ -4,21 +4,18 @@
 use std::path::Path;
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 fn root() -> &'static Path {
     Path::new(env!("CARGO_MANIFEST_DIR"))
 }
 
-fn have(tool: &str) -> bool {
-    Command::new(tool)
-        .arg("--version")
-        .output()
-        .is_ok_and(|o| o.status.success())
-}
-
 /// Scenario: Supported bindings pass the final gate. The generated MATLAB files are current.
+#[cfg(unix)]
 #[test]
 fn generated_matlab_files_are_current() {
-    if !have("python3") {
+    if !tool_present("python3", "--version") {
         return;
     }
     let out = Command::new("python3")
@@ -37,7 +34,7 @@ fn generated_matlab_files_are_current() {
 #[test]
 fn octave_uncertain_tests_pass() {
     let mex = root().join("target/matlab/ricemath_energybasic_mex.mex");
-    if !have("octave") || !mex.exists() {
+    if !tool_present("octave", "--version") || !mex.exists() {
         return;
     }
     let out = Command::new("octave")

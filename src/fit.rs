@@ -1,7 +1,7 @@
 //! The fit of the power law `q = c dp^n` to the points of a blower-door test, by least
 //! squares in the logarithms.
 //!
-//! Row: `BLOWER-DOOR-FIT`. Spec: `spec/fit.yaml`. Fixture rows: `tests/fixtures/values.tsv`
+//! The specification is in `spec/fit.yaml`. Fixture rows: `tests/fixtures/values.tsv`
 //! (and the `_f32` twin), function `power_law_fit`.
 //!
 //! `dp` are the pressure differences and `q` the measured flows of the test points, in one
@@ -29,8 +29,8 @@
 //! the fixtures), where the one-pass form `sum x^2 - (sum x)^2 / m` cancels. Fixture
 //! variants: `c`, `n`, `r2` (the field of the result).
 //!
-//! Row: `ENERGY-VARIABLE-BASE-REGRESSION`. Spec: `spec/variable_base.yaml`. The functions
-//! [`degree_day_regression`] and [`variable_base_fit`] fit energy against degree days at a
+//! The specification is in `spec/variable_base.yaml` and the tests are in `tests/variable_base.rs`.
+//! The functions [`degree_day_regression`] and [`variable_base_fit`] fit energy against degree days at a
 //! given base and search the base with the best fit (variable-base degree days). They are
 //! reached by their module path.
 
