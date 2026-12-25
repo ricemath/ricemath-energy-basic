@@ -1,4 +1,4 @@
-"""Coverage test: each function with an uncertainty form in the C header has a _U form in excel-xll/.
+"""Coverage test: a function with an uncertainty form in the C header has a _U form in excel-xll/.
 
 A function that cannot have one goes into EXCLUDED with its reason. The test reads
 capi/include/ricemath_energybasic_uncertain.h (f32 forms count with their f64 form) and
@@ -33,14 +33,17 @@ def main() -> None:
     xll = (ROOT / "excel-xll/src/udf_u_list.h").read_text()
     for name, reason in EXCLUDED.items():
         if not reason.strip():
-            raise SystemExit(f"{name}: empty reason")
+            msg = f"{name}: empty reason"
+            raise SystemExit(msg)
     if len(header_functions(header)) < 40:
-        raise SystemExit("header scan found too few functions")
+        msg = "header scan found too few functions"
+        raise SystemExit(msg)
     if "--selftest" in sys.argv:
         lines = xll.splitlines(keepends=True)
         cut = next(i for i, line in enumerate(lines) if line.startswith("UDFU("))
         if not missing(header, "".join(lines[:cut] + lines[cut + 1 :])):
-            raise SystemExit("selftest: removing a form did not fail the check")
+            msg = "selftest: removing a form did not fail the check"
+            raise SystemExit(msg)
         return
     gaps = missing(header, xll)
     if gaps:
