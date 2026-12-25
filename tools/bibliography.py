@@ -110,73 +110,83 @@ def headings(root, rel):
 def spec_citations(root):
     """Yield (file, work key, read) for each spec citation that has a `work:` line."""
     for path in sorted((root / "spec").glob("*.yaml")):
-        cite = None
+        cite = {}
         for line in path.read_text(encoding="utf-8").splitlines():
             if re.match(r"^\s+- source:", line):
-                cite = {"work": None, "read": None}
+                cite = {}
             elif cite is not None:
-                w = re.match(r"^\s+work:\s*(\S+)", line)
-                r = re.match(r"^\s+read:\s*(\S+)", line)
-                if w:
-                    cite["work"] = w.group(1)
-                if r:
-                    cite["read"] = r.group(1)
-                    if cite["work"]:
-                        yield path.name, cite["work"], cite["read"]
+                for field in ("work", "read"):
+                    hit = re.match(rf"^\s+{field}:\s*(\S+)", line)
+                    if hit:
+                        cite[field] = hit.group(1)
+                        if field == "read" and "work" in cite:
+                            yield path.name, cite["work"], cite["read"]
 
 
-def faults_of(root):
-    """Return the faults of the register against src/, the gap lists and the generated files."""
+def work_faults(works):
     errors = []
-    works = load(root, f"{BIB}/works.toml")
-    funcs = load(root, f"{BIB}/functions.toml")
-    src = scan(root)
-    gaps = read_gaps(root, "docs/missing-citations.txt")
-    first = read_gaps(root, f"{BIB}/first-gaps.txt")
     for key, work in works.items():
         for field in ("kind", "authors", "title", "year", "checked"):
             if field not in work:
                 errors.append(f"works.toml [{key}]: add the key {field}")
         if work.get("kind") not in WORK_KINDS:
             errors.append(f"works.toml [{key}]: kind must be one of {', '.join(WORK_KINDS)}")
-    for name, entry in funcs.items():
-        if name.endswith("::*"):
-            if not any(n.startswith(name[:-1]) for n in src):
-                errors.append(f"functions.toml [{name}]: no such type in src/")
-        elif name not in src:
-            errors.append(f"functions.toml [{name}]: the name does not exist in src/; remove it")
-        kind = entry.get("kind")
-        if kind not in KINDS:
-            errors.append(f"functions.toml [{name}]: kind must be one of {', '.join(KINDS)}")
-        if kind == "same-as":
-            if entry.get("of") not in funcs and entry.get("of") not in src:
-                errors.append(f"functions.toml [{name}]: `of` names no function")
-            continue
-        method = entry.get("method", "")
-        if method:
-            rel, _, anchor = method.partition("#")
-            if anchor not in headings(root, rel):
-                errors.append(f"functions.toml [{name}]: add the heading {anchor} to {rel}")
-        elif kind in ("definition", "derived"):
-            errors.append(f"functions.toml [{name}]: write method = docs/methods/<module>.md#<heading>")
-        for ref in entry.get("refs", []):
-            if ref.get("work") not in works:
-                errors.append(f"functions.toml [{name}]: the ref names no work: {ref.get('work')}")
-            if ref.get("read") not in READS:
-                errors.append(f"functions.toml [{name}]: read must be direct, via or none")
-            if ref.get("role") not in ROLES:
-                errors.append(f"functions.toml [{name}]: role must be one of {', '.join(ROLES)}")
-            if ref.get("read") == "via" and ref.get("via") not in works:
-                errors.append(f"functions.toml [{name}]: read via needs `via` = the key of a work")
-            if ref.get("read") in ("direct", "via") and ref.get("locator", "missing") in ("", "missing"):
-                errors.append(f"functions.toml [{name}]: a {ref['read']} ref needs a locator")
+    return errors
+
+
+def ref_faults(name, ref, works):
+    where = f"functions.toml [{name}]"
+    read = ref.get("read")
+    checks = [
+        (ref.get("work") not in works, f"the ref names no work: {ref.get('work')}"),
+        (read not in READS, "read must be direct, via or none"),
+        (ref.get("role") not in ROLES, f"role must be one of {', '.join(ROLES)}"),
+        (read == "via" and ref.get("via") not in works, "read via needs `via` = the key of a work"),
+        (
+            read in ("direct", "via") and ref.get("locator", "missing") in ("", "missing"),
+            f"a {read} ref needs a locator",
+        ),
+    ]
+    return [f"{where}: {msg}" for bad, msg in checks if bad]
+
+
+def entry_faults(root, name, entry, works, funcs, src):
+    where = f"functions.toml [{name}]"
+    errors = []
+    if name.endswith("::*"):
+        if not any(n.startswith(name[:-1]) for n in src):
+            errors.append(f"{where}: no such type in src/")
+    elif name not in src:
+        errors.append(f"{where}: the name does not exist in src/; remove it")
+    kind = entry.get("kind")
+    if kind not in KINDS:
+        errors.append(f"{where}: kind must be one of {', '.join(KINDS)}")
+    if kind == "same-as":
+        if entry.get("of") not in funcs and entry.get("of") not in src:
+            errors.append(f"{where}: `of` names no function")
+        return errors
+    method = entry.get("method", "")
+    if method:
+        rel, _, anchor = method.partition("#")
+        if anchor not in headings(root, rel):
+            errors.append(f"{where}: add the heading {anchor} to {rel}")
+    elif kind in ("definition", "derived"):
+        errors.append(f"{where}: write method = docs/methods/<module>.md#<heading>")
+    for ref in entry.get("refs", []):
+        errors += ref_faults(name, ref, works)
+    return errors
+
+
+def gap_faults(funcs, src, gaps, first):
+    errors = []
     for name in src:
-        if entry_for(funcs, name) is None and name not in gaps:
+        found = entry_for(funcs, name) is not None
+        if not found and name not in gaps:
             errors.append(
                 f"{name} ({src[name][0]}): no entry; add [\"{name}\"] to {BIB}/functions.toml "
                 f"or a line `{name}<TAB>reason` to docs/missing-citations.txt"
             )
-        elif entry_for(funcs, name) is not None and not complete(funcs, name) and name not in gaps:
+        elif found and not complete(funcs, name) and name not in gaps:
             errors.append(f"{name}: not complete; add `{name}<TAB>reason` to docs/missing-citations.txt")
     for name in gaps:
         if name not in src:
@@ -185,18 +195,36 @@ def faults_of(root):
             errors.append(f"missing-citations.txt: {name} is complete; remove the line")
         if name not in first:
             errors.append(f"missing-citations.txt: {name} is not in first-gaps.txt; the list only gets shorter")
-    for name in first:
-        if name not in src:
-            errors.append(f"first-gaps.txt: {name} does not exist in src/; remove the line")
+    errors += [f"first-gaps.txt: {n} does not exist in src/; remove the line" for n in first if n not in src]
+    return errors
+
+
+def spec_faults(root, works, funcs):
     best = {}
     for entry in funcs.values():
         for ref in entry.get("refs", []):
             best[ref.get("work")] = max(best.get(ref.get("work"), 0), RANK.get(ref.get("read"), 0))
+    errors = []
     for spec, key, read in spec_citations(root):
         if key not in works:
             errors.append(f"spec/{spec}: citation work {key} is not in works.toml")
         elif RANK.get(read, 0) > best.get(key, 0):
             errors.append(f"spec/{spec}: read {read} for {key} says more than the register")
+    return errors
+
+
+def faults_of(root):
+    """Return the faults of the register against src/, the gap lists and the generated files."""
+    works = load(root, f"{BIB}/works.toml")
+    funcs = load(root, f"{BIB}/functions.toml")
+    src = scan(root)
+    gaps = read_gaps(root, "docs/missing-citations.txt")
+    first = read_gaps(root, f"{BIB}/first-gaps.txt")
+    errors = work_faults(works)
+    for name, entry in funcs.items():
+        errors += entry_faults(root, name, entry, works, funcs, src)
+    errors += gap_faults(funcs, src, gaps, first)
+    errors += spec_faults(root, works, funcs)
     if errors:
         return errors
     for rel, text in generated(root, works, funcs, src, gaps).items():
@@ -302,6 +330,23 @@ def refs_block(name, funcs, works, gaps):
     return lines
 
 
+def splice_refs(out, name, funcs, works, gaps):
+    """Replace the `# References` part of the doc block that ends `out` (before attributes)."""
+    j = len(out)
+    while j > 0 and out[j - 1].lstrip().startswith("#["):
+        j -= 1
+    k = j
+    while k > 0 and out[k - 1].startswith("///"):
+        k -= 1
+    doc = out[k:j]
+    for n, d in enumerate(doc):
+        if d.strip() == "/// # References":
+            doc = doc[: n - 1] if n and doc[n - 1].strip() == "///" else doc[:n]
+            break
+    if doc:
+        out[k:j] = doc + refs_block(name, funcs, works, gaps)
+
+
 def rewrite_src(text, rel, src, funcs, works, gaps):
     """Return `text` with the `# References` part of each documented function set from the register."""
     lines = text.splitlines()
@@ -319,20 +364,7 @@ def rewrite_src(text, rel, src, funcs, works, gaps):
             if hit.group(1) and owner:
                 name = f"{owner}::{name}"
             if src.get(name, (None,))[0] == rel and entry_for(funcs, name) is not None and not hit.group(1):
-                # Walk back over attributes, then the doc block.
-                j = len(out)
-                while j > 0 and out[j - 1].lstrip().startswith("#["):
-                    j -= 1
-                k = j
-                while k > 0 and out[k - 1].startswith("///"):
-                    k -= 1
-                doc = out[k:j]
-                for n, d in enumerate(doc):
-                    if d.strip() == "/// # References":
-                        doc = doc[: n - 1] if n and doc[n - 1].strip() == "///" else doc[:n]
-                        break
-                if doc:
-                    out[k:j] = doc + refs_block(name, funcs, works, gaps)
+                splice_refs(out, name, funcs, works, gaps)
         out.append(line)
         i += 1
     return "\n".join(out) + ("\n" if text.endswith("\n") else "")
@@ -344,9 +376,7 @@ def sources_line(name, funcs, works, gaps):
         return None
     if entry.get("kind") == "same-as":
         return f"**Sources:** same method as [{entry['of']}](#{entry['of']})."
-    bits = []
-    for ref in entry.get("refs", []):
-        bits.append(f"{works[ref['work']]['title']} ({WORDS[ref['read']]})")
+    bits = [f"{works[ref['work']]['title']} ({WORDS[ref['read']]})" for ref in entry.get("refs", [])]
     text = "; ".join(bits) if bits else f"{entry.get('kind')} (no outside source is named)"
     tail = f" Open gap: {gaps[name]}." if name in gaps else ""
     return f"**Sources:** {text}.{tail} Method: `{entry.get('method', 'none')}`."
