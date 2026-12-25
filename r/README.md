@@ -422,6 +422,102 @@ R itself also stops you, with a plain error, when an input is not a number.
 
 **It fails when:** An input is not finite, a capacity is not greater than 0, a conductance is below 0, or `dt` is below 0. It also fails when a node has no path to the outside, or a result is not finite.
 
+### rc_network_steady
+
+**In plain words:** Gives the steady temperature of each node in a network of up to 8 nodes, each with a heat store, joined by heat conductances, when heat flows have stayed constant for a long time.
+
+**Inputs:** `n` (number of nodes, 1 to 8), `capacitance` (J/K, one per node), `g_out` (W/K, node to outside, one per node), `g` (W/K, an n by n table in row order, symmetric, zero on the diagonal), `t_out` (outdoor temperature, deg C) and `heat` (W, one per node).
+
+**Result:** `out` holds the steady temperature of each node in deg C.
+
+**It fails when:** `n` is 0 or above 8, an input is not finite, a conductance or capacitance is negative, or no steady state exists (No Value).
+
+**Example:** Three nodes with `t_out` -5 and `heat` 500, 0 and 100 give 4.7203, 4.6737 and 4.4988 deg C (test: `rc_network.tsv`).
+
+### rc_network_time_constants
+
+**In plain words:** Gives the time constants of the network: how fast each mode of the network settles.
+
+**Inputs:** `n`, `capacitance`, `g_out` and `g` as for `rc_network_steady`.
+
+**Result:** `out` holds `n` time constants in seconds, from the largest to the smallest.
+
+**It fails when:** Same as `rc_network_steady`.
+
+**Example:** The five-node network of the test file gives 6743816.34 s as its largest time constant (test: `rc_network.tsv`).
+
+### rc_network_step_exact
+
+**In plain words:** Moves the node temperatures forward by one time step. The step is exact for constant inputs.
+
+**Inputs:** `n`, `capacitance`, `g_out`, `g`, `dt` (s, zero or more), `state` (node temperatures, deg C), `t_out` (deg C) and `heat` (W, one per node).
+
+**Result:** `out` holds the node temperatures after `dt`, in deg C.
+
+**It fails when:** `dt` is negative, or as for `rc_network_steady`.
+
+**Example:** The three-node network of the steady example, from 20, 15 and 10 deg C with `dt` 3600 s, gives 13.2963, 14.5609 and 10.1214 deg C (test: `rc_network.tsv`).
+
+### rc_network_step_cn
+
+**In plain words:** The same step with the Crank-Nicolson method. It is stable for any step and a little less exact than the exact step.
+
+**Inputs:** The same as `rc_network_step_exact`.
+
+**Result:** `out` holds the node temperatures after `dt`, in deg C.
+
+**It fails when:** Same as `rc_network_step_exact`.
+
+**Example:** The same inputs give 10.0469, 14.7017 and 10.1210 deg C (test: `rc_network.tsv`).
+
+### iso13790_5r1c_step_exact
+
+**In plain words:** Moves a building of the ISO 13790 5R1C model forward by one step. The step is exact for constant inputs.
+
+**Inputs:** `building` (a record of six numbers: `h_ve`, `h_is`, `h_w`, `h_ms`, `h_em` in W/K and `c_m` in J/K), `dt` (s), `mass` (the mass temperature at the start, deg C) and `input` (a record of five numbers: `t_sup` and `t_ext` in deg C, `phi_air`, `phi_surface` and `phi_mass` in W).
+
+**Result:** A record of four temperatures in deg C: `mass_end`, `mass_mean`, `surface` and `air`.
+
+**It fails when:** `dt` is negative, a conductance or the capacity is not positive, or an input is not finite.
+
+**Example:** The building of the test file with `dt` 3600 s, `mass` 20 deg C, `t_sup` -5, `t_ext` -5 and the gains 200, 300 and 250 W gives an air temperature of 17.5522 deg C (test: `iso13790.tsv`).
+
+### iso13790_5r1c_step_cn
+
+**In plain words:** The same step with the Crank-Nicolson method.
+
+**Inputs:** The same as `iso13790_5r1c_step_exact`.
+
+**Result:** The same four temperatures. For the example of the exact step the air temperature is 17.5542 deg C.
+
+**It fails when:** Same as `iso13790_5r1c_step_exact`.
+
+**Example:** See the exact step (test: `iso13790.tsv`).
+
+### iso13790_5r1c_demand_cn
+
+**In plain words:** Gives the heat power that keeps the air at a set temperature over one step.
+
+**Inputs:** The same as `iso13790_5r1c_step_exact`, and `set_air` (the wanted air temperature, deg C).
+
+**Result:** The power in W. A positive value is heating. A negative value is cooling.
+
+**It fails when:** Same as `iso13790_5r1c_step_exact`.
+
+**Example:** The example of the exact step with `set_air` 21 deg C gives 2284.33 W (test: `iso13790.tsv`).
+
+### iso13790_gain_split
+
+**In plain words:** Splits the internal and solar heat gains of a room into the three nodes of the ISO 13790 5R1C model: air, surface and mass.
+
+**Inputs:** `phi_int` and `phi_sol` (W), `air_fraction` (0 to 1, the part of the internal gain that goes to the air), `a_m` (effective mass area, m2), `a_t` (total surface area, m2, `a_m` at most `a_t`), `h_w` (W/K, 0 or more) and `h_surface` (W/(m2 K), more than 0). You give all seven as numbers. The library has no default for them.
+
+**Result:** `out` holds three numbers in W: air, surface and mass. A part `h_w / (h_surface * a_t)` of the rest goes to no node.
+
+**It fails when:** An input is not finite, `air_fraction` is outside 0 to 1, `a_m` or `a_t` is not positive, `a_m` is more than `a_t`, `h_w` is negative or `h_surface` is not positive. The call gives a status other than 0 and names the first bad input.
+
+**Example:** `phi_int` 1000, `phi_sol` 0, `air_fraction` 0.25, `a_m` 100, `a_t` 500, `h_w` 0 and `h_surface` 8 give 250, 600 and 150 W (test: `iso13790.tsv`, row `split`, run by `cobol/test/funcs.cob`).
+
 ### degree_day_regression
 
 **In plain words:** Fits a straight line of energy against degree days at one base temperature.
@@ -549,70 +645,6 @@ R itself also stops you, with a plain error, when an input is not a number.
 **Inputs:** `t_mean`, `base`, `k` (spread factor of the formula, per degree) and `days` (days in the month). All temperatures are in one temperature unit.
 
 **Result:** Degree days.
-
-### iso13790_5r1c_step_cn
-
-**In plain words:** Moves the 5R1C building model of ISO 13790 forward by one Crank-Nicolson step.
-
-**Inputs:** `building`, `dt`, `mass`, `input`. `building` is a named list or vector with `h_ve`, `h_is`, `h_w`, `h_ms`, `h_em` (W/K) and `c_m` (J/K). `input` has `t_sup`, `t_ext` (temperatures), `phi_air`, `phi_surface` and `phi_mass` (W). `dt` is the step in seconds, `mass` is the mass node temperature at the start.
-
-**Result:** A list with `mass_end`, `mass_mean`, `surface` and `air` (temperatures).
-
-### iso13790_5r1c_step_exact
-
-**In plain words:** Moves the 5R1C building model forward by one step, with the exact solution of the mass node equation.
-
-**Inputs:** `building`, `dt`, `mass`, `input`. `building` is a named list or vector with `h_ve`, `h_is`, `h_w`, `h_ms`, `h_em` (W/K) and `c_m` (J/K). `input` has `t_sup`, `t_ext` (temperatures), `phi_air`, `phi_surface` and `phi_mass` (W). `dt` is the step in seconds, `mass` is the mass node temperature at the start.
-
-**Result:** A list with `mass_end`, `mass_mean`, `surface` and `air` (temperatures).
-
-### iso13790_5r1c_demand_cn
-
-**In plain words:** Gives the heat flow that holds the air at `set_air` over one Crank-Nicolson step of the 5R1C model.
-
-**Inputs:** `building`, `dt`, `mass`, `input`, `set_air`. `building` is a named list or vector with `h_ve`, `h_is`, `h_w`, `h_ms`, `h_em` (W/K) and `c_m` (J/K). `input` has `t_sup`, `t_ext` (temperatures), `phi_air`, `phi_surface` and `phi_mass` (W). `set_air` is the air temperature to hold.
-
-**Result:** Heat flow in watts.
-
-### iso13790_gain_split
-
-**In plain words:** Splits internal and solar gains into the air, surface and mass shares.
-
-**Inputs:** `phi_int`, `phi_sol` (heat flows, W), `air_fraction` (0 to 1), `a_m`, `a_t` (areas, m2), `h_w` (W/K) and `h_surface` (W/(m2 K)).
-
-**Result:** A named vector with `air`, `surface` and `mass` (W).
-
-### rc_network_steady
-
-**In plain words:** Gives the steady node temperatures of an N-node network.
-
-**Inputs:** `capacitance`, `g_out`, `g`, `t_out` and `heat`. `capacitance` (J/K), `g_out` (W/K) and `heat` (W) have one value for each node; `g` (W/K) is a symmetric square matrix with a zero diagonal.
-
-**Result:** A vector with one temperature for each node.
-
-### rc_network_time_constants
-
-**In plain words:** Gives the time constants of an N-node network.
-
-**Inputs:** `capacitance`, `g_out` and `g`. `capacitance` (J/K), `g_out` (W/K) and `heat` (W) have one value for each node; `g` (W/K) is a symmetric square matrix with a zero diagonal.
-
-**Result:** A vector with the time constants in seconds.
-
-### rc_network_step_exact
-
-**In plain words:** Moves an N-node network forward by one step, exactly.
-
-**Inputs:** `capacitance`, `g_out`, `g`, `dt` (seconds), `state`, `t_out` and `heat`. `capacitance` (J/K), `g_out` (W/K) and `heat` (W) have one value for each node; `g` (W/K) is a symmetric square matrix with a zero diagonal.
-
-**Result:** A vector with the node temperatures after the step.
-
-### rc_network_step_cn
-
-**In plain words:** Moves an N-node network forward by one Crank-Nicolson step.
-
-**Inputs:** `capacitance`, `g_out`, `g`, `dt` (seconds), `state`, `t_out` and `heat`. `capacitance` (J/K), `g_out` (W/K) and `heat` (W) have one value for each node; `g` (W/K) is a symmetric square matrix with a zero diagonal.
-
-**Result:** A vector with the node temperatures after the step.
 
 ### wind_speed_power_law
 

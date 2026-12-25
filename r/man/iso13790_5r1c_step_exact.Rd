@@ -4,7 +4,7 @@
 \alias{iso13790_5r1c_step_exact_f32}
 \title{iso13790_5r1c_step_exact}
 \description{
-In plain words: Moves the 5R1C building model forward by one step, with the exact solution of the mass node equation.
+In plain words: Moves a building of the ISO 13790 5R1C model forward by one step. The step is exact for constant inputs.
 }
 \usage{
 iso13790_5r1c_step_exact(building, dt, mass, input)
@@ -17,7 +17,11 @@ iso13790_5r1c_step_exact_f32(building, dt, mass, input)
 \item{input}{See Details.}
 }
 \details{
-Inputs: \code{building}, \code{dt}, \code{mass}, \code{input}. \code{building} is a named list or vector with \code{h_ve}, \code{h_is}, \code{h_w}, \code{h_ms}, \code{h_em} (W/K) and \code{c_m} (J/K). \code{input} has \code{t_sup}, \code{t_ext} (temperatures), \code{phi_air}, \code{phi_surface} and \code{phi_mass} (W). \code{dt} is the step in seconds, \code{mass} is the mass node temperature at the start.
+Inputs: \code{building} (a record of six numbers: \code{h_ve}, \code{h_is}, \code{h_w}, \code{h_ms}, \code{h_em} in W/K and \code{c_m} in J/K), \code{dt} (s), \code{mass} (the mass temperature at the start, deg C) and \code{input} (a record of five numbers: \code{t_sup} and \code{t_ext} in deg C, \code{phi_air}, \code{phi_surface} and \code{phi_mass} in W).
 
-Result: A list with \code{mass_end}, \code{mass_mean}, \code{surface} and \code{air} (temperatures).
+Result: A record of four temperatures in deg C: \code{mass_end}, \code{mass_mean}, \code{surface} and \code{air}.
+
+It fails when: \code{dt} is negative, a conductance or the capacity is not positive, or an input is not finite.
+
+Example: The building of the test file with \code{dt} 3600 s, \code{mass} 20 deg C, \code{t_sup} -5, \code{t_ext} -5 and the gains 200, 300 and 250 W gives an air temperature of 17.5522 deg C (test: \code{iso13790.tsv}).
 }

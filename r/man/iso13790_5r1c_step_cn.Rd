@@ -4,7 +4,7 @@
 \alias{iso13790_5r1c_step_cn_f32}
 \title{iso13790_5r1c_step_cn}
 \description{
-In plain words: Moves the 5R1C building model of ISO 13790 forward by one Crank-Nicolson step.
+In plain words: The same step with the Crank-Nicolson method.
 }
 \usage{
 iso13790_5r1c_step_cn(building, dt, mass, input)
@@ -17,7 +17,11 @@ iso13790_5r1c_step_cn_f32(building, dt, mass, input)
 \item{input}{See Details.}
 }
 \details{
-Inputs: \code{building}, \code{dt}, \code{mass}, \code{input}. \code{building} is a named list or vector with \code{h_ve}, \code{h_is}, \code{h_w}, \code{h_ms}, \code{h_em} (W/K) and \code{c_m} (J/K). \code{input} has \code{t_sup}, \code{t_ext} (temperatures), \code{phi_air}, \code{phi_surface} and \code{phi_mass} (W). \code{dt} is the step in seconds, \code{mass} is the mass node temperature at the start.
+Inputs: The same as \code{iso13790_5r1c_step_exact}.
 
-Result: A list with \code{mass_end}, \code{mass_mean}, \code{surface} and \code{air} (temperatures).
+Result: The same four temperatures. For the example of the exact step the air temperature is 17.5542 deg C.
+
+It fails when: Same as \code{iso13790_5r1c_step_exact}.
+
+Example: See the exact step (test: \code{iso13790.tsv}).
 }

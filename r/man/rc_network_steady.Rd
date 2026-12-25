@@ -4,7 +4,7 @@
 \alias{rc_network_steady_f32}
 \title{rc_network_steady}
 \description{
-In plain words: Gives the steady node temperatures of an N-node network.
+In plain words: Gives the steady temperature of each node in a network of up to 8 nodes, each with a heat store, joined by heat conductances, when heat flows have stayed constant for a long time.
 }
 \usage{
 rc_network_steady(capacitance, g_out, g, t_out, heat)
@@ -18,7 +18,11 @@ rc_network_steady_f32(capacitance, g_out, g, t_out, heat)
 \item{heat}{See Details.}
 }
 \details{
-Inputs: \code{capacitance}, \code{g_out}, \code{g}, \code{t_out} and \code{heat}. \code{capacitance} (J/K), \code{g_out} (W/K) and \code{heat} (W) have one value for each node; \code{g} (W/K) is a symmetric square matrix with a zero diagonal.
+Inputs: \code{n} (number of nodes, 1 to 8), \code{capacitance} (J/K, one per node), \code{g_out} (W/K, node to outside, one per node), \code{g} (W/K, an n by n table in row order, symmetric, zero on the diagonal), \code{t_out} (outdoor temperature, deg C) and \code{heat} (W, one per node).
 
-Result: A vector with one temperature for each node.
+Result: \code{out} holds the steady temperature of each node in deg C.
+
+It fails when: \code{n} is 0 or above 8, an input is not finite, a conductance or capacitance is negative, or no steady state exists (No Value).
+
+Example: Three nodes with \code{t_out} -5 and \code{heat} 500, 0 and 100 give 4.7203, 4.6737 and 4.4988 deg C (test: \code{rc_network.tsv}).
 }

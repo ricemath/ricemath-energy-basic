@@ -4,7 +4,7 @@
 \alias{rc_network_time_constants_f32}
 \title{rc_network_time_constants}
 \description{
-In plain words: Gives the time constants of an N-node network.
+In plain words: Gives the time constants of the network: how fast each mode of the network settles.
 }
 \usage{
 rc_network_time_constants(capacitance, g_out, g)
@@ -16,7 +16,11 @@ rc_network_time_constants_f32(capacitance, g_out, g)
 \item{g}{See Details.}
 }
 \details{
-Inputs: \code{capacitance}, \code{g_out} and \code{g}. \code{capacitance} (J/K), \code{g_out} (W/K) and \code{heat} (W) have one value for each node; \code{g} (W/K) is a symmetric square matrix with a zero diagonal.
+Inputs: \code{n}, \code{capacitance}, \code{g_out} and \code{g} as for \code{rc_network_steady}.
 
-Result: A vector with the time constants in seconds.
+Result: \code{out} holds \code{n} time constants in seconds, from the largest to the smallest.
+
+It fails when: Same as \code{rc_network_steady}.
+
+Example: The five-node network of the test file gives 6743816.34 s as its largest time constant (test: \code{rc_network.tsv}).
 }
