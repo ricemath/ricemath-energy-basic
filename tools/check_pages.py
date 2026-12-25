@@ -41,7 +41,8 @@ BANNED = (
 )
 PAGES = (
     "README.md", "python/README.md", "wasm/js/README.md",
-    "go/README.md", "fortran/README.md", "r/README.md", "java/README.md", "csharp/README.md", "cobol/README.md",
+    "go/README.md", "fortran/README.md", "r/README.md", "java/README.md", "csharp/README.md",
+    "cobol/README.md",
     "docs/guide/numbers-with-an-uncertainty.md",
 )
 STRICT = ("docs/c-api.md", "fortran/README.md", "go/README.md")  # all functions of functions.md
@@ -70,7 +71,7 @@ def public_functions(root: Path) -> list[str]:
     return sorted(names)
 
 
-def documented_names(root: Path, words: dict[str, str]) -> list[str]:
+def documented_names(root: Path) -> list[str]:
     """Return each function of functions.md (its `###` headers), plus the crate root names."""
     path = root / "docs/pages/functions.md"
     text = path.read_text(encoding="utf-8") if path.is_file() else ""
@@ -141,7 +142,7 @@ def run(root: Path) -> list[str]:
     errors: list[str] = []
     words = check_functions(root, errors)
     names = public_functions(root)
-    strict = documented_names(root, words)
+    strict = documented_names(root)
     files = [root / p for p in PAGES]
     for pattern in PAGE_GLOBS:
         files += sorted(root.glob(pattern))
