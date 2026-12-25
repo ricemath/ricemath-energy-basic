@@ -4,7 +4,7 @@
 \alias{iso13790_gain_split_f32}
 \title{iso13790_gain_split}
 \description{
-In plain words: Splits internal and solar gains into the air, surface and mass shares.
+In plain words: Splits the internal and solar heat gains of a room into the three nodes of the ISO 13790 5R1C model: air, surface and mass.
 }
 \usage{
 iso13790_gain_split(phi_int, phi_sol, air_fraction, a_m, a_t, h_w, h_surface)
@@ -20,7 +20,11 @@ iso13790_gain_split_f32(phi_int, phi_sol, air_fraction, a_m, a_t, h_w, h_surface
 \item{h_surface}{See Details.}
 }
 \details{
-Inputs: \code{phi_int}, \code{phi_sol} (heat flows, W), \code{air_fraction} (0 to 1), \code{a_m}, \code{a_t} (areas, m2), \code{h_w} (W/K) and \code{h_surface} (W/(m2 K)).
+Inputs: \code{phi_int} and \code{phi_sol} (W), \code{air_fraction} (0 to 1, the part of the internal gain that goes to the air), \code{a_m} (effective mass area, m2), \code{a_t} (total surface area, m2, \code{a_m} at most \code{a_t}), \code{h_w} (W/K, 0 or more) and \code{h_surface} (W/(m2 K), more than 0). You give all seven as numbers. The library has no default for them.
 
-Result: A named vector with \code{air}, \code{surface} and \code{mass} (W).
+Result: \code{out} holds three numbers in W: air, surface and mass. A part \code{h_w / (h_surface * a_t)} of the rest goes to no node.
+
+It fails when: An input is not finite, \code{air_fraction} is outside 0 to 1, \code{a_m} or \code{a_t} is not positive, \code{a_m} is more than \code{a_t}, \code{h_w} is negative or \code{h_surface} is not positive. The call gives a status other than 0 and names the first bad input.
+
+Example: \code{phi_int} 1000, \code{phi_sol} 0, \code{air_fraction} 0.25, \code{a_m} 100, \code{a_t} 500, \code{h_w} 0 and \code{h_surface} 8 give 250, 600 and 150 W (test: \code{iso13790.tsv}, row \code{split}, run by \code{cobol/test/funcs.cob}).
 }
