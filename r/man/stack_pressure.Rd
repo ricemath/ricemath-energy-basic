@@ -23,4 +23,6 @@ Inputs: \code{rho_out} (outside air density, greater than 0, for example in kg/m
 Result: A pressure difference, in pascals when you use the units above.
 
 It fails when: An input is not finite, or \code{rho_out}, \code{g}, \code{t_in} or \code{t_out} is not greater than 0. It also fails when the result is too large to hold.
+
+Sources: derived (no outside source is named). Method: \code{docs/methods/power_law.md#stack_pressure}.
 }

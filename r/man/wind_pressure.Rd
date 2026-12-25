@@ -21,4 +21,6 @@ Inputs: \code{rho} (air density, greater than 0, for example in kg/m^3), \code{c
 Result: A pressure difference, in pascals when you use the units above.
 
 It fails when: An input is not finite, \code{rho} is not greater than 0, or \code{speed} is below 0. It also fails when the result is too large to hold.
+
+Sources: definition (no outside source is named). Method: \code{docs/methods/power_law.md#wind_pressure}.
 }

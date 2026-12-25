@@ -20,4 +20,6 @@ Inputs: \code{flow} (air flow per second, at least 0, for example in m^3/s) and 
 Result: Air changes per hour.
 
 It fails when: \code{flow} or \code{volume} is not finite, \code{flow} is below 0, or \code{volume} is not greater than 0. It also fails when the result is not finite.
+
+Sources: definition (no outside source is named). Method: \code{docs/methods/infiltration.md#air_changes_per_hour}.
 }

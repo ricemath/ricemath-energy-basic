@@ -21,4 +21,6 @@ Inputs: \code{ua} (heat loss coefficient, at least 0, for example in W/K), \code
 Result: Energy, in the power unit of \code{ua} times hours (watt hours for W/K and degree days in kelvin).
 
 It fails when: An input is not finite, \code{ua} or \code{degree_days} is below 0, or \code{efficiency} is not greater than 0. It also fails when the result is too large to hold.
+
+Sources: derived (no outside source is named). Method: \code{docs/methods/balance.md#degree_day_energy}.
 }

@@ -19,4 +19,6 @@ Inputs: \code{net} (the \code{TwoNode} value, all fields finite).
 Result: A pair \code{[long, short]} of times, in seconds when you use J/K and W/K.
 
 It fails when: A field is not finite, a capacity is not greater than 0, or a conductance is below 0. It also fails when a node has no path to the outside, or a result is not finite.
+
+Sources: derived (no outside source is named). Method: \code{docs/methods/rc2.md#two_node_time_constants}.
 }

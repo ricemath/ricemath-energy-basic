@@ -21,4 +21,6 @@ Inputs: \code{t_min} (lowest temperature of the day), \code{t_max} (highest temp
 Result: Degree days, in the unit of the inputs. It is 0 when the whole day is at or above the base.
 
 It fails when: An input is not finite, or \code{t_max} is below \code{t_min}. It also fails when the result is too large to hold.
+
+Sources: algorithm (no outside source is named). Open gap: no source was read for this method. Method: \code{docs/methods/daily.md#hdd_met_office}.
 }

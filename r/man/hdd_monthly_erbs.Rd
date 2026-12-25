@@ -22,4 +22,6 @@ Inputs: \code{t_mean} (mean temperature of the month, finite), \code{sigma} (sta
 Result: Degree days for the whole month, in the unit of the temperatures.
 
 It fails when: \code{sigma} or \code{days} is not finite or not greater than 0, or \code{t_mean} or \code{base} is not finite. It also fails when the result is too large to hold.
+
+Sources: Estimation of degree-days and ambient temperature bin data from monthly-average temperatures (not read; the formula is not yet traced to this work). Open gap: the named work was not read; the formula is not traced to it. Method: \code{docs/methods/monthly.md#hdd_monthly_erbs}.
 }

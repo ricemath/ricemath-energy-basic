@@ -21,4 +21,6 @@ Inputs: \code{r} (thermal resistance, greater than 0, for example in K/W), \code
 Result: A temperature, in the unit of \code{t_out}.
 
 It fails when: \code{r} is not finite or not greater than 0, or \code{t_out} or \code{q} is not finite. It also fails when the result is too large to hold.
+
+Sources: derived (no outside source is named). Method: \code{docs/methods/rc1.md#rc1_steady}.
 }
