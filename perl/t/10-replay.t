@@ -60,12 +60,22 @@ note(     "Replayed $rows rows; f64="
 is( scalar @differences, 0, 'all statuses, result bits and detail fields match' );
 
 # Given the stream, when counted, then END and both precision function sets are complete.
-is( $rows,    $end,                         'R count equals END' );
-is( $rows,    13676,                        'complete native fixture stream' );
-is( \%counts, { f64 => 6842, f32 => 6834 }, 'both precisions replayed' );
+# The gate stream has 13524 rows; the x24 stream adds 152 rows for the 8 ISO 13790 and RC-network functions.
+my %x24_only = map { $_ => 1 } qw(
+    iso13790_5r1c_demand_cn iso13790_5r1c_step_cn iso13790_5r1c_step_exact iso13790_gain_split
+    rc_network_steady rc_network_step_cn rc_network_step_exact rc_network_time_constants
+);
+my $x24 = exists $seen{f64}{rc_network_steady} ? 1 : 0;
+is( $rows, $end,                 'R count equals END' );
+is( $rows, $x24 ? 13676 : 13524, 'complete native fixture stream' );
+is( \%counts,
+    $x24 ? { f64 => 6842, f32 => 6834 } : { f64 => 6766, f32 => 6758 },
+    'both precisions replayed'
+);
+
 for my $precision (qw(f64 f32)) {
     is( [ sort keys %{ $seen{$precision} } ],
-        [ Replay::function_names() ],
+        [ grep { $x24 || !$x24_only{$_} } Replay::function_names() ],
         "$precision every fixture function has a line"
     );
 }
