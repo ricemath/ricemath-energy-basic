@@ -13,10 +13,9 @@ from types import ModuleType
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pyo3" / "tests"))
-from test_package_layout import built
-
 import pyrmathenergybasic as ctypes_layer
 from pyrmathenergybasic import _scalar
+from test_package_layout import built
 
 
 @pytest.fixture(scope="module")

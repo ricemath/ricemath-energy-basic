@@ -307,4 +307,52 @@ package body Uncertain_Tests with SPARK_Mode => Off is  --  Test code uses float
       end;
    end Infiltration;
 
+   --  Correlated and overflow cases for the infiltration forms, checked
+   --  against the reference row gradient (full correlation: |sum g_i s_i|).
+   procedure Infiltration_Edges is
+      File  : Ada.Text_IO.File_Type;
+      Seen  : Natural := 0;
+      Huge  : constant Long_Float := Long_Float'Last / 2.0;
+   begin
+      Ada.Text_IO.Open
+        (File, Ada.Text_IO.In_File, "tests/data/uncertain_reference.tsv");
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#'
+              and then Field (Line, 1) = "ach_from_decay"
+            then
+               declare
+                  V    : constant Quad := Parse4 (Field (Line, 2));
+                  S    : constant Quad := Parse4 (Field (Line, 3));
+                  G    : constant Quad := Parse4 (Field (Line, 4));
+                  Sum  : Long_Float := 0.0;
+                  R    : constant I.U.Measured_Result :=
+                    I.Ach_From_Decay
+                      ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)),
+                       (V (4), S (4)), [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]);
+               begin
+                  for K in 1 .. 4 loop
+                     Sum := Sum + G (K) * S (K);
+                  end loop;
+                  Assert (R.Error.Kind = Ok, "correlated call ok");
+                  Assert (Close (R.Std_Dev, abs Sum),
+                          "correlated std_dev agrees with the reference gradient");
+                  Seen := Seen + 1;
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen = 1, "decay reference row found");
+      declare
+         Over : constant I.U.Measured_Result :=
+           I.Air_Changes_Per_Hour ((0.05, Huge), (360.0, 0.0));
+      begin
+         Assert (Over.Error.Kind = No_Value,
+                 "overflowing variance gives no value, as the Rust core does");
+      end;
+   end Infiltration_Edges;
+
 end Uncertain_Tests;

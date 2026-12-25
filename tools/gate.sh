@@ -38,7 +38,7 @@ QEMU_AARCH64=qemu-aarch64
 if ! command -v "$QEMU_AARCH64" >/dev/null 2>&1; then
   QEMU_AARCH64=qemu-aarch64-static
 fi
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
+for tool in c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove R Rscript \
   python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier "$QEMU_AARCH64" aarch64-linux-gnu-gcc; do
   require_tool "$tool"
@@ -281,6 +281,12 @@ a='py''rm'; b='PY''RM'
 if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
+step "COBOL tests (cobc builds and runs cobol/test)"
+cobc --version | head -1 | grep -Eq 'GnuCOBOL\) ([3-9]|[1-9][0-9])\.' || fail "required cobc is not GnuCOBOL 3 or later"
+cargo build --offline --locked $J --release -p ricemath-energy-basic-capi
+bash cobol/test/run.sh
+bash cobol/test/run_uncertain.sh
+bash cobol/test/run_series.sh
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
