@@ -31,3 +31,8 @@ export function call<T>(fn: () => T): T {
     throw errorFactory(code, error.message);
   }
 }
+
+/** Build the error value for one cell of a result row, as the add-in reports bad input. */
+export function errorCell(code: ExcelErrorCode, message: string): Error {
+  return errorFactory(code, message);
+}

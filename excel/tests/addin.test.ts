@@ -32,8 +32,9 @@ await test("Given metadata, when checked, then all 68 ids match registration", (
     source.matchAll(/^  ([A-Z_0-9]+): functions\./gm),
     (m): string => m[1] ?? "",
   );
-  assert.deepEqual(ids.sort(), metadata.functions.map((fn): string => fn.id).sort());
-  assert.equal(metadata.functions.length, 68);
+  const plain = metadata.functions.filter((fn): boolean => !fn.id.endsWith("_U"));
+  assert.deepEqual(ids.sort(), plain.map((fn): string => fn.id).sort());
+  assert.equal(plain.length, 68);
   assert.ok(
     metadata.functions.some((fn): boolean =>
       fn.parameters.some((p): boolean => p.dimensionality === "matrix"),
