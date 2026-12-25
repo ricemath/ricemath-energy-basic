@@ -7,13 +7,7 @@ use Math::RiceMath::EnergyBasic ();
 my %functions;
 
 # The public export list supplies both precisions; retain each f64 entry once.
-# The ISO 13790 5R1C and RC-network functions have no line in the native fixture stream;
-# t/31-reference.t checks them against the reference files.
-my %not_in_stream = map { $_ => 1 } qw(
-    iso13790_5r1c_demand_cn iso13790_5r1c_step_cn iso13790_5r1c_step_exact iso13790_gain_split
-    rc_network_steady rc_network_step_cn rc_network_step_exact rc_network_time_constants
-);
-for my $name ( grep { !/_f32\z/xms && !$not_in_stream{$_} }
+for my $name ( grep { !/_f32\z/xms }
     @Math::RiceMath::EnergyBasic::EXPORT_OK )
 {
     $functions{$name} = [ Math::RiceMath::EnergyBasic->can($name), [] ];
@@ -113,6 +107,27 @@ sub arguments {
         }
         return ( \%net, @args );
     }
+    if ( $name =~ m{\Aiso13790_5r1c_}xms ) {
+        my @b = splice @args, 0, 6;
+        my ( $dt, $mass ) = splice @args, 0, 2;
+        my @i = splice @args, 0, 5;
+        my %building;
+        @building{qw(h_ve h_is h_w h_ms h_em c_m)} = @b;
+        my %input;
+        @input{qw(t_sup t_ext phi_air phi_surface phi_mass)} = @i;
+        return ( \%building, $dt, $mass, \%input, @args );
+    }
+    if ( $name =~ m{\Arc_network_}xms ) {
+        my $n   = int shift @args;
+        my $cap = [ splice @args, 0, $n ];
+        my $go  = [ splice @args, 0, $n ];
+        my $g   = [ map { [ splice @args, 0, $n ] } 1 .. $n ];
+        return ( $cap, $go, $g ) if $name =~ m{time_constants}xms;
+        return ( $cap, $go, $g, $args[0], [ @args[ 1 .. $n ] ] ) if $name =~ m{steady}xms;
+        my $state = [ splice @args, 0, $n ];
+        my ( $dt, $t_out ) = splice @args, 0, 2;
+        return ( $cap, $go, $g, $dt, $state, $t_out, [ splice @args, 0, $n ] );
+    }
     if ( $name eq 'power_law_fit' ) {
         my ( $dp_len, $q_len ) = splice @args, 0, 2;
         croak 'Malformed fit lengths' if @args != $dp_len + $q_len;
@@ -160,6 +175,7 @@ sub replay_row {
             ? @{$result}{
               $name eq 'variable_base_fit'     ? qw(base intercept slope r_squared)
             : $name eq 'degree_day_regression' ? qw(intercept slope r_squared)
+            :                                    $name =~ m{\Aiso13790_5r1c_(?:step)}xms ? qw(mass_end mass_mean surface air)
             :                                    qw(c n r_squared)
             }
             : ref $result eq 'ARRAY' ? @{$result}
