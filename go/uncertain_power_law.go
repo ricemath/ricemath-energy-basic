@@ -10,7 +10,8 @@ var (
 // rangeRun is the shared path of the power-law forms. The plain call runs first. A limit only gives
 // the near_limit warning here, as in the Rust core; full also requires finite slopes for exact inputs.
 func rangeRun[T Float](names []string, limits []*Range, plain func(v []T) (T, error), out func(x []float64) Output[T],
-	values, std []T, corr [][]T, full bool) (Result[T], error) {
+	values, std []T, corr [][]T, full bool,
+) (Result[T], error) {
 	n := len(names)
 	if len(values) != n || len(std) != n {
 		return Result[T]{}, &InvalidInputError{Name: "values", Reason: "need one value and one std_dev for each input"}
@@ -180,8 +181,10 @@ func powerLawFlowRun[T Float](v, d []T, c [][]T, full bool) (Result[T], error) {
 			}
 			// Both sides of dp = 0 have the same slope: a cusp or a line.
 			gt := grad[T](g[:]...).Gradient
-			return Output[T]{Seams: []Seam[T]{{Decider: []T{0, 0, 1}, Value: T(dp), Cusp: n < 1 && cc != 0}},
-				Branch: func([]int) []T { return gt }}
+			return Output[T]{
+				Seams:  []Seam[T]{{Decider: []T{0, 0, 1}, Value: T(dp), Cusp: n < 1 && cc != 0}},
+				Branch: func([]int) []T { return gt },
+			}
 		}, v, d, c, full)
 }
 
