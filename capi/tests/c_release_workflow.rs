@@ -125,3 +125,36 @@ fn page_describes_prebuilt_archives_and_checksum_verification() {
         assert!(text.contains(required), "missing {required}");
     }
 }
+
+#[test]
+fn workflow_has_ten_entries_level_flags_and_archive_count() {
+    // Given the workflow, when read, then it has 10 matrix entries, no-FMA level flags and a count of 10.
+    let text = read(".github/workflows/c-release.yml");
+    let build = text.split("\n  release:\n").next().unwrap_or_default();
+    assert_eq!(build.matches("          - target: ").count(), 10);
+    assert_eq!(build.matches("level: baseline").count(), 6);
+    assert!(build.contains("target: aarch64-pc-windows-msvc\n            os: windows-11-arm"));
+    for level in ["x86-64-v3", "x86-64-v4"] {
+        assert_eq!(build.matches(&format!("level: {level}\n")).count(), 2);
+        let flags = format!("rustflags: '-C target-cpu={level} -C target-feature=-fma'");
+        assert_eq!(build.matches(&flags).count(), 2, "{level}");
+    }
+    assert!(!text.contains("target-cpu=native"));
+    assert!(text.contains("-arch=$arch -host_arch=$arch"));
+    assert!(text.contains("Microsoft.VisualStudio.Component.VC.Tools.ARM64"));
+    assert!(text.contains("built and not run"));
+    assert!(text.contains("RICEMATH_ENERGY_BASIC_LIB"));
+    assert!(text.contains("test \"${#archives[@]}\" -eq 10"));
+    assert!(!text.contains("-eq 5"));
+}
+
+#[test]
+fn page_has_archive_table_with_normal_archive_first() {
+    // Given the C page, when read, then the normal archive row precedes every level row.
+    let text = read("docs/c-api.md");
+    let normal = text.find("| `x86_64-unknown-linux-gnu` (normal, recommended)");
+    let level = text.find("-x86-64-v3` |");
+    assert!(normal.is_some() && level.is_some() && normal < level);
+    assert!(text.contains("/lib64/ld-linux-x86-64.so.2 --help"));
+    assert!(text.contains("aarch64-pc-windows-msvc"));
+}
