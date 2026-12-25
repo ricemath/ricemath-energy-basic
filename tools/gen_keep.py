@@ -13,7 +13,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADERS = ("ricemath_energybasic.h", "ricemath_energybasic_uncertain.h")
 TARGET = ROOT / "python/pyo3/src/keep.rs"
 CRATE = "ricemath_energy_basic_capi"
-DECLARATION = re.compile(r"^\s*[A-Za-z_][\w\s\*]*?\b(rm_energybasic_\w+)\s*\(", re.M)
+DECLARATION = re.compile(r"^\s*[A-Za-z_][\w\s\*]*?\b(rm_energybasic_\w+)\s*\(", re.MULTILINE)
 
 
 def names() -> list[str]:
@@ -29,21 +29,18 @@ def render() -> str:
     """Return the text of keep.rs."""
     functions = names()
     lines = [
-        "//! Pointers to every exported C function, so that the linker keeps them in the module file.",
+        "//! Pointers to every exported C function: the linker keeps them in the module file.",
         "//!",
         "//! Made by `tools/gen_keep.py` from the C headers. Do not edit by hand.",
         "",
         "use core::sync::atomic::AtomicPtr;",
+        f"use {CRATE} as capi;",
         "",
         "/// One pointer to each exported C function.",
         "#[used]",
         f"pub(crate) static KEEP: [AtomicPtr<()>; {len(functions)}] = [",
     ]
-    for name in functions:
-        item = f"{CRATE}::{name} as *mut ()"
-        one = f"    AtomicPtr::new({item}),"
-        # rustfmt breaks a line over 100 characters in this way.
-        lines += [one] if len(one) <= 100 else ["    AtomicPtr::new(", f"        {item},", "    "+"),"]
+    lines += [f"    AtomicPtr::new(capi::{name} as *mut ())," for name in functions]
     lines += ["];", ""]
     return "\n".join(lines)
 
@@ -53,7 +50,10 @@ def main(argv: list[str]) -> int:
     text = render()
     if argv[1:] == ["--check"]:
         if not TARGET.is_file() or TARGET.read_text(encoding="utf-8") != text:
-            print("gen_keep: python/pyo3/src/keep.rs is not current; run tools/gen_keep.py", file=sys.stderr)
+            print(
+                "gen_keep: python/pyo3/src/keep.rs is not current; run tools/gen_keep.py",
+                file=sys.stderr,
+            )
             return 1
         print("gen_keep: OK")
         return 0
