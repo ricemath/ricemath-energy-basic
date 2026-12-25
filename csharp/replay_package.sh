@@ -16,4 +16,4 @@ dotnet restore csharp/tests/EnergyBasic.Tests.csproj --nologo -v q --source "$pa
 dotnet build csharp/tests/EnergyBasic.Tests.csproj --nologo -v q --no-restore "${props[@]}"
 test -f "$work/reference.tsv" || cargo run --locked --quiet -p ricemath-energy-basic-wasm --example fixture_results -- --x24 > "$work/reference.tsv"
 unset RICEMATH_ENERGY_BASIC_LIB LD_LIBRARY_PATH DYLD_LIBRARY_PATH
-dotnet "$art/bin/EnergyBasic.Tests/debug/EnergyBasic.Tests.dll" "$work/reference.tsv" capi/include/ricemath_energybasic.h csharp/README.md
+dotnet "$art/bin/EnergyBasic.Tests/debug/EnergyBasic.Tests.dll" "$work/reference.tsv" capi/include/ricemath_energybasic.h csharp/README.md tests/data/uncertain_reference.tsv

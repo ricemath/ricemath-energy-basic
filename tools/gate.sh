@@ -360,7 +360,7 @@ if grep -Eq '^\s*(-\s*)?uses:\s+ricemath/' .github/workflows/nuget.yml; then fai
 dotnet format csharp/src/RiceMath.EnergyBasic.csproj --verify-no-changes --no-restore
 dotnet format csharp/tests/EnergyBasic.Tests.csproj --verify-no-changes --no-restore
 cargo run --offline --locked $J --quiet -p ricemath-energy-basic-wasm --example fixture_results -- --x24 > target/csharp/reference.tsv
-RICEMATH_ENERGY_BASIC_LIB="$PWD/target/release/libricemath_energy_basic_capi.so" dotnet target/csharp/bin/EnergyBasic.Tests/debug/EnergyBasic.Tests.dll target/csharp/reference.tsv capi/include/ricemath_energybasic.h csharp/README.md
+RICEMATH_ENERGY_BASIC_LIB="$PWD/target/release/libricemath_energy_basic_capi.so" dotnet target/csharp/bin/EnergyBasic.Tests/debug/EnergyBasic.Tests.dll target/csharp/reference.tsv capi/include/ricemath_energybasic.h csharp/README.md tests/data/uncertain_reference.tsv
 
 step "C#: NuGet package for this platform, metadata check, replay from the package alone"
 case "$(uname -m)" in aarch64|arm64) CS_ARCH=arm64 ;; *) CS_ARCH=x64 ;; esac
