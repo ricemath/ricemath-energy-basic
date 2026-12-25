@@ -333,6 +333,11 @@ fn readme_and_guide_links_resolve_and_index_covers_tasks() {
             if is_readme && !target.starts_with(base) && target.contains("://") {
                 continue;
             }
+            // The user-page frame (Languages line and footer) has fixed outside links.
+            let marked = text.contains("<!-- user-page -->");
+            if marked && target.contains("://") {
+                continue;
+            }
             let target = if is_readme {
                 target.strip_prefix(base).unwrap_or(target)
             } else {
