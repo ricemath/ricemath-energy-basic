@@ -6,6 +6,7 @@ Each release below is in a package registry. The date is the day of the release.
 
 Changes after the last release. These parts are in this repository only. They are in no package registry. Build them from a checkout:
 
+- Python: `wheels.yml` builds a source package (no built library; the pyo3 module keeps the C exports) and wheels for free-threaded Python 3.14t, as `extra-` artifacts that are not published
 - C archives: the release has an archive for Windows on ARM64 and archives for x86-64-v3 and x86-64-v4 (Linux and Windows, built with `-fma` off and replayed against the baseline results); the normal archives stay baseline
 - Excel: each function that takes numbers has a `_U` form in the add-in and in the XLL. It takes the inputs, then one standard deviation for each input, and gives a row of value, std_dev and note. The plain functions do not change. See the Uncertainty section of `docs/excel.md`.
 - Tests and docs: `tests/plain_api_unchanged.rs` pins the plain signatures and result bits; `docs/uncertainty-scope.md` lists the functions, limits and seams for uncertain numbers; bench `plain_calls`. No library change.
