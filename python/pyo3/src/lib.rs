@@ -4,6 +4,7 @@
 //! gives `InvalidInputError`, status 2 gives `NoValueError`, and any other status gives
 //! `EnergyBasicError`. The public functions come in a later part.
 
+mod keep;
 mod x24;
 
 use pyo3::buffer::PyBuffer;
