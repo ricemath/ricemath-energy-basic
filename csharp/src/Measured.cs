@@ -29,7 +29,8 @@ public sealed record MeasuredResult
     private readonly double value;
     private readonly double stdDev;
 
-    internal MeasuredResult(double value, double stdDev, double[] gradient, string[] warnings, string? reason)
+    /// <summary>Makes a result. A reason makes the output unavailable.</summary>
+    public MeasuredResult(double value, double stdDev, IReadOnlyList<double> gradient, IReadOnlyList<string> warnings, string? reason)
     {
         this.value = value;
         this.stdDev = stdDev;
