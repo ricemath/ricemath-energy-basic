@@ -1,0 +1,307 @@
+# One table for each public function of part 1. See README.md in this folder.
+
+["balance_point"]
+kind = "derived"
+method = "docs/methods/balance.md#balance_point"
+note = "Energy balance of the building at the balance outside temperature."
+
+["degree_day_energy"]
+kind = "derived"
+method = "docs/methods/balance.md#degree_day_energy"
+note = "Heat loss coefficient times degree hours, divided by the efficiency."
+
+["ua_from_energy"]
+kind = "derived"
+method = "docs/methods/balance.md#ua_from_energy"
+note = "The inverse of degree_day_energy."
+
+["batch_kernel"]
+kind = "definition"
+method = "docs/methods/batch.md#batch_kernel"
+note = "Names the kernel that is compiled in."
+
+["hdd_mean"]
+kind = "definition"
+method = "docs/methods/daily.md#hdd_mean"
+note = "Degree day defined on the daily mean temperature."
+
+["cdd_mean"]
+kind = "definition"
+method = "docs/methods/daily.md#cdd_mean"
+note = "Degree day defined on the daily mean temperature."
+
+["hdd_single_triangle"]
+kind = "derived"
+method = "docs/methods/daily.md#hdd_single_triangle"
+note = "Exact area between a piecewise linear day and the base; derived in the section."
+
+["cdd_single_triangle"]
+kind = "derived"
+method = "docs/methods/daily.md#cdd_single_triangle"
+note = "Exact area between a piecewise linear day and the base; derived in the section."
+
+["hdd_double_triangle"]
+kind = "derived"
+method = "docs/methods/daily.md#hdd_double_triangle"
+note = "Exact area between a piecewise linear day and the base; derived in the section."
+
+["cdd_double_triangle"]
+kind = "derived"
+method = "docs/methods/daily.md#cdd_double_triangle"
+note = "Exact area between a piecewise linear day and the base; derived in the section."
+
+["hdd_met_office"]
+kind = "algorithm"
+method = "docs/methods/daily.md#hdd_met_office"
+note = "The four-case formulas are written as the code has them; no source was read."
+
+["cdd_met_office"]
+kind = "algorithm"
+method = "docs/methods/daily.md#cdd_met_office"
+note = "The four-case formulas are written as the code has them; no source was read."
+
+["power_law_fit"]
+kind = "published"
+method = "docs/methods/fit.md#power_law_fit"
+refs = [
+  { work = "kolsch2021", locator = "eq. 2 to 5, p. 3 (n and C)", read = "direct", role = "formula" },
+  { work = "cfr1065", locator = "eq. 1065.602-14 (r squared)", read = "direct", role = "formula" },
+]
+note = "n and C from Kolsch and Walker; r squared from 40 CFR 1065.602. ASTM E779 and ISO 9972 are no longer named as a source."
+
+["degree_day_regression"]
+kind = "derived"
+method = "docs/methods/fit.md#degree_day_regression"
+refs = [
+  { work = "fels1986", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Ordinary least squares, derived in the section."
+
+["variable_base_fit"]
+kind = "algorithm"
+method = "docs/methods/fit.md#variable_base_fit"
+refs = [
+  { work = "fels1986", locator = "missing", read = "none", role = "algorithm" },
+]
+note = "Grid search and golden-section refinement; the idea of a variable base is in Fels (1986), which was not read."
+
+["sherman_grimsrud_flow"]
+kind = "published"
+method = "docs/methods/infiltration.md#sherman_grimsrud_flow"
+refs = [
+  { work = "sherman1980", locator = "missing", read = "none", role = "formula" },
+]
+note = "Written from the module doc; the work was not read."
+
+["enhanced_flow"]
+kind = "published"
+method = "docs/methods/infiltration.md#enhanced_flow"
+note = "Written from the module doc; no source was read."
+
+["air_changes_per_hour"]
+kind = "definition"
+method = "docs/methods/infiltration.md#air_changes_per_hour"
+note = "Air changes per hour is the flow times 3600 over the volume."
+
+["ach_from_decay"]
+kind = "derived"
+method = "docs/methods/infiltration.md#ach_from_decay"
+note = "Derived from the tracer-gas mass balance in the section."
+
+["ach_from_decay_series"]
+kind = "derived"
+method = "docs/methods/infiltration.md#ach_from_decay_series"
+note = "Derived from the tracer-gas mass balance in the section."
+
+["ach_from_constant_injection"]
+kind = "derived"
+method = "docs/methods/infiltration.md#ach_from_constant_injection"
+note = "Derived from the tracer-gas mass balance in the section."
+
+["iso13790_5r1c_step_cn"]
+kind = "published"
+method = "docs/methods/iso13790.md#iso13790_5r1c_step_cn"
+note = "Only a paid standard names this method; closed by the owner's decision of 2026-12-25. The result does not change in this row."
+
+["iso13790_5r1c_step_exact"]
+kind = "published"
+method = "docs/methods/iso13790.md#iso13790_5r1c_step_exact"
+note = "Only a paid standard names this method; closed by the owner's decision of 2026-12-25. The result does not change in this row."
+
+["iso13790_5r1c_demand_cn"]
+kind = "published"
+method = "docs/methods/iso13790.md#iso13790_5r1c_demand_cn"
+note = "Only a paid standard names this method; closed by the owner's decision of 2026-12-25. The result does not change in this row."
+
+["iso13790_gain_split"]
+kind = "published"
+method = "docs/methods/iso13790.md#iso13790_gain_split"
+note = "Only a paid standard names this method; closed by the owner's decision of 2026-12-25. The result does not change in this row."
+
+["hdd_monthly_erbs"]
+kind = "published"
+method = "docs/methods/monthly.md#hdd_monthly_erbs"
+refs = [
+  { work = "erbs1983", locator = "missing", read = "none", role = "formula" },
+]
+note = "Erbs et al. (1983) was not read; a = 1.698 is from the code."
+
+["cdd_monthly_erbs"]
+kind = "published"
+method = "docs/methods/monthly.md#cdd_monthly_erbs"
+refs = [
+  { work = "erbs1983", locator = "missing", read = "none", role = "formula" },
+]
+note = "Erbs et al. (1983) was not read; a = 1.698 is from the code."
+
+["hdd_monthly_hitchin"]
+kind = "published"
+method = "docs/methods/monthly.md#hdd_monthly_hitchin"
+refs = [
+  { work = "hitchin1983", locator = "missing", read = "none", role = "formula" },
+]
+note = "The formula is published in Hitchin (1983), which was not read."
+
+["cdd_monthly_hitchin"]
+kind = "published"
+method = "docs/methods/monthly.md#cdd_monthly_hitchin"
+refs = [
+  { work = "hitchin1983", locator = "missing", read = "none", role = "formula" },
+]
+note = "The formula is published in Hitchin (1983), which was not read."
+
+["degree_days_hitchin_months"]
+kind = "published"
+method = "docs/methods/monthly.md#degree_days_hitchin_months"
+refs = [
+  { work = "hitchin1983", locator = "missing", read = "none", role = "formula" },
+]
+note = "The formula is published in Hitchin (1983), which was not read."
+
+["stack_pressure"]
+kind = "derived"
+method = "docs/methods/power_law.md#stack_pressure"
+note = "Hydrostatic difference with the ideal gas law."
+
+["wind_pressure"]
+kind = "definition"
+method = "docs/methods/power_law.md#wind_pressure"
+note = "Dynamic pressure with a pressure coefficient."
+
+["wind_speed_power_law"]
+kind = "definition"
+method = "docs/methods/power_law.md#wind_speed_power_law"
+note = "The power-law wind profile with a caller exponent."
+
+["wind_speed_log_law"]
+kind = "definition"
+method = "docs/methods/power_law.md#wind_speed_log_law"
+note = "The logarithmic wind profile with a roughness length."
+
+["wind_speed_site"]
+kind = "derived"
+method = "docs/methods/power_law.md#wind_speed_site"
+note = "Two power-law profiles joined at the top of the boundary layer."
+
+["wind_pressure_at_height"]
+kind = "derived"
+method = "docs/methods/power_law.md#wind_pressure_at_height"
+note = "wind_speed_power_law, then wind_pressure."
+
+["power_law_flow"]
+kind = "definition"
+method = "docs/methods/power_law.md#power_law_flow"
+note = "The power-law flow through an opening, with the sign of dp."
+
+["leakage_area"]
+kind = "derived"
+method = "docs/methods/power_law.md#leakage_area"
+note = "Orifice equation solved for the area."
+
+["superpose_flows"]
+kind = "published"
+method = "docs/methods/power_law.md#superpose_flows"
+refs = [
+  { work = "walker1998", locator = "missing", read = "none", role = "formula" },
+]
+note = "The formula is published in Walker and Wilson (1998), which was not read."
+
+["neutral_level"]
+kind = "derived"
+method = "docs/methods/power_law.md#neutral_level"
+note = "Bisection on the zero of the net flow."
+
+["stack_flows"]
+kind = "derived"
+method = "docs/methods/power_law.md#stack_flows"
+note = "Flows at the neutral level."
+
+["rc1_time_constant"]
+kind = "definition"
+method = "docs/methods/rc1.md#rc1_time_constant"
+note = "tau = r c."
+
+["rc1_steady"]
+kind = "derived"
+method = "docs/methods/rc1.md#rc1_steady"
+note = "Derived from the one-node equation in the section."
+
+["rc1_step"]
+kind = "derived"
+method = "docs/methods/rc1.md#rc1_step"
+note = "Derived from the one-node equation in the section."
+
+["rc1_heat_for_setpoint"]
+kind = "derived"
+method = "docs/methods/rc1.md#rc1_heat_for_setpoint"
+note = "Derived from the one-node equation in the section."
+
+["rc1_simulate"]
+kind = "derived"
+method = "docs/methods/rc1.md#rc1_simulate"
+note = "Derived from the one-node equation in the section."
+
+["rc1_heat_for_setpoints"]
+kind = "derived"
+method = "docs/methods/rc1.md#rc1_heat_for_setpoints"
+note = "Derived from the one-node equation in the section."
+
+["two_node_steady"]
+kind = "derived"
+method = "docs/methods/rc2.md#two_node_steady"
+note = "Derived from the two-node equations in the section."
+
+["two_node_time_constants"]
+kind = "derived"
+method = "docs/methods/rc2.md#two_node_time_constants"
+note = "Derived from the two-node equations in the section."
+
+["two_node_step"]
+kind = "derived"
+method = "docs/methods/rc2.md#two_node_step"
+note = "Derived from the two-node equations in the section."
+
+["two_node_simulate"]
+kind = "derived"
+method = "docs/methods/rc2.md#two_node_simulate"
+note = "Derived from the two-node equations in the section."
+
+["rc_network_steady"]
+kind = "derived"
+method = "docs/methods/rc_network.md#rc_network_steady"
+note = "Derived from the network equation in the section."
+
+["rc_network_time_constants"]
+kind = "derived"
+method = "docs/methods/rc_network.md#rc_network_time_constants"
+note = "Derived from the network equation in the section."
+
+["rc_network_step_exact"]
+kind = "derived"
+method = "docs/methods/rc_network.md#rc_network_step_exact"
+note = "Derived from the network equation in the section."
+
+["rc_network_step_cn"]
+kind = "derived"
+method = "docs/methods/rc_network.md#rc_network_step_cn"
+note = "Derived from the network equation in the section."
