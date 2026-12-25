@@ -369,7 +369,8 @@ is
       Surface : U.Real_Array (1 .. 7) := [others => 0.0];
       Mass    : U.Real_Array (1 .. 7) := [others => 0.0];
       Out_R   : Measured_Triple;
-      Values  : constant U.Real_Array (1 .. 7) := [Pi, Ps, Af, Am, At_V, Hw, Hs];
+      Values  : constant U.Real_Array (1 .. 7) :=
+        [Pi, Ps, Af, Am, At_V, Hw, Hs];
       Sd      : constant U.Real_Array (1 .. 7) :=
         [Phi_Int.Std_Dev, Phi_Sol.Std_Dev, Air_Fraction.Std_Dev,
          A_M.Std_Dev, A_T.Std_Dev, H_W.Std_Dev, H_Surface.Std_Dev];
