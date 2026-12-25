@@ -1,4 +1,5 @@
 with Ricemath_Energy_Basic.Notes;
+
 package body Ricemath_Energy_Basic.Generic_Infiltration
   with SPARK_Mode => Off  --  Float arithmetic is outside SPARK.
 is
@@ -244,8 +245,7 @@ is
    function Diff_Dev
      (S : U.Real_Array; Corr : U.Real_Array; N, I, J : Integer) return Real
    is
-      Var : Real :=
-        S (I) * S (I) + S (J) * S (J);
+      Var : Real := S (I) * S (I) + S (J) * S (J);
    begin
       if Corr'Length = N * N then
          Var :=
@@ -337,18 +337,23 @@ is
            [N_C0'Access, N_C1'Access, N_C_Out'Access, N_Dt'Access]);
       if R.Error.Kind = Ok then
          Concentration_Note
-           (R, C0.Value - C_Out.Value, Diff_Dev (Sd, Corr, 4, 1, 3), 1,
+           (R,
+            C0.Value - C_Out.Value,
+            Diff_Dev (Sd, Corr, 4, 1, 3),
+            1,
             N_C0'Access);
          Concentration_Note
-           (R, C1.Value - C_Out.Value, Diff_Dev (Sd, Corr, 4, 2, 3), 2,
+           (R,
+            C1.Value - C_Out.Value,
+            Diff_Dev (Sd, Corr, 4, 2, 3),
+            2,
             N_C1'Access);
       end if;
       return R;
    end Ach_From_Decay;
 
    function Ach_From_Constant_Injection
-     (Rate, Conc, C_Out, Volume : U.Measured;
-      Corr                      : U.Real_Array := U.No_Corr)
+     (Rate, Conc, C_Out, Volume : U.Measured; Corr : U.Real_Array := U.No_Corr)
       return U.Measured_Result
    is
       Plain : constant Result :=
@@ -378,7 +383,10 @@ is
            [N_Rate'Access, N_Conc'Access, N_C_Out'Access, N_Volume'Access]);
       if R.Error.Kind = Ok then
          Concentration_Note
-           (R, Conc.Value - C_Out.Value, Diff_Dev (Sd, Corr, 4, 2, 3), 2,
+           (R,
+            Conc.Value - C_Out.Value,
+            Diff_Dev (Sd, Corr, 4, 2, 3),
+            2,
             N_Conc'Access);
       end if;
       return R;

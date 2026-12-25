@@ -56,7 +56,6 @@ is
       return U.Measured_Result;
 
    function Ach_From_Constant_Injection
-     (Rate, Conc, C_Out, Volume : U.Measured;
-      Corr                      : U.Real_Array := U.No_Corr)
+     (Rate, Conc, C_Out, Volume : U.Measured; Corr : U.Real_Array := U.No_Corr)
       return U.Measured_Result;
 end Ricemath_Energy_Basic.Generic_Infiltration;
