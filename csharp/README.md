@@ -136,6 +136,33 @@ End Module
 
 Output: `18`.
 
+## Numbers with an uncertainty
+
+Plain calls do not change: same signature, same result bits, no new argument and no new package.
+
+To go from the plain call to the uncertain call, give each input as one `Measured` (value, `StdDev`) in the order of the plain call. `Measured.Exact(x)` is an exact input. The `Value` of the result has the same bits as the plain result.
+
+```csharp
+double plain = EnergyBasic.HddMean(5.0, 15.0, 18.0);
+MeasuredResult result = EnergyBasic.HddMean(new Measured(5.0, 0.5), new Measured(15.0, 0.5), new Measured(18.0, 0.5));
+Console.WriteLine(result);           // value +/- std_dev, then any warnings
+double[] gradient = result.Gradient.ToArray(); // one partial derivative for each input
+```
+
+When an input plus or minus two standard deviations leaves its range, or the call is near a corner, you get the full result and a warning that names the input. A warning is in `Warnings` and in `ToString`. An output that is unavailable has `IsAvailable` false and a `UnavailableReason`, and to read its `Value` throws `EnergyBasicException`. A `StdDev` that is negative, infinite or NaN throws `EnergyBasicException` with the kind `InvalidStdDev` and the field `std_dev`.
+
+For correlated inputs call the method with the ending `Propagate`, for example `HddMeanPropagate(values, stdDevs, correlation)`. It takes spans and a row-major correlation matrix.
+
+<!-- output of the example -->
+```text
+plain: 8
+uncertain: 8 +/- 0.6123724356957945
+near a corner: 0 +/- 0.6123724356957945 (warning: near_limit: base)
+error: InvalidStdDev (std_dev)
+```
+
+The gate runs these calls and compares the output with the block above.
+
 ## Release notes
 
 - 0.1.2: the first C# binding. It has a method for each function of the C library, in double and single precision.
