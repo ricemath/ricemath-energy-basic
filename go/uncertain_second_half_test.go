@@ -43,7 +43,9 @@ func remainingCases() []remainingCase {
 			m(func(a ...Measured[float64]) (Result[float64], error) { return WindPressureU(a[0], a[1], a[2]) }), WindPressurePropagate[float64]},
 		{"wind_speed_power_law", []float64{5, 10, 20, 0.2},
 			func(v []float64) (float64, error) { return WindSpeedPowerLaw(v[0], v[1], v[2], v[3]) },
-			m(func(a ...Measured[float64]) (Result[float64], error) { return WindSpeedPowerLawU(a[0], a[1], a[2], a[3]) }), WindSpeedPowerLawPropagate[float64]},
+			m(func(a ...Measured[float64]) (Result[float64], error) {
+				return WindSpeedPowerLawU(a[0], a[1], a[2], a[3])
+			}), WindSpeedPowerLawPropagate[float64]},
 		{"wind_speed_log_law", []float64{5, 10, 20, 0.1},
 			func(v []float64) (float64, error) { return WindSpeedLogLaw(v[0], v[1], v[2], v[3]) },
 			m(func(a ...Measured[float64]) (Result[float64], error) { return WindSpeedLogLawU(a[0], a[1], a[2], a[3]) }), WindSpeedLogLawPropagate[float64]},
@@ -66,7 +68,9 @@ func remainingCases() []remainingCase {
 			m(func(a ...Measured[float64]) (Result[float64], error) { return PowerLawFlowU(a[0], a[1], a[2]) }), PowerLawFlowPropagate[float64]},
 		{"leakage_area", []float64{0.01, 0.65, 4, 1.2, 0.6},
 			func(v []float64) (float64, error) { return LeakageArea(v[0], v[1], v[2], v[3], v[4]) },
-			m(func(a ...Measured[float64]) (Result[float64], error) { return LeakageAreaU(a[0], a[1], a[2], a[3], a[4]) }), LeakageAreaPropagate[float64]},
+			m(func(a ...Measured[float64]) (Result[float64], error) {
+				return LeakageAreaU(a[0], a[1], a[2], a[3], a[4])
+			}), LeakageAreaPropagate[float64]},
 		{"superpose_flows", []float64{0.02, 0.03, 0.65, 0.1},
 			func(v []float64) (float64, error) { return SuperposeFlows(v[0], v[1], v[2], v[3]) },
 			m(func(a ...Measured[float64]) (Result[float64], error) { return SuperposeFlowsU(a[0], a[1], a[2], a[3]) }), SuperposeFlowsPropagate[float64]},
@@ -183,7 +187,7 @@ func TestRemainingSeamAndNearLimit(t *testing.T) {
 		t.Errorf("n = 1 line: %v", err)
 	}
 	// An exact input with no finite slope is refused only by the full gradient form.
-	if _, err := ShermanGrimsrudFlowU(Exact(0.0), Exact(0.0), Exact(0.0), Measured[float64]{Value: 0, StdDev: 0.1}, Exact(0.0)); err == nil {
+	if _, err := ShermanGrimsrudFlowU(Exact(1.0), Exact(1.0), Exact(0.0), Measured[float64]{Value: 0, StdDev: 0.1}, Exact(1.0)); err == nil {
 		t.Error("zero radicand with a deviation on c_stack accepted")
 	}
 	// Plain errors pass through unchanged.
