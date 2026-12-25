@@ -105,6 +105,28 @@ sub arguments {
         }
         return ( \%net, @args );
     }
+    if ( $name =~ m{\Aiso13790_5r1c_}xms ) {
+        my @b = splice @args, 0, 6;
+        my ( $dt, $mass ) = splice @args, 0, 2;
+        my @i = splice @args, 0, 5;
+        my %building;
+        @building{qw(h_ve h_is h_w h_ms h_em c_m)} = @b;
+        my %input;
+        @input{qw(t_sup t_ext phi_air phi_surface phi_mass)} = @i;
+        return ( \%building, $dt, $mass, \%input, @args );
+    }
+    if ( $name =~ m{\Arc_network_}xms ) {
+        my $n   = int shift @args;
+        my $cap = [ splice @args, 0, $n ];
+        my $go  = [ splice @args, 0, $n ];
+        my $g   = [ map { [ splice @args, 0, $n ] } 1 .. $n ];
+        return ( $cap, $go, $g ) if $name =~ m{time_constants}xms;
+        return ( $cap, $go, $g, $args[0], [ @args[ 1 .. $n ] ] ) if $name =~ m{steady}xms;
+        my ($dt)    = splice @args, 0, 1;
+        my $state   = [ splice @args, 0, $n ];
+        my ($t_out) = splice @args, 0, 1;
+        return ( $cap, $go, $g, $dt, $state, $t_out, [ splice @args, 0, $n ] );
+    }
     if ( $name eq 'power_law_fit' ) {
         my ( $dp_len, $q_len ) = splice @args, 0, 2;
         croak 'Malformed fit lengths' if @args != $dp_len + $q_len;
@@ -150,9 +172,10 @@ sub replay_row {
         my @values
             = ref $result eq 'HASH'
             ? @{$result}{
-              $name eq 'variable_base_fit'     ? qw(base intercept slope r_squared)
-            : $name eq 'degree_day_regression' ? qw(intercept slope r_squared)
-            :                                    qw(c n r_squared)
+              $name eq 'variable_base_fit'            ? qw(base intercept slope r_squared)
+            : $name eq 'degree_day_regression'        ? qw(intercept slope r_squared)
+            : $name =~ m{\Aiso13790_5r1c_(?:step)}xms ? qw(mass_end mass_mean surface air)
+            :                                           qw(c n r_squared)
             }
             : ref $result eq 'ARRAY' ? @{$result}
             :                          ($result);

@@ -31,6 +31,11 @@ print(degree_day_sum(days, 15.5, "heating", "mean"))
 # The highest temperature cannot be below the lowest one.
 problem <- tryCatch(hdd_mean(12, 2, 15.5), energybasic_error = function(e) e)
 cat(conditionMessage(problem), "\n")
+
+# Two rooms in a network: steady node temperatures, then the gain split of the 5R1C model.
+g <- matrix(c(0, 500, 500, 0), 2)
+print(rc_network_steady(c(1e6, 1e7), c(100, 20), g, -5, c(900, 50)))
+print(iso13790_gain_split(100, 0, 0.5, 1, 4, 0, 8))
 ```
 
 The output is:
@@ -40,6 +45,9 @@ The output is:
 [1] 8.5
 [1] 26
 invalid_input (t_max): must be at least t_min 
+[1] 2.951613 2.741935
+    air surface    mass 
+   50.0    37.5    12.5 
 ```
 
 ## Uncertain inputs
@@ -89,6 +97,7 @@ R itself also stops you, with a plain error, when an input is not a number.
 - Some lists have a fixed shape. `days` and `months` are matrices with 2 columns, and `leaks`
   is a matrix with 3 columns.
 - `net` is a named list or vector with `c_air` and `c_mass` (heat capacities) and `g_air_out`, `g_air_mass` and `g_mass_out` (heat flow per degree).
+- Results of the 5R1C step functions are named lists; the network functions give a vector.
 - `energybasic_version()` gives the version of the C library.
 
 ## Functions
@@ -540,6 +549,70 @@ R itself also stops you, with a plain error, when an input is not a number.
 **Inputs:** `t_mean`, `base`, `k` (spread factor of the formula, per degree) and `days` (days in the month). All temperatures are in one temperature unit.
 
 **Result:** Degree days.
+
+### iso13790_5r1c_step_cn
+
+**In plain words:** Moves the 5R1C building model of ISO 13790 forward by one Crank-Nicolson step.
+
+**Inputs:** `building`, `dt`, `mass`, `input`. `building` is a named list or vector with `h_ve`, `h_is`, `h_w`, `h_ms`, `h_em` (W/K) and `c_m` (J/K). `input` has `t_sup`, `t_ext` (temperatures), `phi_air`, `phi_surface` and `phi_mass` (W). `dt` is the step in seconds, `mass` is the mass node temperature at the start.
+
+**Result:** A list with `mass_end`, `mass_mean`, `surface` and `air` (temperatures).
+
+### iso13790_5r1c_step_exact
+
+**In plain words:** Moves the 5R1C building model forward by one step, with the exact solution of the mass node equation.
+
+**Inputs:** `building`, `dt`, `mass`, `input`. `building` is a named list or vector with `h_ve`, `h_is`, `h_w`, `h_ms`, `h_em` (W/K) and `c_m` (J/K). `input` has `t_sup`, `t_ext` (temperatures), `phi_air`, `phi_surface` and `phi_mass` (W). `dt` is the step in seconds, `mass` is the mass node temperature at the start.
+
+**Result:** A list with `mass_end`, `mass_mean`, `surface` and `air` (temperatures).
+
+### iso13790_5r1c_demand_cn
+
+**In plain words:** Gives the heat flow that holds the air at `set_air` over one Crank-Nicolson step of the 5R1C model.
+
+**Inputs:** `building`, `dt`, `mass`, `input`, `set_air`. `building` is a named list or vector with `h_ve`, `h_is`, `h_w`, `h_ms`, `h_em` (W/K) and `c_m` (J/K). `input` has `t_sup`, `t_ext` (temperatures), `phi_air`, `phi_surface` and `phi_mass` (W). `set_air` is the air temperature to hold.
+
+**Result:** Heat flow in watts.
+
+### iso13790_gain_split
+
+**In plain words:** Splits internal and solar gains into the air, surface and mass shares.
+
+**Inputs:** `phi_int`, `phi_sol` (heat flows, W), `air_fraction` (0 to 1), `a_m`, `a_t` (areas, m2), `h_w` (W/K) and `h_surface` (W/(m2 K)).
+
+**Result:** A named vector with `air`, `surface` and `mass` (W).
+
+### rc_network_steady
+
+**In plain words:** Gives the steady node temperatures of an N-node network.
+
+**Inputs:** `capacitance`, `g_out`, `g`, `t_out` and `heat`. `capacitance` (J/K), `g_out` (W/K) and `heat` (W) have one value for each node; `g` (W/K) is a symmetric square matrix with a zero diagonal.
+
+**Result:** A vector with one temperature for each node.
+
+### rc_network_time_constants
+
+**In plain words:** Gives the time constants of an N-node network.
+
+**Inputs:** `capacitance`, `g_out` and `g`. `capacitance` (J/K), `g_out` (W/K) and `heat` (W) have one value for each node; `g` (W/K) is a symmetric square matrix with a zero diagonal.
+
+**Result:** A vector with the time constants in seconds.
+
+### rc_network_step_exact
+
+**In plain words:** Moves an N-node network forward by one step, exactly.
+
+**Inputs:** `capacitance`, `g_out`, `g`, `dt` (seconds), `state`, `t_out` and `heat`. `capacitance` (J/K), `g_out` (W/K) and `heat` (W) have one value for each node; `g` (W/K) is a symmetric square matrix with a zero diagonal.
+
+**Result:** A vector with the node temperatures after the step.
+
+### rc_network_step_cn
+
+**In plain words:** Moves an N-node network forward by one Crank-Nicolson step.
+
+**Inputs:** `capacitance`, `g_out`, `g`, `dt` (seconds), `state`, `t_out` and `heat`. `capacitance` (J/K), `g_out` (W/K) and `heat` (W) have one value for each node; `g` (W/K) is a symmetric square matrix with a zero diagonal.
+
+**Result:** A vector with the node temperatures after the step.
 
 ### wind_speed_power_law
 

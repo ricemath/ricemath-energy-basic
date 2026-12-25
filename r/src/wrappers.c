@@ -232,7 +232,7 @@ static SEXP R_two_node_steady(SEXP s_net, SEXP s_t_out, SEXP s_q_air, SEXP s_q_m
     double t_out = (double)scalar(s_t_out, "t_out");
     double q_air = (double)scalar(s_q_air, "q_air");
     double q_mass = (double)scalar(s_q_mass, "q_mass");
-    double out[2] = {0, 0};
+    double out[2] = {0};
     int32_t status = rm_energybasic_two_node_steady(&net, t_out, q_air, q_mass, out, &detail);
     if (status != 0) {
         UNPROTECT(protected_count);
@@ -256,7 +256,7 @@ static SEXP R_two_node_steady_f32(SEXP s_net, SEXP s_t_out, SEXP s_q_air, SEXP s
     float t_out = (float)scalar(s_t_out, "t_out");
     float q_air = (float)scalar(s_q_air, "q_air");
     float q_mass = (float)scalar(s_q_mass, "q_mass");
-    float out[2] = {0, 0};
+    float out[2] = {0};
     int32_t status = rm_energybasic_two_node_steady_f32(&net, t_out, q_air, q_mass, out, &detail);
     if (status != 0) {
         UNPROTECT(protected_count);
@@ -277,7 +277,7 @@ static SEXP R_two_node_time_constants(SEXP s_net)
     protected_count++;
     if (XLENGTH(v_net) != 5) Rf_error("net must have 5 values");
     rm_energybasic_two_node net = {(double)REAL(v_net)[0], (double)REAL(v_net)[1], (double)REAL(v_net)[2], (double)REAL(v_net)[3], (double)REAL(v_net)[4]};
-    double out[2] = {0, 0};
+    double out[2] = {0};
     int32_t status = rm_energybasic_two_node_time_constants(&net, out, &detail);
     if (status != 0) {
         UNPROTECT(protected_count);
@@ -298,7 +298,7 @@ static SEXP R_two_node_time_constants_f32(SEXP s_net)
     protected_count++;
     if (XLENGTH(v_net) != 5) Rf_error("net must have 5 values");
     rm_energybasic_two_node_f32 net = {(float)REAL(v_net)[0], (float)REAL(v_net)[1], (float)REAL(v_net)[2], (float)REAL(v_net)[3], (float)REAL(v_net)[4]};
-    float out[2] = {0, 0};
+    float out[2] = {0};
     int32_t status = rm_energybasic_two_node_time_constants_f32(&net, out, &detail);
     if (status != 0) {
         UNPROTECT(protected_count);
@@ -327,7 +327,7 @@ static SEXP R_two_node_step(SEXP s_net, SEXP s_dt, SEXP s_state, SEXP s_t_out, S
     double t_out = (double)scalar(s_t_out, "t_out");
     double q_air = (double)scalar(s_q_air, "q_air");
     double q_mass = (double)scalar(s_q_mass, "q_mass");
-    double out[2] = {0, 0};
+    double out[2] = {0};
     int32_t status = rm_energybasic_two_node_step(&net, dt, state, t_out, q_air, q_mass, out, &detail);
     if (status != 0) {
         UNPROTECT(protected_count);
@@ -356,7 +356,7 @@ static SEXP R_two_node_step_f32(SEXP s_net, SEXP s_dt, SEXP s_state, SEXP s_t_ou
     float t_out = (float)scalar(s_t_out, "t_out");
     float q_air = (float)scalar(s_q_air, "q_air");
     float q_mass = (float)scalar(s_q_mass, "q_mass");
-    float out[2] = {0, 0};
+    float out[2] = {0};
     int32_t status = rm_energybasic_two_node_step_f32(&net, dt, state, t_out, q_air, q_mass, out, &detail);
     if (status != 0) {
         UNPROTECT(protected_count);
@@ -2091,6 +2091,486 @@ static SEXP R_cdd_monthly_hitchin_f32(SEXP s_t_mean, SEXP s_base, SEXP s_k, SEXP
     return result;
 }
 
+static SEXP R_iso13790_5r1c_step_cn(SEXP s_building, SEXP s_dt, SEXP s_mass, SEXP s_input)
+{
+    rm_energybasic_error_detail detail = {0};
+    int protected_count = 0;
+    SEXP v_building = PROTECT(numbers(s_building, "building"));
+    protected_count++;
+    if (XLENGTH(v_building) != 6) Rf_error("building must have 6 values");
+    rm_energybasic_five_r_one_c building = {(double)REAL(v_building)[0], (double)REAL(v_building)[1], (double)REAL(v_building)[2], (double)REAL(v_building)[3], (double)REAL(v_building)[4], (double)REAL(v_building)[5]};
+    double dt = (double)scalar(s_dt, "dt");
+    double mass = (double)scalar(s_mass, "mass");
+    SEXP v_input = PROTECT(numbers(s_input, "input"));
+    protected_count++;
+    if (XLENGTH(v_input) != 5) Rf_error("input must have 5 values");
+    rm_energybasic_five_r_one_c_input input = {(double)REAL(v_input)[0], (double)REAL(v_input)[1], (double)REAL(v_input)[2], (double)REAL(v_input)[3], (double)REAL(v_input)[4]};
+    rm_energybasic_five_r_one_c_state out = {0, 0, 0, 0};
+    int32_t status = rm_energybasic_iso13790_5r1c_step_cn(&building, dt, mass, &input, &out, &detail);
+    if (status != 0) {
+        UNPROTECT(protected_count);
+        return failure(status, &detail);
+    }
+    SEXP result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)(1 + 1 + 1 + 1)));
+    double *to = REAL(result);
+    *to++ = (double)out.mass_end;
+    *to++ = (double)out.mass_mean;
+    *to++ = (double)out.surface;
+    *to++ = (double)out.air;
+    UNPROTECT(protected_count + 1);
+    return result;
+}
+
+static SEXP R_iso13790_5r1c_step_cn_f32(SEXP s_building, SEXP s_dt, SEXP s_mass, SEXP s_input)
+{
+    rm_energybasic_error_detail detail = {0};
+    int protected_count = 0;
+    SEXP v_building = PROTECT(numbers(s_building, "building"));
+    protected_count++;
+    if (XLENGTH(v_building) != 6) Rf_error("building must have 6 values");
+    rm_energybasic_five_r_one_c_f32 building = {(float)REAL(v_building)[0], (float)REAL(v_building)[1], (float)REAL(v_building)[2], (float)REAL(v_building)[3], (float)REAL(v_building)[4], (float)REAL(v_building)[5]};
+    float dt = (float)scalar(s_dt, "dt");
+    float mass = (float)scalar(s_mass, "mass");
+    SEXP v_input = PROTECT(numbers(s_input, "input"));
+    protected_count++;
+    if (XLENGTH(v_input) != 5) Rf_error("input must have 5 values");
+    rm_energybasic_five_r_one_c_input_f32 input = {(float)REAL(v_input)[0], (float)REAL(v_input)[1], (float)REAL(v_input)[2], (float)REAL(v_input)[3], (float)REAL(v_input)[4]};
+    rm_energybasic_five_r_one_c_state_f32 out = {0, 0, 0, 0};
+    int32_t status = rm_energybasic_iso13790_5r1c_step_cn_f32(&building, dt, mass, &input, &out, &detail);
+    if (status != 0) {
+        UNPROTECT(protected_count);
+        return failure(status, &detail);
+    }
+    SEXP result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)(1 + 1 + 1 + 1)));
+    double *to = REAL(result);
+    *to++ = (double)out.mass_end;
+    *to++ = (double)out.mass_mean;
+    *to++ = (double)out.surface;
+    *to++ = (double)out.air;
+    UNPROTECT(protected_count + 1);
+    return result;
+}
+
+static SEXP R_iso13790_5r1c_step_exact(SEXP s_building, SEXP s_dt, SEXP s_mass, SEXP s_input)
+{
+    rm_energybasic_error_detail detail = {0};
+    int protected_count = 0;
+    SEXP v_building = PROTECT(numbers(s_building, "building"));
+    protected_count++;
+    if (XLENGTH(v_building) != 6) Rf_error("building must have 6 values");
+    rm_energybasic_five_r_one_c building = {(double)REAL(v_building)[0], (double)REAL(v_building)[1], (double)REAL(v_building)[2], (double)REAL(v_building)[3], (double)REAL(v_building)[4], (double)REAL(v_building)[5]};
+    double dt = (double)scalar(s_dt, "dt");
+    double mass = (double)scalar(s_mass, "mass");
+    SEXP v_input = PROTECT(numbers(s_input, "input"));
+    protected_count++;
+    if (XLENGTH(v_input) != 5) Rf_error("input must have 5 values");
+    rm_energybasic_five_r_one_c_input input = {(double)REAL(v_input)[0], (double)REAL(v_input)[1], (double)REAL(v_input)[2], (double)REAL(v_input)[3], (double)REAL(v_input)[4]};
+    rm_energybasic_five_r_one_c_state out = {0, 0, 0, 0};
+    int32_t status = rm_energybasic_iso13790_5r1c_step_exact(&building, dt, mass, &input, &out, &detail);
+    if (status != 0) {
+        UNPROTECT(protected_count);
+        return failure(status, &detail);
+    }
+    SEXP result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)(1 + 1 + 1 + 1)));
+    double *to = REAL(result);
+    *to++ = (double)out.mass_end;
+    *to++ = (double)out.mass_mean;
+    *to++ = (double)out.surface;
+    *to++ = (double)out.air;
+    UNPROTECT(protected_count + 1);
+    return result;
+}
+
+static SEXP R_iso13790_5r1c_step_exact_f32(SEXP s_building, SEXP s_dt, SEXP s_mass, SEXP s_input)
+{
+    rm_energybasic_error_detail detail = {0};
+    int protected_count = 0;
+    SEXP v_building = PROTECT(numbers(s_building, "building"));
+    protected_count++;
+    if (XLENGTH(v_building) != 6) Rf_error("building must have 6 values");
+    rm_energybasic_five_r_one_c_f32 building = {(float)REAL(v_building)[0], (float)REAL(v_building)[1], (float)REAL(v_building)[2], (float)REAL(v_building)[3], (float)REAL(v_building)[4], (float)REAL(v_building)[5]};
+    float dt = (float)scalar(s_dt, "dt");
+    float mass = (float)scalar(s_mass, "mass");
+    SEXP v_input = PROTECT(numbers(s_input, "input"));
+    protected_count++;
+    if (XLENGTH(v_input) != 5) Rf_error("input must have 5 values");
+    rm_energybasic_five_r_one_c_input_f32 input = {(float)REAL(v_input)[0], (float)REAL(v_input)[1], (float)REAL(v_input)[2], (float)REAL(v_input)[3], (float)REAL(v_input)[4]};
+    rm_energybasic_five_r_one_c_state_f32 out = {0, 0, 0, 0};
+    int32_t status = rm_energybasic_iso13790_5r1c_step_exact_f32(&building, dt, mass, &input, &out, &detail);
+    if (status != 0) {
+        UNPROTECT(protected_count);
+        return failure(status, &detail);
+    }
+    SEXP result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)(1 + 1 + 1 + 1)));
+    double *to = REAL(result);
+    *to++ = (double)out.mass_end;
+    *to++ = (double)out.mass_mean;
+    *to++ = (double)out.surface;
+    *to++ = (double)out.air;
+    UNPROTECT(protected_count + 1);
+    return result;
+}
+
+static SEXP R_iso13790_5r1c_demand_cn(SEXP s_building, SEXP s_dt, SEXP s_mass, SEXP s_input, SEXP s_set_air)
+{
+    rm_energybasic_error_detail detail = {0};
+    int protected_count = 0;
+    SEXP v_building = PROTECT(numbers(s_building, "building"));
+    protected_count++;
+    if (XLENGTH(v_building) != 6) Rf_error("building must have 6 values");
+    rm_energybasic_five_r_one_c building = {(double)REAL(v_building)[0], (double)REAL(v_building)[1], (double)REAL(v_building)[2], (double)REAL(v_building)[3], (double)REAL(v_building)[4], (double)REAL(v_building)[5]};
+    double dt = (double)scalar(s_dt, "dt");
+    double mass = (double)scalar(s_mass, "mass");
+    SEXP v_input = PROTECT(numbers(s_input, "input"));
+    protected_count++;
+    if (XLENGTH(v_input) != 5) Rf_error("input must have 5 values");
+    rm_energybasic_five_r_one_c_input input = {(double)REAL(v_input)[0], (double)REAL(v_input)[1], (double)REAL(v_input)[2], (double)REAL(v_input)[3], (double)REAL(v_input)[4]};
+    double set_air = (double)scalar(s_set_air, "set_air");
+    double out = 0;
+    int32_t status = rm_energybasic_iso13790_5r1c_demand_cn(&building, dt, mass, &input, set_air, &out, &detail);
+    if (status != 0) {
+        UNPROTECT(protected_count);
+        return failure(status, &detail);
+    }
+    SEXP result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)(1)));
+    double *to = REAL(result);
+    *to++ = (double)out;
+    UNPROTECT(protected_count + 1);
+    return result;
+}
+
+static SEXP R_iso13790_5r1c_demand_cn_f32(SEXP s_building, SEXP s_dt, SEXP s_mass, SEXP s_input, SEXP s_set_air)
+{
+    rm_energybasic_error_detail detail = {0};
+    int protected_count = 0;
+    SEXP v_building = PROTECT(numbers(s_building, "building"));
+    protected_count++;
+    if (XLENGTH(v_building) != 6) Rf_error("building must have 6 values");
+    rm_energybasic_five_r_one_c_f32 building = {(float)REAL(v_building)[0], (float)REAL(v_building)[1], (float)REAL(v_building)[2], (float)REAL(v_building)[3], (float)REAL(v_building)[4], (float)REAL(v_building)[5]};
+    float dt = (float)scalar(s_dt, "dt");
+    float mass = (float)scalar(s_mass, "mass");
+    SEXP v_input = PROTECT(numbers(s_input, "input"));
+    protected_count++;
+    if (XLENGTH(v_input) != 5) Rf_error("input must have 5 values");
+    rm_energybasic_five_r_one_c_input_f32 input = {(float)REAL(v_input)[0], (float)REAL(v_input)[1], (float)REAL(v_input)[2], (float)REAL(v_input)[3], (float)REAL(v_input)[4]};
+    float set_air = (float)scalar(s_set_air, "set_air");
+    float out = 0;
+    int32_t status = rm_energybasic_iso13790_5r1c_demand_cn_f32(&building, dt, mass, &input, set_air, &out, &detail);
+    if (status != 0) {
+        UNPROTECT(protected_count);
+        return failure(status, &detail);
+    }
+    SEXP result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)(1)));
+    double *to = REAL(result);
+    *to++ = (double)out;
+    UNPROTECT(protected_count + 1);
+    return result;
+}
+
+static SEXP R_iso13790_gain_split(SEXP s_phi_int, SEXP s_phi_sol, SEXP s_air_fraction, SEXP s_a_m, SEXP s_a_t, SEXP s_h_w, SEXP s_h_surface)
+{
+    rm_energybasic_error_detail detail = {0};
+    int protected_count = 0;
+    double phi_int = (double)scalar(s_phi_int, "phi_int");
+    double phi_sol = (double)scalar(s_phi_sol, "phi_sol");
+    double air_fraction = (double)scalar(s_air_fraction, "air_fraction");
+    double a_m = (double)scalar(s_a_m, "a_m");
+    double a_t = (double)scalar(s_a_t, "a_t");
+    double h_w = (double)scalar(s_h_w, "h_w");
+    double h_surface = (double)scalar(s_h_surface, "h_surface");
+    double out[3] = {0};
+    int32_t status = rm_energybasic_iso13790_gain_split(phi_int, phi_sol, air_fraction, a_m, a_t, h_w, h_surface, out, &detail);
+    if (status != 0) {
+        UNPROTECT(protected_count);
+        return failure(status, &detail);
+    }
+    SEXP result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)(3)));
+    double *to = REAL(result);
+    for (size_t i = 0; i < 3; i++) *to++ = (double)out[i];
+    UNPROTECT(protected_count + 1);
+    return result;
+}
+
+static SEXP R_iso13790_gain_split_f32(SEXP s_phi_int, SEXP s_phi_sol, SEXP s_air_fraction, SEXP s_a_m, SEXP s_a_t, SEXP s_h_w, SEXP s_h_surface)
+{
+    rm_energybasic_error_detail detail = {0};
+    int protected_count = 0;
+    float phi_int = (float)scalar(s_phi_int, "phi_int");
+    float phi_sol = (float)scalar(s_phi_sol, "phi_sol");
+    float air_fraction = (float)scalar(s_air_fraction, "air_fraction");
+    float a_m = (float)scalar(s_a_m, "a_m");
+    float a_t = (float)scalar(s_a_t, "a_t");
+    float h_w = (float)scalar(s_h_w, "h_w");
+    float h_surface = (float)scalar(s_h_surface, "h_surface");
+    float out[3] = {0};
+    int32_t status = rm_energybasic_iso13790_gain_split_f32(phi_int, phi_sol, air_fraction, a_m, a_t, h_w, h_surface, out, &detail);
+    if (status != 0) {
+        UNPROTECT(protected_count);
+        return failure(status, &detail);
+    }
+    SEXP result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)(3)));
+    double *to = REAL(result);
+    for (size_t i = 0; i < 3; i++) *to++ = (double)out[i];
+    UNPROTECT(protected_count + 1);
+    return result;
+}
+
+static SEXP R_rc_network_steady(SEXP s_capacitance, SEXP s_g_out, SEXP s_g, SEXP s_t_out, SEXP s_heat)
+{
+    rm_energybasic_error_detail detail = {0};
+    int protected_count = 0;
+    SEXP v_capacitance = PROTECT(numbers(s_capacitance, "capacitance"));
+    protected_count++;
+    SEXP v_g_out = PROTECT(numbers(s_g_out, "g_out"));
+    protected_count++;
+    SEXP v_g = PROTECT(numbers(s_g, "g"));
+    protected_count++;
+    SEXP v_heat = PROTECT(numbers(s_heat, "heat"));
+    protected_count++;
+    size_t n = (size_t)XLENGTH(v_capacitance);
+    if ((size_t)XLENGTH(v_capacitance) != n) Rf_error("capacitance has the wrong length");
+    if ((size_t)XLENGTH(v_g_out) != n) Rf_error("g_out has the wrong length");
+    if ((size_t)XLENGTH(v_g) != n * n) Rf_error("g has the wrong length");
+    if ((size_t)XLENGTH(v_heat) != n) Rf_error("heat has the wrong length");
+    double t_out = (double)scalar(s_t_out, "t_out");
+    double *out = (double *)R_alloc(n + 1, sizeof(double));
+    int32_t status = rm_energybasic_rc_network_steady(n, REAL(v_capacitance), REAL(v_g_out), REAL(v_g), t_out, REAL(v_heat), out, &detail);
+    if (status != 0) {
+        UNPROTECT(protected_count);
+        return failure(status, &detail);
+    }
+    SEXP result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)(n)));
+    double *to = REAL(result);
+    for (size_t i = 0; i < n; i++) *to++ = (double)out[i];
+    UNPROTECT(protected_count + 1);
+    return result;
+}
+
+static SEXP R_rc_network_steady_f32(SEXP s_capacitance, SEXP s_g_out, SEXP s_g, SEXP s_t_out, SEXP s_heat)
+{
+    rm_energybasic_error_detail detail = {0};
+    int protected_count = 0;
+    SEXP v_capacitance = PROTECT(numbers(s_capacitance, "capacitance"));
+    protected_count++;
+    SEXP v_g_out = PROTECT(numbers(s_g_out, "g_out"));
+    protected_count++;
+    SEXP v_g = PROTECT(numbers(s_g, "g"));
+    protected_count++;
+    SEXP v_heat = PROTECT(numbers(s_heat, "heat"));
+    protected_count++;
+    size_t n = (size_t)XLENGTH(v_capacitance);
+    if ((size_t)XLENGTH(v_capacitance) != n) Rf_error("capacitance has the wrong length");
+    if ((size_t)XLENGTH(v_g_out) != n) Rf_error("g_out has the wrong length");
+    if ((size_t)XLENGTH(v_g) != n * n) Rf_error("g has the wrong length");
+    if ((size_t)XLENGTH(v_heat) != n) Rf_error("heat has the wrong length");
+    float t_out = (float)scalar(s_t_out, "t_out");
+    float *out = (float *)R_alloc(n + 1, sizeof(float));
+    int32_t status = rm_energybasic_rc_network_steady_f32(n, copy_float(v_capacitance), copy_float(v_g_out), copy_float(v_g), t_out, copy_float(v_heat), out, &detail);
+    if (status != 0) {
+        UNPROTECT(protected_count);
+        return failure(status, &detail);
+    }
+    SEXP result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)(n)));
+    double *to = REAL(result);
+    for (size_t i = 0; i < n; i++) *to++ = (double)out[i];
+    UNPROTECT(protected_count + 1);
+    return result;
+}
+
+static SEXP R_rc_network_time_constants(SEXP s_capacitance, SEXP s_g_out, SEXP s_g)
+{
+    rm_energybasic_error_detail detail = {0};
+    int protected_count = 0;
+    SEXP v_capacitance = PROTECT(numbers(s_capacitance, "capacitance"));
+    protected_count++;
+    SEXP v_g_out = PROTECT(numbers(s_g_out, "g_out"));
+    protected_count++;
+    SEXP v_g = PROTECT(numbers(s_g, "g"));
+    protected_count++;
+    size_t n = (size_t)XLENGTH(v_capacitance);
+    if ((size_t)XLENGTH(v_capacitance) != n) Rf_error("capacitance has the wrong length");
+    if ((size_t)XLENGTH(v_g_out) != n) Rf_error("g_out has the wrong length");
+    if ((size_t)XLENGTH(v_g) != n * n) Rf_error("g has the wrong length");
+    double *out = (double *)R_alloc(n + 1, sizeof(double));
+    int32_t status = rm_energybasic_rc_network_time_constants(n, REAL(v_capacitance), REAL(v_g_out), REAL(v_g), out, &detail);
+    if (status != 0) {
+        UNPROTECT(protected_count);
+        return failure(status, &detail);
+    }
+    SEXP result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)(n)));
+    double *to = REAL(result);
+    for (size_t i = 0; i < n; i++) *to++ = (double)out[i];
+    UNPROTECT(protected_count + 1);
+    return result;
+}
+
+static SEXP R_rc_network_time_constants_f32(SEXP s_capacitance, SEXP s_g_out, SEXP s_g)
+{
+    rm_energybasic_error_detail detail = {0};
+    int protected_count = 0;
+    SEXP v_capacitance = PROTECT(numbers(s_capacitance, "capacitance"));
+    protected_count++;
+    SEXP v_g_out = PROTECT(numbers(s_g_out, "g_out"));
+    protected_count++;
+    SEXP v_g = PROTECT(numbers(s_g, "g"));
+    protected_count++;
+    size_t n = (size_t)XLENGTH(v_capacitance);
+    if ((size_t)XLENGTH(v_capacitance) != n) Rf_error("capacitance has the wrong length");
+    if ((size_t)XLENGTH(v_g_out) != n) Rf_error("g_out has the wrong length");
+    if ((size_t)XLENGTH(v_g) != n * n) Rf_error("g has the wrong length");
+    float *out = (float *)R_alloc(n + 1, sizeof(float));
+    int32_t status = rm_energybasic_rc_network_time_constants_f32(n, copy_float(v_capacitance), copy_float(v_g_out), copy_float(v_g), out, &detail);
+    if (status != 0) {
+        UNPROTECT(protected_count);
+        return failure(status, &detail);
+    }
+    SEXP result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)(n)));
+    double *to = REAL(result);
+    for (size_t i = 0; i < n; i++) *to++ = (double)out[i];
+    UNPROTECT(protected_count + 1);
+    return result;
+}
+
+static SEXP R_rc_network_step_exact(SEXP s_capacitance, SEXP s_g_out, SEXP s_g, SEXP s_dt, SEXP s_state, SEXP s_t_out, SEXP s_heat)
+{
+    rm_energybasic_error_detail detail = {0};
+    int protected_count = 0;
+    SEXP v_capacitance = PROTECT(numbers(s_capacitance, "capacitance"));
+    protected_count++;
+    SEXP v_g_out = PROTECT(numbers(s_g_out, "g_out"));
+    protected_count++;
+    SEXP v_g = PROTECT(numbers(s_g, "g"));
+    protected_count++;
+    SEXP v_state = PROTECT(numbers(s_state, "state"));
+    protected_count++;
+    SEXP v_heat = PROTECT(numbers(s_heat, "heat"));
+    protected_count++;
+    size_t n = (size_t)XLENGTH(v_capacitance);
+    if ((size_t)XLENGTH(v_capacitance) != n) Rf_error("capacitance has the wrong length");
+    if ((size_t)XLENGTH(v_g_out) != n) Rf_error("g_out has the wrong length");
+    if ((size_t)XLENGTH(v_g) != n * n) Rf_error("g has the wrong length");
+    if ((size_t)XLENGTH(v_state) != n) Rf_error("state has the wrong length");
+    if ((size_t)XLENGTH(v_heat) != n) Rf_error("heat has the wrong length");
+    double dt = (double)scalar(s_dt, "dt");
+    double t_out = (double)scalar(s_t_out, "t_out");
+    double *out = (double *)R_alloc(n + 1, sizeof(double));
+    int32_t status = rm_energybasic_rc_network_step_exact(n, REAL(v_capacitance), REAL(v_g_out), REAL(v_g), dt, REAL(v_state), t_out, REAL(v_heat), out, &detail);
+    if (status != 0) {
+        UNPROTECT(protected_count);
+        return failure(status, &detail);
+    }
+    SEXP result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)(n)));
+    double *to = REAL(result);
+    for (size_t i = 0; i < n; i++) *to++ = (double)out[i];
+    UNPROTECT(protected_count + 1);
+    return result;
+}
+
+static SEXP R_rc_network_step_exact_f32(SEXP s_capacitance, SEXP s_g_out, SEXP s_g, SEXP s_dt, SEXP s_state, SEXP s_t_out, SEXP s_heat)
+{
+    rm_energybasic_error_detail detail = {0};
+    int protected_count = 0;
+    SEXP v_capacitance = PROTECT(numbers(s_capacitance, "capacitance"));
+    protected_count++;
+    SEXP v_g_out = PROTECT(numbers(s_g_out, "g_out"));
+    protected_count++;
+    SEXP v_g = PROTECT(numbers(s_g, "g"));
+    protected_count++;
+    SEXP v_state = PROTECT(numbers(s_state, "state"));
+    protected_count++;
+    SEXP v_heat = PROTECT(numbers(s_heat, "heat"));
+    protected_count++;
+    size_t n = (size_t)XLENGTH(v_capacitance);
+    if ((size_t)XLENGTH(v_capacitance) != n) Rf_error("capacitance has the wrong length");
+    if ((size_t)XLENGTH(v_g_out) != n) Rf_error("g_out has the wrong length");
+    if ((size_t)XLENGTH(v_g) != n * n) Rf_error("g has the wrong length");
+    if ((size_t)XLENGTH(v_state) != n) Rf_error("state has the wrong length");
+    if ((size_t)XLENGTH(v_heat) != n) Rf_error("heat has the wrong length");
+    float dt = (float)scalar(s_dt, "dt");
+    float t_out = (float)scalar(s_t_out, "t_out");
+    float *out = (float *)R_alloc(n + 1, sizeof(float));
+    int32_t status = rm_energybasic_rc_network_step_exact_f32(n, copy_float(v_capacitance), copy_float(v_g_out), copy_float(v_g), dt, copy_float(v_state), t_out, copy_float(v_heat), out, &detail);
+    if (status != 0) {
+        UNPROTECT(protected_count);
+        return failure(status, &detail);
+    }
+    SEXP result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)(n)));
+    double *to = REAL(result);
+    for (size_t i = 0; i < n; i++) *to++ = (double)out[i];
+    UNPROTECT(protected_count + 1);
+    return result;
+}
+
+static SEXP R_rc_network_step_cn(SEXP s_capacitance, SEXP s_g_out, SEXP s_g, SEXP s_dt, SEXP s_state, SEXP s_t_out, SEXP s_heat)
+{
+    rm_energybasic_error_detail detail = {0};
+    int protected_count = 0;
+    SEXP v_capacitance = PROTECT(numbers(s_capacitance, "capacitance"));
+    protected_count++;
+    SEXP v_g_out = PROTECT(numbers(s_g_out, "g_out"));
+    protected_count++;
+    SEXP v_g = PROTECT(numbers(s_g, "g"));
+    protected_count++;
+    SEXP v_state = PROTECT(numbers(s_state, "state"));
+    protected_count++;
+    SEXP v_heat = PROTECT(numbers(s_heat, "heat"));
+    protected_count++;
+    size_t n = (size_t)XLENGTH(v_capacitance);
+    if ((size_t)XLENGTH(v_capacitance) != n) Rf_error("capacitance has the wrong length");
+    if ((size_t)XLENGTH(v_g_out) != n) Rf_error("g_out has the wrong length");
+    if ((size_t)XLENGTH(v_g) != n * n) Rf_error("g has the wrong length");
+    if ((size_t)XLENGTH(v_state) != n) Rf_error("state has the wrong length");
+    if ((size_t)XLENGTH(v_heat) != n) Rf_error("heat has the wrong length");
+    double dt = (double)scalar(s_dt, "dt");
+    double t_out = (double)scalar(s_t_out, "t_out");
+    double *out = (double *)R_alloc(n + 1, sizeof(double));
+    int32_t status = rm_energybasic_rc_network_step_cn(n, REAL(v_capacitance), REAL(v_g_out), REAL(v_g), dt, REAL(v_state), t_out, REAL(v_heat), out, &detail);
+    if (status != 0) {
+        UNPROTECT(protected_count);
+        return failure(status, &detail);
+    }
+    SEXP result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)(n)));
+    double *to = REAL(result);
+    for (size_t i = 0; i < n; i++) *to++ = (double)out[i];
+    UNPROTECT(protected_count + 1);
+    return result;
+}
+
+static SEXP R_rc_network_step_cn_f32(SEXP s_capacitance, SEXP s_g_out, SEXP s_g, SEXP s_dt, SEXP s_state, SEXP s_t_out, SEXP s_heat)
+{
+    rm_energybasic_error_detail detail = {0};
+    int protected_count = 0;
+    SEXP v_capacitance = PROTECT(numbers(s_capacitance, "capacitance"));
+    protected_count++;
+    SEXP v_g_out = PROTECT(numbers(s_g_out, "g_out"));
+    protected_count++;
+    SEXP v_g = PROTECT(numbers(s_g, "g"));
+    protected_count++;
+    SEXP v_state = PROTECT(numbers(s_state, "state"));
+    protected_count++;
+    SEXP v_heat = PROTECT(numbers(s_heat, "heat"));
+    protected_count++;
+    size_t n = (size_t)XLENGTH(v_capacitance);
+    if ((size_t)XLENGTH(v_capacitance) != n) Rf_error("capacitance has the wrong length");
+    if ((size_t)XLENGTH(v_g_out) != n) Rf_error("g_out has the wrong length");
+    if ((size_t)XLENGTH(v_g) != n * n) Rf_error("g has the wrong length");
+    if ((size_t)XLENGTH(v_state) != n) Rf_error("state has the wrong length");
+    if ((size_t)XLENGTH(v_heat) != n) Rf_error("heat has the wrong length");
+    float dt = (float)scalar(s_dt, "dt");
+    float t_out = (float)scalar(s_t_out, "t_out");
+    float *out = (float *)R_alloc(n + 1, sizeof(float));
+    int32_t status = rm_energybasic_rc_network_step_cn_f32(n, copy_float(v_capacitance), copy_float(v_g_out), copy_float(v_g), dt, copy_float(v_state), t_out, copy_float(v_heat), out, &detail);
+    if (status != 0) {
+        UNPROTECT(protected_count);
+        return failure(status, &detail);
+    }
+    SEXP result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)(n)));
+    double *to = REAL(result);
+    for (size_t i = 0; i < n; i++) *to++ = (double)out[i];
+    UNPROTECT(protected_count + 1);
+    return result;
+}
+
 static SEXP R_wind_speed_power_law(SEXP s_speed_ref, SEXP s_z_ref, SEXP s_z, SEXP s_alpha)
 {
     rm_energybasic_error_detail detail = {0};
@@ -2906,6 +3386,22 @@ static const R_CallMethodDef calls[] = {
     {"R_hdd_monthly_hitchin_f32", (DL_FUNC)&R_hdd_monthly_hitchin_f32, 4},
     {"R_cdd_monthly_hitchin", (DL_FUNC)&R_cdd_monthly_hitchin, 4},
     {"R_cdd_monthly_hitchin_f32", (DL_FUNC)&R_cdd_monthly_hitchin_f32, 4},
+    {"R_iso13790_5r1c_step_cn", (DL_FUNC)&R_iso13790_5r1c_step_cn, 4},
+    {"R_iso13790_5r1c_step_cn_f32", (DL_FUNC)&R_iso13790_5r1c_step_cn_f32, 4},
+    {"R_iso13790_5r1c_step_exact", (DL_FUNC)&R_iso13790_5r1c_step_exact, 4},
+    {"R_iso13790_5r1c_step_exact_f32", (DL_FUNC)&R_iso13790_5r1c_step_exact_f32, 4},
+    {"R_iso13790_5r1c_demand_cn", (DL_FUNC)&R_iso13790_5r1c_demand_cn, 5},
+    {"R_iso13790_5r1c_demand_cn_f32", (DL_FUNC)&R_iso13790_5r1c_demand_cn_f32, 5},
+    {"R_iso13790_gain_split", (DL_FUNC)&R_iso13790_gain_split, 7},
+    {"R_iso13790_gain_split_f32", (DL_FUNC)&R_iso13790_gain_split_f32, 7},
+    {"R_rc_network_steady", (DL_FUNC)&R_rc_network_steady, 5},
+    {"R_rc_network_steady_f32", (DL_FUNC)&R_rc_network_steady_f32, 5},
+    {"R_rc_network_time_constants", (DL_FUNC)&R_rc_network_time_constants, 3},
+    {"R_rc_network_time_constants_f32", (DL_FUNC)&R_rc_network_time_constants_f32, 3},
+    {"R_rc_network_step_exact", (DL_FUNC)&R_rc_network_step_exact, 7},
+    {"R_rc_network_step_exact_f32", (DL_FUNC)&R_rc_network_step_exact_f32, 7},
+    {"R_rc_network_step_cn", (DL_FUNC)&R_rc_network_step_cn, 7},
+    {"R_rc_network_step_cn_f32", (DL_FUNC)&R_rc_network_step_cn_f32, 7},
     {"R_wind_speed_power_law", (DL_FUNC)&R_wind_speed_power_law, 4},
     {"R_wind_speed_power_law_f32", (DL_FUNC)&R_wind_speed_power_law_f32, 4},
     {"R_wind_speed_log_law", (DL_FUNC)&R_wind_speed_log_law, 4},
