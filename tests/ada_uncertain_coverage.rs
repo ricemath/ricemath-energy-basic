@@ -65,6 +65,15 @@ fn ada_name(base: &str) -> String {
 
 /// True when a subprogram of that name has a `Measured` parameter in its specification.
 fn has_measured_form(ada: &str, base: &str) -> bool {
+    // The Ada package already names the module, so `rc1_steady` is `Steady` in `Generic_Rc1`
+    // and `iso13790_gain_split` is `Gain_Split` in `Generic_Iso13790`.
+    let short = ["rc1_", "iso13790_"]
+        .iter()
+        .find_map(|p| base.strip_prefix(p));
+    has_form_named(ada, base) || short.is_some_and(|s| has_form_named(ada, s))
+}
+
+fn has_form_named(ada: &str, base: &str) -> bool {
     let key = format!("function {}", ada_name(base)).to_ascii_lowercase();
     let lower = ada.to_ascii_lowercase();
     let mut from = 0;
