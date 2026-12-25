@@ -682,32 +682,6 @@ is
             N_Cd'Access]);
    end Leakage_Area;
 
-   --  Marks the note when the plain result is not smooth at the point: a
-   --  gradient that is not finite with a deviation on an input is
-   --  Unavailable, as in src/power_law/uncertainty.rs.
-   procedure Mark_Unavailable
-     (R : in out U.Measured_Result; Sd : U.Real_Array;
-      Why : Ricemath_Energy_Basic.Notes.Name_Access);
-
-   procedure Mark_Unavailable
-     (R : in out U.Measured_Result; Sd : U.Real_Array;
-      Why : Ricemath_Energy_Basic.Notes.Name_Access) is
-   begin
-      if R.Error.Kind /= Ok then
-         return;
-      end if;
-      for I in 1 .. Sd'Length loop
-         if Sd (I) > 0.0 and then not H.Is_Finite (R.Gradient (I)) then
-            R.Note :=
-              (Kind   => Ricemath_Energy_Basic.Notes.Unavailable,
-               Input  => I,
-               Name   => null,
-               Reason => Why);
-            return;
-         end if;
-      end loop;
-   end Mark_Unavailable;
-
    Why_No_Slope : aliased constant String :=
      "input has no finite single derivative";
 
@@ -720,6 +694,7 @@ is
       Mag   : constant Real := abs Dp.Value;
       Sign  : constant Real := (if Dp.Value > 0.0 then 1.0 else -1.0);
       R     : U.Measured_Result (3);
+      Cusp  : Boolean := False;
    begin
       if Plain.Error.Kind = Ok then
          if Mag > 0.0 then
@@ -733,7 +708,7 @@ is
                    else C.Value * N.Value * H.Powf (Mag, N.Value - 1.0))];
             end;
          elsif N.Value < 1.0 then
-            Gr (3) := (if C.Value = 0.0 then 0.0 else Real'Last * 2.0);
+            Cusp := C.Value /= 0.0;
          else
             Gr (3) := C.Value;
          end if;
@@ -754,8 +729,13 @@ is
            (Kind   => Ricemath_Energy_Basic.Notes.Near_Limit,
             Input  => 2, Name => N_N'Access, Reason => null);
       end if;
-      Mark_Unavailable
-        (R, [C.Std_Dev, N.Std_Dev, Dp.Std_Dev], Why_No_Slope'Access);
+      if Cusp and then R.Error.Kind = Ok and then Dp.Std_Dev > 0.0 then
+         R.Note :=
+           (Kind   => Ricemath_Energy_Basic.Notes.Unavailable,
+            Input  => 3,
+            Name   => null,
+            Reason => Why_No_Slope'Access);
+      end if;
       return R;
    end Power_Law_Flow;
 
@@ -819,10 +799,6 @@ is
            (Kind   => Ricemath_Energy_Basic.Notes.Near_Limit,
             Input  => 3, Name => N_N'Access, Reason => null);
       end if;
-      Mark_Unavailable
-        (R,
-         [Q_Stack.Std_Dev, Q_Wind.Std_Dev, N.Std_Dev, B.Std_Dev],
-         Why_No_Slope'Access);
       return R;
    end Superpose_Flows;
 
