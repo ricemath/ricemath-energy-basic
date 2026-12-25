@@ -5,21 +5,18 @@
 use std::path::Path;
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 fn root() -> &'static Path {
     Path::new(env!("CARGO_MANIFEST_DIR"))
 }
 
-fn have(tool: &str) -> bool {
-    Command::new(tool)
-        .arg("--version")
-        .output()
-        .is_ok_and(|o| o.status.success())
-}
-
 /// Scenario: Fortran gate and scope. The generated Fortran files equal the generator output.
+#[cfg(unix)]
 #[test]
 fn generated_fortran_files_are_current() {
-    if !have("python3") {
+    if !tool_present("python3", "--version") {
         return;
     }
     let out = Command::new("python3")
@@ -35,10 +32,19 @@ fn generated_fortran_files_are_current() {
 }
 
 /// Scenario: Fortran reference results, optional correlations, errors and limit notes, seams.
+#[cfg(unix)]
 #[test]
 fn fortran_program_passes() {
     let lib = root().join("target/release/libricemath_energy_basic_capi.a");
-    if !have("gfortran") || !lib.exists() {
+    let gfortran = Command::new("gfortran")
+        .arg("--version")
+        .output()
+        .is_ok_and(|o| o.status.success());
+    // gfortran is optional in the gate (it skips the Fortran build when it is missing).
+    if !gfortran {
+        eprintln!("SKIP: gfortran is not installed");
+    }
+    if !gfortran || !tool_present("bash", "--version") || !lib.exists() {
         return;
     }
     let out = Command::new("bash")
