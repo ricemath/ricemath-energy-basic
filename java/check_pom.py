@@ -2,10 +2,11 @@
 import re
 import sys
 import xml.etree.ElementTree as ET
+from pathlib import Path
 
 NS = {"m": "http://maven.apache.org/POM/4.0.0"}
-root = ET.parse("java/pom.xml").getroot()
-with open("Cargo.toml", encoding="utf-8") as handle:
+root = ET.ElementTree().parse("java/pom.xml")
+with Path("Cargo.toml").open(encoding="utf-8") as handle:
     found = re.search(r'^version = "([^"]*)"', handle.read(), re.MULTILINE)
 if found is None:
     sys.exit("check_pom: Cargo.toml has no version")
@@ -13,12 +14,16 @@ version = found.group(1)
 errors = []
 if root.findtext("m:version", namespaces=NS) != version:
     errors.append("pom version differs from Cargo.toml")
-for field in ("groupId", "artifactId", "name", "description", "url"):
-    if not root.findtext("m:" + field, namespaces=NS):
-        errors.append("pom lacks " + field)
-for field in ("licenses", "developers", "scm"):
-    if root.find("m:" + field, NS) is None:
-        errors.append("pom lacks " + field)
+errors.extend(
+    "pom lacks " + field
+    for field in ("groupId", "artifactId", "name", "description", "url")
+    if not root.findtext("m:" + field, namespaces=NS)
+)
+errors.extend(
+    "pom lacks " + field
+    for field in ("licenses", "developers", "scm")
+    if root.find("m:" + field, NS) is None
+)
 names = [n.text or "" for n in root.findall("m:licenses/m:license/m:name", NS)]
 if sorted(names) != ["Apache-2.0", "MIT"]:
     errors.append("pom licences must be MIT and Apache-2.0")
