@@ -98,4 +98,14 @@ is
       Corr                                : U.Real_Array := U.No_Corr)
       return U.Measured_Result;
 
+   function Wind_Speed_Log_Law
+     (Speed_Ref, Z_Ref, Z, Z0 : U.Measured;
+      Corr                    : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
+
+   function Leakage_Area
+     (C, N, Dp_Ref, Rho, Cd : U.Measured;
+      Corr                  : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
+
 end Ricemath_Energy_Basic.Generic_Power_Law;

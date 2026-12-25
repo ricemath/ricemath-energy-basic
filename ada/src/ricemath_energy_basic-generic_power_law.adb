@@ -611,4 +611,73 @@ is
             N_Z'Access, N_Alpha'Access]);
    end Wind_Pressure_At_Height;
 
+   function Wind_Speed_Log_Law
+     (Speed_Ref, Z_Ref, Z, Z0 : U.Measured;
+      Corr                    : U.Real_Array := U.No_Corr)
+      return U.Measured_Result
+   is
+      Plain : constant Result :=
+        Wind_Speed_Log_Law
+          (Speed_Ref.Value, Z_Ref.Value, Z.Value, Z0.Value);
+      Gr    : U.Real_Array (1 .. 4) := [others => 0.0];
+   begin
+      if Plain.Error.Kind = Ok then
+         declare
+            A : constant Real := H.Ln (Z.Value / Z0.Value);
+            B : constant Real := H.Ln (Z_Ref.Value / Z0.Value);
+            W : constant Real := Speed_Ref.Value * A / B;
+         begin
+            Gr :=
+              [A / B,
+               -W / (B * Z_Ref.Value),
+               Speed_Ref.Value / (B * Z.Value),
+               Speed_Ref.Value * (A - B) / (Z0.Value * B * B)];
+         end;
+      end if;
+      return
+        U.Propagate
+          (Plain.Value, Plain.Error,
+           [Speed_Ref.Value, Z_Ref.Value, Z.Value, Z0.Value],
+           [Speed_Ref.Std_Dev, Z_Ref.Std_Dev, Z.Std_Dev, Z0.Std_Dev],
+           Gr, Corr,
+           [U.At_Least_Zero, U.Above_Zero, U.Above_Zero, U.Above_Zero],
+           [N_Speed_Ref'Access, N_Z_Ref'Access, N_Z'Access, N_Z0'Access]);
+   end Wind_Speed_Log_Law;
+
+   function Leakage_Area
+     (C, N, Dp_Ref, Rho, Cd : U.Measured;
+      Corr                  : U.Real_Array := U.No_Corr)
+      return U.Measured_Result
+   is
+      Plain : constant Result :=
+        Leakage_Area (C.Value, N.Value, Dp_Ref.Value, Rho.Value, Cd.Value);
+      Gr    : U.Real_Array (1 .. 5) := [others => 0.0];
+   begin
+      if Plain.Error.Kind = Ok then
+         declare
+            Base : constant Real :=
+              H.Powf (Dp_Ref.Value, N.Value)
+              * H.Sqrt (Rho.Value / (2.0 * Dp_Ref.Value)) / Cd.Value;
+            L    : constant Real := C.Value * Base;
+         begin
+            Gr :=
+              [Base,
+               L * H.Ln (Dp_Ref.Value),
+               L * (N.Value - 0.5) / Dp_Ref.Value,
+               L / (2.0 * Rho.Value),
+               -L / Cd.Value];
+         end;
+      end if;
+      return
+        U.Propagate
+          (Plain.Value, Plain.Error,
+           [C.Value, N.Value, Dp_Ref.Value, Rho.Value, Cd.Value],
+           [C.Std_Dev, N.Std_Dev, Dp_Ref.Std_Dev, Rho.Std_Dev, Cd.Std_Dev],
+           Gr, Corr,
+           [U.At_Least_Zero, U.Above_Zero, U.Above_Zero, U.Above_Zero,
+            U.Above_Zero],
+           [N_C'Access, N_N'Access, N_Dp_Ref'Access, N_Rho'Access,
+            N_Cd'Access]);
+   end Leakage_Area;
+
 end Ricemath_Energy_Basic.Generic_Power_Law;
