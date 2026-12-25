@@ -5,6 +5,14 @@ mod common;
 use std::fs;
 use std::path::PathBuf;
 
+use ricemath_energy_basic::iso13790::{
+    FiveRoneC, FiveRoneCInput, iso13790_5r1c_demand_cn, iso13790_5r1c_step_cn,
+    iso13790_5r1c_step_exact, iso13790_gain_split,
+};
+use ricemath_energy_basic::rc_network::{
+    RcNetwork, rc_network_steady, rc_network_step_cn, rc_network_step_exact,
+    rc_network_time_constants,
+};
 use ricemath_energy_basic::{
     DailyMethod, DegreeDayKind, Float, TwoNode, air_changes_per_hour, balance_point,
     cdd_double_sine, cdd_hourly, cdd_mean, cdd_met_office, cdd_monthly_erbs, cdd_single_sine,
@@ -13,14 +21,6 @@ use ricemath_energy_basic::{
     rc1_heat_for_setpoint, rc1_steady, rc1_step, rc1_time_constant, sherman_grimsrud_flow,
     stack_pressure, superpose_flows, two_node_steady, two_node_step, two_node_time_constants,
     ua_from_energy, wind_pressure,
-};
-use ricemath_energy_basic::iso13790::{
-    FiveRoneC, FiveRoneCInput, iso13790_5r1c_demand_cn, iso13790_5r1c_step_cn,
-    iso13790_5r1c_step_exact, iso13790_gain_split,
-};
-use ricemath_energy_basic::rc_network::{
-    RcNetwork, rc_network_steady, rc_network_step_cn, rc_network_step_exact,
-    rc_network_time_constants,
 };
 
 /// The number of functions in each fixture file.
@@ -334,7 +334,14 @@ fn network_row<T: Float, const N: usize>(
         _ => rc_network_time_constants(&net),
     }
     .expect(f[2]);
-    compare(report, &got, &fields::<T>(f[3]), |w| w.abs().max(1.0), tol, f[2]);
+    compare(
+        report,
+        &got,
+        &fields::<T>(f[3]),
+        |w| w.abs().max(1.0),
+        tol,
+        f[2],
+    );
 }
 
 fn network_report<T: Float>(name: &str, tol: f64) -> common::Report {
@@ -429,13 +436,16 @@ fn worst_is_within_k_and_every_row_is_counted() {
     for e in &all {
         let worst = e.report.worst;
         // A data function is held to the tolerance of its own test, in units of eps.
-        let bound = DATA_FUNCTIONS.iter().find(|d| d.0 == e.function).map_or(K, |d| {
-            if e.kind == "f64" {
-                d.1 / f64::EPSILON
-            } else {
-                d.2 / f64::from(f32::EPSILON)
-            }
-        });
+        let bound = DATA_FUNCTIONS
+            .iter()
+            .find(|d| d.0 == e.function)
+            .map_or(K, |d| {
+                if e.kind == "f64" {
+                    d.1 / f64::EPSILON
+                } else {
+                    d.2 / f64::from(f32::EPSILON)
+                }
+            });
         assert!(
             worst.is_finite() && worst <= bound,
             "{} {}: worst {worst}",
