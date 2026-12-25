@@ -44,6 +44,7 @@ PAGES = (
     "go/README.md", "fortran/README.md", "r/README.md", "java/README.md", "csharp/README.md", "cobol/README.md",
     "docs/guide/numbers-with-an-uncertainty.md",
 )
+STRICT = ("docs/c-api.md", "fortran/README.md", "go/README.md")  # all functions of functions.md
 PAGE_GLOBS = ("docs/*.md", "docs/pages/*.md")
 PLAIN = "**In plain words:**"
 SPECIAL = ("functions.md", "under-construction.md")
@@ -67,6 +68,15 @@ def public_functions(root: Path) -> list[str]:
     for group in re.findall(r"^pub use \w+::\{?([^;]*?)\}?;", text, MULTI):
         names |= {n.strip() for n in group.split(",") if re.fullmatch(r"[a-z]\w*", n.strip())}
     return sorted(names)
+
+
+def documented_names(root: Path, words: dict[str, str]) -> list[str]:
+    """Return each function of functions.md (its `###` headers), plus the crate root names."""
+    path = root / "docs/pages/functions.md"
+    text = path.read_text(encoding="utf-8") if path.is_file() else ""
+    names = [h.strip() for h in re.findall(r"^### (.+)$", text, MULTI)]
+    known = {norm(n) for n in names}
+    return names + [n for n in public_functions(root) if norm(n) not in known]
 
 
 def plain_words(text: str) -> dict[str, str]:
@@ -131,6 +141,7 @@ def run(root: Path) -> list[str]:
     errors: list[str] = []
     words = check_functions(root, errors)
     names = public_functions(root)
+    strict = documented_names(root, words)
     files = [root / p for p in PAGES]
     for pattern in PAGE_GLOBS:
         files += sorted(root.glob(pattern))
@@ -141,7 +152,8 @@ def run(root: Path) -> list[str]:
         rel = path.relative_to(root).as_posix()
         faults = check_frame(text, path.name)
         if path.name not in SPECIAL:
-            faults += check_documented(text, names, words)
+            use = strict if rel in STRICT else names
+            faults += check_documented(text, use, words)
         errors += [f"{rel}: {fault}" for fault in faults]
     return errors
 
