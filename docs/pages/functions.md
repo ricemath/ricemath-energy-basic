@@ -91,6 +91,7 @@ Every function works in one consistent set of units. The library does not conver
 **Result:** Degree days, in the unit of the inputs. It is 0 when the day is warmer than the base.
 **It fails when:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is too large to hold.
 **Method:** It takes the mean of the lowest and highest temperature and counts how far it is below the base.
+**Sources:** definition (no outside source is named). Method: `docs/methods/daily.md#hdd_mean`.
 
 ### cdd_mean
 **In plain words:** Tells you how many cooling degree days one day gives, when you know the lowest and the highest temperature of the day. It is the simplest way to count them. Use it when the day does not cross the base temperature.
@@ -100,6 +101,7 @@ Every function works in one consistent set of units. The library does not conver
 **Result:** Degree days, in the unit of the inputs. It is 0 when the day is colder than the base.
 **It fails when:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is too large to hold.
 **Method:** It takes the mean of the lowest and highest temperature and counts how far it is above the base.
+**Sources:** definition (no outside source is named). Method: `docs/methods/daily.md#cdd_mean`.
 
 ### hdd_met_office
 **In plain words:** Tells you how many heating degree days one day gives, also when the temperature crosses the base during the day. It uses the rule of the UK Met Office. Use it when the mean method is too rough.
@@ -109,6 +111,7 @@ Every function works in one consistent set of units. The library does not conver
 **Result:** Degree days, in the unit of the inputs. It is 0 when the whole day is at or above the base.
 **It fails when:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is too large to hold.
 **Method:** It picks one of four cases, from the place of the base between the lowest and the highest temperature.
+**Sources:** algorithm (no outside source is named). Open gap: no source was read for this method. Method: `docs/methods/daily.md#hdd_met_office`.
 
 ### cdd_met_office
 **In plain words:** Tells you how many cooling degree days one day gives, also when the temperature crosses the base during the day. It uses the rule of the UK Met Office. Use it when the mean method is too rough.
@@ -118,6 +121,7 @@ Every function works in one consistent set of units. The library does not conver
 **Result:** Degree days, in the unit of the inputs. It is 0 when the whole day is at or below the base.
 **It fails when:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is too large to hold.
 **Method:** It picks one of four cases, from the place of the base between the lowest and the highest temperature.
+**Sources:** algorithm (no outside source is named). Open gap: no source was read for this method. Method: `docs/methods/daily.md#cdd_met_office`.
 
 ### hdd_single_sine
 **In plain words:** Tells you how many heating degree days one day gives, when you assume that the temperature moves up and down like a smooth wave. Use it when you have only the lowest and the highest temperature of the day, and you want a better value than the mean method.
@@ -194,6 +198,7 @@ Every function works in one consistent set of units. The library does not conver
 **Result:** Degree days for the whole month, in the unit of the temperatures.
 **It fails when:** `sigma` or `days` is not finite or not greater than 0, or `t_mean` or `base` is not finite. It also fails when the result is too large to hold.
 **Method:** It uses the closed formula of Erbs, which assumes that the daily means follow a normal spread.
+**Sources:** Estimation of degree-days and ambient temperature bin data from monthly-average temperatures (not read; the formula is not yet traced to this work). Open gap: the named work was not read; the formula is not traced to it. Method: `docs/methods/monthly.md#hdd_monthly_erbs`.
 
 ### cdd_monthly_erbs
 **In plain words:** Tells you how many cooling degree days a month gives, when you know only the mean temperature of the month and how much the daily means vary. Use it when you have no daily data.
@@ -203,6 +208,7 @@ Every function works in one consistent set of units. The library does not conver
 **Result:** Degree days for the whole month, in the unit of the temperatures.
 **It fails when:** `sigma` or `days` is not finite or not greater than 0, or `t_mean` or `base` is not finite. It also fails when the result is too large to hold.
 **Method:** It uses the closed formula of Erbs, with the sign of the temperature difference reversed.
+**Sources:** Estimation of degree-days and ambient temperature bin data from monthly-average temperatures (not read; the formula is not yet traced to this work). Open gap: the named work was not read; the formula is not traced to it. Method: `docs/methods/monthly.md#cdd_monthly_erbs`.
 
 ## Balance point and energy
 
@@ -214,6 +220,7 @@ Every function works in one consistent set of units. The library does not conver
 **Result:** The balance point, in the temperature unit of `t_set`.
 **It fails when:** `t_set` or `gains` is not finite, or `ua` is not finite or not greater than 0. It also fails when the result is not finite.
 **Method:** It subtracts the free heat divided by the heat loss coefficient from the wanted temperature.
+**Sources:** derived (no outside source is named). Method: `docs/methods/balance.md#balance_point`.
 
 ### degree_day_energy
 **In plain words:** Tells you how much energy a building needs over a period, when you know its heat loss coefficient and the degree days of the period. Use it to estimate a heating bill.
@@ -223,6 +230,7 @@ Every function works in one consistent set of units. The library does not conver
 **Result:** Energy, in the power unit of `ua` times hours (watt hours for W/K and degree days in kelvin).
 **It fails when:** An input is not finite, `ua` or `degree_days` is below 0, or `efficiency` is not greater than 0. It also fails when the result is too large to hold.
 **Method:** It multiplies 24 hours, the coefficient and the degree days, and divides by the efficiency.
+**Sources:** derived (no outside source is named). Method: `docs/methods/balance.md#degree_day_energy`.
 
 ### ua_from_energy
 **In plain words:** Tells you the heat loss coefficient of a building, when you know the energy that it used and the degree days of the same period. Use it to learn about a building from its energy meter.
@@ -232,6 +240,7 @@ Every function works in one consistent set of units. The library does not conver
 **Result:** The heat loss coefficient. Wh and kelvin days give W/K.
 **It fails when:** An input is not finite, `energy` is below 0, or `degree_days` or `efficiency` is not greater than 0. It also fails when the result is not finite.
 **Method:** It multiplies the energy by the efficiency and divides by 24 hours times the degree days.
+**Sources:** derived (no outside source is named). Method: `docs/methods/balance.md#ua_from_energy`.
 
 ## Pressure and air flow
 
@@ -243,6 +252,7 @@ Every function works in one consistent set of units. The library does not conver
 **Result:** A pressure difference, in pascals when you use the units above.
 **It fails when:** An input is not finite, or `rho_out`, `g`, `t_in` or `t_out` is not greater than 0. It also fails when the result is too large to hold.
 **Method:** It multiplies density, gravity and height by the relative temperature difference.
+**Sources:** derived (no outside source is named). Method: `docs/methods/power_law.md#stack_pressure`.
 
 ### wind_pressure
 **In plain words:** Tells you the pressure that wind puts on a wall. Use it when you want to know what pushes air through the gaps on a windy day.
@@ -252,6 +262,7 @@ Every function works in one consistent set of units. The library does not conver
 **Result:** A pressure difference, in pascals when you use the units above.
 **It fails when:** An input is not finite, `rho` is not greater than 0, or `speed` is below 0. It also fails when the result is too large to hold.
 **Method:** It takes half of the density times the coefficient times the square of the speed.
+**Sources:** definition (no outside source is named). Method: `docs/methods/power_law.md#wind_pressure`.
 
 ### power_law_flow
 **In plain words:** Tells you how much air flows through the leaks of a building at a given pressure difference. You need the coefficient and the exponent of the building. Use it after a blower-door fit.
@@ -261,6 +272,7 @@ Every function works in one consistent set of units. The library does not conver
 **Result:** The air flow. It has the sign of `dp` and it is 0 when `dp` is 0.
 **It fails when:** An input is not finite, `c` is below 0, or `n` is not in the range 0 to 1 (0 excluded). It also fails when the flow is too large to hold.
 **Method:** It raises the size of the pressure difference to the power `n` and multiplies by `c`.
+**Sources:** definition (no outside source is named). Method: `docs/methods/power_law.md#power_law_flow`.
 
 ### leakage_area
 **In plain words:** Tells you the size of one hole that leaks as much air as all the gaps of a building, when you know the coefficient and exponent of the building. Use it to state the leakage of a building as one area.
@@ -270,6 +282,7 @@ Every function works in one consistent set of units. The library does not conver
 **Result:** An area, in square metres when flows are in m^3/s, pressures in Pa and density in kg/m^3.
 **It fails when:** An input is not finite, `c` is below 0, `n` is not in the range 0 to 1 (0 excluded), or `dp_ref`, `rho` or `cd` is not greater than 0. It also fails when the area is too large to hold.
 **Method:** It finds the flow at the reference pressure and divides it by the flow of an ideal hole of unit area.
+**Sources:** derived (no outside source is named). Method: `docs/methods/power_law.md#leakage_area`.
 
 ### superpose_flows
 **In plain words:** Tells you the total air flow when the stack effect and the wind work together. Use it when you know the flow that each one makes alone.
@@ -279,6 +292,7 @@ Every function works in one consistent set of units. The library does not conver
 **Result:** The combined flow, in the unit of the inputs. With no wind it equals `q_stack`.
 **It fails when:** An input is not finite, a flow is below 0, or `n` is not in the range 0 to 1 (0 excluded). It also fails when the sum inside the power is negative or the result is too large to hold.
 **Method:** It adds the two flows and an interaction term, each raised to the power 1/n, and raises the sum to the power n.
+**Sources:** Field Validation of Algebraic Equations for Stack and Wind Driven Air Infiltration Calculations (not read; the formula is not yet traced to this work). Open gap: the named work was not read; the formula is not traced to it. Method: `docs/methods/power_law.md#superpose_flows`.
 
 ## Air infiltration
 
@@ -290,6 +304,7 @@ Every function works in one consistent set of units. The library does not conver
 **Result:** An air flow, in the flow unit of your coefficients.
 **It fails when:** An input is not finite, or `ela`, `wind`, `c_stack` or `c_wind` is below 0. It also fails when the result is not finite.
 **Method:** It multiplies the leakage area by the square root of the stack term plus the wind term.
+**Sources:** Infiltration-pressurization correlation: simplified physical modeling (not read; the formula is not yet traced to this work). Open gap: the named work was not read; the formula is not traced to it. Method: `docs/methods/infiltration.md#sherman_grimsrud_flow`.
 
 ### enhanced_flow
 **In plain words:** Tells you the air flow that leaks into a building, when you know its flow coefficient and exponent. It counts both the temperature difference and the wind. Use it after a blower-door fit.
@@ -299,6 +314,7 @@ Every function works in one consistent set of units. The library does not conver
 **Result:** An air flow, in the flow unit of `c`.
 **It fails when:** An input is not finite, `n` is not in the range 0 to 1 (0 excluded), or `c`, `wind`, `c_stack`, `c_wind` or `shelter` is below 0. It also fails when the result is not finite.
 **Method:** It combines the stack flow and the wind flow as the square root of the sum of their squares.
+**Sources:** published (no outside source is named). Open gap: no source was read for this method. Method: `docs/methods/infiltration.md#enhanced_flow`.
 
 ### air_changes_per_hour
 **In plain words:** Tells you how many times the air of a building is replaced in one hour, when you know the air flow and the volume. Use it to compare leaks of buildings of different size.
@@ -308,6 +324,7 @@ Every function works in one consistent set of units. The library does not conver
 **Result:** Air changes per hour.
 **It fails when:** `flow` or `volume` is not finite, `flow` is below 0, or `volume` is not greater than 0. It also fails when the result is not finite.
 **Method:** It multiplies the flow by 3600 seconds and divides by the volume.
+**Sources:** definition (no outside source is named). Method: `docs/methods/infiltration.md#air_changes_per_hour`.
 
 ## Batch functions
 
@@ -357,6 +374,7 @@ The batch functions are in the Rust library only. Each takes slices and writes o
 **Result:** `scalar` when the `simd` feature is disabled or no supported SIMD kernel is available; `neon` when the `simd` feature is enabled and available on AArch64; `avx2` when the `simd` feature is enabled and available on another supported architecture.
 **It fails when:** It does not fail.
 **Method:** It reports the available SIMD kernel when the `simd` feature is enabled, or `scalar` otherwise.
+**Sources:** definition (no outside source is named). Method: `docs/methods/batch.md#batch_kernel`.
 
 ## Blower-door fit
 
@@ -370,6 +388,7 @@ The batch functions are in the Rust library only. Each takes slices and writes o
 **Result:** A `PowerLawFit` with `c` (flow at a pressure difference of 1), `n` (exponent) and `r_squared` (a number from 0 to 1; 1 is a perfect fit).
 **It fails when:** There are fewer than 2 points, the lists differ in length, a value is not finite or not greater than 0, or all pressures are equal. It also fails when a result is not finite.
 **Method:** It fits a straight line through the logarithms of the points by least squares.
+**Sources:** Reducing wind sensitivity for blower door testing (read directly); 40 CFR 1065.602 (read directly). Method: `docs/methods/fit.md#power_law_fit`.
 
 ## One-node thermal model
 
@@ -383,6 +402,7 @@ The batch functions are in the Rust library only. Each takes slices and writes o
 **Result:** A time, in seconds when you use the units above.
 **It fails when:** `r` or `c` is not finite or not greater than 0. It also fails when the product is too large to hold.
 **Method:** It multiplies the resistance by the heat capacity.
+**Sources:** definition (no outside source is named). Method: `docs/methods/rc1.md#rc1_time_constant`.
 
 ### rc1_steady
 **In plain words:** Tells you the temperature that a room reaches in the end, when the outside temperature and the heat input stay the same. Use it to see where a simple model settles.
@@ -392,6 +412,7 @@ The batch functions are in the Rust library only. Each takes slices and writes o
 **Result:** A temperature, in the unit of `t_out`.
 **It fails when:** `r` is not finite or not greater than 0, or `t_out` or `q` is not finite. It also fails when the result is too large to hold.
 **Method:** It adds the resistance times the heat input to the outside temperature.
+**Sources:** derived (no outside source is named). Method: `docs/methods/rc1.md#rc1_steady`.
 
 ### rc1_step
 **In plain words:** Tells you the temperature of a room after some time, when the outside temperature and the heat input stay the same. Use it to step a simple model forward in time.
@@ -401,6 +422,7 @@ The batch functions are in the Rust library only. Each takes slices and writes o
 **Result:** The temperature at the end of the step, in the unit of `t0`.
 **It fails when:** An input is not finite, `r` or `c` is not greater than 0, or `dt` is below 0. It also fails when the result is not finite.
 **Method:** It moves the temperature from `t0` toward the steady temperature along an exponential curve.
+**Sources:** derived (no outside source is named). Method: `docs/methods/rc1.md#rc1_step`.
 
 ### rc1_heat_for_setpoint
 **In plain words:** Tells you how much heat you must add during one step to bring a room to a wanted temperature at the end of the step. Use it to size a heater for a simple model.
@@ -410,6 +432,7 @@ The batch functions are in the Rust library only. Each takes slices and writes o
 **Result:** A constant heat input, for example in W. A negative value means cooling.
 **It fails when:** An input is not finite, or `r`, `c` or `dt` is not greater than 0. It also fails when the heat is too large to hold, for example when `dt` is very small.
 **Method:** It reverses the step formula to solve for the heat input.
+**Sources:** derived (no outside source is named). Method: `docs/methods/rc1.md#rc1_heat_for_setpoint`.
 
 ## Two-node thermal model
 
@@ -423,6 +446,7 @@ The three two-node functions use a `TwoNode` value. It has `c_air` and `c_mass` 
 **Result:** A pair `[air, mass]` of temperatures, in the unit of `t_out`.
 **It fails when:** An input is not finite, a capacity is not greater than 0, or a conductance is below 0. It also fails when a node has no path to the outside, or a result is not finite.
 **Method:** It solves the two heat balance equations of the nodes for the steady state.
+**Sources:** derived (no outside source is named). Method: `docs/methods/rc2.md#two_node_steady`.
 
 ### two_node_time_constants
 **In plain words:** Tells you how fast a two-node model reacts. It gives one slow time and one fast time. Use it to see how long the air and the mass need to settle.
@@ -432,6 +456,7 @@ The three two-node functions use a `TwoNode` value. It has `c_air` and `c_mass` 
 **Result:** A pair `[long, short]` of times, in seconds when you use J/K and W/K.
 **It fails when:** A field is not finite, a capacity is not greater than 0, or a conductance is below 0. It also fails when a node has no path to the outside, or a result is not finite.
 **Method:** It finds the two eigenvalues of the model and gives the inverse of each.
+**Sources:** derived (no outside source is named). Method: `docs/methods/rc2.md#two_node_time_constants`.
 
 ### two_node_step
 **In plain words:** Tells you the temperatures of the air and of the mass after some time, when the outside temperature and the heat inputs stay the same. Use it to step a two-node model forward in time.
@@ -441,6 +466,7 @@ The three two-node functions use a `TwoNode` value. It has `c_air` and `c_mass` 
 **Result:** A pair `[air, mass]` of temperatures at the end of the step.
 **It fails when:** An input is not finite, a capacity is not greater than 0, a conductance is below 0, or `dt` is below 0. It also fails when a node has no path to the outside, or a result is not finite.
 **Method:** It uses the exact solution of the two linked equations over the step.
+**Sources:** derived (no outside source is named). Method: `docs/methods/rc2.md#two_node_step`.
 
 ## Native Ada stack functions
 

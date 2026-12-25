@@ -78,6 +78,11 @@ use crate::float::Float;
 /// - [`degree_day_energy`]: the energy for degree days counted against this base.
 /// - [`hdd_met_office`](crate::hdd_met_office): heating degree days of a day against a base.
 /// - Background reading: [Balance point temperature](https://en.wikipedia.org/wiki/Balance_point_temperature).
+///
+/// # References
+///
+/// - Method: `docs/methods/balance.md#balance_point`.
+/// - Kind: derived; no outside source is named.
 pub fn balance_point<T: Float>(t_set: T, gains: T, ua: T) -> Result<T, Error> {
     check("t_set", t_set, Rule::Finite)?;
     check("gains", gains, Rule::Finite)?;
@@ -126,6 +131,11 @@ pub fn balance_point<T: Float>(t_set: T, gains: T, ua: T) -> Result<T, Error> {
 /// - [`balance_point`]: the base temperature for the degree days.
 /// - [`degree_day_sum`](crate::degree_day_sum): the degree days of many days.
 /// - Background reading: [Energy conversion efficiency](https://en.wikipedia.org/wiki/Energy_conversion_efficiency), [Degree day](https://en.wikipedia.org/wiki/Degree_day).
+///
+/// # References
+///
+/// - Method: `docs/methods/balance.md#degree_day_energy`.
+/// - Kind: derived; no outside source is named.
 pub fn degree_day_energy<T: Float>(ua: T, degree_days: T, efficiency: T) -> Result<T, Error> {
     check("ua", ua, Rule::NonNegative)?;
     check("degree_days", degree_days, Rule::NonNegative)?;
@@ -173,6 +183,11 @@ pub fn degree_day_energy<T: Float>(ua: T, degree_days: T, efficiency: T) -> Resu
 /// - [`degree_day_energy`]: the inverse, energy from `ua`.
 /// - [`balance_point`]: uses `ua` to find the base temperature.
 /// - Background reading: [Heat transfer coefficient](https://en.wikipedia.org/wiki/Heat_transfer_coefficient), [Degree day](https://en.wikipedia.org/wiki/Degree_day).
+///
+/// # References
+///
+/// - Method: `docs/methods/balance.md#ua_from_energy`.
+/// - Kind: derived; no outside source is named.
 pub fn ua_from_energy<T: Float>(energy: T, degree_days: T, efficiency: T) -> Result<T, Error> {
     check("energy", energy, Rule::NonNegative)?;
     check("degree_days", degree_days, Rule::Positive)?;

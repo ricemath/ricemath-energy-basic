@@ -13,6 +13,7 @@ formula: "x = max(base - t, 0) (heating) or max(t - base, 0) (cooling); slope = 
 range_note: "t_mean at least 3 points, energy of the same length, all finite; base_hi > base_lo; steps at least 2; NoValue when the degrees have no spread"
 citations:
   - source: "Fels (1986), PRISM, the variable-base degree-day regression (public method description)"
+    work: fels1986
     locator: "missing"
     read: none
   - source: "mpmath (Python package, BSD-3-Clause), version 1.4.1"

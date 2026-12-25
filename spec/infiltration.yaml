@@ -14,6 +14,7 @@ formula: "Sherman-Grimsrud: Q = ELA sqrt(Cs |dT| + Cw U^2); enhanced: Qs = c Cs 
 range_note: "ela, wind, c_stack, c_wind, c, shelter, flow at least 0; dt finite; n in (0, 1]; volume positive (else InvalidInput)"
 citations:
   - source: "Sherman, M. H. and Grimsrud, D. T. (1980), infiltration-pressurization correlation: simplified physical modeling (paper; the LBL model)"
+    work: sherman1980
     locator: "missing"
     read: none
   - source: "ASHRAE Handbook, Fundamentals, chapter on ventilation and infiltration (handbook; the basic and the enhanced model; no table is copied: the coefficients are caller inputs)"

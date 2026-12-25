@@ -86,6 +86,12 @@ use crate::float::Float;
 /// - [`air_changes_per_hour`]: the flow as air changes of a volume.
 /// - [`leakage_area`](crate::leakage_area): the leakage area from `c` and `n`.
 /// - Background reading: [Infiltration (HVAC)](https://en.wikipedia.org/wiki/Infiltration_(HVAC)).
+///
+/// # References
+///
+/// - Method: `docs/methods/infiltration.md#sherman_grimsrud_flow`.
+/// - Sherman, M. H.; Grimsrud, D. T. (1980), Infiltration-pressurization correlation: simplified physical modeling (not read; the formula is not yet traced to this work).
+/// - Open gap: the named work was not read; the formula is not traced to it.
 pub fn sherman_grimsrud_flow<T: Float>(
     ela: T,
     dt: T,
@@ -145,6 +151,12 @@ pub fn sherman_grimsrud_flow<T: Float>(
 /// - [`superpose_flows`](crate::superpose_flows): another way to join stack and wind flows.
 /// - [`air_changes_per_hour`]: the flow as air changes of a volume.
 /// - Background reading: [Infiltration (HVAC)](https://en.wikipedia.org/wiki/Infiltration_(HVAC)).
+///
+/// # References
+///
+/// - Method: `docs/methods/infiltration.md#enhanced_flow`.
+/// - Kind: published; no outside source is named.
+/// - Open gap: no source was read for this method.
 pub fn enhanced_flow<T: Float>(
     c: T,
     n: T,
@@ -213,6 +225,11 @@ fn check_exponent<T: Float>(n: T) -> Result<(), Error> {
 /// - [`enhanced_flow`]: a flow from `c` and `n`.
 /// - [`power_law_flow`](crate::power_law_flow): a flow at a pressure difference.
 /// - Background reading: [Air changes per hour](https://en.wikipedia.org/wiki/Air_changes_per_hour).
+///
+/// # References
+///
+/// - Method: `docs/methods/infiltration.md#air_changes_per_hour`.
+/// - Kind: definition; no outside source is named.
 pub fn air_changes_per_hour<T: Float>(flow: T, volume: T) -> Result<T, Error> {
     check("flow", flow, Rule::NonNegative)?;
     check("volume", volume, Rule::Positive)?;
@@ -258,6 +275,11 @@ fn invalid(name: &'static str, reason: &'static str) -> Error {
 ///
 /// - [`ach_from_decay_series`]: a fit over many readings.
 /// - [`ach_from_constant_injection`]: the rate from a steady injection.
+///
+/// # References
+///
+/// - Method: `docs/methods/infiltration.md#ach_from_decay`.
+/// - Kind: derived; no outside source is named.
 pub fn ach_from_decay<T: Float>(c0: T, c1: T, c_out: T, dt: T) -> Result<T, Error> {
     check("c0", c0, Rule::Finite)?;
     check("c1", c1, Rule::Finite)?;
@@ -306,6 +328,11 @@ pub fn ach_from_decay<T: Float>(c0: T, c1: T, c_out: T, dt: T) -> Result<T, Erro
 /// # See also
 ///
 /// - [`ach_from_decay`]: the two-point form.
+///
+/// # References
+///
+/// - Method: `docs/methods/infiltration.md#ach_from_decay_series`.
+/// - Kind: derived; no outside source is named.
 pub fn ach_from_decay_series<T: Float>(times: &[T], conc: &[T], c_out: T) -> Result<T, Error> {
     if times.len() < 2 {
         return Err(invalid("times", "needs at least 2 points"));
@@ -381,6 +408,11 @@ pub fn ach_from_decay_series<T: Float>(times: &[T], conc: &[T], c_out: T) -> Res
 /// # See also
 ///
 /// - [`ach_from_decay`]: the decay form.
+///
+/// # References
+///
+/// - Method: `docs/methods/infiltration.md#ach_from_constant_injection`.
+/// - Kind: derived; no outside source is named.
 pub fn ach_from_constant_injection<T: Float>(
     rate: T,
     conc: T,

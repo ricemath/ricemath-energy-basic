@@ -146,6 +146,11 @@ fn finite_pair<T: Float>(first: T, second: T) -> Result<[T; 2], Error> {
 /// [`two_node_step`] advances temperatures; [`two_node_time_constants`] gives response times;
 /// [`crate::rc1_steady`] uses a single node.
 /// - Background reading: [Steady state](https://en.wikipedia.org/wiki/Steady_state), [Thermal mass](https://en.wikipedia.org/wiki/Thermal_mass).
+///
+/// # References
+///
+/// - Method: `docs/methods/rc2.md#two_node_steady`.
+/// - Kind: derived; no outside source is named.
 pub fn two_node_steady<T: Float>(
     net: &TwoNode<T>,
     t_out: T,
@@ -196,6 +201,11 @@ pub fn two_node_steady<T: Float>(
 ///
 /// [`two_node_step`] advances temperatures; [`crate::rc1_time_constant`] gives one response time.
 /// - Background reading: [Eigenvalues and eigenvectors](https://en.wikipedia.org/wiki/Eigenvalues_and_eigenvectors), [Thermal mass](https://en.wikipedia.org/wiki/Thermal_mass).
+///
+/// # References
+///
+/// - Method: `docs/methods/rc2.md#two_node_time_constants`.
+/// - Kind: derived; no outside source is named.
 pub fn two_node_time_constants<T: Float>(net: &TwoNode<T>) -> Result<[T; 2], Error> {
     check_net(net)?;
     let det = det_of(net)?;
@@ -243,6 +253,11 @@ pub fn two_node_time_constants<T: Float>(net: &TwoNode<T>) -> Result<[T; 2], Err
 /// [`two_node_steady`] gives equilibrium; [`two_node_time_constants`] gives response times;
 /// [`crate::rc1_step`] uses a single node.
 /// - Background reading: [Lumped-element model](https://en.wikipedia.org/wiki/Lumped-element_model), [Thermal mass](https://en.wikipedia.org/wiki/Thermal_mass).
+///
+/// # References
+///
+/// - Method: `docs/methods/rc2.md#two_node_step`.
+/// - Kind: derived; no outside source is named.
 pub fn two_node_step<T: Float>(
     net: &TwoNode<T>,
     dt: T,
@@ -309,6 +324,11 @@ pub fn two_node_step<T: Float>(
 ///
 /// [`two_node_step`] advances one step; [`two_node_steady`] gives equilibrium;
 /// [`crate::rc1::rc1_simulate`] simulates a single node.
+///
+/// # References
+///
+/// - Method: `docs/methods/rc2.md#two_node_simulate`.
+/// - Kind: derived; no outside source is named.
 pub fn two_node_simulate<T: Float>(
     net: &TwoNode<T>,
     dt: T,

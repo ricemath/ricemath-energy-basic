@@ -57,6 +57,11 @@ use crate::float::Float;
 ///
 /// [`rc1_step`] advances temperature; [`crate::two_node_time_constants`] gives two response times.
 /// - Background reading: [Time constant](https://en.wikipedia.org/wiki/Time_constant), [Thermal resistance](https://en.wikipedia.org/wiki/Thermal_resistance), [Heat capacity](https://en.wikipedia.org/wiki/Heat_capacity).
+///
+/// # References
+///
+/// - Method: `docs/methods/rc1.md#rc1_time_constant`.
+/// - Kind: definition; no outside source is named.
 pub fn rc1_time_constant<T: Float>(r: T, c: T) -> Result<T, Error> {
     check("r", r, Rule::Positive)?;
     check("c", c, Rule::Positive)?;
@@ -93,6 +98,11 @@ pub fn rc1_time_constant<T: Float>(r: T, c: T) -> Result<T, Error> {
 ///
 /// [`rc1_step`] gives a transient temperature; [`crate::two_node_steady`] separates air and mass.
 /// - Background reading: [Steady state](https://en.wikipedia.org/wiki/Steady_state), [Thermal resistance](https://en.wikipedia.org/wiki/Thermal_resistance).
+///
+/// # References
+///
+/// - Method: `docs/methods/rc1.md#rc1_steady`.
+/// - Kind: derived; no outside source is named.
 pub fn rc1_steady<T: Float>(r: T, t_out: T, q: T) -> Result<T, Error> {
     check("r", r, Rule::Positive)?;
     check("t_out", t_out, Rule::Finite)?;
@@ -135,6 +145,11 @@ pub fn rc1_steady<T: Float>(r: T, t_out: T, q: T) -> Result<T, Error> {
 /// [`rc1_steady`] gives equilibrium; [`rc1_heat_for_setpoint`] solves for heat input;
 /// [`crate::two_node_step`] advances two nodes.
 /// - Background reading: [Lumped-element model](https://en.wikipedia.org/wiki/Lumped-element_model), [Exponential decay](https://en.wikipedia.org/wiki/Exponential_decay).
+///
+/// # References
+///
+/// - Method: `docs/methods/rc1.md#rc1_step`.
+/// - Kind: derived; no outside source is named.
 pub fn rc1_step<T: Float>(r: T, c: T, dt: T, t0: T, t_out: T, q: T) -> Result<T, Error> {
     check("r", r, Rule::Positive)?;
     check("c", c, Rule::Positive)?;
@@ -181,6 +196,11 @@ pub fn rc1_step<T: Float>(r: T, c: T, dt: T, t0: T, t_out: T, q: T) -> Result<T,
 ///
 /// [`rc1_step`] applies the resulting heat; [`rc1_steady`] gives equilibrium under constant heat.
 /// - Background reading: [Lumped-element model](https://en.wikipedia.org/wiki/Lumped-element_model), [Heat capacity](https://en.wikipedia.org/wiki/Heat_capacity).
+///
+/// # References
+///
+/// - Method: `docs/methods/rc1.md#rc1_heat_for_setpoint`.
+/// - Kind: derived; no outside source is named.
 pub fn rc1_heat_for_setpoint<T: Float>(
     r: T,
     c: T,
@@ -231,6 +251,11 @@ pub fn rc1_heat_for_setpoint<T: Float>(
 ///
 /// [`rc1_heat_for_setpoints`] solves for the heat series;
 /// [`crate::rc2::two_node_simulate`] simulates two nodes.
+///
+/// # References
+///
+/// - Method: `docs/methods/rc1.md#rc1_simulate`.
+/// - Kind: derived; no outside source is named.
 pub fn rc1_simulate<T: Float>(
     r: T,
     c: T,
@@ -310,6 +335,11 @@ pub fn rc1_simulate<T: Float>(
 /// # See also
 ///
 /// [`rc1_heat_for_setpoint`] solves one step; [`rc1_simulate`] applies a known heat series.
+///
+/// # References
+///
+/// - Method: `docs/methods/rc1.md#rc1_heat_for_setpoints`.
+/// - Kind: derived; no outside source is named.
 pub fn rc1_heat_for_setpoints<T: Float>(
     r: T,
     c: T,

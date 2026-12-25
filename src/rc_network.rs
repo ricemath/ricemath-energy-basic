@@ -257,6 +257,11 @@ fn check_step<T: Float, const N: usize>(
 /// # See also
 ///
 /// [`crate::two_node_steady`] for two nodes.
+///
+/// # References
+///
+/// - Method: `docs/methods/rc_network.md#rc_network_steady`.
+/// - Kind: derived; no outside source is named.
 pub fn rc_network_steady<T: Float, const N: usize>(
     net: &RcNetwork<T, N>,
     t_out: T,
@@ -292,6 +297,11 @@ pub fn rc_network_steady<T: Float, const N: usize>(
 /// # See also
 ///
 /// [`crate::two_node_time_constants`] for two nodes.
+///
+/// # References
+///
+/// - Method: `docs/methods/rc_network.md#rc_network_time_constants`.
+/// - Kind: derived; no outside source is named.
 pub fn rc_network_time_constants<T: Float, const N: usize>(
     net: &RcNetwork<T, N>,
 ) -> Result<[T; N], Error> {
@@ -333,6 +343,11 @@ pub fn rc_network_time_constants<T: Float, const N: usize>(
 /// # See also
 ///
 /// [`rc_network_step_cn`]; [`crate::two_node_step`] for two nodes.
+///
+/// # References
+///
+/// - Method: `docs/methods/rc_network.md#rc_network_step_exact`.
+/// - Kind: derived; no outside source is named.
 pub fn rc_network_step_exact<T: Float, const N: usize>(
     net: &RcNetwork<T, N>,
     dt: T,
@@ -396,6 +411,11 @@ pub fn rc_network_step_exact<T: Float, const N: usize>(
 /// # See also
 ///
 /// [`rc_network_step_exact`].
+///
+/// # References
+///
+/// - Method: `docs/methods/rc_network.md#rc_network_step_cn`.
+/// - Kind: derived; no outside source is named.
 pub fn rc_network_step_cn<T: Float, const N: usize>(
     net: &RcNetwork<T, N>,
     dt: T,

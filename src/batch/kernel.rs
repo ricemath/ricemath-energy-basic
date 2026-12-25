@@ -25,6 +25,11 @@ pub(crate) const CHUNK: usize = 64;
 ///
 /// - [`balance_point_batch`](crate::balance_point_batch): a batch function.
 /// - Background reading: [Single instruction, multiple data](https://en.wikipedia.org/wiki/Single_instruction,_multiple_data).
+///
+/// # References
+///
+/// - Method: `docs/methods/batch.md#batch_kernel`.
+/// - Kind: definition; no outside source is named.
 #[must_use]
 pub fn batch_kernel() -> &'static str {
     #[cfg(feature = "simd")]
