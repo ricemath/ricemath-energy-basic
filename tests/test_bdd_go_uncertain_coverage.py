@@ -11,6 +11,20 @@ scenarios("features/go_uncertain_coverage.feature")
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 HEADER = ROOT / "capi/include/ricemath_energybasic_uncertain.h"
 
+# Step functions are registered by decorators; listing them marks them as used.
+__all__ = [
+    "_run_repo",
+    "_run_copy",
+    "_run_reasons",
+    "_read_gate",
+    "_read_page",
+    "_none_missing",
+    "_names_removed",
+    "_names_entry",
+    "_gate_runs",
+    "_page_shows",
+]
+
 # Functions that cannot have a Go form, each with its reason. Empty: none lacks one.
 REASONED: dict[str, str] = {}
 
