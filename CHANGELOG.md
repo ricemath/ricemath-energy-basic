@@ -4,6 +4,7 @@ Each release below is in a package registry. The date is the day of the release.
 
 ## Unreleased
 
+- Gate: when the Ada `gnatcheck` step fails, it prints the source file, line, column and rule text of each finding from `gnatcheck.out`, and an old `gnatcheck.out` is removed before the step.
 - Tests: `cargo test` skips a test that needs another program (python3, cc, c++, cobc, octave, gfortran) when the program is missing; the gate (`RICEMATH_REPO_TESTS=1`) still fails.
 
 Changes after the last release. These parts are in this repository only. They are in no package registry. Build them from a checkout:

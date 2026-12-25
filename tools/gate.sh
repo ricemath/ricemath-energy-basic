@@ -612,7 +612,23 @@ fi
 
 step "Ada: gnatcheck with ada/gnatcheck.rules"
 if ada_have gnatcheck; then
-  gnatcheck -q -P ada/ricemath_energy_basic.gpr -rules -from=ada/gnatcheck.rules
+  # gnatcheck -q prints nothing on a finding; its findings are in gnatcheck.out in the object folder.
+  # Remove an old file first, so that this run cannot print findings of an earlier run.
+  gnatcheck_out="$RICEMATH_ADA_OBJ/lib/gnatcheck.out"
+  gnatcheck_log="$RICEMATH_ADA_OBJ/gnatcheck.stdout"
+  mkdir -p "$RICEMATH_ADA_OBJ/lib"
+  rm -f "$gnatcheck_out" "$gnatcheck_log"
+  if ! gnatcheck -q -P ada/ricemath_energy_basic.gpr -rules -from=ada/gnatcheck.rules >"$gnatcheck_log" 2>&1; then
+    echo "gnatcheck found rule violations. Findings (source file, line, column and rule text):"
+    if [ -f "$gnatcheck_out" ] && grep -E '^[^[:space:]]+:[0-9]+:[0-9]+:' "$gnatcheck_out"; then
+      :
+    else
+      echo "no finding with a source file, line and column was found in: $gnatcheck_out"
+      echo "output of gnatcheck:"
+      cat "$gnatcheck_log"
+    fi
+    fail "Ada rule check (gnatcheck with ada/gnatcheck.rules) failed"
+  fi
 else
   echo "SKIPPED: gnatcheck is missing; Ada rule check"
 fi
