@@ -28,6 +28,7 @@ func floatList(t *testing.T, text string) []float64 {
 	return out
 }
 
+//nolint:funlen // one table of functions and one replay loop
 func TestUncertainReferenceReplay(t *testing.T) {
 	data, err := os.ReadFile("testdata/uncertain_reference.tsv")
 	if err != nil {

@@ -122,6 +122,7 @@ func EnhancedFlowPropagate[T Float](values, stdDev []T, correlation [][]T) (Resu
 	return enhancedRun(values, stdDev, correlation, true)
 }
 
+//nolint:gocyclo,funlen // one check per input, mirrors the Rust core
 func shermanGrimsrudRun[T Float](values, std []T, corr [][]T, full bool) (Result[T], error) {
 	names := []string{"ela", "dt", "wind", "c_stack", "c_wind"}
 	if len(values) != 5 || len(std) != 5 {
