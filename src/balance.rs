@@ -1,7 +1,7 @@
 //! The balance-point temperature and the degree-day energy of a building, and the heat loss
 //! coefficient from a measured energy.
 //!
-//! Row `BALANCE-POINT-ENERGY`; replay and property tests are in `tests/balance.rs`.
+//! The replay and property tests are in `tests/balance.rs`.
 //!
 //! Functions to write (keep each signature exactly; the spec file holds the formula, the
 //! input rules, the citations and the routes):

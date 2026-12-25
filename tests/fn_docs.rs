@@ -3,6 +3,9 @@
 use std::io::Write;
 use std::process::{Command, Output, Stdio};
 
+mod tool_present;
+use tool_present::tool_present;
+
 fn check(source: &str) -> Output {
     let script = concat!(env!("CARGO_MANIFEST_DIR"), "/tools/lint/check_fn_docs.py");
     let mut child = Command::new("python3")
@@ -32,6 +35,9 @@ const DOCS: &str = "/// # Usage\n/// # Examples\n/// # See also\n";
 
 #[test]
 fn given_missing_sections_when_checked_then_reports_location_and_all_sections() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let output = check("pub fn bare() {}\n");
     assert_eq!(output.status.code(), Some(1));
     let diagnostic = String::from_utf8_lossy(&output.stdout);
@@ -57,6 +63,9 @@ fn given_missing_sections_when_checked_then_reports_location_and_all_sections() 
 
 #[test]
 fn given_result_when_checked_then_requires_errors_only_for_return_type() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     for result in ["Result<(), E>", "core::result::Result<(), E>"] {
         let source = format!("{DOCS}pub fn checked(\n) ->\n{result}\n{{ body() }}");
         let output = check(&source);
@@ -71,6 +80,9 @@ fn given_result_when_checked_then_requires_errors_only_for_return_type() {
 
 #[test]
 fn given_attributes_and_non_items_when_checked_then_only_checks_public_items() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let source = format!(
         "// pub fn comment() {{}}\n/* outer /* nested */ pub fn comment() {{}} */\n\
          const S: &str = r###\"pub fn string() {{}}\"###;\n\
@@ -87,6 +99,9 @@ fn given_attributes_and_non_items_when_checked_then_only_checks_public_items() {
 
 #[test]
 fn given_example_headings_when_checked_then_do_not_count_as_sections() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let output = check(
         "/// ```text\n/// # Usage\n/// # Examples\n/// # See also\n/// ```\npub fn bare() {}",
     );
@@ -95,6 +110,9 @@ fn given_example_headings_when_checked_then_do_not_count_as_sections() {
 
 #[test]
 fn given_crate_when_checker_runs_then_all_public_functions_pass() {
+    if !tool_present("python3", "--version") {
+        return;
+    }
     let output = Command::new("python3")
         .args(["-I", "tools/lint/check_fn_docs.py"])
         .current_dir(env!("CARGO_MANIFEST_DIR"))

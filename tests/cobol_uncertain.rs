@@ -5,21 +5,18 @@
 use std::path::Path;
 use std::process::Command;
 
+mod tool_present;
+use tool_present::tool_present;
+
 fn root() -> &'static Path {
     Path::new(env!("CARGO_MANIFEST_DIR"))
 }
 
-fn have(tool: &str) -> bool {
-    Command::new(tool)
-        .arg("--version")
-        .output()
-        .is_ok_and(|o| o.status.success())
-}
-
 /// Scenario: COBOL propagation interface. The copybooks equal the generator output.
+#[cfg(unix)]
 #[test]
 fn generated_cobol_files_are_current() {
-    if !have("python3") {
+    if !tool_present("python3", "--version") {
         return;
     }
     let out = Command::new("python3")
@@ -53,10 +50,11 @@ fn every_function_in_scope_has_an_entry() {
 }
 
 /// Scenario: COBOL example and note text. The test program and the example run.
+#[cfg(unix)]
 #[test]
 fn cobol_programs_pass() {
     let lib = root().join("target/release/libricemath_energy_basic_capi.a");
-    if !have("cobc") || !lib.exists() {
+    if !tool_present("cobc", "--version") || !tool_present("bash", "--version") || !lib.exists() {
         return;
     }
     let out = Command::new("bash")

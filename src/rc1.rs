@@ -3,7 +3,7 @@
 //! temperature, the exact step over a time step with constant inputs, and the heat input that
 //! reaches a set temperature at the end of one step.
 //!
-//! Row: seed. Spec: `spec/rc1.yaml`. Fixture rows: `tests/fixtures/values.tsv` (and the
+//! The specification is in `spec/rc1.yaml`. Fixture rows: `tests/fixtures/values.tsv` (and the
 //! `_f32` twin), functions `rc1_time_constant`, `rc1_steady`, `rc1_step` and
 //! `rc1_heat_for_setpoint`.
 //!

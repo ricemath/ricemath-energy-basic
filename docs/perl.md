@@ -1885,7 +1885,7 @@ If the shared library cannot be found, a `LibraryNotFound` error names the path 
 
 ## Accuracy
 
-The library was compared with high-precision reference values. The report covers 32 functions, in double and single precision: 2,286 cases for each precision, and 439 and 444 of them are error cases. The largest error is 3.389 units (double precision) and 2.139 units (single precision). The unit is machine epsilon times the size of the case. The allowed limit is 16 units. The Perl module calls the same C library as the other languages and returns the same bits as the Rust library. These results show that the algebra and the code are right. They do not show agreement with a published table or with a measured building. The full report is [docs/validation-report.json](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/validation-report.json).
+The library was compared with high-precision reference values. The report covers 40 functions, in double and single precision. For the 32 functions of the first release there are 2,286 cases for each precision, and 439 and 444 of them are error cases; the largest error of these is 3.389 units (double precision) and 2.139 units (single precision). The unit is machine epsilon times the size of the case. The allowed limit is 16 units. The Perl module calls the same C library as the other languages and returns the same bits as the Rust library. These results show that the algebra and the code are right. They do not show agreement with a published table or with a measured building. The full report is [docs/validation-report.json](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/validation-report.json).
 
 ## Release notes
 

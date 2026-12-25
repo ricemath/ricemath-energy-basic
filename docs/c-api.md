@@ -3015,7 +3015,7 @@ scalar `inflow` is written only on success. `temperature_bins` adds to existing 
 
 ## Accuracy
 
-The repository has a validation report of 32 functions in f64 and f32. It compares each function with high-precision reference values. The largest error in the report is 3.389 units of `eps * scale`. The bound is 16 units. The C results have the same bits as the Rust results. The full report is at https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/validation-report.json
+The repository has a validation report of 40 functions in f64 and f32. It compares each function with high-precision reference values. For the 32 functions of the first release, the largest error in the report is 3.389 units of `eps * scale`, and the bound is 16 units. The 8 later functions have the tolerance of their own tests. The C results have the same bits as the Rust results. The full report is at https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/validation-report.json
 
 ## Release notes
 

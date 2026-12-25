@@ -1,8 +1,8 @@
 //! Degree days of one day from its minimum and maximum temperature: the mean method and the
 //! four-case method of the UK Met Office, plus single and double triangles for heating and cooling.
-//! Triangle row: `TRIANGLE-DEGREE-DAYS`; spec `spec/triangle.yaml`; tests `tests/triangle.rs`.
+//! The specification is in `spec/triangle.yaml` and the tests are in `tests/triangle.rs`.
 //!
-//! Row: seed. Spec: `spec/daily.yaml`. Fixture rows: `tests/fixtures/values.tsv` (and the
+//! The specification is in `spec/daily.yaml`. Fixture rows: `tests/fixtures/values.tsv` (and the
 //! `_f32` twin), functions `hdd_mean`, `cdd_mean`, `hdd_met_office` and `cdd_met_office`.
 //!
 //! The temperatures and the base are in one temperature unit (degrees Celsius or Fahrenheit,
