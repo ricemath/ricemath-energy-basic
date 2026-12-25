@@ -684,8 +684,6 @@ Nonnegative inputs and positive denominators warn at zero; concentration differe
 **It fails when:** An input is not finite, `air_fraction` is outside 0 to 1, `a_m` or `a_t` is not positive, `a_m` is more than `a_t`, `h_w` is negative or `h_surface` is not positive. The call gives a status other than 0 and names the first bad input.
 **Example:** `phi_int` 1000, `phi_sol` 0, `air_fraction` 0.25, `a_m` 100, `a_t` 500, `h_w` 0 and `h_surface` 8 give 250, 600 and 150 W (test: `iso13790.tsv`, row `split`, run by `cobol/test/funcs.cob`).
 
-<!-- user-page -->
-
 ## New in the language folders
 
 The R and Perl folders now have `iso13790_5r1c_demand_cn`, `iso13790_5r1c_step_cn`, `iso13790_5r1c_step_exact`, `iso13790_gain_split`, `rc_network_steady`, `rc_network_step_cn`, `rc_network_step_exact` and `rc_network_time_constants`. The Excel add-in has the three 5R1C functions as `FIVE_R1C_STEP_CN`, `FIVE_R1C_STEP_EXACT` and `FIVE_R1C_DEMAND_CN`. The Excel XLL has 21 more range functions (see `docs/excel-xll.md`): the tracer series, bin, regression, Hitchin month, neutral level, stack flow, series, two-node, 5R1C and RC network functions. Some functions of the XLL list in the work text were already there in the XLL under the same name: the tracer, triangle, Hitchin month and wind functions.
