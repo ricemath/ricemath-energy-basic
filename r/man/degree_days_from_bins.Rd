@@ -4,7 +4,7 @@
 \alias{degree_days_from_bins_f32}
 \title{degree_days_from_bins}
 \description{
-In plain words: Gives the degree days of a period from a table of bin temperatures and the hours of each bin. It is the bin method for degree days.
+In plain words: Counts degree days from hours in temperature bins.
 }
 \usage{
 degree_days_from_bins(bin_temps, hours, base, kind)
@@ -17,11 +17,7 @@ degree_days_from_bins_f32(bin_temps, hours, base, kind)
 \item{kind}{See Details.}
 }
 \details{
-Inputs: \code{bin_temps} (one temperature for each bin), \code{hours} (hours in each bin, 0 or more, the same length), \code{base} (base temperature) and \code{kind} (0 heating, 1 cooling).
+Inputs: \code{bin_temps}, \code{hours} (hours in each bin), \code{base} and \code{kind}. All temperatures are in one temperature unit.
 
-Result: Degree days, in the unit of the temperatures: the sum of hours times the distance from the base, divided by 24.
-
-It fails when: A list is empty or the lists differ in length, a value is not finite, or an hour count is negative. An overflow gives No Value.
-
-Example: one bin of 10 degrees for 24 hours with base 18 gives 8 heating degree days (test: \code{bins.tsv}, 46 rows).
+Result: Degree days.
 }

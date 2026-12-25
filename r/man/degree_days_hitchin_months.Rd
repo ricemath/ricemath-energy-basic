@@ -4,7 +4,7 @@
 \alias{degree_days_hitchin_months_f32}
 \title{degree_days_hitchin_months}
 \description{
-In plain words: Adds up the degree days of many months with the Hitchin method. The method gives the degree days of one month from the mean temperature of the month.
+In plain words: Adds the Hitchin degree days of many months.
 }
 \usage{
 degree_days_hitchin_months(months, base, k, kind)
@@ -17,11 +17,7 @@ degree_days_hitchin_months_f32(months, base, k, kind)
 \item{kind}{See Details.}
 }
 \details{
-Inputs: \code{months} (a table of pairs: the mean temperature in deg C and the number of days), \code{base} (deg C), \code{k} (the spread of the day temperatures, in K, above 0) and \code{kind} (0 heating, 1 cooling).
+Inputs: \code{months} (matrix with columns mean temperature and days), \code{base}, \code{k} and \code{kind}. All temperatures are in one temperature unit.
 
-Result: The total degree days in K days.
-
-It fails when: An input is not finite, \code{k} is not above 0, or a month has no days.
-
-Example: One month with a mean of -60 deg C, 28 days, base 0 and \code{k} 0.2 gives 1680.01 K days (test: \code{hitchin.tsv}).
+Result: Degree days.
 }

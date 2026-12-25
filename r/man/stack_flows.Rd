@@ -4,7 +4,7 @@
 \alias{stack_flows_f32}
 \title{stack_flows}
 \description{
-In plain words: Gives the air flow through each leak of a building when only the stack effect (the difference of temperature) drives the air. It also gives the total inflow.
+In plain words: Gives the air flow through each leak from the stack effect.
 }
 \usage{
 stack_flows(leaks, rho_out, g, t_in, t_out, out = numeric(NROW(leaks)))
@@ -19,11 +19,7 @@ stack_flows_f32(leaks, rho_out, g, t_in, t_out, out = numeric(NROW(leaks)))
 \item{out}{See Details.}
 }
 \details{
-Inputs: The same inputs as \code{neutral_level}, and \code{out} (a table with one place for each leak).
+Inputs: \code{leaks} (matrix with columns height, coefficient and exponent), \code{rho_out}, \code{g}, \code{t_in} and \code{t_out} (absolute temperatures).
 
-Result: \code{out} holds the flow of each leak in m3/s (positive means in) and the separate result \code{inflow} is the total of the flows that go in, in m3/s.
-
-It fails when: Same as \code{neutral_level}. The length of \code{out} must be the number of leaks.
-
-Example: the leaks of the example above, with \code{t_in} 280 and \code{t_out} 300 and a third leak at 1 m, give an inflow of 0.03069 m3/s (test: \code{neutral_level.tsv}).
+Result: A list with \code{flows} and \code{inflow}.
 }

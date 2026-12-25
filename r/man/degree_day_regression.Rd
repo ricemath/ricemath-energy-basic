@@ -4,7 +4,7 @@
 \alias{degree_day_regression_f32}
 \title{degree_day_regression}
 \description{
-In plain words: Fits a straight line of energy against degree days for one base temperature. The slope is the heat loss for each degree day.
+In plain words: Fits a straight line of energy against degree days at one base temperature.
 }
 \usage{
 degree_day_regression(t_mean, energy, base, kind)
@@ -17,11 +17,7 @@ degree_day_regression_f32(t_mean, energy, base, kind)
 \item{kind}{See Details.}
 }
 \details{
-Inputs: \code{t_mean} (mean temperature of each period), \code{energy} (energy of each period, same length), \code{base} (base temperature) and \code{kind} (0 heating, 1 cooling).
+Inputs: \code{t_mean}, \code{energy}, \code{base} and \code{kind}. Use one consistent set of units.
 
-Result: Three numbers: \code{intercept} (energy with no degree days), \code{slope} (energy for each degree day) and \code{r_squared} (fit, 0 to 1).
-
-It fails when: A list has fewer than 2 values or the lists differ in length, a value is not finite, or all degree days are equal (No Value).
-
-Example: \code{t_mean} 5, 10, 20, \code{energy} 23, 13, 3 and base 15 give intercept 3, slope 2 and r squared 1 (test: \code{variable_base.tsv}, 74 rows).
+Result: A list with \code{intercept}, \code{slope} and \code{r_squared}.
 }

@@ -4,7 +4,7 @@
 \alias{bin_energy_f32}
 \title{bin_energy}
 \description{
-In plain words: Gives the heating energy of a building from a table of bin temperatures and hours. Use it for the bin method of a yearly estimate.
+In plain words: Gives the heating energy from hours in temperature bins.
 }
 \usage{
 bin_energy(bin_temps, hours, ua, balance, efficiency)
@@ -18,11 +18,7 @@ bin_energy_f32(bin_temps, hours, ua, balance, efficiency)
 \item{efficiency}{See Details.}
 }
 \details{
-Inputs: \code{bin_temps} and \code{hours} as above, \code{ua} (heat loss in W/K, 0 or more), \code{balance} (balance temperature) and \code{efficiency} (above 0, for example 0.85).
+Inputs: \code{bin_temps}, \code{hours}, \code{ua} (heat loss coefficient), \code{balance} (balance point) and \code{efficiency}. Use one consistent set of units.
 
-Result: Energy in watt hours, when \code{hours} is in hours and \code{ua} in W/K: the sum of hours times \code{ua} times the drop below \code{balance}, divided by \code{efficiency}.
-
-It fails when: A list is empty or the lists differ in length, a value is not finite, \code{ua} or an hour count is negative, or \code{efficiency} is not above 0. An overflow gives No Value.
-
-Example: 10 degrees for 24 hours, \code{ua} 2, \code{balance} 18 and \code{efficiency} 0.5 give 768 (test: \code{bins.tsv}, 53 rows).
+Result: Energy.
 }
