@@ -28,55 +28,74 @@ func floatList(t *testing.T, text string) []float64 {
 	return out
 }
 
+type referenceRun func(v, u []float64) ([]Result[float64], error)
+
+func one(f func(v, u []float64, c [][]float64) (Result[float64], error)) referenceRun {
+	return func(v, u []float64) ([]Result[float64], error) {
+		r, err := f(v, u, nil)
+		return []Result[float64]{r}, err
+	}
+}
+
+func iso(k int) referenceRun {
+	return func(v, u []float64) ([]Result[float64], error) {
+		r, err := Iso13790GainSplitPropagate(v, u, nil)
+		return []Result[float64]{r[k]}, err
+	}
+}
+
+// referenceFuncs maps a reference row name to the Propagate form that replays it.
+var referenceFuncs = map[string]referenceRun{
+	"balance_point":               one(BalancePointPropagate[float64]),
+	"degree_day_energy":           one(DegreeDayEnergyPropagate[float64]),
+	"ua_from_energy":              one(UaFromEnergyPropagate[float64]),
+	"air_changes_per_hour":        one(AirChangesPerHourPropagate[float64]),
+	"ach_from_decay":              one(AchFromDecayPropagate[float64]),
+	"ach_from_constant_injection": one(AchFromConstantInjectionPropagate[float64]),
+	"rc1_time_constant":           one(Rc1TimeConstantPropagate[float64]),
+	"rc1_steady":                  one(Rc1SteadyPropagate[float64]),
+	"rc1_step":                    one(Rc1StepPropagate[float64]),
+	"rc1_heat_for_setpoint":       one(Rc1HeatForSetpointPropagate[float64]),
+	"iso13790_gain_split_air":     iso(0),
+	"iso13790_gain_split_surface": iso(1),
+	"iso13790_gain_split_mass":    iso(2),
+	"cdd_double_sine":             one(CddDoubleSinePropagate[float64]),
+	"cdd_double_sine_horizontal":  one(CddDoubleSineHorizontalPropagate[float64]),
+	"cdd_double_sine_vertical":    one(CddDoubleSineVerticalPropagate[float64]),
+	"cdd_double_triangle":         one(CddDoubleTrianglePropagate[float64]),
+	"cdd_mean":                    one(CddMeanPropagate[float64]),
+	"cdd_met_office":              one(CddMetOfficePropagate[float64]),
+	"cdd_monthly_erbs":            one(CddMonthlyErbsPropagate[float64]),
+	"cdd_monthly_hitchin":         one(CddMonthlyHitchinPropagate[float64]),
+	"cdd_single_sine":             one(CddSingleSinePropagate[float64]),
+	"cdd_single_sine_horizontal":  one(CddSingleSineHorizontalPropagate[float64]),
+	"cdd_single_sine_vertical":    one(CddSingleSineVerticalPropagate[float64]),
+	"cdd_single_triangle":         one(CddSingleTrianglePropagate[float64]),
+	"enhanced_flow":               one(EnhancedFlowPropagate[float64]),
+	"hdd_double_sine":             one(HddDoubleSinePropagate[float64]),
+	"hdd_double_triangle":         one(HddDoubleTrianglePropagate[float64]),
+	"hdd_mean":                    one(HddMeanPropagate[float64]),
+	"hdd_met_office":              one(HddMetOfficePropagate[float64]),
+	"hdd_single_sine":             one(HddSingleSinePropagate[float64]),
+	"hdd_single_triangle":         one(HddSingleTrianglePropagate[float64]),
+	"leakage_area":                one(LeakageAreaPropagate[float64]),
+	"power_law_flow":              one(PowerLawFlowPropagate[float64]),
+	"sherman_grimsrud_flow":       one(ShermanGrimsrudFlowPropagate[float64]),
+	"stack_pressure":              one(StackPressurePropagate[float64]),
+	"superpose_flows":             one(SuperposeFlowsPropagate[float64]),
+	"wind_pressure":               one(WindPressurePropagate[float64]),
+	"wind_pressure_at_height":     one(WindPressureAtHeightPropagate[float64]),
+	"wind_speed_log_law":          one(WindSpeedLogLawPropagate[float64]),
+	"wind_speed_power_law":        one(WindSpeedPowerLawPropagate[float64]),
+	"wind_speed_site":             one(WindSpeedSitePropagate[float64]),
+}
+
 func TestUncertainReferenceReplay(t *testing.T) {
 	data, err := os.ReadFile("testdata/uncertain_reference.tsv")
 	if err != nil {
 		t.Fatal(err)
 	}
-	type run func(v, u []float64) ([]Result[float64], error)
-	one := func(f func(v, u []float64, c [][]float64) (Result[float64], error)) run {
-		return func(v, u []float64) ([]Result[float64], error) {
-			r, err := f(v, u, nil)
-			return []Result[float64]{r}, err
-		}
-	}
-	iso := func(k int) run {
-		return func(v, u []float64) ([]Result[float64], error) {
-			r, err := Iso13790GainSplitPropagate(v, u, nil)
-			return []Result[float64]{r[k]}, err
-		}
-	}
-	funcs := map[string]run{
-		"balance_point":               one(BalancePointPropagate[float64]),
-		"degree_day_energy":           one(DegreeDayEnergyPropagate[float64]),
-		"ua_from_energy":              one(UaFromEnergyPropagate[float64]),
-		"air_changes_per_hour":        one(AirChangesPerHourPropagate[float64]),
-		"ach_from_decay":              one(AchFromDecayPropagate[float64]),
-		"ach_from_constant_injection": one(AchFromConstantInjectionPropagate[float64]),
-		"rc1_time_constant":           one(Rc1TimeConstantPropagate[float64]),
-		"rc1_steady":                  one(Rc1SteadyPropagate[float64]),
-		"rc1_step":                    one(Rc1StepPropagate[float64]),
-		"rc1_heat_for_setpoint":       one(Rc1HeatForSetpointPropagate[float64]),
-		"iso13790_gain_split_air":     iso(0),
-		"iso13790_gain_split_surface": iso(1),
-		"iso13790_gain_split_mass":    iso(2),
-		"cdd_double_sine":             one(CddDoubleSinePropagate[float64]),
-		"cdd_double_sine_horizontal":  one(CddDoubleSineHorizontalPropagate[float64]),
-		"cdd_double_sine_vertical":    one(CddDoubleSineVerticalPropagate[float64]),
-		"cdd_double_triangle":         one(CddDoubleTrianglePropagate[float64]),
-		"cdd_mean":                    one(CddMeanPropagate[float64]),
-		"cdd_met_office":              one(CddMetOfficePropagate[float64]),
-		"cdd_monthly_erbs":            one(CddMonthlyErbsPropagate[float64]),
-		"cdd_monthly_hitchin":         one(CddMonthlyHitchinPropagate[float64]),
-		"cdd_single_sine":             one(CddSingleSinePropagate[float64]),
-		"cdd_single_sine_horizontal":  one(CddSingleSineHorizontalPropagate[float64]),
-		"cdd_single_sine_vertical":    one(CddSingleSineVerticalPropagate[float64]),
-		"cdd_single_triangle":         one(CddSingleTrianglePropagate[float64]),
-		"enhanced_flow":               one(EnhancedFlowPropagate[float64]),
-		"hdd_double_sine":             one(HddDoubleSinePropagate[float64]),
-		"hdd_double_triangle":         one(HddDoubleTrianglePropagate[float64]),
-		"hdd_mean":                    one(HddMeanPropagate[float64]),
-	}
+	funcs := referenceFuncs
 	replayed := 0
 	for _, line := range strings.Split(string(data), "\n") {
 		if line == "" || strings.HasPrefix(line, "#") {
