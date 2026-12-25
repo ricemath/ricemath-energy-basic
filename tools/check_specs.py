@@ -100,7 +100,9 @@ def check_fixture(
         return set(), [f"{where}: fixture file {parts[0]} missing"]
     kinds = KIND_FILES.get(parts[0])
     if kinds is not None:
-        wrong = [f"{where}: {f} has no rows in {parts[0]}" for f in listed if kinds.get(f) not in ks]
+        wrong = [
+            f"{where}: {f} has no rows in {parts[0]}" for f in listed if kinds.get(f) not in ks
+        ]
         return set(), wrong
     if parts[1] != "all" and parts[1] not in ks:
         return set(), [f"{where}: fixture key {parts[1]} has no rows in {parts[0]}"]
