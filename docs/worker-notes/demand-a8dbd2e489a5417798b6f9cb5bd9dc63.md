@@ -2,3 +2,4 @@ Start: read state, find coverage test status, finish gate hook/docs.
 Found 12 missing: sine(8)+monthly erbs/hitchin(4). Porting monthly first, sine if time.
 Wrote monthly measured Ada (4 fns). Next: compile, test vs tsv, then sine.
 - 2026-12-25T10:38:01Z launcher: no commit for 60 s; 212 s elapsed. Files changed so far: ada/src/ricemath_energy_basic-generic_monthly.adb, ada/src/ricemath_energy_basic-generic_monthly.ads, ada/tests/run_tests.adb, ada/tests/uncertain_tests.adb, ada/tests/uncertain_tests.ads, docs/worker-notes/demand-a8dbd2e489a5417798b6f9cb5bd9dc63.md.
+Monthly done+tests pass (18 ok). Next: sine 8 fns.
