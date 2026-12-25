@@ -7,7 +7,12 @@ use FindBin qw($Bin);
 use File::Spec;
 use lib "$Bin/lib";
 use Native;
-BEGIN { Native::skip_all_without_library() }
+
+# Given a dist unpacked outside the repository, when this test starts, then it skips: tests/data is absent.
+BEGIN {
+    Native::skip_all_without_library();
+    Native::skip_all_without_results( -d "$Bin/../../tests/data" );
+}
 use Math::RiceMath::EnergyBasic qw(
     iso13790_5r1c_step_cn iso13790_5r1c_step_cn_f32 iso13790_5r1c_step_exact
     iso13790_5r1c_step_exact_f32 iso13790_5r1c_demand_cn iso13790_5r1c_demand_cn_f32
