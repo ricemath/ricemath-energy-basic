@@ -1,6 +1,7 @@
 """Native ABI declarations, library loading, and caller-owned error details."""
 
 import ctypes as ct
+import importlib.util
 import os
 import sys
 from pathlib import Path
@@ -27,7 +28,7 @@ class ErrorDetail(ct.Structure):
 
 
 def load() -> ct.CDLL:
-    """Load the environment path, the wheel library, or the checkout release library."""
+    """Load the environment path, the wheel, the checkout or the pyo3 file."""
     filename = {
         "darwin": "libricemath_energy_basic_capi.dylib",
         "win32": "ricemath_energy_basic_capi.dll",
@@ -43,9 +44,14 @@ def load() -> ct.CDLL:
     else:
         selected = default
     if not selected.is_file():
+        # Last place: the pyo3 module file holds the C exports. It is found, not imported.
+        spec = importlib.util.find_spec(f"{__package__}._native_pyo3")
+        module_file = Path(spec.origin) if spec is not None and spec.origin else None
+        if module_file is not None and module_file.is_file():
+            return ct.CDLL(str(module_file.resolve()))
         message = (
             f"Native library missing: RICEMATH_ENERGY_BASIC_LIB={configured!r}; "
-            f"wheel={bundled}; default={default}"
+            f"wheel={bundled}; default={default}; pyo3 module file={module_file}"
         )
         raise LibraryNotFoundError(message)
     return ct.CDLL(str(selected.resolve()))

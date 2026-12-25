@@ -104,6 +104,7 @@ version = "0.1.2"
 dependencies = [
  "pyo3",
  "ricemath-energy-basic",
+ "ricemath-energy-basic-capi",
 ]
 
 [[package]]
@@ -120,6 +121,13 @@ name = "ricemath-energy-basic"
 version = "0.1.2"
 dependencies = [
  "libm",
+]
+
+[[package]]
+name = "ricemath-energy-basic-capi"
+version = "0.1.2"
+dependencies = [
+ "ricemath-energy-basic",
 ]
 
 [[package]]
