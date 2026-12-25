@@ -53,7 +53,7 @@ MULTI = re.MULTILINE
 
 def norm(name: str) -> str:
     """Return a name without case, `_` and backticks."""
-    return name.replace("_", "").replace("`", "").strip().lower()
+    return name.replace("_", "").replace("`", "").strip().lower().replace("fiveronec", "5r1c")
 
 
 def squash(text: str) -> str:

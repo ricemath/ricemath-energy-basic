@@ -100,6 +100,8 @@ Each name in the first column links to its section when it has one. The other fu
 | [`PowerLawFlow`](#powerlawflow), [`LeakageArea`](#leakagearea), [`SuperposeFlows`](#superposeflows), `NeutralLevel`, `StackFlows` | Leakage flows. |
 | [`Rc1TimeConstant`](#rc1timeconstant), [`Rc1Steady`](#rc1steady), [`Rc1Step`](#rc1step), [`Rc1HeatForSetpoint`](#rc1heatforsetpoint), `Rc1Simulate`, `Rc1HeatForSetpoints` | One-node RC model. |
 | [`TwoNodeSteady`](#twonodesteady), [`TwoNodeTimeConstants`](#twonodetimeconstants), [`TwoNodeStep`](#twonodestep), `TwoNodeSimulate` | Two-node RC model. |
+| [`RcNetworkSteady`](#rcnetworksteady), [`RcNetworkTimeConstants`](#rcnetworktimeconstants), [`RcNetworkStepExact`](#rcnetworkstepexact), [`RcNetworkStepCn`](#rcnetworkstepcn) | RC network of 1 to 8 nodes. |
+| [`Iso13790FiveRoneCStepExact`](#iso13790fiveronecstepexact), [`Iso13790FiveRoneCStepCn`](#iso13790fiveronecstepcn), [`Iso13790FiveRoneCDemandCn`](#iso13790fiveronecdemandcn), [`Iso13790GainSplit`](#iso13790gainsplit) | ISO 13790 5R1C model and gain split. |
 | `Float`, `DegreeDayKind`, `DailyMethod`, `TwoNode`, `PowerLawFit` | Types. |
 | `Version` | The version of the library. |
 
@@ -1086,6 +1088,272 @@ Each section below shows how to call one function. The examples use `float64`. T
   15.9227 14.901
   ```
 - **Method:** It uses the exact solution of the two linked equations over the step.
+
+### `RcNetworkSteady`
+
+- **In plain words:** Gives the steady temperature of each node in a network of up to 8 nodes, each with a heat store, joined by heat conductances, when heat flows have stayed constant for a long time.
+- **Call:** `func RcNetworkSteady[T Float](net *RcNetwork[T], tOut T, heat []T) ([]T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `net` | `*RcNetwork[T]` | none | `Capacitance` (J/K), `GOut` (W/K) and symmetric `G` (W/K, n by n, zero diagonal); the node count is `len(Capacitance)` | 1 to 8 nodes; capacitances above 0 are needed for a time step; conductances at least 0 |
+  | `tOut` | `T` | deg C | outside temperature | finite |
+  | `heat` | `[]T` | W | heat flow into each node | length `n` |
+- **Result:** Type `[]T`. The steady temperature of each node, in deg C.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: an input is not finite, the node count is 0 or above 8, a length does not match, or a capacitance or conductance is below 0. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: no steady state exists, or a result is not finite.
+- **Example:**
+
+  ```go
+    net := &energybasic.RcNetwork[float64]{
+    	Capacitance: []float64{1e6, 2e6},
+    	GOut:        []float64{10, 5},
+    	G:           [][]float64{{0, 20}, {20, 0}},
+    }
+  value, err := energybasic.RcNetworkSteady(net, 0.0, []float64{100, 0})
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g %.6g\n", value[0], value[1])
+  ```
+
+  ```text
+  @@A
+  ```
+
+### `RcNetworkTimeConstants`
+
+- **In plain words:** Gives the time constants of the network: how fast each mode of the network settles.
+- **Call:** `func RcNetworkTimeConstants[T Float](net *RcNetwork[T]) ([]T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `net` | `*RcNetwork[T]` | none | `Capacitance` (J/K), `GOut` (W/K) and symmetric `G` (W/K, n by n, zero diagonal); the node count is `len(Capacitance)` | 1 to 8 nodes; capacitances above 0 are needed for a time step; conductances at least 0 |
+- **Result:** Type `[]T`. The `n` time constants in seconds, from the largest to the smallest.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: an input is not finite, the node count is 0 or above 8, a length does not match, or a capacitance or conductance is below 0. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: no steady state exists, or a result is not finite.
+- **Example:**
+
+  ```go
+    net := &energybasic.RcNetwork[float64]{
+    	Capacitance: []float64{1e6, 2e6},
+    	GOut:        []float64{10, 5},
+    	G:           [][]float64{{0, 20}, {20, 0}},
+    }
+  value, err := energybasic.RcNetworkTimeConstants(net)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g %.6g\n", value[0], value[1])
+  ```
+
+  ```text
+  @@B
+  ```
+
+### `RcNetworkStepExact`
+
+- **In plain words:** Moves the node temperatures forward by one time step. The step is exact for constant inputs.
+- **Call:** `func RcNetworkStepExact[T Float](net *RcNetwork[T], dt T, state []T, tOut T, heat []T) ([]T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `net` | `*RcNetwork[T]` | none | `Capacitance` (J/K), `GOut` (W/K) and symmetric `G` (W/K, n by n, zero diagonal); the node count is `len(Capacitance)` | 1 to 8 nodes; capacitances above 0 are needed for a time step; conductances at least 0 |
+  | `dt` | `T` | s | length of the step | at least 0 |
+  | `state` | `[]T` | deg C | start temperature of each node | length `n` |
+  | `tOut` | `T` | deg C | outside temperature | finite |
+  | `heat` | `[]T` | W | heat flow into each node | length `n` |
+- **Result:** Type `[]T`. The temperature of each node after `dt`, in deg C.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: an input is not finite, the node count is 0 or above 8, a length does not match, a capacitance or conductance is below 0 (for a step: a capacitance is not above 0), or `dt` is below 0. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: no steady state exists, or a result is not finite.
+- **Example:**
+
+  ```go
+    net := &energybasic.RcNetwork[float64]{
+    	Capacitance: []float64{1e6, 2e6},
+    	GOut:        []float64{10, 5},
+    	G:           [][]float64{{0, 20}, {20, 0}},
+    }
+  value, err := energybasic.RcNetworkStepExact(net, 3600.0, []float64{20, 15}, 0.0, []float64{100, 0})
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g %.6g\n", value[0], value[1])
+  ```
+
+  ```text
+  @@C
+  ```
+
+### `RcNetworkStepCn`
+
+- **In plain words:** The same step with the Crank-Nicolson method. It is stable for any step and a little less exact than the exact step.
+- **Call:** `func RcNetworkStepCn[T Float](net *RcNetwork[T], dt T, state []T, tOut T, heat []T) ([]T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `net` | `*RcNetwork[T]` | none | `Capacitance` (J/K), `GOut` (W/K) and symmetric `G` (W/K, n by n, zero diagonal); the node count is `len(Capacitance)` | 1 to 8 nodes; capacitances above 0 are needed for a time step; conductances at least 0 |
+  | `dt` | `T` | s | length of the step | at least 0 |
+  | `state` | `[]T` | deg C | start temperature of each node | length `n` |
+  | `tOut` | `T` | deg C | outside temperature | finite |
+  | `heat` | `[]T` | W | heat flow into each node | length `n` |
+- **Result:** Type `[]T`. The temperature of each node after `dt`, in deg C.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: an input is not finite, the node count is 0 or above 8, a length does not match, a capacitance or conductance is below 0 (for a step: a capacitance is not above 0), or `dt` is below 0. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: no steady state exists, or a result is not finite.
+- **Example:**
+
+  ```go
+    net := &energybasic.RcNetwork[float64]{
+    	Capacitance: []float64{1e6, 2e6},
+    	GOut:        []float64{10, 5},
+    	G:           [][]float64{{0, 20}, {20, 0}},
+    }
+  value, err := energybasic.RcNetworkStepCn(net, 3600.0, []float64{20, 15}, 0.0, []float64{100, 0})
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g %.6g\n", value[0], value[1])
+  ```
+
+  ```text
+  @@D
+  ```
+
+### `Iso13790FiveRoneCStepExact`
+
+- **In plain words:** Moves a building of the ISO 13790 5R1C model forward by one step. The step is exact for constant inputs.
+- **Call:** `func Iso13790FiveRoneCStepExact[T Float](building *FiveRoneC[T], dt, mass T, input *FiveRoneCInput[T]) (FiveRoneCState[T], error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `building` | `*FiveRoneC[T]` | W/K and J/K | fields `HVe`, `HIs`, `HW`, `HMs`, `HEm` (W/K) and `CM` (J/K) | each above 0 |
+  | `dt` | `T` | s | length of the step | at least 0 |
+  | `mass` | `T` | deg C | mass temperature at the start | finite |
+  | `input` | `*FiveRoneCInput[T]` | deg C and W | fields `TSup`, `TExt` (deg C), `PhiAir`, `PhiSurface`, `PhiMass` (W) | finite |
+- **Result:** Type `FiveRoneCState[T]`. Four temperatures in deg C: `MassEnd`, `MassMean`, `Surface` and `Air`.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: an input is not finite, `dt` is below 0, or a conductance or the capacity is not above 0. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: a result is not finite.
+- **Example:**
+
+  ```go
+    building := &energybasic.FiveRoneC[float64]{HVe: 20, HIs: 100, HW: 30, HMs: 400, HEm: 50, CM: 3e7}
+    input := &energybasic.FiveRoneCInput[float64]{TSup: -5, TExt: -5, PhiAir: 200, PhiSurface: 300, PhiMass: 250}
+  value, err := energybasic.Iso13790FiveRoneCStepExact(building, 3600.0, 20.0, input)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g %.6g\n", value.Air, value.MassEnd)
+  ```
+
+  ```text
+  @@E
+  ```
+
+### `Iso13790FiveRoneCStepCn`
+
+- **In plain words:** The same step with the Crank-Nicolson method.
+- **Call:** `func Iso13790FiveRoneCStepCn[T Float](building *FiveRoneC[T], dt, mass T, input *FiveRoneCInput[T]) (FiveRoneCState[T], error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `building` | `*FiveRoneC[T]` | W/K and J/K | fields `HVe`, `HIs`, `HW`, `HMs`, `HEm` (W/K) and `CM` (J/K) | each above 0 |
+  | `dt` | `T` | s | length of the step | at least 0 |
+  | `mass` | `T` | deg C | mass temperature at the start | finite |
+  | `input` | `*FiveRoneCInput[T]` | deg C and W | fields `TSup`, `TExt` (deg C), `PhiAir`, `PhiSurface`, `PhiMass` (W) | finite |
+- **Result:** Type `FiveRoneCState[T]`. Four temperatures in deg C: `MassEnd`, `MassMean`, `Surface` and `Air`.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: an input is not finite, `dt` is below 0, or a conductance or the capacity is not above 0. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: a result is not finite.
+- **Example:**
+
+  ```go
+    building := &energybasic.FiveRoneC[float64]{HVe: 20, HIs: 100, HW: 30, HMs: 400, HEm: 50, CM: 3e7}
+    input := &energybasic.FiveRoneCInput[float64]{TSup: -5, TExt: -5, PhiAir: 200, PhiSurface: 300, PhiMass: 250}
+  value, err := energybasic.Iso13790FiveRoneCStepCn(building, 3600.0, 20.0, input)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g %.6g\n", value.Air, value.MassEnd)
+  ```
+
+  ```text
+  @@F
+  ```
+
+### `Iso13790FiveRoneCDemandCn`
+
+- **In plain words:** Gives the heat power that keeps the air at a set temperature over one step.
+- **Call:** `func Iso13790FiveRoneCDemandCn[T Float](building *FiveRoneC[T], dt, mass T, input *FiveRoneCInput[T], setAir T) (T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `building` | `*FiveRoneC[T]` | W/K and J/K | fields `HVe`, `HIs`, `HW`, `HMs`, `HEm` (W/K) and `CM` (J/K) | each above 0 |
+  | `dt` | `T` | s | length of the step | at least 0 |
+  | `mass` | `T` | deg C | mass temperature at the start | finite |
+  | `input` | `*FiveRoneCInput[T]` | deg C and W | fields `TSup`, `TExt` (deg C), `PhiAir`, `PhiSurface`, `PhiMass` (W) | finite |
+  | `setAir` | `T` | deg C | wanted air temperature | finite |
+- **Result:** Type `T`. The heat power in W. A positive value is heating. A negative value is cooling.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: an input is not finite, `dt` is below 0, or a conductance or the capacity is not above 0. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: a result is not finite.
+- **Example:**
+
+  ```go
+    building := &energybasic.FiveRoneC[float64]{HVe: 20, HIs: 100, HW: 30, HMs: 400, HEm: 50, CM: 3e7}
+    input := &energybasic.FiveRoneCInput[float64]{TSup: -5, TExt: -5, PhiAir: 200, PhiSurface: 300, PhiMass: 250}
+  value, err := energybasic.Iso13790FiveRoneCDemandCn(building, 3600.0, 20.0, input, 21.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g\n", value)
+  ```
+
+  ```text
+  @@G
+  ```
+
+### `Iso13790GainSplit`
+
+- **In plain words:** Splits the internal and solar heat gains of a room into the three nodes of the ISO 13790 5R1C model: air, surface and mass.
+- **Call:** `func Iso13790GainSplit[T Float](phiInt, phiSol, airFraction, aM, aT, hW, hSurface T) ([3]T, error)`. `T` is `float64` or `float32`. With `float32` arguments the result is a `float32` too.
+- **Inputs:**
+
+  | Name | Type | Unit | Meaning | Limits |
+  |---|---|---|---|---|
+  | `phiInt`, `phiSol` | `T` | W | internal and solar heat gains | finite |
+  | `airFraction` | `T` | none | part of the internal gain that goes to the air | 0 to 1 |
+  | `aM`, `aT` | `T` | m2 | effective mass area and total surface area | above 0; `aM` at most `aT` |
+  | `hW` | `T` | W/K | window conductance | at least 0 |
+  | `hSurface` | `T` | W/(m2 K) | surface coefficient | above 0 |
+- **Result:** Type `[3]T`. Three numbers in W: air, surface and mass. A part `hW / (hSurface * aT)` of the rest goes to no node. You give all seven inputs. The library has no default for them.
+- **Errors:**
+  - `ErrInvalidInput` (as `*InvalidInputError`: its `Name` field names the input). Cause: an input is not finite, `airFraction` is outside 0 to 1, `aM` or `aT` is not above 0, `aM` is above `aT`, `hW` is below 0 or `hSurface` is not above 0. Correct the input that the error names.
+  - `ErrNoValue` (as `*NoValueError`). Cause: a result is not finite.
+- **Example:**
+
+  ```go
+  value, err := energybasic.Iso13790GainSplit(1000.0, 0.0, 0.25, 100.0, 500.0, 0.0, 8.0)
+  if err != nil {
+  	panic(err)
+  }
+  fmt.Printf("%.6g %.6g %.6g\n", value[0], value[1], value[2])
+  ```
+
+  ```text
+  250 600 150
+  ```
 
 ## Errors
 
