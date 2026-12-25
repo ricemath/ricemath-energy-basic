@@ -4,7 +4,7 @@
 \alias{rc_network_step_exact_f32}
 \title{rc_network_step_exact}
 \description{
-In plain words: Moves an N-node network forward by one step, exactly.
+In plain words: Moves the node temperatures forward by one time step. The step is exact for constant inputs.
 }
 \usage{
 rc_network_step_exact(capacitance, g_out, g, dt, state, t_out, heat)
@@ -20,7 +20,11 @@ rc_network_step_exact_f32(capacitance, g_out, g, dt, state, t_out, heat)
 \item{heat}{See Details.}
 }
 \details{
-Inputs: \code{capacitance}, \code{g_out}, \code{g}, \code{dt} (seconds), \code{state}, \code{t_out} and \code{heat}. \code{capacitance} (J/K), \code{g_out} (W/K) and \code{heat} (W) have one value for each node; \code{g} (W/K) is a symmetric square matrix with a zero diagonal.
+Inputs: \code{n}, \code{capacitance}, \code{g_out}, \code{g}, \code{dt} (s, zero or more), \code{state} (node temperatures, deg C), \code{t_out} (deg C) and \code{heat} (W, one per node).
 
-Result: A vector with the node temperatures after the step.
+Result: \code{out} holds the node temperatures after \code{dt}, in deg C.
+
+It fails when: \code{dt} is negative, or as for \code{rc_network_steady}.
+
+Example: The three-node network of the steady example, from 20, 15 and 10 deg C with \code{dt} 3600 s, gives 13.2963, 14.5609 and 10.1214 deg C (test: \code{rc_network.tsv}).
 }

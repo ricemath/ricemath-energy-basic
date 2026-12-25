@@ -4,7 +4,7 @@
 \alias{iso13790_5r1c_demand_cn_f32}
 \title{iso13790_5r1c_demand_cn}
 \description{
-In plain words: Gives the heat flow that holds the air at \code{set_air} over one Crank-Nicolson step of the 5R1C model.
+In plain words: Gives the heat power that keeps the air at a set temperature over one step.
 }
 \usage{
 iso13790_5r1c_demand_cn(building, dt, mass, input, set_air)
@@ -18,7 +18,11 @@ iso13790_5r1c_demand_cn_f32(building, dt, mass, input, set_air)
 \item{set_air}{See Details.}
 }
 \details{
-Inputs: \code{building}, \code{dt}, \code{mass}, \code{input}, \code{set_air}. \code{building} is a named list or vector with \code{h_ve}, \code{h_is}, \code{h_w}, \code{h_ms}, \code{h_em} (W/K) and \code{c_m} (J/K). \code{input} has \code{t_sup}, \code{t_ext} (temperatures), \code{phi_air}, \code{phi_surface} and \code{phi_mass} (W). \code{set_air} is the air temperature to hold.
+Inputs: The same as \code{iso13790_5r1c_step_exact}, and \code{set_air} (the wanted air temperature, deg C).
 
-Result: Heat flow in watts.
+Result: The power in W. A positive value is heating. A negative value is cooling.
+
+It fails when: Same as \code{iso13790_5r1c_step_exact}.
+
+Example: The example of the exact step with \code{set_air} 21 deg C gives 2284.33 W (test: \code{iso13790.tsv}).
 }

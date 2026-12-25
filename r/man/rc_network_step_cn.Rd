@@ -4,7 +4,7 @@
 \alias{rc_network_step_cn_f32}
 \title{rc_network_step_cn}
 \description{
-In plain words: Moves an N-node network forward by one Crank-Nicolson step.
+In plain words: The same step with the Crank-Nicolson method. It is stable for any step and a little less exact than the exact step.
 }
 \usage{
 rc_network_step_cn(capacitance, g_out, g, dt, state, t_out, heat)
@@ -20,7 +20,11 @@ rc_network_step_cn_f32(capacitance, g_out, g, dt, state, t_out, heat)
 \item{heat}{See Details.}
 }
 \details{
-Inputs: \code{capacitance}, \code{g_out}, \code{g}, \code{dt} (seconds), \code{state}, \code{t_out} and \code{heat}. \code{capacitance} (J/K), \code{g_out} (W/K) and \code{heat} (W) have one value for each node; \code{g} (W/K) is a symmetric square matrix with a zero diagonal.
+Inputs: The same as \code{rc_network_step_exact}.
 
-Result: A vector with the node temperatures after the step.
+Result: \code{out} holds the node temperatures after \code{dt}, in deg C.
+
+It fails when: Same as \code{rc_network_step_exact}.
+
+Example: The same inputs give 10.0469, 14.7017 and 10.1210 deg C (test: \code{rc_network.tsv}).
 }
