@@ -19,4 +19,8 @@ package Uncertain_Tests with SPARK_Mode => Off is  --  Test code uses floats.
    --  the measured calls agree with the reference table.
    procedure Monthly;
 
+   --  Given the sine rows of the reference table, a correlated, a seam and a
+   --  collapsed-day case, the measured calls agree with the table.
+   procedure Sine;
+
 end Uncertain_Tests;

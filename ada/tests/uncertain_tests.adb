@@ -5,6 +5,7 @@ with AUnit.Assertions;
 with Ricemath_Energy_Basic.F64_Balance;
 with Ricemath_Energy_Basic.Generic_Infiltration;
 with Ricemath_Energy_Basic.Generic_Monthly;
+with Ricemath_Energy_Basic.Generic_Sine;
 with Ricemath_Energy_Basic.Notes;
 with Uncertain_Example;
 
@@ -19,6 +20,8 @@ package body Uncertain_Tests with SPARK_Mode => Off is  --  Test code uses float
    package I is new Ricemath_Energy_Basic.Generic_Infiltration (Long_Float);
 
    package Mo is new Ricemath_Energy_Basic.Generic_Monthly (Long_Float);
+
+   package Si is new Ricemath_Energy_Basic.Generic_Sine (Long_Float);
 
    type Triple is array (1 .. 3) of Long_Float;
 
@@ -448,5 +451,172 @@ package body Uncertain_Tests with SPARK_Mode => Off is  --  Test code uses float
          Assert (Bad.Error.Kind = Invalid_Input, "plain error kept");
       end;
    end Monthly;
+
+   --  Five comma-separated numbers; missing ones are zero.
+   type Quint is array (1 .. 5) of Long_Float;
+
+   function Parse5 (Text : String) return Quint is
+      Result : Quint := [others => 0.0];
+      First  : Positive := Text'First;
+      Comma  : Natural;
+   begin
+      for K in 1 .. 5 loop
+         exit when First > Text'Last;
+         Comma := Ada.Strings.Fixed.Index (Text (First .. Text'Last), ",");
+         if Comma = 0 then
+            Comma := Text'Last + 1;
+         end if;
+         Result (K) := Long_Float'Value (Text (First .. Comma - 1));
+         First := Comma + 1;
+      end loop;
+      return Result;
+   end Parse5;
+
+   function Sine_Measured
+     (Name : String; V, S : Quint) return Si.U.Measured_Result
+   is
+      M : constant array (1 .. 5) of Si.U.Measured :=
+        [(V (1), S (1)), (V (2), S (2)), (V (3), S (3)), (V (4), S (4)),
+         (V (5), S (5))];
+   begin
+      if Name = "hdd_single_sine" then
+         return Si.Hdd_Single_Sine (M (1), M (2), M (3));
+      elsif Name = "cdd_single_sine" then
+         return Si.Cdd_Single_Sine (M (1), M (2), M (3));
+      elsif Name = "hdd_double_sine" then
+         return Si.Hdd_Double_Sine (M (1), M (2), M (3), M (4));
+      elsif Name = "cdd_double_sine" then
+         return Si.Cdd_Double_Sine (M (1), M (2), M (3), M (4));
+      elsif Name = "cdd_single_sine_horizontal" then
+         return Si.Cdd_Single_Sine_Horizontal (M (1), M (2), M (3), M (4));
+      elsif Name = "cdd_single_sine_vertical" then
+         return Si.Cdd_Single_Sine_Vertical (M (1), M (2), M (3), M (4));
+      elsif Name = "cdd_double_sine_horizontal" then
+         return
+           Si.Cdd_Double_Sine_Horizontal (M (1), M (2), M (3), M (4), M (5));
+      else
+         return
+           Si.Cdd_Double_Sine_Vertical (M (1), M (2), M (3), M (4), M (5));
+      end if;
+   end Sine_Measured;
+
+   function Sine_Plain (Name : String; V : Quint) return Long_Float is
+   begin
+      if Name = "hdd_single_sine" then
+         return Si.Hdd_Single_Sine (V (1), V (2), V (3)).Value;
+      elsif Name = "cdd_single_sine" then
+         return Si.Cdd_Single_Sine (V (1), V (2), V (3)).Value;
+      elsif Name = "hdd_double_sine" then
+         return Si.Hdd_Double_Sine (V (1), V (2), V (3), V (4)).Value;
+      elsif Name = "cdd_double_sine" then
+         return Si.Cdd_Double_Sine (V (1), V (2), V (3), V (4)).Value;
+      elsif Name = "cdd_single_sine_horizontal" then
+         return Si.Cdd_Single_Sine_Horizontal (V (1), V (2), V (3), V (4)).Value;
+      elsif Name = "cdd_single_sine_vertical" then
+         return Si.Cdd_Single_Sine_Vertical (V (1), V (2), V (3), V (4)).Value;
+      elsif Name = "cdd_double_sine_horizontal" then
+         return
+           Si.Cdd_Double_Sine_Horizontal (V (1), V (2), V (3), V (4), V (5))
+             .Value;
+      else
+         return
+           Si.Cdd_Double_Sine_Vertical (V (1), V (2), V (3), V (4), V (5))
+             .Value;
+      end if;
+   end Sine_Plain;
+
+   --  The sine rows of the reference table: value, gradient and std_dev,
+   --  and a full-correlation call for each row.
+   procedure Sine is
+      File : Ada.Text_IO.File_Type;
+      Seen : Natural := 0;
+   begin
+      Ada.Text_IO.Open
+        (File, Ada.Text_IO.In_File, "tests/data/uncertain_reference.tsv");
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Name : constant String :=
+              (if Line'Length > 0 and then Line (Line'First) /= '#'
+               then Field (Line, 1)
+               else "");
+         begin
+            if Name'Length > 4
+              and then (Ada.Strings.Fixed.Index (Name, "_sine") > 0)
+            then
+               declare
+                  V : constant Quint := Parse5 (Field (Line, 2));
+                  S : constant Quint := Parse5 (Field (Line, 3));
+                  G : constant Quint := Parse5 (Field (Line, 4));
+                  W : constant Long_Float := Long_Float'Value (Field (Line, 5));
+                  R : constant Si.U.Measured_Result := Sine_Measured (Name, V, S);
+                  N : constant Natural := R.Gradient'Length;
+                  Sum : Long_Float := 0.0;
+               begin
+                  Assert (R.Error.Kind = Ok, Name & " ok");
+                  Assert (R.Note.Kind /= Ricemath_Energy_Basic.Notes.Unavailable,
+                          Name & " available");
+                  Assert (R.Value = Sine_Plain (Name, V), Name & " bit-for-bit");
+                  Assert (Close (R.Std_Dev, W), Name & " std_dev");
+                  for K in 1 .. N loop
+                     Assert (Close (R.Gradient (K), G (K)), Name & " gradient");
+                     Sum := Sum + R.Gradient (K) * S (K);
+                  end loop;
+                  declare
+                     Ones : constant Si.U.Real_Array (1 .. N * N) :=
+                       [others => 1.0];
+                     M    : constant array (1 .. 5) of Si.U.Measured :=
+                       [(V (1), S (1)), (V (2), S (2)), (V (3), S (3)),
+                        (V (4), S (4)), (V (5), S (5))];
+                     C    : constant Si.U.Measured_Result :=
+                       (case N is
+                          when 3 =>
+                            (if Name = "hdd_single_sine"
+                             then Si.Hdd_Single_Sine (M (1), M (2), M (3), Ones)
+                             else Si.Cdd_Single_Sine (M (1), M (2), M (3), Ones)),
+                          when 4 =>
+                            (if Name = "hdd_double_sine"
+                             then Si.Hdd_Double_Sine
+                                    (M (1), M (2), M (3), M (4), Ones)
+                             elsif Name = "cdd_double_sine"
+                             then Si.Cdd_Double_Sine
+                                    (M (1), M (2), M (3), M (4), Ones)
+                             elsif Name = "cdd_single_sine_horizontal"
+                             then Si.Cdd_Single_Sine_Horizontal
+                                    (M (1), M (2), M (3), M (4), Ones)
+                             else Si.Cdd_Single_Sine_Vertical
+                                    (M (1), M (2), M (3), M (4), Ones)),
+                          when others =>
+                            (if Name = "cdd_double_sine_horizontal"
+                             then Si.Cdd_Double_Sine_Horizontal
+                                    (M (1), M (2), M (3), M (4), M (5), Ones)
+                             else Si.Cdd_Double_Sine_Vertical
+                                    (M (1), M (2), M (3), M (4), M (5), Ones)));
+                  begin
+                     Assert (Close (C.Std_Dev, abs Sum), Name & " correlated");
+                  end;
+                  Seen := Seen + 1;
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen = 28, "all sine rows found");
+      declare
+         Seam : constant Si.U.Measured_Result :=
+           Si.Hdd_Single_Sine ((2.0, 0.0), (12.0, 0.0), (12.0, 0.1));
+         Bad  : constant Si.U.Measured_Result :=
+           Si.Hdd_Single_Sine ((12.0, 0.0), (2.0, 0.0), (5.0, 0.0));
+         Day  : constant Si.U.Measured_Result :=
+           Si.Hdd_Single_Sine ((5.0, 0.1), (5.0, 0.1), (5.0, 0.1));
+      begin
+         Assert (Seam.Error.Kind = Ok
+                 and then Seam.Note.Kind = Ricemath_Energy_Basic.Notes.Near_Limit,
+                 "base at t_max gives near_limit");
+         Assert (Bad.Error.Kind = Invalid_Input, "plain error kept");
+         Assert (Day.Note.Kind = Ricemath_Energy_Basic.Notes.Unavailable,
+                 "collapsed day is unavailable");
+      end;
+   end Sine;
 
 end Uncertain_Tests;
