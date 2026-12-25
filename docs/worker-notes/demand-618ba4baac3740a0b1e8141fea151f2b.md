@@ -5,3 +5,4 @@ t2: classification decided; writing tool next
 t3: tool+works committed; next functions.toml, methods, gaps, tests, gate, AGENTS
 t4: methods balance,batch,daily,fit,infiltration written; remaining iso,monthly,power_law,rc1,rc2,rc_network
 t6: tests, gate step, AGENTS, README done; running cargo fmt/check/doc and checks
+t7: all checks pass (bibliography --check, own tests, lint, specs, pages, doctests); final commit

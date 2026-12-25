@@ -4,6 +4,7 @@ Run: python3 -I tests/bibliography/check_bibliography.py
 Each test builds a tiny repository in a temporary folder and proves one failure of `--check`.
 """
 
+import importlib
 import shutil
 import sys
 import tempfile
@@ -11,7 +12,7 @@ import unittest
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "tools"))
-import bibliography as bib  # noqa: E402
+bib = importlib.import_module("bibliography")
 
 SRC = "/// Alpha.\npub fn alpha(x: f64) -> f64 { x }\n/// Beta.\npub fn beta(x: f64) -> f64 { x }\n"
 WORKS = '[w1]\nkind = "paper"\nauthors = ["A, B."]\ntitle = "T"\nyear = 2000\nchecked = "no"\n'

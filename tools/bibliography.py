@@ -378,7 +378,7 @@ def readme_text(text, works, funcs, src, gaps):
         "[docs/pages/bibliography.md](docs/pages/bibliography.md).\n" + END
     )
     if BEGIN in text:
-        return re.sub(re.escape(BEGIN) + ".*?" + re.escape(END), lambda _: line, text, flags=re.S)
+        return re.sub(re.escape(BEGIN) + ".*?" + re.escape(END), lambda _: line, text, flags=re.DOTALL)
     marker = "\n## Install"
     return text.replace(marker, "\n" + line + "\n" + marker, 1)
 
