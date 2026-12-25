@@ -1,3 +1,4 @@
+with Ricemath_Energy_Basic.Notes;
 package body Ricemath_Energy_Basic.Generic_Infiltration
   with SPARK_Mode => Off  --  Float arithmetic is outside SPARK.
 is
@@ -238,7 +239,10 @@ is
    --  Deviation of the difference of inputs I and J (sign -1 on J) with the
    --  correlation matrix; zero when it is not finite or not positive.
    function Diff_Dev
-     (S : U.Real_Array; Corr : U.Real_Array; N, I, J : Positive) return Real
+     (S : U.Real_Array; Corr : U.Real_Array; N, I, J : Integer) return Real;
+
+   function Diff_Dev
+     (S : U.Real_Array; Corr : U.Real_Array; N, I, J : Integer) return Real
    is
       Var : Real :=
         S (I) * S (I) + S (J) * S (J);
@@ -257,7 +261,14 @@ is
      (R    : in out U.Measured_Result;
       Mean : Real;
       Dev  : Real;
-      Pos  : Positive;
+      Pos  : Integer;
+      Name : Ricemath_Energy_Basic.Notes.Name_Access);
+
+   procedure Concentration_Note
+     (R    : in out U.Measured_Result;
+      Mean : Real;
+      Dev  : Real;
+      Pos  : Integer;
       Name : Ricemath_Energy_Basic.Notes.Name_Access) is
    begin
       if R.Error.Kind = Ok and then Dev > 0.0 and then Mean <= 2.0 * Dev then
@@ -273,7 +284,8 @@ is
      (Flow, Volume : U.Measured; Corr : U.Real_Array := U.No_Corr)
       return U.Measured_Result
    is
-      Plain : constant Result := Air_Changes_Per_Hour (Flow.Value, Volume.Value);
+      Plain : constant Result :=
+        Air_Changes_Per_Hour (Flow.Value, Volume.Value);
       Hour  : constant Long_Float := 3600.0;
       G     : U.Real_Array (1 .. 2) := [others => 0.0];
    begin
