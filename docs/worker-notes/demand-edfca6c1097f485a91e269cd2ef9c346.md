@@ -1,2 +1,0 @@
-- Plan: fix refurb FURB138 (bloat) at tools/check_user_text.py:46 by rewriting the loop as a list comprehension. Only that file changes; run its self-test.
-- Edited check_user_text.py problems_in_line to a list comprehension; self-test ok, repo check ok. Committing.
