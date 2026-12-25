@@ -22,7 +22,7 @@ def run_go_tests(names: str) -> subprocess.CompletedProcess[str]:
     """Run the named Go tests with one -run pattern."""
     tests = [n for n in names.replace(" and ", " ").split() if n.startswith("Test")]
     pattern = "^(" + "|".join(tests) + ")$"
-    return subprocess.run(  # noqa: S603
+    return subprocess.run(
         ["/usr/bin/env", "go", "test", "-run", pattern, "."],
         cwd=GO_DIR,
         capture_output=True,
