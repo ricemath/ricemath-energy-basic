@@ -13,16 +13,16 @@ HEADER = ROOT / "capi/include/ricemath_energybasic_uncertain.h"
 
 # Step functions are registered by decorators; listing them marks them as used.
 __all__ = [
-    "_run_repo",
-    "_run_copy",
-    "_run_reasons",
+    "_gate_runs",
+    "_names_entry",
+    "_names_removed",
+    "_none_missing",
+    "_page_shows",
     "_read_gate",
     "_read_page",
-    "_none_missing",
-    "_names_removed",
-    "_names_entry",
-    "_gate_runs",
-    "_page_shows",
+    "_run_copy",
+    "_run_reasons",
+    "_run_repo",
 ]
 
 # Functions that cannot have a Go form, each with its reason. Empty: none lacks one.
@@ -30,7 +30,7 @@ REASONED: dict[str, str] = {}
 
 
 def header_functions(text: str) -> set[str]:
-    """Base names with a _u or _propagate form; the _f32 form counts with its f64 form."""
+    """Return base names with a _u or _propagate form; _f32 counts with its f64 form."""
     pattern = r"rm_energybasic_(\w+?)(?:_f32_u|_u|_propagate)\("
     return {m.group(1) for m in re.finditer(pattern, text)}
 
@@ -56,9 +56,11 @@ def missing(header: str, source: str, reasoned: dict[str, str]) -> list[str]:
     for base in sorted(header_functions(header)):
         if base in reasoned:
             continue
-        for suffix in ("U", "Propagate"):
-            if not re.search(rf"^func {camel(base)}{suffix}\b", source, re.MULTILINE):
-                out.append(f"{base} ({camel(base)}{suffix})")
+        out.extend(
+            f"{base} ({camel(base)}{suffix})"
+            for suffix in ("U", "Propagate")
+            if not re.search(rf"^func {camel(base)}{suffix}\b", source, re.MULTILINE)
+        )
     return out
 
 
