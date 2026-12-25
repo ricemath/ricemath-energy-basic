@@ -3,9 +3,8 @@ package energybasic
 import "math"
 
 var (
-	limFree   *Range
-	limNonneg = &Range{Lo: 0, Hi: math.Inf(1)}
-	limN      = &Range{Lo: 0, Hi: 1, LoOpen: true}
+	limFree *Range
+	limN    = &Range{Lo: 0, Hi: 1, LoOpen: true}
 )
 
 // rangeRun is the shared path of the power-law forms. The plain call runs first. A limit only gives
@@ -76,7 +75,7 @@ func stackPressureRun[T Float](v, d []T, c [][]T, full bool) (Result[T], error) 
 }
 
 func windPressureRun[T Float](v, d []T, c [][]T, full bool) (Result[T], error) {
-	return rangeRun([]string{"rho", "cp", "speed"}, []*Range{limPos, limFree, limNonneg},
+	return rangeRun([]string{"rho", "cp", "speed"}, []*Range{limPos, limFree, limNonNeg},
 		func(v []T) (T, error) { return WindPressure(v[0], v[1], v[2]) },
 		func(x []float64) Output[T] {
 			return grad[T](0.5*x[1]*x[2]*x[2], 0.5*x[0]*x[2]*x[2], x[0]*x[1]*x[2])
@@ -84,7 +83,7 @@ func windPressureRun[T Float](v, d []T, c [][]T, full bool) (Result[T], error) {
 }
 
 func windSpeedPowerLawRun[T Float](v, d []T, c [][]T, full bool) (Result[T], error) {
-	return rangeRun([]string{"speed_ref", "z_ref", "z", "alpha"}, []*Range{limNonneg, limPos, limPos, limNonneg},
+	return rangeRun([]string{"speed_ref", "z_ref", "z", "alpha"}, []*Range{limNonNeg, limPos, limPos, limNonNeg},
 		func(v []T) (T, error) { return WindSpeedPowerLaw(v[0], v[1], v[2], v[3]) },
 		func(x []float64) Output[T] {
 			sr, zr, z, a := x[0], x[1], x[2], x[3]
@@ -96,7 +95,7 @@ func windSpeedPowerLawRun[T Float](v, d []T, c [][]T, full bool) (Result[T], err
 
 func windSpeedLogLawRun[T Float](v, d []T, c [][]T, full bool) (Result[T], error) {
 	names := []string{"speed_ref", "z_ref", "z", "z0"}
-	lims := []*Range{limNonneg, nil, nil, nil}
+	lims := []*Range{limNonNeg, nil, nil, nil}
 	if len(v) == 4 {
 		z0 := float64(v[3])
 		lims[1] = &Range{Lo: z0, Hi: math.Inf(1), LoOpen: true}
@@ -116,7 +115,7 @@ func windSpeedLogLawRun[T Float](v, d []T, c [][]T, full bool) (Result[T], error
 
 func windSpeedSiteRun[T Float](v, d []T, c [][]T, full bool) (Result[T], error) {
 	return rangeRun([]string{"speed_met", "z_met", "alpha_met", "delta_met", "z", "alpha", "delta"},
-		[]*Range{limNonneg, limPos, limNonneg, limPos, limPos, limNonneg, limPos},
+		[]*Range{limNonNeg, limPos, limNonNeg, limPos, limPos, limNonNeg, limPos},
 		func(v []T) (T, error) { return WindSpeedSite(v[0], v[1], v[2], v[3], v[4], v[5], v[6]) },
 		func(x []float64) Output[T] {
 			sm, zm, am, dm, z, a, dl := x[0], x[1], x[2], x[3], x[4], x[5], x[6]
@@ -129,7 +128,7 @@ func windSpeedSiteRun[T Float](v, d []T, c [][]T, full bool) (Result[T], error) 
 
 func windPressureAtHeightRun[T Float](v, d []T, c [][]T, full bool) (Result[T], error) {
 	return rangeRun([]string{"rho", "cp", "speed_ref", "z_ref", "z", "alpha"},
-		[]*Range{limPos, limFree, limNonneg, limPos, limPos, limNonneg},
+		[]*Range{limPos, limFree, limNonNeg, limPos, limPos, limNonNeg},
 		func(v []T) (T, error) { return WindPressureAtHeight(v[0], v[1], v[2], v[3], v[4], v[5]) },
 		func(x []float64) Output[T] {
 			rho, cp, sr, zr, z, a := x[0], x[1], x[2], x[3], x[4], x[5]
@@ -142,7 +141,7 @@ func windPressureAtHeightRun[T Float](v, d []T, c [][]T, full bool) (Result[T], 
 
 func leakageAreaRun[T Float](v, d []T, c [][]T, full bool) (Result[T], error) {
 	return rangeRun([]string{"c", "n", "dp_ref", "rho", "cd"},
-		[]*Range{limNonneg, limN, limPos, limPos, limPos},
+		[]*Range{limNonNeg, limN, limPos, limPos, limPos},
 		func(v []T) (T, error) { return LeakageArea(v[0], v[1], v[2], v[3], v[4]) },
 		func(x []float64) Output[T] {
 			cc, n, dp, rho, cd := x[0], x[1], x[2], x[3], x[4]
@@ -154,7 +153,7 @@ func leakageAreaRun[T Float](v, d []T, c [][]T, full bool) (Result[T], error) {
 }
 
 func powerLawFlowRun[T Float](v, d []T, c [][]T, full bool) (Result[T], error) {
-	return rangeRun([]string{"c", "n", "dp"}, []*Range{limNonneg, limN, limFree},
+	return rangeRun([]string{"c", "n", "dp"}, []*Range{limNonNeg, limN, limFree},
 		func(v []T) (T, error) { return PowerLawFlow(v[0], v[1], v[2]) },
 		func(x []float64) Output[T] {
 			cc, n, dp := x[0], x[1], x[2]
@@ -246,7 +245,7 @@ func superposeFlowsRun[T Float](values, std []T, corr [][]T, full bool) (Result[
 	names := []string{"q_stack", "q_wind", "n", "b"}
 	var inner float64
 	var innerGrad []float64
-	r, err := rangeRun(names, []*Range{limNonneg, limNonneg, limN, limFree},
+	r, err := rangeRun(names, []*Range{limNonNeg, limNonNeg, limN, limFree},
 		func(v []T) (T, error) { return SuperposeFlows(v[0], v[1], v[2], v[3]) },
 		func(x []float64) Output[T] {
 			var g []float64

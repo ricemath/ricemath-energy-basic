@@ -76,6 +76,19 @@ func TestUncertainReferenceReplay(t *testing.T) {
 		"hdd_double_sine":             one(HddDoubleSinePropagate[float64]),
 		"hdd_double_triangle":         one(HddDoubleTrianglePropagate[float64]),
 		"hdd_mean":                    one(HddMeanPropagate[float64]),
+		"hdd_met_office":              one(HddMetOfficePropagate[float64]),
+		"hdd_single_sine":             one(HddSingleSinePropagate[float64]),
+		"hdd_single_triangle":         one(HddSingleTrianglePropagate[float64]),
+		"leakage_area":                one(LeakageAreaPropagate[float64]),
+		"power_law_flow":              one(PowerLawFlowPropagate[float64]),
+		"sherman_grimsrud_flow":       one(ShermanGrimsrudFlowPropagate[float64]),
+		"stack_pressure":              one(StackPressurePropagate[float64]),
+		"superpose_flows":             one(SuperposeFlowsPropagate[float64]),
+		"wind_pressure":               one(WindPressurePropagate[float64]),
+		"wind_pressure_at_height":     one(WindPressureAtHeightPropagate[float64]),
+		"wind_speed_log_law":          one(WindSpeedLogLawPropagate[float64]),
+		"wind_speed_power_law":        one(WindSpeedPowerLawPropagate[float64]),
+		"wind_speed_site":             one(WindSpeedSitePropagate[float64]),
 	}
 	replayed := 0
 	for _, line := range strings.Split(string(data), "\n") {
