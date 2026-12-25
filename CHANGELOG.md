@@ -6,6 +6,7 @@ Each release below is in a package registry. The date is the day of the release.
 
 Changes after the last release. These parts are in this repository only. They are in no package registry. Build them from a checkout:
 
+- Go: a test reads `capi/include/ricemath_energybasic.h` and fails when a C function has no Go function in `go/`. The three ISO 13790 5R1C functions are in Go under the names `Iso13790FiveRoneCStepCn`, `Iso13790FiveRoneCStepExact` and `Iso13790FiveRoneCDemandCn`.
 - Python: `wheels.yml` builds a source package (no built library; the pyo3 module keeps the C exports) and wheels for free-threaded Python 3.14t, as `extra-` artifacts that are not published
 - C archives: the release has an archive for Windows on ARM64 and archives for x86-64-v3 and x86-64-v4 (Linux and Windows, built with `-fma` off and replayed against the baseline results); the normal archives stay baseline
 - Go: `U` and `Propagate` forms for the first half of the functions that had none (`cdd_*`, `hdd_double_*`, `hdd_mean`, `enhanced_flow`); native Go, same bits as the plain call. Plain calls do not change.
