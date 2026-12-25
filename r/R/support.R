@@ -49,3 +49,34 @@ net_values <- function(net) {
 energybasic_version <- function() {
   .Call(R_version)
 }
+
+named_values <- function(value, fields, label) {
+  if (is.null(names(value))) {
+    if (length(value) != length(fields)) {
+      stop(label, " must have ", length(fields), " values")
+    }
+    return(unlist(value, use.names = FALSE))
+  }
+  if (!all(fields %in% names(value))) {
+    stop(label, " needs the names ", paste(fields, collapse = ", "))
+  }
+  unlist(value[fields], use.names = FALSE)
+}
+
+building_values <- function(building) {
+  named_values(building, c("h_ve", "h_is", "h_w", "h_ms", "h_em", "c_m"), "building")
+}
+
+input_values <- function(input) {
+  named_values(input, c("t_sup", "t_ext", "phi_air", "phi_surface", "phi_mass"), "input")
+}
+
+matrix_values <- function(g) {
+  if (is.matrix(g)) {
+    if (nrow(g) != ncol(g)) {
+      stop("g must be a square matrix")
+    }
+    return(as.vector(t(g)))
+  }
+  g
+}

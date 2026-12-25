@@ -1711,6 +1711,96 @@ Arrays are array references, without a length argument. `kind` is `0` (heating) 
 - **Example:** Call it as in the **Call** line, with values from the same units. This page checks a printed result only for the functions that the library root exports. The calculation is in the table row above.
 - **Method:** Heating energy from bins.
 
+## 5R1C building model and N-node networks
+
+These eight functions and their `_f32` twins take plain numbers. They have no `{ value, std_dev }` form in Perl; use the C `_propagate` export for uncertainty. Units: W/K for conductances, J/K for capacitances, W for heat, seconds for `dt`, one temperature scale.
+
+| Function | Call | Result |
+|---|---|---|
+| `iso13790_5r1c_step_cn` | `($building, $dt, $mass, $input)` | hash reference with `mass_end`, `mass_mean`, `surface`, `air` |
+| `iso13790_5r1c_step_exact` | `($building, $dt, $mass, $input)` | same hash reference, exact step |
+| `iso13790_5r1c_demand_cn` | `($building, $dt, $mass, $input, $set_air)` | heat demand in W for the air setpoint |
+| `iso13790_gain_split` | `($phi_int, $phi_sol, $air_fraction, $a_m, $a_t, $h_w, $h_surface)` | array reference `[air, surface, mass]` in W |
+| `rc_network_steady` | `($capacitance, $g_out, $g, $t_out, $heat)` | array reference of node temperatures |
+| `rc_network_time_constants` | `($capacitance, $g_out, $g)` | array reference of time constants in s |
+| `rc_network_step_exact` | `($capacitance, $g_out, $g, $dt, $state, $t_out, $heat)` | array reference of node temperatures after the step |
+| `rc_network_step_cn` | `($capacitance, $g_out, $g, $dt, $state, $t_out, $heat)` | same, Crank-Nicolson step |
+
+`$building` is a hash reference with `h_ve`, `h_is`, `h_w`, `h_ms`, `h_em` (W/K) and `c_m` (J/K). `$input` has `t_sup`, `t_ext`, `phi_air`, `phi_surface` and `phi_mass`. In a network, `$capacitance`, `$g_out`, `$state` and `$heat` are array references of one value for each node (1 to 8). `$g` is an array reference of n rows with n numbers each, symmetric with a zero diagonal. A wrong length or a bad value throws `Math::RiceMath::EnergyBasic::Error::InvalidInput`; its `field` names the input.
+
+```perl
+use strict;
+use warnings;
+use Math::RiceMath::EnergyBasic qw(iso13790_5r1c_step_cn rc_network_steady);
+my %building = ( h_ve => 60, h_is => 1500, h_w => 25, h_ms => 1100, h_em => 90, c_m => 16.5e6 );
+my %input = ( t_sup => -5, t_ext => -5, phi_air => 200, phi_surface => 0, phi_mass => 0 );
+my $step = iso13790_5r1c_step_cn( \%building, 3600, 18, \%input );
+printf "%.4f %.4f\n", $step->{mass_end}, $step->{air};
+my $t = rc_network_steady( [ 200000, 4000000 ], [ 50, 0 ], [ [ 0, 300 ], [ 300, 0 ] ], -5, [ 500, 0 ] );
+printf "%.4f %.4f\n", @{$t};
+```
+
+```text
+17.2157 15.5030
+5.0000 5.0000
+```
+
+### `iso13790_5r1c_step_cn`
+
+- **In plain words:** Moves the 5R1C model of ISO 13790 forward one Crank-Nicolson step. `$building` is a hash reference with `h_ve`, `h_is`, `h_w`, `h_ms`, `h_em` (W/K) and `c_m` (J/K); `$input` has `t_sup`, `t_ext`, `phi_air`, `phi_surface`, `phi_mass` (W); `$dt` is in seconds; `$mass` is the mass node temperature at the start. Returns a hash reference with `mass_end`, `mass_mean`, `surface` and `air`.
+- **Call:** `iso13790_5r1c_step_cn( $building, $dt, $mass, $input )`, imported from `Math::RiceMath::EnergyBasic`. The single-precision twin is `iso13790_5r1c_step_cn_f32`; it takes the same arguments in the same order and returns single-precision values.
+- **Errors:** Throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a wrong length or a value outside its domain; `field` names the input. It has no `{ value, std_dev }` form in Perl.
+- **Example:** see the example under the table above.
+
+### `iso13790_5r1c_step_exact`
+
+- **In plain words:** Same arguments and result as `iso13790_5r1c_step_cn`, with the exact solution of the step.
+- **Call:** `iso13790_5r1c_step_exact( $building, $dt, $mass, $input )`, imported from `Math::RiceMath::EnergyBasic`. The single-precision twin is `iso13790_5r1c_step_exact_f32`; it takes the same arguments in the same order and returns single-precision values.
+- **Errors:** Throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a wrong length or a value outside its domain; `field` names the input. It has no `{ value, std_dev }` form in Perl.
+- **Example:** see the example under the table above.
+
+### `iso13790_5r1c_demand_cn`
+
+- **In plain words:** Heat in W that holds the air at `$set_air` over one Crank-Nicolson step. Other arguments follow `iso13790_5r1c_step_cn`. Returns a number.
+- **Call:** `iso13790_5r1c_demand_cn( $building, $dt, $mass, $input, $set_air )`, imported from `Math::RiceMath::EnergyBasic`. The single-precision twin is `iso13790_5r1c_demand_cn_f32`; it takes the same arguments in the same order and returns single-precision values.
+- **Errors:** Throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a wrong length or a value outside its domain; `field` names the input. It has no `{ value, std_dev }` form in Perl.
+- **Example:** see the example under the table above.
+
+### `iso13790_gain_split`
+
+- **In plain words:** Splits internal and solar gains (W) into the air, surface and mass shares. `$air_fraction` is from 0 to 1. Returns an array reference of three numbers.
+- **Call:** `iso13790_gain_split( $phi_int, $phi_sol, $air_fraction, $a_m, $a_t, $h_w, $h_surface )`, imported from `Math::RiceMath::EnergyBasic`. The single-precision twin is `iso13790_gain_split_f32`; it takes the same arguments in the same order and returns single-precision values.
+- **Errors:** Throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a wrong length or a value outside its domain; `field` names the input. It has no `{ value, std_dev }` form in Perl.
+- **Example:** see the example under the table above.
+
+### `rc_network_steady`
+
+- **In plain words:** Steady node temperatures of an N-node network (1 to 8 nodes). `$capacitance` (J/K), `$g_out` (W/K) and `$heat` (W) are array references with one value for each node; `$g` (W/K) is an array reference of n rows with n numbers, symmetric, zero diagonal. Returns an array reference of temperatures.
+- **Call:** `rc_network_steady( $capacitance, $g_out, $g, $t_out, $heat )`, imported from `Math::RiceMath::EnergyBasic`. The single-precision twin is `rc_network_steady_f32`; it takes the same arguments in the same order and returns single-precision values.
+- **Errors:** Throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a wrong length or a value outside its domain; `field` names the input. It has no `{ value, std_dev }` form in Perl.
+- **Example:** see the example under the table above.
+
+### `rc_network_time_constants`
+
+- **In plain words:** Time constants in seconds of an N-node network. Arguments as in `rc_network_steady`. Returns an array reference.
+- **Call:** `rc_network_time_constants( $capacitance, $g_out, $g )`, imported from `Math::RiceMath::EnergyBasic`. The single-precision twin is `rc_network_time_constants_f32`; it takes the same arguments in the same order and returns single-precision values.
+- **Errors:** Throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a wrong length or a value outside its domain; `field` names the input. It has no `{ value, std_dev }` form in Perl.
+- **Example:** see the example under the table above.
+
+### `rc_network_step_exact`
+
+- **In plain words:** Exact step of an N-node network. `$state` holds the start temperatures, one for each node. Returns an array reference of the temperatures after `$dt` seconds.
+- **Call:** `rc_network_step_exact( $capacitance, $g_out, $g, $dt, $state, $t_out, $heat )`, imported from `Math::RiceMath::EnergyBasic`. The single-precision twin is `rc_network_step_exact_f32`; it takes the same arguments in the same order and returns single-precision values.
+- **Errors:** Throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a wrong length or a value outside its domain; `field` names the input. It has no `{ value, std_dev }` form in Perl.
+- **Example:** see the example under the table above.
+
+### `rc_network_step_cn`
+
+- **In plain words:** Same arguments and result as `rc_network_step_exact`, with a Crank-Nicolson step.
+- **Call:** `rc_network_step_cn( $capacitance, $g_out, $g, $dt, $state, $t_out, $heat )`, imported from `Math::RiceMath::EnergyBasic`. The single-precision twin is `rc_network_step_cn_f32`; it takes the same arguments in the same order and returns single-precision values.
+- **Errors:** Throws `Math::RiceMath::EnergyBasic::Error::InvalidInput` for a wrong length or a value outside its domain; `field` names the input. It has no `{ value, std_dev }` form in Perl.
+- **Example:** see the example under the table above.
+
 ## Optional uncertainty calls
 
 Use this section only when an input has a measured standard deviation. Plain calls do not change: their names, argument order, errors, return types and result bits stay as shown above. Each function that takes real numbers and returns one number also accepts a record `{ value => ..., std_dev => ... }` in place of any number, mixed with plain numbers. The call then returns a hash reference with `value`, `std_dev` and `gradient` (one partial derivative for each input, in argument order). The standard deviation is in the unit of the value; for a temperature it is a difference.

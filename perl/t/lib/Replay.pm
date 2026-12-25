@@ -7,7 +7,15 @@ use Math::RiceMath::EnergyBasic ();
 my %functions;
 
 # The public export list supplies both precisions; retain each f64 entry once.
-for my $name ( grep { !/_f32\z/xms } @Math::RiceMath::EnergyBasic::EXPORT_OK ) {
+# The ISO 13790 5R1C and RC-network functions have no line in the native fixture stream;
+# t/31-reference.t checks them against the reference files.
+my %not_in_stream = map { $_ => 1 } qw(
+    iso13790_5r1c_demand_cn iso13790_5r1c_step_cn iso13790_5r1c_step_exact iso13790_gain_split
+    rc_network_steady rc_network_step_cn rc_network_step_exact rc_network_time_constants
+);
+for my $name ( grep { !/_f32\z/xms && !$not_in_stream{$_} }
+    @Math::RiceMath::EnergyBasic::EXPORT_OK )
+{
     $functions{$name} = [ Math::RiceMath::EnergyBasic->can($name), [] ];
 }
 $functions{degree_day_sum}[1]             = [ 1, 2 ];
