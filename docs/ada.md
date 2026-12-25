@@ -113,7 +113,7 @@ Error: invalid input volume: must be finite and greater than 0
 
 ## Uncertain numbers
 
-Plain calls do not change. Their signatures, results, errors and speed are the same as before. This section is optional: it adds a second call with the same name for numbers that have a standard deviation. At present the measured calls exist for `Balance_Point`, `Degree_Day_Energy`, `Ua_From_Energy`, `Air_Changes_Per_Hour`, `Ach_From_Decay` and `Ach_From_Constant_Injection`.
+Plain calls do not change. Their signatures, results, errors and speed are the same as before. This section is optional: it adds a second call with the same name for numbers that have a standard deviation. At present the measured calls exist for `Balance_Point`, `Degree_Day_Energy`, `Ua_From_Energy`, `Air_Changes_Per_Hour`, `Ach_From_Decay` and `Ach_From_Constant_Injection`, and for the degree-day functions of one day (mean, Met Office, single and double triangle, single and double sine, with the horizontal and vertical cutoffs) and of one month (Erbs and Hitchin). The gate runs `tests/ada_uncertain_coverage.rs`: each function with an uncertainty form in the C header must have a measured call in `ada/src`.
 
 A `Measured` has a `Value` and a `Std_Dev`. A `Std_Dev` of 0 means the number is exact. The measured call takes one `Measured` for each input, in the order of the plain call, and an optional `Corr`: a row-major correlation matrix with one row and one column for each input. Without `Corr`, the inputs are independent. The result has `Value` (the same bits as the plain result), `Std_Dev`, `Gradient` (one partial derivative for each input, exact inputs included), `Note` and `Error`.
 
@@ -131,6 +131,126 @@ Measured : constant B.U.Measured_Result :=
 An invalid deviation (negative, infinite or not a number) gives an `Invalid_Input` error that names `std_dev`. A plain input error keeps its name and reason.
 
 `Note` tells you about a valid result. `Near_Limit` means that the interval of two standard deviations of an input crosses a limit of the plain call; the call still returns a full result. `Unavailable` means that the value is not available: `Checked_Value` and `Checked_Std_Dev` raise `Unavailable_Value` for it. `Ricemath_Energy_Basic.Notes.Image (Result.Note)` gives the text, and it names the input.
+
+**Measured calls of the degree-day functions.** Each function below has the plain call and the measured call with the same name. The value of the measured call is the plain value. Near a seam of the formula (a base at the day minimum or maximum, or a collapsed day) the note is `Near_Limit` or `Unavailable`.
+
+For the daily degree days:
+
+```ada
+package D renames Ricemath_Energy_Basic.F64_Daily_Fit.Daily;
+
+Plain_Hdd_Mean    : constant D.Result := D.Hdd_Mean (2.0, 12.0, 15.0);
+Measured_Hdd_Mean : constant D.U.Measured_Result :=
+  D.Hdd_Mean
+    ((2.0, 0.2), (12.0, 0.2), (15.0, 0.1));
+
+Plain_Cdd_Mean    : constant D.Result := D.Cdd_Mean (2.0, 12.0, 10.0);
+Measured_Cdd_Mean : constant D.U.Measured_Result :=
+  D.Cdd_Mean
+    ((2.0, 0.2), (12.0, 0.2), (10.0, 0.1));
+
+Plain_Hdd_Met_Office    : constant D.Result := D.Hdd_Met_Office (2.0, 12.0, 15.0);
+Measured_Hdd_Met_Office : constant D.U.Measured_Result :=
+  D.Hdd_Met_Office
+    ((2.0, 0.2), (12.0, 0.2), (15.0, 0.1));
+
+Plain_Cdd_Met_Office    : constant D.Result := D.Cdd_Met_Office (2.0, 12.0, 10.0);
+Measured_Cdd_Met_Office : constant D.U.Measured_Result :=
+  D.Cdd_Met_Office
+    ((2.0, 0.2), (12.0, 0.2), (10.0, 0.1));
+
+Plain_Hdd_Single_Triangle    : constant D.Result := D.Hdd_Single_Triangle (2.0, 12.0, 15.0);
+Measured_Hdd_Single_Triangle : constant D.U.Measured_Result :=
+  D.Hdd_Single_Triangle
+    ((2.0, 0.2), (12.0, 0.2), (15.0, 0.1));
+
+Plain_Cdd_Single_Triangle    : constant D.Result := D.Cdd_Single_Triangle (2.0, 12.0, 10.0);
+Measured_Cdd_Single_Triangle : constant D.U.Measured_Result :=
+  D.Cdd_Single_Triangle
+    ((2.0, 0.2), (12.0, 0.2), (10.0, 0.1));
+
+Plain_Hdd_Double_Triangle    : constant D.Result := D.Hdd_Double_Triangle (2.0, 12.0, 3.0, 15.0);
+Measured_Hdd_Double_Triangle : constant D.U.Measured_Result :=
+  D.Hdd_Double_Triangle
+    ((2.0, 0.2), (12.0, 0.2), (3.0, 0.2), (15.0, 0.1));
+
+Plain_Cdd_Double_Triangle    : constant D.Result := D.Cdd_Double_Triangle (2.0, 12.0, 3.0, 10.0);
+Measured_Cdd_Double_Triangle : constant D.U.Measured_Result :=
+  D.Cdd_Double_Triangle
+    ((2.0, 0.2), (12.0, 0.2), (3.0, 0.2), (10.0, 0.1));
+```
+
+For the sine degree days:
+
+```ada
+package S renames Ricemath_Energy_Basic.F64_Sine_Series.Sine;
+
+Plain_Hdd_Single_Sine    : constant S.Result := S.Hdd_Single_Sine (2.0, 12.0, 8.0);
+Measured_Hdd_Single_Sine : constant S.U.Measured_Result :=
+  S.Hdd_Single_Sine
+    ((2.0, 0.2), (12.0, 0.2), (8.0, 0.1));
+
+Plain_Cdd_Single_Sine    : constant S.Result := S.Cdd_Single_Sine (2.0, 12.0, 8.0);
+Measured_Cdd_Single_Sine : constant S.U.Measured_Result :=
+  S.Cdd_Single_Sine
+    ((2.0, 0.2), (12.0, 0.2), (8.0, 0.1));
+
+Plain_Hdd_Double_Sine    : constant S.Result := S.Hdd_Double_Sine (2.0, 12.0, 3.0, 8.0);
+Measured_Hdd_Double_Sine : constant S.U.Measured_Result :=
+  S.Hdd_Double_Sine
+    ((2.0, 0.2), (12.0, 0.2), (3.0, 0.2), (8.0, 0.1));
+
+Plain_Cdd_Double_Sine    : constant S.Result := S.Cdd_Double_Sine (2.0, 12.0, 3.0, 8.0);
+Measured_Cdd_Double_Sine : constant S.U.Measured_Result :=
+  S.Cdd_Double_Sine
+    ((2.0, 0.2), (12.0, 0.2), (3.0, 0.2), (8.0, 0.1));
+
+Plain_Cdd_Single_Sine_Horizontal    : constant S.Result := S.Cdd_Single_Sine_Horizontal (2.0, 12.0, 4.0, 9.0);
+Measured_Cdd_Single_Sine_Horizontal : constant S.U.Measured_Result :=
+  S.Cdd_Single_Sine_Horizontal
+    ((2.0, 0.2), (12.0, 0.2), (4.0, 0.1), (9.0, 0.1));
+
+Plain_Cdd_Single_Sine_Vertical    : constant S.Result := S.Cdd_Single_Sine_Vertical (2.0, 12.0, 4.0, 9.0);
+Measured_Cdd_Single_Sine_Vertical : constant S.U.Measured_Result :=
+  S.Cdd_Single_Sine_Vertical
+    ((2.0, 0.2), (12.0, 0.2), (4.0, 0.1), (9.0, 0.1));
+
+Plain_Cdd_Double_Sine_Horizontal    : constant S.Result := S.Cdd_Double_Sine_Horizontal (2.0, 12.0, 3.0, 4.0, 9.0);
+Measured_Cdd_Double_Sine_Horizontal : constant S.U.Measured_Result :=
+  S.Cdd_Double_Sine_Horizontal
+    ((2.0, 0.2), (12.0, 0.2), (3.0, 0.2), (4.0, 0.1), (9.0, 0.1));
+
+Plain_Cdd_Double_Sine_Vertical    : constant S.Result := S.Cdd_Double_Sine_Vertical (2.0, 12.0, 3.0, 4.0, 9.0);
+Measured_Cdd_Double_Sine_Vertical : constant S.U.Measured_Result :=
+  S.Cdd_Double_Sine_Vertical
+    ((2.0, 0.2), (12.0, 0.2), (3.0, 0.2), (4.0, 0.1), (9.0, 0.1));
+```
+
+For the monthly degree days:
+
+```ada
+package M renames Ricemath_Energy_Basic.F64_Infil_Monthly.Monthly;
+
+Plain_Hdd_Monthly_Erbs    : constant M.Result := M.Hdd_Monthly_Erbs (10.0, 3.0, 15.0, 30.0);
+Measured_Hdd_Monthly_Erbs : constant M.U.Measured_Result :=
+  M.Hdd_Monthly_Erbs
+    ((10.0, 0.1), (3.0, 0.1), (15.0, 0.1), (30.0, 0.0));
+
+Plain_Cdd_Monthly_Erbs    : constant M.Result := M.Cdd_Monthly_Erbs (20.0, 3.0, 15.0, 30.0);
+Measured_Cdd_Monthly_Erbs : constant M.U.Measured_Result :=
+  M.Cdd_Monthly_Erbs
+    ((20.0, 0.1), (3.0, 0.1), (15.0, 0.1), (30.0, 0.0));
+
+Plain_Hdd_Monthly_Hitchin    : constant M.Result := M.Hdd_Monthly_Hitchin (10.0, 15.0, 0.4, 30.0);
+Measured_Hdd_Monthly_Hitchin : constant M.U.Measured_Result :=
+  M.Hdd_Monthly_Hitchin
+    ((10.0, 0.1), (15.0, 0.1), (0.4, 0.01), (30.0, 0.0));
+
+Plain_Cdd_Monthly_Hitchin    : constant M.Result := M.Cdd_Monthly_Hitchin (20.0, 15.0, 0.4, 30.0);
+Measured_Cdd_Monthly_Hitchin : constant M.U.Measured_Result :=
+  M.Cdd_Monthly_Hitchin
+    ((20.0, 0.1), (15.0, 0.1), (0.4, 0.01), (30.0, 0.0));
+```
 
 ### Exact
 
