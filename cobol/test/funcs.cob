@@ -214,6 +214,8 @@
                MOVE 3 TO BAD-IX
            WHEN MODE-NAME = "net"
                MOVE 4 TO BAD-IX
+           WHEN MODE-NAME = "iso" AND F(1)(1:5) = "split"
+               MOVE 12 TO BAD-IX
            WHEN MODE-NAME = "iso" AND F(1)(1:6) = "demand"
                MOVE 5 TO BAD-IX
            WHEN MODE-NAME = "iso" AND F(1)(1:5) = "exact"
@@ -243,7 +245,13 @@
       * Column 2 building, column 3 step data, column 4 expected.
        LOAD-ISO.
            IF FN-NAME = "split"
-               MOVE 1 TO SKIP-ROW
+               MOVE "iso13790_gain_split" TO FN-NAME
+               MOVE F(3) TO SRC
+               MOVE 1 TO P-ROW
+               PERFORM SPLIT-LIST
+               MOVE F(4) TO SRC
+               MOVE 3 TO P-ROW
+               PERFORM SPLIT-LIST
                EXIT PARAGRAPH
            END-IF
            MOVE F(2) TO SRC
@@ -408,6 +416,18 @@
 
       * Bad input: dt is -1.
        CALL-ISO.
+           IF FN-NAME(1:19) = "iso13790_gain_split"
+               IF DO-BAD = 1
+                   MOVE NAN-V TO P-VAL(1, 1)
+               END-IF
+               CALL STATIC "rm_energybasic_iso13790_gain_split" USING
+                   BY VALUE P-VAL(1, 1) P-VAL(1, 2) P-VAL(1, 3)
+                   P-VAL(1, 4) P-VAL(1, 5) P-VAL(1, 6) P-VAL(1, 7)
+                   BY REFERENCE R-VAL(1)
+                   BY VALUE NULL-PTR
+                   RETURNING ST
+               EXIT PARAGRAPH
+           END-IF
            PERFORM VARYING IX FROM 1 BY 1 UNTIL IX > 6
                MOVE P-VAL(1, IX) TO B-VAL(IX)
            END-PERFORM
@@ -543,6 +563,16 @@
                    PERFORM COMPARE-ONE
                END-PERFORM
            WHEN "iso"
+               IF FN-NAME(1:19) = "iso13790_gain_split"
+                   PERFORM VARYING IX FROM 1 BY 1 UNTIL IX > 3
+                       MOVE P-VAL(3, IX) TO E-O
+                       MOVE R-VAL(IX) TO GOT
+                       COMPUTE SCL =
+                           FUNCTION MAX(FUNCTION ABS(E-O), 1)
+                       COMPUTE TOL = REL-12 * SCL
+                       PERFORM COMPARE-ONE
+                   END-PERFORM
+               ELSE
                IF FN-NAME(1:6) = "demand"
                    MOVE P-VAL(3, 1) TO E-O
                    MOVE R-VAL(1) TO GOT
@@ -558,6 +588,7 @@
                        COMPUTE TOL = REL-12 * SCL
                        PERFORM COMPARE-ONE
                    END-PERFORM
+               END-IF
                END-IF
            WHEN "rc1"
                MOVE P-VAL(4, 1) TO E-O
