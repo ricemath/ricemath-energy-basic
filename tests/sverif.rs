@@ -901,7 +901,8 @@ fn every_spec_function_exists_in_src_and_in_each_binding() {
     let pyi = fs::read_to_string("python/pyrmathenergybasic/__init__.pyi").unwrap();
     let mut missing = Vec::new();
     for f in &fns {
-        let g = camel(f);
+        // The Go binding spells the 5R1C model "FiveRoneC" (an identifier cannot start with a digit).
+        let g = camel(f).replace("5r1c", "FiveRoneC");
         let checks = [
             (
                 "src",
