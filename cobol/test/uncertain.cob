@@ -108,7 +108,7 @@
                ADD 1 TO FAILED
                EXIT PARAGRAPH
            END-IF
-           COMPUTE EXPECT = FUNCTION NUMVAL-F(C-OUT)
+           COMPUTE EXPECT = FUNCTION NUMVAL-F(C-OUT(1:30))
            MOVE UNC-OS(OUT-POS) TO DIFF
            PERFORM COMPARE
            MOVE C-GRAD TO W-TEXT
@@ -139,7 +139,8 @@
                    EXIT PERFORM
                END-IF
                ADD 1 TO W-N
-               COMPUTE W-VAL-X(W-N) = FUNCTION NUMVAL-F(W-TOK)
+      * NUMVAL-F reads 30 characters at most: GnuCOBOL 3.1 gives 0 for longer text.
+               COMPUTE W-VAL-X(W-N) = FUNCTION NUMVAL-F(W-TOK(1:30))
            END-PERFORM.
 
       * All inputs exact: every deviation is zero, so std_dev is zero.
