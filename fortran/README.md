@@ -276,7 +276,7 @@ hdd_mean   2.0000
 | `out` | `real(c_double)` | out |
 | `status` | `integer` | out |
 
-- **Inputs, with units and limits:** `t_mean` (mean temperature of the month, finite), `sigma` (standard deviation of the daily mean temperatures, greater than 0), `base` (base temperature, finite) and `days` (number of days in the month, greater than 0). The temperatures are in one unit.
+- **Inputs, with units and limits:** `t_mean` (mean temperature of the month, finite), `sigma` (spread of the daily mean temperatures, greater than 0), `base` (base temperature, finite) and `days` (number of days in the month, greater than 0). The temperatures are in one unit.
 - **Result:** Degree days for the whole month, in the unit of the temperatures. The last argument `status` is 0 on success.
 - **Errors:** `status` is not 0 when this happens: `sigma` or `days` is not finite or not greater than 0, or `t_mean` or `base` is not finite. It also fails when the result is too large to hold. Read the code with `error_kind` and `error_kind_name`.
 
@@ -296,7 +296,7 @@ hdd_mean   2.0000
 | `out` | `real(c_double)` | out |
 | `status` | `integer` | out |
 
-- **Inputs, with units and limits:** `t_mean` (mean temperature of the month, finite), `sigma` (standard deviation of the daily mean temperatures, greater than 0), `base` (base temperature, finite) and `days` (number of days in the month, greater than 0). The temperatures are in one unit.
+- **Inputs, with units and limits:** `t_mean` (mean temperature of the month, finite), `sigma` (spread of the daily mean temperatures, greater than 0), `base` (base temperature, finite) and `days` (number of days in the month, greater than 0). The temperatures are in one unit.
 - **Result:** Degree days for the whole month, in the unit of the temperatures. The last argument `status` is 0 on success.
 - **Errors:** `status` is not 0 when this happens: `sigma` or `days` is not finite or not greater than 0, or `t_mean` or `base` is not finite. It also fails when the result is too large to hold. Read the code with `error_kind` and `error_kind_name`.
 
@@ -551,7 +551,7 @@ air_changes_per_hour   0.6000
 | `out` | `type(fit_result)` | out |
 | `status` | `integer` | out |
 
-- **Inputs, with units and limits:** `dp` (measured pressure differences, at least 2, all finite and greater than 0, not all equal) and `q` (measured flows in the same order, same length, all finite and greater than 0).
+- **Inputs, with units and limits:** `dp` (pressure differences, at least 2, all finite and greater than 0, not all equal) and `q` (flows in the same order, same length, all finite and greater than 0).
 - **Result:** A `PowerLawFit` with `c` (flow at a pressure difference of 1), `n` (exponent) and `r_squared` (a number from 0 to 1; 1 is a perfect fit). The last argument `status` is 0 on success.
 - **Errors:** `status` is not 0 when this happens: There are fewer than 2 points, the lists differ in length, a value is not finite or not greater than 0, or all pressures are equal. It also fails when a result is not finite. Read the code with `error_kind` and `error_kind_name`.
 
@@ -931,7 +931,7 @@ iso13790_gain_split   250.000  600.000  150.000
 
 Not in this language: balance_point_batch, degree_day_energy_batch, ua_from_energy_batch, air_changes_per_hour_batch, batch_kernel, balance_point_u, balance_point_propagate, degree_day_energy_u, degree_day_energy_propagate, ua_from_energy_u, ua_from_energy_propagate, hdd_single_triangle_u, hdd_single_triangle_propagate, cdd_single_triangle_u, cdd_single_triangle_propagate, hdd_double_triangle_u, hdd_double_triangle_propagate, cdd_double_triangle_u, cdd_double_triangle_propagate, hdd_mean_u, hdd_mean_propagate, cdd_mean_u, cdd_mean_propagate, hdd_met_office_u, hdd_met_office_propagate, cdd_met_office_u, cdd_met_office_propagate, sherman_grimsrud_flow_u, sherman_grimsrud_flow_propagate, enhanced_flow_u, enhanced_flow_propagate, air_changes_per_hour_u, air_changes_per_hour_propagate, ach_from_decay_u, ach_from_decay_propagate, ach_from_constant_injection_u, ach_from_constant_injection_propagate
 
-The batch functions are in the Rust library only. The names that end in `_u` and `_propagate` have no routine of their own. The module `ricemath_energybasic_uncertain` gives the same result under the plain name: call the plain name with `measured` inputs, as the next section shows.
+The batch functions are in the Rust library only. The names that end in `_u` and `_propagate` have no routine of their own. The module `ricemath_energybasic_uncertain` gives the same result under the plain name: call the plain name with inputs that have a deviation, as the next section shows.
 
 ## Numbers with a measured deviation
 
