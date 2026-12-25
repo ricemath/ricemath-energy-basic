@@ -25,8 +25,7 @@ fn go_source() -> Result<String, String> {
         .filter_map(Result::ok)
         .map(|e| e.path())
         .filter(|p| {
-            p.extension().is_some_and(|x| x == "go")
-                && !p.to_string_lossy().ends_with("_test.go")
+            p.extension().is_some_and(|x| x == "go") && !p.to_string_lossy().ends_with("_test.go")
         })
         .collect();
     names.sort();
@@ -128,7 +127,8 @@ fn a_removed_form_fails_and_is_named() -> Result<(), String> {
     let copy = go_source()?.replace("func BalancePointU", "func Removed");
     let m = missing(&header, &copy, REASONED);
     assert!(
-        m.iter().any(|o| o.starts_with("balance_point (BalancePointU)")),
+        m.iter()
+            .any(|o| o.starts_with("balance_point (BalancePointU)")),
         "removed form not named: {m:?}"
     );
     Ok(())
