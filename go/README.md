@@ -1120,7 +1120,7 @@ Each section below shows how to call one function. The examples use `float64`. T
   ```
 
   ```text
-  @@A
+  7.14286 5.71429
   ```
 
 ### `RcNetworkTimeConstants`
@@ -1152,7 +1152,7 @@ Each section below shows how to call one function. The examples use `float64`. T
   ```
 
   ```text
-  @@B
+  216458 26399
   ```
 
 ### `RcNetworkStepExact`
@@ -1188,7 +1188,7 @@ Each section below shows how to call one function. The examples use `float64`. T
   ```
 
   ```text
-  @@C
+  19.3188 15.0317
   ```
 
 ### `RcNetworkStepCn`
@@ -1224,7 +1224,7 @@ Each section below shows how to call one function. The examples use `float64`. T
   ```
 
   ```text
-  @@D
+  19.318 15.032
   ```
 
 ### `Iso13790FiveRoneCStepExact`
@@ -1256,7 +1256,7 @@ Each section below shows how to call one function. The examples use `float64`. T
   ```
 
   ```text
-  @@E
+  16.1215 19.8058
   ```
 
 ### `Iso13790FiveRoneCStepCn`
@@ -1288,7 +1288,7 @@ Each section below shows how to call one function. The examples use `float64`. T
   ```
 
   ```text
-  @@F
+  16.1216 19.8058
   ```
 
 ### `Iso13790FiveRoneCDemandCn`
@@ -1321,7 +1321,7 @@ Each section below shows how to call one function. The examples use `float64`. T
   ```
 
   ```text
-  @@G
+  491.712
   ```
 
 ### `Iso13790GainSplit`
