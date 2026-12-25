@@ -15,7 +15,8 @@ def test_pyproject_maturin_and_wheel_contents() -> None:
     assert maturin["bindings"] == "pyo3"
     assert maturin["module-name"] == "pyrmathenergybasic._native_pyo3"
     manifest = tomllib.loads((ROOT / "python/pyo3/Cargo.toml").read_text(encoding="utf-8"))
-    assert "abi3-py311" in manifest["dependencies"]["pyo3"]["features"]
+    assert "pyo3/abi3-py311" in manifest["features"]["abi3"]
+    assert manifest["features"]["default"] == ["abi3"]
     wheel_paths = [i["path"] for i in maturin["include"] if i["format"] == "wheel"]
     assert "pyrmathenergybasic/_lib/*" in wheel_paths
     assert (ROOT / "python/pyrmathenergybasic/_native.py").is_file()
