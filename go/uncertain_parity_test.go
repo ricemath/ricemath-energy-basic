@@ -28,26 +28,25 @@ func floatList(t *testing.T, text string) []float64 {
 	return out
 }
 
-//nolint:funlen // one table of functions and one replay loop
-func TestUncertainReferenceReplay(t *testing.T) {
-	data, err := os.ReadFile("testdata/uncertain_reference.tsv")
-	if err != nil {
-		t.Fatal(err)
-	}
-	type run func(v, u []float64) ([]Result[float64], error)
-	one := func(f func(v, u []float64, c [][]float64) (Result[float64], error)) run {
+type referenceRun func(v, u []float64) ([]Result[float64], error)
+
+// referenceFuncs maps a reference row name to the Propagate form that replays it.
+//
+//nolint:funlen // one table of functions
+func referenceFuncs() map[string]referenceRun {
+	one := func(f func(v, u []float64, c [][]float64) (Result[float64], error)) referenceRun {
 		return func(v, u []float64) ([]Result[float64], error) {
 			r, err := f(v, u, nil)
 			return []Result[float64]{r}, err
 		}
 	}
-	iso := func(k int) run {
+	iso := func(k int) referenceRun {
 		return func(v, u []float64) ([]Result[float64], error) {
 			r, err := Iso13790GainSplitPropagate(v, u, nil)
 			return []Result[float64]{r[k]}, err
 		}
 	}
-	funcs := map[string]run{
+	funcs := map[string]referenceRun{
 		"balance_point":               one(BalancePointPropagate[float64]),
 		"degree_day_energy":           one(DegreeDayEnergyPropagate[float64]),
 		"ua_from_energy":              one(UaFromEnergyPropagate[float64]),
@@ -91,6 +90,15 @@ func TestUncertainReferenceReplay(t *testing.T) {
 		"wind_speed_power_law":        one(WindSpeedPowerLawPropagate[float64]),
 		"wind_speed_site":             one(WindSpeedSitePropagate[float64]),
 	}
+	return funcs
+}
+
+func TestUncertainReferenceReplay(t *testing.T) {
+	data, err := os.ReadFile("testdata/uncertain_reference.tsv")
+	if err != nil {
+		t.Fatal(err)
+	}
+	funcs := referenceFuncs()
 	replayed := 0
 	for _, line := range strings.Split(string(data), "\n") {
 		if line == "" || strings.HasPrefix(line, "#") {
