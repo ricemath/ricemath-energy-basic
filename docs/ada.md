@@ -113,7 +113,7 @@ Error: invalid input volume: must be finite and greater than 0
 
 ## Uncertain numbers
 
-Plain calls do not change. Their signatures, results, errors and speed are the same as before. This section is optional: it adds a second call with the same name for numbers that have a standard deviation. At present the measured calls exist for `Balance_Point`, `Degree_Day_Energy` and `Ua_From_Energy`.
+Plain calls do not change. Their signatures, results, errors and speed are the same as before. This section is optional: it adds a second call with the same name for numbers that have a standard deviation. At present the measured calls exist for `Balance_Point`, `Degree_Day_Energy`, `Ua_From_Energy`, `Air_Changes_Per_Hour`, `Ach_From_Decay` and `Ach_From_Constant_Injection`.
 
 A `Measured` has a `Value` and a `Std_Dev`. A `Std_Dev` of 0 means the number is exact. The measured call takes one `Measured` for each input, in the order of the plain call, and an optional `Corr`: a row-major correlation matrix with one row and one column for each input. Without `Corr`, the inputs are independent. The result has `Value` (the same bits as the plain result), `Std_Dev`, `Gradient` (one partial derivative for each input, exact inputs included), `Note` and `Error`.
 

@@ -1,3 +1,5 @@
+with Ricemath_Energy_Basic.Notes;
+
 package body Ricemath_Energy_Basic.Generic_Infiltration
   with SPARK_Mode => Off  --  Float arithmetic is outside SPARK.
 is
@@ -230,5 +232,163 @@ is
          return Bad (N_Conc'Access, Why_Above'Access);
       end if;
       return Finish (Rate / ((Conc - C_Out) * Volume), Why_Rate'Access);
+   end Ach_From_Constant_Injection;
+
+   --  Measured calls. The nominal call is the plain call, so the value and
+   --  the nominal errors are those of the plain function.
+
+   --  Deviation of the difference of inputs I and J (sign -1 on J) with the
+   --  correlation matrix; zero when it is not finite or not positive.
+   function Diff_Dev
+     (S : U.Real_Array; Corr : U.Real_Array; N, I, J : Integer) return Real;
+
+   function Diff_Dev
+     (S : U.Real_Array; Corr : U.Real_Array; N, I, J : Integer) return Real
+   is
+      Var : Real := S (I) * S (I) + S (J) * S (J);
+   begin
+      if Corr'Length = N * N then
+         Var :=
+           Var - 2.0 * S (I) * S (J) * Corr (Corr'First + (I - 1) * N + J - 1);
+      end if;
+      return (if Var > 0.0 then H.Sqrt (Var) else 0.0);
+   end Diff_Dev;
+
+   --  The seam rule of src/infiltration/uncertainty.rs: an input minus c_out
+   --  within two deviations of that difference gives near_limit on Name. The
+   --  later hit replaces an earlier note.
+   procedure Concentration_Note
+     (R    : in out U.Measured_Result;
+      Mean : Real;
+      Dev  : Real;
+      Pos  : Integer;
+      Name : Ricemath_Energy_Basic.Notes.Name_Access);
+
+   procedure Concentration_Note
+     (R    : in out U.Measured_Result;
+      Mean : Real;
+      Dev  : Real;
+      Pos  : Integer;
+      Name : Ricemath_Energy_Basic.Notes.Name_Access) is
+   begin
+      if R.Error.Kind = Ok and then Dev > 0.0 and then Mean <= 2.0 * Dev then
+         R.Note :=
+           (Kind   => Ricemath_Energy_Basic.Notes.Near_Limit,
+            Input  => Pos,
+            Name   => Name,
+            Reason => null);
+      end if;
+   end Concentration_Note;
+
+   function Air_Changes_Per_Hour
+     (Flow, Volume : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result
+   is
+      Plain : constant Result :=
+        Air_Changes_Per_Hour (Flow.Value, Volume.Value);
+      Hour  : constant Long_Float := 3600.0;
+      G     : U.Real_Array (1 .. 2) := [others => 0.0];
+   begin
+      if Plain.Error.Kind = Ok then
+         G :=
+           [Real (Hour) / Volume.Value,
+            -(Real (Hour) * Flow.Value / Volume.Value) / Volume.Value];
+      end if;
+      return
+        U.Propagate
+          (Plain.Value,
+           Plain.Error,
+           [Flow.Value, Volume.Value],
+           [Flow.Std_Dev, Volume.Std_Dev],
+           G,
+           Corr,
+           [U.Above_Zero, U.Above_Zero],
+           [N_Flow'Access, N_Volume'Access]);
+   end Air_Changes_Per_Hour;
+
+   function Ach_From_Decay
+     (C0, C1, C_Out, Dt : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result
+   is
+      Plain : constant Result :=
+        Ach_From_Decay (C0.Value, C1.Value, C_Out.Value, Dt.Value);
+      G     : U.Real_Array (1 .. 4) := [others => 0.0];
+      Sd    : constant U.Real_Array (1 .. 4) :=
+        [C0.Std_Dev, C1.Std_Dev, C_Out.Std_Dev, Dt.Std_Dev];
+      R     : U.Measured_Result (4);
+   begin
+      if Plain.Error.Kind = Ok then
+         G :=
+           [1.0 / ((C0.Value - C_Out.Value) * Dt.Value),
+            -1.0 / ((C1.Value - C_Out.Value) * Dt.Value),
+            (1.0 / (C1.Value - C_Out.Value) - 1.0 / (C0.Value - C_Out.Value))
+            / Dt.Value,
+            -Plain.Value / Dt.Value];
+      end if;
+      R :=
+        U.Propagate
+          (Plain.Value,
+           Plain.Error,
+           [C0.Value, C1.Value, C_Out.Value, Dt.Value],
+           Sd,
+           G,
+           Corr,
+           [U.Unbounded, U.Unbounded, U.Unbounded, U.Above_Zero],
+           [N_C0'Access, N_C1'Access, N_C_Out'Access, N_Dt'Access]);
+      if R.Error.Kind = Ok then
+         Concentration_Note
+           (R,
+            C0.Value - C_Out.Value,
+            Diff_Dev (Sd, Corr, 4, 1, 3),
+            1,
+            N_C0'Access);
+         Concentration_Note
+           (R,
+            C1.Value - C_Out.Value,
+            Diff_Dev (Sd, Corr, 4, 2, 3),
+            2,
+            N_C1'Access);
+      end if;
+      return R;
+   end Ach_From_Decay;
+
+   function Ach_From_Constant_Injection
+     (Rate, Conc, C_Out, Volume : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result
+   is
+      Plain : constant Result :=
+        Ach_From_Constant_Injection
+          (Rate.Value, Conc.Value, C_Out.Value, Volume.Value);
+      G     : U.Real_Array (1 .. 4) := [others => 0.0];
+      Sd    : constant U.Real_Array (1 .. 4) :=
+        [Rate.Std_Dev, Conc.Std_Dev, C_Out.Std_Dev, Volume.Std_Dev];
+      R     : U.Measured_Result (4);
+   begin
+      if Plain.Error.Kind = Ok then
+         G :=
+           [1.0 / ((Conc.Value - C_Out.Value) * Volume.Value),
+            -Plain.Value / (Conc.Value - C_Out.Value),
+            Plain.Value / (Conc.Value - C_Out.Value),
+            -Plain.Value / Volume.Value];
+      end if;
+      R :=
+        U.Propagate
+          (Plain.Value,
+           Plain.Error,
+           [Rate.Value, Conc.Value, C_Out.Value, Volume.Value],
+           Sd,
+           G,
+           Corr,
+           [U.Above_Zero, U.Unbounded, U.Unbounded, U.Above_Zero],
+           [N_Rate'Access, N_Conc'Access, N_C_Out'Access, N_Volume'Access]);
+      if R.Error.Kind = Ok then
+         Concentration_Note
+           (R,
+            Conc.Value - C_Out.Value,
+            Diff_Dev (Sd, Corr, 4, 2, 3),
+            2,
+            N_Conc'Access);
+      end if;
+      return R;
    end Ach_From_Constant_Injection;
 end Ricemath_Energy_Basic.Generic_Infiltration;
