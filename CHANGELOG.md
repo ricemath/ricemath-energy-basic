@@ -8,6 +8,7 @@ Changes after the last release. These parts are in this repository only. They ar
 
 - Python: `wheels.yml` builds a source package (no built library; the pyo3 module keeps the C exports) and wheels for free-threaded Python 3.14t, as `extra-` artifacts that are not published
 - C archives: the release has an archive for Windows on ARM64 and archives for x86-64-v3 and x86-64-v4 (Linux and Windows, built with `-fma` off and replayed against the baseline results); the normal archives stay baseline
+- Go: `U` and `Propagate` forms for the first half of the functions that had none (`cdd_*`, `hdd_double_*`, `hdd_mean`, `enhanced_flow`); native Go, same bits as the plain call. Plain calls do not change.
 - Excel: each function that takes numbers has a `_U` form in the add-in and in the XLL. It takes the inputs, then one standard deviation for each input, and gives a row of value, std_dev and note. The plain functions do not change. See the Uncertainty section of `docs/excel.md`.
 - C#: each method that the uncertainty scope lists as in scope has an overload with `Measured` for each input and a `Propagate` method with spans and a correlation matrix. Plain calls do not change.
 - Excel XLL: `_U` forms for 13 more functions (triangle and Hitchin degree days, wind speed and pressure at height, tracer air change rate, gain split), so the XLL has all 42 uncertainty forms of the C header. The gate runs `tools/check_xll_uncertain.py`.
