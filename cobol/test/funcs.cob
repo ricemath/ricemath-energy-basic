@@ -32,7 +32,7 @@
        01 G-TAB.
           05 G PIC X(8000) OCCURS 8.
        01 FN-NAME PIC X(40).
-       01 VARIANT PIC X(16).
+       01 VARNT PIC X(16).
        01 C-ERR PIC X(80).
        01 SRC PIC X(8000).
        01 W-TOK PIC X(100).
@@ -56,6 +56,24 @@
           05 N-VAL COMP-2 OCCURS 5.
        01 ST2.
           05 T2-VAL COMP-2 OCCURS 2.
+       01 A-CAP.
+          05 CAP-V COMP-2 OCCURS 8.
+       01 A-GO.
+          05 GO-V COMP-2 OCCURS 8.
+       01 A-G.
+          05 GG-V COMP-2 OCCURS 64.
+       01 A-HEAT.
+          05 HEAT-V COMP-2 OCCURS 8.
+       01 A-STATE.
+          05 STATE-V COMP-2 OCCURS 8.
+       01 L-OUT.
+          05 LO-V COMP-2 OCCURS 1000.
+       01 L-A.
+          05 LA-V COMP-2 OCCURS 1000.
+       01 L-B.
+          05 LB-V COMP-2 OCCURS 1000.
+       01 L-C.
+          05 LC-V COMP-2 OCCURS 1000.
        01 MON.
           05 M-VAL COMP-2 OCCURS 2.
        01 ST PIC S9(9) COMP-5.
@@ -108,7 +126,8 @@
            END-PERFORM
            CLOSE FIX
            DISPLAY MODE-NAME " rows replayed: " ROWS " error rows: "
-               ERR-ROWS " bad-input checks: " BAD-ROWS " failed: " FAILED
+               ERR-ROWS " bad-input checks: " BAD-ROWS
+               " failed: " FAILED
            IF ROWS = 0 OR BAD-ROWS = 0 OR FAILED > 0
                DISPLAY "COBOL FUNCS TESTS FAILED"
                MOVE 1 TO RETURN-CODE
@@ -260,7 +279,7 @@
 
       * Column 2 variant, 3 net;dt;state, 4 lists, 5 error, 6 o, 7 scale, 8 k.
        LOAD-RC2.
-           MOVE F(2) TO VARIANT
+           MOVE F(2) TO VARNT
            MOVE F(3) TO SRC
            MOVE 1 TO P-ROW
            PERFORM SPLIT-LIST
@@ -336,40 +355,49 @@
            IF DO-BAD = 1
                MOVE NAN-V TO P-VAL(1, 1)
            END-IF
+           PERFORM VARYING IX FROM 1 BY 1 UNTIL IX > 8
+               MOVE P-VAL(1, IX) TO CAP-V(IX)
+               MOVE P-VAL(2, IX) TO GO-V(IX)
+               MOVE P-VAL(4, IX) TO HEAT-V(IX)
+               MOVE P-VAL(6, IX) TO STATE-V(IX)
+           END-PERFORM
+           PERFORM VARYING IX FROM 1 BY 1 UNTIL IX > 64
+               MOVE P-VAL(3, IX) TO GG-V(IX)
+           END-PERFORM
            EVALUATE TRUE
            WHEN FN-NAME(1:6) = "steady"
                CALL STATIC "rm_energybasic_rc_network_steady" USING
                    BY VALUE NN
-                   BY REFERENCE P-VAL(1, 1) P-VAL(2, 1) P-VAL(3, 1)
+                   BY REFERENCE A-CAP A-GO A-G
                    BY VALUE P-VAL(5, 1)
-                   BY REFERENCE P-VAL(4, 1) R-VAL(1)
+                   BY REFERENCE A-HEAT R-VAL(1)
                    BY VALUE NULL-PTR
                    RETURNING ST
            WHEN FN-NAME(1:3) = "tau"
                CALL STATIC "rm_energybasic_rc_network_time_constants"
                    USING BY VALUE NN
-                   BY REFERENCE P-VAL(1, 1) P-VAL(2, 1) P-VAL(3, 1)
+                   BY REFERENCE A-CAP A-GO A-G
                    R-VAL(1)
                    BY VALUE NULL-PTR
                    RETURNING ST
            WHEN FN-NAME(1:5) = "exact"
                CALL STATIC "rm_energybasic_rc_network_step_exact" USING
                    BY VALUE NN
-                   BY REFERENCE P-VAL(1, 1) P-VAL(2, 1) P-VAL(3, 1)
+                   BY REFERENCE A-CAP A-GO A-G
                    BY VALUE P-VAL(7, 1)
-                   BY REFERENCE P-VAL(6, 1)
+                   BY REFERENCE A-STATE
                    BY VALUE P-VAL(5, 1)
-                   BY REFERENCE P-VAL(4, 1) R-VAL(1)
+                   BY REFERENCE A-HEAT R-VAL(1)
                    BY VALUE NULL-PTR
                    RETURNING ST
            WHEN OTHER
                CALL STATIC "rm_energybasic_rc_network_step_cn" USING
                    BY VALUE NN
-                   BY REFERENCE P-VAL(1, 1) P-VAL(2, 1) P-VAL(3, 1)
+                   BY REFERENCE A-CAP A-GO A-G
                    BY VALUE P-VAL(7, 1)
-                   BY REFERENCE P-VAL(6, 1)
+                   BY REFERENCE A-STATE
                    BY VALUE P-VAL(5, 1)
-                   BY REFERENCE P-VAL(4, 1) R-VAL(1)
+                   BY REFERENCE A-HEAT R-VAL(1)
                    BY VALUE NULL-PTR
                    RETURNING ST
            END-EVALUATE.
@@ -421,6 +449,7 @@
            MOVE P-N(2) TO LEN-A
            MOVE P-N(3) TO LEN-B
            MOVE P-N(2) TO LEN-O
+           PERFORM COPY-LISTS
            IF DO-BAD = 1
                MOVE NAN-V TO P-VAL(1, 1)
            END-IF
@@ -428,25 +457,32 @@
                CALL STATIC "rm_energybasic_rc1_simulate" USING
                    BY VALUE P-VAL(1, 1) P-VAL(1, 2) P-VAL(1, 3)
                    P-VAL(1, 4)
-                   BY REFERENCE P-VAL(2, 1)
+                   BY REFERENCE L-A
                    BY VALUE LEN-A
-                   BY REFERENCE P-VAL(3, 1)
+                   BY REFERENCE L-B
                    BY VALUE LEN-B
-                   BY REFERENCE R-VAL(1)
+                   BY REFERENCE L-OUT
                    BY VALUE LEN-O NULL-PTR
                    RETURNING ST
            ELSE
                CALL STATIC "rm_energybasic_rc1_heat_for_setpoints" USING
                    BY VALUE P-VAL(1, 1) P-VAL(1, 2) P-VAL(1, 3)
                    P-VAL(1, 4)
-                   BY REFERENCE P-VAL(2, 1)
+                   BY REFERENCE L-A
                    BY VALUE LEN-A
-                   BY REFERENCE P-VAL(3, 1)
+                   BY REFERENCE L-B
                    BY VALUE LEN-B
-                   BY REFERENCE R-VAL(1)
+                   BY REFERENCE L-OUT
                    BY VALUE LEN-O NULL-PTR
                    RETURNING ST
            END-IF.
+
+       COPY-LISTS.
+           PERFORM VARYING IX FROM 1 BY 1 UNTIL IX > 1000
+               MOVE P-VAL(2, IX) TO LA-V(IX)
+               MOVE P-VAL(3, IX) TO LB-V(IX)
+               MOVE P-VAL(4, IX) TO LC-V(IX)
+           END-PERFORM.
 
        CALL-RC2.
            PERFORM VARYING IX FROM 1 BY 1 UNTIL IX > 5
@@ -458,16 +494,17 @@
            MOVE P-N(3) TO LEN-B
            MOVE P-N(4) TO LEN-C
            COMPUTE LEN-O = 2 * P-N(2)
+           PERFORM COPY-LISTS
            CALL STATIC "rm_energybasic_two_node_simulate" USING
                BY REFERENCE NETW
                BY VALUE P-VAL(1, 6)
-               BY REFERENCE ST2 P-VAL(2, 1)
+               BY REFERENCE ST2 L-A
                BY VALUE LEN-A
-               BY REFERENCE P-VAL(3, 1)
+               BY REFERENCE L-B
                BY VALUE LEN-B
-               BY REFERENCE P-VAL(4, 1)
+               BY REFERENCE L-C
                BY VALUE LEN-C
-               BY REFERENCE R-VAL(1)
+               BY REFERENCE L-OUT
                BY VALUE LEN-O NULL-PTR
                RETURNING ST.
 
@@ -518,20 +555,20 @@
                MOVE P-VAL(4, 1) TO E-O
                MOVE P-VAL(5, 1) TO E-S
                MOVE P-VAL(6, 1) TO E-K
-               MOVE R-VAL(P-N(2)) TO GOT
+               MOVE LO-V(P-N(2)) TO GOT
                COMPUTE TOL = E-K * EPS * E-S
                PERFORM COMPARE-ONE
            WHEN "rc2"
                MOVE P-VAL(5, 1) TO E-O
                MOVE P-VAL(6, 1) TO E-S
                MOVE P-VAL(7, 1) TO E-K
-               IF VARIANT = "mass"
+               IF VARNT = "mass"
                    MOVE 2 TO NODE
                ELSE
                    MOVE 1 TO NODE
                END-IF
                COMPUTE JX = 2 * (P-N(2) - 1) + NODE
-               MOVE R-VAL(JX) TO GOT
+               MOVE LO-V(JX) TO GOT
                COMPUTE TOL = E-K * EPS * E-S
                PERFORM COMPARE-ONE
            WHEN "hitchin"
