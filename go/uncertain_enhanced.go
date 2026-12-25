@@ -122,7 +122,34 @@ func EnhancedFlowPropagate[T Float](values, stdDev []T, correlation [][]T) (Resu
 	return enhancedRun(values, stdDev, correlation, true)
 }
 
-//nolint:gocyclo,funlen // one check per input, mirrors the Rust core
+// shermanGradient is the gradient of ShermanGrimsrudFlow in plain input order (ela, dt, wind, c_stack, c_wind).
+func shermanGradient(p []float64) []float64 {
+	a, dt, wind, cs, cw := p[0], p[1], p[2], p[3], p[4]
+	nan := math.NaN()
+	root := math.Sqrt(cs*math.Abs(dt) + cw*wind*wind)
+	switch {
+	case a == 0:
+		return []float64{root, 0, 0, 0, 0}
+	case root == 0:
+		g := []float64{0, 0, a * math.Sqrt(cw), 0, 0}
+		if cs > 0 {
+			g[1] = nan
+		}
+		if math.Abs(dt) > 0 {
+			g[3] = nan
+		}
+		if wind > 0 {
+			g[4] = nan
+		}
+		return g
+	}
+	sign := 1.0
+	if math.Signbit(dt) {
+		sign = -1
+	}
+	return []float64{root, a * cs * sign / (2 * root), a * cw * wind / root, a * math.Abs(dt) / (2 * root), a * wind * wind / (2 * root)}
+}
+
 func shermanGrimsrudRun[T Float](values, std []T, corr [][]T, full bool) (Result[T], error) {
 	names := []string{"ela", "dt", "wind", "c_stack", "c_wind"}
 	if len(values) != 5 || len(std) != 5 {
@@ -152,31 +179,8 @@ func shermanGrimsrudRun[T Float](values, std []T, corr [][]T, full bool) (Result
 			break
 		}
 	}
-	a, dt, wind, cs, cw := p[0], p[1], p[2], p[3], p[4]
-	nan := math.NaN()
-	root := math.Sqrt(cs*math.Abs(dt) + cw*wind*wind)
-	var g []float64
-	switch {
-	case a == 0:
-		g = []float64{root, 0, 0, 0, 0}
-	case root == 0:
-		g = []float64{0, 0, a * math.Sqrt(cw), 0, 0}
-		if cs > 0 {
-			g[1] = nan
-		}
-		if math.Abs(dt) > 0 {
-			g[3] = nan
-		}
-		if wind > 0 {
-			g[4] = nan
-		}
-	default:
-		sign := 1.0
-		if math.Signbit(dt) {
-			sign = -1
-		}
-		g = []float64{root, a * cs * sign / (2 * root), a * cw * wind / root, a * math.Abs(dt) / (2 * root), a * wind * wind / (2 * root)}
-	}
+	g := shermanGradient(p)
+	dt := p[1]
 	if math.Abs(dt) <= 2*u[1] {
 		other := append([]float64(nil), g...)
 		other[1] = -other[1]

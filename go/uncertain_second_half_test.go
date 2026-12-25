@@ -14,108 +14,108 @@ type remainingCase struct {
 	prop   func(v, s []float64, c [][]float64) (Result[float64], error)
 }
 
-//nolint:funlen // one table of cases, one row per function
-func remainingCases() []remainingCase {
-	m := func(f func(a ...Measured[float64]) (Result[float64], error)) func([]Measured[float64]) (Result[float64], error) {
-		return func(x []Measured[float64]) (Result[float64], error) { return f(x...) }
-	}
-	return []remainingCase{
-		{
-			"hdd_single_triangle",
-			[]float64{2, 12, 8},
-			func(v []float64) (float64, error) { return HddSingleTriangle(v[0], v[1], v[2]) },
-			m(func(a ...Measured[float64]) (Result[float64], error) { return HddSingleTriangleU(a[0], a[1], a[2]) }), HddSingleTrianglePropagate[float64],
-		},
-		{
-			"hdd_met_office",
-			[]float64{2, 12, 8},
-			func(v []float64) (float64, error) { return HddMetOffice(v[0], v[1], v[2]) },
-			m(func(a ...Measured[float64]) (Result[float64], error) { return HddMetOfficeU(a[0], a[1], a[2]) }), HddMetOfficePropagate[float64],
-		},
-		{
-			"hdd_single_sine",
-			[]float64{2, 12, 8},
-			func(v []float64) (float64, error) { return HddSingleSine(v[0], v[1], v[2]) },
-			m(func(a ...Measured[float64]) (Result[float64], error) { return HddSingleSineU(a[0], a[1], a[2]) }), HddSingleSinePropagate[float64],
-		},
-		{
-			"sherman_grimsrud_flow",
-			[]float64{100, 16, 3, 1, 1},
-			func(v []float64) (float64, error) { return ShermanGrimsrudFlow(v[0], v[1], v[2], v[3], v[4]) },
-			m(func(a ...Measured[float64]) (Result[float64], error) {
-				return ShermanGrimsrudFlowU(a[0], a[1], a[2], a[3], a[4])
-			}), ShermanGrimsrudFlowPropagate[float64],
-		},
-		{
-			"stack_pressure",
-			[]float64{1.2, 9.81, 10, 293, 273},
-			func(v []float64) (float64, error) { return StackPressure(v[0], v[1], v[2], v[3], v[4]) },
-			m(func(a ...Measured[float64]) (Result[float64], error) {
-				return StackPressureU(a[0], a[1], a[2], a[3], a[4])
-			}), StackPressurePropagate[float64],
-		},
-		{
-			"wind_pressure",
-			[]float64{1.2, 0.5, 5},
-			func(v []float64) (float64, error) { return WindPressure(v[0], v[1], v[2]) },
-			m(func(a ...Measured[float64]) (Result[float64], error) { return WindPressureU(a[0], a[1], a[2]) }), WindPressurePropagate[float64],
-		},
-		{
-			"wind_speed_power_law",
-			[]float64{5, 10, 20, 0.2},
-			func(v []float64) (float64, error) { return WindSpeedPowerLaw(v[0], v[1], v[2], v[3]) },
-			m(func(a ...Measured[float64]) (Result[float64], error) {
-				return WindSpeedPowerLawU(a[0], a[1], a[2], a[3])
-			}), WindSpeedPowerLawPropagate[float64],
-		},
-		{
-			"wind_speed_log_law",
-			[]float64{5, 10, 20, 0.1},
-			func(v []float64) (float64, error) { return WindSpeedLogLaw(v[0], v[1], v[2], v[3]) },
-			m(func(a ...Measured[float64]) (Result[float64], error) { return WindSpeedLogLawU(a[0], a[1], a[2], a[3]) }), WindSpeedLogLawPropagate[float64],
-		},
-		{
-			"wind_speed_site",
-			[]float64{5, 10, 0.15, 270, 20, 0.3, 460},
-			func(v []float64) (float64, error) {
-				return WindSpeedSite(v[0], v[1], v[2], v[3], v[4], v[5], v[6])
-			},
-			m(func(a ...Measured[float64]) (Result[float64], error) {
-				return WindSpeedSiteU(a[0], a[1], a[2], a[3], a[4], a[5], a[6])
-			}), WindSpeedSitePropagate[float64],
-		},
-		{
-			"wind_pressure_at_height",
-			[]float64{1.2, 0.5, 5, 10, 20, 0.2},
-			func(v []float64) (float64, error) {
-				return WindPressureAtHeight(v[0], v[1], v[2], v[3], v[4], v[5])
-			},
-			m(func(a ...Measured[float64]) (Result[float64], error) {
-				return WindPressureAtHeightU(a[0], a[1], a[2], a[3], a[4], a[5])
-			}), WindPressureAtHeightPropagate[float64],
-		},
-		{
-			"power_law_flow",
-			[]float64{0.01, 0.65, 4},
-			func(v []float64) (float64, error) { return PowerLawFlow(v[0], v[1], v[2]) },
-			m(func(a ...Measured[float64]) (Result[float64], error) { return PowerLawFlowU(a[0], a[1], a[2]) }), PowerLawFlowPropagate[float64],
-		},
-		{
-			"leakage_area",
-			[]float64{0.01, 0.65, 4, 1.2, 0.6},
-			func(v []float64) (float64, error) { return LeakageArea(v[0], v[1], v[2], v[3], v[4]) },
-			m(func(a ...Measured[float64]) (Result[float64], error) {
-				return LeakageAreaU(a[0], a[1], a[2], a[3], a[4])
-			}), LeakageAreaPropagate[float64],
-		},
-		{
-			"superpose_flows",
-			[]float64{0.02, 0.03, 0.65, 0.1},
-			func(v []float64) (float64, error) { return SuperposeFlows(v[0], v[1], v[2], v[3]) },
-			m(func(a ...Measured[float64]) (Result[float64], error) { return SuperposeFlowsU(a[0], a[1], a[2], a[3]) }), SuperposeFlowsPropagate[float64],
-		},
-	}
+func m(f func(a ...Measured[float64]) (Result[float64], error)) func([]Measured[float64]) (Result[float64], error) {
+	return func(x []Measured[float64]) (Result[float64], error) { return f(x...) }
 }
+
+var remainingTable = []remainingCase{
+	{
+		"hdd_single_triangle",
+		[]float64{2, 12, 8},
+		func(v []float64) (float64, error) { return HddSingleTriangle(v[0], v[1], v[2]) },
+		m(func(a ...Measured[float64]) (Result[float64], error) { return HddSingleTriangleU(a[0], a[1], a[2]) }), HddSingleTrianglePropagate[float64],
+	},
+	{
+		"hdd_met_office",
+		[]float64{2, 12, 8},
+		func(v []float64) (float64, error) { return HddMetOffice(v[0], v[1], v[2]) },
+		m(func(a ...Measured[float64]) (Result[float64], error) { return HddMetOfficeU(a[0], a[1], a[2]) }), HddMetOfficePropagate[float64],
+	},
+	{
+		"hdd_single_sine",
+		[]float64{2, 12, 8},
+		func(v []float64) (float64, error) { return HddSingleSine(v[0], v[1], v[2]) },
+		m(func(a ...Measured[float64]) (Result[float64], error) { return HddSingleSineU(a[0], a[1], a[2]) }), HddSingleSinePropagate[float64],
+	},
+	{
+		"sherman_grimsrud_flow",
+		[]float64{100, 16, 3, 1, 1},
+		func(v []float64) (float64, error) { return ShermanGrimsrudFlow(v[0], v[1], v[2], v[3], v[4]) },
+		m(func(a ...Measured[float64]) (Result[float64], error) {
+			return ShermanGrimsrudFlowU(a[0], a[1], a[2], a[3], a[4])
+		}), ShermanGrimsrudFlowPropagate[float64],
+	},
+	{
+		"stack_pressure",
+		[]float64{1.2, 9.81, 10, 293, 273},
+		func(v []float64) (float64, error) { return StackPressure(v[0], v[1], v[2], v[3], v[4]) },
+		m(func(a ...Measured[float64]) (Result[float64], error) {
+			return StackPressureU(a[0], a[1], a[2], a[3], a[4])
+		}), StackPressurePropagate[float64],
+	},
+	{
+		"wind_pressure",
+		[]float64{1.2, 0.5, 5},
+		func(v []float64) (float64, error) { return WindPressure(v[0], v[1], v[2]) },
+		m(func(a ...Measured[float64]) (Result[float64], error) { return WindPressureU(a[0], a[1], a[2]) }), WindPressurePropagate[float64],
+	},
+	{
+		"wind_speed_power_law",
+		[]float64{5, 10, 20, 0.2},
+		func(v []float64) (float64, error) { return WindSpeedPowerLaw(v[0], v[1], v[2], v[3]) },
+		m(func(a ...Measured[float64]) (Result[float64], error) {
+			return WindSpeedPowerLawU(a[0], a[1], a[2], a[3])
+		}), WindSpeedPowerLawPropagate[float64],
+	},
+	{
+		"wind_speed_log_law",
+		[]float64{5, 10, 20, 0.1},
+		func(v []float64) (float64, error) { return WindSpeedLogLaw(v[0], v[1], v[2], v[3]) },
+		m(func(a ...Measured[float64]) (Result[float64], error) { return WindSpeedLogLawU(a[0], a[1], a[2], a[3]) }), WindSpeedLogLawPropagate[float64],
+	},
+	{
+		"wind_speed_site",
+		[]float64{5, 10, 0.15, 270, 20, 0.3, 460},
+		func(v []float64) (float64, error) {
+			return WindSpeedSite(v[0], v[1], v[2], v[3], v[4], v[5], v[6])
+		},
+		m(func(a ...Measured[float64]) (Result[float64], error) {
+			return WindSpeedSiteU(a[0], a[1], a[2], a[3], a[4], a[5], a[6])
+		}), WindSpeedSitePropagate[float64],
+	},
+	{
+		"wind_pressure_at_height",
+		[]float64{1.2, 0.5, 5, 10, 20, 0.2},
+		func(v []float64) (float64, error) {
+			return WindPressureAtHeight(v[0], v[1], v[2], v[3], v[4], v[5])
+		},
+		m(func(a ...Measured[float64]) (Result[float64], error) {
+			return WindPressureAtHeightU(a[0], a[1], a[2], a[3], a[4], a[5])
+		}), WindPressureAtHeightPropagate[float64],
+	},
+	{
+		"power_law_flow",
+		[]float64{0.01, 0.65, 4},
+		func(v []float64) (float64, error) { return PowerLawFlow(v[0], v[1], v[2]) },
+		m(func(a ...Measured[float64]) (Result[float64], error) { return PowerLawFlowU(a[0], a[1], a[2]) }), PowerLawFlowPropagate[float64],
+	},
+	{
+		"leakage_area",
+		[]float64{0.01, 0.65, 4, 1.2, 0.6},
+		func(v []float64) (float64, error) { return LeakageArea(v[0], v[1], v[2], v[3], v[4]) },
+		m(func(a ...Measured[float64]) (Result[float64], error) {
+			return LeakageAreaU(a[0], a[1], a[2], a[3], a[4])
+		}), LeakageAreaPropagate[float64],
+	},
+	{
+		"superpose_flows",
+		[]float64{0.02, 0.03, 0.65, 0.1},
+		func(v []float64) (float64, error) { return SuperposeFlows(v[0], v[1], v[2], v[3]) },
+		m(func(a ...Measured[float64]) (Result[float64], error) { return SuperposeFlowsU(a[0], a[1], a[2], a[3]) }), SuperposeFlowsPropagate[float64],
+	},
+}
+
+func remainingCases() []remainingCase { return remainingTable }
 
 func stdFor(values []float64) []float64 {
 	std := make([]float64, len(values))
