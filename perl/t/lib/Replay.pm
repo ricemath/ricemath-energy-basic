@@ -7,9 +7,7 @@ use Math::RiceMath::EnergyBasic ();
 my %functions;
 
 # The public export list supplies both precisions; retain each f64 entry once.
-for my $name ( grep { !/_f32\z/xms }
-    @Math::RiceMath::EnergyBasic::EXPORT_OK )
-{
+for my $name ( grep { !/_f32\z/xms } @Math::RiceMath::EnergyBasic::EXPORT_OK ) {
     $functions{$name} = [ Math::RiceMath::EnergyBasic->can($name), [] ];
 }
 $functions{degree_day_sum}[1]             = [ 1, 2 ];
@@ -124,8 +122,8 @@ sub arguments {
         my $g   = [ map { [ splice @args, 0, $n ] } 1 .. $n ];
         return ( $cap, $go, $g ) if $name =~ m{time_constants}xms;
         return ( $cap, $go, $g, $args[0], [ @args[ 1 .. $n ] ] ) if $name =~ m{steady}xms;
-        my ($dt)  = splice @args, 0, 1;
-        my $state = [ splice @args, 0, $n ];
+        my ($dt)    = splice @args, 0, 1;
+        my $state   = [ splice @args, 0, $n ];
         my ($t_out) = splice @args, 0, 1;
         return ( $cap, $go, $g, $dt, $state, $t_out, [ splice @args, 0, $n ] );
     }
@@ -174,10 +172,10 @@ sub replay_row {
         my @values
             = ref $result eq 'HASH'
             ? @{$result}{
-              $name eq 'variable_base_fit'     ? qw(base intercept slope r_squared)
-            : $name eq 'degree_day_regression' ? qw(intercept slope r_squared)
-            :                                    $name =~ m{\Aiso13790_5r1c_(?:step)}xms ? qw(mass_end mass_mean surface air)
-            :                                    qw(c n r_squared)
+              $name eq 'variable_base_fit'            ? qw(base intercept slope r_squared)
+            : $name eq 'degree_day_regression'        ? qw(intercept slope r_squared)
+            : $name =~ m{\Aiso13790_5r1c_(?:step)}xms ? qw(mass_end mass_mean surface air)
+            :                                           qw(c n r_squared)
             }
             : ref $result eq 'ARRAY' ? @{$result}
             :                          ($result);
