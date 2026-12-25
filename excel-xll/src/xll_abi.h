@@ -24,7 +24,7 @@ _Static_assert(offsetof(XLOPER12, xltype) == 24, "XLOPER12 type offset");
 enum { xltypeNum = 1, xltypeStr = 2, xltypeBool = 4, xltypeErr = 16,
        xltypeMulti = 64, xltypeMissing = 128, xltypeNil = 256, xltypeInt = 2048,
        xlbitXLFree = 4096, xlbitDLLFree = 16384,
-       xlerrValue = 15, xlerrNum = 36, xlretSuccess = 0,
+       xlerrNA = 7, xlerrValue = 15, xlerrNum = 36, xlretSuccess = 0,
        xlSpecial = 0x4000, xlFree = xlSpecial, xlCoerce = xlSpecial | 2,
        xlGetName = xlSpecial | 9, xlfRegister = 149 };
 #endif

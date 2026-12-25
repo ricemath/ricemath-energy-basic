@@ -1753,6 +1753,25 @@ Rules for all functions:
   9.98262396070, 9.65505344205
   ```
 
+## Uncertainty
+
+Everything above is the plain call. It does not change. This section is only for people who measured their inputs and want to know how sure the result is.
+
+Every function that takes numbers has a second function with `_U` at the end of its name. The name has to be different, because a cell holds one number and the plain function can give only one number. The arguments are the inputs in the same order, and then one standard deviation for each input in the same order. A standard deviation has the unit of its input. For a temperature it is a difference. An empty standard deviation cell counts as 0. A standard deviation of 0 means the input is exact.
+
+The result is a row of three cells: the value, the standard deviation of the value (`std_dev`), and a note. The value has the same bits as the result of the plain function. The note cell is empty, or it has a warning as text. The warning `near_limit: base` means that an input, plus or minus 2 standard deviations, leaves its valid range. The full result is still given. A function with more than one output gives one row for each output. An output that is not available has `#N/A` in the first two cells and the reason in the note cell. A refused call, such as a standard deviation that is negative or not finite, shows the error that the add-in uses for bad input, and the hover message names `std_dev`.
+
+The plain and the uncertain call side by side. The minimum is 5, the maximum is 20 and the base is 15.5, each with a standard deviation of 0.5:
+
+```text
+=ENERGYBASIC.HDD_MET_OFFICE(5,20,15.5)
+4.125
+=ENERGYBASIC.HDD_MET_OFFICE_U(5,20,15.5,0.5,0.5,0.5)
+4.125   0.467707173347   (empty note)
+```
+
+The functions are ``BALANCE_POINT`, `DEGREE_DAY_ENERGY`, `UA_FROM_ENERGY`, `HDD_SINGLE_TRIANGLE`, `CDD_SINGLE_TRIANGLE`, `HDD_DOUBLE_TRIANGLE`, `CDD_DOUBLE_TRIANGLE`, `HDD_MEAN`, `CDD_MEAN`, `HDD_MET_OFFICE`, `CDD_MET_OFFICE`, `SHERMAN_GRIMSRUD_FLOW`, `ENHANCED_FLOW`, `AIR_CHANGES_PER_HOUR`, `ACH_FROM_DECAY`, `ACH_FROM_CONSTANT_INJECTION`, `ISO13790_GAIN_SPLIT`, `HDD_MONTHLY_ERBS`, `CDD_MONTHLY_ERBS`, `HDD_MONTHLY_HITCHIN`, `CDD_MONTHLY_HITCHIN`, `STACK_PRESSURE`, `WIND_PRESSURE`, `WIND_SPEED_POWER_LAW`, `WIND_SPEED_LOG_LAW`, `WIND_SPEED_SITE`, `WIND_PRESSURE_AT_HEIGHT`, `POWER_LAW_FLOW`, `LEAKAGE_AREA`, `SUPERPOSE_FLOWS`, `RC1_TIME_CONSTANT`, `RC1_STEADY`, `RC1_STEP`, `RC1_HEAT_FOR_SETPOINT`, `HDD_SINGLE_SINE`, `CDD_SINGLE_SINE`, `HDD_DOUBLE_SINE`, `CDD_DOUBLE_SINE`, `CDD_SINGLE_SINE_HORIZONTAL`, `CDD_SINGLE_SINE_VERTICAL`, `CDD_DOUBLE_SINE_HORIZONTAL`, `CDD_DOUBLE_SINE_VERTICAL`` with the suffix `_U`. There are 42 of them. They are the functions of the sections above whose inputs are all numbers. The functions that take ranges or networks have no `_U` function. All of the functions of this library that the uncertainty scope marks as in scope exist in Excel, so none is missing here.
+
 ## Errors
 
 | Failure | Excel cell | Hover message |
@@ -1775,7 +1794,7 @@ The library was compared with independent high-precision calculations and with t
 
 Newest first. There is no dated Excel release. The Office add-in and the XLL are in this repository only, and in no package registry. See the full [CHANGELOG.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/CHANGELOG.md).
 
-- **Unreleased:** Excel: build it from a checkout, as the install steps show. The Office add-in has 60 functions. The XLL has 36 functions.
+- **Unreleased:** Excel: build it from a checkout, as the install steps show. The Office add-in has 60 functions. The XLL has 36 functions. Each function that takes numbers has a `_U` form with standard deviations; see Uncertainty.
 - The Rust library 0.1.1 (2026-12-08) is the base of the Excel functions. The results have the same bits.
 
 ## Help

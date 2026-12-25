@@ -72,7 +72,8 @@ await test("Given metadata, when the document is read, then every Excel id has a
     document.matchAll(/^\| \[`ENERGYBASIC\.([A-Z_0-9]+)`\]\(#/gm),
     (match): string => match[1] ?? "",
   );
-  assert.deepEqual(names.sort(), metadata.functions.map((fn): string => fn.id).sort());
+  const plain = metadata.functions.filter((fn): boolean => !fn.id.endsWith("_U"));
+  assert.deepEqual(names.sort(), plain.map((fn): string => fn.id).sort());
 });
 
 await test("Given the guide, when read, then required sections and owner steps are present", (): void => {

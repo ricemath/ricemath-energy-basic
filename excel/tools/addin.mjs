@@ -46,6 +46,7 @@ function metadata() {
   return { functions };
 }
 function valueType(type) {
+  if (type === "Cell[][]") return { type: "any", dimensionality: "matrix" };
   if (!/^(number|string|boolean)(\[\]\[\])?$/.test(type))
     throw new Error(`Unsupported type ${type}`);
   return {
