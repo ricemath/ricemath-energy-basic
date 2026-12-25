@@ -4,6 +4,7 @@ with Ada.Text_IO;
 with AUnit.Assertions;
 with Ricemath_Energy_Basic.F64_Balance;
 with Ricemath_Energy_Basic.Generic_Infiltration;
+with Ricemath_Energy_Basic.Generic_Monthly;
 with Ricemath_Energy_Basic.Notes;
 with Uncertain_Example;
 
@@ -16,6 +17,8 @@ package body Uncertain_Tests with SPARK_Mode => Off is  --  Test code uses float
    package B renames Ricemath_Energy_Basic.F64_Balance;
 
    package I is new Ricemath_Energy_Basic.Generic_Infiltration (Long_Float);
+
+   package Mo is new Ricemath_Energy_Basic.Generic_Monthly (Long_Float);
 
    type Triple is array (1 .. 3) of Long_Float;
 
@@ -354,5 +357,96 @@ package body Uncertain_Tests with SPARK_Mode => Off is  --  Test code uses float
                  "overflowing variance gives no value, as the Rust core does");
       end;
    end Infiltration_Edges;
+
+   --  Monthly Erbs and Hitchin rows of the reference table, with a
+   --  correlated call and a seam call.
+   procedure Monthly is
+      File : Ada.Text_IO.File_Type;
+      Seen : Natural := 0;
+   begin
+      Ada.Text_IO.Open
+        (File, Ada.Text_IO.In_File, "tests/data/uncertain_reference.tsv");
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+            Name : constant String :=
+              (if Line'Length > 0 and then Line (Line'First) /= '#'
+               then Field (Line, 1)
+               else "");
+         begin
+            if Name in "hdd_monthly_erbs" | "cdd_monthly_erbs"
+                 | "hdd_monthly_hitchin" | "cdd_monthly_hitchin"
+            then
+               declare
+                  V : constant Quad := Parse4 (Field (Line, 2));
+                  S : constant Quad := Parse4 (Field (Line, 3));
+                  G : constant Quad := Parse4 (Field (Line, 4));
+                  W : constant Long_Float := Long_Float'Value (Field (Line, 5));
+                  M : constant array (1 .. 4) of Mo.U.Measured :=
+                    [(V (1), S (1)), (V (2), S (2)), (V (3), S (3)),
+                     (V (4), S (4))];
+                  R : constant Mo.U.Measured_Result :=
+                    (if Name = "hdd_monthly_erbs"
+                     then Mo.Hdd_Monthly_Erbs (M (1), M (2), M (3), M (4))
+                     elsif Name = "cdd_monthly_erbs"
+                     then Mo.Cdd_Monthly_Erbs (M (1), M (2), M (3), M (4))
+                     elsif Name = "hdd_monthly_hitchin"
+                     then Mo.Hdd_Monthly_Hitchin (M (1), M (2), M (3), M (4))
+                     else Mo.Cdd_Monthly_Hitchin (M (1), M (2), M (3), M (4)));
+                  P : constant Long_Float :=
+                    (if Name = "hdd_monthly_erbs"
+                     then Mo.Hdd_Monthly_Erbs (V (1), V (2), V (3), V (4)).Value
+                     elsif Name = "cdd_monthly_erbs"
+                     then Mo.Cdd_Monthly_Erbs (V (1), V (2), V (3), V (4)).Value
+                     elsif Name = "hdd_monthly_hitchin"
+                     then
+                       Mo.Hdd_Monthly_Hitchin (V (1), V (2), V (3), V (4)).Value
+                     else
+                       Mo.Cdd_Monthly_Hitchin (V (1), V (2), V (3), V (4)).Value);
+               begin
+                  Assert (R.Error.Kind = Ok, Name & " ok");
+                  Assert (R.Value = P, Name & " bit-for-bit value");
+                  Assert (Close (R.Std_Dev, W), Name & " std_dev");
+                  for K in R.Gradient'Range loop
+                     Assert (Close (R.Gradient (K), G (K)), Name & " gradient");
+                  end loop;
+                  Seen := Seen + 1;
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen = 12, "twelve monthly rows found");
+      declare
+         A : constant Mo.U.Measured_Result :=
+           Mo.Hdd_Monthly_Hitchin
+             ((14.0, 0.0014), (15.0, 0.0015), (0.4, 0.0001), (30.0, 0.003));
+         B : constant Mo.U.Measured_Result :=
+           Mo.Hdd_Monthly_Hitchin
+             ((14.0, 0.0014), (15.0, 0.0015), (0.4, 0.0001), (30.0, 0.003),
+              [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0,
+               1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]);
+         Sum : Long_Float := 0.0;
+         Seam : constant Mo.U.Measured_Result :=
+           Mo.Hdd_Monthly_Erbs
+             ((15.0, 0.5), (3.0, 0.0), (15.0, 0.0), (30.0, 0.0));
+         Bad : constant Mo.U.Measured_Result :=
+           Mo.Hdd_Monthly_Erbs
+             ((15.0, 0.0), (0.0, 0.0), (15.0, 0.0), (30.0, 0.0));
+      begin
+         for K in 1 .. 4 loop
+            Sum := Sum + A.Gradient (K) * (case K is
+                                             when 1 => 0.0014,
+                                             when 2 => 0.0015,
+                                             when 3 => 0.0001,
+                                             when others => 0.003);
+         end loop;
+         Assert (Close (B.Std_Dev, abs Sum), "full correlation");
+         Assert (Seam.Error.Kind = Ok
+                 and then Seam.Note.Kind = Ricemath_Energy_Basic.Notes.Near_Limit,
+                 "seam at h = 0 gives near_limit");
+         Assert (Bad.Error.Kind = Invalid_Input, "plain error kept");
+      end;
+   end Monthly;
 
 end Uncertain_Tests;
