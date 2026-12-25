@@ -246,6 +246,10 @@ step "user pages: plain words, Languages line, footer (standard-library check)"
 python3 -I tools/check_pages.py --self-test
 python3 -I tools/check_pages.py
 
+step "sources and methods of the public functions (standard-library check)"
+python3 -I tests/bibliography/check_bibliography.py
+python3 -I tools/bibliography.py --check
+
 step "each public function is in a spec, each spec names a function module (standard-library check)"
 python3 -I tools/check_specs.py
 
