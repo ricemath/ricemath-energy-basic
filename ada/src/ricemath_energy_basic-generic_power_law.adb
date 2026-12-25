@@ -680,4 +680,144 @@ is
             N_Cd'Access]);
    end Leakage_Area;
 
+   --  Marks the note when the plain result is not smooth at the point: a
+   --  gradient that is not finite with a deviation on an input is
+   --  Unavailable, as in src/power_law/uncertainty.rs.
+   procedure Mark_Unavailable
+     (R : in out U.Measured_Result; Sd : U.Real_Array; Why : Text);
+
+   procedure Mark_Unavailable
+     (R : in out U.Measured_Result; Sd : U.Real_Array; Why : Text) is
+   begin
+      if R.Error.Kind /= Ok then
+         return;
+      end if;
+      for I in 1 .. Sd'Length loop
+         if Sd (I) > 0.0 and then not H.Is_Finite (R.Gradient (I)) then
+            R.Note :=
+              (Kind   => Ricemath_Energy_Basic.Notes.Unavailable,
+               Input  => I,
+               Name   => null,
+               Reason => Why);
+            return;
+         end if;
+      end loop;
+   end Mark_Unavailable;
+
+   Why_No_Slope : aliased constant String :=
+     "input has no finite single derivative";
+
+   function Power_Law_Flow
+     (C, N, Dp : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result
+   is
+      Plain : constant Result := Power_Law_Flow (C.Value, N.Value, Dp.Value);
+      Gr    : U.Real_Array (1 .. 3) := [others => 0.0];
+      Mag   : constant Real := abs Dp.Value;
+      Sign  : constant Real := (if Dp.Value > 0.0 then 1.0 else -1.0);
+      R     : U.Measured_Result (3);
+   begin
+      if Plain.Error.Kind = Ok then
+         if Mag > 0.0 then
+            declare
+               P : constant Real := H.Powf (Mag, N.Value);
+            begin
+               Gr :=
+                 [Sign * P,
+                  C.Value * Sign * P * H.Ln (Mag),
+                  (if C.Value = 0.0 then 0.0
+                   else C.Value * N.Value * H.Powf (Mag, N.Value - 1.0))];
+            end;
+         elsif N.Value < 1.0 then
+            Gr (3) := (if C.Value = 0.0 then 0.0 else Real'Last * 2.0);
+         else
+            Gr (3) := C.Value;
+         end if;
+      end if;
+      R :=
+        U.Propagate
+          (Plain.Value, Plain.Error,
+           [C.Value, N.Value, Dp.Value],
+           [C.Std_Dev, N.Std_Dev, Dp.Std_Dev],
+           Gr, Corr,
+           [U.At_Least_Zero, U.Above_Zero, U.Unbounded],
+           [N_C'Access, N_N'Access, N_Dp'Access]);
+      if R.Error.Kind = Ok and then R.Note.Kind = Ricemath_Energy_Basic.Notes.None
+        and then N.Std_Dev > 0.0 and then N.Value + 2.0 * N.Std_Dev >= 1.0
+      then
+         R.Note :=
+           (Kind   => Ricemath_Energy_Basic.Notes.Near_Limit,
+            Input  => 2, Name => N_N'Access, Reason => null);
+      end if;
+      Mark_Unavailable
+        (R, [C.Std_Dev, N.Std_Dev, Dp.Std_Dev], Why_No_Slope'Access);
+      return R;
+   end Power_Law_Flow;
+
+   function Superpose_Flows
+     (Q_Stack, Q_Wind, N, B : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result
+   is
+      Plain : constant Result :=
+        Superpose_Flows (Q_Stack.Value, Q_Wind.Value, N.Value, B.Value);
+      Gr    : U.Real_Array (1 .. 4) := [others => 0.0];
+      R     : U.Measured_Result (4);
+      Qs    : constant Real := Q_Stack.Value;
+      Qw    : constant Real := Q_Wind.Value;
+   begin
+      if Plain.Error.Kind = Ok then
+         declare
+            Inv   : constant Real := 1.0 / N.Value;
+            Hf    : constant Real := 0.5 * Inv;
+            A     : constant Real := H.Powf (Qs, Inv);
+            W     : constant Real := H.Powf (Qw, Inv);
+            Cm    : constant Real := H.Powf (Qs * Qw, Hf);
+            Inner : constant Real := A + W + B.Value * Cm;
+            function Lnq (X : Real) return Real
+            is (if X > 0.0 then H.Ln (X) else 0.0);
+            Mix_S : constant Real :=
+              (if Qw = 0.0 then 0.0 else Hf * Cm / Qs * Qw);
+            Mix_W : constant Real :=
+              (if Qs = 0.0 then 0.0 else Hf * Cm / Qw * Qs);
+            Gs    : constant Real :=
+              (if Qs > 0.0 then Inv * A / Qs else 0.0) + B.Value * Mix_S;
+            Gw    : constant Real :=
+              (if Qw > 0.0 then Inv * W / Qw else 0.0) + B.Value * Mix_W;
+            Gi    : constant Real :=
+              A * Lnq (Qs) + W * Lnq (Qw)
+              + B.Value * Cm * 0.5 * (Lnq (Qs) + Lnq (Qw));
+            Gn    : constant Real := -Gi / (N.Value * N.Value);
+            Fac   : constant Real :=
+              (if Inner > 0.0 then N.Value * H.Powf (Inner, N.Value - 1.0)
+               else 1.0);
+            Out_V : constant Real :=
+              (if Inner > 0.0 then H.Powf (Inner, N.Value) else 0.0);
+            Expl  : constant Real :=
+              (if Inner > 0.0 then Out_V * H.Ln (Inner) else 0.0);
+         begin
+            Gr := [Fac * Gs, Fac * Gw, Expl + Fac * Gn, Fac * Cm];
+         end;
+      end if;
+      R :=
+        U.Propagate
+          (Plain.Value, Plain.Error,
+           [Qs, Qw, N.Value, B.Value],
+           [Q_Stack.Std_Dev, Q_Wind.Std_Dev, N.Std_Dev, B.Std_Dev],
+           Gr, Corr,
+           [U.At_Least_Zero, U.At_Least_Zero, U.Above_Zero, U.Unbounded],
+           [N_Q_Stack'Access, N_Q_Wind'Access, N_N'Access, N_B'Access]);
+      if R.Error.Kind = Ok and then R.Note.Kind = Ricemath_Energy_Basic.Notes.None
+        and then N.Std_Dev > 0.0 and then N.Value + 2.0 * N.Std_Dev >= 1.0
+      then
+         R.Note :=
+           (Kind   => Ricemath_Energy_Basic.Notes.Near_Limit,
+            Input  => 3, Name => N_N'Access, Reason => null);
+      end if;
+      Mark_Unavailable
+        (R,
+         [Q_Stack.Std_Dev, Q_Wind.Std_Dev, N.Std_Dev, B.Std_Dev],
+         Why_No_Slope'Access);
+      return R;
+   end Superpose_Flows;
+
 end Ricemath_Energy_Basic.Generic_Power_Law;

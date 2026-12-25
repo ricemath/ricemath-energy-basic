@@ -108,4 +108,12 @@ is
       Corr                  : U.Real_Array := U.No_Corr)
       return U.Measured_Result;
 
+   function Power_Law_Flow
+     (C, N, Dp : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
+
+   function Superpose_Flows
+     (Q_Stack, Q_Wind, N, B : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
+
 end Ricemath_Energy_Basic.Generic_Power_Law;
