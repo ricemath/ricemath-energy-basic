@@ -8,22 +8,24 @@ You can call it from C#, F# and Visual Basic. It needs .NET 10 or newer and no o
 
 ## Install
 
-Add the NuGet package. It has the C library inside, so you install no other file:
+The package is not on NuGet yet. Until then, build it from the source.
+The assembly `RiceMath.EnergyBasic` calls the C library `ricemath_energy_basic_capi`.
+You need the assembly and the C library file. Work in a copy of this repository:
+
+1. Build the C library: `cargo build --release -p ricemath-energy-basic-capi`.
+   The file is `target/release/libricemath_energy_basic_capi.so` (on macOS `.dylib`, on Windows `ricemath_energy_basic_capi.dll`).
+2. Build the assembly: `dotnet build csharp/src/RiceMath.EnergyBasic.csproj`.
+3. In your project, add a reference to the project file: `dotnet add reference csharp/src/RiceMath.EnergyBasic.csproj` (use the path of the copy).
+4. Set the environment variable `RICEMATH_ENERGY_BASIC_LIB` to the full path of the C library file.
+
+When the package is on NuGet, this command installs it:
 
 ```
 dotnet add package RiceMath.EnergyBasic
 ```
 
-The package has the C library in `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.
-The platform win-arm64 is not built: the release workflows build no Windows ARM library. On it, build the C library yourself (below) and set the variable.
-
-To build from source instead, the assembly `RiceMath.EnergyBasic` calls the C library `ricemath_energy_basic_capi`.
-You need the assembly and the C library file.
-
-1. Build the C library: `cargo build --release -p ricemath-energy-basic-capi`.
-   The file is `target/release/libricemath_energy_basic_capi.so` (on macOS `.dylib`, on Windows `ricemath_energy_basic_capi.dll`).
-2. Build the assembly: `dotnet build csharp/src/RiceMath.EnergyBasic.csproj`.
-3. Add the file `RiceMath.EnergyBasic.dll` as a reference to your project.
+The package will have the C library in `runtimes/<rid>/native/` for these platforms: linux-x64, linux-arm64, osx-x64, osx-arm64 and win-x64.
+The platform win-arm64 is not built: the release workflows build no Windows ARM library. On it, build the C library yourself (steps above) and set the variable.
 
 The library is found in this order: the file that the environment variable
 `RICEMATH_ENERGY_BASIC_LIB` names, then the file in `runtimes/<system>/native/` or next to your program,
