@@ -47,6 +47,7 @@ The output above is the output of a test that runs the same calls. The same call
 | Excel | `=ENERGYBASIC.HDD_MET_OFFICE(5,20,15.5)` | `=ENERGYBASIC.HDD_MET_OFFICE_U(5,20,15.5,0.5,0.5,0.5)` |
 | Fortran | `call hdd_mean(5.0_c_double, 15.0_c_double, 12.0_c_double, plain, status)` | the same call with `measured(value, std_dev)` for each input and a `measured_result` |
 | Go | `energybasic.BalancePoint(...)` | `energybasic.BalancePointU(...)` (the suffix `U`) |
+| C# | `EnergyBasic.HddMean(5.0, 15.0, 18.0)` | `EnergyBasic.HddMean(new Measured(5.0, 0.5), new Measured(15.0, 0.5), new Measured(18.0, 0.5))` |
 | Ada | `B.Balance_Point (21.0, 600.0, 200.0)` | the same call with a `Measured` for each input |
 | COBOL | the plain call | the call with the suffix `_u` |
 
