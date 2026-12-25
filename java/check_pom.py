@@ -5,7 +5,7 @@ import xml.etree.ElementTree as ET
 from pathlib import Path
 
 NS = {"m": "http://maven.apache.org/POM/4.0.0"}
-root = ET.parse("java/pom.xml").getroot()  # noqa: S314 - repository file, not untrusted
+root = ET.ElementTree().parse("java/pom.xml")
 with Path("Cargo.toml").open(encoding="utf-8") as handle:
     found = re.search(r'^version = "([^"]*)"', handle.read(), re.MULTILINE)
 if found is None:

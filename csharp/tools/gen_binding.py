@@ -37,7 +37,7 @@ def camel(name: str) -> str:
     return p[:1].lower() + p[1:]
 
 
-def struct_cs(cname: str, single: bool) -> str:  # noqa: FBT001
+def struct_cs(cname: str, single: bool) -> str:
     """Return the C# record name of a C struct."""
     base = cname.replace("rm_energybasic_", "")
     base = base.removesuffix("_f32")
