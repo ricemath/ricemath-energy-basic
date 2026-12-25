@@ -1,0 +1,7 @@
+Correct the user pages: unsafe claim, Fortran link, install steps
+
+Say that feature simd uses unsafe code. Link Fortran to its page and drop
+its under-construction section. Put source steps first for C#, Java and
+Ada, and say the registry packages are not published yet.
+
+Co-Authored-By: Claude Sonnet 5.5 <noreply@anthropic.com>
