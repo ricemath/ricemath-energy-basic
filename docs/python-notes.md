@@ -100,3 +100,7 @@ print(energy.degree_day_sum([(5, 15)], 15.5, kind, method))
 - A failed call raises an exception. It does not return a `Result`.
 - A two-node network is a `TwoNode` dataclass.
 - The results have the same bits as the Rust crate (`python/tests/test_replay.py`).
+
+## Source package and free-threaded Python
+
+The source package holds the Rust sources and no built library. The pyo3 module file keeps the C exports, and the ctypes layer loads that file when no other library is found. The free-threaded wheel for Python 3.14t is built with `--no-default-features --features free-threaded`, because the abi3 wheels cannot run on that build. The release workflow names both extra artifacts `extra-...`, so the publish job does not take them.
