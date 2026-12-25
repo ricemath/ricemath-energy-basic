@@ -23,6 +23,8 @@ is
 
    function Check (Name : Text; V : Real; R : Rule) return Error;
    function Finite_Result (V : Real) return Result;
+   procedure Response
+     (R, C, Dt : Real; E : out Real; D : out U.Real_Array);
    function Check_Six
      (R, C, Dt, T0, T_Out, X : Real; Dt_Rule : Rule; X_Name : Text)
       return Error;
@@ -140,6 +142,136 @@ is
       begin
          return Finite_Result ((T_Ss - T_Out) / R);
       end;
+   end Heat_For_Setpoint;
+
+   --  Measured calls. The nominal call is the plain call.
+
+   --  The response e = 1 - exp (-dt / (r c)) and its slopes for r, c, dt.
+   procedure Response
+     (R, C, Dt : Real; E : out Real; D : out U.Real_Array)
+   is
+      Tau   : constant Real := R * C;
+      X     : constant Real := Dt / Tau;
+      Decay : constant Real := H.Exp (-X);
+      D_Tau : constant Real := -Decay * X / Tau;
+   begin
+      E := -H.Exp_M1 (-X);
+      D := [D_Tau * C, D_Tau * R, Decay / Tau];
+   end Response;
+
+   function Time_Constant
+     (R, C : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result
+   is
+      Plain : constant Result := Time_Constant (R.Value, C.Value);
+      G     : U.Real_Array (1 .. 2) := [others => 0.0];
+   begin
+      if Plain.Error.Kind = Ok then
+         G := [C.Value, R.Value];
+      end if;
+      return
+        U.Propagate
+          (Plain.Value, Plain.Error,
+           [R.Value, C.Value], [R.Std_Dev, C.Std_Dev],
+           G, Corr, [U.Above_Zero, U.Above_Zero],
+           [Name_R'Access, Name_C'Access]);
+   end Time_Constant;
+
+   function Steady
+     (R, T_Out, Q : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result
+   is
+      Plain : constant Result := Steady (R.Value, T_Out.Value, Q.Value);
+      G     : U.Real_Array (1 .. 3) := [others => 0.0];
+   begin
+      if Plain.Error.Kind = Ok then
+         G := [Q.Value, 1.0, R.Value];
+      end if;
+      return
+        U.Propagate
+          (Plain.Value, Plain.Error,
+           [R.Value, T_Out.Value, Q.Value],
+           [R.Std_Dev, T_Out.Std_Dev, Q.Std_Dev],
+           G, Corr, [U.Above_Zero, U.Unbounded, U.Unbounded],
+           [Name_R'Access, Name_T_Out'Access, Name_Q'Access]);
+   end Steady;
+
+   function Step
+     (R, C, Dt, T0, T_Out, Q : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result
+   is
+      Plain : constant Result :=
+        Step (R.Value, C.Value, Dt.Value, T0.Value, T_Out.Value, Q.Value);
+      G     : U.Real_Array (1 .. 6) := [others => 0.0];
+      E     : Real;
+      D     : U.Real_Array (1 .. 3);
+   begin
+      if Plain.Error.Kind = Ok then
+         Response (R.Value, C.Value, Dt.Value, E, D);
+         declare
+            Swing : constant Real :=
+              T_Out.Value + R.Value * Q.Value - T0.Value;
+         begin
+            G :=
+              [Swing * D (1) + E * Q.Value,
+               Swing * D (2),
+               Swing * D (3),
+               1.0 - E,
+               E,
+               R.Value * E];
+         end;
+      end if;
+      return
+        U.Propagate
+          (Plain.Value, Plain.Error,
+           [R.Value, C.Value, Dt.Value, T0.Value, T_Out.Value, Q.Value],
+           [R.Std_Dev, C.Std_Dev, Dt.Std_Dev, T0.Std_Dev, T_Out.Std_Dev,
+            Q.Std_Dev],
+           G, Corr,
+           [U.Above_Zero, U.Above_Zero, U.At_Least_Zero, U.Unbounded,
+            U.Unbounded, U.Unbounded],
+           [Name_R'Access, Name_C'Access, Name_Dt'Access, Name_T0'Access,
+            Name_T_Out'Access, Name_Q'Access]);
+   end Step;
+
+   function Heat_For_Setpoint
+     (R, C, Dt, T0, T_Out, T_Set : U.Measured;
+      Corr                       : U.Real_Array := U.No_Corr)
+      return U.Measured_Result
+   is
+      Plain : constant Result :=
+        Heat_For_Setpoint
+          (R.Value, C.Value, Dt.Value, T0.Value, T_Out.Value, T_Set.Value);
+      G     : U.Real_Array (1 .. 6) := [others => 0.0];
+      E     : Real;
+      D     : U.Real_Array (1 .. 3);
+   begin
+      if Plain.Error.Kind = Ok then
+         Response (R.Value, C.Value, Dt.Value, E, D);
+         declare
+            De : constant Real :=
+              -(T_Set.Value - T0.Value) / (E * E * R.Value);
+         begin
+            G :=
+              [-Plain.Value / R.Value + De * D (1),
+               De * D (2),
+               De * D (3),
+               (1.0 - 1.0 / E) / R.Value,
+               -1.0 / R.Value,
+               1.0 / (E * R.Value)];
+         end;
+      end if;
+      return
+        U.Propagate
+          (Plain.Value, Plain.Error,
+           [R.Value, C.Value, Dt.Value, T0.Value, T_Out.Value, T_Set.Value],
+           [R.Std_Dev, C.Std_Dev, Dt.Std_Dev, T0.Std_Dev, T_Out.Std_Dev,
+            T_Set.Std_Dev],
+           G, Corr,
+           [U.Above_Zero, U.Above_Zero, U.Above_Zero, U.Unbounded,
+            U.Unbounded, U.Unbounded],
+           [Name_R'Access, Name_C'Access, Name_Dt'Access, Name_T0'Access,
+            Name_T_Out'Access, Name_T_Set'Access]);
    end Heat_For_Setpoint;
 
 end Ricemath_Energy_Basic.Generic_Rc1;
