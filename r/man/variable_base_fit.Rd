@@ -4,7 +4,7 @@
 \alias{variable_base_fit_f32}
 \title{variable_base_fit}
 \description{
-In plain words: Tries several base temperatures and keeps the best line.
+In plain words: Searches the base temperature that fits the energy data best. It tries \code{steps} bases from \code{base_lo} to \code{base_hi}.
 }
 \usage{
 variable_base_fit(t_mean, energy, kind, base_lo, base_hi, steps)
@@ -19,7 +19,11 @@ variable_base_fit_f32(t_mean, energy, kind, base_lo, base_hi, steps)
 \item{steps}{See Details.}
 }
 \details{
-Inputs: \code{t_mean}, \code{energy}, \code{kind}, \code{base_lo}, \code{base_hi} and \code{steps} (a count). Use one consistent set of units.
+Inputs: \code{t_mean}, \code{energy} and \code{kind} as above, \code{base_lo} and \code{base_hi} (the search range, \code{base_lo} below \code{base_hi}) and \code{steps} (2 or more).
 
-Result: A list with \code{base}, \code{intercept}, \code{slope} and \code{r_squared}.
+Result: Four numbers: the best \code{base}, then \code{intercept}, \code{slope} and \code{r_squared} at that base.
+
+It fails when: An input is not finite, the range is empty, \code{steps} is below 2, or no base gives a fit (No Value).
+
+Example: \code{t_mean} 0, 5, 10, 14, 18, 22 and \code{energy} 33, 23, 13, 5, 3, 3 with the range 5 to 25 in 20 steps give a base near 18 and r squared above 0.9 (test: \code{variable_base.tsv}).
 }

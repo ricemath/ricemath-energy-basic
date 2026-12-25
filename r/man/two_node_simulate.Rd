@@ -4,7 +4,7 @@
 \alias{two_node_simulate_f32}
 \title{two_node_simulate}
 \description{
-In plain words: Gives the air and mass temperatures after each time step.
+In plain words: Runs a model with an air node and a mass node over a series of steps.
 }
 \usage{
 two_node_simulate(net, dt, state, t_out, q_air, q_mass, out = matrix(0, length(t_out), 2))
@@ -20,7 +20,11 @@ two_node_simulate_f32(net, dt, state, t_out, q_air, q_mass, out = matrix(0, leng
 \item{out}{See Details.}
 }
 \details{
-Inputs: \code{net} is a named list or vector with \code{c_air} and \code{c_mass} (heat capacities) and \code{g_air_out}, \code{g_air_mass} and \code{g_mass_out} (heat flow per degree). \code{dt}, \code{state} (air, mass), \code{t_out}, \code{q_air} and \code{q_mass}. Use one consistent set of units.
+Inputs: \code{net} (a record of five numbers: \code{c_air} and \code{c_mass} in J/K, \code{g_air_out}, \code{g_air_mass} and \code{g_mass_out} in W/K), \code{dt} (s), \code{state} (the air and mass temperatures at the start, deg C), \code{t_out}, \code{q_air} and \code{q_mass} (tables with one value for each step, deg C and W) and \code{out} (a table of pairs, air then mass, one pair for each step).
 
-Result: A matrix with the columns \code{air} and \code{mass}.
+Result: \code{out} holds the air and mass temperature after each step in deg C.
+
+It fails when: An input is not finite, \code{dt} is negative, the tables differ in length, or the network has no path to the outside (No Value).
+
+Example: \code{c_air} 1000000, \code{c_mass} 10000000, \code{g_air_out} 100, \code{g_air_mass} 500, \code{g_mass_out} 0, \code{dt} 0.1, \code{state} 20 and -5, \code{t_out} -4, no heat gives an air temperature of 19.99851 deg C (test: \code{rc2_series.tsv}).
 }

@@ -4,7 +4,7 @@
 \alias{neutral_level_f32}
 \title{neutral_level}
 \description{
-In plain words: Finds the height where the stack effect moves no air.
+In plain words: Finds the height of the neutral level of a building: the height where the air pressure inside equals the pressure outside. Below it air flows in. Above it air flows out (or the other way round when it is warmer outside).
 }
 \usage{
 neutral_level(leaks, rho_out, g, t_in, t_out)
@@ -18,7 +18,11 @@ neutral_level_f32(leaks, rho_out, g, t_in, t_out)
 \item{t_out}{See Details.}
 }
 \details{
-Inputs: \code{leaks} (matrix with columns height, coefficient and exponent), \code{rho_out} (outside air density), \code{g}, \code{t_in} and \code{t_out} (absolute temperatures).
+Inputs: \code{leaks} (a table of records of three numbers: height \code{z} in metres, flow coefficient \code{c}, and flow exponent \code{n} between 0.5 and 1), \code{rho_out} (outdoor air density, kg/m3), \code{g} (gravity, m/s2), \code{t_in} and \code{t_out} (temperatures in kelvin).
 
-Result: A height.
+Result: The height of the neutral level in metres, in \code{out}.
+
+It fails when: A leak record, \code{rho_out}, \code{g} or a temperature is not allowed or not finite, \code{n} is outside its range, or \code{c} is negative. When no neutral level exists, the call gives No Value.
+
+Example: \code{rho_out} 1.2, \code{g} 9.81, \code{t_in} 300, \code{t_out} 280 and two leaks at -3 m (c 0.01, n 0.5) and -1 m (c 0.02, n 0.6) give a level of -1.4680 m (test: \code{neutral_level.tsv}).
 }

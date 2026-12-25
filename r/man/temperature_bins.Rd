@@ -4,7 +4,7 @@
 \alias{temperature_bins_f32}
 \title{temperature_bins}
 \description{
-In plain words: Adds each temperature to its bin.
+In plain words: Counts hours of hourly temperatures into equal bins of temperature. Use it to turn a year of hourly data into a short table for the bin method.
 }
 \usage{
 temperature_bins(temps, lowest, width, out)
@@ -17,7 +17,11 @@ temperature_bins_f32(temps, lowest, width, out)
 \item{out}{See Details.}
 }
 \details{
-Inputs: \code{temps}, \code{lowest} (lower edge of the first bin), \code{width} (width of a bin) and \code{hours} (the counts so far, one for each bin). All temperatures are in one temperature unit.
+Inputs: \code{temps} (hourly temperatures), \code{lowest} (lower edge of the first bin) and \code{width} (bin width, above 0), all in the same temperature unit. \code{out} holds the hours of each bin and its length is the number of bins. Hours that already stand in \code{out} are kept and added to.
 
-Result: The new counts.
+Result: One hour is added to a bin for each temperature. A temperature below the first bin or above the last one goes into the end bin. The result is in \code{out}, in hours.
+
+It fails when: A temperature or \code{lowest} is not finite, \code{width} is not above 0, or a count in \code{out} is not finite or is negative. An interior edge that overflows gives No Value. \code{out} is not changed after an error.
+
+Example: temperatures -1, 1 and 9 with \code{lowest} 0 and \code{width} 1 fill two bins: \code{out} is 1 and 2 hours (test: \code{bins.tsv}, 50 rows).
 }

@@ -413,37 +413,149 @@ R itself also stops you, with a plain error, when an input is not a number.
 
 **It fails when:** An input is not finite, a capacity is not greater than 0, a conductance is below 0, or `dt` is below 0. It also fails when a node has no path to the outside, or a result is not finite.
 
-### degree_day_regression
+### temperature_bins
 
-**In plain words:** Fits a straight line of energy against degree days at one base temperature.
+**In plain words:** Counts hours of hourly temperatures into equal bins of temperature. Use it to turn a year of hourly data into a short table for the bin method.
 
-**Inputs:** `t_mean`, `energy`, `base` and `kind`. Use one consistent set of units.
+**Inputs:** `temps` (hourly temperatures), `lowest` (lower edge of the first bin) and `width` (bin width, above 0), all in the same temperature unit. `out` holds the hours of each bin and its length is the number of bins. Hours that already stand in `out` are kept and added to.
 
-**Result:** A list with `intercept`, `slope` and `r_squared`.
+**Result:** One hour is added to a bin for each temperature. A temperature below the first bin or above the last one goes into the end bin. The result is in `out`, in hours.
 
-### variable_base_fit
+**It fails when:** A temperature or `lowest` is not finite, `width` is not above 0, or a count in `out` is not finite or is negative. An interior edge that overflows gives No Value. `out` is not changed after an error.
 
-**In plain words:** Tries several base temperatures and keeps the best line.
+**Example:** temperatures -1, 1 and 9 with `lowest` 0 and `width` 1 fill two bins: `out` is 1 and 2 hours (test: `bins.tsv`, 50 rows).
 
-**Inputs:** `t_mean`, `energy`, `kind`, `base_lo`, `base_hi` and `steps` (a count). Use one consistent set of units.
+### degree_days_from_bins
 
-**Result:** A list with `base`, `intercept`, `slope` and `r_squared`.
+**In plain words:** Gives the degree days of a period from a table of bin temperatures and the hours of each bin. It is the bin method for degree days.
+
+**Inputs:** `bin_temps` (one temperature for each bin), `hours` (hours in each bin, 0 or more, the same length), `base` (base temperature) and `kind` (0 heating, 1 cooling).
+
+**Result:** Degree days, in the unit of the temperatures: the sum of hours times the distance from the base, divided by 24.
+
+**It fails when:** A list is empty or the lists differ in length, a value is not finite, or an hour count is negative. An overflow gives No Value.
+
+**Example:** one bin of 10 degrees for 24 hours with base 18 gives 8 heating degree days (test: `bins.tsv`, 46 rows).
+
+### bin_energy
+
+**In plain words:** Gives the heating energy of a building from a table of bin temperatures and hours. Use it for the bin method of a yearly estimate.
+
+**Inputs:** `bin_temps` and `hours` as above, `ua` (heat loss in W/K, 0 or more), `balance` (balance temperature) and `efficiency` (above 0, for example 0.85).
+
+**Result:** Energy in watt hours, when `hours` is in hours and `ua` in W/K: the sum of hours times `ua` times the drop below `balance`, divided by `efficiency`.
+
+**It fails when:** A list is empty or the lists differ in length, a value is not finite, `ua` or an hour count is negative, or `efficiency` is not above 0. An overflow gives No Value.
+
+**Example:** 10 degrees for 24 hours, `ua` 2, `balance` 18 and `efficiency` 0.5 give 768 (test: `bins.tsv`, 53 rows).
 
 ### ach_from_decay_series
 
-**In plain words:** Gives the air change rate from many tracer gas readings.
+**In plain words:** Finds the air changes per hour of a room from a series of tracer gas readings that fall with time. It fits a straight line to the logarithm of the readings.
 
-**Inputs:** `times`, `conc` (concentrations) and `c_out`.
+**Inputs:** `times` (hours, rising), `conc` (concentration at each time, same unit as `c_out`, same length as `times`) and `c_out` (outdoor concentration).
 
-**Result:** Air changes for each time unit.
+**Result:** Air changes per hour (1/h).
+
+**It fails when:** A list has fewer than 2 values, the lists differ in length, a value is not finite, times do not rise, or a reading is not above `c_out`.
+
+**Example:** times 0 and 0.3125 hours, readings 1600 and 1572.2020299400745 ppm and `c_out` 400 give 0.075 air changes per hour (test: `tracer_gas.tsv`, 17 rows).
+
+### degree_day_regression
+
+**In plain words:** Fits a straight line of energy against degree days for one base temperature. The slope is the heat loss for each degree day.
+
+**Inputs:** `t_mean` (mean temperature of each period), `energy` (energy of each period, same length), `base` (base temperature) and `kind` (0 heating, 1 cooling).
+
+**Result:** Three numbers: `intercept` (energy with no degree days), `slope` (energy for each degree day) and `r_squared` (fit, 0 to 1).
+
+**It fails when:** A list has fewer than 2 values or the lists differ in length, a value is not finite, or all degree days are equal (No Value).
+
+**Example:** `t_mean` 5, 10, 20, `energy` 23, 13, 3 and base 15 give intercept 3, slope 2 and r squared 1 (test: `variable_base.tsv`, 74 rows).
+
+### variable_base_fit
+
+**In plain words:** Searches the base temperature that fits the energy data best. It tries `steps` bases from `base_lo` to `base_hi`.
+
+**Inputs:** `t_mean`, `energy` and `kind` as above, `base_lo` and `base_hi` (the search range, `base_lo` below `base_hi`) and `steps` (2 or more).
+
+**Result:** Four numbers: the best `base`, then `intercept`, `slope` and `r_squared` at that base.
+
+**It fails when:** An input is not finite, the range is empty, `steps` is below 2, or no base gives a fit (No Value).
+
+**Example:** `t_mean` 0, 5, 10, 14, 18, 22 and `energy` 33, 23, 13, 5, 3, 3 with the range 5 to 25 in 20 steps give a base near 18 and r squared above 0.9 (test: `variable_base.tsv`).
+
+### neutral_level
+
+**In plain words:** Finds the height of the neutral level of a building: the height where the air pressure inside equals the pressure outside. Below it air flows in. Above it air flows out (or the other way round when it is warmer outside).
+
+**Inputs:** `leaks` (a table of records of three numbers: height `z` in metres, flow coefficient `c`, and flow exponent `n` between 0.5 and 1), `rho_out` (outdoor air density, kg/m3), `g` (gravity, m/s2), `t_in` and `t_out` (temperatures in kelvin).
+
+**Result:** The height of the neutral level in metres, in `out`.
+
+**It fails when:** A leak record, `rho_out`, `g` or a temperature is not allowed or not finite, `n` is outside its range, or `c` is negative. When no neutral level exists, the call gives No Value.
+
+**Example:** `rho_out` 1.2, `g` 9.81, `t_in` 300, `t_out` 280 and two leaks at -3 m (c 0.01, n 0.5) and -1 m (c 0.02, n 0.6) give a level of -1.4680 m (test: `neutral_level.tsv`).
+
+### stack_flows
+
+**In plain words:** Gives the air flow through each leak of a building when only the stack effect (the difference of temperature) drives the air. It also gives the total inflow.
+
+**Inputs:** The same inputs as `neutral_level`, and `out` (a table with one place for each leak).
+
+**Result:** `out` holds the flow of each leak in m3/s (positive means in) and the separate result `inflow` is the total of the flows that go in, in m3/s.
+
+**It fails when:** Same as `neutral_level`. The length of `out` must be the number of leaks.
+
+**Example:** the leaks of the example above, with `t_in` 280 and `t_out` 300 and a third leak at 1 m, give an inflow of 0.03069 m3/s (test: `neutral_level.tsv`).
+
+### rc1_simulate
+
+**In plain words:** Runs a one-node model (one resistance, one heat store) over a series of steps and gives the temperature after each step.
+
+**Inputs:** `r` (K/W), `c` (J/K), `dt` (s), `t0` (the start temperature, deg C), `t_out` (a table of outdoor temperatures, deg C, one per step), `q` (a table of heat inputs in W, one per step) and `out` (a table with one place for each step).
+
+**Result:** `out` holds the temperature after each step in deg C.
+
+**It fails when:** An input is not finite, `r`, `c` or `dt` is not positive, the tables have different lengths, or `out` is too short.
+
+**Example:** `r` 0.002, `c` 200000, `dt` 60, `t0` -5, one step with `t_out` 10 and `q` 110 gives -2.8800 deg C (test: `rc1_series.tsv`).
+
+### rc1_heat_for_setpoints
+
+**In plain words:** Gives the heat power that is needed in each step to reach a set temperature at the end of the step.
+
+**Inputs:** `r`, `c`, `dt` and `t0` as for `rc1_simulate`, `t_out` (a table, deg C), `t_set` (a table of set temperatures, deg C) and `out` (a table with one place for each step).
+
+**Result:** `out` holds the power of each step in W. Negative means cooling.
+
+**It fails when:** Same as `rc1_simulate`.
+
+**Example:** The values of the example above with `t_set` -3 give -320.84 W for the step (test: `rc1_series.tsv`).
+
+### two_node_simulate
+
+**In plain words:** Runs a model with an air node and a mass node over a series of steps.
+
+**Inputs:** `net` (a record of five numbers: `c_air` and `c_mass` in J/K, `g_air_out`, `g_air_mass` and `g_mass_out` in W/K), `dt` (s), `state` (the air and mass temperatures at the start, deg C), `t_out`, `q_air` and `q_mass` (tables with one value for each step, deg C and W) and `out` (a table of pairs, air then mass, one pair for each step).
+
+**Result:** `out` holds the air and mass temperature after each step in deg C.
+
+**It fails when:** An input is not finite, `dt` is negative, the tables differ in length, or the network has no path to the outside (No Value).
+
+**Example:** `c_air` 1000000, `c_mass` 10000000, `g_air_out` 100, `g_air_mass` 500, `g_mass_out` 0, `dt` 0.1, `state` 20 and -5, `t_out` -4, no heat gives an air temperature of 19.99851 deg C (test: `rc2_series.tsv`).
 
 ### degree_days_hitchin_months
 
-**In plain words:** Adds the Hitchin degree days of many months.
+**In plain words:** Adds up the degree days of many months with the Hitchin method. The method gives the degree days of one month from the mean temperature of the month.
 
-**Inputs:** `months` (matrix with columns mean temperature and days), `base`, `k` and `kind`. All temperatures are in one temperature unit.
+**Inputs:** `months` (a table of pairs: the mean temperature in deg C and the number of days), `base` (deg C), `k` (the spread of the day temperatures, in K, above 0) and `kind` (0 heating, 1 cooling).
 
-**Result:** Degree days.
+**Result:** The total degree days in K days.
+
+**It fails when:** An input is not finite, `k` is not above 0, or a month has no days.
+
+**Example:** One month with a mean of -60 deg C, 28 days, base 0 and `k` 0.2 gives 1680.01 K days (test: `hitchin.tsv`).
 
 ### cdd_single_sine_horizontal
 
@@ -572,70 +684,6 @@ R itself also stops you, with a plain error, when an input is not a number.
 **Inputs:** `rho` (air density), `cp` (pressure coefficient), `speed_ref`, `z_ref`, `z` and `alpha`. Use one consistent set of units.
 
 **Result:** Pressure difference.
-
-### neutral_level
-
-**In plain words:** Finds the height where the stack effect moves no air.
-
-**Inputs:** `leaks` (matrix with columns height, coefficient and exponent), `rho_out` (outside air density), `g`, `t_in` and `t_out` (absolute temperatures).
-
-**Result:** A height.
-
-### degree_days_from_bins
-
-**In plain words:** Counts degree days from hours in temperature bins.
-
-**Inputs:** `bin_temps`, `hours` (hours in each bin), `base` and `kind`. All temperatures are in one temperature unit.
-
-**Result:** Degree days.
-
-### bin_energy
-
-**In plain words:** Gives the heating energy from hours in temperature bins.
-
-**Inputs:** `bin_temps`, `hours`, `ua` (heat loss coefficient), `balance` (balance point) and `efficiency`. Use one consistent set of units.
-
-**Result:** Energy.
-
-### rc1_simulate
-
-**In plain words:** Gives the node temperature after each time step.
-
-**Inputs:** `r`, `c`, `dt`, `t0`, `t_out` and `q` (one value per step). Use one consistent set of units.
-
-**Result:** One temperature for each step.
-
-### rc1_heat_for_setpoints
-
-**In plain words:** Gives the heat for each time step that reaches each wanted temperature.
-
-**Inputs:** `r`, `c`, `dt`, `t0`, `t_out` and `t_set` (one value per step). Use one consistent set of units.
-
-**Result:** One heat input for each step.
-
-### temperature_bins
-
-**In plain words:** Adds each temperature to its bin.
-
-**Inputs:** `temps`, `lowest` (lower edge of the first bin), `width` (width of a bin) and `hours` (the counts so far, one for each bin). All temperatures are in one temperature unit.
-
-**Result:** The new counts.
-
-### stack_flows
-
-**In plain words:** Gives the air flow through each leak from the stack effect.
-
-**Inputs:** `leaks` (matrix with columns height, coefficient and exponent), `rho_out`, `g`, `t_in` and `t_out` (absolute temperatures).
-
-**Result:** A list with `flows` and `inflow`.
-
-### two_node_simulate
-
-**In plain words:** Gives the air and mass temperatures after each time step.
-
-**Inputs:** `net` is a named list or vector with `c_air` and `c_mass` (heat capacities) and `g_air_out`, `g_air_mass` and `g_mass_out` (heat flow per degree). `dt`, `state` (air, mass), `t_out`, `q_air` and `q_mass`. Use one consistent set of units.
-
-**Result:** A matrix with the columns `air` and `mass`.
 
 Not in this language: ach_from_constant_injection_propagate, ach_from_constant_injection_u, ach_from_decay_propagate, ach_from_decay_u, air_changes_per_hour_batch, air_changes_per_hour_propagate, air_changes_per_hour_u, balance_point_batch, balance_point_propagate, balance_point_u, batch_kernel, cdd_double_triangle_propagate, cdd_double_triangle_u, cdd_mean_propagate, cdd_mean_u, cdd_met_office_propagate, cdd_met_office_u, cdd_single_triangle_propagate, cdd_single_triangle_u, degree_day_energy_batch, degree_day_energy_propagate, degree_day_energy_u, enhanced_flow_propagate, enhanced_flow_u, hdd_double_triangle_propagate, hdd_double_triangle_u, hdd_mean_propagate, hdd_mean_u, hdd_met_office_propagate, hdd_met_office_u, hdd_single_triangle_propagate, hdd_single_triangle_u, sherman_grimsrud_flow_propagate, sherman_grimsrud_flow_u, ua_from_energy_batch, ua_from_energy_propagate, ua_from_energy_u
 

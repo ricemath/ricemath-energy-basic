@@ -4,7 +4,7 @@
 \alias{rc1_heat_for_setpoints_f32}
 \title{rc1_heat_for_setpoints}
 \description{
-In plain words: Gives the heat for each time step that reaches each wanted temperature.
+In plain words: Gives the heat power that is needed in each step to reach a set temperature at the end of the step.
 }
 \usage{
 rc1_heat_for_setpoints(r, c, dt, t0, t_out, t_set, out = numeric(length(t_out)))
@@ -20,7 +20,11 @@ rc1_heat_for_setpoints_f32(r, c, dt, t0, t_out, t_set, out = numeric(length(t_ou
 \item{out}{See Details.}
 }
 \details{
-Inputs: \code{r}, \code{c}, \code{dt}, \code{t0}, \code{t_out} and \code{t_set} (one value per step). Use one consistent set of units.
+Inputs: \code{r}, \code{c}, \code{dt} and \code{t0} as for \code{rc1_simulate}, \code{t_out} (a table, deg C), \code{t_set} (a table of set temperatures, deg C) and \code{out} (a table with one place for each step).
 
-Result: One heat input for each step.
+Result: \code{out} holds the power of each step in W. Negative means cooling.
+
+It fails when: Same as \code{rc1_simulate}.
+
+Example: The values of the example above with \code{t_set} -3 give -320.84 W for the step (test: \code{rc1_series.tsv}).
 }

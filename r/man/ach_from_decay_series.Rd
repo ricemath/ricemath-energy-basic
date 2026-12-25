@@ -4,7 +4,7 @@
 \alias{ach_from_decay_series_f32}
 \title{ach_from_decay_series}
 \description{
-In plain words: Gives the air change rate from many tracer gas readings.
+In plain words: Finds the air changes per hour of a room from a series of tracer gas readings that fall with time. It fits a straight line to the logarithm of the readings.
 }
 \usage{
 ach_from_decay_series(times, conc, c_out)
@@ -16,7 +16,11 @@ ach_from_decay_series_f32(times, conc, c_out)
 \item{c_out}{See Details.}
 }
 \details{
-Inputs: \code{times}, \code{conc} (concentrations) and \code{c_out}.
+Inputs: \code{times} (hours, rising), \code{conc} (concentration at each time, same unit as \code{c_out}, same length as \code{times}) and \code{c_out} (outdoor concentration).
 
-Result: Air changes for each time unit.
+Result: Air changes per hour (1/h).
+
+It fails when: A list has fewer than 2 values, the lists differ in length, a value is not finite, times do not rise, or a reading is not above \code{c_out}.
+
+Example: times 0 and 0.3125 hours, readings 1600 and 1572.2020299400745 ppm and \code{c_out} 400 give 0.075 air changes per hour (test: \code{tracer_gas.tsv}, 17 rows).
 }

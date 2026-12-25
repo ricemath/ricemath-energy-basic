@@ -4,7 +4,7 @@
 \alias{rc1_simulate_f32}
 \title{rc1_simulate}
 \description{
-In plain words: Gives the node temperature after each time step.
+In plain words: Runs a one-node model (one resistance, one heat store) over a series of steps and gives the temperature after each step.
 }
 \usage{
 rc1_simulate(r, c, dt, t0, t_out, q, out = numeric(length(t_out)))
@@ -20,7 +20,11 @@ rc1_simulate_f32(r, c, dt, t0, t_out, q, out = numeric(length(t_out)))
 \item{out}{See Details.}
 }
 \details{
-Inputs: \code{r}, \code{c}, \code{dt}, \code{t0}, \code{t_out} and \code{q} (one value per step). Use one consistent set of units.
+Inputs: \code{r} (K/W), \code{c} (J/K), \code{dt} (s), \code{t0} (the start temperature, deg C), \code{t_out} (a table of outdoor temperatures, deg C, one per step), \code{q} (a table of heat inputs in W, one per step) and \code{out} (a table with one place for each step).
 
-Result: One temperature for each step.
+Result: \code{out} holds the temperature after each step in deg C.
+
+It fails when: An input is not finite, \code{r}, \code{c} or \code{dt} is not positive, the tables have different lengths, or \code{out} is too short.
+
+Example: \code{r} 0.002, \code{c} 200000, \code{dt} 60, \code{t0} -5, one step with \code{t_out} 10 and \code{q} 110 gives -2.8800 deg C (test: \code{rc1_series.tsv}).
 }
