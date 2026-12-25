@@ -60,6 +60,22 @@ func TestUncertainReferenceReplay(t *testing.T) {
 		"iso13790_gain_split_air":     iso(0),
 		"iso13790_gain_split_surface": iso(1),
 		"iso13790_gain_split_mass":    iso(2),
+		"cdd_double_sine":             one(CddDoubleSinePropagate[float64]),
+		"cdd_double_sine_horizontal":  one(CddDoubleSineHorizontalPropagate[float64]),
+		"cdd_double_sine_vertical":    one(CddDoubleSineVerticalPropagate[float64]),
+		"cdd_double_triangle":         one(CddDoubleTrianglePropagate[float64]),
+		"cdd_mean":                    one(CddMeanPropagate[float64]),
+		"cdd_met_office":              one(CddMetOfficePropagate[float64]),
+		"cdd_monthly_erbs":            one(CddMonthlyErbsPropagate[float64]),
+		"cdd_monthly_hitchin":         one(CddMonthlyHitchinPropagate[float64]),
+		"cdd_single_sine":             one(CddSingleSinePropagate[float64]),
+		"cdd_single_sine_horizontal":  one(CddSingleSineHorizontalPropagate[float64]),
+		"cdd_single_sine_vertical":    one(CddSingleSineVerticalPropagate[float64]),
+		"cdd_single_triangle":         one(CddSingleTrianglePropagate[float64]),
+		"enhanced_flow":               one(EnhancedFlowPropagate[float64]),
+		"hdd_double_sine":             one(HddDoubleSinePropagate[float64]),
+		"hdd_double_triangle":         one(HddDoubleTrianglePropagate[float64]),
+		"hdd_mean":                    one(HddMeanPropagate[float64]),
 	}
 	replayed := 0
 	for _, line := range strings.Split(string(data), "\n") {

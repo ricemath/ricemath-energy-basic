@@ -5,3 +5,4 @@ Remaining (second half): hdd_met_office, hdd_monthly_erbs, hdd_monthly_hitchin, 
 Approach: use spec[T] in go/uncertain_run.go; start with daily (mean, triangle), then sine, monthly, enhanced_flow.
 daily forms written (cdd_single_triangle, hdd/cdd_double_triangle, hdd/cdd_mean, cdd_met_office); next sine, monthly, enhanced_flow
 sine forms written
+monthly + enhanced written; next tests (reference replay map, bits, seams)
