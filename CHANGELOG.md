@@ -4,6 +4,8 @@ Each release below is in a package registry. The date is the day of the release.
 
 ## Unreleased
 
+- Tests: `cargo test` skips a test that needs another program (python3, cc, c++, cobc, octave, gfortran) when the program is missing; the gate (`RICEMATH_REPO_TESTS=1`) still fails.
+
 Changes after the last release. These parts are in this repository only. They are in no package registry. Build them from a checkout:
 
 - Python: `wheels.yml` builds a source package (no built library; the pyo3 module keeps the C exports) and wheels for free-threaded Python 3.14t, as `extra-` artifacts that are not published
