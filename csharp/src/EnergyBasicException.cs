@@ -12,6 +12,15 @@ public enum EnergyBasicErrorKind
     NullPointer = 3,
     Panic = 4,
     UnknownError = 5,
+
+    /// <summary>A standard deviation is negative, infinite or NaN. The field is std_dev.</summary>
+    InvalidStdDev = 6,
+
+    /// <summary>A correlation matrix is not usable. The field is corr.</summary>
+    InvalidCorrelation = 7,
+
+    /// <summary>The output of an uncertain call is unavailable: it was read with no value.</summary>
+    Unavailable = 8,
 }
 
 /// <summary>Selects heating or cooling degree days.</summary>
@@ -45,6 +54,15 @@ public sealed class EnergyBasicException : Exception
         FoundValue = detail.FoundValue;
         Field = Text(detail.Field);
         Reason = Text(detail.Reason);
+    }
+
+    internal EnergyBasicException(EnergyBasicErrorKind kind, int position, string field, string reason)
+        : base(kind + (position >= 0 ? " at argument " + position : string.Empty) + (field.Length > 0 ? " (" + field + ")" : string.Empty) + ": " + reason)
+    {
+        Kind = kind;
+        Position = position;
+        Field = field;
+        Reason = reason;
     }
 
     /// <summary>Gets the error kind.</summary>
