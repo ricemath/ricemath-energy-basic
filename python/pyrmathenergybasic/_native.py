@@ -28,7 +28,7 @@ class ErrorDetail(ct.Structure):
 
 
 def load() -> ct.CDLL:
-    """Load the environment path, the wheel library, the checkout library or the pyo3 module file."""
+    """Load the environment path, the wheel, the checkout or the pyo3 file."""
     filename = {
         "darwin": "libricemath_energy_basic_capi.dylib",
         "win32": "ricemath_energy_basic_capi.dll",
