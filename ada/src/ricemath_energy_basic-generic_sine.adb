@@ -306,6 +306,15 @@ is
       return [0.5 * D_Mean - 0.5 * D_Amp, 0.5 * D_Mean + 0.5 * D_Amp, D_X];
    end Day;
 
+   --  The day gradient with a zero for the absent upper limit.
+   function Day_Grad (Heat : Boolean; Lo, Hi, X : Real) return G4;
+
+   function Day_Grad (Heat : Boolean; Lo, Hi, X : Real) return G4 is
+      D : constant G3 := Day (Heat, Lo, Hi, X);
+   begin
+      return [D (1), D (2), D (3), 0.0];
+   end Day_Grad;
+
    --  Gradient (min, max, base, upper) of the cutoff in one region.
    function Cutoff_Grad
      (Vertical : Boolean; Region : Natural; Lo, Hi, Base, Upper : Real)
@@ -400,6 +409,8 @@ is
       G       : Vec;
       Size    : Real;
       Res     : U.Measured_Result (N);
+
+      procedure Warn_At (Pos : Positive);
 
       procedure Warn_At (Pos : Positive) is
       begin
@@ -527,11 +538,7 @@ is
               Embed
                 ((if Cut
                   then Cutoff_Grad (False, 2, Lo, Hi, Base, Upper)
-                  else
-                    (declare
-                       D : constant G3 := Day (Kind = 1, Lo, Hi, Base);
-                     begin
-                       [D (1), D (2), D (3), 0.0])),
+                  else Day_Grad (Kind = 1, Lo, Hi, Base)),
                  At_P, Weight, N);
             Has (1) := True;
          end if;
