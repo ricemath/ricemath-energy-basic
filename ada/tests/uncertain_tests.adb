@@ -3,6 +3,7 @@ with Ada.Strings.Fixed;
 with Ada.Text_IO;
 with AUnit.Assertions;
 with Ricemath_Energy_Basic.F64_Balance;
+with Ricemath_Energy_Basic.Generic_Infiltration;
 with Ricemath_Energy_Basic.Notes;
 with Uncertain_Example;
 
@@ -13,6 +14,8 @@ package body Uncertain_Tests with SPARK_Mode => Off is  --  Test code uses float
    use type Ricemath_Energy_Basic.Notes.Note_Kind;
 
    package B renames Ricemath_Energy_Basic.F64_Balance;
+
+   package I is new Ricemath_Energy_Basic.Generic_Infiltration (Long_Float);
 
    type Triple is array (1 .. 3) of Long_Float;
 
@@ -201,5 +204,155 @@ package body Uncertain_Tests with SPARK_Mode => Off is  --  Test code uses float
         (Ada.Strings.Fixed.Index (Uncertain_Example.Measured_Text, "+/-") > 0,
          "measured example runs");
    end Plain_Literals;
+
+   --  Up to four comma-separated numbers; missing ones are zero.
+   type Quad is array (1 .. 4) of Long_Float;
+
+   function Parse4 (Text : String) return Quad is
+      Result : Quad := [others => 0.0];
+      First  : Positive := Text'First;
+      Comma  : Natural;
+   begin
+      for K in 1 .. 4 loop
+         exit when First > Text'Last;
+         Comma := Ada.Strings.Fixed.Index (Text (First .. Text'Last), ",");
+         if Comma = 0 then
+            Comma := Text'Last + 1;
+         end if;
+         Result (K) := Long_Float'Value (Text (First .. Comma - 1));
+         First := Comma + 1;
+      end loop;
+      return Result;
+   end Parse4;
+
+   procedure Infiltration is
+      File : Ada.Text_IO.File_Type;
+      Seen : Natural := 0;
+   begin
+      Ada.Text_IO.Open
+        (File, Ada.Text_IO.In_File, "tests/data/uncertain_reference.tsv");
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line  : constant String := Ada.Text_IO.Get_Line (File);
+            Name  : constant String :=
+              (if Line'Length > 0 and then Line (Line'First) /= '#'
+               then Field (Line, 1)
+               else "");
+         begin
+            if Name = "air_changes_per_hour"
+              or else Name = "ach_from_decay"
+              or else Name = "ach_from_constant_injection"
+            then
+               declare
+                  V : constant Quad := Parse4 (Field (Line, 2));
+                  S : constant Quad := Parse4 (Field (Line, 3));
+                  G : constant Quad := Parse4 (Field (Line, 4));
+                  W : constant Long_Float := Long_Float'Value (Field (Line, 5));
+                  M : constant array (1 .. 4) of I.U.Measured :=
+                    [(V (1), S (1)), (V (2), S (2)), (V (3), S (3)),
+                     (V (4), S (4))];
+                  R : constant I.U.Measured_Result :=
+                    (if Name = "air_changes_per_hour"
+                     then I.Air_Changes_Per_Hour (M (1), M (2))
+                     elsif Name = "ach_from_decay"
+                     then I.Ach_From_Decay (M (1), M (2), M (3), M (4))
+                     else I.Ach_From_Constant_Injection
+                         (M (1), M (2), M (3), M (4)));
+                  P : constant Long_Float :=
+                    (if Name = "air_changes_per_hour"
+                     then I.Air_Changes_Per_Hour (V (1), V (2)).Value
+                     elsif Name = "ach_from_decay"
+                     then I.Ach_From_Decay (V (1), V (2), V (3), V (4)).Value
+                     else I.Ach_From_Constant_Injection
+                         (V (1), V (2), V (3), V (4)).Value);
+               begin
+                  Assert (R.Error.Kind = Ok, Name & " ok");
+                  Assert (R.Value = P, Name & " bit-for-bit value");
+                  Assert (Close (R.Std_Dev, W), Name & " std_dev");
+                  for K in R.Gradient'Range loop
+                     Assert (Close (R.Gradient (K), G (K)), Name & " gradient");
+                  end loop;
+                  Seen := Seen + 1;
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen = 3, "three infiltration rows found");
+      declare
+         Full : constant I.U.Real_Array (1 .. 4) := [others => 1.0];
+         Two  : constant I.U.Real_Array (1 .. 4) :=
+           [1.0, 0.0, 0.0, 0.0];
+         pragma Unreferenced (Two);
+         A    : constant I.U.Measured_Result :=
+           I.Air_Changes_Per_Hour ((0.05, 0.0001), (360.0, 0.036));
+         B    : constant I.U.Measured_Result :=
+           I.Air_Changes_Per_Hour
+             ((0.05, 0.0001), (360.0, 0.036), [1.0, 1.0, 1.0, 1.0]);
+         Near : constant I.U.Measured_Result :=
+           I.Ach_From_Constant_Injection
+             ((0.01, 0.0), (0.0005, 0.0001), (0.0004, 0.0), (360.0, 0.0));
+         Bad  : constant I.U.Measured_Result :=
+           I.Ach_From_Decay ((100.0, 0.0), (50.0, 0.0), (100.0, 0.0), (2.0, 0.0));
+      begin
+         pragma Unreferenced (Full);
+         Assert
+           (abs (B.Std_Dev - abs (A.Gradient (1) * 0.0001 + A.Gradient (2) * 0.036))
+            <= 1.0e-12,
+            "full correlation uses the full gradient");
+         Assert (Near.Note.Kind = Ricemath_Energy_Basic.Notes.Near_Limit,
+                 "conc near c_out gives near_limit");
+         Assert (Bad.Error.Kind = Invalid_Input and then Bad.Error.Name.all = "c0",
+                 "plain error kept");
+      end;
+   end Infiltration;
+
+   --  Correlated and overflow cases for the infiltration forms, checked
+   --  against the reference row gradient (full correlation: |sum g_i s_i|).
+   procedure Infiltration_Edges is
+      File  : Ada.Text_IO.File_Type;
+      Seen  : Natural := 0;
+      Huge  : constant Long_Float := Long_Float'Last / 2.0;
+   begin
+      Ada.Text_IO.Open
+        (File, Ada.Text_IO.In_File, "tests/data/uncertain_reference.tsv");
+      while not Ada.Text_IO.End_Of_File (File) loop
+         declare
+            Line : constant String := Ada.Text_IO.Get_Line (File);
+         begin
+            if Line'Length > 0 and then Line (Line'First) /= '#'
+              and then Field (Line, 1) = "ach_from_decay"
+            then
+               declare
+                  V    : constant Quad := Parse4 (Field (Line, 2));
+                  S    : constant Quad := Parse4 (Field (Line, 3));
+                  G    : constant Quad := Parse4 (Field (Line, 4));
+                  Sum  : Long_Float := 0.0;
+                  R    : constant I.U.Measured_Result :=
+                    I.Ach_From_Decay
+                      ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)),
+                       (V (4), S (4)), [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]);
+               begin
+                  for K in 1 .. 4 loop
+                     Sum := Sum + G (K) * S (K);
+                  end loop;
+                  Assert (R.Error.Kind = Ok, "correlated call ok");
+                  Assert (Close (R.Std_Dev, abs Sum),
+                          "correlated std_dev agrees with the reference gradient");
+                  Seen := Seen + 1;
+               end;
+            end if;
+         end;
+      end loop;
+      Ada.Text_IO.Close (File);
+      Assert (Seen = 1, "decay reference row found");
+      declare
+         Over : constant I.U.Measured_Result :=
+           I.Air_Changes_Per_Hour ((0.05, Huge), (360.0, 0.0));
+      begin
+         Assert (Over.Error.Kind = No_Value,
+                 "overflowing variance gives no value, as the Rust core does");
+      end;
+   end Infiltration_Edges;
 
 end Uncertain_Tests;

@@ -13,7 +13,7 @@ repository = "https://github.com/ricemath/ricemath-energy-basic"
 # "/docs/guide/**" on; tests/doc_examples.rs, tests/validation_report.rs and tests/fn_docs.rs read
 # them). `tools/gate.sh` (step "crates.io package: file list and size") checks the list.
 include = [
-    "/src/**", "/tests/**", "/examples/**", "/README.md", "/LICENSE-MIT",
+    "/src/**", "/tests/**", "/examples/**", "/benches/**", "/README.md", "/LICENSE-MIT",
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
     "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/validation_report.rs",

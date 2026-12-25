@@ -454,6 +454,8 @@ The linked Ada entries give the inputs, units, limits, errors and checked exampl
 
 ## Uncertain inputs
 
+See the [guide to numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Functions that the [scope table](../uncertainty-scope.md) does not list take plain numbers only.
+
 The plain calls above need only numbers. To carry standard deviations, use the paired forms below.
 For example, `balance_point(21.0, 600.0, 200.0)` becomes
 `balance_point_u(Measured::exact(21.0), Measured::new(600.0, 10.0)?, Measured::new(200.0, 2.0)?)`.

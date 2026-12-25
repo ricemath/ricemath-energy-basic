@@ -200,7 +200,7 @@ FILES = {
     "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md", "LICENSE-MIT",
     "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
 }
-FOLDERS = ("src/", "tests/", "examples/") + tuple(path for path in EXTRA if path.endswith("/"))
+FOLDERS = ("src/", "tests/", "examples/", "benches/") + tuple(path for path in EXTRA if path.endswith("/"))
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5_000_000
 
@@ -731,6 +731,10 @@ if [ -f excel/tools/addin.mjs ]; then
 else
   echo "SKIPPED: excel/tools/addin.mjs is missing; functions.json"
 fi
+
+step "Excel XLL: every uncertainty form of the C header has a _U function"
+python3 -I tools/check_xll_uncertain.py
+python3 -I tools/check_xll_uncertain.py --selftest
 
 step "Excel: tsc --strict --noEmit"
 tsc -p excel/tsconfig.json --noEmit

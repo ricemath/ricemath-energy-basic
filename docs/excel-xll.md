@@ -58,6 +58,18 @@ Coefficients must match the selected units; no handbook coefficient table is sup
 | `ENERGYBASIC.CDD_DOUBLE_SINE_VERTICAL` | t_min, t_max, t_min_next, base, upper (T) | `rm_energybasic_cdd_double_sine_vertical` | DD |
 | `ENERGYBASIC.RC1_STEP` | r (K/W), c (J/K), dt (s), t0, t_out (T), q (W) | `rm_energybasic_rc1_step` | T |
 | `ENERGYBASIC.RC1_HEAT_FOR_SETPOINT` | r (K/W), c (J/K), dt (s), t0, t_out, t_set (T) | `rm_energybasic_rc1_heat_for_setpoint` | W |
+| `ENERGYBASIC.ACH_FROM_DECAY` | c0, c1, c_out, dt (units: see the function help) | `rm_energybasic_ach_from_decay` | number |
+| `ENERGYBASIC.ACH_FROM_CONSTANT_INJECTION` | rate, conc, c_out, volume (units: see the function help) | `rm_energybasic_ach_from_constant_injection` | number |
+| `ENERGYBASIC.HDD_SINGLE_TRIANGLE` | t_min, t_max, base (units: see the function help) | `rm_energybasic_hdd_single_triangle` | number |
+| `ENERGYBASIC.CDD_SINGLE_TRIANGLE` | t_min, t_max, base (units: see the function help) | `rm_energybasic_cdd_single_triangle` | number |
+| `ENERGYBASIC.HDD_DOUBLE_TRIANGLE` | t_min, t_max, t_min_next, base (units: see the function help) | `rm_energybasic_hdd_double_triangle` | number |
+| `ENERGYBASIC.CDD_DOUBLE_TRIANGLE` | t_min, t_max, t_min_next, base (units: see the function help) | `rm_energybasic_cdd_double_triangle` | number |
+| `ENERGYBASIC.HDD_MONTHLY_HITCHIN` | t_mean, base, k, days (units: see the function help) | `rm_energybasic_hdd_monthly_hitchin` | number |
+| `ENERGYBASIC.CDD_MONTHLY_HITCHIN` | t_mean, base, k, days (units: see the function help) | `rm_energybasic_cdd_monthly_hitchin` | number |
+| `ENERGYBASIC.WIND_SPEED_POWER_LAW` | speed_ref, z_ref, z, alpha (units: see the function help) | `rm_energybasic_wind_speed_power_law` | number |
+| `ENERGYBASIC.WIND_SPEED_LOG_LAW` | speed_ref, z_ref, z, z0 (units: see the function help) | `rm_energybasic_wind_speed_log_law` | number |
+| `ENERGYBASIC.WIND_PRESSURE_AT_HEIGHT` | rho, cp, speed_ref, z_ref, z, alpha (units: see the function help) | `rm_energybasic_wind_pressure_at_height` | number |
+| `ENERGYBASIC.WIND_SPEED_SITE` | speed_met, z_met, alpha_met, delta_met, z, alpha, delta (units: see the function help) | `rm_energybasic_wind_speed_site` | number |
 | `ENERGYBASIC.ENHANCED_FLOW` | c (Q/Paⁿ), n (1), dt (ΔT), wind (m/s), c_stack (Paⁿ/Kⁿ), c_wind (Paⁿ/(m/s)²ⁿ), shelter (1) | `rm_energybasic_enhanced_flow` | Q |
 | `ENERGYBASIC.POWER_LAW_FIT` | dp (Pa range), q (Q range) | `rm_energybasic_power_law_fit` | Row: c (Q/Paⁿ), n (1), R² (1) |
 | `ENERGYBASIC.TWO_NODE_STEADY` | net (five cells), t_out (T), q_air, q_mass (W) | `rm_energybasic_two_node_steady` | Row: air, mass (T) |
@@ -138,7 +150,7 @@ The plain and the uncertain call, with a standard deviation of 0.5 on each input
 4.125   0.467707173347   (empty note)
 ```
 
-These are the 41 registered `_U` UDFs. The C column names the propagating calculation.
+These are the 42 registered `_U` UDFs. The C column names the propagating calculation.
 
 | Excel name | Arguments | C function | Result |
 |---|---|---|---|
@@ -171,18 +183,43 @@ These are the 41 registered `_U` UDFs. The C column names the propagating calcul
 | `ENERGYBASIC.CDD_SINGLE_SINE_VERTICAL_U` | t_min, t_max, base, upper, then t_min_sd, t_max_sd, base_sd, upper_sd | `rm_energybasic_cdd_single_sine_vertical_propagate` | Row: value, std_dev, note |
 | `ENERGYBASIC.CDD_DOUBLE_SINE_HORIZONTAL_U` | t_min, t_max, t_min_next, base, upper, then t_min_sd, t_max_sd, t_min_next_sd, base_sd, upper_sd | `rm_energybasic_cdd_double_sine_horizontal_propagate` | Row: value, std_dev, note |
 | `ENERGYBASIC.CDD_DOUBLE_SINE_VERTICAL_U` | t_min, t_max, t_min_next, base, upper, then t_min_sd, t_max_sd, t_min_next_sd, base_sd, upper_sd | `rm_energybasic_cdd_double_sine_vertical_propagate` | Row: value, std_dev, note |
+<<<<<<< HEAD
+=======
+| `ENERGYBASIC.ACH_FROM_DECAY_U` | c0, c1, c_out, dt, then c0_sd, c1_sd, c_out_sd, dt_sd | `rm_energybasic_ach_from_decay_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.ACH_FROM_CONSTANT_INJECTION_U` | rate, conc, c_out, volume, then rate_sd, conc_sd, c_out_sd, volume_sd | `rm_energybasic_ach_from_constant_injection_propagate` | Row: value, std_dev, note |
+>>>>>>> origin/dev-003
 | `ENERGYBASIC.HDD_SINGLE_TRIANGLE_U` | t_min, t_max, base, then t_min_sd, t_max_sd, base_sd | `rm_energybasic_hdd_single_triangle_propagate` | Row: value, std_dev, note |
 | `ENERGYBASIC.CDD_SINGLE_TRIANGLE_U` | t_min, t_max, base, then t_min_sd, t_max_sd, base_sd | `rm_energybasic_cdd_single_triangle_propagate` | Row: value, std_dev, note |
 | `ENERGYBASIC.HDD_DOUBLE_TRIANGLE_U` | t_min, t_max, t_min_next, base, then t_min_sd, t_max_sd, t_min_next_sd, base_sd | `rm_energybasic_hdd_double_triangle_propagate` | Row: value, std_dev, note |
 | `ENERGYBASIC.CDD_DOUBLE_TRIANGLE_U` | t_min, t_max, t_min_next, base, then t_min_sd, t_max_sd, t_min_next_sd, base_sd | `rm_energybasic_cdd_double_triangle_propagate` | Row: value, std_dev, note |
+<<<<<<< HEAD
 | `ENERGYBASIC.ACH_FROM_DECAY_U` | c0, c1, c_out, dt, then c0_sd, c1_sd, c_out_sd, dt_sd | `rm_energybasic_ach_from_decay_propagate` | Row: value, std_dev, note |
 | `ENERGYBASIC.ACH_FROM_CONSTANT_INJECTION_U` | rate, conc, c_out, volume, then rate_sd, conc_sd, c_out_sd, volume_sd | `rm_energybasic_ach_from_constant_injection_propagate` | Row: value, std_dev, note |
+=======
+>>>>>>> origin/dev-003
 | `ENERGYBASIC.HDD_MONTHLY_HITCHIN_U` | t_mean, base, k, days, then t_mean_sd, base_sd, k_sd, days_sd | `rm_energybasic_hdd_monthly_hitchin_propagate` | Row: value, std_dev, note |
 | `ENERGYBASIC.CDD_MONTHLY_HITCHIN_U` | t_mean, base, k, days, then t_mean_sd, base_sd, k_sd, days_sd | `rm_energybasic_cdd_monthly_hitchin_propagate` | Row: value, std_dev, note |
 | `ENERGYBASIC.WIND_SPEED_POWER_LAW_U` | speed_ref, z_ref, z, alpha, then speed_ref_sd, z_ref_sd, z_sd, alpha_sd | `rm_energybasic_wind_speed_power_law_propagate` | Row: value, std_dev, note |
 | `ENERGYBASIC.WIND_SPEED_LOG_LAW_U` | speed_ref, z_ref, z, z0, then speed_ref_sd, z_ref_sd, z_sd, z0_sd | `rm_energybasic_wind_speed_log_law_propagate` | Row: value, std_dev, note |
+<<<<<<< HEAD
 | `ENERGYBASIC.WIND_SPEED_SITE_U` | speed_met, z_met, alpha_met, delta_met, z, alpha, delta, then speed_met_sd, z_met_sd, alpha_met_sd, delta_met_sd, z_sd, alpha_sd, delta_sd | `rm_energybasic_wind_speed_site_propagate` | Row: value, std_dev, note |
 | `ENERGYBASIC.WIND_PRESSURE_AT_HEIGHT_U` | rho, cp, speed_ref, z_ref, z, alpha, then rho_sd, cp_sd, speed_ref_sd, z_ref_sd, z_sd, alpha_sd | `rm_energybasic_wind_pressure_at_height_propagate` | Row: value, std_dev, note |
+=======
+| `ENERGYBASIC.WIND_PRESSURE_AT_HEIGHT_U` | rho, cp, speed_ref, z_ref, z, alpha, then rho_sd, cp_sd, speed_ref_sd, z_ref_sd, z_sd, alpha_sd | `rm_energybasic_wind_pressure_at_height_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.WIND_SPEED_SITE_U` | speed_met, z_met, alpha_met, delta_met, z, alpha, delta, then speed_met_sd, z_met_sd, alpha_met_sd, delta_met_sd, z_sd, alpha_sd, delta_sd | `rm_energybasic_wind_speed_site_propagate` | Row: value, std_dev, note |
+| `ENERGYBASIC.ISO13790_GAIN_SPLIT_U` | phi_int, phi_sol, air_fraction, a_m, a_t, h_w, h_surface, then phi_int_sd, phi_sol_sd, air_fraction_sd, a_m_sd, a_t_sd, h_w_sd, h_surface_sd | `rm_energybasic_iso13790_gain_split_propagate` | Three rows, one for each output: value, std_dev, note |
+
+New `_U` forms (triangle degree days, Hitchin monthly degree days, wind speed and pressure at height, tracer air change rate, and the gain split with three rows). A plain call, then the call with uncertainty:
+
+```
+=ENERGYBASIC.HDD_SINGLE_TRIANGLE(5,15,12)
+=ENERGYBASIC.HDD_SINGLE_TRIANGLE_U(5,15,12,0.5,0.5,0.5)
+=ENERGYBASIC.WIND_SPEED_POWER_LAW(4,10,30,0.2)
+=ENERGYBASIC.WIND_SPEED_POWER_LAW_U(4,10,30,0.2,0.2,0,0,0.02)
+```
+
+`tools/check_xll_uncertain.py` runs in the gate. It fails when a function with an uncertainty form in the C header has no `_U` function in `excel-xll/`.
+>>>>>>> origin/dev-003
 
 ## Errors
 

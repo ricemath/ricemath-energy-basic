@@ -16,6 +16,7 @@ UDFU(enhanced_flow, ENHANCED_FLOW_U, 7, 1, "c,n,dt,wind,c_stack,c_wind,shelter",
 UDFU(air_changes_per_hour, AIR_CHANGES_PER_HOUR_U, 2, 1, "flow,volume", "Converts volume flow per second to air changes per hour. Row: value, std_dev, note.")
 UDFU(ach_from_decay, ACH_FROM_DECAY_U, 4, 1, "c0,c1,c_out,dt", "Returns air changes from tracer decay. Row: value, std_dev, note.")
 UDFU(ach_from_constant_injection, ACH_FROM_CONSTANT_INJECTION_U, 4, 1, "rate,conc,c_out,volume", "Returns air changes from steady tracer injection. Row: value, std_dev, note.")
+UDFU(iso13790_gain_split, ISO13790_GAIN_SPLIT_U, 7, 3, "phi_int,phi_sol,air_fraction,a_m,a_t,h_w,h_surface", "Splits internal and solar gains into the air, surface and mass shares. Row: value, std_dev, note.")
 UDFU(hdd_monthly_erbs, HDD_MONTHLY_ERBS_U, 4, 1, "t_mean,sigma,base,days", "Returns monthly heating degree days by Erbs. Row: value, std_dev, note.")
 UDFU(cdd_monthly_erbs, CDD_MONTHLY_ERBS_U, 4, 1, "t_mean,sigma,base,days", "Returns monthly cooling degree days by Erbs. Row: value, std_dev, note.")
 UDFU(hdd_monthly_hitchin, HDD_MONTHLY_HITCHIN_U, 4, 1, "t_mean,base,k,days", "Returns monthly heating degree days by Hitchin. Row: value, std_dev, note.")

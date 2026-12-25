@@ -11,4 +11,8 @@ package Uncertain_Tests with SPARK_Mode => Off is  --  Test code uses floats.
    procedure Notes;
    --  Given plain literals, the plain overload is chosen.
    procedure Plain_Literals;
+   procedure Infiltration;
+   procedure Infiltration_Edges;
+   --  Measured infiltration calls against tests/data/uncertain_reference.tsv.
+
 end Uncertain_Tests;
