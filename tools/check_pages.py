@@ -21,8 +21,7 @@ LANGUAGES = (
     + "r/README.md) | [Perl](" + BASE
     + "docs/perl.md) | [Java](" + BASE + "java/README.md) | [Ada]("
     + BASE + "docs/ada.md) | [COBOL](" + BASE + "cobol/README.md) | [Kotlin (under construction)]("
-    + UC + "kotlin) | [Fortran (under "
-    "construction)](" + UC + "fortran) | [MATLAB and Octave](" + BASE
+    + UC + "kotlin) | [Fortran](" + BASE + "fortran/README.md) | [MATLAB and Octave](" + BASE
     + "docs/matlab.md) | [C# and .NET](" + BASE + "csharp/README.md) | [Excel](" + BASE
     + "docs/excel.md) | [PHP (under construction)](" + UC + "php) | [Swift (under construction)]("
     + UC + "swift) | [Visual Basic (under construction)](" + UC + "vb)"
