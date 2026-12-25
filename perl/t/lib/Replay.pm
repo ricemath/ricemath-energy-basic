@@ -124,8 +124,9 @@ sub arguments {
         my $g   = [ map { [ splice @args, 0, $n ] } 1 .. $n ];
         return ( $cap, $go, $g ) if $name =~ m{time_constants}xms;
         return ( $cap, $go, $g, $args[0], [ @args[ 1 .. $n ] ] ) if $name =~ m{steady}xms;
+        my ($dt)  = splice @args, 0, 1;
         my $state = [ splice @args, 0, $n ];
-        my ( $dt, $t_out ) = splice @args, 0, 2;
+        my ($t_out) = splice @args, 0, 1;
         return ( $cap, $go, $g, $dt, $state, $t_out, [ splice @args, 0, $n ] );
     }
     if ( $name eq 'power_law_fit' ) {
