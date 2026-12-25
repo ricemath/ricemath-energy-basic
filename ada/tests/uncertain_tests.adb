@@ -331,7 +331,7 @@ package body Uncertain_Tests with SPARK_Mode => Off is  --  Test code uses float
                   R    : constant I.U.Measured_Result :=
                     I.Ach_From_Decay
                       ((V (1), S (1)), (V (2), S (2)), (V (3), S (3)),
-                       (V (4), S (4)), [others => 1.0]);
+                       (V (4), S (4)), [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0]);
                begin
                   for K in 1 .. 4 loop
                      Sum := Sum + G (K) * S (K);
