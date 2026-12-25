@@ -413,6 +413,7 @@ def main(argv):
         for rel, text in generated(root, works, funcs, src, gaps).items():
             path = root / rel
             if not path.exists() or path.read_text(encoding="utf-8") != text:
+                path.parent.mkdir(parents=True, exist_ok=True)
                 path.write_text(text, encoding="utf-8")
         return 0
     errors = faults_of(root)
