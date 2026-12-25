@@ -200,7 +200,7 @@ FILES = {
     "Cargo.toml", "Cargo.toml.orig", "Cargo.lock", ".cargo_vcs_info.json", "README.md", "LICENSE-MIT",
     "LICENSE-APACHE", "NOTICE", "PROVENANCE.md", "CHANGELOG.md", "CITATION.cff",
 }
-FOLDERS = ("src/", "tests/", "examples/") + tuple(path for path in EXTRA if path.endswith("/"))
+FOLDERS = ("src/", "tests/", "examples/", "benches/") + tuple(path for path in EXTRA if path.endswith("/"))
 REQUIRED = ("Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "src/lib.rs")
 LIMIT = 5_000_000
 
