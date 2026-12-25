@@ -1,6 +1,8 @@
+with Ricemath_Energy_Basic.Notes;
 package body Ricemath_Energy_Basic.Generic_Power_Law
   with SPARK_Mode => Off  --  Float arithmetic is outside SPARK.
 is
+   use type Ricemath_Energy_Basic.Notes.Note_Kind;
    package H is new Generic_Float_Helpers (Real);
 
    Why_Finite   : aliased constant String := "must be finite";
@@ -684,10 +686,12 @@ is
    --  gradient that is not finite with a deviation on an input is
    --  Unavailable, as in src/power_law/uncertainty.rs.
    procedure Mark_Unavailable
-     (R : in out U.Measured_Result; Sd : U.Real_Array; Why : Text);
+     (R : in out U.Measured_Result; Sd : U.Real_Array;
+      Why : Ricemath_Energy_Basic.Notes.Name_Access);
 
    procedure Mark_Unavailable
-     (R : in out U.Measured_Result; Sd : U.Real_Array; Why : Text) is
+     (R : in out U.Measured_Result; Sd : U.Real_Array;
+      Why : Ricemath_Energy_Basic.Notes.Name_Access) is
    begin
       if R.Error.Kind /= Ok then
          return;
