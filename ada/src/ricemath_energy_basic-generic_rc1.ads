@@ -2,6 +2,8 @@
 --  src/rc1.rs). The slice functions rc1_simulate and rc1_heat_for_setpoints
 --  are left for a continuation row.
 
+with Ricemath_Energy_Basic.Generic_Uncertain;
+
 generic
    type Real is digits <>;
 package Ricemath_Energy_Basic.Generic_Rc1 with
@@ -38,5 +40,27 @@ is
    --  "q"; No_Value when the result is not finite.
    function Heat_For_Setpoint
      (R, C, Dt, T0, T_Out, T_Set : Real) return Result;
+
+   --  Measured calls: the same names, one measured number for each input in
+   --  plain-call order, and an optional row-major correlation matrix. The
+   --  value is the bit-for-bit plain result.
+   package U is new Ricemath_Energy_Basic.Generic_Uncertain (Real);
+
+   function Time_Constant
+     (R, C : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
+
+   function Steady
+     (R, T_Out, Q : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
+
+   function Step
+     (R, C, Dt, T0, T_Out, Q : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
+
+   function Heat_For_Setpoint
+     (R, C, Dt, T0, T_Out, T_Set : U.Measured;
+      Corr                       : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
 
 end Ricemath_Energy_Basic.Generic_Rc1;

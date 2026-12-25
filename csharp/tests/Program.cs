@@ -35,15 +35,16 @@ internal static class Program
             }
         }
 
-        if (args.Length != 3)
+        if (args.Length != 4)
         {
-            Console.Error.WriteLine("usage: EnergyBasic.Tests <reference.tsv> <header> <readme>");
+            Console.Error.WriteLine("usage: EnergyBasic.Tests <reference.tsv> <header> <readme> <uncertain_reference.tsv>");
             return 2;
         }
 
         try
         {
             Replay.Run(args[0]);
+            Uncertain.Run(args[3], args[2]);
             Coverage(args[1], args[2]);
             Errors();
             Threads();

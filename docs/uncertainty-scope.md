@@ -148,3 +148,9 @@ must be finite. Days, areas, heat capacities and conductances must be non-negati
 or positive as
 the function states; `n` is in (0, 1]; `t_max >= t_min`; `t_min_next <= t_max`;
 `upper > base`.
+
+## Ada coverage
+
+`tests/ada_uncertain_coverage.rs` (run by `tools/gate.sh`) checks that each function with a `_u` or `_propagate` form in the C header has a measured overload in `ada/src`; the `_f32` form counts with its f64 form. A function without one needs a reason in the test, and "not written yet" is not a reason. The test reads the header and the Ada specifications only. It names each missing function and fails.
+
+Today every function with an uncertainty form in the C header has an Ada measured overload: the balance, infiltration, 1R1C, ISO 13790, power law and wind functions, the daily degree-day functions (mean, Met Office, single and double triangle), the sine degree-day functions (single and double, with the horizontal and vertical cutoffs) and the monthly Erbs and Hitchin functions. The reasoned list is empty. The Ada tests check each form against `tests/data/uncertain_reference.tsv`, with a correlated call, a seam call and a near-limit call.

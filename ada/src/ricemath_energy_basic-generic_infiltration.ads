@@ -43,9 +43,20 @@ is
    --  Measured calls: the same names, one measured number for each input in
    --  plain-call order, and an optional row-major correlation matrix. The
    --  value is the bit-for-bit plain result. The plain calls do not change.
-   --  Sherman_Grimsrud_Flow and Enhanced_Flow (seam at dt = 0) have no
-   --  measured form here yet.
+   --  Sherman_Grimsrud_Flow and Enhanced_Flow have a seam at dt = 0: within
+   --  two deviations of it the larger deviation of the two sides is used and
+   --  the note is near_limit on dt.
    package U is new Ricemath_Energy_Basic.Generic_Uncertain (Real);
+
+   function Sherman_Grimsrud_Flow
+     (Ela, Dt, Wind, C_Stack, C_Wind : U.Measured;
+      Corr                           : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
+
+   function Enhanced_Flow
+     (C, N, Dt, Wind, C_Stack, C_Wind, Shelter : U.Measured;
+      Corr                                     : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
 
    function Air_Changes_Per_Hour
      (Flow, Volume : U.Measured; Corr : U.Real_Array := U.No_Corr)

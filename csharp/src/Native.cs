@@ -42,6 +42,9 @@ internal static unsafe partial class Native
     [LibraryImport(Loader.LibraryName, EntryPoint = "rm_energybasic_error_kind_name")]
     internal static partial IntPtr ErrorKindName(int code);
 
+    [LibraryImport(Loader.LibraryName, EntryPoint = "rm_energybasic_note_text")]
+    internal static partial IntPtr NoteText(int note);
+
     [LibraryImport(Loader.LibraryName, EntryPoint = "rm_energybasic_version")]
     internal static partial IntPtr Version();
 }

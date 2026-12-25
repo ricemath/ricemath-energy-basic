@@ -1,6 +1,8 @@
 --  Monthly degree days from monthly statistics. Temperatures, sigma and
 --  results use one temperature unit; results are degree days of the month.
 
+with Ricemath_Energy_Basic.Generic_Uncertain;
+
 generic
    type Real is digits <>;
 package Ricemath_Energy_Basic.Generic_Monthly with
@@ -31,4 +33,22 @@ is
    function Degree_Days_Hitchin_Months
      (Months : Month_Array; Base, K : Real; Kind : Degree_Day_Kind)
       return Result;
+   --  Measured calls: the same names, one measured number for each input in
+   --  plain-call order, and an optional row-major correlation matrix. The
+   --  value is the plain result. The two sides of the seam at zero have one
+   --  slope, so a seam within two deviations gives only a near_limit note.
+   package U is new Ricemath_Energy_Basic.Generic_Uncertain (Real);
+
+   function Hdd_Monthly_Erbs
+     (T_Mean, Sigma, Base, Days : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
+   function Cdd_Monthly_Erbs
+     (T_Mean, Sigma, Base, Days : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
+   function Hdd_Monthly_Hitchin
+     (T_Mean, Base, K, Days : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
+   function Cdd_Monthly_Hitchin
+     (T_Mean, Base, K, Days : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
 end Ricemath_Energy_Basic.Generic_Monthly;

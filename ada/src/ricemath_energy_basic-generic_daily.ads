@@ -1,5 +1,7 @@
 --  Daily temperatures use one unit; results use degree days of that unit.
 
+with Ricemath_Energy_Basic.Generic_Uncertain;
+
 generic
    type Real is digits <>;
 package Ricemath_Energy_Basic.Generic_Daily with
@@ -32,4 +34,36 @@ is
    --  Half the sum of cooling triangles for each minimum and t_max.
    function Cdd_Double_Triangle
      (T_Min, T_Max, T_Min_Next, Base : Real) return Result;
+   --  Measured calls: the same names, one measured number for each input in
+   --  plain-call order, and an optional row-major correlation matrix. The
+   --  value is the bit-for-bit plain result. At a corner the larger whole-side
+   --  deviation is used; a collapsed day at the base is Unavailable.
+   package U is new Ricemath_Energy_Basic.Generic_Uncertain (Real);
+
+   function Hdd_Mean
+     (T_Min, T_Max, Base : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
+   function Cdd_Mean
+     (T_Min, T_Max, Base : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
+   function Hdd_Met_Office
+     (T_Min, T_Max, Base : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
+   function Cdd_Met_Office
+     (T_Min, T_Max, Base : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
+   function Hdd_Single_Triangle
+     (T_Min, T_Max, Base : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
+   function Cdd_Single_Triangle
+     (T_Min, T_Max, Base : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
+   function Hdd_Double_Triangle
+     (T_Min, T_Max, T_Min_Next, Base : U.Measured;
+      Corr                           : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
+   function Cdd_Double_Triangle
+     (T_Min, T_Max, T_Min_Next, Base : U.Measured;
+      Corr                           : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
 end Ricemath_Energy_Basic.Generic_Daily;

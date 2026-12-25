@@ -290,6 +290,9 @@ bash cobol/test/run_series.sh
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
+step "Ada coverage: each uncertainty form of the C header has an Ada form or a reason"
+cargo test --offline --locked $J --test ada_uncertain_coverage
+
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
@@ -360,7 +363,7 @@ if grep -Eq '^\s*(-\s*)?uses:\s+ricemath/' .github/workflows/nuget.yml; then fai
 dotnet format csharp/src/RiceMath.EnergyBasic.csproj --verify-no-changes --no-restore
 dotnet format csharp/tests/EnergyBasic.Tests.csproj --verify-no-changes --no-restore
 cargo run --offline --locked $J --quiet -p ricemath-energy-basic-wasm --example fixture_results -- --x24 > target/csharp/reference.tsv
-RICEMATH_ENERGY_BASIC_LIB="$PWD/target/release/libricemath_energy_basic_capi.so" dotnet target/csharp/bin/EnergyBasic.Tests/debug/EnergyBasic.Tests.dll target/csharp/reference.tsv capi/include/ricemath_energybasic.h csharp/README.md
+RICEMATH_ENERGY_BASIC_LIB="$PWD/target/release/libricemath_energy_basic_capi.so" dotnet target/csharp/bin/EnergyBasic.Tests/debug/EnergyBasic.Tests.dll target/csharp/reference.tsv capi/include/ricemath_energybasic.h csharp/README.md tests/data/uncertain_reference.tsv
 
 step "C#: NuGet package for this platform, metadata check, replay from the package alone"
 case "$(uname -m)" in aarch64|arm64) CS_ARCH=arm64 ;; *) CS_ARCH=x64 ;; esac

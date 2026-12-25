@@ -1,6 +1,8 @@
 --  The ISO 13790 5R1C model (port of src/iso13790.rs).
 --  No standard text was read. Coefficients are caller inputs.
 
+with Ricemath_Energy_Basic.Generic_Uncertain;
+
 generic
    type Real is digits <>;
 package Ricemath_Energy_Basic.Generic_Iso13790 with
@@ -69,5 +71,17 @@ is
    function Gain_Split
      (Phi_Int, Phi_Sol, Air_Fraction, A_M, A_T, H_W, H_Surface : Real)
       return Triple_Result;
+
+   --  Measured call: one measured number for each input in plain-call order
+   --  and an optional row-major correlation matrix. One result for each of
+   --  the three outputs (air, surface, mass), each with its full gradient.
+   package U is new Ricemath_Energy_Basic.Generic_Uncertain (Real);
+
+   type Measured_Triple is array (1 .. 3) of U.Measured_Result (7);
+
+   function Gain_Split
+     (Phi_Int, Phi_Sol, Air_Fraction, A_M, A_T, H_W, H_Surface : U.Measured;
+      Corr                                                     :
+        U.Real_Array := U.No_Corr) return Measured_Triple;
 
 end Ricemath_Energy_Basic.Generic_Iso13790;
