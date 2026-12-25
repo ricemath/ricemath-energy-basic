@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check that the text a user reads has no internal planning words.
 
 Fails, with file and line, on:
@@ -40,7 +39,6 @@ PATTERNS = [
     ),
 ]
 
-SPEC_CITATION_KEYS = ("source", "via", "read", "locator", "note")
 SPEC_KEY = re.compile(r"^(\s*)(?:- )?(source|via|read|locator|note):")
 
 
@@ -61,8 +59,7 @@ def check_markdown(path: Path, rel: str) -> list[str]:
             continue
         if in_fence:
             continue
-        for reason in problems_in_line(line):
-            out.append(f"{rel}:{number}: {reason}: {line.strip()}")
+        out += [f"{rel}:{number}: {reason}: {line.strip()}" for reason in problems_in_line(line)]
     return out
 
 
@@ -88,10 +85,9 @@ def check_src(path: Path, rel: str) -> list[str]:
     out = []
     for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), start=1):
         stripped = line.lstrip()
-        if not (stripped.startswith("///") or stripped.startswith("//!")):
+        if not stripped.startswith(("///", "//!")):
             continue
-        for reason in problems_in_line(stripped):
-            out.append(f"{rel}:{number}: {reason}: {stripped.strip()}")
+        out += [f"{rel}:{number}: {reason}: {stripped.strip()}" for reason in problems_in_line(stripped)]
     return out
 
 

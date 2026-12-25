@@ -1,0 +1,2 @@
+- run start: fixing lint/bloat findings in tools/check_user_text.py (EXE001 shebang, PIE810/FURB102 startswith tuple, unused SPEC_CITATION_KEYS, FURB138 list comp). Plan: simplify, chmod +x.
+- self-test ok, repo check ok; removed shebang (EXE001), committing
