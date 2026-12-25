@@ -1,0 +1,127 @@
+package energybasic
+
+import (
+	"fmt"
+	"go/ast"
+	"go/parser"
+	"go/token"
+	"io/fs"
+	"os"
+	"regexp"
+	"strings"
+	"testing"
+)
+
+// capiGoNames maps each C function of capi/include/ricemath_energybasic.h (without the prefix) to its Go name.
+// The Go names differ from the C names where Go writes them in its own style (for example
+// iso13790_5r1c_step_cn is Iso13790FiveRoneCStepCn); the three ISO 13790 5R1C functions are present under these names.
+var capiGoNames = map[string]string{
+	"degree_day_regression": "DegreeDayRegression", "variable_base_fit": "VariableBaseFit",
+	"ach_from_decay_series": "AchFromDecaySeries", "degree_days_hitchin_months": "DegreeDaysHitchinMonths",
+	"two_node_steady": "TwoNodeSteady", "two_node_time_constants": "TwoNodeTimeConstants",
+	"two_node_step": "TwoNodeStep", "power_law_fit": "NewPowerLawFit",
+	"hdd_hourly": "HddHourly", "cdd_hourly": "CddHourly", "degree_day_sum": "DegreeDaySum",
+	"hdd_mean": "HddMean", "cdd_mean": "CddMean", "hdd_met_office": "HddMetOffice", "cdd_met_office": "CddMetOffice",
+	"hdd_single_sine": "HddSingleSine", "cdd_single_sine": "CddSingleSine",
+	"hdd_double_sine": "HddDoubleSine", "cdd_double_sine": "CddDoubleSine",
+	"cdd_single_sine_horizontal": "CddSingleSineHorizontal", "cdd_single_sine_vertical": "CddSingleSineVertical",
+	"cdd_double_sine_horizontal": "CddDoubleSineHorizontal", "cdd_double_sine_vertical": "CddDoubleSineVertical",
+	"hdd_monthly_erbs": "HddMonthlyErbs", "cdd_monthly_erbs": "CddMonthlyErbs",
+	"balance_point": "BalancePoint", "degree_day_energy": "DegreeDayEnergy", "ua_from_energy": "UaFromEnergy",
+	"rc1_time_constant": "Rc1TimeConstant", "rc1_steady": "Rc1Steady", "rc1_step": "Rc1Step",
+	"rc1_heat_for_setpoint": "Rc1HeatForSetpoint", "rc1_simulate": "Rc1Simulate", "rc1_heat_for_setpoints": "Rc1HeatForSetpoints",
+	"sherman_grimsrud_flow": "ShermanGrimsrudFlow", "enhanced_flow": "EnhancedFlow",
+	"air_changes_per_hour": "AirChangesPerHour", "stack_pressure": "StackPressure", "wind_pressure": "WindPressure",
+	"power_law_flow": "PowerLawFlow", "leakage_area": "LeakageArea", "superpose_flows": "SuperposeFlows",
+	"hdd_single_triangle": "HddSingleTriangle", "hdd_double_triangle": "HddDoubleTriangle",
+	"cdd_single_triangle": "CddSingleTriangle", "cdd_double_triangle": "CddDoubleTriangle",
+	"ach_from_decay": "AchFromDecay", "ach_from_constant_injection": "AchFromConstantInjection",
+	"hdd_monthly_hitchin": "HddMonthlyHitchin", "cdd_monthly_hitchin": "CddMonthlyHitchin",
+	"iso13790_5r1c_step_cn": "Iso13790FiveRoneCStepCn", "iso13790_5r1c_step_exact": "Iso13790FiveRoneCStepExact",
+	"iso13790_5r1c_demand_cn": "Iso13790FiveRoneCDemandCn", "iso13790_gain_split": "Iso13790GainSplit",
+	"rc_network_steady": "RcNetworkSteady", "rc_network_time_constants": "RcNetworkTimeConstants",
+	"rc_network_step_exact": "RcNetworkStepExact", "rc_network_step_cn": "RcNetworkStepCn",
+	"wind_speed_power_law": "WindSpeedPowerLaw", "wind_speed_log_law": "WindSpeedLogLaw",
+	"wind_speed_site": "WindSpeedSite", "wind_pressure_at_height": "WindPressureAtHeight",
+	"neutral_level": "NeutralLevel", "degree_days_from_bins": "DegreeDaysFromBins", "bin_energy": "BinEnergy",
+	"temperature_bins": "TemperatureBins", "stack_flows": "StackFlows", "two_node_simulate": "TwoNodeSimulate",
+}
+
+// capiExceptions lists the C functions that Go does not offer, each with its reason.
+var capiExceptions = map[string]string{
+	"error_kind": "Go reports errors as typed values (errors.go), so no integer error code needs a lookup function",
+}
+
+var capiFunctionPattern = regexp.MustCompile(`int32_t rm_energybasic_([a-z0-9_]+)\(`)
+
+// goTopLevelFuncs returns the names of the top-level functions of the non-test Go files of fsys.
+func goTopLevelFuncs(fsys fs.FS) (map[string]bool, error) {
+	files, err := fs.Glob(fsys, "*.go")
+	if err != nil {
+		return nil, err
+	}
+	names := map[string]bool{}
+	for _, name := range files {
+		if strings.HasSuffix(name, "_test.go") {
+			continue
+		}
+		data, err := fs.ReadFile(fsys, name)
+		if err != nil {
+			return nil, err
+		}
+		file, err := parser.ParseFile(token.NewFileSet(), name, data, parser.SkipObjectResolution)
+		if err != nil {
+			return nil, err
+		}
+		for _, decl := range file.Decls {
+			if fn, ok := decl.(*ast.FuncDecl); ok && fn.Recv == nil {
+				names[fn.Name.Name] = true
+			}
+		}
+	}
+	return names, nil
+}
+
+// capiMissing returns the C functions of header (not the _f32 forms) that have no Go function in have, with their Go names.
+func capiMissing(header string, have map[string]bool) ([]string, int) {
+	var missing []string
+	count := 0
+	for _, m := range capiFunctionPattern.FindAllStringSubmatch(header, -1) {
+		name := m[1]
+		if strings.HasSuffix(name, "_f32") {
+			continue
+		}
+		count++
+		if _, ok := capiExceptions[name]; ok {
+			continue
+		}
+		goName, ok := capiGoNames[name]
+		if !ok {
+			missing = append(missing, fmt.Sprintf("%s (no Go name in the coverage table)", name))
+		} else if !have[goName] {
+			missing = append(missing, fmt.Sprintf("%s (Go %s is not in go/)", name, goName))
+		}
+	}
+	return missing, count
+}
+
+func TestCapiHeaderFunctionsAreInGo(t *testing.T) {
+	header := string(repoFile(t, "capi/include/ricemath_energybasic.h"))
+	have, err := goTopLevelFuncs(os.DirFS("."))
+	require(t, err == nil, "%v", err)
+	missing, count := capiMissing(header, have)
+	require(t, count > 60, "found only %d C functions in the header", count)
+	require(t, len(missing) == 0, "C functions missing from go/: %s", strings.Join(missing, ", "))
+	for name := range capiGoNames {
+		require(t, strings.Contains(header, "rm_energybasic_"+name+"("), "table entry %s is not a C function", name)
+	}
+}
+
+func TestCapiCoverageNamesAMissingFunction(t *testing.T) {
+	header := string(repoFile(t, "capi/include/ricemath_energybasic.h"))
+	have, err := goTopLevelFuncs(os.DirFS("."))
+	require(t, err == nil, "%v", err)
+	delete(have, "Iso13790FiveRoneCDemandCn")
+	missing, _ := capiMissing(header, have)
+	require(t, len(missing) == 1 && strings.HasPrefix(missing[0], "iso13790_5r1c_demand_cn "), "missing: %v", missing)
+}
