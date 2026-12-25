@@ -42,7 +42,10 @@ fn fortran_program_passes() {
         .is_ok_and(|o| o.status.success());
     // gfortran is optional in the gate (it skips the Fortran build when it is missing).
     if !gfortran {
-        let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!("{}\n", format_args!("SKIP: gfortran is not installed")));
+        let _ = std::io::Write::write_fmt(
+            &mut std::io::stderr(),
+            format_args!("{}\n", format_args!("SKIP: gfortran is not installed")),
+        );
     }
     if !gfortran || !tool_present("bash", "--version") || !lib.exists() {
         return;

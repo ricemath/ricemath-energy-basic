@@ -178,7 +178,13 @@ fn each_example_runs_and_prints_the_text_block() {
         && build_errors.contains("not found")
         && std::env::var("RICEMATH_REPO_TESTS").as_deref() != Ok("1")
     {
-        let _ = std::io::Write::write_fmt(&mut std::io::stderr(), format_args!("{}\n", format_args!("SKIP: the linker of rustc is not installed")));
+        let _ = std::io::Write::write_fmt(
+            &mut std::io::stderr(),
+            format_args!(
+                "{}\n",
+                format_args!("SKIP: the linker of rustc is not installed")
+            ),
+        );
         let _ = std::fs::remove_dir_all(&dir);
         return;
     }
