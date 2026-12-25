@@ -20,7 +20,8 @@ LANGUAGES = (
     + BASE + "docs/c-api.md) | [R](" + BASE
     + "r/README.md) | [Perl](" + BASE
     + "docs/perl.md) | [Java](" + BASE + "java/README.md) | [Ada]("
-    + BASE + "docs/ada.md) | [Kotlin (under construction)](" + UC + "kotlin) | [Fortran (under "
+    + BASE + "docs/ada.md) | [COBOL](" + BASE + "cobol/README.md) | [Kotlin (under construction)]("
+    + UC + "kotlin) | [Fortran (under "
     "construction)](" + UC + "fortran) | [MATLAB and Octave](" + BASE
     + "docs/matlab.md) | [C# and .NET](" + BASE + "csharp/README.md) | [Excel](" + BASE
     + "docs/excel.md) | [PHP (under construction)](" + UC + "php) | [Swift (under construction)]("
@@ -41,7 +42,7 @@ BANNED = (
 )
 PAGES = (
     "README.md", "python/README.md", "wasm/js/README.md",
-    "go/README.md", "r/README.md", "java/README.md", "csharp/README.md",
+    "go/README.md", "r/README.md", "java/README.md", "csharp/README.md", "cobol/README.md",
     "docs/guide/numbers-with-an-uncertainty.md",
 )
 PAGE_GLOBS = ("docs/*.md", "docs/pages/*.md")

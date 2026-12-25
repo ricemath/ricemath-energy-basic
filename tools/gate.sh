@@ -38,7 +38,7 @@ QEMU_AARCH64=qemu-aarch64
 if ! command -v "$QEMU_AARCH64" >/dev/null 2>&1; then
   QEMU_AARCH64=qemu-aarch64-static
 fi
-for tool in c++ cargo cc clang-tidy cppcheck g++ gcc go gofumpt goimports golangci-lint \
+for tool in c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports golangci-lint \
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove R Rscript \
   python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier "$QEMU_AARCH64" aarch64-linux-gnu-gcc; do
   require_tool "$tool"
@@ -281,6 +281,12 @@ a='py''rm'; b='PY''RM'
 if git grep -n -I -P "${a}(?!ath)|${b}(?!ATH)" -- . ':!.git-msg' ':!docs/planning/'; then fail "old Python name prefix: rename to pyrmath"; fi
 step "Python lint v1"
 ruff check --config tools/lint/ruff-baseline.toml $(find tools tests -name '*.py' | sort)
+step "COBOL tests (cobc builds and runs cobol/test)"
+cobc --version | head -1 | grep -Eq 'GnuCOBOL\) ([3-9]|[1-9][0-9])\.' || fail "required cobc is not GnuCOBOL 3 or later"
+cargo build --offline --locked $J --release -p ricemath-energy-basic-capi
+bash cobol/test/run.sh
+bash cobol/test/run_uncertain.sh
+bash cobol/test/run_series.sh
 step "shell lint v1"
 for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 
@@ -490,6 +496,37 @@ if command -v maturin >/dev/null 2>&1; then
 else
   echo "SKIPPED: setuptools or wheel is not installed"
 fi
+
+step "Python: source package holds the Rust sources and no built library; install with no C library"
+python3 -I tools/gen_keep.py --check
+require_tool maturin
+{
+  SDIST_DIR="$PWD/target/sdist"
+  mkdir -p "$SDIST_DIR"
+  find "$SDIST_DIR" -name '*.tar.gz' -delete
+  bash tools/python/build_sdist.sh "$SDIST_DIR" >/dev/null
+  python3 -I - "$SDIST_DIR" <<'PYSDIST'
+import pathlib
+import sys
+import tarfile
+
+archives = sorted(pathlib.Path(sys.argv[1]).glob("*.tar.gz"))
+if len(archives) != 1:
+    sys.exit("gate: ERROR: expected one source package in " + sys.argv[1])
+with tarfile.open(archives[0]) as archive:
+    names = [member.name.split("/", 1)[1] for member in archive.getmembers() if "/" in member.name]
+for suffix in (".so", ".dylib", ".dll", ".a", ".lib", ".pyd"):
+    bad = [name for name in names if name.endswith(suffix)]
+    if bad:
+        sys.exit("gate: ERROR: the source package holds a built file: " + bad[0])
+for needed in ("LICENSE-MIT", "LICENSE-APACHE", "Cargo.lock", "python/pyo3/Cargo.lock",
+               "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs", "capi/src/lib.rs", "src/lib.rs"):
+    if needed not in names:
+        sys.exit("gate: ERROR: the source package lacks " + needed)
+PYSDIST
+  bash tools/python/sdist_install_check.sh "$SDIST_DIR" "$PWD/target/python/fixture_results.tsv"
+}
+cargo check --offline --locked --quiet --no-default-features --features free-threaded --manifest-path python/pyo3/Cargo.toml
 
 step "Python: pyo3 module build, clippy and tests (python/pyo3)"
 cargo clippy --offline --locked --quiet --all-targets --manifest-path python/pyo3/Cargo.toml -- -D warnings

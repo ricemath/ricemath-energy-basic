@@ -36,7 +36,10 @@ def test_cargo_manifest_pins_pyo3_abi3() -> None:
     assert manifest["lib"]["crate-type"] == ["cdylib"]
     pyo3 = manifest["dependencies"]["pyo3"]
     assert pyo3["version"].startswith("=")
-    assert set(pyo3["features"]) == {"abi3-py311", "extension-module"}
+    assert set(pyo3["features"]) == {"extension-module"}
+    assert manifest["features"]["default"] == ["abi3"]
+    assert manifest["features"]["abi3"] == ["pyo3/abi3-py311"]
+    assert manifest["features"]["free-threaded"] == []
     assert not any("numpy" in name for name in manifest["dependencies"])
 
 
