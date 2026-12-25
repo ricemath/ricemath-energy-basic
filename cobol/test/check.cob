@@ -35,6 +35,9 @@
        01 W-TOK PIC X(100).
        01 W-PTR PIC 9(9) COMP-5.
        01 W-N PIC 9(9) COMP-5.
+      * The IEEE bit pattern of nan, inf and -inf, read as a double.
+       01 W-BITS PIC S9(18) COMP-5.
+       01 W-FLOAT REDEFINES W-BITS COMP-2.
        01 W-VALS.
           05 W-VAL COMP-2 OCCURS 1000.
        01 A-TAB.
@@ -71,9 +74,15 @@
        01 EOF-FLAG PIC 9 VALUE 0.
        01 BAD-F COMP-2.
        01 TXT-PTR USAGE POINTER.
-       01 F32-A COMP-1.
-       01 F32-B COMP-1.
-       01 F32-C COMP-1.
+      * GnuCOBOL calls a STATIC entry without a prototype, so C promotes
+      * a COMP-1 argument to double. A C float is read from the low 32 bits
+      * of the first register, so each float goes in the low bits of a COMP-2.
+       01 F32-A-BITS PIC S9(18) COMP-5.
+       01 F32-A REDEFINES F32-A-BITS COMP-2.
+       01 F32-B-BITS PIC S9(18) COMP-5.
+       01 F32-B REDEFINES F32-B-BITS COMP-2.
+       01 F32-C-BITS PIC S9(18) COMP-5.
+       01 F32-C REDEFINES F32-C-BITS COMP-2.
        01 F32-R COMP-1.
        01 LINK-ZERO PIC S9(9) COMP-5 VALUE 0.
        01 SHOW-F PIC -9(9).9(9).
@@ -134,7 +143,7 @@
            END-PERFORM
            MOVE SPACES TO LIST-1 LIST-2
            MOVE 0 TO N1 N2
-           IF C-LIST(1:1) NOT = "-"
+           IF NOT (C-LIST(1:1) = "-" AND C-LIST(2:1) = SPACE)
                UNSTRING C-LIST DELIMITED BY "|" INTO LIST-1 LIST-2
                END-UNSTRING
                MOVE LIST-1 TO W-TEXT
@@ -203,7 +212,8 @@
                ADD 1 TO FAILED
                DISPLAY "FAIL: status " ST " for " FN-NAME
            ELSE
-               IF DIFF > TOL
+      * A signed zero equals zero: decimal arithmetic of COMP-2 keeps -0.
+               IF DIFF > TOL AND R-VAL NOT = EXPECT-O
                    ADD 1 TO FAILED
                    DISPLAY "FAIL: value " FN-NAME " "
                        R-VAL " " EXPECT-O
@@ -227,7 +237,19 @@
                    INTO W-TOK WITH POINTER W-PTR
                END-UNSTRING
                ADD 1 TO W-N
-               COMPUTE W-VAL(W-N) = FUNCTION NUMVAL-F(W-TOK)
+               EVALUATE TRUE
+               WHEN W-TOK(1:3) = "nan"
+                   MOVE 9221120237041090560 TO W-BITS
+                   MOVE W-FLOAT TO W-VAL(W-N)
+               WHEN W-TOK(1:3) = "inf"
+                   MOVE 9218868437227405312 TO W-BITS
+                   MOVE W-FLOAT TO W-VAL(W-N)
+               WHEN W-TOK(1:4) = "-inf"
+                   MOVE -4503599627370496 TO W-BITS
+                   MOVE W-FLOAT TO W-VAL(W-N)
+               WHEN OTHER
+                   COMPUTE W-VAL(W-N) = FUNCTION NUMVAL-F(W-TOK)
+               END-EVALUATE
            END-PERFORM.
 
        CALL-SPECIAL.
@@ -438,9 +460,10 @@
 
       * float is COMP-1.
        CHECK-F32.
-           MOVE 0 TO F32-A
-           MOVE 10 TO F32-B
-           MOVE 15 TO F32-C
+      * IEEE single bits of 0.0, 10.0 and 15.0.
+           MOVE 0 TO F32-A-BITS
+           MOVE 1092616192 TO F32-B-BITS
+           MOVE 1097859072 TO F32-C-BITS
            MOVE 0 TO F32-R
            CALL STATIC "rm_energybasic_hdd_mean_f32" USING
                BY VALUE F32-A F32-B F32-C
