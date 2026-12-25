@@ -1,6 +1,8 @@
 --  Pressure differences, wind profiles and the power-law flow of a leaky
 --  envelope. The error rules are those of src/power_law.rs.
 
+with Ricemath_Energy_Basic.Generic_Uncertain;
+
 generic
    type Real is digits <>;
 package Ricemath_Energy_Basic.Generic_Power_Law with
@@ -66,4 +68,24 @@ is
    --  (qs^(1/n)+qw^(1/n)+b*(qs*qw)^(1/(2n)))^n; units of the flows.
    --  Invalid_Input: q_stack, q_wind, n, b. No_Value: negative sum, overflow.
    function Superpose_Flows (Q_Stack, Q_Wind, N, B : Real) return Result;
+
+   --  Measured calls: the same names, one measured number for each input in
+   --  plain-call order, and an optional row-major correlation matrix. The
+   --  value is the bit-for-bit plain result.
+   package U is new Ricemath_Energy_Basic.Generic_Uncertain (Real);
+
+   function Stack_Pressure
+     (Rho_Out, G, Height, T_In, T_Out : U.Measured;
+      Corr                            : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
+
+   function Wind_Pressure
+     (Rho, Cp, Speed : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
+
+   function Wind_Speed_Power_Law
+     (Speed_Ref, Z_Ref, Z, Alpha : U.Measured;
+      Corr                       : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
+
 end Ricemath_Energy_Basic.Generic_Power_Law;

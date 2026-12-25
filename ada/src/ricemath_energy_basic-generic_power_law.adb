@@ -432,4 +432,98 @@ is
       end if;
       return Finish (E, H.Powf (Inner, N));
    end Superpose_Flows;
+   --  Measured calls. The nominal call is the plain call.
+
+   function Stack_Pressure
+     (Rho_Out, G, Height, T_In, T_Out : U.Measured;
+      Corr                            : U.Real_Array := U.No_Corr)
+      return U.Measured_Result
+   is
+      Plain : constant Result :=
+        Stack_Pressure
+          (Rho_Out.Value, G.Value, Height.Value, T_In.Value, T_Out.Value);
+      Gr    : U.Real_Array (1 .. 5) := [others => 0.0];
+   begin
+      if Plain.Error.Kind = Ok then
+         declare
+            F : constant Real := (T_In.Value - T_Out.Value) / T_In.Value;
+         begin
+            Gr :=
+              [G.Value * Height.Value * F,
+               Rho_Out.Value * Height.Value * F,
+               Rho_Out.Value * G.Value * F,
+               Rho_Out.Value * G.Value * Height.Value * T_Out.Value
+               / (T_In.Value * T_In.Value),
+               -Rho_Out.Value * G.Value * Height.Value / T_In.Value];
+         end;
+      end if;
+      return
+        U.Propagate
+          (Plain.Value, Plain.Error,
+           [Rho_Out.Value, G.Value, Height.Value, T_In.Value, T_Out.Value],
+           [Rho_Out.Std_Dev, G.Std_Dev, Height.Std_Dev, T_In.Std_Dev,
+            T_Out.Std_Dev],
+           Gr, Corr,
+           [U.Above_Zero, U.Above_Zero, U.Unbounded, U.Above_Zero,
+            U.Above_Zero],
+           [N_Rho_Out'Access, N_G'Access, N_Height'Access, N_T_In'Access,
+            N_T_Out'Access]);
+   end Stack_Pressure;
+
+   function Wind_Pressure
+     (Rho, Cp, Speed : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result
+   is
+      Plain : constant Result :=
+        Wind_Pressure (Rho.Value, Cp.Value, Speed.Value);
+      Gr    : U.Real_Array (1 .. 3) := [others => 0.0];
+   begin
+      if Plain.Error.Kind = Ok then
+         Gr :=
+           [0.5 * Cp.Value * Speed.Value * Speed.Value,
+            0.5 * Rho.Value * Speed.Value * Speed.Value,
+            Rho.Value * Cp.Value * Speed.Value];
+      end if;
+      return
+        U.Propagate
+          (Plain.Value, Plain.Error,
+           [Rho.Value, Cp.Value, Speed.Value],
+           [Rho.Std_Dev, Cp.Std_Dev, Speed.Std_Dev],
+           Gr, Corr, [U.Above_Zero, U.Unbounded, U.At_Least_Zero],
+           [N_Rho'Access, N_Cp'Access, N_Speed'Access]);
+   end Wind_Pressure;
+
+   function Wind_Speed_Power_Law
+     (Speed_Ref, Z_Ref, Z, Alpha : U.Measured;
+      Corr                       : U.Real_Array := U.No_Corr)
+      return U.Measured_Result
+   is
+      Plain : constant Result :=
+        Wind_Speed_Power_Law
+          (Speed_Ref.Value, Z_Ref.Value, Z.Value, Alpha.Value);
+      Gr    : U.Real_Array (1 .. 4) := [others => 0.0];
+   begin
+      if Plain.Error.Kind = Ok then
+         declare
+            P : constant Real := H.Powf (Z.Value / Z_Ref.Value, Alpha.Value);
+            W : constant Real := Speed_Ref.Value * P;
+         begin
+            Gr :=
+              [P,
+               -W * Alpha.Value / Z_Ref.Value,
+               W * Alpha.Value / Z.Value,
+               W * H.Ln (Z.Value / Z_Ref.Value)];
+         end;
+      end if;
+      return
+        U.Propagate
+          (Plain.Value, Plain.Error,
+           [Speed_Ref.Value, Z_Ref.Value, Z.Value, Alpha.Value],
+           [Speed_Ref.Std_Dev, Z_Ref.Std_Dev, Z.Std_Dev, Alpha.Std_Dev],
+           Gr, Corr,
+           [U.At_Least_Zero, U.Above_Zero, U.Above_Zero, U.At_Least_Zero],
+           [N_Speed_Ref'Access, N_Z_Ref'Access, N_Z'Access,
+            N_Alpha'Access]);
+   end Wind_Speed_Power_Law;
+
 end Ricemath_Energy_Basic.Generic_Power_Law;
