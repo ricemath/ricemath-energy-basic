@@ -30,8 +30,7 @@ def camel(name):
 
 def struct_cs(cname, single):
     base = cname.replace("rm_energybasic_", "")
-    if base.endswith("_f32"):
-        base = base[:-4]
+    base = base.removesuffix("_f32")
     return pascal(base) + ("F32" if single else "")
 
 
@@ -43,16 +42,16 @@ def parse_params(text):
             continue
         m = re.fullmatch(r"(const\s+)?(\w+)\s*(\*\s*)?(\w+)(?:\[(\d+)\])?", raw)
         const, typ, star, name, arr = m.groups()
-        out.append(dict(const=bool(const), type=typ, ptr=bool(star), name=name, arr=int(arr) if arr else 0))
+        out.append({"const": bool(const), "type": typ, "ptr": bool(star), "name": name, "arr": int(arr) if arr else 0})
     return out
 
 
 def build():
     funcs = []
-    for m in re.finditer(r"^(int32_t |const char \*)(rm_energybasic_\w+)\((.*)\);$", HEADER, re.M):
+    for m in re.finditer(r"^(int32_t |const char \*)(rm_energybasic_\w+)\((.*)\);$", HEADER, re.MULTILINE):
         ret, cname, body = m.groups()
         name = cname[len("rm_energybasic_"):]
-        funcs.append(dict(ret=ret, cname=cname, name=name, params=parse_params(body)))
+        funcs.append({"ret": ret, "cname": cname, "name": name, "params": parse_params(body)})
     return funcs
 
 
@@ -75,38 +74,38 @@ def model(f):
             continue
         if t == "size_t":
             if p["name"] == "steps":
-                pub.append(dict(kind="int", cs="int", name=n, c=p["name"]))
+                pub.append({"kind": "int", "cs": "int", "name": n, "c": p["name"]})
             continue
         if p["ptr"] or p["arr"]:
             if t.startswith("rm_energybasic_"):
                 sc = struct_cs(t, single)
                 if p["const"]:
-                    pub.append(dict(kind="struct", cs=sc, name=n, c=p["name"], cs_native=sc))
+                    pub.append({"kind": "struct", "cs": sc, "name": n, "c": p["name"], "cs_native": sc})
                 else:
-                    outs.append(dict(kind="struct", cs=sc, name=n, c=p["name"]))
+                    outs.append({"kind": "struct", "cs": sc, "name": n, "c": p["name"]})
                 continue
             nxt = ps[i + 1] if i + 1 < len(ps) else None
             has_len = nxt and nxt["type"] == "size_t" and (nxt["name"] == p["name"] + "_len" or nxt["name"] == "n")
             if p["const"]:
-                pub.append(dict(kind="span", cs="ReadOnlySpan<%s>" % elem, name=n, c=p["name"],
-                                fixed=p["arr"], has_len=bool(has_len), lenname=nxt["name"] if has_len else None))
+                pub.append({"kind": "span", "cs": f"ReadOnlySpan<{elem}>", "name": n, "c": p["name"],
+                                "fixed": p["arr"], "has_len": bool(has_len), "lenname": nxt["name"] if has_len else None})
             elif p["arr"] and not has_len:
-                outs.append(dict(kind="array", cs=elem + "[]", name=n, c=p["name"], size=p["arr"]))
+                outs.append({"kind": "array", "cs": elem + "[]", "name": n, "c": p["name"], "size": p["arr"]})
             elif has_len:
-                pub.append(dict(kind="outspan", cs="Span<%s>" % elem, name=n, c=p["name"], lenname=nxt["name"]))
+                pub.append({"kind": "outspan", "cs": f"Span<{elem}>", "name": n, "c": p["name"], "lenname": nxt["name"]})
             elif net and p["name"] == "out":
-                outs.append(dict(kind="array", cs=elem + "[]", name=n, c=p["name"], size=None))
+                outs.append({"kind": "array", "cs": elem + "[]", "name": n, "c": p["name"], "size": None})
             else:
-                outs.append(dict(kind="scalar", cs=elem, name=n, c=p["name"]))
+                outs.append({"kind": "scalar", "cs": elem, "name": n, "c": p["name"]})
+        elif t in ("double", "float"):
+            pub.append({"kind": "scalar", "cs": elem, "name": n, "c": p["name"]})
+        elif t == "int32_t" and p["name"] == "kind":
+            pub.append({"kind": "enum", "cs": "DegreeDayKind", "name": n, "c": p["name"]})
+        elif t == "int32_t" and p["name"] == "method":
+            pub.append({"kind": "enum", "cs": "DegreeDayMethod", "name": n, "c": p["name"]})
         else:
-            if t in ("double", "float"):
-                pub.append(dict(kind="scalar", cs=elem, name=n, c=p["name"]))
-            elif t == "int32_t" and p["name"] == "kind":
-                pub.append(dict(kind="enum", cs="DegreeDayKind", name=n, c=p["name"]))
-            elif t == "int32_t" and p["name"] == "method":
-                pub.append(dict(kind="enum", cs="DegreeDayMethod", name=n, c=p["name"]))
-            else:
-                raise SystemExit("unhandled parameter %s of %s" % (p, f["name"]))
+            msg = "unhandled parameter {} of {}".format(p, f["name"])
+            raise SystemExit(msg)
     # return type
     scal = [o for o in outs if o["kind"] == "scalar"]
     other = [o for o in outs if o["kind"] != "scalar"]
@@ -114,20 +113,18 @@ def model(f):
     if len(scal) > 1:
         rec = pascal(name) + "Result" + ("F32" if single else "")
         ret = rec
-    elif len(scal) == 1 and not other:
-        ret = elem
-    elif len(scal) == 1:
+    elif (len(scal) == 1 and not other) or len(scal) == 1:
         ret = elem
     elif other:
         ret = other[0]["cs"]
     else:
         ret = "void"
-    return dict(name=name, single=single, elem=elem, pub=pub, outs=outs, ret=ret, rec=rec, net=net, scal=scal,
-                other=other, cs_name=pascal(name))
+    return {"name": name, "single": single, "elem": elem, "pub": pub, "outs": outs, "ret": ret, "rec": rec, "net": net, "scal": scal,
+                "other": other, "cs_name": pascal(name)}
 
 
 def sig(mo):
-    return "%s %s(%s)" % (mo["ret"], mo["cs_name"], ", ".join("%s %s" % (p["cs"], p["name"]) for p in mo["pub"]))
+    return "{} {}({})".format(mo["ret"], mo["cs_name"], ", ".join("{} {}".format(p["cs"], p["name"]) for p in mo["pub"]))
 
 
 def native_decl(f, mo):
@@ -141,12 +138,12 @@ def native_decl(f, mo):
         elif t == "int32_t":
             parts.append("int " + camel(p["name"]))
         elif t.startswith("rm_energybasic_"):
-            parts.append("%s* %s" % (struct_cs(t, f["name"].endswith("_f32")), RENAME.get(p["name"], camel(p["name"]))))
+            parts.append("{}* {}".format(struct_cs(t, f["name"].endswith("_f32")), RENAME.get(p["name"], camel(p["name"]))))
         elif p["ptr"] or p["arr"]:
-            parts.append("%s* %s" % (t, RENAME.get(p["name"], camel(p["name"]))))
+            parts.append("{}* {}".format(t, RENAME.get(p["name"], camel(p["name"]))))
         else:
-            parts.append("%s %s" % (t, RENAME.get(p["name"], camel(p["name"]))))
-    return "internal static unsafe partial int %s(%s);" % (pascal(f["name"]), ", ".join(parts))
+            parts.append("{} {}".format(t, RENAME.get(p["name"], camel(p["name"]))))
+    return "internal static unsafe partial int {}({});".format(pascal(f["name"]), ", ".join(parts))
 
 
 def wrapper(f, mo):
@@ -164,37 +161,37 @@ def wrapper(f, mo):
             L.append('if (%s.Length < %d) throw new ArgumentException("%s needs %d values", nameof(%s));' % (p["name"], p["fixed"], p["name"], p["fixed"], p["name"]))
         elif p["kind"] == "span" and mo["net"] and not p["has_len"] and p["c"] != "capacitance":
             need = "n * n" if p["c"] == "g" else "n"
-            L.append('if (%s.Length < %s) throw new ArgumentException("%s needs %s values", nameof(%s));' % (p["name"], need, p["name"], need, p["name"]))
+            L.append('if ({}.Length < {}) throw new ArgumentException("{} needs {} values", nameof({}));'.format(p["name"], need, p["name"], need, p["name"]))
         elif p["kind"] == "span" and p["has_len"] and MULT.get(p["c"], 1) > 1:
             k = MULT[p["c"]]
             L.append('if (%s.Length %% %d != 0) throw new ArgumentException("%s holds groups of %d values", nameof(%s));' % (p["name"], k, p["name"], k, p["name"]))
         elif p["kind"] == "outspan" and name == "two_node_simulate":
-            L.append('if (%s.Length %% 2 != 0) throw new ArgumentException("output holds pairs", nameof(%s));' % (p["name"], p["name"]))
+            L.append('if ({}.Length % 2 != 0) throw new ArgumentException("output holds pairs", nameof({}));'.format(p["name"], p["name"]))
     if f["name"].startswith("variable_base_fit") or True:
         for p in ps:
             if p["name"] == "steps":
                 L.append("ArgumentOutOfRangeException.ThrowIfNegative(steps);")
     L.append("NativeDetail detail = default;")
     if any(p["kind"] in ("span", "outspan") for p in mo["pub"]) or any(o["kind"] == "array" for o in mo["outs"]):
-        L.append("%s dummy = 0;" % elem)
+        L.append(f"{elem} dummy = 0;")
     for o in mo["outs"]:
         if o["kind"] == "scalar":
-            L.append("%s %s = default;" % (elem, "r_" + o["c"]))
+            L.append("{} {} = default;".format(elem, "r_" + o["c"]))
         elif o["kind"] == "struct":
-            L.append("%s %s = default;" % (o["cs"], "r_" + o["c"]))
+            L.append("{} {} = default;".format(o["cs"], "r_" + o["c"]))
         elif o["kind"] == "array":
-            size = o["size"] if o["size"] else "n"
-            L.append("var r_%s = new %s[%s];" % (o["c"], elem, size))
+            size = o["size"] or "n"
+            L.append("var r_{} = new {}[{}];".format(o["c"], elem, size))
     for p in mo["pub"]:
         if p["kind"] == "struct":
-            L.append("%s s_%s = %s;" % (p["cs"], p["c"], p["name"]))
+            L.append("{} s_{} = {};".format(p["cs"], p["c"], p["name"]))
     L.append("int status;")
     for p in mo["pub"]:
         if p["kind"] in ("span", "outspan"):
-            L.append("fixed (%s* p_%s = %s)" % (elem, p["c"], p["name"]))
+            L.append("fixed ({}* p_{} = {})".format(elem, p["c"], p["name"]))
     for o in mo["outs"]:
         if o["kind"] == "array":
-            L.append("fixed (%s* p_%s = r_%s)" % (elem, o["c"], o["c"]))
+            L.append("fixed ({}* p_{} = r_{})".format(elem, o["c"], o["c"]))
     # call arguments
     call = []
     for i, p in enumerate(ps):
@@ -212,17 +209,18 @@ def wrapper(f, mo):
                 k = MULT.get(c[:-4], 1)
                 if q["kind"] == "outspan" and name == "two_node_simulate":
                     k = 2
-                call.append("(nuint)(%s.Length / %d)" % (q["name"], k) if k > 1 else "(nuint)%s.Length" % q["name"])
+                call.append("(nuint)(%s.Length / %d)" % (q["name"], k) if k > 1 else "(nuint){}.Length".format(q["name"]))
             elif c == "n":
-                q = [x for x in mo["pub"] if x["kind"] == "span"][0]
+                q = next(x for x in mo["pub"] if x["kind"] == "span")
                 prev = ps[i - 1]["name"]
                 q = pubmap[prev]
                 k = MULT.get(prev, 1)
-                call.append("(nuint)(%s.Length / %d)" % (q["name"], k) if k > 1 else "(nuint)%s.Length" % q["name"])
+                call.append("(nuint)(%s.Length / %d)" % (q["name"], k) if k > 1 else "(nuint){}.Length".format(q["name"]))
             else:
-                raise SystemExit("length %s of %s" % (c, f["name"]))
+                msg = "length {} of {}".format(c, f["name"])
+                raise SystemExit(msg)
         elif c in pubmap and pubmap[c]["kind"] in ("span", "outspan"):
-            call.append("(p_%s == null ? &dummy : p_%s)" % (c, c))
+            call.append(f"(p_{c} == null ? &dummy : p_{c})")
         elif c in pubmap and pubmap[c]["kind"] == "struct":
             call.append("&s_" + c)
         elif c in pubmap and pubmap[c]["kind"] == "enum":
@@ -230,16 +228,17 @@ def wrapper(f, mo):
         elif c in pubmap:
             call.append(pubmap[c]["name"])
         elif c in outmap and outmap[c]["kind"] == "array":
-            call.append("(p_%s == null ? &dummy : p_%s)" % (c, c))
+            call.append(f"(p_{c} == null ? &dummy : p_{c})")
         elif c in outmap:
             call.append("&r_" + c)
         else:
-            raise SystemExit("argument %s of %s" % (c, f["name"]))
-    L.append("    status = Native.%s(%s);" % (pascal(f["name"]), ", ".join(call)))
+            msg = "argument {} of {}".format(c, f["name"])
+            raise SystemExit(msg)
+    L.append("    status = Native.{}({});".format(pascal(f["name"]), ", ".join(call)))
     L.append("if (status != 0) throw EnergyBasicException.FromStatus(status, in detail);")
     scal = mo["scal"]
     if mo["rec"]:
-        L.append("return new %s(%s);" % (mo["rec"], ", ".join("r_" + o["c"] for o in scal)))
+        L.append("return new {}({});".format(mo["rec"], ", ".join("r_" + o["c"] for o in scal)))
     elif len(scal) == 1:
         L.append("return r_" + scal[0]["c"] + ";")
     elif mo["other"]:
@@ -248,19 +247,19 @@ def wrapper(f, mo):
 
 
 def main():
-    funcs = [f for f in build() if f["ret"] == "int32_t " and f["name"] not in ("error_kind",)]
+    funcs = [f for f in build() if f["ret"] == "int32_t " and f["name"] != "error_kind"]
     native, wrappers, records, sigs, dispatch = [], [], [], [], []
     seen_records = set()
     for f in funcs:
         mo = model(f)
         native.append(native_decl(f, mo))
         if mo["rec"]:
-            fields = ", ".join("%s %s" % (mo["elem"], pascal(o["c"].removesuffix("_out"))) for o in mo["scal"])
-            records.append("public readonly record struct %s(%s);" % (mo["rec"], fields))
+            fields = ", ".join("{} {}".format(mo["elem"], pascal(o["c"].removesuffix("_out"))) for o in mo["scal"])
+            records.append("public readonly record struct {}({});".format(mo["rec"], fields))
         w = wrapper(f, mo)
         body = "\n".join("        " + x for x in w)
-        wrappers.append("    public static unsafe %s\n    {\n%s\n    }\n" % (sig(mo), body))
-        sigs.append("%s\t%s" % (f["name"], sig(mo)))
+        wrappers.append(f"    public static unsafe {sig(mo)}\n    {{\n{body}\n    }}\n")
+        sigs.append("{}\t{}".format(f["name"], sig(mo)))
         # dispatcher
         d = []
         conv = []
@@ -270,9 +269,9 @@ def main():
             if p["kind"] == "scalar":
                 conv.append(("F(%s)" if mo["single"] else "D(%s)") % a)
             elif p["kind"] == "enum":
-                conv.append("(%s)I(%s)" % (p["cs"], a))
+                conv.append("({})I({})".format(p["cs"], a))
             elif p["kind"] == "int":
-                conv.append("I(%s)" % a)
+                conv.append(f"I({a})")
             elif p["kind"] == "span":
                 conv.append(("Fa(%s)" if mo["single"] else "Da(%s)") % a)
             elif p["kind"] == "outspan":
@@ -281,32 +280,32 @@ def main():
                 outlocals.append("o%d" % i)
             elif p["kind"] == "struct":
                 fields = STRUCTS["rm_energybasic_" + p["cs"].removesuffix("F32").lower() if False else None] if False else None
-                cname = [k for k in STRUCTS if struct_cs(k, mo["single"]) == p["cs"]][0]
+                cname = next(k for k in STRUCTS if struct_cs(k, mo["single"]) == p["cs"])
                 n = len(STRUCTS[cname])
                 vals = ", ".join(("(float)v%d[%d]" if mo["single"] else "v%d[%d]") % (i, j) for j in range(n))
                 d.append("var v%d = Da(%s);" % (i, a))
-                conv.append("new %s(%s)" % (p["cs"], vals))
-        call = "RiceMath.EnergyBasic.EnergyBasic.%s(%s)" % (mo["cs_name"], ", ".join(conv))
+                conv.append("new {}({})".format(p["cs"], vals))
+        call = "RiceMath.EnergyBasic.EnergyBasic.{}({})".format(mo["cs_name"], ", ".join(conv))
         if mo["ret"] == "void":
             d.append(call + ";")
         else:
-            d.append("Flatten(%s, o);" % call)
+            d.append(f"Flatten({call}, o);")
         for lo in outlocals:
-            d.append("Flatten(%s, o);" % lo)
+            d.append(f"Flatten({lo}, o);")
         key = ("f32:" if mo["single"] else "f64:") + mo["name"]
-        dispatch.append('            case "%s":\n                {\n%s\n                    break;\n                }' % (key, "\n".join("                    " + x for x in d)))
+        dispatch.append('            case "{}":\n                {{\n{}\n                    break;\n                }}'.format(key, "\n".join("                    " + x for x in d)))
     # record structs of the C header
     for cname, fields in STRUCTS.items():
         single = cname.endswith("_f32")
         cs = struct_cs(cname, single)
         elem = "float" if single else "double"
-        names = ", ".join("%s %s" % (elem, pascal(n)) for t, n in fields)
-        records.append("[StructLayout(LayoutKind.Sequential)]\npublic readonly record struct %s(%s);" % (cs, names))
+        names = ", ".join(f"{elem} {pascal(n)}" for t, n in fields)
+        records.append(f"[StructLayout(LayoutKind.Sequential)]\npublic readonly record struct {cs}({names});")
     Path("csharp/src/Native.g.cs").write_text(
         "// Generated by csharp/tools/gen_binding.py from capi/include/ricemath_energybasic.h. Do not edit by hand.\n"
         "using System.Runtime.InteropServices;\n\nnamespace RiceMath.EnergyBasic;\n\n"
         "internal static unsafe partial class Native\n{\n"
-        + "\n".join("    [LibraryImport(Loader.LibraryName, EntryPoint = \"rm_energybasic_%s\")]\n    %s\n" % (f["name"], native_decl(f, model(f))) for f in funcs)
+        + "\n".join('    [LibraryImport(Loader.LibraryName, EntryPoint = "rm_energybasic_{}")]\n    {}\n'.format(f["name"], native_decl(f, model(f))) for f in funcs)
         + "}\n", encoding="utf-8")
     Path("csharp/src/EnergyBasic.g.cs").write_text(
         "// Generated by csharp/tools/gen_binding.py from capi/include/ricemath_energybasic.h. Do not edit by hand.\n"
@@ -317,7 +316,7 @@ def main():
         "using RiceMath.EnergyBasic;\n\nnamespace EnergyBasic.Tests;\n\n"
         "internal static partial class Dispatch\n{\n"
         "    internal static void Call(string key, object[] a, List<double> o)\n    {\n        switch (key)\n        {\n"
-        + "\n".join(dispatch) + "\n            default:\n                throw new InvalidOperationException(\"no method for \" + key);\n        }\n    }\n}\n", encoding="utf-8")
+        + "\n".join(dispatch) + '\n            default:\n                throw new InvalidOperationException("no method for " + key);\n        }\n    }\n}\n', encoding="utf-8")
     Path("csharp/tools/functions.txt").write_text("\n".join(sigs) + "\n", encoding="utf-8")
 
 
