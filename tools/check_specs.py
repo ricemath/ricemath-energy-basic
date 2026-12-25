@@ -24,7 +24,25 @@ MODULES = [
     "power_law",
     "fit",
     "rc2",
+    "iso13790",
+    "rc_network",
 ]
+# Data files whose first column is the kind of the row, not the function name: the kind of
+# the rows of each function.
+KIND_FILES = {
+    "../data/iso13790.tsv": {
+        "iso13790_5r1c_demand_cn": "demand",
+        "iso13790_5r1c_step_cn": "cn",
+        "iso13790_5r1c_step_exact": "exact",
+        "iso13790_gain_split": "split",
+    },
+    "../data/rc_network.tsv": {
+        "rc_network_steady": "steady",
+        "rc_network_step_cn": "cn",
+        "rc_network_step_exact": "exact",
+        "rc_network_time_constants": "tau",
+    },
+}
 KEYS = [
     "name",
     "module",
@@ -80,6 +98,10 @@ def check_fixture(
     ks = keys_of(parts[0])
     if ks is None:
         return set(), [f"{where}: fixture file {parts[0]} missing"]
+    kinds = KIND_FILES.get(parts[0])
+    if kinds is not None:
+        wrong = [f"{where}: {f} has no rows in {parts[0]}" for f in listed if kinds.get(f) not in ks]
+        return set(), wrong
     if parts[1] != "all" and parts[1] not in ks:
         return set(), [f"{where}: fixture key {parts[1]} has no rows in {parts[0]}"]
     return ks, [f"{where}: {f} has no rows in {parts[0]}" for f in listed if f not in ks]
