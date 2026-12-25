@@ -1,6 +1,8 @@
 --  Infiltration flows and air change rates. Inputs and results use one
 --  consistent unit system; the error rules are those of src/infiltration.rs.
 
+with Ricemath_Energy_Basic.Generic_Uncertain;
+
 generic
    type Real is digits <>;
 package Ricemath_Energy_Basic.Generic_Infiltration with
@@ -37,4 +39,24 @@ is
    --  then conc must exceed c_out. No_Value: not finite.
    function Ach_From_Constant_Injection
      (Rate, Conc, C_Out, Volume : Real) return Result;
+
+   --  Measured calls: the same names, one measured number for each input in
+   --  plain-call order, and an optional row-major correlation matrix. The
+   --  value is the bit-for-bit plain result. The plain calls do not change.
+   --  Sherman_Grimsrud_Flow and Enhanced_Flow (seam at dt = 0) have no
+   --  measured form here yet.
+   package U is new Ricemath_Energy_Basic.Generic_Uncertain (Real);
+
+   function Air_Changes_Per_Hour
+     (Flow, Volume : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
+
+   function Ach_From_Decay
+     (C0, C1, C_Out, Dt : U.Measured; Corr : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
+
+   function Ach_From_Constant_Injection
+     (Rate, Conc, C_Out, Volume : U.Measured;
+      Corr                      : U.Real_Array := U.No_Corr)
+      return U.Measured_Result;
 end Ricemath_Energy_Basic.Generic_Infiltration;
