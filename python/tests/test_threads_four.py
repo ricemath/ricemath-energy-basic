@@ -61,5 +61,6 @@ def test_import_keeps_the_gil_state_off() -> None:
         "if before is False:\n"
         "    assert check() is False\n"
     )
-    done = subprocess.run([sys.executable, "-c", code], check=False, capture_output=True, text=True)
+    argv = [sys.executable, "-c", code]  # fixed text, no outside input
+    done = subprocess.run(argv, check=False, capture_output=True, text=True)  # noqa: S603
     assert done.returncode == 0, done.stderr
