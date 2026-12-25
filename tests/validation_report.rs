@@ -14,6 +14,14 @@ use ricemath_energy_basic::{
     stack_pressure, superpose_flows, two_node_steady, two_node_step, two_node_time_constants,
     ua_from_energy, wind_pressure,
 };
+use ricemath_energy_basic::iso13790::{
+    FiveRoneC, FiveRoneCInput, iso13790_5r1c_demand_cn, iso13790_5r1c_step_cn,
+    iso13790_5r1c_step_exact, iso13790_gain_split,
+};
+use ricemath_energy_basic::rc_network::{
+    RcNetwork, rc_network_steady, rc_network_step_cn, rc_network_step_exact,
+    rc_network_time_constants,
+};
 
 /// The number of functions in each fixture file.
 const FUNCTIONS: usize = 32;
@@ -198,9 +206,184 @@ fn entries<T: Float>(kind: &'static str) -> Vec<Entry> {
         .collect()
 }
 
+/// The functions whose reference rows are in `tests/data/*.tsv`, with their tolerance for `f64`
+/// and for `f32` (the same as in `tests/iso13790.rs` and `tests/rc_network.rs`). The old
+/// entries come first in the report and these follow them, so no old line changes.
+const DATA_FUNCTIONS: [(&str, f64, f64); 8] = [
+    ("iso13790_5r1c_demand_cn", 1e-12, 1e-4),
+    ("iso13790_5r1c_step_cn", 1e-12, 1e-4),
+    ("iso13790_5r1c_step_exact", 1e-12, 1e-4),
+    ("iso13790_gain_split", 1e-12, 1e-4),
+    ("rc_network_steady", 1e-11, 2e-3),
+    ("rc_network_step_cn", 1e-11, 2e-3),
+    ("rc_network_step_exact", 1e-11, 2e-3),
+    ("rc_network_time_constants", 1e-11, 2e-3),
+];
+
+fn fields<T: Float>(field: &str) -> Vec<T> {
+    field
+        .split(';')
+        .map(|v| T::from_f64(v.parse().expect("number")))
+        .collect()
+}
+
+/// Counts one row of a data file and compares each value: `|got - want| <= tol * scale`. The
+/// error is given in units of `eps * scale`, as in the fixture entries.
+fn compare<T: Float>(
+    report: &mut common::Report,
+    got: &[T],
+    want: &[T],
+    scale: impl Fn(f64) -> f64,
+    tol: f64,
+    line: &str,
+) {
+    assert_eq!(got.len(), want.len(), "{line}");
+    for (g, w) in got.iter().zip(want) {
+        let (g, w) = (g.to_f64(), w.to_f64());
+        let unit = T::EPSILON.to_f64() * scale(w);
+        let error = (g - w).abs();
+        assert!(error <= tol * scale(w), "{g} != {w}: {line}");
+        report.worst = report.worst.max(error / unit);
+    }
+}
+
+/// The rows of one kind in a data file (the header line `#` is skipped).
+fn data_rows(text: &'static str, kind: &'static str) -> impl Iterator<Item = &'static str> {
+    text.lines()
+        .filter(|l| !l.starts_with('#'))
+        .filter(move |l| l.split('\t').next() == Some(kind))
+}
+
+fn iso_report<T: Float>(name: &str, tol: f64) -> common::Report {
+    let kind = match name {
+        "iso13790_5r1c_demand_cn" => "demand",
+        "iso13790_5r1c_step_cn" => "cn",
+        "iso13790_5r1c_step_exact" => "exact",
+        _ => "split",
+    };
+    let mut report = common::Report::default();
+    for line in data_rows(include_str!("data/iso13790.tsv"), kind) {
+        let f: Vec<_> = line.split('\t').collect();
+        report.rows += 1;
+        if kind == "split" {
+            let a: Vec<T> = fields(f[2]);
+            let got = iso13790_gain_split(a[0], a[1], a[2], a[3], a[4], a[5], a[6]).expect(line);
+            let scale = |w: f64| w.abs().max(1.0);
+            compare(&mut report, &got, &fields::<T>(f[3]), scale, tol, line);
+            continue;
+        }
+        let b: Vec<T> = fields(f[1]);
+        let s: Vec<T> = fields(f[2]);
+        let want: Vec<T> = fields(f[3]);
+        let building = FiveRoneC {
+            h_ve: b[0],
+            h_is: b[1],
+            h_w: b[2],
+            h_ms: b[3],
+            h_em: b[4],
+            c_m: b[5],
+        };
+        let input = FiveRoneCInput {
+            t_sup: s[2],
+            t_ext: s[3],
+            phi_air: s[4],
+            phi_surface: s[5],
+            phi_mass: s[6],
+        };
+        if kind == "demand" {
+            let got = iso13790_5r1c_demand_cn(&building, s[0], s[1], &input, s[7]).expect(line);
+            // The power is a small difference of large terms: the scale is the conductance.
+            let fixed = (b[0].to_f64() + b[1].to_f64()) * 20.0;
+            compare(&mut report, &[got], &want, |_| fixed, tol, line);
+            continue;
+        }
+        let got = if kind == "cn" {
+            iso13790_5r1c_step_cn(&building, s[0], s[1], &input)
+        } else {
+            iso13790_5r1c_step_exact(&building, s[0], s[1], &input)
+        }
+        .expect(line);
+        let got = [got.mass_end, got.mass_mean, got.surface, got.air];
+        let scale = |w: f64| w.abs().max(1.0);
+        compare(&mut report, &got, &want, scale, tol, line);
+    }
+    report
+}
+
+fn network_row<T: Float, const N: usize>(
+    report: &mut common::Report,
+    kind: &str,
+    f: &[&str],
+    tol: f64,
+) {
+    let key: Vec<&str> = f[2].split('|').collect();
+    let g: Vec<T> = fields(key[2]);
+    let net = RcNetwork::<T, N> {
+        capacitance: core::array::from_fn(|i| fields::<T>(key[0])[i]),
+        g_out: core::array::from_fn(|i| fields::<T>(key[1])[i]),
+        g: core::array::from_fn(|i| core::array::from_fn(|j| g[i * N + j])),
+    };
+    let heat: [T; N] = core::array::from_fn(|i| fields::<T>(key[3])[i]);
+    let t_out = fields::<T>(key[4])[0];
+    let state: [T; N] = core::array::from_fn(|i| fields::<T>(key[5])[i]);
+    let dt = fields::<T>(key[6])[0];
+    let got = match kind {
+        "exact" => rc_network_step_exact(&net, dt, &state, t_out, &heat),
+        "cn" => rc_network_step_cn(&net, dt, &state, t_out, &heat),
+        "steady" => rc_network_steady(&net, t_out, &heat),
+        _ => rc_network_time_constants(&net),
+    }
+    .expect(f[2]);
+    compare(report, &got, &fields::<T>(f[3]), |w| w.abs().max(1.0), tol, f[2]);
+}
+
+fn network_report<T: Float>(name: &str, tol: f64) -> common::Report {
+    let kind = match name {
+        "rc_network_steady" => "steady",
+        "rc_network_step_cn" => "cn",
+        "rc_network_step_exact" => "exact",
+        _ => "tau",
+    };
+    let mut report = common::Report::default();
+    for line in data_rows(include_str!("data/rc_network.tsv"), kind) {
+        let f: Vec<_> = line.split('\t').collect();
+        report.rows += 1;
+        match f[2].split('|').next().expect("key").split(';').count() {
+            3 => network_row::<T, 3>(&mut report, kind, &f, tol),
+            4 => network_row::<T, 4>(&mut report, kind, &f, tol),
+            _ => network_row::<T, 5>(&mut report, kind, &f, tol),
+        }
+    }
+    report
+}
+
+/// The entries of the functions with reference rows in `tests/data/`.
+fn data_entries<T: Float>(kind: &'static str) -> Vec<Entry> {
+    let f64_type = T::MANTISSA_DIGITS == 53;
+    DATA_FUNCTIONS
+        .iter()
+        .map(|&(name, tol64, tol32)| {
+            let tol = if f64_type { tol64 } else { tol32 };
+            let report = if name.starts_with("iso13790") {
+                iso_report::<T>(name, tol)
+            } else {
+                network_report::<T>(name, tol)
+            };
+            Entry {
+                function: name.to_string(),
+                kind,
+                report,
+            }
+        })
+        .collect()
+}
+
+/// The fixture entries, then the data entries, of both types; old lines stay as they were.
 fn all_entries() -> Vec<Entry> {
     let mut all = entries::<f64>("f64");
     all.extend(entries::<f32>("f32"));
+    all.extend(data_entries::<f64>("f64"));
+    all.extend(data_entries::<f32>("f32"));
     all
 }
 
@@ -242,11 +425,19 @@ fn report_equals_the_committed_file() {
 #[test]
 fn worst_is_within_k_and_every_row_is_counted() {
     let all = all_entries();
-    assert_eq!(all.len(), 2 * FUNCTIONS);
+    assert_eq!(all.len(), 2 * (FUNCTIONS + DATA_FUNCTIONS.len()));
     for e in &all {
         let worst = e.report.worst;
+        // A data function is held to the tolerance of its own test, in units of eps.
+        let bound = DATA_FUNCTIONS.iter().find(|d| d.0 == e.function).map_or(K, |d| {
+            if e.kind == "f64" {
+                d.1 / f64::EPSILON
+            } else {
+                d.2 / f64::from(f32::EPSILON)
+            }
+        });
         assert!(
-            worst.is_finite() && worst <= K,
+            worst.is_finite() && worst <= bound,
             "{} {}: worst {worst}",
             e.function,
             e.kind
@@ -255,7 +446,7 @@ fn worst_is_within_k_and_every_row_is_counted() {
     for kind in ["f64", "f32"] {
         let rows: usize = all
             .iter()
-            .filter(|e| e.kind == kind)
+            .filter(|e| e.kind == kind && !DATA_FUNCTIONS.iter().any(|d| d.0 == e.function))
             .map(|e| e.report.rows)
             .sum();
         assert_eq!(rows, ROWS_PER_TYPE, "{kind}");
