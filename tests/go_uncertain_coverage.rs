@@ -137,7 +137,8 @@ fn a_removed_form_fails_and_is_named() -> Result<(), String> {
 // Scenario: An entry without a real reason fails the check
 #[test]
 fn an_entry_without_a_real_reason_fails() {
-    assert!(bad_reasons(REASONED).is_empty());
+    let real = bad_reasons(REASONED);
+    assert_eq!(real.len(), 0, "bad reasons: {real:?}");
     let bad = bad_reasons(&[("empty_one", ""), ("lazy_one", "Not written yet")]);
     assert_eq!(bad, ["empty_one", "lazy_one"]);
 }
