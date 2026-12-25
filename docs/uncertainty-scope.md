@@ -148,3 +148,7 @@ must be finite. Days, areas, heat capacities and conductances must be non-negati
 or positive as
 the function states; `n` is in (0, 1]; `t_max >= t_min`; `t_min_next <= t_max`;
 `upper > base`.
+
+## Ada coverage
+
+`tests/ada_uncertain_coverage.rs` (run by `tools/gate.sh`) checks that each function with a `_u` or `_propagate` form in the C header has a measured overload in `ada/src`. A function without one needs a reason in the test. Today the Ada forms cover `balance_point`, `degree_day_energy`, `ua_from_energy`, `air_changes_per_hour`, `ach_from_decay` and `ach_from_constant_injection`; the test names the other 36 functions as missing.
