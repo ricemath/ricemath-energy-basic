@@ -260,6 +260,7 @@ procedure Run_Tests is
       Uncertain_Tests.Correlation_And_Errors;
       Uncertain_Tests.Notes;
       Uncertain_Tests.Infiltration;
+      Uncertain_Tests.Infiltration_Edges;
       Uncertain_Tests.Plain_Literals;
    end Test_Uncertain;
 
