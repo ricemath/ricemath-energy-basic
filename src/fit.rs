@@ -29,8 +29,8 @@
 //! the fixtures), where the one-pass form `sum x^2 - (sum x)^2 / m` cancels. Fixture
 //! variants: `c`, `n`, `r2` (the field of the result).
 //!
-//! Row: `ENERGY-VARIABLE-BASE-REGRESSION`. Spec: `spec/variable_base.yaml`. The functions
-//! [`degree_day_regression`] and [`variable_base_fit`] fit energy against degree days at a
+//! The specification is in `spec/variable_base.yaml` and the tests are in `tests/variable_base.rs`.
+//! The functions [`degree_day_regression`] and [`variable_base_fit`] fit energy against degree days at a
 //! given base and search the base with the best fit (variable-base degree days). They are
 //! reached by their module path.
 
