@@ -62,5 +62,21 @@
 {"function": "rc1_heat_for_setpoint", "type": "f32", "rows": 54, "error_rows": 22, "x_rows": 0, "worst": 0.201},
 {"function": "two_node_steady", "type": "f32", "rows": 124, "error_rows": 28, "x_rows": 96, "worst": 0.169},
 {"function": "two_node_time_constants", "type": "f32", "rows": 31, "error_rows": 19, "x_rows": 12, "worst": 0.553},
-{"function": "two_node_step", "type": "f32", "rows": 277, "error_rows": 37, "x_rows": 240, "worst": 1.936}
+{"function": "two_node_step", "type": "f32", "rows": 277, "error_rows": 37, "x_rows": 240, "worst": 1.936},
+{"function": "iso13790_5r1c_demand_cn", "type": "f64", "rows": 20, "error_rows": 0, "x_rows": 0, "worst": 0.384},
+{"function": "iso13790_5r1c_step_cn", "type": "f64", "rows": 20, "error_rows": 0, "x_rows": 0, "worst": 3.341},
+{"function": "iso13790_5r1c_step_exact", "type": "f64", "rows": 20, "error_rows": 0, "x_rows": 0, "worst": 3.953},
+{"function": "iso13790_gain_split", "type": "f64", "rows": 2, "error_rows": 0, "x_rows": 0, "worst": 0.000},
+{"function": "rc_network_steady", "type": "f64", "rows": 3, "error_rows": 0, "x_rows": 0, "worst": 4.446},
+{"function": "rc_network_step_cn", "type": "f64", "rows": 4, "error_rows": 0, "x_rows": 0, "worst": 1.837},
+{"function": "rc_network_step_exact", "type": "f64", "rows": 4, "error_rows": 0, "x_rows": 0, "worst": 4.767},
+{"function": "rc_network_time_constants", "type": "f64", "rows": 3, "error_rows": 0, "x_rows": 0, "worst": 2.276},
+{"function": "iso13790_5r1c_demand_cn", "type": "f32", "rows": 20, "error_rows": 0, "x_rows": 0, "worst": 0.611},
+{"function": "iso13790_5r1c_step_cn", "type": "f32", "rows": 20, "error_rows": 0, "x_rows": 0, "worst": 2.473},
+{"function": "iso13790_5r1c_step_exact", "type": "f32", "rows": 20, "error_rows": 0, "x_rows": 0, "worst": 4.885},
+{"function": "iso13790_gain_split", "type": "f32", "rows": 2, "error_rows": 0, "x_rows": 0, "worst": 0.838},
+{"function": "rc_network_steady", "type": "f32", "rows": 3, "error_rows": 0, "x_rows": 0, "worst": 3.556},
+{"function": "rc_network_step_cn", "type": "f32", "rows": 4, "error_rows": 0, "x_rows": 0, "worst": 3.640},
+{"function": "rc_network_step_exact", "type": "f32", "rows": 4, "error_rows": 0, "x_rows": 0, "worst": 5.456},
+{"function": "rc_network_time_constants", "type": "f32", "rows": 3, "error_rows": 0, "x_rows": 0, "worst": 6.655}
 ]}

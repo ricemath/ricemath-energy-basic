@@ -1136,7 +1136,7 @@ A call that fails in the library throws an error. The identifier is `ricemath:en
 
 ## Accuracy
 
-The Rust library was compared with independent calculations: high-precision arithmetic (mpmath, 70 digits) and the scipy and numpy packages. The comparison used 2,286 test rows for each number type, 32 functions, in both `f64` and `f32`. The largest error is 3.389 for `f64` and 2.139 for `f32`. The unit is machine epsilon times the size of the test value. The allowed error is 16 in that unit.
+The Rust library was compared with independent calculations: high-precision arithmetic (mpmath, 70 digits) and the scipy and numpy packages. The comparison used 2,286 test rows for each number type, for the 32 functions of the first release, in both `f64` and `f32` (the report has 8 more functions with their own tolerances). For these 32 functions the largest error is 3.389 for `f64` and 2.139 for `f32`. The unit is machine epsilon times the size of the test value. The allowed error is 16 in that unit.
 
 The MATLAB and Octave functions return the same bits as the Rust functions. A test replays every Rust test result through the public MATLAB functions and compares the bits, the status code and the name of the wrong input. The largest difference between the MATLAB result and the Rust result is 0. This is not a test of MATLAB on other computers.
 

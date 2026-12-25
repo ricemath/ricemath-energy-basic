@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: rc_network
+module: rc_network
+status: implemented
+row: ENERGY-VALIDATION-REPORT-HAS-EVERY-FUNCTION
+functions: [rc_network_steady, rc_network_time_constants, rc_network_step_exact, rc_network_step_cn]
+signatures: |
+  pub fn rc_network_steady<T: Float, const N: usize>(net: &RcNetwork<T, N>, t_out: T, heat: &[T; N]) -> Result<[T; N], Error>
+  pub fn rc_network_time_constants<T: Float, const N: usize>(net: &RcNetwork<T, N>) -> Result<[T; N], Error>
+  pub fn rc_network_step_exact<T: Float, const N: usize>(net: &RcNetwork<T, N>, dt: T, state: &[T; N], t_out: T, heat: &[T; N]) -> Result<[T; N], Error>
+  pub fn rc_network_step_cn<T: Float, const N: usize>(net: &RcNetwork<T, N>, dt: T, state: &[T; N], t_out: T, heat: &[T; N]) -> Result<[T; N], Error>
+summary: "the thermal network of N nodes: steady temperatures, time constants, the exact step and the Crank-Nicolson step"
+fixture: ../data/rc_network.tsv all
+formula: "c_i dT_i/dt = g_out_i (t_out - T_i) + sum_j g_ij (T_j - T_i) + q_i; the exact step uses the eigenvalues of C^-1/2 K C^-1/2 by Jacobi rotations; the other functions use Gaussian elimination"
+range_note: "capacitances positive; g_out and g at least 0, g symmetric with a zero diagonal; dt at least 0; state, t_out and heat finite (else InvalidInput with the name); NoValue when a node has no path to the outside"
+citations:
+  - source: "linear algebra of a linear network (mathematics; no source text)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (Python package), documentation only"
+    locator: "route O only (tools/oracle/gen_x24.py); the source was not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath 60-digit values of tests/data/rc_network.tsv (14 rows: exact, cn, steady, tau); the tolerance of each test is in tests/rc_network.rs"
+    test: tests/rc_network.rs
+  - route: X
+    what: "no separate route X: two nodes are compared with the two-node functions of the library"
+    test: tests/rc_network.rs
+  - route: P
+    what: "two nodes equal the two-node model; a node with no path to the outside gives NoValue; bad inputs are named"
+    test: tests/rc_network.rs
+types: [f32, f64]

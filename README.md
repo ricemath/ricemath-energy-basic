@@ -1496,7 +1496,7 @@ for `no_std`. The library allocates nothing and uses `libm` for transcendental m
 
 ## Accuracy
 
-The [validation report](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/validation-report.json) covers 32 functions, each in `f64` and in `f32`.
+The [validation report](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/validation-report.json) covers 40 functions, each in `f64` and in `f32`.
 Each type has 2,286 test rows. 439 of the `f64` rows and 444 of the `f32` rows check that an error is given.
 
 - The tests compare each result with a calculation at 70 digits (and at 100 digits for some functions).

@@ -1,0 +1,33 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: iso13790
+module: iso13790
+status: implemented
+row: ENERGY-VALIDATION-REPORT-HAS-EVERY-FUNCTION
+functions: [iso13790_5r1c_step_cn, iso13790_5r1c_step_exact, iso13790_5r1c_demand_cn, iso13790_gain_split]
+signatures: |
+  pub fn iso13790_5r1c_step_cn<T: Float>(building: &FiveRoneC<T>, dt: T, mass: T, input: &FiveRoneCInput<T>) -> Result<FiveRoneCState<T>, Error>
+  pub fn iso13790_5r1c_step_exact<T: Float>(building: &FiveRoneC<T>, dt: T, mass: T, input: &FiveRoneCInput<T>) -> Result<FiveRoneCState<T>, Error>
+  pub fn iso13790_5r1c_demand_cn<T: Float>(building: &FiveRoneC<T>, dt: T, mass: T, input: &FiveRoneCInput<T>, set_air: T) -> Result<T, Error>
+  pub fn iso13790_gain_split<T: Float>(phi_int: T, phi_sol: T, air_fraction: T, a_m: T, a_t: T, h_w: T, h_surface: T) -> Result<[T; 3], Error>
+summary: "the 5R1C building model (air, surface and mass nodes): a Crank-Nicolson step, an exact step, the heat power that reaches a set air temperature, and the split of the gains between the nodes"
+fixture: ../data/iso13790.tsv all
+formula: "the air and surface nodes are eliminated; the mass node obeys c_m dtheta/dt = phi - g theta; the step is Crank-Nicolson or the exact exponential of this one equation; the coefficients of the standard are inputs"
+range_note: "h_ve, h_w, h_em at least 0; h_is, h_ms, c_m positive; dt at least 0; temperatures and gains finite (else InvalidInput with the name); NoValue on a non-finite result"
+citations:
+  - source: "ISO 13790:2008, simple hourly method (the node balances of the network)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (Python package), documentation only"
+    locator: "route O only (tools/oracle/gen_x24.py); the source was not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath 60-digit values of tests/data/iso13790.tsv (62 rows: cn, exact, demand, split); the tolerance of each test is in tests/iso13790.rs"
+    test: tests/iso13790.rs
+  - route: X
+    what: "no separate route X: the demand row is checked against the free step by the property test"
+    test: tests/iso13790.rs
+  - route: P
+    what: "the demand reaches the set point; a step of dt = 0 gives the state; bad inputs are named"
+    test: tests/iso13790.rs
+types: [f32, f64]
