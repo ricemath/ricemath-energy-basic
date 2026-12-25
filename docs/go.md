@@ -212,6 +212,55 @@ uncertain 20 +/- 0.04
 same value: true
 ```
 
+Each of these 42 functions has both forms in `go/` (the `float32` instance of each generic function is the `_f32` form). The example above shows a plain call and an uncertain call of `balance_point`; every other row follows the same pattern, with `Measured` inputs for `...U` and slices for `...Propagate`.
+
+| Function | Uncertainty forms |
+|---|---|
+| `ach_from_constant_injection` | `AchFromConstantInjectionU`, `AchFromConstantInjectionPropagate` |
+| `ach_from_decay` | `AchFromDecayU`, `AchFromDecayPropagate` |
+| `air_changes_per_hour` | `AirChangesPerHourU`, `AirChangesPerHourPropagate` |
+| `balance_point` | `BalancePointU`, `BalancePointPropagate` |
+| `cdd_double_sine` | `CddDoubleSineU`, `CddDoubleSinePropagate` |
+| `cdd_double_sine_horizontal` | `CddDoubleSineHorizontalU`, `CddDoubleSineHorizontalPropagate` |
+| `cdd_double_sine_vertical` | `CddDoubleSineVerticalU`, `CddDoubleSineVerticalPropagate` |
+| `cdd_double_triangle` | `CddDoubleTriangleU`, `CddDoubleTrianglePropagate` |
+| `cdd_mean` | `CddMeanU`, `CddMeanPropagate` |
+| `cdd_met_office` | `CddMetOfficeU`, `CddMetOfficePropagate` |
+| `cdd_monthly_erbs` | `CddMonthlyErbsU`, `CddMonthlyErbsPropagate` |
+| `cdd_monthly_hitchin` | `CddMonthlyHitchinU`, `CddMonthlyHitchinPropagate` |
+| `cdd_single_sine` | `CddSingleSineU`, `CddSingleSinePropagate` |
+| `cdd_single_sine_horizontal` | `CddSingleSineHorizontalU`, `CddSingleSineHorizontalPropagate` |
+| `cdd_single_sine_vertical` | `CddSingleSineVerticalU`, `CddSingleSineVerticalPropagate` |
+| `cdd_single_triangle` | `CddSingleTriangleU`, `CddSingleTrianglePropagate` |
+| `degree_day_energy` | `DegreeDayEnergyU`, `DegreeDayEnergyPropagate` |
+| `enhanced_flow` | `EnhancedFlowU`, `EnhancedFlowPropagate` |
+| `hdd_double_sine` | `HddDoubleSineU`, `HddDoubleSinePropagate` |
+| `hdd_double_triangle` | `HddDoubleTriangleU`, `HddDoubleTrianglePropagate` |
+| `hdd_mean` | `HddMeanU`, `HddMeanPropagate` |
+| `hdd_met_office` | `HddMetOfficeU`, `HddMetOfficePropagate` |
+| `hdd_monthly_erbs` | `HddMonthlyErbsU`, `HddMonthlyErbsPropagate` |
+| `hdd_monthly_hitchin` | `HddMonthlyHitchinU`, `HddMonthlyHitchinPropagate` |
+| `hdd_single_sine` | `HddSingleSineU`, `HddSingleSinePropagate` |
+| `hdd_single_triangle` | `HddSingleTriangleU`, `HddSingleTrianglePropagate` |
+| `iso13790_gain_split` | `Iso13790GainSplitU`, `Iso13790GainSplitPropagate` |
+| `leakage_area` | `LeakageAreaU`, `LeakageAreaPropagate` |
+| `power_law_flow` | `PowerLawFlowU`, `PowerLawFlowPropagate` |
+| `rc1_heat_for_setpoint` | `Rc1HeatForSetpointU`, `Rc1HeatForSetpointPropagate` |
+| `rc1_steady` | `Rc1SteadyU`, `Rc1SteadyPropagate` |
+| `rc1_step` | `Rc1StepU`, `Rc1StepPropagate` |
+| `rc1_time_constant` | `Rc1TimeConstantU`, `Rc1TimeConstantPropagate` |
+| `sherman_grimsrud_flow` | `ShermanGrimsrudFlowU`, `ShermanGrimsrudFlowPropagate` |
+| `stack_pressure` | `StackPressureU`, `StackPressurePropagate` |
+| `superpose_flows` | `SuperposeFlowsU`, `SuperposeFlowsPropagate` |
+| `ua_from_energy` | `UaFromEnergyU`, `UaFromEnergyPropagate` |
+| `wind_pressure` | `WindPressureU`, `WindPressurePropagate` |
+| `wind_pressure_at_height` | `WindPressureAtHeightU`, `WindPressureAtHeightPropagate` |
+| `wind_speed_log_law` | `WindSpeedLogLawU`, `WindSpeedLogLawPropagate` |
+| `wind_speed_power_law` | `WindSpeedPowerLawU`, `WindSpeedPowerLawPropagate` |
+| `wind_speed_site` | `WindSpeedSiteU`, `WindSpeedSitePropagate` |
+
+The gate test `tests/test_bdd_go_uncertain_coverage.py` reads the C header and fails, with the function names, when a function has no form in `go/`.
+
 A bad standard deviation returns `*BadStdDevError`, a bad correlation matrix returns `*BadCorrelationError`, and `errors.As` reads both. A warning (`near_limit: input`) appears in `Result.String` and the call error is nil. An output with no finite linear uncertainty has `NaN` for `StdDev` and the gradient, and `Err` is an `*UnavailableError`. The tests in `go/uncertain_parity_test.go` replay `tests/data/uncertain_reference.tsv` and the Rust diagnostics against these functions.
 
 ## cgo package

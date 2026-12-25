@@ -293,6 +293,9 @@ for f in $(find tools -name '*.sh' | sort); do bash -n "$f"; done
 step "Ada coverage: each uncertainty form of the C header has an Ada form or a reason"
 cargo test --offline --locked $J --test ada_uncertain_coverage
 
+step "Go coverage: each uncertainty form of the C header has a Go form or a reason"
+cargo test --offline --locked $J --test go_uncertain_coverage
+
 step "cargo test"
 cargo test --offline --locked $J --workspace
 
