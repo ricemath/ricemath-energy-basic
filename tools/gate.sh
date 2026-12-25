@@ -493,7 +493,8 @@ fi
 
 step "Python: source package holds the Rust sources and no built library; install with no C library"
 python3 -I tools/gen_keep.py --check
-if command -v maturin >/dev/null 2>&1; then
+require_tool maturin
+{
   SDIST_DIR="$PWD/target/sdist"
   mkdir -p "$SDIST_DIR"
   find "$SDIST_DIR" -name '*.tar.gz' -delete
@@ -518,9 +519,7 @@ for needed in ("LICENSE-MIT", "LICENSE-APACHE", "Cargo.lock", "python/pyo3/Cargo
         sys.exit("gate: ERROR: the source package lacks " + needed)
 PYSDIST
   bash tools/python/sdist_install_check.sh "$SDIST_DIR" "$PWD/target/python/fixture_results.tsv"
-else
-  echo "SKIPPED: maturin is not installed"
-fi
+}
 cargo check --offline --locked --quiet --no-default-features --features free-threaded --manifest-path python/pyo3/Cargo.toml
 
 step "Python: pyo3 module build, clippy and tests (python/pyo3)"
