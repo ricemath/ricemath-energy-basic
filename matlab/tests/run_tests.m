@@ -6,5 +6,10 @@ function failures = run_tests()
     for index = 1:numel(files)
         [passed, total] = test(fullfile(files(index).folder, files(index).name), 'quiet');
         failures = failures + total - passed;
+        if passed < total
+            printf('FAILED %s: %d of %d tests passed\n', files(index).name, passed, total);
+            % Rerun verbosely so the failing test name and message reach the log.
+            test(fullfile(files(index).folder, files(index).name), 'verbose');
+        end
     end
 end
