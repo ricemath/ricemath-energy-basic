@@ -1,6 +1,6 @@
 # ricemath-energy-basic
 
-**Languages:** [Rust](https://github.com/ricemath/ricemath-energy-basic/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-energy-basic/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-energy-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-energy-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-energy-basic/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-energy-basic/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/ada.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-energy-basic/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#vb)
+**Languages:** [Rust](https://github.com/ricemath/ricemath-energy-basic/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-energy-basic/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-energy-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-energy-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-energy-basic/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-energy-basic/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/ada.md) | [COBOL](https://github.com/ricemath/ricemath-energy-basic/blob/main/cobol/README.md) | [Kotlin (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#kotlin) | [Fortran (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#fortran) | [MATLAB and Octave](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-energy-basic/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/excel.md) | [PHP (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#php) | [Swift (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#swift) | [Visual Basic (under construction)](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/pages/under-construction.md#vb)
 
 ## In plain words
 
@@ -626,16 +626,58 @@ Nonnegative inputs and positive denominators warn at zero; concentration differe
 
 Nonnegative inputs and positive denominators warn at zero; concentration differences warn at zero and the enhanced exponent also warns at one. Flow formulas have a seam at zero temperature difference, and unavailable infinite or direction-dependent slopes at zero driving flow. There are no jumps.
 
+### rc_network_steady
+**In plain words:** Gives the steady temperature of each node in a network of up to 8 nodes, each with a heat store, joined by heat conductances, when heat flows have stayed constant for a long time.
+**Inputs:** `n` (number of nodes, 1 to 8), `capacitance` (J/K, one per node), `g_out` (W/K, node to outside, one per node), `g` (W/K, an n by n table in row order, symmetric, zero on the diagonal), `t_out` (outdoor temperature, deg C) and `heat` (W, one per node).
+**Result:** `out` holds the steady temperature of each node in deg C.
+**It fails when:** `n` is 0 or above 8, an input is not finite, a conductance or capacitance is negative, or no steady state exists (No Value).
+**Example:** Three nodes with `t_out` -5 and `heat` 500, 0 and 100 give 4.7203, 4.6737 and 4.4988 deg C (test: `rc_network.tsv`).
 
----
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+### rc_network_time_constants
+**In plain words:** Gives the time constants of the network: how fast each mode of the network settles.
+**Inputs:** `n`, `capacitance`, `g_out` and `g` as for `rc_network_steady`.
+**Result:** `out` holds `n` time constants in seconds, from the largest to the smallest.
+**It fails when:** Same as `rc_network_steady`.
+**Example:** The five-node network of the test file gives 6743816.34 s as its largest time constant (test: `rc_network.tsv`).
 
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-energy-basic/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-energy-basic/blob/main/LICENSE-APACHE), at your option.
+### rc_network_step_exact
+**In plain words:** Moves the node temperatures forward by one time step. The step is exact for constant inputs.
+**Inputs:** `n`, `capacitance`, `g_out`, `g`, `dt` (s, zero or more), `state` (node temperatures, deg C), `t_out` (deg C) and `heat` (W, one per node).
+**Result:** `out` holds the node temperatures after `dt`, in deg C.
+**It fails when:** `dt` is negative, or as for `rc_network_steady`.
+**Example:** The three-node network of the steady example, from 20, 15 and 10 deg C with `dt` 3600 s, gives 13.2963, 14.5609 and 10.1214 deg C (test: `rc_network.tsv`).
 
-<!-- user-page -->
+### rc_network_step_cn
+**In plain words:** The same step with the Crank-Nicolson method. It is stable for any step and a little less exact than the exact step.
+**Inputs:** The same as `rc_network_step_exact`.
+**Result:** `out` holds the node temperatures after `dt`, in deg C.
+**It fails when:** Same as `rc_network_step_exact`.
+**Example:** The same inputs give 10.0469, 14.7017 and 10.1210 deg C (test: `rc_network.tsv`).
 
-## New in the language folders
+### iso13790_5r1c_step_exact
+**In plain words:** Moves a building of the ISO 13790 5R1C model forward by one step. The step is exact for constant inputs.
+**Inputs:** `building` (a record of six numbers: `h_ve`, `h_is`, `h_w`, `h_ms`, `h_em` in W/K and `c_m` in J/K), `dt` (s), `mass` (the mass temperature at the start, deg C) and `input` (a record of five numbers: `t_sup` and `t_ext` in deg C, `phi_air`, `phi_surface` and `phi_mass` in W).
+**Result:** A record of four temperatures in deg C: `mass_end`, `mass_mean`, `surface` and `air`.
+**It fails when:** `dt` is negative, a conductance or the capacity is not positive, or an input is not finite.
+**Example:** The building of the test file with `dt` 3600 s, `mass` 20 deg C, `t_sup` -5, `t_ext` -5 and the gains 200, 300 and 250 W gives an air temperature of 17.5522 deg C (test: `iso13790.tsv`).
 
-The R and Perl folders now have `iso13790_5r1c_demand_cn`, `iso13790_5r1c_step_cn`, `iso13790_5r1c_step_exact`, `iso13790_gain_split`, `rc_network_steady`, `rc_network_step_cn`, `rc_network_step_exact` and `rc_network_time_constants`. The Excel add-in has the three 5R1C functions as `FIVE_R1C_STEP_CN`, `FIVE_R1C_STEP_EXACT` and `FIVE_R1C_DEMAND_CN`. The Excel XLL has 21 more range functions (see `docs/excel-xll.md`): the tracer series, bin, regression, Hitchin month, neutral level, stack flow, series, two-node, 5R1C and RC network functions. Some functions of the XLL list in the work text were already there in the XLL under the same name: the tracer, triangle, Hitchin month and wind functions.
+### iso13790_5r1c_step_cn
+**In plain words:** The same step with the Crank-Nicolson method.
+**Inputs:** The same as `iso13790_5r1c_step_exact`.
+**Result:** The same four temperatures. For the example of the exact step the air temperature is 17.5542 deg C.
+**It fails when:** Same as `iso13790_5r1c_step_exact`.
+**Example:** See the exact step (test: `iso13790.tsv`).
 
-Example (XLL, units in `docs/excel-xll.md`): `=ENERGYBASIC.DEGREE_DAYS_FROM_BINS({10;20},{24;24},18,0)` gives `8` temperature-days. Invalid input, for example a negative capacity in `ENERGYBASIC.RC_NETWORK_STEADY`, gives `#NUM!`.
+### iso13790_5r1c_demand_cn
+**In plain words:** Gives the heat power that keeps the air at a set temperature over one step.
+**Inputs:** The same as `iso13790_5r1c_step_exact`, and `set_air` (the wanted air temperature, deg C).
+**Result:** The power in W. A positive value is heating. A negative value is cooling.
+**It fails when:** Same as `iso13790_5r1c_step_exact`.
+**Example:** The example of the exact step with `set_air` 21 deg C gives 2284.33 W (test: `iso13790.tsv`).
+
+### iso13790_gain_split
+**In plain words:** Splits the internal and solar heat gains of a room into the three nodes of the ISO 13790 5R1C model: air, surface and mass.
+**Inputs:** `phi_int` and `phi_sol` (W), `air_fraction` (0 to 1, the part of the internal gain that goes to the air), `a_m` (effective mass area, m2), `a_t` (total surface area, m2, `a_m` at most `a_t`), `h_w` (W/K, 0 or more) and `h_surface` (W/(m2 K), more than 0). You give all seven as numbers. The library has no default for them.
+**Result:** `out` holds three numbers in W: air, surface and mass. A part `h_w / (h_surface * a_t)` of the rest goes to no node.
+**It fails when:** An input is not finite, `air_fraction` is outside 0 to 1, `a_m` or `a_t` is not positive, `a_m` is more than `a_t`, `h_w` is negative or `h_surface` is not positive. The call gives a status other than 0 and names the first bad input.
+**Example:** `phi_int` 1000, `phi_sol` 0, `air_fraction` 0.25, `a_m` 100, `a_t` 500, `h_w` 0 and `h_surface` 8 give 250, 600 and 150 W (test: `iso13790.tsv`, row `split`, run by `cobol/test/funcs.cob`).

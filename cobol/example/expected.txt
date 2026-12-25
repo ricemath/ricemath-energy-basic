@@ -1,0 +1,2 @@
+degree days:  0009.5000
+invalid input, status +0000000513
