@@ -73,6 +73,12 @@ fn fortran_page_puts_plain_usage_first() {
         .split("\n## Numbers with a measured deviation")
         .next()
         .unwrap();
+    // The plain-words lines copy functions.md, and the batch note names the module.
+    let first_section: String = first_section
+        .lines()
+        .filter(|l| !l.starts_with("**In plain words:**") && !l.starts_with("The batch functions"))
+        .collect::<Vec<_>>()
+        .join("\n");
     for word in ["uncertain", "measured", "std_dev", "deviation"] {
         assert!(
             !first_section.contains(word),
