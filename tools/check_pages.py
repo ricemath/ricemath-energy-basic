@@ -158,16 +158,20 @@ def run(root: Path) -> list[str]:
     return errors
 
 
-def one_case(page: str) -> list[str]:
+def one_case(page: str, rel: str = "README.md") -> list[str]:
     """Run the check on a small repository with one page README.md. Return its faults."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         (root / "src").mkdir()
         (root / "docs/pages").mkdir(parents=True)
         (root / "src/lib.rs").write_text("pub use m::{alpha_fn, beta_fn, Thing};\n", "utf-8")
-        both = f"### alpha_fn\n{PLAIN} Does alpha.\n\n### beta_fn\n{PLAIN} Does beta.\n"
+        both = (
+            f"### alpha_fn\n{PLAIN} Does alpha.\n\n### beta_fn\n{PLAIN} Does beta.\n\n"
+            f"### gamma_fn\n{PLAIN} Does gamma.\n"
+        )
         (root / "docs/pages/functions.md").write_text(both, "utf-8")
-        (root / "README.md").write_text(page, "utf-8")
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text(page, "utf-8")
         return run(root)
 
 
@@ -190,7 +194,17 @@ def self_test() -> int:
         "missing release notes": (ok.replace("## Release notes", "## Other"), "Release notes"),
         "unlisted function": (ok.replace("Not in this language: beta_fn", ""), "beta_fn"),
     }
+    strict_ok = ok.replace("beta_fn", "beta_fn, gamma_fn")
     bad = 0
+    strict = {
+        "strict page leaves out a function that is not exported": (ok, "gamma_fn"),
+        "strict page lists every function": (strict_ok, ""),
+    }
+    for label, (page, want) in strict.items():
+        errors = [e for e in one_case(page, "go/README.md") if e.startswith("go/README.md")]
+        passed = any(want in e for e in errors) if want else not errors
+        print(("ok   " if passed else "FAIL ") + label + ("" if passed else f": {errors}"))
+        bad += not passed
     for label, (page, want) in cases.items():
         errors = [e for e in one_case(page) if e.startswith("README.md")]
         passed = any(want in e for e in errors) if want else not errors
