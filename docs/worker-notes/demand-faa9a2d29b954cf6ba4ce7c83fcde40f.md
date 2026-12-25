@@ -11,3 +11,4 @@ Plan: fix gate failures (xll udf_u_list.h generator diff, excel functions.json v
 - 2026-12-25T04:13:58Z launcher: no commit for 60 s; 635 s elapsed. Files changed so far: docs/worker-notes/demand-faa9a2d29b954cf6ba4ce7c83fcde40f.md.
 - 2026-12-25T04:14:59Z launcher: no commit for 60 s; 696 s elapsed. Files changed so far: docs/worker-notes/demand-faa9a2d29b954cf6ba4ce7c83fcde40f.md.
 - 2026-12-25T04:15:59Z launcher: no commit for 60 s; 757 s elapsed. Files changed so far: docs/worker-notes/demand-faa9a2d29b954cf6ba4ce7c83fcde40f.md.
+- 2026-12-25T04:17:00Z launcher: no commit for 60 s; 817 s elapsed. Files changed so far: docs/worker-notes/demand-faa9a2d29b954cf6ba4ce7c83fcde40f.md.
