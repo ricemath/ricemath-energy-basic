@@ -58,7 +58,7 @@ __all__ = [  # pyright: ignore[reportUnsupportedDunderAll]
     "TwoNode",
 ] + [name + suffix for name in GENERAL for suffix in ("", "_f32")]
 __all__ += [name + suffix for name, _ in _scalar.SCALARS for suffix in ("", "_f32")]
-__all__ += list(_whole_task.NAMES)  # pyright: ignore[reportUnsupportedDunderAll]
+__all__.extend(_whole_task.NAMES)
 __all__ += [f[0] + suffix for f in _building.FUNCTIONS for suffix in ("", "_f32")]
 __version__ = LIB.rm_energybasic_version().decode()
 if BACKEND == "ctypes":

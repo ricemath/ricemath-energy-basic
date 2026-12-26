@@ -11,6 +11,7 @@ from pathlib import Path
 from types import ModuleType
 
 import pytest
+from test_whole_task import BOILER, PUMP
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pyo3" / "tests"))
 from test_package_layout import built
@@ -126,6 +127,30 @@ def test_general_results_equal_bits(native: ModuleType) -> None:
     # The ctypes dataclass network is accepted by pyo3 too.
     a = native.two_node_steady(ctypes_layer.TwoNode(*NET), 5.0, 1000.0, 200.0)
     assert a == native.two_node_steady(native.TwoNode(*NET), 5.0, 1000.0, 200.0)
+
+
+@pytest.mark.parametrize("inputs", [BOILER, PUMP], ids=["boiler", "heat_pump"])
+@pytest.mark.parametrize("suffix", ["", "_f32"], ids=["f64", "f32"])
+def test_heating_records_equal_bits(native: ModuleType, inputs: dict, suffix: str) -> None:
+    """Given either worked example, both Python backends return identical record bits."""
+    single = suffix == "_f32"
+    want = getattr(ctypes_layer, "heating_energy_year" + suffix)(**inputs)
+    have = getattr(native, "heating_energy_year" + suffix)(**inputs)
+    for field in ctypes_layer.HeatingYear.__dataclass_fields__:
+        expected, actual = getattr(want, field), getattr(have, field)
+        if isinstance(expected, tuple):
+            assert tuple(bits(x, single=single) for x in actual) == tuple(
+                bits(x, single=single) for x in expected
+            ), field
+        else:
+            assert bits(actual, single=single) == bits(expected, single=single), field
+    args = (want.degree_days_year, inputs["ua"], inputs["efficiency"])
+    pair_want = getattr(ctypes_layer, "heating_energy_from_degree_days" + suffix)(*args)
+    pair_have = getattr(native, "heating_energy_from_degree_days" + suffix)(*args)
+    for field in ("heat_kwh", "energy_kwh"):
+        assert bits(getattr(pair_have, field), single=single) == bits(
+            getattr(pair_want, field), single=single
+        ), field
 
 
 def bad_cases() -> list[tuple[str, tuple]]:
