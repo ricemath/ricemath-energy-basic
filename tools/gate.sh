@@ -263,17 +263,43 @@ run = subprocess.run(
     ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
     capture_output=True, text=True, check=False,
 )
+staged = False
 if run.returncode != 0:
-    fail(f"cargo package failed (exit {run.returncode}): {run.stderr.strip()}")
-crates = glob.glob(str(repo / "target" / "package" / f"{CRATE}-*.crate"))
+    # While a dependency of the [patch.crates-io] table is not yet on crates.io, cargo package cannot
+    # resolve it offline. Then the package folder is built from the file list of cargo package --list
+    # (the same files), and the patch path points to the checked copy in this repository.
+    if "failed to select a version for the requirement `ricemath-core" not in run.stderr:
+        fail(f"cargo package failed (exit {run.returncode}): {run.stderr.strip()}")
+    staged = True
+    listing = subprocess.run(
+        ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+        capture_output=True, text=True, check=False,
+    )
+    if listing.returncode != 0:
+        fail(f"cargo package --list failed (exit {listing.returncode}): {listing.stderr.strip()}")
+    crates = ["staged"]
+else:
+    crates = glob.glob(str(repo / "target" / "package" / f"{CRATE}-*.crate"))
 if len(crates) != 1:
     fail(f"expected exactly one .crate file, found {len(crates)}")
 work = pathlib.Path(tempfile.mkdtemp(prefix="package-test-"))
 try:
     unpacked = work / "unpacked"
     unpacked.mkdir()
-    with tarfile.open(crates[0], "r:gz") as tar:
-        tar.extractall(unpacked, filter="data") if hasattr(tarfile, "data_filter") else tar.extractall(unpacked)
+    if staged:
+        version = re.search(r'^version\s*=\s*"([^"]+)"', (repo / "Cargo.toml").read_text(), re.M).group(1)
+        root = unpacked / f"{CRATE}-{version}"
+        for name in listing.stdout.split():
+            if name in ("Cargo.toml.orig", "Cargo.lock") or not (repo / name).is_file():
+                continue
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(repo / name, root / name)
+        manifest = (root / "Cargo.toml").read_text().replace(
+            '"vendor/generated/num-core"', f'"{repo / "vendor" / "generated" / "num-core"}"')
+        (root / "Cargo.toml").write_text(manifest)
+    else:
+        with tarfile.open(crates[0], "r:gz") as tar:
+            tar.extractall(unpacked, filter="data") if hasattr(tarfile, "data_filter") else tar.extractall(unpacked)
     roots = [p for p in unpacked.iterdir() if p.is_dir() and p.name.startswith(CRATE + "-")]
     if len(roots) != 1:
         fail("the .crate file has no single package folder")
