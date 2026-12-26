@@ -13,15 +13,14 @@ fn e(v: f64) -> Measured<f64> {
 /// Fixed-seed generator for the Monte Carlo checks (xorshift64*, normal by Box-Muller).
 struct Rng(u64);
 impl Rng {
-    #[expect(
-        clippy::cast_precision_loss,
-        reason = "the shifted value has 53 bits, exact in f64"
-    )]
     fn unit(&mut self) -> f64 {
         self.0 ^= self.0 >> 12;
         self.0 ^= self.0 << 25;
         self.0 ^= self.0 >> 27;
-        ((self.0.wrapping_mul(0x2545_F491_4F6C_DD1D) >> 11) as f64 + 0.5) / 9_007_199_254_740_992.0
+        let bits = self.0.wrapping_mul(0x2545_F491_4F6C_DD1D) >> 11;
+        let high = f64::from(u32::try_from(bits >> 32).unwrap_or(0));
+        let low = f64::from(u32::try_from(bits & 0xFFFF_FFFF).unwrap_or(0));
+        (high * 4_294_967_296.0 + low + 0.5) / 9_007_199_254_740_992.0
     }
     fn normal(&mut self) -> f64 {
         (-2.0 * self.unit().ln()).sqrt() * (core::f64::consts::TAU * self.unit()).cos()

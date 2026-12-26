@@ -112,25 +112,22 @@ fn tracer_plain_bits() -> TestResult {
     );
     Ok(())
 }
-#[test]
-#[expect(
-    clippy::too_many_lines,
-    reason = "one replay loop over every reference row"
-)]
-fn reference_derivatives_and_deviations() -> TestResult {
-    for line in include_str!("data/uncertain_reference.tsv")
-        .lines()
-        .filter(|line| !line.starts_with('#'))
-    {
-        let mut fields = line.split('\t');
-        let name = fields.next().ok_or("name")?;
-        let parse = |text: &str| -> Result<Vec<f64>, core::num::ParseFloatError> {
-            text.split(',').map(str::parse).collect()
-        };
-        let values = parse(fields.next().ok_or("values")?)?;
-        let u = parse(fields.next().ok_or("std_dev")?)?;
-        let expected = parse(fields.next().ok_or("gradient")?)?;
-        let deviation: f64 = fields.next().ok_or("deviation")?.parse()?;
+fn gain_split(
+    values: Vec<f64>,
+    u: Vec<f64>,
+    k: usize,
+) -> Result<(Vec<f64>, f64), Box<dyn core::error::Error>> {
+    let p = iso13790::iso13790_gain_split_propagate(
+        values.try_into().map_err(|_| "values length")?,
+        u.try_into().map_err(|_| "std_dev length")?,
+        None,
+    )?;
+    let p = p.get(k).ok_or("output index")?;
+    Ok((p.gradient.to_vec(), p.output.std_dev))
+}
+type Replayed = Result<(Vec<f64>, f64), Box<dyn core::error::Error>>;
+fn replay_row(name: &str, values: Vec<f64>, u: Vec<f64>) -> Replayed {
+    Ok({
         macro_rules! replay {
             ($f:path) => {{
                 let p = $f(
@@ -141,7 +138,7 @@ fn reference_derivatives_and_deviations() -> TestResult {
                 (p.gradient.to_vec(), p.output.std_dev)
             }};
         }
-        let (gradient, std_dev) = match name {
+        match name {
             "balance_point" => replay!(balance::balance_point_propagate),
             "degree_day_energy" => replay!(balance::degree_day_energy_propagate),
             "ua_from_energy" => replay!(balance::ua_from_energy_propagate),
@@ -185,35 +182,29 @@ fn reference_derivatives_and_deviations() -> TestResult {
             "cdd_single_sine_vertical" => replay!(sine::cdd_single_sine_vertical_propagate),
             "cdd_double_sine_horizontal" => replay!(sine::cdd_double_sine_horizontal_propagate),
             "cdd_double_sine_vertical" => replay!(sine::cdd_double_sine_vertical_propagate),
-            "iso13790_gain_split_air" => {
-                let p = iso13790::iso13790_gain_split_propagate(
-                    values.try_into().map_err(|_| "values length")?,
-                    u.try_into().map_err(|_| "std_dev length")?,
-                    None,
-                )?;
-                let p = p[0];
-                (p.gradient.to_vec(), p.output.std_dev)
-            }
-            "iso13790_gain_split_surface" => {
-                let p = iso13790::iso13790_gain_split_propagate(
-                    values.try_into().map_err(|_| "values length")?,
-                    u.try_into().map_err(|_| "std_dev length")?,
-                    None,
-                )?;
-                let p = p[1];
-                (p.gradient.to_vec(), p.output.std_dev)
-            }
-            "iso13790_gain_split_mass" => {
-                let p = iso13790::iso13790_gain_split_propagate(
-                    values.try_into().map_err(|_| "values length")?,
-                    u.try_into().map_err(|_| "std_dev length")?,
-                    None,
-                )?;
-                let p = p[2];
-                (p.gradient.to_vec(), p.output.std_dev)
-            }
+            "iso13790_gain_split_air" => gain_split(values, u, 0)?,
+            "iso13790_gain_split_surface" => gain_split(values, u, 1)?,
+            "iso13790_gain_split_mass" => gain_split(values, u, 2)?,
             _ => return Err("unknown function".into()),
+        }
+    })
+}
+#[test]
+fn reference_derivatives_and_deviations() -> TestResult {
+    for line in include_str!("data/uncertain_reference.tsv")
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+    {
+        let mut fields = line.split('\t');
+        let name = fields.next().ok_or("name")?;
+        let parse = |text: &str| -> Result<Vec<f64>, core::num::ParseFloatError> {
+            text.split(',').map(str::parse).collect()
         };
+        let values = parse(fields.next().ok_or("values")?)?;
+        let u = parse(fields.next().ok_or("std_dev")?)?;
+        let expected = parse(fields.next().ok_or("gradient")?)?;
+        let deviation: f64 = fields.next().ok_or("deviation")?.parse()?;
+        let (gradient, std_dev) = replay_row(name, values, u)?;
         for (g, wanted) in gradient.into_iter().zip(expected) {
             close(g, wanted);
         }
