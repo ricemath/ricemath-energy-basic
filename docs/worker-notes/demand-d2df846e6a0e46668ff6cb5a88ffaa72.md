@@ -1,2 +1,3 @@
 Plan: add src/whole_task.rs wrapping balance_point/hdd_monthly_erbs/degree_day_energy; tests, docs, spec, bibliography, scope generator.
 Read balance/monthly/generators; next write src/whole_task.rs + tests
+whole_task.rs written, builds; next tests/whole_task.rs then docs/spec/bib/scope gen

@@ -65,6 +65,7 @@ pub mod rc_network;
 pub mod series;
 pub mod sine;
 pub mod uncertain;
+pub mod whole_task;
 
 pub use batch::ua_from_energy_batch;
 pub use batch::{BatchError, batch_kernel};
