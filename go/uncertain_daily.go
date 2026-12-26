@@ -82,7 +82,6 @@ func dailyRun[T Float](kind int, values, std []T, corr [][]T, full bool) (Result
 	return Result[T]{Value: value, StdDev: T(sd), Gradient: grad, Warning: warning}, nil
 }
 
-//nolint:gocyclo,funlen // one branch per daily kind, mirrors the Rust core
 func dailyHalf(kind int, point []float64, loIndex int, double bool, u []float64, l [][]float64, full bool) ([][]float64, *Warning, error) {
 	lo, hi, base := point[0], point[1], point[2]
 	width := hi - lo
@@ -112,47 +111,11 @@ func dailyHalf(kind int, point []float64, loIndex int, double bool, u []float64,
 	if !isMean && width <= 2*widthU && math.Abs(base-mean) <= 2*meanU && (full || widthU > 0 || meanU > 0) {
 		return nil, nil, &UnavailableError{Reason: "t_min, t_max and base have direction-dependent slopes at a collapsed day"}
 	}
-	var seams [3]float64
-	switch {
-	case isMean:
-		seams = [3]float64{mean, mean, mean}
-	case kind >= 6:
-		seams = [3]float64{lo, mean, hi}
-	default:
-		seams = [3]float64{lo, hi, hi}
+	reach, hit := dailyReach(kind, [3]float64{lo, mean, hi}, base, decision, u, l)
+	if hit {
+		warning = nearLimit("base")
 	}
-	var reach [3]bool
-	for j, seam := range seams {
-		var s0, s1 float64
-		switch {
-		case isMean || (kind >= 6 && j == 1):
-			s0, s1 = -0.5, -0.5
-		case j == 0:
-			s0, s1 = -1, 0
-		default:
-			s0, s1 = 0, -1
-		}
-		du := deviation(decision(s0, s1), u, l)
-		reach[j] = du > 0 && math.Abs(base-seam) <= 2*du
-		if reach[j] {
-			warning = nearLimit("base")
-		}
-	}
-	nominal := 1
-	switch {
-	case isMean:
-		if base >= mean {
-			nominal = 1
-		} else {
-			nominal = 0
-		}
-	case base <= lo:
-		nominal = 0
-	case base >= hi:
-		nominal = 3
-	case kind >= 6 && base >= mean:
-		nominal = 2
-	}
+	nominal := dailyNominal(kind, lo, mean, hi, base)
 	var out [][]float64
 	for region := 0; region < 4; region++ {
 		if !dailyAllowed(kind, region, nominal, reach) {
@@ -166,6 +129,56 @@ func dailyHalf(kind int, point []float64, loIndex int, double bool, u []float64,
 		out = append(out, decision(low, high))
 	}
 	return out, warning, nil
+}
+
+func dailyReach(kind int, pts [3]float64, base float64, decision func(low, high float64) []float64, u []float64, l [][]float64) ([3]bool, bool) {
+	lo, mean, hi := pts[0], pts[1], pts[2]
+	isMean := kind == 4 || kind == 5
+	var seams [3]float64
+	switch {
+	case isMean:
+		seams = [3]float64{mean, mean, mean}
+	case kind >= 6:
+		seams = [3]float64{lo, mean, hi}
+	default:
+		seams = [3]float64{lo, hi, hi}
+	}
+	var reach [3]bool
+	hit := false
+	for j, seam := range seams {
+		var s0, s1 float64
+		switch {
+		case isMean || (kind >= 6 && j == 1):
+			s0, s1 = -0.5, -0.5
+		case j == 0:
+			s0, s1 = -1, 0
+		default:
+			s0, s1 = 0, -1
+		}
+		du := deviation(decision(s0, s1), u, l)
+		reach[j] = du > 0 && math.Abs(base-seam) <= 2*du
+		if reach[j] {
+			hit = true
+		}
+	}
+	return reach, hit
+}
+
+func dailyNominal(kind int, lo, mean, hi, base float64) int {
+	switch {
+	case kind == 4 || kind == 5:
+		if base >= mean {
+			return 1
+		}
+		return 0
+	case base <= lo:
+		return 0
+	case base >= hi:
+		return 3
+	case kind >= 6 && base >= mean:
+		return 2
+	}
+	return 1
 }
 
 func dailyAllowed(kind, region, nominal int, reach [3]bool) bool {
