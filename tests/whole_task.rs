@@ -43,7 +43,7 @@ fn example_two_heat_pump_leap_year() {
 fn fields_equal_direct_calls() {
     for leap in [false, true] {
         let y = heating_energy_year(&MEAN, &SIGMA, leap, 20.0, 500.0, 200.0, 0.9).unwrap();
-        let base = balance_point(20.0, 500.0, 200.0).unwrap();
+        let base = balance_point(20.0_f64, 500.0, 200.0).unwrap();
         assert_eq!(y.base_temperature.to_bits(), base.to_bits());
         let days = [
             31.0,
@@ -91,11 +91,11 @@ fn from_degree_days_example_and_bits() {
     close(e, 12000.0, 1e-9);
     assert_eq!(
         h.to_bits(),
-        (degree_day_energy(200.0, 2000.0, 1.0).unwrap() / 1000.0).to_bits()
+        (degree_day_energy(200.0_f64, 2000.0, 1.0).unwrap() / 1000.0).to_bits()
     );
     assert_eq!(
         e.to_bits(),
-        (degree_day_energy(200.0, 2000.0, 0.8).unwrap() / 1000.0).to_bits()
+        (degree_day_energy(200.0_f64, 2000.0, 0.8).unwrap() / 1000.0).to_bits()
     );
 }
 
