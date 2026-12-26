@@ -36,9 +36,14 @@ impl Table {
         } else {
             "values_f32.tsv"
         };
-        let path: PathBuf = [env!("CARGO_MANIFEST_DIR"), "tests", "fixtures", name]
-            .iter()
-            .collect();
+        let path: PathBuf = [
+            std::env::var("CARGO_MANIFEST_DIR").unwrap().as_str(),
+            "tests",
+            "fixtures",
+            name,
+        ]
+        .iter()
+        .collect();
         let text = fs::read_to_string(&path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
         let mut lines = text.lines().filter(|l| !l.starts_with('#'));
         let columns: Vec<String> = lines
