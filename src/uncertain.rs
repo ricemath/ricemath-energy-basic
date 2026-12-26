@@ -5,135 +5,9 @@
 use crate::{Error, Float};
 use core::fmt;
 
-/// A nominal value and a finite, nonnegative standard deviation.
-///
-/// # References
-///
-/// - Method of `Measured::new`, `exact`, `value` and `std_dev`: `docs/methods/uncertain.md#measured`.
-/// - No outside source is named: the type is a definition.
-#[derive(Debug, Clone, Copy, PartialEq)]
-pub struct Measured<T> {
-    value: T,
-    std_dev: T,
-}
-impl<T: Float> Measured<T> {
-    /// Constructs a measurement; the receiving function validates the nominal value.
-    /// # Usage
-    /// Supply a standard deviation in the same unit as the value.
-    /// # Errors
-    /// Returns `BadStdDev` for negative or nonfinite uncertainty.
-    /// # Examples
-    /// ```
-    /// use ricemath_energy_basic::uncertain::Measured;
-    /// assert_eq!(Measured::new(20.0_f64, 0.2).unwrap().std_dev(), 0.2);
-    /// ```
-    /// # See also
-    /// [`Self::exact`].
-    pub fn new(value: T, std_dev: T) -> Result<Self, UncertainError> {
-        if !std_dev.is_finite() || std_dev < T::ZERO {
-            return Err(UncertainError::BadStdDev { input: "" });
-        }
-        Ok(Self { value, std_dev })
-    }
-    /// Constructs an exact input.
-    /// # Usage
-    /// Use when the input has no uncertainty.
-    /// # Examples
-    /// ```
-    /// use ricemath_energy_basic::uncertain::Measured;
-    /// assert_eq!(Measured::exact(3.0_f64).std_dev(), 0.0);
-    /// ```
-    /// # See also
-    /// [`Self::new`].
-    #[must_use]
-    pub fn exact(value: T) -> Self {
-        Self {
-            value,
-            std_dev: T::ZERO,
-        }
-    }
-    /// Returns the nominal value.
-    /// # Usage
-    /// Read the value without its uncertainty.
-    /// # Examples
-    /// ```
-    /// use ricemath_energy_basic::uncertain::Measured;
-    /// assert_eq!(Measured::exact(3.0_f64).value(), 3.0);
-    /// ```
-    /// # See also
-    /// [`Self::std_dev`].
-    #[must_use]
-    pub fn value(self) -> T {
-        self.value
-    }
-    /// Returns the standard deviation.
-    /// # Usage
-    /// Read uncertainty in the input's unit.
-    /// # Examples
-    /// ```
-    /// use ricemath_energy_basic::uncertain::Measured;
-    /// assert_eq!(Measured::exact(3.0_f64).std_dev(), 0.0);
-    /// ```
-    /// # See also
-    /// [`Self::value`].
-    #[must_use]
-    pub fn std_dev(self) -> T {
-        self.std_dev
-    }
-}
-/// A condition that requires the caller's attention.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-#[non_exhaustive]
-pub enum WarningKind {
-    /// Two standard deviations reach a limit or a formula seam.
-    NearLimit,
-}
-/// A warning that names the affected input.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Warning {
-    /// Kind of warning.
-    pub kind: WarningKind,
-    /// Input that reaches the limit.
-    pub input: &'static str,
-}
-impl fmt::Display for Warning {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "near_limit: {}", self.input)
-    }
-}
-/// A value with its standard uncertainty and any warning.
-#[derive(Debug, Clone, Copy, PartialEq)]
-#[must_use]
-pub struct Uncertain<T> {
-    /// Nominal result, with the plain call's bits.
-    pub value: T,
-    /// Standard deviation, in the output unit.
-    pub std_dev: T,
-    /// A limit or seam reached by the input uncertainty.
-    pub warning: Option<Warning>,
-}
-impl<T: fmt::Display> fmt::Display for Uncertain<T> {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "{} +/- {}", self.value, self.std_dev)?;
-        if let Some(warning) = self.warning {
-            write!(f, " (warning: {warning})")?;
-        }
-        Ok(())
-    }
-}
-/// Explains why an output has no finite linear uncertainty.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
-pub struct Unavailable {
-    /// Reason, including the affected input when applicable.
-    pub reason: &'static str,
-}
-impl fmt::Display for Unavailable {
-    fn fmt(&self, f: &mut fmt::Formatter<'_>) -> fmt::Result {
-        write!(f, "unavailable: {}", self.reason)
-    }
-}
-/// One field of a calculation with independently available outputs.
-pub type Field<T> = Result<Uncertain<T>, Unavailable>;
+pub use num_core::Fraction;
+pub use num_core::measured::{Field, Measured, Uncertain, Unavailable, Warning, WarningKind};
+
 /// Failure of an uncertainty calculation; plain errors retain their original text.
 #[derive(Debug, Clone, Copy, PartialEq)]
 #[non_exhaustive]
@@ -167,6 +41,18 @@ impl fmt::Display for UncertainError {
     }
 }
 impl core::error::Error for UncertainError {}
+impl From<num_core::measured::UncertainError> for UncertainError {
+    fn from(error: num_core::measured::UncertainError) -> Self {
+        match error {
+            num_core::measured::UncertainError::BadStdDev { input } => Self::BadStdDev { input },
+            num_core::measured::UncertainError::BadCorrelation { reason } => {
+                Self::BadCorrelation { reason }
+            }
+            num_core::measured::UncertainError::Unavailable(reason) => Self::Unavailable(reason),
+            _ => Self::BadStdDev { input: "" },
+        }
+    }
+}
 impl From<Error> for UncertainError {
     fn from(error: Error) -> Self {
         Self::Plain(error)
