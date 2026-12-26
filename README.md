@@ -1564,6 +1564,8 @@ Not in this language: balance_point_batch, degree_day_energy_batch, ua_from_ener
 ## Uncertainty
 
 Plain calls do not change. Read this part only if your inputs have a measured error.
+
+The measured-value types (`Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable`, `Field`) are shared by the ricemath libraries: they come from `ricemath-core` (module `measured`) and this library exports them again at the same paths. A `Measured` value of another ricemath library goes into a `_u` function with no conversion.
 Give each input as a pair (value, `std_dev`), in the same order:
 
 ```rust

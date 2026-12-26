@@ -217,6 +217,7 @@ fn each_example_runs_and_prints_the_text_block() {
         .expect("target folder");
     let rlib = newest_rlib(root, "libricemath_energy_basic-").expect("library rlib");
     let libm = newest_rlib(root, "liblibm-").expect("libm rlib");
+    let core = newest_rlib(root, "libricemath_core-").expect("ricemath-core rlib");
     let dir = std::env::temp_dir().join(format!("readme_examples_{}", std::process::id()));
     std::fs::create_dir_all(&dir).expect("temp folder");
     let source = dir.join("main.rs");
@@ -227,6 +228,11 @@ fn each_example_runs_and_prints_the_text_block() {
         .arg(format!(
             "dependency={}",
             libm.parent().expect("folder").display()
+        ))
+        .arg("-L")
+        .arg(format!(
+            "dependency={}",
+            core.parent().expect("folder").display()
         ))
         .arg("--extern")
         .arg(format!("ricemath_energy_basic={}", rlib.display()))

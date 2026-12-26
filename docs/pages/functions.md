@@ -493,6 +493,8 @@ The linked Ada entries give the inputs, units, limits, errors and checked exampl
 
 See the [guide to numbers with an uncertainty](../guide/numbers-with-an-uncertainty.md). Functions that the [scope table](../uncertainty-scope.md) does not list take plain numbers only.
 
+The measured-value types (`Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable`, `Field`) are shared by the ricemath libraries: they come from `ricemath-core` (module `measured`) and this library exports them again at the same paths. A `Measured` value of another ricemath library goes into a `_u` function with no conversion.
+
 The plain calls above need only numbers. To carry standard deviations, use the paired forms below.
 For example, `balance_point(21.0, 600.0, 200.0)` becomes
 `balance_point_u(Measured::exact(21.0), Measured::new(600.0, 10.0)?, Measured::new(200.0, 2.0)?)`.

@@ -5,7 +5,7 @@ use ricemath_energy_basic::{iso13790, monthly, power_law};
 type TestResult = Result<(), Box<dyn core::error::Error>>;
 
 fn m(v: f64, u: f64) -> Result<Measured<f64>, UncertainError> {
-    Measured::new(v, u)
+    Ok(Measured::new(v, u)?)
 }
 fn e(v: f64) -> Measured<f64> {
     Measured::exact(v)

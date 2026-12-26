@@ -16,7 +16,7 @@
    building-energy library (for example EnergyPlus, OpenStudio or a degree-day package) and do not
    write such code from memory.
 4. Dependencies of the library: `libm` only. No other dependency, no dev-dependency and no other
-   ricemath crate without the owner's approval. Tests may call `libm`.
+   ricemath crate without the owner's approval. Tests may call `libm`. Owner exception 2026-12-25: the library may also depend on the shared number crate (alias `num_core`): the checked copy in `vendor/generated/num-core/`, written only by the factory import step, with `[patch.crates-io]` until version 0.1.3 is published, then its registry version. No other dependency.
 5. A new public function comes with its entry in `docs/bibliography/functions.toml` and its method section in
    `docs/methods/`, or a line in `docs/missing-citations.txt`. `python3 -I tools/bibliography.py --check` (in the gate)
    fails without them; `--write` makes the generated files. See `docs/bibliography/README.md`.

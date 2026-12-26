@@ -414,11 +414,6 @@ refs = [
 ]
 note = "Mean of two single sine days, as in the section; Allen (1976) was not read."
 
-["Measured::*"]
-kind = "definition"
-method = "docs/methods/uncertain.md#measured"
-note = "A value with a standard deviation; the only rule is that the standard deviation is finite and not negative."
-
 ["ach_from_constant_injection_propagate"]
 kind = "same-as"
 of = "ach_from_constant_injection"

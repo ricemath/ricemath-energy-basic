@@ -24,7 +24,10 @@ fn job(name: &str) -> String {
 fn each_job_tests_the_unpacked_package() {
     for name in ["native", "musl", "emulated"] {
         let text = job(name);
-        assert!(text.contains("cargo package --no-verify --allow-dirty --locked"), "{name}");
+        assert!(
+            text.contains("cargo package --no-verify --allow-dirty --locked"),
+            "{name}"
+        );
         assert!(text.contains("tar -xzf"), "{name}");
         assert!(text.contains("\"$LIB_CRATE\"-*"), "{name} uses LIB_CRATE");
     }
@@ -38,7 +41,10 @@ fn each_job_tests_the_unpacked_package() {
 #[test]
 fn native_and_alpine_check_for_exactly_one_crate_file() {
     for name in ["native", "musl"] {
-        assert!(job(name).contains("expected exactly one .crate file"), "{name}");
+        assert!(
+            job(name).contains("expected exactly one .crate file"),
+            "{name}"
+        );
     }
 }
 
@@ -60,10 +66,16 @@ fn cross_config_has_a_table_for_each_emulated_target() {
         "powerpc64le-unknown-linux-gnu",
     ] {
         assert!(emulated.contains(target), "{target} in the job");
-        assert!(config.contains(&format!("[target.{target}]")), "{target} in cross.toml");
+        assert!(
+            config.contains(&format!("[target.{target}]")),
+            "{target} in cross.toml"
+        );
     }
     for target in ["s390x-unknown-linux-gnu", "powerpc64le-unknown-linux-gnu"] {
-        let table = config.split("[target.").find(|t| t.starts_with(target)).unwrap();
+        let table = config
+            .split("[target.")
+            .find(|t| t.starts_with(target))
+            .unwrap();
         assert!(table.contains("runner = \"native\""), "{target}");
     }
 }
