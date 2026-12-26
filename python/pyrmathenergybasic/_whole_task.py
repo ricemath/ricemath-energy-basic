@@ -1,7 +1,6 @@
 """Heating energy of a building for a year in one call, over the C library."""
 
 import ctypes as ct
-import functools
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -139,8 +138,6 @@ def heating_energy_year(
     gains: float,
     ua: float,
     efficiency: float,
-    *,
-    single: bool = False,
 ) -> HeatingYear:
     """Tell the heating energy of a building for a year from 12 monthly mean temperatures.
 
@@ -148,13 +145,27 @@ def heating_energy_year(
     `leap_year`, wanted indoor `t_set` in degC, `gains` in W, `ua` in W/K, `efficiency` as a
     fraction. Plain numbers only: a caller with measured inputs uses `degree_day_energy_u`,
     `balance_point_u` and `hdd_monthly_erbs_u`. Raises InvalidInputError that names the argument.
-    Calls rm_energybasic_heating_energy_year; `single` selects the f32 twin.
+    Calls rm_energybasic_heating_energy_year.
     """
     args = (mean_temperatures, daily_sigmas, leap_year, t_set, gains, ua, efficiency)
-    return _year(*args, single=single)
+    return _year(*args, single=False)
 
 
-heating_energy_year_f32 = functools.partial(heating_energy_year, single=True)
+def heating_energy_year_f32(
+    mean_temperatures: Sequence[float],
+    daily_sigmas: Sequence[float],
+    leap_year: bool,
+    t_set: float,
+    gains: float,
+    ua: float,
+    efficiency: float,
+) -> HeatingYear:
+    """Single-precision form of `heating_energy_year`.
+
+    Calls rm_energybasic_heating_energy_year_f32.
+    """
+    args = (mean_temperatures, daily_sigmas, leap_year, t_set, gains, ua, efficiency)
+    return _year(*args, single=True)
 
 
 def heating_energy_from_degree_days(
