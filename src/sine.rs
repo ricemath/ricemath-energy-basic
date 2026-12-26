@@ -129,6 +129,11 @@ fn check_double<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T) -> Result<
 /// [`cdd_single_sine`] counts cooling; [`hdd_double_sine`] uses the next minimum;
 /// [`crate::degree_day_sum`] sums multiple days.
 /// - Background reading: [Degree day](https://en.wikipedia.org/wiki/Degree_day), [Sine wave](https://en.wikipedia.org/wiki/Sine_wave).
+///
+/// # References
+///
+/// - Method: `docs/methods/sine.md#hdd_single_sine`.
+/// - Baskerville, G. L.; Emin, P. (1969), Rapid Estimation of Heat Accumulation from Maximum and Minimum Temperatures (not read; the formula is not yet traced to this work).
 pub fn hdd_single_sine<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
     check_day(t_min, t_max)?;
     check("base", base, Rule::Finite)?;
@@ -167,6 +172,11 @@ pub fn hdd_single_sine<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error
 /// [`hdd_single_sine`] counts heating; [`cdd_double_sine`] uses the next minimum;
 /// [`crate::degree_day_sum`] sums multiple days.
 /// - Background reading: [Degree day](https://en.wikipedia.org/wiki/Degree_day), [Sine wave](https://en.wikipedia.org/wiki/Sine_wave).
+///
+/// # References
+///
+/// - Method: `docs/methods/sine.md#cdd_single_sine`.
+/// - Baskerville, G. L.; Emin, P. (1969), Rapid Estimation of Heat Accumulation from Maximum and Minimum Temperatures (not read; the formula is not yet traced to this work).
 pub fn cdd_single_sine<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
     check_day(t_min, t_max)?;
     check("base", base, Rule::Finite)?;
@@ -205,6 +215,11 @@ pub fn cdd_single_sine<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error
 ///
 /// [`hdd_single_sine`] uses one pair of extrema; [`cdd_double_sine`] counts cooling.
 /// - Background reading: [Degree day](https://en.wikipedia.org/wiki/Degree_day), [Sine wave](https://en.wikipedia.org/wiki/Sine_wave).
+///
+/// # References
+///
+/// - Method: `docs/methods/sine.md#hdd_double_sine`.
+/// - Allen, J. C. (1976), A Modified Sine Wave Method for Calculating Degree Days 1 (not read; the formula is not yet traced to this work).
 pub fn hdd_double_sine<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T) -> Result<T, Error> {
     check_double(t_min, t_max, t_min_next, base)?;
     finite(
@@ -245,6 +260,11 @@ pub fn hdd_double_sine<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T) -> 
 ///
 /// [`cdd_single_sine`] uses one pair of extrema; [`hdd_double_sine`] counts heating.
 /// - Background reading: [Degree day](https://en.wikipedia.org/wiki/Degree_day), [Sine wave](https://en.wikipedia.org/wiki/Sine_wave).
+///
+/// # References
+///
+/// - Method: `docs/methods/sine.md#cdd_double_sine`.
+/// - Allen, J. C. (1976), A Modified Sine Wave Method for Calculating Degree Days 1 (not read; the formula is not yet traced to this work).
 pub fn cdd_double_sine<T: Float>(t_min: T, t_max: T, t_min_next: T, base: T) -> Result<T, Error> {
     check_double(t_min, t_max, t_min_next, base)?;
     finite(
@@ -307,6 +327,11 @@ fn cutoff<T: Float>(lo: T, hi: T, base: T, upper: T, vertical: bool) -> T {
 ///
 /// [`cdd_single_sine_vertical`] excludes periods above the cutoff;
 /// [`cdd_double_sine_horizontal`] accepts different half-day minima.
+///
+/// # References
+///
+/// - Method: `docs/methods/sine.md#cdd_single_sine_horizontal`.
+/// - Baskerville, G. L.; Emin, P. (1969), Rapid Estimation of Heat Accumulation from Maximum and Minimum Temperatures (not read; the formula is not yet traced to this work).
 pub fn cdd_single_sine_horizontal<T: Float>(
     t_min: T,
     t_max: T,
@@ -346,6 +371,11 @@ pub fn cdd_single_sine_horizontal<T: Float>(
 ///
 /// [`cdd_single_sine_horizontal`] caps the contribution above the cutoff;
 /// [`cdd_double_sine_vertical`] accepts different half-day minima.
+///
+/// # References
+///
+/// - Method: `docs/methods/sine.md#cdd_single_sine_vertical`.
+/// - Baskerville, G. L.; Emin, P. (1969), Rapid Estimation of Heat Accumulation from Maximum and Minimum Temperatures (not read; the formula is not yet traced to this work).
 pub fn cdd_single_sine_vertical<T: Float>(
     t_min: T,
     t_max: T,
@@ -384,6 +414,11 @@ pub fn cdd_single_sine_vertical<T: Float>(
 ///
 /// [`cdd_single_sine_horizontal`] uses equal half days;
 /// [`cdd_double_sine_vertical`] excludes periods above the cutoff.
+///
+/// # References
+///
+/// - Method: `docs/methods/sine.md#cdd_double_sine_horizontal`.
+/// - Allen, J. C. (1976), A Modified Sine Wave Method for Calculating Degree Days 1 (not read; the formula is not yet traced to this work).
 pub fn cdd_double_sine_horizontal<T: Float>(
     t_min: T,
     t_max: T,
@@ -426,6 +461,11 @@ pub fn cdd_double_sine_horizontal<T: Float>(
 ///
 /// [`cdd_single_sine_vertical`] uses equal half days;
 /// [`cdd_double_sine_horizontal`] caps contributions above the cutoff.
+///
+/// # References
+///
+/// - Method: `docs/methods/sine.md#cdd_double_sine_vertical`.
+/// - Allen, J. C. (1976), A Modified Sine Wave Method for Calculating Degree Days 1 (not read; the formula is not yet traced to this work).
 pub fn cdd_double_sine_vertical<T: Float>(
     t_min: T,
     t_max: T,

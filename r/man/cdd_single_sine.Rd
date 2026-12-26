@@ -21,4 +21,6 @@ Inputs: \code{t_min} (lowest temperature of the day), \code{t_max} (highest temp
 Result: Degree days, in the unit of the inputs. It is 0 when the base is at or above \code{t_max}.
 
 It fails when: An input is not finite, or \code{t_max} is below \code{t_min}. It also fails when the result is not finite.
+
+Sources: Rapid Estimation of Heat Accumulation from Maximum and Minimum Temperatures (not read; the formula is not yet traced to this work). Method: \code{docs/methods/sine.md#cdd_single_sine}.
 }

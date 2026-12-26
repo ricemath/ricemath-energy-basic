@@ -29,6 +29,11 @@ FN_RE = re.compile(r"^(\s*)pub (?:const )?fn (\w+)")
 IMPL_RE = re.compile(r"^impl(?:<[^>]*>)?\s+(?:[\w:<>, ]+\s+for\s+)?(\w+)")
 
 
+def _tick(text) -> str:
+    """Put code identifiers (snake_case words) in backticks for rustdoc."""
+    return re.sub(r"\b[a-z0-9]+(?:_[a-z0-9]+)+\b", lambda m: "`" + m.group(0) + "`", text)
+
+
 def load(root, rel):
     with open(root / rel, "rb") as handle:
         return tomllib.load(handle)
@@ -319,7 +324,7 @@ def refs_block(name, funcs, works, gaps):
         return []
     lines = ["///", "/// # References", "///"]
     if entry.get("kind") == "same-as":
-        lines.append(f"/// - Same method as [`{entry['of']}`].")
+        lines.append(f"/// - Same method as `{entry['of']}`.")
     else:
         if entry.get("method"):
             lines.append(f"/// - Method: `{entry['method']}`.")
@@ -330,7 +335,7 @@ def refs_block(name, funcs, works, gaps):
         if not entry.get("refs"):
             lines.append(f"/// - Kind: {entry.get('kind')}; no outside source is named.")
     if name in gaps:
-        lines.append(f"/// - Open gap: {gaps[name]}.")
+        lines.append(f"/// - Open gap: {_tick(gaps[name])}.")
     return lines
 
 

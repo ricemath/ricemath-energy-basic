@@ -160,6 +160,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 
 **It fails when:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is not finite.
 
+**Sources:** Rapid Estimation of Heat Accumulation from Maximum and Minimum Temperatures (not read; the formula is not yet traced to this work). Method: `docs/methods/sine.md#hdd_single_sine`.
+
 ### cdd_single_sine
 
 **In plain words:** Tells you how many cooling degree days one day gives, when you assume that the temperature moves up and down like a smooth wave. Use it when you have only the lowest and the highest temperature of the day, and you want a better value than the mean method.
@@ -169,6 +171,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 **Result:** Degree days, in the unit of the inputs. It is 0 when the base is at or above `t_max`.
 
 **It fails when:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is not finite.
+
+**Sources:** Rapid Estimation of Heat Accumulation from Maximum and Minimum Temperatures (not read; the formula is not yet traced to this work). Method: `docs/methods/sine.md#cdd_single_sine`.
 
 ### hdd_double_sine
 
@@ -180,6 +184,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 
 **It fails when:** An input is not finite, `t_max` is below `t_min`, or `t_min_next` is above `t_max`. It also fails when the result is not finite.
 
+**Sources:** A Modified Sine Wave Method for Calculating Degree Days 1 (not read; the formula is not yet traced to this work). Method: `docs/methods/sine.md#hdd_double_sine`.
+
 ### cdd_double_sine
 
 **In plain words:** Tells you how many cooling degree days one day gives, when you also know the lowest temperature of the next day. The night then has a better shape than in the single sine method. Use it when you have a series of daily values.
@@ -189,6 +195,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 **Result:** Degree days, in the unit of the inputs.
 
 **It fails when:** An input is not finite, `t_max` is below `t_min`, or `t_min_next` is above `t_max`. It also fails when the result is not finite.
+
+**Sources:** A Modified Sine Wave Method for Calculating Degree Days 1 (not read; the formula is not yet traced to this work). Method: `docs/methods/sine.md#cdd_double_sine`.
 
 ### hdd_hourly
 
@@ -200,6 +208,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 
 **It fails when:** The list is empty, or a temperature or the base is not finite. It also fails when the sum is too large to hold.
 
+**Sources:** definition (no outside source is named). Method: `docs/methods/series.md#hdd_hourly`.
+
 ### cdd_hourly
 
 **In plain words:** Tells you how many cooling degree days a list of hourly temperatures gives. Use it when you have measured the temperature every hour. The list can be any length.
@@ -210,6 +220,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 
 **It fails when:** The list is empty, or a temperature or the base is not finite. It also fails when the sum is too large to hold.
 
+**Sources:** definition (no outside source is named). Method: `docs/methods/series.md#cdd_hourly`.
+
 ### degree_day_sum
 
 **In plain words:** Tells you the total degree days of many days, when you know the lowest and the highest temperature of each day. You choose heating or cooling, and you choose the method for one day. Use it for a month or a year of daily data.
@@ -219,6 +231,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 **Result:** The sum of the degree days of all days, in the unit of the inputs.
 
 **It fails when:** The list is empty. It also fails with the error of the daily function for the first day that is not valid. It fails when a sum is too large to hold.
+
+**Sources:** definition (no outside source is named). Method: `docs/methods/series.md#degree_day_sum`.
 
 ### hdd_monthly_erbs
 

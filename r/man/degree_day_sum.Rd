@@ -22,4 +22,6 @@ Inputs: \code{days} (a list of pairs \code{[t_min, t_max]}, at least one pair, \
 Result: The sum of the degree days of all days, in the unit of the inputs.
 
 It fails when: The list is empty. It also fails with the error of the daily function for the first day that is not valid. It fails when a sum is too large to hold.
+
+Sources: definition (no outside source is named). Method: \code{docs/methods/series.md#degree_day_sum}.
 }

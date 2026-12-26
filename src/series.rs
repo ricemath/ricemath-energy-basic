@@ -72,6 +72,11 @@ fn hourly<T: Float>(temps: &[T], base: T, difference: impl Fn(T, T) -> T) -> Res
 ///
 /// [`cdd_hourly`] counts cooling; [`degree_day_sum`] uses daily extrema.
 /// - Background reading: [Degree day](https://en.wikipedia.org/wiki/Degree_day).
+///
+/// # References
+///
+/// - Method: `docs/methods/series.md#hdd_hourly`.
+/// - Kind: definition; no outside source is named.
 pub fn hdd_hourly<T: Float>(temps: &[T], base: T) -> Result<T, Error> {
     hourly(temps, base, |t, b| b - t)
 }
@@ -107,6 +112,11 @@ pub fn hdd_hourly<T: Float>(temps: &[T], base: T) -> Result<T, Error> {
 ///
 /// [`hdd_hourly`] counts heating; [`degree_day_sum`] uses daily extrema.
 /// - Background reading: [Degree day](https://en.wikipedia.org/wiki/Degree_day).
+///
+/// # References
+///
+/// - Method: `docs/methods/series.md#cdd_hourly`.
+/// - Kind: definition; no outside source is named.
 pub fn cdd_hourly<T: Float>(temps: &[T], base: T) -> Result<T, Error> {
     hourly(temps, base, |t, b| t - b)
 }
@@ -149,6 +159,11 @@ pub fn cdd_hourly<T: Float>(temps: &[T], base: T) -> Result<T, Error> {
 /// [`hdd_hourly`] and [`cdd_hourly`] use hourly data;
 /// [`hdd_single_sine`] and [`cdd_single_sine`] estimate one day with a sine.
 /// - Background reading: [Degree day](https://en.wikipedia.org/wiki/Degree_day).
+///
+/// # References
+///
+/// - Method: `docs/methods/series.md#degree_day_sum`.
+/// - Kind: definition; no outside source is named.
 pub fn degree_day_sum<T: Float>(
     days: &[[T; 2]],
     base: T,
@@ -214,6 +229,11 @@ fn bin_inputs<T: Float>(bin_temps: &[T], hours: &[T]) -> Result<(), Error> {
 /// ```
 /// # See also
 /// [`degree_days_from_bins`] and [`bin_energy`] use representative bin temperatures.
+///
+/// # References
+///
+/// - Method: `docs/methods/series.md#temperature_bins`.
+/// - Kind: definition; no outside source is named.
 pub fn temperature_bins<T: Float>(
     temps: &[T],
     lowest: T,
@@ -256,6 +276,11 @@ pub fn temperature_bins<T: Float>(
 /// ```
 /// # See also
 /// [`temperature_bins`], [`hdd_hourly`] and [`bin_energy`].
+///
+/// # References
+///
+/// - Method: `docs/methods/series.md#degree_days_from_bins`.
+/// - Kind: definition; no outside source is named.
 pub fn degree_days_from_bins<T: Float>(
     bin_temps: &[T],
     hours: &[T],
@@ -289,6 +314,11 @@ pub fn degree_days_from_bins<T: Float>(
 /// ```
 /// # See also
 /// [`degree_days_from_bins`] and [`temperature_bins`].
+///
+/// # References
+///
+/// - Method: `docs/methods/series.md#bin_energy`.
+/// - Kind: derived; no outside source is named.
 pub fn bin_energy<T: Float>(
     bin_temps: &[T],
     hours: &[T],

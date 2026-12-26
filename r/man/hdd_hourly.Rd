@@ -20,4 +20,6 @@ Inputs: \code{temps} (hourly temperatures, at least one, all finite) and \code{b
 Result: Degree days, in the unit of the inputs. It is the sum of the hourly shortfalls divided by 24.
 
 It fails when: The list is empty, or a temperature or the base is not finite. It also fails when the sum is too large to hold.
+
+Sources: definition (no outside source is named). Method: \code{docs/methods/series.md#hdd_hourly}.
 }

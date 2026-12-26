@@ -22,4 +22,6 @@ Inputs: \code{t_min} (lowest temperature of the day), \code{t_max} (highest temp
 Result: Degree days, in the unit of the inputs.
 
 It fails when: An input is not finite, \code{t_max} is below \code{t_min}, or \code{t_min_next} is above \code{t_max}. It also fails when the result is not finite.
+
+Sources: A Modified Sine Wave Method for Calculating Degree Days 1 (not read; the formula is not yet traced to this work). Method: \code{docs/methods/sine.md#cdd_double_sine}.
 }

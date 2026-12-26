@@ -116,6 +116,10 @@ fn run3<T: Float>(
 /// # See also
 /// - [`balance_point`]: the scalar function.
 /// - Background reading: [Balance point](https://en.wikipedia.org/wiki/Balance_point_temperature).
+///
+/// # References
+///
+/// - Same method as `balance_point`.
 pub fn balance_point_batch<T: Float>(
     t_set: &[T],
     gains: &[T],
@@ -156,6 +160,10 @@ pub fn balance_point_batch<T: Float>(
 /// # See also
 /// - [`degree_day_energy`]: the scalar function.
 /// - Background reading: [Degree day energy](https://en.wikipedia.org/wiki/Energy_conversion_efficiency).
+///
+/// # References
+///
+/// - Same method as `degree_day_energy`.
 pub fn degree_day_energy_batch<T: Float>(
     ua: &[T],
     degree_days: &[T],
@@ -196,6 +204,10 @@ pub fn degree_day_energy_batch<T: Float>(
 /// # See also
 /// - [`ua_from_energy`]: the scalar function.
 /// - Background reading: [Ua from energy](https://en.wikipedia.org/wiki/Heat_transfer_coefficient).
+///
+/// # References
+///
+/// - Same method as `ua_from_energy`.
 pub fn ua_from_energy_batch<T: Float>(
     energy: &[T],
     degree_days: &[T],
@@ -235,6 +247,10 @@ pub fn ua_from_energy_batch<T: Float>(
 /// # See also
 /// - [`air_changes_per_hour`]: the scalar function.
 /// - Background reading: [Air changes per hour](https://en.wikipedia.org/wiki/Air_changes_per_hour).
+///
+/// # References
+///
+/// - Same method as `air_changes_per_hour`.
 pub fn air_changes_per_hour_batch<T: Float>(
     flow: &[T],
     volume: &[T],
