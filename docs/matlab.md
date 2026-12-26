@@ -1180,6 +1180,16 @@ pkg('load', 'ricemath-energybasic');
 licence files, an MIT `COPYING` file, and an `INDEX` made from the generator's `--list`. Python is needed only while building this archive. Installation needs no compiler. The MEX is specific to the host OS, architecture and Octave ABI; rebuild it for another host. Use an output directory outside
 this checkout. `pkg install -local` normally updates your user package list; the package test redirects both list and prefixes to temporary storage in a separate Octave process and removes them afterwards.
 
+### Heating energy for a year
+
+`ricemath.energybasic.heating_energy_year(mean_temperatures, daily_sigmas, leap_year, t_set, gains, ua, efficiency)` calls `rm_energybasic_heating_energy_year` (or its `_f32` twin).
+Give twelve monthly means in degC, twelve positive daily standard deviations in K, a leap-year selector (0 or 1), the indoor set point in degC, free gains in W, a positive heat-loss coefficient in W/K, and a positive efficiency (or heat-pump coefficient of performance).
+The result is a 29-element column: base temperature; twelve monthly degree days; yearly degree days; twelve monthly energy values in kWh; yearly energy in kWh; yearly heat in kWh; and mean heat power in W. Months start with January. The call joins `balance_point`, `hdd_monthly_erbs` and `degree_day_energy` without changing their arithmetic.
+
+`ricemath.energybasic.heating_energy_from_degree_days(degree_days_year, ua, efficiency)` calls `rm_energybasic_heating_energy_from_degree_days` (or its `_f32` twin). Give nonnegative yearly degree days in K d, a positive heat-loss coefficient in W/K and a positive efficiency. The result is a two-element column: heat in kWh, then energy in kWh.
+
+Both calls take scalar parameters without broadcasting; the yearly call accepts row or column monthly vectors. Inputs must be finite and satisfy the ranges above. Errors retain the C argument name, including the length argument for an incorrectly sized vector. These calls take plain numbers; for measured inputs use the separate measured `balance_point`, `hdd_monthly_erbs` and `degree_day_energy` calls.
+
 ### Details of the call
 
 All calls below use full real numeric inputs. If any input is `single`, every numeric input is converted to single and the `_f32` C export is used; otherwise inputs and results use `double`. There are no separate MATLAB `_f32` names. Scalar functions broadcast singleton dimensions, including empty
