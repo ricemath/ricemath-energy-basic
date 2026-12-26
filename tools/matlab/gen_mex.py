@@ -110,7 +110,7 @@ def output_argument(
     if "fit_result" in param:
         return [f"rm_energybasic_fit_result{suffix} fit;"], "&fit"
     if "rm_energybasic_heating_" in param:
-        record_type = param.split()[0]
+        record_type = param.split(maxsplit=1)[0]
         return [f"{record_type}{suffix} heating;"], "&heating"
     return [], fallback
 
