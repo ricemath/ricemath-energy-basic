@@ -31,7 +31,25 @@ RC = (
     "rc_network_step_cn",
 )
 FIVE = ("iso13790_5r1c_step_cn", "iso13790_5r1c_step_exact")
-FIXED = ("iso13790_gain_split",)
+FIXED = (
+    "iso13790_gain_split",
+    "heating_energy_year",
+    "heating_energy_from_degree_days",
+)
+
+# Record fields in C declaration order; array entries are copied individually.
+HEATING_RESULTS = {
+    "heating_energy_year": (
+        "base_temperature",
+        *(f"degree_days[{i}]" for i in range(12)),
+        "degree_days_year",
+        *(f"energy_kwh_months[{i}]" for i in range(12)),
+        "energy_kwh_year",
+        "heat_kwh_year",
+        "mean_power_w",
+    ),
+    "heating_energy_from_degree_days": ("heat_kwh", "energy_kwh"),
+}
 
 # C buffer length and returned scalar count.
 BUFFERS = {
@@ -91,6 +109,9 @@ def output_argument(
         return [], f"(({ctype} *)o)"
     if "fit_result" in param:
         return [f"rm_energybasic_fit_result{suffix} fit;"], "&fit"
+    if "rm_energybasic_heating_" in param:
+        record_type = param.split()[0]
+        return [f"{record_type}{suffix} heating;"], "&heating"
     return [], fallback
 
 
@@ -182,6 +203,7 @@ def result_call(
     structs = {
         "power_law_fit": ("fit", ("c", "n", "r_squared")),
         **dict.fromkeys(FIVE, ("st", ("mass_end", "mass_mean", "surface", "air"))),
+        **{name: ("heating", fields) for name, fields in HEATING_RESULTS.items()},
     }
     if name in structs:
         local, fields = structs[name]
@@ -199,6 +221,9 @@ def result_call(
 
 def output_help(name: str, forms: str, count: int) -> str:
     """Describe the output shape in the help text."""
+    if name in HEATING_RESULTS:
+        fields = ", ".join(HEATING_RESULTS[name])
+        return f"% Output: {count}-element column in this order:\n% {fields}.\n% Precision: "
     if name == "stack_flows":
         return "% Output: buffer as a column (stack flows followed by total inflow); "
     if name in BUFFERS:
