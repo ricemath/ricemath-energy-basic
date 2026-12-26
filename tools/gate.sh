@@ -284,6 +284,12 @@ try:
         script.write_text(f"#!/bin/sh\necho '{tool}: not available in the package test' >&2\nexit 127\n")
         script.chmod(0o755)
     env = dict(os.environ, PATH=str(bin_dir), CARGO_TARGET_DIR=str(target))
+    # The files of a new unpack have old mtimes and the same package id, so cargo would reuse a test
+    # binary of an earlier unpack (with its folder baked in). Clean the artifacts of this crate first.
+    subprocess.run(
+        ["cargo", "clean", "--offline", "-p", CRATE], cwd=roots[0], env=env,
+        capture_output=True, text=True, check=False,
+    )
     test = subprocess.run(
         ["cargo", "test", "--offline"], cwd=roots[0], env=env,
         capture_output=True, text=True, check=False,
