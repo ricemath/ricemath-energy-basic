@@ -147,8 +147,9 @@ def heating_energy_year(
     `balance_point_u` and `hdd_monthly_erbs_u`. Raises InvalidInputError that names the argument.
     Calls rm_energybasic_heating_energy_year.
     """
-    args = (mean_temperatures, daily_sigmas, leap_year, t_set, gains, ua, efficiency)
-    return _year(*args, single=False)
+    return _year(
+        mean_temperatures, daily_sigmas, leap_year, t_set, gains, ua, efficiency, single=False
+    )
 
 
 def heating_energy_year_f32(
@@ -189,8 +190,11 @@ def heating_energy_from_degree_days_f32(
 
 
 NAMES = [
-    "heating_energy_year",
-    "heating_energy_year_f32",
-    "heating_energy_from_degree_days",
-    "heating_energy_from_degree_days_f32",
+    function.__name__
+    for function in (
+        heating_energy_year,
+        heating_energy_year_f32,
+        heating_energy_from_degree_days,
+        heating_energy_from_degree_days_f32,
+    )
 ]
