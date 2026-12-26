@@ -325,8 +325,6 @@ is
       Seam             : Real;
       Slope_L, Slope_H : Real;
    begin
-      goto Skip;
-      <<Skip>>
       Cand := [others => [others => 0.0]];
       Has := [others => False];
       Unavail := False;
