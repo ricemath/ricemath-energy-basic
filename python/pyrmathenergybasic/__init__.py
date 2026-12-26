@@ -39,8 +39,7 @@ GENERAL = [
     "cdd_hourly",
     "degree_day_sum",
 ]
-# Pyright cannot follow the generated names; tests/test_package.py checks them against the stub.
-__all__ = [  # pyright: ignore[reportUnsupportedDunderAll]
+__all__ = [
     "DailyMethod",
     "DegreeDayKind",
     "EnergyBasicError",
@@ -58,7 +57,7 @@ __all__ = [  # pyright: ignore[reportUnsupportedDunderAll]
     "TwoNode",
 ] + [name + suffix for name in GENERAL for suffix in ("", "_f32")]
 __all__ += [name + suffix for name, _ in _scalar.SCALARS for suffix in ("", "_f32")]
-__all__ += _whole_task.NAMES
+__all__ += list(_whole_task.NAMES)
 __all__ += [f[0] + suffix for f in _building.FUNCTIONS for suffix in ("", "_f32")]
 __version__ = LIB.rm_energybasic_version().decode()
 if BACKEND == "ctypes":

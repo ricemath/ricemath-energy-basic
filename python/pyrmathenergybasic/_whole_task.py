@@ -3,6 +3,7 @@
 import ctypes as ct
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Any
 
 from ._general import _array, _call
 from ._native import LIB, ErrorDetail
@@ -21,6 +22,7 @@ class HeatingYear:
         ...     t_set=20.0, gains=0.0, ua=150.0, efficiency=3.0)
         >>> y.base_temperature
         20.0
+
     """
 
     base_temperature: float
@@ -39,20 +41,21 @@ class HeatingDegreeDays:
     Example:
         >>> heating_energy_from_degree_days(2000.0, 200.0, 0.8).energy_kwh
         12000.0
+
     """
 
     heat_kwh: float
     energy_kwh: float
 
 
-def _year_type(real: type) -> type[ct.Structure]:
+def _year_type(real: Any) -> type[ct.Structure]:
     fields = [("base_temperature", real), ("degree_days", real * 12), ("degree_days_year", real)]
     fields += [("energy_kwh_months", real * 12), ("energy_kwh_year", real)]
     fields += [("heat_kwh_year", real), ("mean_power_w", real)]
     return type("HeatingYearStruct", (ct.Structure,), {"_fields_": fields})
 
 
-def _pair_type(real: type) -> type[ct.Structure]:
+def _pair_type(real: Any) -> type[ct.Structure]:
     fields = [("heat_kwh", real), ("energy_kwh", real)]
     return type("HeatingDegreeDaysStruct", (ct.Structure,), {"_fields_": fields})
 
@@ -117,7 +120,10 @@ def _degree_days(
     real = ct.c_float if single else ct.c_double
     out = _TYPES[single][1]()
     values = [degree_days_year, ua, efficiency]
-    _call("heating_energy_from_degree_days", lambda _r, _s: [real(v) for v in values], out, single=single)
+    _call(
+        "heating_energy_from_degree_days", lambda _r, _s: [real(v) for v in values], out,
+        single=single,
+    )  # fmt: skip
     return HeatingDegreeDays(out.heat_kwh, out.energy_kwh)
 
 
@@ -138,7 +144,8 @@ def heating_energy_year(
     `balance_point_u` and `hdd_monthly_erbs_u`. Raises InvalidInputError that names the argument.
     Calls rm_energybasic_heating_energy_year.
     """
-    return _year(mean_temperatures, daily_sigmas, leap_year, t_set, gains, ua, efficiency, single=False)
+    args = (mean_temperatures, daily_sigmas, leap_year, t_set, gains, ua, efficiency)
+    return _year(*args, single=False)
 
 
 def heating_energy_year_f32(
@@ -150,8 +157,12 @@ def heating_energy_year_f32(
     ua: float,
     efficiency: float,
 ) -> HeatingYear:
-    """Single-precision form of `heating_energy_year`. Calls rm_energybasic_heating_energy_year_f32."""
-    return _year(mean_temperatures, daily_sigmas, leap_year, t_set, gains, ua, efficiency, single=True)
+    """Single-precision form of `heating_energy_year`.
+
+    Calls rm_energybasic_heating_energy_year_f32.
+    """
+    args = (mean_temperatures, daily_sigmas, leap_year, t_set, gains, ua, efficiency)
+    return _year(*args, single=True)
 
 
 def heating_energy_from_degree_days(

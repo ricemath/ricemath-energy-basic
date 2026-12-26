@@ -1,11 +1,15 @@
-"""Given/When/Then: the whole task "heating energy of a year" in Python agrees with the reference
-rows of tests/data/whole_task.tsv, raises an error that names the argument, and has a frozen record."""
+"""Given/When/Then: heating energy of a year in Python.
+
+It agrees with the rows of tests/data/whole_task.tsv, raises an error that names the argument,
+and has a frozen record.
+"""
 
 import dataclasses
 import math
 from pathlib import Path
 
 import pytest
+
 import pyrmathenergybasic as rm
 
 DATA = Path(__file__).resolve().parents[2] / "tests/data/whole_task.tsv"
