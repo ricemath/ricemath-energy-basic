@@ -120,6 +120,8 @@ include caller-owned output and error-detail pointers).
 | `rc_network_time_constants` | `rc_network_time_constants_f32` | `rm_energybasic_rc_network_time_constants` | `rm_energybasic_rc_network_time_constants_f32` |
 | `rc_network_step_exact` | `rc_network_step_exact_f32` | `rm_energybasic_rc_network_step_exact` | `rm_energybasic_rc_network_step_exact_f32` |
 | `rc_network_step_cn` | `rc_network_step_cn_f32` | `rm_energybasic_rc_network_step_cn` | `rm_energybasic_rc_network_step_cn_f32` |
+| `heating_energy_year` | `heating_energy_year_f32` | `rm_energybasic_heating_energy_year` | `rm_energybasic_heating_energy_year_f32` |
+| `heating_energy_from_degree_days` | `heating_energy_from_degree_days_f32` | `rm_energybasic_heating_energy_from_degree_days` | `rm_energybasic_heating_energy_from_degree_days_f32` |
 
 Scalar calls take arguments in the order listed in [the C API](c-api.md#calls-and-data).
 `hdd_hourly` and `cdd_hourly` take `(temps, base)`; `degree_day_sum` takes
@@ -144,6 +146,8 @@ stack temperatures must be absolute. The binding does no unit conversion.
 | `FiveRoneC` | 5R1C building |
 | `FiveRoneCInput` | 5R1C step inputs |
 | `FiveRoneCState` | 5R1C step result |
+| `HeatingYear` | Heating of one building for one year (`heating_energy_year`) |
+| `HeatingDegreeDays` | Heat and energy of a year from its degree days |
 | `RcNetwork` | Network of 1 to 8 nodes |
 | `LibraryNotFoundError` | Library loading failure; an `OSError`, without native error fields |
 | `NearLimitWarning` | A `UserWarning`: an input is within two deviations of a limit or seam |

@@ -136,6 +136,7 @@ def heating_energy_year(
     `leap_year`, wanted indoor `t_set` in degC, `gains` in W, `ua` in W/K, `efficiency` as a
     fraction. Plain numbers only: a caller with measured inputs uses `degree_day_energy_u`,
     `balance_point_u` and `hdd_monthly_erbs_u`. Raises InvalidInputError that names the argument.
+    Calls rm_energybasic_heating_energy_year.
     """
     return _year(mean_temperatures, daily_sigmas, leap_year, t_set, gains, ua, efficiency, single=False)
 
@@ -149,21 +150,27 @@ def heating_energy_year_f32(
     ua: float,
     efficiency: float,
 ) -> HeatingYear:
-    """Single-precision form of `heating_energy_year`."""
+    """Single-precision form of `heating_energy_year`. Calls rm_energybasic_heating_energy_year_f32."""
     return _year(mean_temperatures, daily_sigmas, leap_year, t_set, gains, ua, efficiency, single=True)
 
 
 def heating_energy_from_degree_days(
     degree_days_year: float, ua: float, efficiency: float
 ) -> HeatingDegreeDays:
-    """Tell the heat and the energy of a year from its degree days (K d), `ua` and `efficiency`."""
+    """Tell the heat and the energy of a year from its degree days (K d), `ua` and `efficiency`.
+
+    Calls rm_energybasic_heating_energy_from_degree_days.
+    """
     return _degree_days(degree_days_year, ua, efficiency, single=False)
 
 
 def heating_energy_from_degree_days_f32(
     degree_days_year: float, ua: float, efficiency: float
 ) -> HeatingDegreeDays:
-    """Single-precision form of `heating_energy_from_degree_days`."""
+    """Single-precision form of `heating_energy_from_degree_days`.
+
+    Calls rm_energybasic_heating_energy_from_degree_days_f32.
+    """
     return _degree_days(degree_days_year, ua, efficiency, single=True)
 
 
