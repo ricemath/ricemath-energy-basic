@@ -191,6 +191,9 @@ pub(super) fn add(module: &Bound<'_, PyModule>) -> PyResult<()> {
     module.add_function(wrap_pyfunction!(heating_energy_year, module)?)?;
     module.add_function(wrap_pyfunction!(heating_energy_year_f32, module)?)?;
     module.add_function(wrap_pyfunction!(heating_energy_from_degree_days, module)?)?;
-    module.add_function(wrap_pyfunction!(heating_energy_from_degree_days_f32, module)?)?;
+    module.add_function(wrap_pyfunction!(
+        heating_energy_from_degree_days_f32,
+        module
+    )?)?;
     Ok(())
 }
