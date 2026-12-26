@@ -85,8 +85,10 @@ def data(funcs: list[tuple[str, list[str], int]]) -> list[str]:
         "       01 UNC-NOTE-VIEW PIC X(100) BASED.",
     ]
     for name, ins, k in funcs:
-        out.append(f"       78 RM-{cob(name)}-U-INPUTS VALUE {len(ins)}.")
-        out.append(f"       78 RM-{cob(name)}-U-OUTPUTS VALUE {k}.")
+        out.extend((
+            f"       78 RM-{cob(name)}-U-INPUTS VALUE {len(ins)}.",
+            f"       78 RM-{cob(name)}-U-OUTPUTS VALUE {k}.",
+        ))
     return out
 
 
@@ -140,8 +142,10 @@ def dispatch(funcs: list[tuple[str, list[str], int]]) -> list[str]:
         outs = OUTPUTS.get(name)
         for pos, suffix in enumerate([f"_{o}" for o in outs] if outs else [""], 1):
             names.append((f"{name}{suffix}", name))
-            out.append(f'           WHEN "{name}{suffix}"')
-            out.append(f"               MOVE {len(ins)} TO ARGC")
+            out.extend((
+                f'           WHEN "{name}{suffix}"',
+                f"               MOVE {len(ins)} TO ARGC",
+            ))
             out.append(f"               MOVE {pos} TO OUT-POS")
     out += [
         "               WHEN OTHER MOVE 0 TO ARGC",
@@ -150,8 +154,7 @@ def dispatch(funcs: list[tuple[str, list[str], int]]) -> list[str]:
         "           EVALUATE FN-NAME",
     ]
     for full, name in names:
-        out.append(f'           WHEN "{full}"')
-        out.append(f"               PERFORM {cob(name)}-U")
+        out.extend((f'           WHEN "{full}"', f"               PERFORM {cob(name)}-U"))
     out += ["               WHEN OTHER CONTINUE", "           END-EVALUATE."]
     return out
 

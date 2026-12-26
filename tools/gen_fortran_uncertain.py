@@ -203,8 +203,10 @@ def build() -> str:
     )
     for name, _, _ in fns:
         for suffix in ("", "_f32"):
-            lines.append(f"  interface {name}{suffix}")
-            lines.append(f"    module procedure {name}{suffix}, {name}{suffix}_measured")
+            lines.extend((
+                f"  interface {name}{suffix}",
+                f"    module procedure {name}{suffix}, {name}{suffix}_measured",
+            ))
             lines.append(f"  end interface {name}{suffix}")
     lines.append(TAIL.replace("%%", "%").rstrip("\n"))
     lines.append(
@@ -224,12 +226,15 @@ def build() -> str:
             outdim = "" if nout == 1 else f"({nout})"
             quoted = ", ".join(f"'{i}'" for i in inputs)
             head = f"  subroutine {name}{suffix}_measured({arglist}, out, status, corr, field)"
-            lines.append(head)
-            lines.append(f"    type({mt}), intent(in) :: {arglist}")
-            lines.append(f"    type({rt}), intent(out) :: out{outdim}")
-            lines.append("    integer, intent(out) :: status")
-            lines.append(f"    real({kind}), intent(in), optional :: corr(:, :)")
-            lines.append("    character(len=*), intent(out), optional :: field")
+            lines.extend((head, f"    type({mt}), intent(in) :: {arglist}"))
+            lines.extend((
+                f"    type({rt}), intent(out) :: out{outdim}",
+                "    integer, intent(out) :: status",
+            ))
+            lines.extend((
+                f"    real({kind}), intent(in), optional :: corr(:, :)",
+                "    character(len=*), intent(out), optional :: field",
+            ))
             lines.append(
                 f"    character(len=32), parameter :: names({len(inputs)}) = "
                 f"[character(len=32) :: &\n        {quoted}]",
@@ -288,8 +293,7 @@ def build_dispatch() -> str:
         lines.append(f"    case ('{name}')")
         po = "plain(1)" if nout == 1 else "plain"
         ro = "r(1)" if nout == 1 else "r"
-        lines.append(f"      call {name}({plain}, {po}, pstatus)")
-        lines.append(f"      call {name}({meas}, &")
+        lines.extend((f"      call {name}({plain}, {po}, pstatus)", f"      call {name}({meas}, &"))
         lines.append(f"          {ro}, status, corr, field)")
     lines += ["    case default", "      status = -2", "    end select",
               "  end subroutine run_case", "end module uncertain_dispatch"]

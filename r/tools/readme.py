@@ -117,8 +117,8 @@ EXTRA = {
     "iso13790_5r1c_demand_cn": (("Gives the heat flow that holds the air at `set_air` over one "
         "Crank-Nicolson step of the 5R1C model."), (f"`building`, `dt`, `mass`, `input`, "
         f"`set_air`. {FIVE} `set_air` is the air temperature to hold."), "Heat flow in watts."),
-    "iso13790_gain_split": ("Splits internal and solar gains into the air, surface and mass "
-         "shares.",
+    "iso13790_gain_split": (("Splits internal and solar gains into the air, surface and mass "
+         "shares."),
         ("`phi_int`, `phi_sol` (heat flows, W), `air_fraction` (0 to 1), `a_m`, `a_t` (areas, m2), "
         "`h_w` (W/K) and `h_surface` (W/(m2 K))."),
         "A named vector with `air`, `surface` and `mass` (W)."),
