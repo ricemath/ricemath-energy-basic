@@ -103,7 +103,7 @@ fn year_matches_rust_bits_and_reference() {
     assert!((y.energy_kwh_year - want).abs() <= 1e-9 * want.abs());
     let (code, y, _) = call(&[5.0; 12], &[2.0; 12], 1, [20.0, 0.0, 150.0, 3.0]);
     assert_eq!(code, 0);
-    let r = whole_task::heating_energy_year(&[5.0; 12], &[2.0; 12], true, 20.0, 0.0, 150.0, 3.0)
+    let r = whole_task::heating_energy_year(&[5.0_f64; 12], &[2.0; 12], true, 20.0, 0.0, 150.0, 3.0)
         .unwrap();
     assert_eq!(y.energy_kwh_year.to_bits(), r.energy_kwh_year.to_bits());
 }
