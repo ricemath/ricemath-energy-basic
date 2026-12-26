@@ -3,7 +3,6 @@
 import ctypes as ct
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing import Any
 
 from ._general import _array, _call
 from ._native import LIB, ErrorDetail
@@ -48,14 +47,14 @@ class HeatingDegreeDays:
     energy_kwh: float
 
 
-def _year_type(real: Any) -> type[ct.Structure]:
+def _year_type(real: type[ct.c_double] | type[ct.c_float]) -> type[ct.Structure]:
     fields = [("base_temperature", real), ("degree_days", real * 12), ("degree_days_year", real)]
     fields += [("energy_kwh_months", real * 12), ("energy_kwh_year", real)]
     fields += [("heat_kwh_year", real), ("mean_power_w", real)]
     return type("HeatingYearStruct", (ct.Structure,), {"_fields_": fields})
 
 
-def _pair_type(real: Any) -> type[ct.Structure]:
+def _pair_type(real: type[ct.c_double] | type[ct.c_float]) -> type[ct.Structure]:
     fields = [("heat_kwh", real), ("energy_kwh", real)]
     return type("HeatingDegreeDaysStruct", (ct.Structure,), {"_fields_": fields})
 
@@ -76,7 +75,8 @@ def _declare(name: str, *, single: bool) -> None:
         types.append(ct.POINTER(year))
     else:
         types = [real, real, real, ct.POINTER(pair)]
-    native.argtypes, native.restype = [*types, ct.POINTER(ErrorDetail)], ct.c_int32
+    native.argtypes = [*types, ct.POINTER(ErrorDetail)]
+    native.restype = ct.c_int32
 
 
 for _single in (False, True):
