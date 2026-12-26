@@ -2,22 +2,26 @@
 use std::fs;
 use std::path::Path;
 
+fn read(rel: &str) -> String {
+    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join(rel);
+    // An unreadable file gives an empty text, so each assert below fails with its own message.
+    fs::read_to_string(path).unwrap_or_default()
+}
+
 fn job(name: &str) -> String {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows/release-ci.yml");
-    let text = fs::read_to_string(path).expect("release-ci.yml is readable");
-    let start = text.find(&format!("\n  {name}:\n")).expect("job exists");
-    let rest = &text[start + 1..];
-    let end = rest[1..]
-        .find("\n  ")
-        .and_then(|_| {
-            ["native", "musl", "emulated"]
-                .iter()
-                .filter(|other| **other != name)
-                .filter_map(|other| rest.find(&format!("\n  {other}:\n")))
-                .min()
-        })
+    let text = read("../.github/workflows/release-ci.yml");
+    let Some(start) = text.find(&format!("\n  {name}:\n")) else {
+        return String::new();
+    };
+    let rest = text.get(start + 1..).unwrap_or_default();
+    let end = ["native", "musl", "emulated"]
+        .iter()
+        .filter(|other| **other != name)
+        .filter_map(|other| rest.find(&format!("\n  {other}:\n")))
+        .filter(|at| *at > 0)
+        .min()
         .unwrap_or(rest.len());
-    rest[..end].to_string()
+    rest.get(..end).unwrap_or_default().to_string()
 }
 
 #[test]
@@ -55,8 +59,7 @@ fn windows_path_goes_through_cygpath() {
 
 #[test]
 fn cross_config_has_a_table_for_each_emulated_target() {
-    let path = Path::new(env!("CARGO_MANIFEST_DIR")).join("../.github/cross.toml");
-    let config = fs::read_to_string(path).expect("cross.toml is readable");
+    let config = read("../.github/cross.toml");
     let emulated = job("emulated");
     for target in [
         "i686-unknown-linux-gnu",
@@ -75,7 +78,7 @@ fn cross_config_has_a_table_for_each_emulated_target() {
         let table = config
             .split("[target.")
             .find(|t| t.starts_with(target))
-            .unwrap();
+            .unwrap_or_default();
         assert!(table.contains("runner = \"native\""), "{target}");
     }
 }
