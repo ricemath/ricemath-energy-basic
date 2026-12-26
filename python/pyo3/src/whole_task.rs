@@ -133,9 +133,7 @@ macro_rules! precision {
         /// Tell the heating energy of a building for a year from 12 monthly mean temperatures.
         #[pyfunction]
         #[pyo3(signature = (mean_temperatures, daily_sigmas, leap_year, t_set, gains, ua, efficiency))]
-        #[allow(clippy::too_many_arguments)]
         fn $year(
-            py: Python<'_>,
             mean_temperatures: Vec<f64>,
             daily_sigmas: Vec<f64>,
             leap_year: bool,
@@ -152,7 +150,9 @@ macro_rules! precision {
                 )
             };
             run().map(|y| widen(&y))
-                .map_err(|e| error_at(py, &e, &YEAR_NAMES).unwrap_or_else(|x| x))
+                .map_err(|e| {
+                    Python::attach(|py| error_at(py, &e, &YEAR_NAMES).unwrap_or_else(|x| x))
+                })
         }
 
         /// Tell the heat and the energy of a year from its degree days.

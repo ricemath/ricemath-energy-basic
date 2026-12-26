@@ -99,7 +99,8 @@ def structs(source: str) -> list[str]:
             for field in fields:
                 parsed = parse(r"\s*pub (\w+): (.+?)\s*", field)
                 arg, kind = parsed.groups()
-                require(kind in FIELDS and (not kind.startswith("[T") and kind != "T" or generic), field)
+                plain = not kind.startswith("[T") and kind != "T"
+                require(kind in FIELDS and (plain or generic), field)
                 declarations.append(FIELDS[kind].format(r=real, a=arg) + ";")
             c_name = STRUCTS[name] + suffix
             result.append(f"typedef struct {c_name} {{ {' '.join(declarations)} }} {c_name};")
@@ -238,7 +239,14 @@ def exports(source: str) -> list[str]:
         # This existing private helper emits Rust bodies, not C exports.
         if line.startswith("network_body! { "):
             continue
-        if line.startswith(("five_export! ", "heating_year_export! ", "heating_dd_export! ", "demand_export! ", "split_export! ", "rc_export! ")):
+        if line.startswith((
+            "five_export! ",
+            "heating_year_export! ",
+            "heating_dd_export! ",
+            "demand_export! ",
+            "split_export! ",
+            "rc_export! ",
+        )):
             result.extend(x24_export(line))
             continue
         match = parse(EXPORT.pattern, line)
