@@ -1,7 +1,7 @@
 //! WebAssembly calls 68 and 69: the heating energy of a year, over the C functions.
 //! Call 68 takes 12 means, 12 sigmas, leap year (0 or 1), t_set, gains, ua, efficiency and gives
 //! base temperature, 12 degree days, degree days of the year, 12 energies, energy of the year,
-//! heat and mean power (28 numbers). Call 69 takes degree days, ua, efficiency and gives heat
+//! heat and mean power (29 numbers). Call 69 takes degree days, ua, efficiency and gives heat
 //! and energy.
 use super::{EMPTY_DETAIL, Fault};
 use ricemath_energy_basic::Float;
@@ -139,11 +139,11 @@ mod tests {
             3.0,
         )
         .unwrap();
-        assert_eq!(out.len(), 28);
+        assert_eq!(out.len(), 29);
         assert_eq!(out[0].to_bits(), r.base_temperature.to_bits());
         assert_eq!(out[13].to_bits(), r.degree_days_year.to_bits());
-        assert_eq!(out[26].to_bits(), r.heat_kwh_year.to_bits());
-        assert_eq!(out[25].to_bits(), r.energy_kwh_year.to_bits());
+        assert_eq!(out[27].to_bits(), r.heat_kwh_year.to_bits());
+        assert_eq!(out[26].to_bits(), r.energy_kwh_year.to_bits());
         let e = call::<f64>(68, &year_args(1.0, f64::NAN), &mut out).unwrap_err();
         assert!(format!("{e:?}").contains("ua"));
         assert!(out.is_empty());
