@@ -4,6 +4,7 @@ Each release below is in a package registry. The date is the day of the release.
 
 ## Unreleased
 
+- Gate: the gnatcheck step puts `$HOME/.local/opt/gnatcheck/gate-bin` first on PATH when that folder exists, reads `ada/gnatcheck.rules` by absolute path, and no longer skips where the tool is installed. Four subprograms above complexity 20 are divided into private helpers; no result changes.
 - Gate: the `gate` workflow runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests; task branches are gated on our own computers, and a newer run of the same ref cancels the older one.
 - Room model: sources are free papers (Michalak, Energies 15(10):3709 and 15(11):4175; NIST TN 1297), the exact step is derived in the methods page, and the `iso13790_gain_split` examples use `h_surface` 9.1 instead of 3.45. No result changes.
 - Gate: when the Ada `gnatcheck` step fails, it prints the source file, line, column and rule text of each finding from `gnatcheck.out`, and an old `gnatcheck.out` is removed before the step.

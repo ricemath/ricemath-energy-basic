@@ -377,6 +377,31 @@ is
       return Out_V;
    end Embed;
 
+   --  Private helpers of Run: the same tests, in the same order.
+   function Seam_Grad (Slot, K : Positive) return G4
+   is (if K = 1
+       then (if Slot = 3 then [-1.0, 0.0, 1.0, 0.0] else [-1.0, 0.0, 0.0, 1.0])
+       else
+         (if Slot = 3 then [0.0, -1.0, 1.0, 0.0] else [0.0, -1.0, 0.0, 1.0]));
+
+   function Is_Collapsed
+     (Width, Width_U, P, Mean, Mean_U : Real) return Boolean
+   is (Width <= 2.0 * Width_U
+       and then abs (P - Mean) <= 2.0 * Mean_U
+       and then (Width_U > 0.0 or else Mean_U > 0.0));
+
+   function Sd_Valid (Sd : Vec; N : Positive) return Boolean;
+
+   function Sd_Valid (Sd : Vec; N : Positive) return Boolean is
+   begin
+      for I in 1 .. N loop
+         if not (H.Is_Finite (Sd (I)) and then Sd (I) >= 0.0) then
+            return False;
+         end if;
+      end loop;
+      return True;
+   end Sd_Valid;
+
    function Run
      (Kind   : Positive;
       Double : Boolean;
@@ -464,14 +489,8 @@ is
          end if;
          for Slot in 3 .. (if Cut then 4 else 3) loop
             P := (if Slot = 3 then Base else Upper);
-            To_Lo :=
-              (if Slot = 3
-               then [-1.0, 0.0, 1.0, 0.0]
-               else [-1.0, 0.0, 0.0, 1.0]);
-            To_Hi :=
-              (if Slot = 3
-               then [0.0, -1.0, 1.0, 0.0]
-               else [0.0, -1.0, 0.0, 1.0]);
+            To_Lo := Seam_Grad (Slot, 1);
+            To_Hi := Seam_Grad (Slot, 2);
             for K in 1 .. 2 loop
                Seam := (if K = 1 then Lo else Hi);
                Du := Dev4 ((if K = 1 then To_Lo else To_Hi), At_P);
@@ -485,10 +504,7 @@ is
             To_Mean := [-0.5, -0.5, 0.0, 0.0];
             To_Mean (Slot) := 1.0;
             Mean_U := Dev4 (To_Mean, At_P);
-            if Width <= 2.0 * Width_U
-              and then abs (P - Mean) <= 2.0 * Mean_U
-              and then (Width_U > 0.0 or else Mean_U > 0.0)
-            then
+            if Is_Collapsed (Width, Width_U, P, Mean, Mean_U) then
                Unavail := True;
                Reason := Collapsed_Why'Access;
                return;
@@ -560,40 +576,10 @@ is
             Has (1) := True;
          end if;
       end Half;
-   begin
-      if Plain.Error.Kind /= Ok then
-         return
-           U.Propagate
-             (Plain.Value,
-              Plain.Error,
-              V (1 .. N),
-              Sd (1 .. N),
-              [1 .. N => 0.0],
-              Corr,
-              [1 .. N => U.Unbounded],
-              Names (1 .. N));
-      end if;
-      for I in 1 .. N loop
-         if not (H.Is_Finite (Sd (I)) and then Sd (I) >= 0.0) then
-            return
-              U.Propagate
-                (Plain.Value,
-                 Plain.Error,
-                 V (1 .. N),
-                 Sd (1 .. N),
-                 [1 .. N => 0.0],
-                 Corr,
-                 [1 .. N => U.Unbounded],
-                 Names (1 .. N));
-         end if;
-      end loop;
-      Half (0, First, Has1);
-      if Double and then not Unavail then
-         Half (1, Second, Has2);
-      else
-         Has2 (1) := True;
-      end if;
-      if not Unavail then
+      procedure Combine;
+
+      procedure Combine is
+      begin
          for A in 1 .. 3 loop
             for B in 1 .. 3 loop
                if Has1 (A) and then Has2 (B) then
@@ -617,6 +603,41 @@ is
                end if;
             end loop;
          end loop;
+      end Combine;
+
+   begin
+      if Plain.Error.Kind /= Ok then
+         return
+           U.Propagate
+             (Plain.Value,
+              Plain.Error,
+              V (1 .. N),
+              Sd (1 .. N),
+              [1 .. N => 0.0],
+              Corr,
+              [1 .. N => U.Unbounded],
+              Names (1 .. N));
+      end if;
+      if not Sd_Valid (Sd, N) then
+         return
+           U.Propagate
+             (Plain.Value,
+              Plain.Error,
+              V (1 .. N),
+              Sd (1 .. N),
+              [1 .. N => 0.0],
+              Corr,
+              [1 .. N => U.Unbounded],
+              Names (1 .. N));
+      end if;
+      Half (0, First, Has1);
+      if Double and then not Unavail then
+         Half (1, Second, Has2);
+      else
+         Has2 (1) := True;
+      end if;
+      if not Unavail then
+         Combine;
       end if;
       Res :=
         U.Propagate
