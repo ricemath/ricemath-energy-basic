@@ -11,7 +11,6 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
-from typing import Any
 
 import mpmath as mp
 
@@ -20,7 +19,7 @@ A_TEXT = "1.698"  # the constant of the Erbs formula
 DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
 
-def erbs_heating(mean: Any, sigma: Any, base: Any, days: int) -> Any:
+def erbs_heating(mean: mp.mpf, sigma: mp.mpf, base: mp.mpf, days: int) -> mp.mpf:
     """Monthly heating degree days: sigma N^(3/2) (h/2 + ln(2 cosh(a h)) / (2 a))."""
     a = mp.mpf(A_TEXT)
     n = mp.mpf(days)
@@ -30,7 +29,7 @@ def erbs_heating(mean: Any, sigma: Any, base: Any, days: int) -> Any:
 
 def year(
     case: str, mean: list[str], sigma: list[str], *, leap: bool, args: tuple[str, ...]
-) -> list[tuple[str, str, str, Any]]:
+) -> list[tuple[str, str, str, mp.mpf]]:
     """Give the rows of one case of heating_energy_year."""
     t_set, gains, ua, eff = (mp.mpf(a) for a in args)
     base = t_set - gains / ua
