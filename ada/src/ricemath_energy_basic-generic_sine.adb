@@ -390,6 +390,8 @@ is
        and then abs (P - Mean) <= 2.0 * Mean_U
        and then (Width_U > 0.0 or else Mean_U > 0.0));
 
+   function Sd_Valid (Sd : Vec; N : Positive) return Boolean;
+
    function Sd_Valid (Sd : Vec; N : Positive) return Boolean is
    begin
       for I in 1 .. N loop
