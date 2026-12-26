@@ -224,7 +224,9 @@ def output_help(name: str, forms: str, count: int) -> str:
     if name in HEATING_RESULTS:
         fields = ", ".join(HEATING_RESULTS[name])
         order = "\n".join("% " + line for line in textwrap.wrap(fields + ".", 94))
-        return f"% Output: {count}-element column in this order:\n{order}\n% Precision: "
+        return (
+            f"% Output: {count}-element column in this order:\n{order}\n% Precision: "
+        )
     if name == "stack_flows":
         return "% Output: buffer as a column (stack flows followed by total inflow); "
     if name in BUFFERS:
