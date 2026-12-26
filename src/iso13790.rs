@@ -164,8 +164,7 @@ fn state<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/iso13790.md#iso13790_5r1c_step_cn`.
-/// - Kind: published; no outside source is named.
-/// - Open gap: only a paid standard; closed by the owner's decision of 2026-12-25.
+/// - Michalak, P. (2022), Energies 15(10):3709, Eqs. 1 to 11 (Eq. 11 has a misprint; the code does not copy it) (read directly).
 pub fn iso13790_5r1c_step_cn<T: Float>(
     building: &FiveRoneC<T>,
     dt: T,
@@ -223,8 +222,7 @@ fn phi_functions<T: Float>(x: T) -> (T, T) {
 /// # References
 ///
 /// - Method: `docs/methods/iso13790.md#iso13790_5r1c_step_exact`.
-/// - Kind: published; no outside source is named.
-/// - Open gap: only a paid standard; closed by the owner's decision of 2026-12-25.
+/// - Michalak, P. (2022), Energies 15(10):3709, Eqs. 1 to 11, network; the exact step is derived in the method section (read directly).
 pub fn iso13790_5r1c_step_exact<T: Float>(
     building: &FiveRoneC<T>,
     dt: T,
@@ -275,8 +273,7 @@ pub fn iso13790_5r1c_step_exact<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/iso13790.md#iso13790_5r1c_demand_cn`.
-/// - Kind: published; no outside source is named.
-/// - Open gap: only a paid standard; closed by the owner's decision of 2026-12-25.
+/// - Michalak, P. (2022), Energies 15(10):3709, Eqs. 1 to 11 (read directly).
 pub fn iso13790_5r1c_demand_cn<T: Float>(
     building: &FiveRoneC<T>,
     dt: T,
@@ -326,8 +323,7 @@ pub fn iso13790_5r1c_demand_cn<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/iso13790.md#iso13790_gain_split`.
-/// - Kind: published; no outside source is named.
-/// - Open gap: only a paid standard; closed by the owner's decision of 2026-12-25.
+/// - Michalak, P. (2022), Energies 15(11):4175, Eqs. 9 to 11 (read directly).
 pub fn iso13790_gain_split<T: Float>(
     phi_int: T,
     phi_sol: T,

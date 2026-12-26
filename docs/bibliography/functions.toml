@@ -121,22 +121,34 @@ note = "Derived from the tracer-gas mass balance in the section."
 ["iso13790_5r1c_step_cn"]
 kind = "published"
 method = "docs/methods/iso13790.md#iso13790_5r1c_step_cn"
-note = "Only a paid standard names this method; closed by the owner's decision of 2026-12-25. The result does not change in this row."
+refs = [
+  { work = "michalak2022a", locator = "Eqs. 1 to 11 (Eq. 11 has a misprint; the code does not copy it)", read = "direct", role = "formula" },
+]
+note = "Free source: public paper under CC BY 4.0. The names stay from the model known as ISO 13790; no number of that standard is in the code. The result does not change."
 
 ["iso13790_5r1c_step_exact"]
 kind = "published"
 method = "docs/methods/iso13790.md#iso13790_5r1c_step_exact"
-note = "Only a paid standard names this method; closed by the owner's decision of 2026-12-25. The result does not change in this row."
+refs = [
+  { work = "michalak2022a", locator = "Eqs. 1 to 11, network; the exact step is derived in the method section", read = "direct", role = "formula" },
+]
+note = "Free source: public paper under CC BY 4.0. The names stay from the model known as ISO 13790; no number of that standard is in the code. The result does not change."
 
 ["iso13790_5r1c_demand_cn"]
 kind = "published"
 method = "docs/methods/iso13790.md#iso13790_5r1c_demand_cn"
-note = "Only a paid standard names this method; closed by the owner's decision of 2026-12-25. The result does not change in this row."
+refs = [
+  { work = "michalak2022a", locator = "Eqs. 1 to 11", read = "direct", role = "formula" },
+]
+note = "Free source: public paper under CC BY 4.0. The names stay from the model known as ISO 13790; no number of that standard is in the code. The result does not change."
 
 ["iso13790_gain_split"]
 kind = "published"
 method = "docs/methods/iso13790.md#iso13790_gain_split"
-note = "Only a paid standard names this method; closed by the owner's decision of 2026-12-25. The result does not change in this row."
+refs = [
+  { work = "michalak2022b", locator = "Eqs. 9 to 11", read = "direct", role = "formula" },
+]
+note = "Free source: public paper under CC BY 4.0. The names stay from the model known as ISO 13790; no number of that standard is in the code. The result does not change."
 
 ["hdd_monthly_erbs"]
 kind = "published"

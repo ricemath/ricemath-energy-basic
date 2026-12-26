@@ -14,7 +14,7 @@ The crate is unit-neutral: use one consistent set of units in each call.
 - Accuracy: see [Accuracy](#accuracy).
 
 <!-- bibliography:begin -->
-Sources and methods: 126 of 161 public functions have a complete source or derivation; 35 are open gaps. See [docs/bibliography/README.md](docs/bibliography/README.md) and [docs/pages/bibliography.md](docs/pages/bibliography.md).
+Sources and methods: 132 of 161 public functions have a complete source or derivation; 29 are open gaps. See [docs/bibliography/README.md](docs/bibliography/README.md) and [docs/pages/bibliography.md](docs/pages/bibliography.md).
 <!-- bibliography:end -->
 
 ## Install
