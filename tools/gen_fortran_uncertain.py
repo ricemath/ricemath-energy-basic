@@ -206,15 +206,13 @@ def build() -> str:
             lines.extend((
                 f"  interface {name}{suffix}",
                 f"    module procedure {name}{suffix}, {name}{suffix}_measured",
+                f"  end interface {name}{suffix}",
             ))
-            lines.append(f"  end interface {name}{suffix}")
-    lines.append(TAIL.replace("%%", "%").rstrip("\n"))
-    lines.append(
+    lines.extend((
+        TAIL.replace("%%", "%").rstrip("\n"),
         PROP.format(p="d", k="kd", mt="measured", rt="measured_result").rstrip("\n"),
-    )
-    lines.append(
         PROP.format(p="s", k="ks", mt="measured_f32", rt="measured_result_f32").rstrip("\n"),
-    )
+    ))
     for name, inputs, nout in fns:
         arglist = ", ".join(inputs)
         variants = (
