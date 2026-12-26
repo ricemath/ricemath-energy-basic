@@ -41,7 +41,7 @@ func enhancedGradient(p []float64) []float64 {
 	return []float64{norm, a * exponent, a * dt, a * windSlope * h, a * s * pw, a * w * q, a * windSlope * d}
 }
 
-//nolint:gocyclo // one check per input, mirrors the Rust core
+//nolint:gocyclo,funlen // one check per input, mirrors the Rust core
 func enhancedRun[T Float](values, std []T, corr [][]T, full bool) (Result[T], error) {
 	names := []string{"c", "n", "dt", "wind", "c_stack", "c_wind", "shelter"}
 	if len(values) != 7 || len(std) != 7 {
