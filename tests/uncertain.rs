@@ -112,25 +112,9 @@ fn tracer_plain_bits() -> TestResult {
     );
     Ok(())
 }
-#[test]
-#[expect(
-    clippy::too_many_lines,
-    reason = "one replay loop over every reference row"
-)]
-fn reference_derivatives_and_deviations() -> TestResult {
-    for line in include_str!("data/uncertain_reference.tsv")
-        .lines()
-        .filter(|line| !line.starts_with('#'))
-    {
-        let mut fields = line.split('\t');
-        let name = fields.next().ok_or("name")?;
-        let parse = |text: &str| -> Result<Vec<f64>, core::num::ParseFloatError> {
-            text.split(',').map(str::parse).collect()
-        };
-        let values = parse(fields.next().ok_or("values")?)?;
-        let u = parse(fields.next().ok_or("std_dev")?)?;
-        let expected = parse(fields.next().ok_or("gradient")?)?;
-        let deviation: f64 = fields.next().ok_or("deviation")?.parse()?;
+type Replayed = Result<(Vec<f64>, f64), Box<dyn core::error::Error>>;
+fn replay_row(name: &str, values: Vec<f64>, u: Vec<f64>) -> Replayed {
+    Ok({
         macro_rules! replay {
             ($f:path) => {{
                 let p = $f(
@@ -141,7 +125,7 @@ fn reference_derivatives_and_deviations() -> TestResult {
                 (p.gradient.to_vec(), p.output.std_dev)
             }};
         }
-        let (gradient, std_dev) = match name {
+        match name {
             "balance_point" => replay!(balance::balance_point_propagate),
             "degree_day_energy" => replay!(balance::degree_day_energy_propagate),
             "ua_from_energy" => replay!(balance::ua_from_energy_propagate),
@@ -213,7 +197,25 @@ fn reference_derivatives_and_deviations() -> TestResult {
                 (p.gradient.to_vec(), p.output.std_dev)
             }
             _ => return Err("unknown function".into()),
+        }
+    })
+}
+#[test]
+fn reference_derivatives_and_deviations() -> TestResult {
+    for line in include_str!("data/uncertain_reference.tsv")
+        .lines()
+        .filter(|line| !line.starts_with('#'))
+    {
+        let mut fields = line.split('\t');
+        let name = fields.next().ok_or("name")?;
+        let parse = |text: &str| -> Result<Vec<f64>, core::num::ParseFloatError> {
+            text.split(',').map(str::parse).collect()
         };
+        let values = parse(fields.next().ok_or("values")?)?;
+        let u = parse(fields.next().ok_or("std_dev")?)?;
+        let expected = parse(fields.next().ok_or("gradient")?)?;
+        let deviation: f64 = fields.next().ok_or("deviation")?.parse()?;
+        let (gradient, std_dev) = replay_row(name, values, u)?;
         for (g, wanted) in gradient.into_iter().zip(expected) {
             close(g, wanted);
         }
