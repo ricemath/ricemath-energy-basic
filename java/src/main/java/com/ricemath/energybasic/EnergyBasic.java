@@ -2803,4 +2803,102 @@ public final class EnergyBasic {
         return Propagation.run("iso13790_gain_split_propagate", new String[] {"phi_air", "phi_surface", "phi_mass"}, new String[] {"phi_int", "phi_sol", "air_fraction", "a_m", "a_t", "h_w", "h_surface"}, value, stdDev, corr);
     }
     // END propagate (generated)
+    /** C record of the heating energy of a year, in header field order.
+     * @param baseTemperature balance temperature in degC
+     * @param degreeDays degree days of the 12 months
+     * @param degreeDaysYear degree days of the year
+     * @param energyKwhMonths energy of the 12 months in kWh
+     * @param energyKwhYear energy of the year in kWh
+     * @param heatKwhYear heat of the year in kWh
+     * @param meanPowerW mean heat power in W */
+    public record HeatingYear(double baseTemperature, double[] degreeDays, double degreeDaysYear, double[] energyKwhMonths, double energyKwhYear, double heatKwhYear, double meanPowerW) {}
+    /** C record of the heating energy of a year, single precision.
+     * @param baseTemperature balance temperature in degC
+     * @param degreeDays degree days of the 12 months
+     * @param degreeDaysYear degree days of the year
+     * @param energyKwhMonths energy of the 12 months in kWh
+     * @param energyKwhYear energy of the year in kWh
+     * @param heatKwhYear heat of the year in kWh
+     * @param meanPowerW mean heat power in W */
+    public record HeatingYearF32(float baseTemperature, float[] degreeDays, float degreeDaysYear, float[] energyKwhMonths, float energyKwhYear, float heatKwhYear, float meanPowerW) {}
+    /** C record of heat and energy from the degree days of a year.
+     * @param heatKwh heat in kWh
+     * @param energyKwh energy in kWh */
+    public record HeatingDegreeDays(double heatKwh, double energyKwh) {}
+    /** C record of heat and energy from the degree days of a year, single precision.
+     * @param heatKwh heat in kWh
+     * @param energyKwh energy in kWh */
+    public record HeatingDegreeDaysF32(float heatKwh, float energyKwh) {}
+    /** Calls the C heating_energy_year calculation in caller units.
+     * @param meanTemperatures the 12 monthly mean temperatures in degC
+     * @param dailySigmas the 12 daily sigmas in K
+     * @param leapYear true for a leap year
+     * @param tSet the set temperature in degC
+     * @param gains the gains in W
+     * @param ua the heat loss coefficient in W/K
+     * @param efficiency the efficiency
+     * @return the heating record of the year */
+    public static HeatingYear heatingEnergyYear(double[] meanTemperatures, double[] dailySigmas, boolean leapYear, double tSet, double gains, double ua, double efficiency) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(232, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            int code = NativeAccess.call("heating_energy_year", new MemoryLayout[] {ValueLayout.ADDRESS, NativeAccess.SIZE_T, ValueLayout.ADDRESS, NativeAccess.SIZE_T, ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS, ValueLayout.ADDRESS}, NativeAccess.array(arena, meanTemperatures), (long) meanTemperatures.length, NativeAccess.array(arena, dailySigmas), (long) dailySigmas.length, leapYear ? 1 : 0, tSet, gains, ua, efficiency, out, detail);
+            if (code != 0) throw new EnergyBasicException(detail);
+            double[] days = new double[12];
+            double[] months = new double[12];
+            MemorySegment.copy(out, ValueLayout.JAVA_DOUBLE, 8, days, 0, 12);
+            MemorySegment.copy(out, ValueLayout.JAVA_DOUBLE, 112, months, 0, 12);
+            return new HeatingYear(out.get(ValueLayout.JAVA_DOUBLE, 0), days, out.get(ValueLayout.JAVA_DOUBLE, 104), months, out.get(ValueLayout.JAVA_DOUBLE, 208), out.get(ValueLayout.JAVA_DOUBLE, 216), out.get(ValueLayout.JAVA_DOUBLE, 224));
+        }
+    }
+    /** Calls the C heating_energy_year_f32 calculation in caller units.
+     * @param meanTemperatures the 12 monthly mean temperatures in degC
+     * @param dailySigmas the 12 daily sigmas in K
+     * @param leapYear true for a leap year
+     * @param tSet the set temperature in degC
+     * @param gains the gains in W
+     * @param ua the heat loss coefficient in W/K
+     * @param efficiency the efficiency
+     * @return the heating record of the year */
+    public static HeatingYearF32 heatingEnergyYear(float[] meanTemperatures, float[] dailySigmas, boolean leapYear, float tSet, float gains, float ua, float efficiency) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(116, 4);
+            MemorySegment detail = arena.allocate(208, 8);
+            int code = NativeAccess.call("heating_energy_year_f32", new MemoryLayout[] {ValueLayout.ADDRESS, NativeAccess.SIZE_T, ValueLayout.ADDRESS, NativeAccess.SIZE_T, ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS, ValueLayout.ADDRESS}, NativeAccess.array(arena, meanTemperatures), (long) meanTemperatures.length, NativeAccess.array(arena, dailySigmas), (long) dailySigmas.length, leapYear ? 1 : 0, tSet, gains, ua, efficiency, out, detail);
+            if (code != 0) throw new EnergyBasicException(detail);
+            float[] days = new float[12];
+            float[] months = new float[12];
+            MemorySegment.copy(out, ValueLayout.JAVA_FLOAT, 4, days, 0, 12);
+            MemorySegment.copy(out, ValueLayout.JAVA_FLOAT, 56, months, 0, 12);
+            return new HeatingYearF32(out.get(ValueLayout.JAVA_FLOAT, 0), days, out.get(ValueLayout.JAVA_FLOAT, 52), months, out.get(ValueLayout.JAVA_FLOAT, 104), out.get(ValueLayout.JAVA_FLOAT, 108), out.get(ValueLayout.JAVA_FLOAT, 112));
+        }
+    }
+    /** Calls the C heating_energy_from_degree_days calculation in caller units.
+     * @param degreeDaysYear the degree days of the year in K day
+     * @param ua the heat loss coefficient in W/K
+     * @param efficiency the efficiency
+     * @return heat and energy in kWh */
+    public static HeatingDegreeDays heatingEnergyFromDegreeDays(double degreeDaysYear, double ua, double efficiency) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(16, 8);
+            MemorySegment detail = arena.allocate(208, 8);
+            int code = NativeAccess.call("heating_energy_from_degree_days", new MemoryLayout[] {ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS, ValueLayout.ADDRESS}, degreeDaysYear, ua, efficiency, out, detail);
+            if (code != 0) throw new EnergyBasicException(detail);
+            return new HeatingDegreeDays(out.get(ValueLayout.JAVA_DOUBLE, 0), out.get(ValueLayout.JAVA_DOUBLE, 8));
+        }
+    }
+    /** Calls the C heating_energy_from_degree_days_f32 calculation in caller units.
+     * @param degreeDaysYear the degree days of the year in K day
+     * @param ua the heat loss coefficient in W/K
+     * @param efficiency the efficiency
+     * @return heat and energy in kWh */
+    public static HeatingDegreeDaysF32 heatingEnergyFromDegreeDays(float degreeDaysYear, float ua, float efficiency) {
+        try (Arena arena = Arena.ofConfined()) {
+            MemorySegment out = arena.allocate(8, 4);
+            MemorySegment detail = arena.allocate(208, 8);
+            int code = NativeAccess.call("heating_energy_from_degree_days_f32", new MemoryLayout[] {ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS, ValueLayout.ADDRESS}, degreeDaysYear, ua, efficiency, out, detail);
+            if (code != 0) throw new EnergyBasicException(detail);
+            return new HeatingDegreeDaysF32(out.get(ValueLayout.JAVA_FLOAT, 0), out.get(ValueLayout.JAVA_FLOAT, 4));
+        }
+    }
 }
