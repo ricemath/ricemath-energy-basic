@@ -79,6 +79,8 @@ const registrations = {
   RC_NETWORK_TIME_CONSTANTS: functions.rc_network_time_constants,
   RC_NETWORK_STEP_EXACT: functions.rc_network_step_exact,
   RC_NETWORK_STEP_CN: functions.rc_network_step_cn,
+  HEATING_ENERGY_YEAR: functions.heating_energy_year,
+  HEATING_ENERGY_FROM_DEGREE_DAYS: functions.heating_energy_from_degree_days,
 };
 Office.onReady(async (): Promise<void> => {
   const response = await fetch(new URL("./ricemath_energy_basic_wasm.wasm", import.meta.url));

@@ -187,6 +187,49 @@ await test("Given native fixture results, When every R line runs, Then bits and 
     }
     seen.add(name);
   }
+  // The whole-task records are not in the native fixture stream; replay their worked examples
+  // against the wasm module directly (same bits, one flattened row).
+  const mean = [0.5, 1.5, 5, 9, 14, 17, 19, 18.5, 14.5, 9.5, 4.5, 1.5];
+  const sigma = Array.from({ length: 12 }, (): number => 3);
+  const year = wrapper.f64.heatingEnergyYear({
+    meanTemperatures: mean,
+    dailySigmas: sigma,
+    leapYear: false,
+    tSet: 20,
+    gains: 500,
+    ua: 200,
+    efficiency: 0.9,
+  });
+  const row = functions.heating_energy_year([mean], [sigma], 0, 20, 500, 200, 0.9)[0] ?? [];
+  assert.equal(
+    bits(row),
+    bits([
+      year.baseTemperature,
+      ...year.degreeDays,
+      year.degreeDaysYear,
+      ...year.energyKwhMonths,
+      year.energyKwhYear,
+      year.heatKwhYear,
+      year.meanPowerW,
+    ]),
+  );
+  const direct = wrapper.f64.heatingEnergyFromDegreeDays({
+    degreeDaysYear: year.degreeDaysYear,
+    ua: 200,
+    efficiency: 0.9,
+  });
+  assert.equal(
+    bits(
+      functions.heating_energy_from_degree_days(year.degreeDaysYear, 200, 0.9).flat(),
+    ),
+    bits([direct.heatKwh, direct.energyKwh]),
+  );
+  assert.throws(
+    (): unknown => functions.heating_energy_from_degree_days(-1, 200, 0.9),
+    (error: unknown): boolean => error instanceof Error && error.message.includes("#NUM!"),
+  );
+  seen.add("heating_energy_year");
+  seen.add("heating_energy_from_degree_days");
   for (const name of Object.keys(functions)) assert.ok(seen.has(name), `no replay for ${name}`);
   for (const file of [
     "triangle",
