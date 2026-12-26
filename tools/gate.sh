@@ -601,6 +601,11 @@ cp -R go "$tmp/go"
 rm -rf "$tmp"
 
 export RICEMATH_ADA_OBJ="$PWD/target/ada"
+# The gnatcheck tool may be in a folder that is not on the default PATH. When it is not found, the step keeps its SKIPPED line.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+  export PATH
+fi
 ada_have() { command -v "$1" >/dev/null 2>&1; }
 
 step "Ada: build with warnings as errors (ada/)"
