@@ -22,7 +22,8 @@ def functions() -> list[tuple[str, list[str], int]]:
     text = Path(EXPORTS).read_text()
     found = []
     for m in re.finditer(
-        r"^propagate_export! \{ rm_energybasic_(\w+?)_propagate, \S+ \S+, (\d+), (\d+), \(([^)]*)\)",
+        r"^propagate_export! \{ rm_energybasic_(\w+?)_propagate, \S+ \S+, (\d+), (\d+), "
+        r"\(([^)]*)\)",
         text,
         re.MULTILINE,
     ):
