@@ -538,6 +538,67 @@ is
       return R;
    end Sherman_Grimsrud_Flow;
 
+   --  Private helper of Enhanced_Flow: the gradient, in the same order of
+   --  the calculations.
+   procedure Enhanced_Gradient
+     (A, B, Cc, D, E, F, Hh : Real;
+      G                     : in out U.Real_Array;
+      Bad                   : in out Boolean);
+
+   procedure Enhanced_Gradient
+     (A, B, Cc, D, E, F, Hh : Real;
+      G                     : in out U.Real_Array;
+      Bad                   : in out Boolean) is
+   begin
+      declare
+         P     : constant Real := H.Powf (abs Cc, B);
+         Q     : constant Real := H.Powf (Hh * D, 2.0 * B);
+         Stack : constant Real := E * P;
+         Windq : constant Real := F * Q;
+         Norm  : constant Real := H.Sqrt (Stack * Stack + Windq * Windq);
+      begin
+         if A = 0.0 then
+            G (1) := Norm;
+         elsif Norm = 0.0 then
+            Bad := True;
+         else
+            declare
+               S    : constant Real := Stack / Norm;
+               W    : constant Real := Windq / Norm;
+               Expo : constant Real :=
+                 (if Cc = 0.0 then 0.0 else S * Stack * H.Ln (abs Cc))
+                 + (if Hh * D = 0.0
+                    then 0.0
+                    else 2.0 * W * Windq * H.Ln (Hh * D));
+               Dts  : constant Real :=
+                 (if E = 0.0
+                  then 0.0
+                  else
+                    E
+                    * E
+                    * B
+                    * H.Powf (abs Cc, 2.0 * B - 1.0)
+                    * (if Cc > 0.0 then 1.0 elsif Cc < 0.0 then -1.0 else 0.0)
+                    / Norm);
+               Ws   : constant Real :=
+                 (if F = 0.0
+                  then 0.0
+                  else
+                    F * F * 2.0 * B * H.Powf (Hh * D, 4.0 * B - 1.0) / Norm);
+            begin
+               G :=
+                 [Norm,
+                  A * Expo,
+                  A * Dts,
+                  A * Ws * Hh,
+                  A * S * P,
+                  A * W * Q,
+                  A * Ws * D];
+            end;
+         end if;
+      end;
+   end Enhanced_Gradient;
+
    function Enhanced_Flow
      (C, N, Dt, Wind, C_Stack, C_Wind, Shelter : U.Measured;
       Corr                                     : U.Real_Array := U.No_Corr)
@@ -572,62 +633,7 @@ is
       R     : U.Measured_Result (7);
    begin
       if Plain.Error.Kind = Ok then
-         declare
-            P     : constant Real := H.Powf (abs Cc, B);
-            Q     : constant Real := H.Powf (Hh * D, 2.0 * B);
-            Stack : constant Real := E * P;
-            Windq : constant Real := F * Q;
-            Norm  : constant Real := H.Sqrt (Stack * Stack + Windq * Windq);
-         begin
-            if A = 0.0 then
-               G (1) := Norm;
-            elsif Norm = 0.0 then
-               Bad := True;
-            else
-               declare
-                  S    : constant Real := Stack / Norm;
-                  W    : constant Real := Windq / Norm;
-                  Expo : constant Real :=
-                    (if Cc = 0.0 then 0.0 else S * Stack * H.Ln (abs Cc))
-                    + (if Hh * D = 0.0
-                       then 0.0
-                       else 2.0 * W * Windq * H.Ln (Hh * D));
-                  Dts  : constant Real :=
-                    (if E = 0.0
-                     then 0.0
-                     else
-                       E
-                       * E
-                       * B
-                       * H.Powf (abs Cc, 2.0 * B - 1.0)
-                       * (if Cc > 0.0
-                          then 1.0
-                          elsif Cc < 0.0
-                          then -1.0
-                          else 0.0)
-                       / Norm);
-                  Ws   : constant Real :=
-                    (if F = 0.0
-                     then 0.0
-                     else
-                       F
-                       * F
-                       * 2.0
-                       * B
-                       * H.Powf (Hh * D, 4.0 * B - 1.0)
-                       / Norm);
-               begin
-                  G :=
-                    [Norm,
-                     A * Expo,
-                     A * Dts,
-                     A * Ws * Hh,
-                     A * S * P,
-                     A * W * Q,
-                     A * Ws * D];
-               end;
-            end if;
-         end;
+         Enhanced_Gradient (A, B, Cc, D, E, F, Hh, G, Bad);
       end if;
       R :=
         Seam_Result
