@@ -1,6 +1,6 @@
 """Standard-library Python bindings for ricemath-energy-basic."""
 
-from . import _building, _general, _scalar, _whole_task
+from . import _building, _general, _scalar
 from ._native import LIB, LibraryNotFoundError
 from ._uncertain import NearLimitWarning
 
@@ -11,7 +11,14 @@ except ImportError:
     from . import _native as _backend
     from ._building import FiveRoneC, FiveRoneCInput, FiveRoneCState, RcNetwork
     from ._general import DailyMethod, DegreeDayKind, PowerLawFit, TwoNode
-    from ._whole_task import HeatingDegreeDays, HeatingYear
+    from ._whole_task import (
+        HeatingDegreeDays,
+        HeatingYear,
+        heating_energy_from_degree_days,
+        heating_energy_from_degree_days_f32,
+        heating_energy_year,
+        heating_energy_year_f32,
+    )
 
     BACKEND = "ctypes"
 else:
@@ -25,6 +32,10 @@ else:
     RcNetwork = _backend.RcNetwork
     HeatingYear = _backend.HeatingYear
     HeatingDegreeDays = _backend.HeatingDegreeDays
+    heating_energy_from_degree_days = _backend.heating_energy_from_degree_days
+    heating_energy_from_degree_days_f32 = _backend.heating_energy_from_degree_days_f32
+    heating_energy_year = _backend.heating_energy_year
+    heating_energy_year_f32 = _backend.heating_energy_year_f32
     BACKEND = "pyo3"
 EnergyBasicError = _backend.EnergyBasicError
 InvalidInputError = _backend.InvalidInputError
@@ -75,8 +86,6 @@ if BACKEND == "ctypes":
     for _name, _parameters in _scalar.SCALARS:
         for _suffix in ("", "_f32"):
             globals()[_name + _suffix] = getattr(_scalar, _name + _suffix)
-    for _name in _whole_task.NAMES:
-        globals()[_name] = getattr(_whole_task, _name)
     for _name, *_ in _building.FUNCTIONS:
         for _suffix in ("", "_f32"):
             _function = getattr(_building, _name + _suffix)
