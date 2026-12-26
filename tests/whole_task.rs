@@ -22,21 +22,21 @@ fn close(a: f64, b: f64, rel: f64) {
 fn example_one_house_with_boiler() {
     let y = heating_energy_year(&MEAN, &SIGMA, false, 20.0, 500.0, 200.0, 0.9).unwrap();
     close(y.base_temperature, 17.5, 1e-9);
-    close(y.degree_days[0], 531.735565376, 1e-9);
-    close(y.degree_days[6], 84.202810945, 1e-9);
-    close(y.degree_days_year, 3443.18038609, 1e-9);
-    close(y.heat_kwh_year, 16527.2658532, 1e-9);
-    close(y.energy_kwh_year, 18363.6287258, 1e-9);
-    close(y.energy_kwh_months[0], 2835.92301534, 1e-9);
+    close(y.degree_days[0], 531.735_565_376, 1e-9);
+    close(y.degree_days[6], 84.202_810_945, 1e-9);
+    close(y.degree_days_year, 3_443.180_386_09, 1e-9);
+    close(y.heat_kwh_year, 16_527.265_853_2, 1e-9);
+    close(y.energy_kwh_year, 18_363.628_725_8, 1e-9);
+    close(y.energy_kwh_months[0], 2_835.923_015_34, 1e-9);
 }
 
 #[test]
 fn example_two_heat_pump_leap_year() {
     let y = heating_energy_year(&[5.0; 12], &[2.0; 12], true, 20.0, 0.0, 150.0, 3.0).unwrap();
     close(y.base_temperature, 20.0, 1e-9);
-    close(y.degree_days_year, 5501.79061625, 1e-9);
-    close(y.heat_kwh_year, 19806.4462185, 1e-9);
-    close(y.energy_kwh_year, 6602.1487395, 1e-9);
+    close(y.degree_days_year, 5_501.790_616_25, 1e-9);
+    close(y.heat_kwh_year, 19_806.446_218_5, 1e-9);
+    close(y.energy_kwh_year, 6_602.148_739_5, 1e-9);
 }
 
 #[test]
@@ -79,7 +79,9 @@ fn fields_equal_direct_calls() {
 
 #[test]
 fn f32_runs() {
-    let m = MEAN.map(|v| v as f32);
+    let m: [f32; 12] = [
+        0.5, 1.5, 5.0, 9.0, 14.0, 17.0, 19.0, 18.5, 14.5, 9.5, 4.5, 1.5,
+    ];
     let y = heating_energy_year(&m, &[3.0_f32; 12], false, 20.0, 500.0, 200.0, 0.9).unwrap();
     assert!((y.energy_kwh_year - 18363.629).abs() < 2.0);
 }
@@ -113,8 +115,8 @@ fn measured_form_matches_plain() {
     assert!(e.std_dev > 0.0 && h.std_dev > 0.0);
 }
 
-fn name_of(r: Result<impl Sized, Error>) -> &'static str {
-    match r {
+fn name_of(r: &Result<impl Sized, Error>) -> &'static str {
+    match *r {
         Err(Error::InvalidInput { name, .. }) => name,
         _ => "none",
     }
@@ -127,43 +129,45 @@ fn bad_inputs_name_the_argument() {
         let mut m = MEAN;
         m[6] = b;
         assert_eq!(
-            name_of(heating_energy_year(
+            name_of(&heating_energy_year(
                 &m, &SIGMA, false, 20.0, 0.0, 200.0, 0.9
             )),
             "mean_temperatures"
         );
         assert_eq!(
-            name_of(heating_energy_year(
+            name_of(&heating_energy_year(
                 &MEAN, &SIGMA, false, b, 0.0, 200.0, 0.9
             )),
             "t_set"
         );
         assert_eq!(
-            name_of(heating_energy_year(
+            name_of(&heating_energy_year(
                 &MEAN, &SIGMA, false, 20.0, b, 200.0, 0.9
             )),
             "gains"
         );
         assert_eq!(
-            name_of(heating_energy_year(&MEAN, &SIGMA, false, 20.0, 0.0, b, 0.9)),
+            name_of(&heating_energy_year(
+                &MEAN, &SIGMA, false, 20.0, 0.0, b, 0.9
+            )),
             "ua"
         );
         assert_eq!(
-            name_of(heating_energy_year(
+            name_of(&heating_energy_year(
                 &MEAN, &SIGMA, false, 20.0, 0.0, 200.0, b
             )),
             "efficiency"
         );
         assert_eq!(
-            name_of(heating_energy_from_degree_days(b, 200.0, 0.9)),
+            name_of(&heating_energy_from_degree_days(b, 200.0, 0.9)),
             "degree_days_year"
         );
         assert_eq!(
-            name_of(heating_energy_from_degree_days(2000.0, b, 0.9)),
+            name_of(&heating_energy_from_degree_days(2000.0, b, 0.9)),
             "ua"
         );
         assert_eq!(
-            name_of(heating_energy_from_degree_days(2000.0, 200.0, b)),
+            name_of(&heating_energy_from_degree_days(2000.0, 200.0, b)),
             "efficiency"
         );
     }
@@ -171,24 +175,28 @@ fn bad_inputs_name_the_argument() {
         let mut s = SIGMA;
         s[2] = b;
         assert_eq!(
-            name_of(heating_energy_year(&MEAN, &s, false, 20.0, 0.0, 200.0, 0.9)),
+            name_of(&heating_energy_year(
+                &MEAN, &s, false, 20.0, 0.0, 200.0, 0.9
+            )),
             "daily_sigmas"
         );
     }
     for b in [0.0, -1.0] {
         assert_eq!(
-            name_of(heating_energy_year(&MEAN, &SIGMA, false, 20.0, 0.0, b, 0.9)),
+            name_of(&heating_energy_year(
+                &MEAN, &SIGMA, false, 20.0, 0.0, b, 0.9
+            )),
             "ua"
         );
         assert_eq!(
-            name_of(heating_energy_year(
+            name_of(&heating_energy_year(
                 &MEAN, &SIGMA, false, 20.0, 0.0, 200.0, b
             )),
             "efficiency"
         );
     }
     assert_eq!(
-        name_of(heating_energy_year(
+        name_of(&heating_energy_year(
             &MEAN, &SIGMA, false, 20.0, -1.0, 200.0, 0.9
         )),
         "gains"
