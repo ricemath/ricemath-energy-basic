@@ -21,4 +21,6 @@ Inputs: \code{t_set} (wanted indoor temperature, finite), \code{gains} (mean fre
 Result: The balance point, in the temperature unit of \code{t_set}.
 
 It fails when: \code{t_set} or \code{gains} is not finite, or \code{ua} is not finite or not greater than 0. It also fails when the result is not finite.
+
+Sources: derived (no outside source is named). Method: \code{docs/methods/balance.md#balance_point}.
 }

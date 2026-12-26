@@ -21,4 +21,6 @@ Inputs: \code{c} (flow coefficient, at least 0), \code{n} (exponent, greater tha
 Result: The air flow. It has the sign of \code{dp} and it is 0 when \code{dp} is 0.
 
 It fails when: An input is not finite, \code{c} is below 0, or \code{n} is not in the range 0 to 1 (0 excluded). It also fails when the flow is too large to hold.
+
+Sources: definition (no outside source is named). Method: \code{docs/methods/power_law.md#power_law_flow}.
 }

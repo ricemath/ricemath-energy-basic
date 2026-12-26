@@ -96,6 +96,12 @@ fn is_zero<T: Float>(value: T) -> bool {
 /// - [`leakage_area`](crate::leakage_area): a leakage area from `c` and `n`.
 /// - [`enhanced_flow`](crate::enhanced_flow): infiltration from `c` and `n`.
 /// - Background reading: [Blower door](https://en.wikipedia.org/wiki/Blower_door), [Least squares](https://en.wikipedia.org/wiki/Least_squares), [Coefficient of determination](https://en.wikipedia.org/wiki/Coefficient_of_determination).
+///
+/// # References
+///
+/// - Method: `docs/methods/fit.md#power_law_fit`.
+/// - Kölsch; Walker (2021), Reducing wind sensitivity for blower door testing, eq. 2 to 5, p. 3 (n and C) (read directly).
+/// - United States Environmental Protection Agency (n.d.), 40 CFR 1065.602, eq. 1065.602-14 (r squared) (read directly).
 pub fn power_law_fit<T: Float>(dp: &[T], q: &[T]) -> Result<PowerLawFit<T>, Error> {
     if dp.len() < 2 {
         return Err(Error::InvalidInput {
@@ -278,6 +284,11 @@ fn check_series<T: Float>(t_mean: &[T], energy: &[T]) -> Result<(), Error> {
 ///
 /// - [`variable_base_fit`]: the search for the best base.
 /// - [`power_law_fit`]: a fit by the same two-pass sums.
+///
+/// # References
+///
+/// - Method: `docs/methods/fit.md#degree_day_regression`.
+/// - Fels, M. F. (1986), PRISM: An introduction (not read; the formula is not yet traced to this work).
 pub fn degree_day_regression<T: Float>(
     t_mean: &[T],
     energy: &[T],
@@ -337,6 +348,12 @@ pub fn degree_day_regression<T: Float>(
 ///
 /// - [`degree_day_regression`]: the line at one given base.
 /// - [`power_law_fit`]: another least-squares fit of this module.
+///
+/// # References
+///
+/// - Method: `docs/methods/fit.md#variable_base_fit`.
+/// - Fels, M. F. (1986), PRISM: An introduction (not read; the formula is not yet traced to this work).
+/// - Open gap: the named work was not read; the formula is not traced to it.
 pub fn variable_base_fit<T: Float>(
     t_mean: &[T],
     energy: &[T],

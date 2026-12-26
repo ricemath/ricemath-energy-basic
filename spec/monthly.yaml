@@ -13,6 +13,7 @@ formula: "h = (base - t_mean)/(sigma sqrt(N)); DD = sigma N^(3/2) (h/2 + ln(exp(
 range_note: "t_mean, base finite; sigma, days positive (else InvalidInput)"
 citations:
   - source: "Erbs, D. G., Klein, S. A. and Beckman, W. A. (1983), estimation of degree-days and ambient temperature bin data from monthly-average temperatures (paper; the form and a = 1.698 are written from memory of the textbook form)"
+    work: erbs1983
     locator: "missing"
     read: none
   - source: "Duffie, J. A. and Beckman, W. A., Solar Engineering of Thermal Processes (book; quotes the form)"

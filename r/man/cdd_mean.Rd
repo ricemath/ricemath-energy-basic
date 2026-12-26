@@ -21,4 +21,6 @@ Inputs: \code{t_min} (lowest temperature of the day), \code{t_max} (highest temp
 Result: Degree days, in the unit of the inputs. It is 0 when the day is colder than the base.
 
 It fails when: An input is not finite, or \code{t_max} is below \code{t_min}. It also fails when the result is too large to hold.
+
+Sources: definition (no outside source is named). Method: \code{docs/methods/daily.md#cdd_mean}.
 }

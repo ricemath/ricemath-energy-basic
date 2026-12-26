@@ -22,4 +22,6 @@ Inputs: \code{net} (the \code{TwoNode} value), \code{t_out} (outside temperature
 Result: A pair \code{[air, mass]} of temperatures, in the unit of \code{t_out}.
 
 It fails when: An input is not finite, a capacity is not greater than 0, or a conductance is below 0. It also fails when a node has no path to the outside, or a result is not finite.
+
+Sources: derived (no outside source is named). Method: \code{docs/methods/rc2.md#two_node_steady}.
 }

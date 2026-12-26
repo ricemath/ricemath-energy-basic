@@ -20,4 +20,6 @@ Inputs: \code{r} (thermal resistance, greater than 0, for example in K/W) and \c
 Result: A time, in seconds when you use the units above.
 
 It fails when: \code{r} or \code{c} is not finite or not greater than 0. It also fails when the product is too large to hold.
+
+Sources: definition (no outside source is named). Method: \code{docs/methods/rc1.md#rc1_time_constant}.
 }

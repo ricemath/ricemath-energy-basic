@@ -16,6 +16,7 @@ formula: "stack: rho_out g h (T_in - T_out)/T_in; wind: rho Cp U^2/2; flow: sign
 range_note: "rho, g, t_in, t_out, dp_ref, cd positive; height, cp, dp, b finite; speed, c, q_stack, q_wind at least 0; n in (0, 1] (else InvalidInput); NoValue for a negative superposition sum"
 citations:
   - source: "Walker, I. S. and Wilson, D. J. (1998), field validation of algebraic equations for stack and wind driven air infiltration calculations (paper; the superposition with an interaction factor, written from memory)"
+    work: walker1998
     locator: "missing"
     read: none
   - source: "the orifice and power-law relations of building air leakage (mathematics; public method descriptions)"

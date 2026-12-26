@@ -11,9 +11,14 @@ fixture: values.tsv power_law_fit
 formula: "x = ln dp, y = ln q; n = Sxy/Sxx (centred sums), c = exp(mean y - n mean x), r^2 = Sxy^2/(Sxx Syy)"
 range_note: "dp at least 2 points; q of the same length; every element positive (else InvalidInput dp or q); NoValue when all dp are equal"
 citations:
-  - source: "ASTM E779 and ISO 9972 (standards of the fan pressurization test; the regression in the logarithms as public method descriptions; no text is copied)"
-    locator: "missing"
-    read: none
+  - source: "Kolsch and Walker (2021), Reducing wind sensitivity for blower door testing (paper; cited, nothing copied)"
+    work: kolsch2021
+    locator: "eq. 2 to 5, p. 3 (n and C)"
+    read: direct
+  - source: "40 CFR 1065.602, eq. 1065.602-14 (r squared; public domain)"
+    work: cfr1065
+    locator: "eq. 1065.602-14"
+    read: direct
   - source: "mpmath (Python package, BSD-3-Clause), version 1.4.1"
     locator: "routes O and S only; the documentation was used, the source was not read"
     read: none

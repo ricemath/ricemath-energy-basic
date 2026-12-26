@@ -25,4 +25,6 @@ Inputs: \code{c} (flow coefficient, at least 0), \code{n} (exponent, greater tha
 Result: An air flow, in the flow unit of \code{c}.
 
 It fails when: An input is not finite, \code{n} is not in the range 0 to 1 (0 excluded), or \code{c}, \code{wind}, \code{c_stack}, \code{c_wind} or \code{shelter} is below 0. It also fails when the result is not finite.
+
+Sources: published (no outside source is named). Open gap: no source was read for this method. Method: \code{docs/methods/infiltration.md#enhanced_flow}.
 }

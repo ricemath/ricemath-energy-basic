@@ -22,4 +22,6 @@ Inputs: \code{q_stack} (flow from the stack effect, at least 0), \code{q_wind} (
 Result: The combined flow, in the unit of the inputs. With no wind it equals \code{q_stack}.
 
 It fails when: An input is not finite, a flow is below 0, or \code{n} is not in the range 0 to 1 (0 excluded). It also fails when the sum inside the power is negative or the result is too large to hold.
+
+Sources: Field Validation of Algebraic Equations for Stack and Wind Driven Air Infiltration Calculations (not read; the formula is not yet traced to this work). Open gap: the named work was not read; the formula is not traced to it. Method: \code{docs/methods/power_law.md#superpose_flows}.
 }

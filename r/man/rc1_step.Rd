@@ -24,4 +24,6 @@ Inputs: \code{r} (thermal resistance, greater than 0, for example in K/W), \code
 Result: The temperature at the end of the step, in the unit of \code{t0}.
 
 It fails when: An input is not finite, \code{r} or \code{c} is not greater than 0, or \code{dt} is below 0. It also fails when the result is not finite.
+
+Sources: derived (no outside source is named). Method: \code{docs/methods/rc1.md#rc1_step}.
 }

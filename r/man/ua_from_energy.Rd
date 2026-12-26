@@ -21,4 +21,6 @@ Inputs: \code{energy} (energy used, at least 0, for example in Wh), \code{degree
 Result: The heat loss coefficient. Wh and kelvin days give W/K.
 
 It fails when: An input is not finite, \code{energy} is below 0, or \code{degree_days} or \code{efficiency} is not greater than 0. It also fails when the result is not finite.
+
+Sources: derived (no outside source is named). Method: \code{docs/methods/balance.md#ua_from_energy}.
 }

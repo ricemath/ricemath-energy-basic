@@ -23,4 +23,6 @@ Inputs: \code{c} (flow coefficient, at least 0), \code{n} (exponent, greater tha
 Result: An area, in square metres when flows are in m^3/s, pressures in Pa and density in kg/m^3.
 
 It fails when: An input is not finite, \code{c} is below 0, \code{n} is not in the range 0 to 1 (0 excluded), or \code{dp_ref}, \code{rho} or \code{cd} is not greater than 0. It also fails when the area is too large to hold.
+
+Sources: derived (no outside source is named). Method: \code{docs/methods/power_law.md#leakage_area}.
 }

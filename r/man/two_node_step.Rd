@@ -24,4 +24,6 @@ Inputs: \code{net} (the \code{TwoNode} value), \code{dt} (length of the step, at
 Result: A pair \code{[air, mass]} of temperatures at the end of the step.
 
 It fails when: An input is not finite, a capacity is not greater than 0, a conductance is below 0, or \code{dt} is below 0. It also fails when a node has no path to the outside, or a result is not finite.
+
+Sources: derived (no outside source is named). Method: \code{docs/methods/rc2.md#two_node_step}.
 }

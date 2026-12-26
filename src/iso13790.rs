@@ -9,6 +9,9 @@
 //! Source: ISO 13790:2008, simple hourly method (no source text was read; the equations are
 //! the node balances of the network, written from memory of its public description; locator
 //! missing). The standard's coefficients are not in the crate: the caller gives them.
+//!
+//! Only a paid standard; closed by the owner's decision of 2026-12-25. Do not extend these functions.
+//! Their results do not change.
 
 use crate::error::{Error, Rule, check, finite};
 use crate::float::Float;
@@ -157,6 +160,12 @@ fn state<T: Float>(
 /// # See also
 ///
 /// [`iso13790_5r1c_demand_cn`] gives the heating or cooling power for a set temperature.
+///
+/// # References
+///
+/// - Method: `docs/methods/iso13790.md#iso13790_5r1c_step_cn`.
+/// - Kind: published; no outside source is named.
+/// - Open gap: only a paid standard; closed by the owner's decision of 2026-12-25.
 pub fn iso13790_5r1c_step_cn<T: Float>(
     building: &FiveRoneC<T>,
     dt: T,
@@ -210,6 +219,12 @@ fn phi_functions<T: Float>(x: T) -> (T, T) {
 ///
 /// [`crate::two_node_step`] and [`crate::rc_network::rc_network_step_exact`] for networks
 /// with more than one capacitance.
+///
+/// # References
+///
+/// - Method: `docs/methods/iso13790.md#iso13790_5r1c_step_exact`.
+/// - Kind: published; no outside source is named.
+/// - Open gap: only a paid standard; closed by the owner's decision of 2026-12-25.
 pub fn iso13790_5r1c_step_exact<T: Float>(
     building: &FiveRoneC<T>,
     dt: T,
@@ -256,6 +271,12 @@ pub fn iso13790_5r1c_step_exact<T: Float>(
 /// # See also
 ///
 /// [`crate::rc1_heat_for_setpoint`] for the one-node model.
+///
+/// # References
+///
+/// - Method: `docs/methods/iso13790.md#iso13790_5r1c_demand_cn`.
+/// - Kind: published; no outside source is named.
+/// - Open gap: only a paid standard; closed by the owner's decision of 2026-12-25.
 pub fn iso13790_5r1c_demand_cn<T: Float>(
     building: &FiveRoneC<T>,
     dt: T,
@@ -301,6 +322,12 @@ pub fn iso13790_5r1c_demand_cn<T: Float>(
 /// # See also
 ///
 /// [`FiveRoneCInput`] takes the three heat flows.
+///
+/// # References
+///
+/// - Method: `docs/methods/iso13790.md#iso13790_gain_split`.
+/// - Kind: published; no outside source is named.
+/// - Open gap: only a paid standard; closed by the owner's decision of 2026-12-25.
 pub fn iso13790_gain_split<T: Float>(
     phi_int: T,
     phi_sol: T,

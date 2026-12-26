@@ -84,6 +84,11 @@ fn check_n<T: Float>(n: T) -> Result<(), Error> {
 /// - [`power_law_flow`]: the flow at this pressure difference.
 /// - [`superpose_flows`]: joins the stack flow with the wind flow.
 /// - Background reading: [Stack effect](https://en.wikipedia.org/wiki/Stack_effect), [Pressure](https://en.wikipedia.org/wiki/Pressure).
+///
+/// # References
+///
+/// - Method: `docs/methods/power_law.md#stack_pressure`.
+/// - Kind: derived; no outside source is named.
 pub fn stack_pressure<T: Float>(
     rho_out: T,
     g: T,
@@ -135,6 +140,11 @@ pub fn stack_pressure<T: Float>(
 /// - [`power_law_flow`]: the flow at this pressure difference.
 /// - [`superpose_flows`]: joins the wind flow with the stack flow.
 /// - Background reading: [Dynamic pressure](https://en.wikipedia.org/wiki/Dynamic_pressure).
+///
+/// # References
+///
+/// - Method: `docs/methods/power_law.md#wind_pressure`.
+/// - Kind: definition; no outside source is named.
 pub fn wind_pressure<T: Float>(rho: T, cp: T, speed: T) -> Result<T, Error> {
     check("rho", rho, Rule::Positive)?;
     check("cp", cp, Rule::Finite)?;
@@ -163,6 +173,11 @@ pub fn wind_pressure<T: Float>(rho: T, cp: T, speed: T) -> Result<T, Error> {
 /// # See also
 ///
 /// [`wind_speed_log_law`], [`wind_speed_site`].
+///
+/// # References
+///
+/// - Method: `docs/methods/power_law.md#wind_speed_power_law`.
+/// - Kind: definition; no outside source is named.
 pub fn wind_speed_power_law<T: Float>(speed_ref: T, z_ref: T, z: T, alpha: T) -> Result<T, Error> {
     check("speed_ref", speed_ref, Rule::NonNegative)?;
     check("z_ref", z_ref, Rule::Positive)?;
@@ -191,6 +206,11 @@ pub fn wind_speed_power_law<T: Float>(speed_ref: T, z_ref: T, z: T, alpha: T) ->
 /// # See also
 ///
 /// [`wind_speed_power_law`], [`wind_speed_site`].
+///
+/// # References
+///
+/// - Method: `docs/methods/power_law.md#wind_speed_log_law`.
+/// - Kind: definition; no outside source is named.
 pub fn wind_speed_log_law<T: Float>(speed_ref: T, z_ref: T, z: T, z0: T) -> Result<T, Error> {
     check("speed_ref", speed_ref, Rule::NonNegative)?;
     check("z_ref", z_ref, Rule::Positive)?;
@@ -226,6 +246,11 @@ pub fn wind_speed_log_law<T: Float>(speed_ref: T, z_ref: T, z: T, z0: T) -> Resu
 /// # See also
 ///
 /// [`wind_speed_power_law`], [`wind_speed_log_law`].
+///
+/// # References
+///
+/// - Method: `docs/methods/power_law.md#wind_speed_site`.
+/// - Kind: derived; no outside source is named.
 pub fn wind_speed_site<T: Float>(
     speed_met: T,
     z_met: T,
@@ -268,6 +293,11 @@ pub fn wind_speed_site<T: Float>(
 /// # See also
 ///
 /// [`wind_pressure`], [`wind_speed_power_law`].
+///
+/// # References
+///
+/// - Method: `docs/methods/power_law.md#wind_pressure_at_height`.
+/// - Kind: derived; no outside source is named.
 pub fn wind_pressure_at_height<T: Float>(
     rho: T,
     cp: T,
@@ -324,6 +354,11 @@ pub fn wind_pressure_at_height<T: Float>(
 /// - [`stack_pressure`]: a pressure difference from temperature.
 /// - [`wind_pressure`]: a pressure difference from wind.
 /// - Background reading: [Power law](https://en.wikipedia.org/wiki/Power_law), [Blower door](https://en.wikipedia.org/wiki/Blower_door).
+///
+/// # References
+///
+/// - Method: `docs/methods/power_law.md#power_law_flow`.
+/// - Kind: definition; no outside source is named.
 pub fn power_law_flow<T: Float>(c: T, n: T, dp: T) -> Result<T, Error> {
     check("c", c, Rule::NonNegative)?;
     check_n(n)?;
@@ -379,6 +414,11 @@ pub fn power_law_flow<T: Float>(c: T, n: T, dp: T) -> Result<T, Error> {
 /// - [`power_law_fit`](crate::power_law_fit): `c` and `n` from test points.
 /// - [`sherman_grimsrud_flow`](crate::sherman_grimsrud_flow): infiltration from a leakage area.
 /// - Background reading: [Discharge coefficient](https://en.wikipedia.org/wiki/Discharge_coefficient), [Blower door](https://en.wikipedia.org/wiki/Blower_door).
+///
+/// # References
+///
+/// - Method: `docs/methods/power_law.md#leakage_area`.
+/// - Kind: derived; no outside source is named.
 pub fn leakage_area<T: Float>(c: T, n: T, dp_ref: T, rho: T, cd: T) -> Result<T, Error> {
     check("c", c, Rule::NonNegative)?;
     check_n(n)?;
@@ -430,6 +470,12 @@ pub fn leakage_area<T: Float>(c: T, n: T, dp_ref: T, rho: T, cd: T) -> Result<T,
 /// - [`wind_pressure`]: the pressure behind the wind flow.
 /// - [`enhanced_flow`](crate::enhanced_flow): stack and wind joined in quadrature.
 /// - Background reading: [Stack effect](https://en.wikipedia.org/wiki/Stack_effect), [Infiltration](https://en.wikipedia.org/wiki/Infiltration_(HVAC)).
+///
+/// # References
+///
+/// - Method: `docs/methods/power_law.md#superpose_flows`.
+/// - Walker, I. S.; Wilson, D. J. (1998), Field Validation of Algebraic Equations for Stack and Wind Driven Air Infiltration Calculations (not read; the formula is not yet traced to this work).
+/// - Open gap: the named work was not read; the formula is not traced to it.
 pub fn superpose_flows<T: Float>(q_stack: T, q_wind: T, n: T, b: T) -> Result<T, Error> {
     check("q_stack", q_stack, Rule::NonNegative)?;
     check("q_wind", q_wind, Rule::NonNegative)?;
@@ -468,6 +514,11 @@ pub fn superpose_flows<T: Float>(q_stack: T, q_wind: T, n: T, b: T) -> Result<T,
 ///
 /// # See also
 /// [`stack_flows`], [`stack_pressure`], [`power_law_flow`].
+///
+/// # References
+///
+/// - Method: `docs/methods/power_law.md#neutral_level`.
+/// - Kind: derived; no outside source is named.
 pub fn neutral_level<T: Float>(
     leaks: &[[T; 3]],
     rho_out: T,
@@ -542,6 +593,11 @@ fn neutral_inputs<T: Float>(leaks: &[[T; 3]], p: [T; 4]) -> Result<(T, T), Error
 ///
 /// # See also
 /// [`neutral_level`], [`power_law_flow`].
+///
+/// # References
+///
+/// - Method: `docs/methods/power_law.md#stack_flows`.
+/// - Kind: derived; no outside source is named.
 pub fn stack_flows<T: Float>(
     leaks: &[[T; 3]],
     rho_out: T,

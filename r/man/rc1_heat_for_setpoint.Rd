@@ -24,4 +24,6 @@ Inputs: \code{r} (thermal resistance, greater than 0, for example in K/W), \code
 Result: A constant heat input, for example in W. A negative value means cooling.
 
 It fails when: An input is not finite, or \code{r}, \code{c} or \code{dt} is not greater than 0. It also fails when the heat is too large to hold, for example when \code{dt} is very small.
+
+Sources: derived (no outside source is named). Method: \code{docs/methods/rc1.md#rc1_heat_for_setpoint}.
 }

@@ -10,6 +10,7 @@ formula: "days*x/(1-exp(-k*x)); heating x=base-t_mean, cooling x=t_mean-base; ze
 range_note: "t_mean, base finite; k, days positive finite; months nonempty; overflow NoValue"
 citations:
   - source: "Hitchin (1983); formula from memory, no source text read"
+    work: hitchin1983
     locator: missing
     read: none
 validation:

@@ -20,4 +20,6 @@ Inputs: \code{dp} (measured pressure differences, at least 2, all finite and gre
 Result: A \code{PowerLawFit} with \code{c} (flow at a pressure difference of 1), \code{n} (exponent) and \code{r_squared} (a number from 0 to 1; 1 is a perfect fit).
 
 It fails when: There are fewer than 2 points, the lists differ in length, a value is not finite or not greater than 0, or all pressures are equal. It also fails when a result is not finite.
+
+Sources: Reducing wind sensitivity for blower door testing (read directly); 40 CFR 1065.602 (read directly). Method: \code{docs/methods/fit.md#power_law_fit}.
 }

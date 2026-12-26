@@ -4,3 +4,5 @@ extend = "ruff.toml"
 "tools/gen_fortran_uncertain.py" = ["ANN201", "D103", "D401", "E501", "PERF401"]
 "tools/gen_cobol_uncertain.py" = ["ANN001", "ANN201", "D103", "E501", "EM102", "Q003", "TRY003"]
 "tests/test_bdd_go_uncertain_forms.py" = ["S603"]
+"tests/bibliography/check_bibliography.py" = ["ANN001", "ANN201", "D101", "D102", "E501", "PT009"]
+"tools/bibliography.py" = ["ANN001", "ANN201", "ARG001", "D103", "E501", "PERF401", "PLR0913", "PLR0917", "PTH123", "Q003", "RUF005"]

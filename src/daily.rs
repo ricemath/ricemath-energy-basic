@@ -68,6 +68,11 @@ fn triangle_inputs<T: Float>(lo: T, hi: T, next: T, base: T) -> Result<(), Error
 /// ```
 /// # See also
 /// [`cdd_single_triangle`] for cooling; [`hdd_double_triangle`] for unequal half days.
+///
+/// # References
+///
+/// - Method: `docs/methods/daily.md#hdd_single_triangle`.
+/// - Kind: derived; no outside source is named.
 pub fn hdd_single_triangle<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
     mean_of(t_min, t_max, base)?;
     finite(triangle(-t_max, -t_min, -base), "overflow")
@@ -84,6 +89,11 @@ pub fn hdd_single_triangle<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, E
 /// ```
 /// # See also
 /// [`hdd_single_triangle`] for heating; [`cdd_double_triangle`] for unequal half days.
+///
+/// # References
+///
+/// - Method: `docs/methods/daily.md#cdd_single_triangle`.
+/// - Kind: derived; no outside source is named.
 pub fn cdd_single_triangle<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
     mean_of(t_min, t_max, base)?;
     finite(triangle(t_min, t_max, base), "overflow")
@@ -102,6 +112,11 @@ pub fn cdd_single_triangle<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, E
 /// ```
 /// # See also
 /// [`cdd_double_triangle`] for cooling; [`hdd_single_triangle`] for equal half days.
+///
+/// # References
+///
+/// - Method: `docs/methods/daily.md#hdd_double_triangle`.
+/// - Kind: derived; no outside source is named.
 pub fn hdd_double_triangle<T: Float>(
     t_min: T,
     t_max: T,
@@ -126,6 +141,11 @@ pub fn hdd_double_triangle<T: Float>(
 /// ```
 /// # See also
 /// [`hdd_double_triangle`] for heating; [`cdd_single_triangle`] for equal half days.
+///
+/// # References
+///
+/// - Method: `docs/methods/daily.md#cdd_double_triangle`.
+/// - Kind: derived; no outside source is named.
 pub fn cdd_double_triangle<T: Float>(
     t_min: T,
     t_max: T,
@@ -189,6 +209,11 @@ fn positive_part<T: Float>(v: T) -> T {
 /// - [`hdd_single_sine`](crate::hdd_single_sine): a sine curve through the day.
 /// - [`hdd_hourly`](crate::hdd_hourly): from hourly temperatures.
 /// - Background reading: [Degree day](https://en.wikipedia.org/wiki/Degree_day), [Arithmetic mean](https://en.wikipedia.org/wiki/Arithmetic_mean).
+///
+/// # References
+///
+/// - Method: `docs/methods/daily.md#hdd_mean`.
+/// - Kind: definition; no outside source is named.
 pub fn hdd_mean<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
     let mean = mean_of(t_min, t_max, base)?;
     finite(positive_part(base - mean), "overflow")
@@ -231,6 +256,11 @@ pub fn hdd_mean<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
 /// - [`cdd_single_sine`](crate::cdd_single_sine): a sine curve through the day.
 /// - [`cdd_hourly`](crate::cdd_hourly): from hourly temperatures.
 /// - Background reading: [Degree day](https://en.wikipedia.org/wiki/Degree_day), [Arithmetic mean](https://en.wikipedia.org/wiki/Arithmetic_mean).
+///
+/// # References
+///
+/// - Method: `docs/methods/daily.md#cdd_mean`.
+/// - Kind: definition; no outside source is named.
 pub fn cdd_mean<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
     let mean = mean_of(t_min, t_max, base)?;
     finite(positive_part(mean - base), "overflow")
@@ -276,6 +306,12 @@ pub fn cdd_mean<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
 /// - [`hdd_single_sine`](crate::hdd_single_sine): a sine curve through the day.
 /// - [`hdd_double_sine`](crate::hdd_double_sine): also uses the next day's minimum.
 /// - Background reading: [Degree day](https://en.wikipedia.org/wiki/Degree_day), [Met Office](https://en.wikipedia.org/wiki/Met_Office).
+///
+/// # References
+///
+/// - Method: `docs/methods/daily.md#hdd_met_office`.
+/// - Kind: algorithm; no outside source is named.
+/// - Open gap: no source was read for this method.
 pub fn hdd_met_office<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
     let mean = mean_of(t_min, t_max, base)?;
     let quarter = T::from_f64(0.25);
@@ -331,6 +367,12 @@ pub fn hdd_met_office<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error>
 /// - [`cdd_single_sine`](crate::cdd_single_sine): a sine curve through the day.
 /// - [`cdd_double_sine`](crate::cdd_double_sine): also uses the next day's minimum.
 /// - Background reading: [Degree day](https://en.wikipedia.org/wiki/Degree_day), [Met Office](https://en.wikipedia.org/wiki/Met_Office).
+///
+/// # References
+///
+/// - Method: `docs/methods/daily.md#cdd_met_office`.
+/// - Kind: algorithm; no outside source is named.
+/// - Open gap: no source was read for this method.
 pub fn cdd_met_office<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error> {
     let mean = mean_of(t_min, t_max, base)?;
     let quarter = T::from_f64(0.25);

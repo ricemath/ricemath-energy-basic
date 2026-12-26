@@ -1,0 +1,66 @@
+# One table for each work. `checked` says where the publication data were checked.
+
+[fels1986]
+kind = "paper"
+authors = ["Fels, M. F."]
+title = "PRISM: An introduction"
+year = 1986
+container = "Energy and Buildings"
+volume = "9"
+issue = "1-2"
+pages = "5-18"
+doi = "10.1016/0378-7788(86)90003-4"
+checked = "Crossref register, 2026-12-25"
+
+[hitchin1983]
+kind = "paper"
+authors = ["Hitchin, E. R."]
+title = "Estimating monthly degree-days"
+year = 1983
+container = "Building Services Engineering Research and Technology"
+volume = "4"
+issue = "4"
+pages = "159-162"
+doi = "10.1177/014362448300400404"
+checked = "Crossref register, 2026-12-25"
+
+[walker1998]
+kind = "paper"
+authors = ["Walker, I. S.", "Wilson, D. J."]
+title = "Field Validation of Algebraic Equations for Stack and Wind Driven Air Infiltration Calculations"
+year = 1998
+container = "HVAC&R Research"
+volume = "4"
+issue = "2"
+pages = "119-139"
+doi = "10.1080/10789669.1998.10391395"
+checked = "Crossref register, 2026-12-25"
+
+[erbs1983]
+kind = "paper"
+authors = ["Erbs, D. G.", "Klein, S. A.", "Beckman, W. A."]
+title = "Estimation of degree-days and ambient temperature bin data from monthly-average temperatures"
+year = 1983
+checked = "no"
+
+[sherman1980]
+kind = "paper"
+authors = ["Sherman, M. H.", "Grimsrud, D. T."]
+title = "Infiltration-pressurization correlation: simplified physical modeling"
+year = 1980
+checked = "no"
+
+[kolsch2021]
+kind = "paper"
+authors = ["Kölsch", "Walker"]
+title = "Reducing wind sensitivity for blower door testing"
+year = 2021
+container = "IAQ 2020 conference"
+checked = "no"
+
+[cfr1065]
+kind = "report"
+authors = ["United States Environmental Protection Agency"]
+title = "40 CFR 1065.602"
+year = "n.d."
+checked = "no"
