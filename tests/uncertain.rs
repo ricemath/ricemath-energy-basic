@@ -216,7 +216,7 @@ fn reference_derivatives_and_deviations() -> TestResult {
 fn measurement_validation_and_display() -> TestResult {
     for bad in [-1.0, f64::INFINITY, f64::NAN] {
         assert!(matches!(
-            Measured::new(1.0, bad),
+            Measured::new(1.0, bad).map_err(UncertainError::from),
             Err(UncertainError::BadStdDev { input: "" })
         ));
     }
