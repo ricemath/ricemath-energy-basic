@@ -53,6 +53,17 @@ function rcNet(net) {
   return [net.capacitance.length, ...net.capacitance, ...net.gOut, ...net.g.flat()];
 }
 
+/**
+ * Check that a list has 12 values; the error names the argument.
+ * @param {string} name @param {number[]} values @returns {number[]}
+ */
+function months(name, values) {
+  if (!Array.isArray(values) || values.length !== 12) {
+    throw new EnergyBasicError(1, "invalid_input", name, "must have 12 values");
+  }
+  return values;
+}
+
 /** @param {number[] | number[][]} values @returns {number[]} */
 function list(values) {
   return [values.length, ...values.flat()];
@@ -109,6 +120,19 @@ const MEASURED = new Set([...SCALAR_NAMES, "iso13790GainSplit"]);
 // One member table shared by f64 and f32. Call numbers always come from the module.
 /** @type {Entry[]} */
 const members = [
+  ["heatingEnergyYear", (call) => ({ meanTemperatures, dailySigmas, leapYear, tSet, gains, ua, efficiency }) => {
+    const v = Array.from(call("heating_energy_year", [
+      ...months("mean_temperatures", meanTemperatures), ...months("daily_sigmas", dailySigmas),
+      leapYear ? 1 : 0, tSet, gains, ua, efficiency]));
+    return {
+      baseTemperature: v[0], degreeDays: v.slice(1, 13), degreeDaysYear: v[13],
+      energyKwhMonths: v.slice(14, 26), energyKwhYear: v[26], heatKwhYear: v[27], meanPowerW: v[28],
+    };
+  }],
+  ["heatingEnergyFromDegreeDays", (call) => ({ degreeDaysYear, ua, efficiency }) => {
+    const [heatKwh, energyKwh] = call("heating_energy_from_degree_days", [degreeDaysYear, ua, efficiency]);
+    return { heatKwh, energyKwh };
+  }],
   ["binEnergy", (call) => (temps, hours, ua, balance, efficiency) => call("bin_energy", [ua, balance, efficiency, ...list(temps), ...list(hours)])[0]],
   ["degreeDaysFromBins", (call) => (temps, hours, base, kind) => call("degree_days_from_bins", [base, (typeof kind === "string" ? ["heating", "cooling"].indexOf(kind) : kind), ...list(temps), ...list(hours)])[0]],
   ["temperatureBins", (call) => (temps, lowest, width, hours) => {

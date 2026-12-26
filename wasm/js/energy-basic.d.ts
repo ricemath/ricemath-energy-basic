@@ -29,6 +29,20 @@ export interface Measure { value: number; stdDev: number; }
 export interface Measured { value: number; stdDev: number; gradient: number[]; warnings: string[]; }
 /** Results of a measured call with several outputs; an output with no uncertainty is null. */
 export type MeasuredList = (Measured | null)[] & { warnings: string[]; unavailable: { index: number; reason: string }[] };
+/** Inputs of `heatingEnergyYear`: arrays start with January; temperatures in degC, gains in W, ua in W/K. */
+export interface HeatingYearInput {
+  meanTemperatures: number[]; dailySigmas: number[]; leapYear: boolean;
+  tSet: number; gains: number; ua: number; efficiency: number;
+}
+/** Result of `heatingEnergyYear`: degree days in K d, energy and heat in kWh, power in W. */
+export interface HeatingYear {
+  baseTemperature: number; degreeDays: number[]; degreeDaysYear: number;
+  energyKwhMonths: number[]; energyKwhYear: number; heatKwhYear: number; meanPowerW: number;
+}
+/** Inputs of `heatingEnergyFromDegreeDays`. */
+export interface HeatingDegreeDaysInput { degreeDaysYear: number; ua: number; efficiency: number; }
+/** Result of `heatingEnergyFromDegreeDays`, in kWh. */
+export interface HeatingDegreeDays { heatKwh: number; energyKwh: number; }
 export interface Functions {
   hddMonthlyHitchin(a: number, b: number, c: number, d: number): number;
   hddMonthlyHitchin(a: number | Measure, b: number | Measure, c: number | Measure, d: number | Measure): Measured;
@@ -142,6 +156,8 @@ export interface Functions {
   powerLawFit(dp: number[], q: number[]): PowerLawFit;
   hddHourly(temps: number[], base: number): number;
   cddHourly(temps: number[], base: number): number;
+  heatingEnergyYear(input: HeatingYearInput): HeatingYear;
+  heatingEnergyFromDegreeDays(input: HeatingDegreeDaysInput): HeatingDegreeDays;
   degreeDaySum(days: [number, number][], base: number, kind: "heating" | "cooling", method: "mean" | "met_office" | "single_sine"): number;
 }
 export interface EnergyBasic {

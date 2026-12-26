@@ -145,7 +145,11 @@ mod tests {
         assert_eq!(out[27].to_bits(), r.heat_kwh_year.to_bits());
         assert_eq!(out[26].to_bits(), r.energy_kwh_year.to_bits());
         let e = call::<f64>(68, &year_args(1.0, f64::NAN), &mut out).unwrap_err();
-        assert!(format!("{e:?}").contains("ua"));
+        let super::Fault::Code(code, detail) = e else {
+            panic!("expected a C status");
+        };
+        assert_eq!(code, 1 + 256 * 8);
+        assert_eq!(detail.field.first().map(|c| c.to_ne_bytes()), Some(*b"u"));
         assert!(out.is_empty());
         assert!(call::<f64>(68, &[1.0], &mut out).is_err());
     }
