@@ -558,6 +558,7 @@ cargo run --offline --locked $J --quiet -p ricemath-energy-basic-wasm --example 
 # The wasm replay also takes the 5R1C rows; the Excel tests read the default file above.
 cargo run --offline --locked $J --quiet -p ricemath-energy-basic-wasm --example fixture_results -- --x24 > target/wasm/fixture_results_x24.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_energy_basic_wasm.wasm < target/wasm/fixture_results_x24.tsv
+node wasm/tests/whole_task.mjs target/wasm/ricemath_energy_basic_wasm.wasm
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_energy_basic_wasm.wasm > target/wasm/example.actual
