@@ -112,6 +112,19 @@ fn tracer_plain_bits() -> TestResult {
     );
     Ok(())
 }
+fn gain_split(
+    values: Vec<f64>,
+    u: Vec<f64>,
+    k: usize,
+) -> Result<(Vec<f64>, f64), Box<dyn core::error::Error>> {
+    let p = iso13790::iso13790_gain_split_propagate(
+        values.try_into().map_err(|_| "values length")?,
+        u.try_into().map_err(|_| "std_dev length")?,
+        None,
+    )?;
+    let p = p.get(k).ok_or("output index")?;
+    Ok((p.gradient.to_vec(), p.output.std_dev))
+}
 type Replayed = Result<(Vec<f64>, f64), Box<dyn core::error::Error>>;
 fn replay_row(name: &str, values: Vec<f64>, u: Vec<f64>) -> Replayed {
     Ok({
@@ -169,33 +182,9 @@ fn replay_row(name: &str, values: Vec<f64>, u: Vec<f64>) -> Replayed {
             "cdd_single_sine_vertical" => replay!(sine::cdd_single_sine_vertical_propagate),
             "cdd_double_sine_horizontal" => replay!(sine::cdd_double_sine_horizontal_propagate),
             "cdd_double_sine_vertical" => replay!(sine::cdd_double_sine_vertical_propagate),
-            "iso13790_gain_split_air" => {
-                let p = iso13790::iso13790_gain_split_propagate(
-                    values.try_into().map_err(|_| "values length")?,
-                    u.try_into().map_err(|_| "std_dev length")?,
-                    None,
-                )?;
-                let p = p[0];
-                (p.gradient.to_vec(), p.output.std_dev)
-            }
-            "iso13790_gain_split_surface" => {
-                let p = iso13790::iso13790_gain_split_propagate(
-                    values.try_into().map_err(|_| "values length")?,
-                    u.try_into().map_err(|_| "std_dev length")?,
-                    None,
-                )?;
-                let p = p[1];
-                (p.gradient.to_vec(), p.output.std_dev)
-            }
-            "iso13790_gain_split_mass" => {
-                let p = iso13790::iso13790_gain_split_propagate(
-                    values.try_into().map_err(|_| "values length")?,
-                    u.try_into().map_err(|_| "std_dev length")?,
-                    None,
-                )?;
-                let p = p[2];
-                (p.gradient.to_vec(), p.output.std_dev)
-            }
+            "iso13790_gain_split_air" => gain_split(values, u, 0)?,
+            "iso13790_gain_split_surface" => gain_split(values, u, 1)?,
+            "iso13790_gain_split_mass" => gain_split(values, u, 2)?,
             _ => return Err("unknown function".into()),
         }
     })
