@@ -41,9 +41,11 @@ BANNED = (
 )
 PAGES = (
     "README.md", "python/README.md", "wasm/js/README.md",
-    "go/README.md", "r/README.md", "java/README.md", "csharp/README.md", "cobol/README.md",
+    "go/README.md", "fortran/README.md", "r/README.md", "java/README.md", "csharp/README.md",
+    "cobol/README.md",
     "docs/guide/numbers-with-an-uncertainty.md",
 )
+STRICT = ("docs/c-api.md", "fortran/README.md", "go/README.md")  # all functions of functions.md
 PAGE_GLOBS = ("docs/*.md", "docs/pages/*.md")
 PLAIN = "**In plain words:**"
 SPECIAL = ("functions.md", "under-construction.md")
@@ -52,7 +54,7 @@ MULTI = re.MULTILINE
 
 def norm(name: str) -> str:
     """Return a name without case, `_` and backticks."""
-    return name.replace("_", "").replace("`", "").strip().lower()
+    return name.replace("_", "").replace("`", "").strip().lower().replace("fiveronec", "5r1c")
 
 
 def squash(text: str) -> str:
@@ -67,6 +69,15 @@ def public_functions(root: Path) -> list[str]:
     for group in re.findall(r"^pub use \w+::\{?([^;]*?)\}?;", text, MULTI):
         names |= {n.strip() for n in group.split(",") if re.fullmatch(r"[a-z]\w*", n.strip())}
     return sorted(names)
+
+
+def documented_names(root: Path) -> list[str]:
+    """Return each function of functions.md (its `###` headers), plus the crate root names."""
+    path = root / "docs/pages/functions.md"
+    text = path.read_text(encoding="utf-8") if path.is_file() else ""
+    names = [h.strip() for h in re.findall(r"^### (.+)$", text, MULTI)]
+    known = {norm(n) for n in names}
+    return names + [n for n in public_functions(root) if norm(n) not in known]
 
 
 def plain_words(text: str) -> dict[str, str]:
@@ -131,6 +142,7 @@ def run(root: Path) -> list[str]:
     errors: list[str] = []
     words = check_functions(root, errors)
     names = public_functions(root)
+    strict = documented_names(root)
     files = [root / p for p in PAGES]
     for pattern in PAGE_GLOBS:
         files += sorted(root.glob(pattern))
@@ -141,21 +153,26 @@ def run(root: Path) -> list[str]:
         rel = path.relative_to(root).as_posix()
         faults = check_frame(text, path.name)
         if path.name not in SPECIAL:
-            faults += check_documented(text, names, words)
+            use = strict if rel in STRICT else names
+            faults += check_documented(text, use, words)
         errors += [f"{rel}: {fault}" for fault in faults]
     return errors
 
 
-def one_case(page: str) -> list[str]:
+def one_case(page: str, rel: str = "README.md") -> list[str]:
     """Run the check on a small repository with one page README.md. Return its faults."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         (root / "src").mkdir()
         (root / "docs/pages").mkdir(parents=True)
         (root / "src/lib.rs").write_text("pub use m::{alpha_fn, beta_fn, Thing};\n", "utf-8")
-        both = f"### alpha_fn\n{PLAIN} Does alpha.\n\n### beta_fn\n{PLAIN} Does beta.\n"
+        both = (
+            f"### alpha_fn\n{PLAIN} Does alpha.\n\n### beta_fn\n{PLAIN} Does beta.\n\n"
+            f"### gamma_fn\n{PLAIN} Does gamma.\n"
+        )
         (root / "docs/pages/functions.md").write_text(both, "utf-8")
-        (root / "README.md").write_text(page, "utf-8")
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_text(page, "utf-8")
         return run(root)
 
 
@@ -178,7 +195,17 @@ def self_test() -> int:
         "missing release notes": (ok.replace("## Release notes", "## Other"), "Release notes"),
         "unlisted function": (ok.replace("Not in this language: beta_fn", ""), "beta_fn"),
     }
+    strict_ok = ok.replace("beta_fn", "beta_fn, gamma_fn")
     bad = 0
+    strict = {
+        "strict page leaves out a function that is not exported": (ok, "gamma_fn"),
+        "strict page lists every function": (strict_ok, ""),
+    }
+    for label, (page, want) in strict.items():
+        errors = [e for e in one_case(page, "go/README.md") if e.startswith("go/README.md")]
+        passed = any(want in e for e in errors) if want else not errors
+        print(("ok   " if passed else "FAIL ") + label + ("" if passed else f": {errors}"))
+        bad += not passed
     for label, (page, want) in cases.items():
         errors = [e for e in one_case(page) if e.startswith("README.md")]
         passed = any(want in e for e in errors) if want else not errors

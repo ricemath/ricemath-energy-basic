@@ -10,7 +10,8 @@
 
 typedef int (WINAPI *Callback)(int, int, XLOPER12 **, XLOPER12 *);
 static Callback callback;
-static _Thread_local XLOPER12 result, result_cells[3];
+enum { max_cells = 4096 };
+static _Thread_local XLOPER12 result, result_cells[max_cells];
 static _Thread_local XCHAR manager[256];
 static int Excel12v(int fn, XLOPER12 *value, int count, XLOPER12 **args) {
     return callback(fn, count, args, value);
@@ -18,15 +19,20 @@ static int Excel12v(int fn, XLOPER12 *value, int count, XLOPER12 **args) {
 static XLOPER12 *error_result(int32_t error) {
     result.xltype = xltypeErr; result.val.err = error; return &result;
 }
-static XLOPER12 *finish(int32_t status, const double *values, size_t count) {
+/* A result of several values is a grid in row-major order; one value is a plain number. */
+static XLOPER12 *finish_grid(int32_t status, const double *values, size_t count, size_t columns) {
     if (status != RM_ENERGYBASIC_OK) {
         int32_t kind = rm_energybasic_error_kind(status);
         return error_result(kind == RM_ENERGYBASIC_INVALID_INPUT || kind == RM_ENERGYBASIC_NO_VALUE ? xlerrNum : xlerrValue);
     }
     if (count == 1) { result.xltype = xltypeNum; result.val.num = values[0]; return &result; }
+    if (count > max_cells || columns == 0 || count % columns != 0) { return error_result(xlerrValue); }
     for (size_t idx = 0; idx < count; ++idx) { result_cells[idx].xltype = xltypeNum; result_cells[idx].val.num = values[idx]; }
     result.xltype = xltypeMulti; result.val.array.lparray = result_cells;
-    result.val.array.rows = 1; result.val.array.columns = (int32_t)count; return &result;
+    result.val.array.rows = (int32_t)(count / columns); result.val.array.columns = (int32_t)columns; return &result;
+}
+static XLOPER12 *finish(int32_t status, const double *values, size_t count) {
+    return finish_grid(status, values, count, count);
 }
 typedef int32_t (*Scalar2)(double, double, double *, rm_energybasic_error_detail *);
 static XLOPER12 *scalar2(Scalar2 fn, double a, double b) {
@@ -171,6 +177,228 @@ static XLOPER12 *netstep(Core_netstep fn, const XLOPER12 *input, double dt, cons
     __declspec(dllexport) XLOPER12 *xll_##fn(const XLOPER12 *input, double dt, const XLOPER12 *state, double t_out, double q_air, double q_mass); \
     XLOPER12 *xll_##fn(const XLOPER12 *input, double dt, const XLOPER12 *state, double t_out, double q_air, double q_mass) { return netstep(rm_energybasic_##fn, input, dt, state, t_out, q_air, q_mass); }
 #define type_netstep "QQBQBBB$"
+
+/* Range inputs for the series, bin, network and 5R1C functions. A range that is not all numbers gives #NUM!. */
+static int whole(double value, int32_t *out) {
+    if (!(value >= -1e9 && value <= 1e9)) { return 0; }
+    *out = (int32_t)value; return (double)*out == value;
+}
+static int count_of(double value, size_t *out) {
+    int32_t whole_value = 0;
+    if (!whole(value, &whole_value) || whole_value < 0) { return 0; }
+    *out = (size_t)whole_value; return 1;
+}
+#define UNDER_INVALID RM_ENERGYBASIC_INVALID_INPUT
+static const double none[1] = {0};
+typedef int32_t (*Core_decayser)(const double *, size_t, const double *, size_t, double, double *, rm_energybasic_error_detail *);
+static XLOPER12 *decayser(Core_decayser fn, const XLOPER12 *times, const XLOPER12 *conc, double c_out) {
+    Slice a = {0}; Slice b = {0}; double out = 0; int32_t status = UNDER_INVALID;
+    if (slice(times, &a) && slice(conc, &b)) { status = fn(a.data, a.length, b.data, b.length, c_out, &out, NULL); }
+    free(a.data); free(b.data); return finish(status, &out, 1);
+}
+#define define_decayser(fn) \
+    __declspec(dllexport) XLOPER12 *xll_##fn(const XLOPER12 *times, const XLOPER12 *conc, double c_out); \
+    XLOPER12 *xll_##fn(const XLOPER12 *times, const XLOPER12 *conc, double c_out) { return decayser(rm_energybasic_##fn, times, conc, c_out); }
+#define type_decayser "QQQB$"
+typedef int32_t (*Core_binsen)(const double *, size_t, const double *, size_t, double, double, double, double *, rm_energybasic_error_detail *);
+static XLOPER12 *binsen(Core_binsen fn, const XLOPER12 *temps, const XLOPER12 *hours, double ua, double balance, double efficiency) {
+    Slice a = {0}; Slice b = {0}; double out = 0; int32_t status = UNDER_INVALID;
+    if (slice(temps, &a) && slice(hours, &b)) { status = fn(a.data, a.length, b.data, b.length, ua, balance, efficiency, &out, NULL); }
+    free(a.data); free(b.data); return finish(status, &out, 1);
+}
+#define define_binsen(fn) \
+    __declspec(dllexport) XLOPER12 *xll_##fn(const XLOPER12 *temps, const XLOPER12 *hours, double ua, double balance, double efficiency); \
+    XLOPER12 *xll_##fn(const XLOPER12 *temps, const XLOPER12 *hours, double ua, double balance, double efficiency) { return binsen(rm_energybasic_##fn, temps, hours, ua, balance, efficiency); }
+#define type_binsen "QQQBBB$"
+typedef int32_t (*Core_bindd)(const double *, size_t, const double *, size_t, double, int32_t, double *, rm_energybasic_error_detail *);
+static XLOPER12 *bindd(Core_bindd fn, const XLOPER12 *temps, const XLOPER12 *hours, double base, double kind) {
+    Slice a = {0}; Slice b = {0}; double out = 0; int32_t status = UNDER_INVALID; int32_t code = 0;
+    if (slice(temps, &a) && slice(hours, &b) && whole(kind, &code)) { status = fn(a.data, a.length, b.data, b.length, base, code, &out, NULL); }
+    free(a.data); free(b.data); return finish(status, &out, 1);
+}
+#define define_bindd(fn) \
+    __declspec(dllexport) XLOPER12 *xll_##fn(const XLOPER12 *temps, const XLOPER12 *hours, double base, double kind); \
+    XLOPER12 *xll_##fn(const XLOPER12 *temps, const XLOPER12 *hours, double base, double kind) { return bindd(rm_energybasic_##fn, temps, hours, base, kind); }
+#define type_bindd "QQQBB$"
+typedef int32_t (*Core_regress)(const double *, size_t, const double *, size_t, double, int32_t, double *, double *, double *, rm_energybasic_error_detail *);
+static XLOPER12 *regress(Core_regress fn, const XLOPER12 *temps, const XLOPER12 *energy, double base, double kind) {
+    Slice a = {0}; Slice b = {0}; double out[3] = {0}; int32_t status = UNDER_INVALID; int32_t code = 0;
+    if (slice(temps, &a) && slice(energy, &b) && whole(kind, &code)) { status = fn(a.data, a.length, b.data, b.length, base, code, &out[0], &out[1], &out[2], NULL); }
+    free(a.data); free(b.data); return finish(status, out, 3);
+}
+#define define_regress(fn) \
+    __declspec(dllexport) XLOPER12 *xll_##fn(const XLOPER12 *temps, const XLOPER12 *energy, double base, double kind); \
+    XLOPER12 *xll_##fn(const XLOPER12 *temps, const XLOPER12 *energy, double base, double kind) { return regress(rm_energybasic_##fn, temps, energy, base, kind); }
+#define type_regress "QQQBB$"
+typedef int32_t (*Core_vbfit)(const double *, size_t, const double *, size_t, int32_t, double, double, size_t, double *, double *, double *, double *, rm_energybasic_error_detail *);
+static XLOPER12 *vbfit(Core_vbfit fn, const XLOPER12 *temps, const XLOPER12 *energy, double kind, double lo, double hi, double steps) {
+    Slice a = {0}; Slice b = {0}; double out[4] = {0}; int32_t status = UNDER_INVALID; int32_t code = 0; size_t grid = 0;
+    if (slice(temps, &a) && slice(energy, &b) && whole(kind, &code) && count_of(steps, &grid)) {
+        status = fn(a.data, a.length, b.data, b.length, code, lo, hi, grid, &out[0], &out[1], &out[2], &out[3], NULL);
+    }
+    free(a.data); free(b.data); return finish(status, out, 4);
+}
+#define define_vbfit(fn) \
+    __declspec(dllexport) XLOPER12 *xll_##fn(const XLOPER12 *temps, const XLOPER12 *energy, double kind, double lo, double hi, double steps); \
+    XLOPER12 *xll_##fn(const XLOPER12 *temps, const XLOPER12 *energy, double kind, double lo, double hi, double steps) { return vbfit(rm_energybasic_##fn, temps, energy, kind, lo, hi, steps); }
+#define type_vbfit "QQQBBBB$"
+typedef int32_t (*Core_months)(const double *, size_t, double, double, int32_t, double *, rm_energybasic_error_detail *);
+static XLOPER12 *months(Core_months fn, const XLOPER12 *input, double base, double k, double kind) {
+    Slice a = {0}; double out = 0; int32_t status = UNDER_INVALID; int32_t code = 0;
+    if (slice(input, &a) && a.columns == 2 && whole(kind, &code)) { status = fn(a.data, a.length / 2, base, k, code, &out, NULL); }
+    free(a.data); return finish(status, &out, 1);
+}
+#define define_months(fn) \
+    __declspec(dllexport) XLOPER12 *xll_##fn(const XLOPER12 *input, double base, double k, double kind); \
+    XLOPER12 *xll_##fn(const XLOPER12 *input, double base, double k, double kind) { return months(rm_energybasic_##fn, input, base, k, kind); }
+#define type_months "QQBBB$"
+typedef int32_t (*Core_neutral)(const double *, size_t, double, double, double, double, double *, rm_energybasic_error_detail *);
+static XLOPER12 *neutral(Core_neutral fn, const XLOPER12 *leaks, double rho, double g, double t_in, double t_out) {
+    Slice a = {0}; double out = 0; int32_t status = UNDER_INVALID;
+    if (slice(leaks, &a) && a.columns == 3) { status = fn(a.data, a.length / 3, rho, g, t_in, t_out, &out, NULL); }
+    free(a.data); return finish(status, &out, 1);
+}
+#define define_neutral(fn) \
+    __declspec(dllexport) XLOPER12 *xll_##fn(const XLOPER12 *leaks, double rho, double g, double t_in, double t_out); \
+    XLOPER12 *xll_##fn(const XLOPER12 *leaks, double rho, double g, double t_in, double t_out) { return neutral(rm_energybasic_##fn, leaks, rho, g, t_in, t_out); }
+#define type_neutral "QQBBBB$"
+typedef int32_t (*Core_stackfl)(const double *, size_t, double, double, double, double, double *, size_t, double *, rm_energybasic_error_detail *);
+static XLOPER12 *stackfl(Core_stackfl fn, const XLOPER12 *leaks, double rho, double g, double t_in, double t_out) {
+    Slice a = {0}; double *out = NULL; int32_t status = UNDER_INVALID; size_t count = 0;
+    if (slice(leaks, &a) && a.columns == 3 && a.length / 3 < max_cells) {
+        count = a.length / 3; out = calloc(count + 1, sizeof(double));
+        if (out != NULL) { status = fn(a.data, count, rho, g, t_in, t_out, out + 1, count, out, NULL); }
+    }
+    free(a.data); XLOPER12 *answer = finish_grid(status, out == NULL ? none : out, count + 1, 1);
+    free(out); return answer;
+}
+#define define_stackfl(fn) \
+    __declspec(dllexport) XLOPER12 *xll_##fn(const XLOPER12 *leaks, double rho, double g, double t_in, double t_out); \
+    XLOPER12 *xll_##fn(const XLOPER12 *leaks, double rho, double g, double t_in, double t_out) { return stackfl(rm_energybasic_##fn, leaks, rho, g, t_in, t_out); }
+#define type_stackfl "QQBBBB$"
+typedef int32_t (*Core_rcseries)(double, double, double, double, const double *, size_t, const double *, size_t, double *, size_t, rm_energybasic_error_detail *);
+static XLOPER12 *rcseries(Core_rcseries fn, double r, double c, double dt, double t0, const XLOPER12 *t_out, const XLOPER12 *other) {
+    Slice a = {0}; Slice b = {0}; double *out = NULL; int32_t status = UNDER_INVALID; size_t count = 0;
+    if (slice(t_out, &a) && slice(other, &b) && a.length <= max_cells) {
+        count = a.length; out = calloc(count + 1, sizeof(double));
+        if (out != NULL) { status = fn(r, c, dt, t0, a.data, a.length, b.data, b.length, out, count, NULL); }
+    }
+    free(a.data); free(b.data); XLOPER12 *answer = finish_grid(status, out == NULL ? none : out, count, 1);
+    free(out); return answer;
+}
+#define define_rcseries(fn) \
+    __declspec(dllexport) XLOPER12 *xll_##fn(double r, double c, double dt, double t0, const XLOPER12 *t_out, const XLOPER12 *other); \
+    XLOPER12 *xll_##fn(double r, double c, double dt, double t0, const XLOPER12 *t_out, const XLOPER12 *other) { return rcseries(rm_energybasic_##fn, r, c, dt, t0, t_out, other); }
+#define type_rcseries "QBBBBQQ$"
+typedef int32_t (*Core_twosim)(const rm_energybasic_two_node *, double, const double *, const double *, size_t, const double *, size_t, const double *, size_t, double *, size_t, rm_energybasic_error_detail *);
+static XLOPER12 *twosim(Core_twosim fn, const XLOPER12 *input, double dt, const XLOPER12 *state, const XLOPER12 *t_out, const XLOPER12 *q_air, const XLOPER12 *q_mass) {
+    Slice net_values = {0}; Slice initial = {0}; Slice a = {0}; Slice b = {0}; Slice c = {0};
+    rm_energybasic_two_node net = {0}; double *out = NULL; int32_t status = UNDER_INVALID; size_t count = 0;
+    if (network(input, &net_values, &net) && slice(state, &initial) && initial.length == 2 && slice(t_out, &a) && slice(q_air, &b) && slice(q_mass, &c) && a.length <= max_cells / 2) {
+        count = a.length; out = calloc(2 * count + 2, sizeof(double));
+        if (out != NULL) { status = fn(&net, dt, initial.data, a.data, a.length, b.data, b.length, c.data, c.length, out, count, NULL); }
+    }
+    free(net_values.data); free(initial.data); free(a.data); free(b.data); free(c.data);
+    XLOPER12 *answer = finish_grid(status, out == NULL ? none : out, 2 * count, 2);
+    free(out); return answer;
+}
+#define define_twosim(fn) \
+    __declspec(dllexport) XLOPER12 *xll_##fn(const XLOPER12 *net, double dt, const XLOPER12 *state, const XLOPER12 *t_out, const XLOPER12 *q_air, const XLOPER12 *q_mass); \
+    XLOPER12 *xll_##fn(const XLOPER12 *net, double dt, const XLOPER12 *state, const XLOPER12 *t_out, const XLOPER12 *q_air, const XLOPER12 *q_mass) { return twosim(rm_energybasic_##fn, net, dt, state, t_out, q_air, q_mass); }
+#define type_twosim "QQBQQQQ$"
+typedef int32_t (*Core_tbins)(const double *, size_t, double, double, double *, size_t, rm_energybasic_error_detail *);
+static XLOPER12 *tbins(Core_tbins fn, const XLOPER12 *temps, double lowest, double width, const XLOPER12 *hours) {
+    Slice a = {0}; Slice b = {0}; int32_t status = UNDER_INVALID;
+    if (slice(temps, &a) && slice(hours, &b)) { status = fn(a.data, a.length, lowest, width, b.data, b.length, NULL); }
+    XLOPER12 *answer = finish_grid(status, b.data == NULL ? none : b.data, b.length, 1);
+    free(a.data); free(b.data); return answer;
+}
+#define define_tbins(fn) \
+    __declspec(dllexport) XLOPER12 *xll_##fn(const XLOPER12 *temps, double lowest, double width, const XLOPER12 *hours); \
+    XLOPER12 *xll_##fn(const XLOPER12 *temps, double lowest, double width, const XLOPER12 *hours) { return tbins(rm_energybasic_##fn, temps, lowest, width, hours); }
+#define type_tbins "QQBBQ$"
+/* 5R1C: building is six cells, input is five cells; the answer is a row of four temperatures. */
+static int five_inputs(const XLOPER12 *building, const XLOPER12 *input, Slice *a, Slice *b) {
+    return slice(building, a) && a->length == 6 && slice(input, b) && b->length == 5;
+}
+#define FIVE_BUILDING(a) (rm_energybasic_five_r_one_c){(a).data[0], (a).data[1], (a).data[2], (a).data[3], (a).data[4], (a).data[5]}
+#define FIVE_INPUT(b) (rm_energybasic_five_r_one_c_input){(b).data[0], (b).data[1], (b).data[2], (b).data[3], (b).data[4]}
+typedef int32_t (*Core_fivestep)(const rm_energybasic_five_r_one_c *, double, double, const rm_energybasic_five_r_one_c_input *, rm_energybasic_five_r_one_c_state *, rm_energybasic_error_detail *);
+static XLOPER12 *fivestep(Core_fivestep fn, const XLOPER12 *building, double dt, double mass, const XLOPER12 *input) {
+    Slice a = {0}; Slice b = {0}; rm_energybasic_five_r_one_c_state state = {0}; int32_t status = UNDER_INVALID;
+    if (five_inputs(building, input, &a, &b)) {
+        const rm_energybasic_five_r_one_c house = FIVE_BUILDING(a); const rm_energybasic_five_r_one_c_input drive = FIVE_INPUT(b);
+        status = fn(&house, dt, mass, &drive, &state, NULL);
+    }
+    free(a.data); free(b.data);
+    const double out[4] = {state.mass_end, state.mass_mean, state.surface, state.air}; return finish(status, out, 4);
+}
+#define define_fivestep(fn) \
+    __declspec(dllexport) XLOPER12 *xll_##fn(const XLOPER12 *building, double dt, double mass, const XLOPER12 *input); \
+    XLOPER12 *xll_##fn(const XLOPER12 *building, double dt, double mass, const XLOPER12 *input) { return fivestep(rm_energybasic_##fn, building, dt, mass, input); }
+#define type_fivestep "QQBBQ$"
+typedef int32_t (*Core_fivedemand)(const rm_energybasic_five_r_one_c *, double, double, const rm_energybasic_five_r_one_c_input *, double, double *, rm_energybasic_error_detail *);
+static XLOPER12 *fivedemand(Core_fivedemand fn, const XLOPER12 *building, double dt, double mass, const XLOPER12 *input, double set_air) {
+    Slice a = {0}; Slice b = {0}; double out = 0; int32_t status = UNDER_INVALID;
+    if (five_inputs(building, input, &a, &b)) {
+        const rm_energybasic_five_r_one_c house = FIVE_BUILDING(a); const rm_energybasic_five_r_one_c_input drive = FIVE_INPUT(b);
+        status = fn(&house, dt, mass, &drive, set_air, &out, NULL);
+    }
+    free(a.data); free(b.data); return finish(status, &out, 1);
+}
+#define define_fivedemand(fn) \
+    __declspec(dllexport) XLOPER12 *xll_##fn(const XLOPER12 *building, double dt, double mass, const XLOPER12 *input, double set_air); \
+    XLOPER12 *xll_##fn(const XLOPER12 *building, double dt, double mass, const XLOPER12 *input, double set_air) { return fivedemand(rm_energybasic_##fn, building, dt, mass, input, set_air); }
+#define type_fivedemand "QQBBQB$"
+typedef int32_t (*Core_gains)(double, double, double, double, double, double, double, double *, rm_energybasic_error_detail *);
+static XLOPER12 *gains(Core_gains fn, double a, double b, double c, double d, double e, double f, double g) {
+    double out[3] = {0}; int32_t status = fn(a, b, c, d, e, f, g, out, NULL); return finish(status, out, 3);
+}
+#define define_gains(fn) \
+    __declspec(dllexport) XLOPER12 *xll_##fn(double a, double b, double c, double d, double e, double f, double g); \
+    XLOPER12 *xll_##fn(double a, double b, double c, double d, double e, double f, double g) { return gains(rm_energybasic_##fn, a, b, c, d, e, f, g); }
+#define type_gains "QBBBBBBB$"
+/* N-node network: capacitance (n cells), conductance to outside (n cells), n by n symmetric matrix. */
+typedef struct { Slice cap; Slice out; Slice g; size_t n; } RcNet;
+static int rc_read(RcNet *net, const XLOPER12 *cap, const XLOPER12 *g_out, const XLOPER12 *g) {
+    if (!slice(cap, &net->cap) || !slice(g_out, &net->out) || !slice(g, &net->g)) { return 0; }
+    net->n = net->cap.length;
+    return net->n >= 1 && net->n <= 8 && net->out.length == net->n && net->g.length == net->n * net->n;
+}
+static void rc_free(RcNet *net) { free(net->cap.data); free(net->out.data); free(net->g.data); }
+typedef int32_t (*Core_rcsteady)(size_t, const double *, const double *, const double *, double, const double *, double *, rm_energybasic_error_detail *);
+static XLOPER12 *rcsteady(Core_rcsteady fn, const XLOPER12 *cap, const XLOPER12 *g_out, const XLOPER12 *g, double t_out, const XLOPER12 *heat) {
+    RcNet net = {{0}, {0}, {0}, 0}; Slice h = {0}; double out[8] = {0}; int32_t status = UNDER_INVALID;
+    if (rc_read(&net, cap, g_out, g) && slice(heat, &h) && h.length == net.n) { status = fn(net.n, net.cap.data, net.out.data, net.g.data, t_out, h.data, out, NULL); }
+    size_t count = net.n; rc_free(&net); free(h.data); return finish(status, out, count);
+}
+#define define_rcsteady(fn) \
+    __declspec(dllexport) XLOPER12 *xll_##fn(const XLOPER12 *cap, const XLOPER12 *g_out, const XLOPER12 *g, double t_out, const XLOPER12 *heat); \
+    XLOPER12 *xll_##fn(const XLOPER12 *cap, const XLOPER12 *g_out, const XLOPER12 *g, double t_out, const XLOPER12 *heat) { return rcsteady(rm_energybasic_##fn, cap, g_out, g, t_out, heat); }
+#define type_rcsteady "QQQQBQ$"
+typedef int32_t (*Core_rctimes)(size_t, const double *, const double *, const double *, double *, rm_energybasic_error_detail *);
+static XLOPER12 *rctimes(Core_rctimes fn, const XLOPER12 *cap, const XLOPER12 *g_out, const XLOPER12 *g) {
+    RcNet net = {{0}, {0}, {0}, 0}; double out[8] = {0}; int32_t status = UNDER_INVALID;
+    if (rc_read(&net, cap, g_out, g)) { status = fn(net.n, net.cap.data, net.out.data, net.g.data, out, NULL); }
+    size_t count = net.n; rc_free(&net); return finish(status, out, count);
+}
+#define define_rctimes(fn) \
+    __declspec(dllexport) XLOPER12 *xll_##fn(const XLOPER12 *cap, const XLOPER12 *g_out, const XLOPER12 *g); \
+    XLOPER12 *xll_##fn(const XLOPER12 *cap, const XLOPER12 *g_out, const XLOPER12 *g) { return rctimes(rm_energybasic_##fn, cap, g_out, g); }
+#define type_rctimes "QQQQ$"
+typedef int32_t (*Core_rcstep)(size_t, const double *, const double *, const double *, double, const double *, double, const double *, double *, rm_energybasic_error_detail *);
+static XLOPER12 *rcstep(Core_rcstep fn, const XLOPER12 *cap, const XLOPER12 *g_out, const XLOPER12 *g, double dt, const XLOPER12 *state, double t_out, const XLOPER12 *heat) {
+    RcNet net = {{0}, {0}, {0}, 0}; Slice s = {0}; Slice h = {0}; double out[8] = {0}; int32_t status = UNDER_INVALID;
+    if (rc_read(&net, cap, g_out, g) && slice(state, &s) && s.length == net.n && slice(heat, &h) && h.length == net.n) {
+        status = fn(net.n, net.cap.data, net.out.data, net.g.data, dt, s.data, t_out, h.data, out, NULL);
+    }
+    size_t count = net.n; rc_free(&net); free(s.data); free(h.data); return finish(status, out, count);
+}
+#define define_rcstep(fn) \
+    __declspec(dllexport) XLOPER12 *xll_##fn(const XLOPER12 *cap, const XLOPER12 *g_out, const XLOPER12 *g, double dt, const XLOPER12 *state, double t_out, const XLOPER12 *heat); \
+    XLOPER12 *xll_##fn(const XLOPER12 *cap, const XLOPER12 *g_out, const XLOPER12 *g, double dt, const XLOPER12 *state, double t_out, const XLOPER12 *heat) { return rcstep(rm_energybasic_##fn, cap, g_out, g, dt, state, t_out, heat); }
+#define type_rcstep "QQQQBQBQ$"
+
 #define UDF(fn, id, shape, help) define_##shape(fn)
 #include "udf_list.h"
 #undef UDF

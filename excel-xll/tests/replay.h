@@ -74,6 +74,117 @@ static const XLOPER12 *invoke_network(FARPROC address, const double *a, size_t l
 #define invoke_netsteady invoke_network
 #define invoke_nettimes invoke_network
 #define invoke_netstep invoke_network
+/* Flat replay layouts of the range functions: scalars, then each range as a count and its cells. */
+#define PICK(T, address) T function = NULL; memcpy((void *)&function, (const void *)&(address), sizeof function)
+static _Thread_local XLOPER12 pool[6][2048]; static _Thread_local XLOPER12 holder[6];
+static const XLOPER12 *range(size_t slot, const double *data, size_t count, int32_t columns) {
+    holder[slot] = matrix(data, count, columns, pool[slot]); return &holder[slot];
+}
+static int next_list(const double *a, size_t length, size_t *at, const double **data, size_t *count, size_t width) {
+    if (*at >= length || !(a[*at] >= 0 && a[*at] <= 2048)) { return 0; }
+    *count = (size_t)a[*at] * width; ++*at;
+    if (*count > length - *at) { return 0; }
+    *data = a + *at; *at += *count; return 1;
+}
+static const XLOPER12 *invoke_decayser(FARPROC address, const double *a, size_t length) {
+    typedef XLOPER12 *(*Function)(const XLOPER12 *, const XLOPER12 *, double); PICK(Function, address);
+    const double *x = NULL; const double *y = NULL; size_t nx = 0; size_t ny = 0; size_t at = 1;
+    if (length < 1 || !next_list(a, length, &at, &x, &nx, 1) || !next_list(a, length, &at, &y, &ny, 1)) { return NULL; }
+    return function(range(0, x, nx, 1), range(1, y, ny, 1), a[0]);
+}
+/* Two ranges after k leading scalars: binsen (3), bindd and regress (2), vbfit (4). */
+static int two_lists(const double *a, size_t length, size_t lead, const double **x, size_t *nx, const double **y, size_t *ny) {
+    size_t at = lead;
+    return length >= lead && next_list(a, length, &at, x, nx, 1) && next_list(a, length, &at, y, ny, 1);
+}
+static const XLOPER12 *invoke_binsen(FARPROC address, const double *a, size_t length) {
+    typedef XLOPER12 *(*Function)(const XLOPER12 *, const XLOPER12 *, double, double, double); PICK(Function, address);
+    const double *x = NULL; const double *y = NULL; size_t nx = 0; size_t ny = 0;
+    if (!two_lists(a, length, 3, &x, &nx, &y, &ny)) { return NULL; }
+    return function(range(0, x, nx, 1), range(1, y, ny, 1), a[0], a[1], a[2]);
+}
+static const XLOPER12 *invoke_bindd(FARPROC address, const double *a, size_t length) {
+    typedef XLOPER12 *(*Function)(const XLOPER12 *, const XLOPER12 *, double, double); PICK(Function, address);
+    const double *x = NULL; const double *y = NULL; size_t nx = 0; size_t ny = 0;
+    if (!two_lists(a, length, 2, &x, &nx, &y, &ny)) { return NULL; }
+    return function(range(0, x, nx, 1), range(1, y, ny, 1), a[0], a[1]);
+}
+#define invoke_regress invoke_bindd
+static const XLOPER12 *invoke_vbfit(FARPROC address, const double *a, size_t length) {
+    typedef XLOPER12 *(*Function)(const XLOPER12 *, const XLOPER12 *, double, double, double, double); PICK(Function, address);
+    const double *x = NULL; const double *y = NULL; size_t nx = 0; size_t ny = 0;
+    if (!two_lists(a, length, 4, &x, &nx, &y, &ny)) { return NULL; }
+    return function(range(0, x, nx, 1), range(1, y, ny, 1), a[0], a[1], a[2], a[3]);
+}
+static const XLOPER12 *invoke_months(FARPROC address, const double *a, size_t length) {
+    typedef XLOPER12 *(*Function)(const XLOPER12 *, double, double, double); PICK(Function, address);
+    const double *x = NULL; size_t nx = 0; size_t at = 3;
+    if (length < 3 || !next_list(a, length, &at, &x, &nx, 2)) { return NULL; }
+    return function(range(0, x, nx, 2), a[0], a[1], a[2]);
+}
+static const XLOPER12 *invoke_neutral(FARPROC address, const double *a, size_t length) {
+    typedef XLOPER12 *(*Function)(const XLOPER12 *, double, double, double, double); PICK(Function, address);
+    const double *x = NULL; size_t nx = 0; size_t at = 4;
+    if (length < 4 || !next_list(a, length, &at, &x, &nx, 3)) { return NULL; }
+    return function(range(0, x, nx, 3), a[0], a[1], a[2], a[3]);
+}
+#define invoke_stackfl invoke_neutral
+static const XLOPER12 *invoke_rcseries(FARPROC address, const double *a, size_t length) {
+    typedef XLOPER12 *(*Function)(double, double, double, double, const XLOPER12 *, const XLOPER12 *); PICK(Function, address);
+    const double *x = NULL; const double *y = NULL; size_t nx = 0; size_t ny = 0;
+    if (!two_lists(a, length, 4, &x, &nx, &y, &ny)) { return NULL; }
+    return function(a[0], a[1], a[2], a[3], range(0, x, nx, 1), range(1, y, ny, 1));
+}
+static const XLOPER12 *invoke_twosim(FARPROC address, const double *a, size_t length) {
+    typedef XLOPER12 *(*Function)(const XLOPER12 *, double, const XLOPER12 *, const XLOPER12 *, const XLOPER12 *, const XLOPER12 *); PICK(Function, address);
+    const double *x = NULL; const double *y = NULL; const double *z = NULL; size_t nx = 0; size_t ny = 0; size_t nz = 0; size_t at = 8;
+    if (length < 8 || !next_list(a, length, &at, &x, &nx, 1) || !next_list(a, length, &at, &y, &ny, 1) || !next_list(a, length, &at, &z, &nz, 1)) { return NULL; }
+    return function(range(0, a, 5, 5), a[5], range(1, a + 6, 2, 2), range(2, x, nx, 1), range(3, y, ny, 1), range(4, z, nz, 1));
+}
+static const XLOPER12 *invoke_tbins(FARPROC address, const double *a, size_t length) {
+    typedef XLOPER12 *(*Function)(const XLOPER12 *, double, double, const XLOPER12 *); PICK(Function, address);
+    const double *x = NULL; const double *y = NULL; size_t nx = 0; size_t ny = 0;
+    if (!two_lists(a, length, 2, &x, &nx, &y, &ny)) { return NULL; }
+    return function(range(0, x, nx, 1), a[0], a[1], range(1, y, ny, 1));
+}
+static const XLOPER12 *invoke_fivestep(FARPROC address, const double *a, size_t length) {
+    typedef XLOPER12 *(*Function)(const XLOPER12 *, double, double, const XLOPER12 *); PICK(Function, address);
+    if (length != 13) { return NULL; }
+    return function(range(0, a, 6, 6), a[6], a[7], range(1, a + 8, 5, 5));
+}
+static const XLOPER12 *invoke_fivedemand(FARPROC address, const double *a, size_t length) {
+    typedef XLOPER12 *(*Function)(const XLOPER12 *, double, double, const XLOPER12 *, double); PICK(Function, address);
+    if (length != 14) { return NULL; }
+    return function(range(0, a, 6, 6), a[6], a[7], range(1, a + 8, 5, 5), a[13]);
+}
+static const XLOPER12 *invoke_gains(FARPROC address, const double *a, size_t length) {
+    typedef XLOPER12 *(*Function)(double, double, double, double, double, double, double); PICK(Function, address);
+    if (length != 7) { return NULL; }
+    return function(a[0], a[1], a[2], a[3], a[4], a[5], a[6]);
+}
+/* Network layout: n, capacitance, outside conductance, n by n matrix, then the rest per function. */
+static int rc_layout(const double *a, size_t length, size_t extra, size_t *n) {
+    if (length < 1 || !(a[0] >= 1 && a[0] <= 8)) { return 0; }
+    *n = (size_t)a[0]; return length == 1 + *n * (*n + 2) + extra;
+}
+static const XLOPER12 *invoke_rcsteady(FARPROC address, const double *a, size_t length) {
+    typedef XLOPER12 *(*Function)(const XLOPER12 *, const XLOPER12 *, const XLOPER12 *, double, const XLOPER12 *); PICK(Function, address);
+    size_t n = 0; if (length < 1 || !(a[0] >= 1 && a[0] <= 8)) { return NULL; } n = (size_t)a[0];
+    if (length != 1 + n * n + 3 * n + 1) { return NULL; }
+    return function(range(0, a + 1, n, 1), range(1, a + 1 + n, n, 1), range(2, a + 1 + 2 * n, n * n, (int32_t)n), a[1 + 2 * n + n * n], range(3, a + 2 + 2 * n + n * n, n, 1));
+}
+static const XLOPER12 *invoke_rctimes(FARPROC address, const double *a, size_t length) {
+    typedef XLOPER12 *(*Function)(const XLOPER12 *, const XLOPER12 *, const XLOPER12 *); PICK(Function, address);
+    size_t n = 0; if (!rc_layout(a, length, 0, &n)) { return NULL; }
+    return function(range(0, a + 1, n, 1), range(1, a + 1 + n, n, 1), range(2, a + 1 + 2 * n, n * n, (int32_t)n));
+}
+static const XLOPER12 *invoke_rcstep(FARPROC address, const double *a, size_t length) {
+    typedef XLOPER12 *(*Function)(const XLOPER12 *, const XLOPER12 *, const XLOPER12 *, double, const XLOPER12 *, double, const XLOPER12 *); PICK(Function, address);
+    size_t n = 0; if (length < 1 || !(a[0] >= 1 && a[0] <= 8)) { return NULL; } n = (size_t)a[0];
+    if (length != 1 + n * n + 4 * n + 2) { return NULL; }
+    const double *tail = a + 1 + 2 * n + n * n;
+    return function(range(0, a + 1, n, 1), range(1, a + 1 + n, n, 1), range(2, a + 1 + 2 * n, n * n, (int32_t)n), tail[0], range(3, tail + 1, n, 1), tail[1 + n], range(4, tail + 2 + n, n, 1));
+}
 typedef const XLOPER12 *(*Invoker)(FARPROC, const double *, size_t);
 typedef struct { const char *name; const char *symbol; Invoker call; } ReplayRow;
 static const ReplayRow replay_rows[] = {
@@ -91,7 +202,7 @@ static int decode(const char *text, Values *values) {
     const char *word = text;
     while (word != NULL) {
         char *end = NULL; errno = 0; uint64_t raw = strtoull(word, &end, 16);
-        if (end - word != 16 || (*end != '\0' && *end != ',') || errno != 0 || values->length == 2048) { return 0; }
+        if (end - word != 16 || (*end != '\0' && *end != ',') || errno != 0 || values->length == 6000) { return 0; }
         memcpy(&values->data[values->length++], &raw, sizeof raw);
         word = *end == '\0' ? NULL : end + 1;
     }
@@ -104,7 +215,8 @@ static int same_result(const XLOPER12 *actual, int status, Values expected) {
         return actual->xltype == xltypeErr && actual->val.err == (kind == 1 || kind == 2 ? xlerrNum : xlerrValue);
     }
     if (expected.length == 1) { return actual->xltype == xltypeNum && bits(actual->val.num) == bits(expected.data[0]); }
-    if (actual->xltype != xltypeMulti || actual->val.array.rows != 1 || actual->val.array.columns != (int32_t)expected.length) { return 0; }
+    if (actual->xltype != xltypeMulti || actual->val.array.rows < 1 || actual->val.array.columns < 1 ||
+        (size_t)actual->val.array.rows * (size_t)actual->val.array.columns != expected.length) { return 0; }
     for (size_t idx = 0; idx < expected.length; ++idx) {
         const XLOPER12 *cell = &actual->val.array.lparray[idx];
         if (cell->xltype != xltypeNum || bits(cell->val.num) != bits(expected.data[idx])) { return 0; }
@@ -119,7 +231,15 @@ static const char *const required[] = {
         "rc1_time_constant", "rc1_steady", "rc1_step", "rc1_heat_for_setpoint",
         "two_node_steady", "two_node_time_constants", "two_node_step", "hdd_single_sine", "cdd_single_sine",
         "hdd_double_sine", "cdd_double_sine", "cdd_single_sine_horizontal", "cdd_single_sine_vertical",
-        "cdd_double_sine_horizontal", "cdd_double_sine_vertical", "hdd_hourly", "cdd_hourly", "degree_day_sum"
+        "cdd_double_sine_horizontal", "cdd_double_sine_vertical", "hdd_hourly", "cdd_hourly", "degree_day_sum",
+        "ach_from_constant_injection", "ach_from_decay", "hdd_single_triangle", "cdd_single_triangle",
+        "hdd_double_triangle", "cdd_double_triangle", "hdd_monthly_hitchin", "cdd_monthly_hitchin",
+        "wind_speed_power_law", "wind_speed_log_law", "wind_pressure_at_height", "wind_speed_site",
+        "ach_from_decay_series", "bin_energy", "degree_days_from_bins", "degree_day_regression", "variable_base_fit",
+        "degree_days_hitchin_months", "neutral_level", "stack_flows", "rc1_simulate", "rc1_heat_for_setpoints",
+        "two_node_simulate", "temperature_bins", "iso13790_5r1c_step_cn", "iso13790_5r1c_step_exact",
+        "iso13790_5r1c_demand_cn", "iso13790_gain_split", "rc_network_steady", "rc_network_time_constants",
+        "rc_network_step_cn", "rc_network_step_exact"
     };
 typedef struct { unsigned total; unsigned replayed; unsigned skipped; unsigned differences; unsigned end_count; unsigned valid[sizeof replay_rows / sizeof replay_rows[0]]; } Replay;
 static int record(HMODULE dll, char *line, Replay *state) {
@@ -132,7 +252,7 @@ static int record(HMODULE dll, char *line, Replay *state) {
     size_t row = 0;
     while (row < sizeof replay_rows / sizeof replay_rows[0] && strcmp(fields[2], replay_rows[row].name) != 0) { ++row; }
     if (row == sizeof replay_rows / sizeof replay_rows[0]) { ++state->skipped; return 1; }
-    double inputs[2048]; double outputs[2048]; Values args = {inputs, 0}; Values expected = {outputs, 0};
+    double inputs[6000]; double outputs[6000]; Values args = {inputs, 0}; Values expected = {outputs, 0};
     if (!decode(fields[4], &args) || !decode(fields[6], &expected)) { check(0, "hex results"); return 0; }
     int status = (int)strtol(fields[5], NULL, 10); const XLOPER12 *actual = invoke(dll, row, args);
     if (!same_result(actual, status, expected)) {

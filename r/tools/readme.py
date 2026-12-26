@@ -17,6 +17,17 @@ NETWORK = (
     "`g_air_out`, `g_air_mass` and `g_mass_out` (heat flow per degree)."
 )
 
+FIVE = (
+    "`building` is a named list or vector with `h_ve`, `h_is`, `h_w`, `h_ms`, `h_em` (W/K) and "
+    "`c_m` (J/K). `input` has `t_sup`, `t_ext` (temperatures), `phi_air`, `phi_surface` and "
+    "`phi_mass` (W)."
+)
+NODES = (
+    "`capacitance` (J/K), `g_out` (W/K) and `heat` (W) have one value for each node; `g` (W/K) is "
+    "a symmetric square matrix with a zero diagonal."
+)
+STATE = "A list with `mass_end`, `mass_mean`, `surface` and `air` (temperatures)."
+
 # name: (what it does, inputs and units, result) for the functions that functions.md leaves out.
 EXTRA = {
     "hdd_single_triangle": (("Counts the heating degree days of one day when the temperature "
@@ -97,6 +108,30 @@ EXTRA = {
         "`speed_ref`, `z_ref` (its height), `z` and `alpha` (exponent).", "Wind speed."),
     "wind_speed_log_law": ("Changes a wind speed to another height, by a logarithm law.",
         "`speed_ref`, `z_ref`, `z` and `z0` (roughness length).", "Wind speed."),
+    "iso13790_5r1c_step_cn": (("Moves the 5R1C building model of ISO 13790 forward by one "
+        "Crank-Nicolson step."), (f"`building`, `dt`, `mass`, `input`. {FIVE} `dt` is the step in "
+        "seconds, `mass` is the mass node temperature at the start."), STATE),
+    "iso13790_5r1c_step_exact": (("Moves the 5R1C building model forward by one step, with the "
+        "exact solution of the mass node equation."), (f"`building`, `dt`, `mass`, `input`. {FIVE} "
+        "`dt` is the step in seconds, `mass` is the mass node temperature at the start."), STATE),
+    "iso13790_5r1c_demand_cn": (("Gives the heat flow that holds the air at `set_air` over one "
+        "Crank-Nicolson step of the 5R1C model."), (f"`building`, `dt`, `mass`, `input`, "
+        f"`set_air`. {FIVE} `set_air` is the air temperature to hold."), "Heat flow in watts."),
+    "iso13790_gain_split": ("Splits internal and solar gains into the air, surface and mass shares.",
+        ("`phi_int`, `phi_sol` (heat flows, W), `air_fraction` (0 to 1), `a_m`, `a_t` (areas, m2), "
+        "`h_w` (W/K) and `h_surface` (W/(m2 K))."),
+        "A named vector with `air`, `surface` and `mass` (W)."),
+    "rc_network_steady": ("Gives the steady node temperatures of an N-node network.",
+        f"`capacitance`, `g_out`, `g`, `t_out` and `heat`. {NODES}",
+        "A vector with one temperature for each node."),
+    "rc_network_time_constants": ("Gives the time constants of an N-node network.",
+        f"`capacitance`, `g_out` and `g`. {NODES}", "A vector with the time constants in seconds."),
+    "rc_network_step_exact": ("Moves an N-node network forward by one step, exactly.",
+        f"`capacitance`, `g_out`, `g`, `dt` (seconds), `state`, `t_out` and `heat`. {NODES}",
+        "A vector with the node temperatures after the step."),
+    "rc_network_step_cn": ("Moves an N-node network forward by one Crank-Nicolson step.",
+        f"`capacitance`, `g_out`, `g`, `dt` (seconds), `state`, `t_out` and `heat`. {NODES}",
+        "A vector with the node temperatures after the step."),
     "wind_speed_site": ("Changes a weather station wind speed to the wind speed at a building.",
         ("`speed_met`, `z_met`, `alpha_met`, `delta_met` (station height, exponent and boundary "
         "layer height), `z`, `alpha` and `delta` (the same for the building)."), "Wind speed."),
@@ -155,7 +190,6 @@ def page(root: Path) -> str:
         n.removesuffix("_f32")
         for n in re.findall(r"^int32_t rm_energybasic_(\w+)\(.*rm_energybasic_error_detail",
                             text, re.MULTILINE)
-        if not n.startswith(("iso13790_", "rc_network_"))
     )
     listed = [n for n in entries(root) if n in header]
     names = listed + [n for n in header if n not in listed]
@@ -245,6 +279,7 @@ R itself also stops you, with a plain error, when an input is not a number.
 - Some lists have a fixed shape. `days` and `months` are matrices with 2 columns, and `leaks`
   is a matrix with 3 columns.
 - {NETWORK}
+- Results of the 5R1C step functions are named lists; the network functions give a vector.
 - `energybasic_version()` gives the version of the C library.
 
 ## Functions

@@ -616,7 +616,23 @@ fi
 
 step "Ada: gnatcheck with ada/gnatcheck.rules"
 if ada_have gnatcheck; then
-  gnatcheck -q -P ada/ricemath_energy_basic.gpr -rules -from=ada/gnatcheck.rules
+  # gnatcheck -q prints nothing on a finding; its findings are in gnatcheck.out in the object folder.
+  # Remove an old file first, so that this run cannot print findings of an earlier run.
+  gnatcheck_out="$RICEMATH_ADA_OBJ/lib/gnatcheck.out"
+  gnatcheck_log="$RICEMATH_ADA_OBJ/gnatcheck.stdout"
+  mkdir -p "$RICEMATH_ADA_OBJ/lib"
+  rm -f "$gnatcheck_out" "$gnatcheck_log"
+  if ! gnatcheck -q -P ada/ricemath_energy_basic.gpr -rules -from=ada/gnatcheck.rules >"$gnatcheck_log" 2>&1; then
+    echo "gnatcheck found rule violations. Findings (source file, line, column and rule text):"
+    if [ -f "$gnatcheck_out" ] && grep -E '^[^[:space:]]+:[0-9]+:[0-9]+:' "$gnatcheck_out"; then
+      :
+    else
+      echo "no finding with a source file, line and column was found in: $gnatcheck_out"
+      echo "output of gnatcheck:"
+      cat "$gnatcheck_log"
+    fi
+    fail "Ada rule check (gnatcheck with ada/gnatcheck.rules) failed"
+  fi
 else
   echo "SKIPPED: gnatcheck is missing; Ada rule check"
 fi
@@ -810,7 +826,7 @@ XLL_INCLUDE=$(dirname "$("$XLL_CC" -print-file-name=libkernel32.a)")/../include
 clang-tidy --config-file=excel-xll/.clang-tidy --quiet excel-xll/src/xll.c excel-xll/tests/harness.c -- --target=x86_64-w64-mingw32 -std=c11 -isystem "$XLL_INCLUDE" -Icapi/include -Iexcel-xll/src
 cppcheck --platform=win64 --enable=warning,style,performance,portability --error-exitcode=1 --inline-suppr --std=c11 --quiet -Icapi/include -Iexcel-xll/src excel-xll/src/xll.c excel-xll/tests/harness.c
 step "XLL: UDF harness under wine"
-cargo run --offline --locked $J --quiet -p ricemath-energy-basic-wasm --example fixture_results > target/xll/fixture_results.tsv
+cargo run --offline --locked $J --quiet -p ricemath-energy-basic-wasm --example fixture_results -- --x24 > target/xll/fixture_results.tsv
 mkdir -p target/xll/runtime
 XDG_RUNTIME_DIR="$PWD/target/xll/runtime" WINEPREFIX="$PWD/target/xll/wine" WINEDEBUG=-all WINEDLLOVERRIDES="mscoree,mshtml=" wine target/xll/harness.exe target/xll/ricemath_energybasic.xll target/xll/fixture_results.tsv tests/fixtures
 
