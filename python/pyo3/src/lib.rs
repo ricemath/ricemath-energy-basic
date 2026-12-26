@@ -5,6 +5,7 @@
 //! `EnergyBasicError`. The public functions come in a later part.
 
 mod keep;
+mod whole_task;
 mod x24;
 
 use pyo3::buffer::PyBuffer;
@@ -737,6 +738,7 @@ fn native_pyo3(module: &Bound<'_, PyModule>) -> PyResult<()> {
     add_general(module)?;
     x24::add_f64(module)?;
     x24::add_f32(module)?;
+    whole_task::add(module)?;
     module.add_class::<x24::FiveRoneC>()?;
     module.add_class::<x24::FiveRoneCInput>()?;
     module.add_class::<x24::FiveRoneCState>()?;
