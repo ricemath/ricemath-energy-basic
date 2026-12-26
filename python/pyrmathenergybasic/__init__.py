@@ -1,6 +1,6 @@
 """Standard-library Python bindings for ricemath-energy-basic."""
 
-from . import _building, _general, _scalar
+from . import _building, _general, _scalar, _whole_task
 from ._native import LIB, LibraryNotFoundError
 from ._uncertain import NearLimitWarning
 
@@ -11,6 +11,7 @@ except ImportError:
     from . import _native as _backend
     from ._building import FiveRoneC, FiveRoneCInput, FiveRoneCState, RcNetwork
     from ._general import DailyMethod, DegreeDayKind, PowerLawFit, TwoNode
+    from ._whole_task import HeatingDegreeDays, HeatingYear
 
     BACKEND = "ctypes"
 else:
@@ -22,6 +23,8 @@ else:
     FiveRoneCInput = _backend.FiveRoneCInput
     FiveRoneCState = _backend.FiveRoneCState
     RcNetwork = _backend.RcNetwork
+    HeatingYear = _backend.HeatingYear
+    HeatingDegreeDays = _backend.HeatingDegreeDays
     BACKEND = "pyo3"
 EnergyBasicError = _backend.EnergyBasicError
 InvalidInputError = _backend.InvalidInputError
@@ -44,6 +47,8 @@ __all__ = [  # pyright: ignore[reportUnsupportedDunderAll]
     "FiveRoneC",
     "FiveRoneCInput",
     "FiveRoneCState",
+    "HeatingDegreeDays",
+    "HeatingYear",
     "InvalidInputError",
     "LibraryNotFoundError",
     "NearLimitWarning",
@@ -53,6 +58,7 @@ __all__ = [  # pyright: ignore[reportUnsupportedDunderAll]
     "TwoNode",
 ] + [name + suffix for name in GENERAL for suffix in ("", "_f32")]
 __all__ += [name + suffix for name, _ in _scalar.SCALARS for suffix in ("", "_f32")]
+__all__ += _whole_task.NAMES
 __all__ += [f[0] + suffix for f in _building.FUNCTIONS for suffix in ("", "_f32")]
 __version__ = LIB.rm_energybasic_version().decode()
 if BACKEND == "ctypes":
@@ -64,6 +70,8 @@ if BACKEND == "ctypes":
     for _name, _parameters in _scalar.SCALARS:
         for _suffix in ("", "_f32"):
             globals()[_name + _suffix] = getattr(_scalar, _name + _suffix)
+    for _name in _whole_task.NAMES:
+        globals()[_name] = getattr(_whole_task, _name)
     for _name, *_ in _building.FUNCTIONS:
         for _suffix in ("", "_f32"):
             _function = getattr(_building, _name + _suffix)
