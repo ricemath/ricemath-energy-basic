@@ -496,6 +496,12 @@ Not in this language: air_changes_per_hour_batch, balance_point_batch, batch_ker
 **Method:** It uses the exact solution of the two linked equations over the step.
 
 ---
+## Functions not in C#
+
+It gives a record of several results; the single functions that it joins are in this language.
+
+Not callable from C#: heating_energy_year, heating_energy_year_f32, heating_energy_from_degree_days, heating_energy_from_degree_days_f32
+
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-energy-basic/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-energy-basic/blob/main/LICENSE-APACHE), at your option.
