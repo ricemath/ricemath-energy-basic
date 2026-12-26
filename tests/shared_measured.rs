@@ -15,7 +15,7 @@ fn shared_measured_goes_into_a_u_function() -> TestResult {
         SharedMeasured::exact(0.5),
         SharedMeasured::exact(5.0),
     )?;
-    assert!(out.output.std_dev > 0.0);
+    assert!(out.std_dev > 0.0);
     Ok(())
 }
 
