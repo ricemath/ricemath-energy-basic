@@ -219,9 +219,7 @@ await test("Given native fixture results, When every R line runs, Then bits and 
     efficiency: 0.9,
   });
   assert.equal(
-    bits(
-      functions.heating_energy_from_degree_days(year.degreeDaysYear, 200, 0.9).flat(),
-    ),
+    bits(functions.heating_energy_from_degree_days(year.degreeDaysYear, 200, 0.9).flat()),
     bits([direct.heatKwh, direct.energyKwh]),
   );
   assert.throws(
