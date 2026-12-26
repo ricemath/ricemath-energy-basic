@@ -417,7 +417,7 @@ def rewrite_src(text: str, rel: str, src: Table, tables: tuple[Table, Table, Tab
     return "\n".join(out) + ("\n" if text.endswith("\n") else "")
 
 
-def sources_line(name: str, funcs: Table, works: Table, gaps: Table) -> str:
+def sources_line(name: str, funcs: Table, works: Table, gaps: Table) -> str | None:
     """Return the Sources line of one function."""
     entry = entry_for(funcs, name)
     if entry is None:
