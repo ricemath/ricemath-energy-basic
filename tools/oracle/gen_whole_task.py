@@ -27,14 +27,19 @@ def erbs_heating(mean: mp.mpf, sigma: mp.mpf, base: mp.mpf, days: int) -> mp.mpf
     return sigma * n ** mp.mpf("1.5") * (h / 2 + mp.log(2 * mp.cosh(A * h)) / (2 * A))
 
 
-def year(case: str, mean: list[str], sigma: list[str], leap: bool, args: tuple[str, ...]):
+def year(
+    case: str, mean: list[str], sigma: list[str], *, leap: bool, args: tuple[str, ...]
+) -> list[tuple[str, str, str, mp.mpf]]:
     """Give the rows of one case of heating_energy_year."""
     t_set, gains, ua, eff = (mp.mpf(a) for a in args)
     base = t_set - gains / ua
     days = list(DAYS)
     if leap:
         days[1] = 29
-    dd = [erbs_heating(mp.mpf(m), mp.mpf(s), base, d) for m, s, d in zip(mean, sigma, days)]
+    dd = [
+        erbs_heating(mp.mpf(m), mp.mpf(s), base, d)
+        for m, s, d in zip(mean, sigma, days, strict=True)
+    ]
     dd_year = mp.fsum(dd)
     rows = [("base_temperature", base)]
     rows += [(f"degree_days_{i + 1}", v) for i, v in enumerate(dd)]
@@ -51,9 +56,9 @@ def year(case: str, mean: list[str], sigma: list[str], leap: bool, args: tuple[s
 
 def main() -> None:
     """Write the file."""
-    mean1 = "0.5 1.5 5 9 14 17 19 18.5 14.5 9.5 4.5 1.5".split()
-    rows = year("house_boiler", mean1, ["3"] * 12, False, ("20", "500", "200", "0.9"))
-    rows += year("heat_pump_leap", ["5"] * 12, ["2"] * 12, True, ("20", "0", "150", "3"))
+    mean1 = ["0.5", "1.5", "5", "9", "14", "17", "19", "18.5", "14.5", "9.5", "4.5", "1.5"]
+    rows = year("house_boiler", mean1, ["3"] * 12, leap=False, args=("20", "500", "200", "0.9"))
+    rows += year("heat_pump_leap", ["5"] * 12, ["2"] * 12, leap=True, args=("20", "0", "150", "3"))
     dd, ua, eff = mp.mpf(2000), mp.mpf(200), mp.mpf("0.8")
     rows += [
         ("heating_energy_from_degree_days", "example", "heat_kwh", 24 * ua * dd / 1000),
