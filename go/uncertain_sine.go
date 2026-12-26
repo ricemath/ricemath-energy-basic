@@ -172,7 +172,7 @@ func (c *sineCtx) joins(half int, at sinePlaces, warning **Warning) ([2]bool, er
 
 // half returns the gradients to compare for one day: one, or one for each side of a reached join.
 //
-//nolint:gocyclo,funlen // join and seam branches, mirrors the Rust core
+//nolint:gocyclo // join and seam branches, mirrors the Rust core
 func (c *sineCtx) half(half int, warning **Warning) ([][]float64, error) {
 	loAt, baseAt := 0, 2
 	if half != 0 {
@@ -238,7 +238,7 @@ func (c *sineCtx) half(half int, warning **Warning) ([][]float64, error) {
 	return [][]float64{c.embed(g, at, weight)}, nil
 }
 
-//nolint:gocyclo,funlen // one branch per sine kind, mirrors the Rust core
+//nolint:gocyclo // one branch per sine kind, mirrors the Rust core
 func sineRun[T Float](kind int, double bool, values, std []T, corr [][]T, full bool) (Result[T], error) {
 	var names []string
 	switch {
@@ -261,7 +261,7 @@ func sineRun[T Float](kind int, double bool, values, std []T, corr [][]T, full b
 	}
 	c := &sineCtx{kind: kind, double: double, full: full, x: make([]float64, n), u: make([]float64, n)}
 	for i := range names {
-		if err = (Measured[T]{Value: values[i], StdDev: std[i]}).Validate(names[i]); err != nil {
+		if err := (Measured[T]{Value: values[i], StdDev: std[i]}).Validate(names[i]); err != nil {
 			return Result[T]{}, err
 		}
 		c.x[i], c.u[i] = float64(values[i]), float64(std[i])

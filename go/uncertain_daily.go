@@ -28,7 +28,7 @@ func dailyPlain[T Float](kind int, v []T) (T, error) {
 // dailyRun is the shared U and Propagate path of the daily functions. full also requires finite
 // derivatives for exact inputs.
 //
-//nolint:gocyclo,funlen // one branch per daily kind, mirrors the Rust core
+//nolint:gocyclo // one branch per daily kind, mirrors the Rust core
 func dailyRun[T Float](kind int, values, std []T, corr [][]T, full bool) (Result[T], error) {
 	double := kind == 2 || kind == 3
 	n := 3
@@ -46,7 +46,7 @@ func dailyRun[T Float](kind int, values, std []T, corr [][]T, full bool) (Result
 	}
 	u := make([]float64, n)
 	for i := range u {
-		if err = (Measured[T]{Value: values[i], StdDev: std[i]}).Validate(names[i]); err != nil {
+		if err := (Measured[T]{Value: values[i], StdDev: std[i]}).Validate(names[i]); err != nil {
 			return Result[T]{}, err
 		}
 		u[i] = float64(std[i])
