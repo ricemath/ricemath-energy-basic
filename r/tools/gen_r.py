@@ -419,17 +419,15 @@ def c_source(items: list[Function]) -> str:
     table = "".join(
         f'    {{"R_{f.name}", (DL_FUNC)&R_{f.name}, {len(f.inputs)}}},\n' for f in items
     )
-    parts.append(
+    parts.extend((
         "static const R_CallMethodDef calls[] = {\n" + table
         + '    {"R_propagate", (DL_FUNC)&R_propagate, 5},\n'
-        + '    {"R_version", (DL_FUNC)&R_version, 0},\n    {NULL, NULL, 0}\n};\n'
-    )
-    parts.append(
+        + '    {"R_version", (DL_FUNC)&R_version, 0},\n    {NULL, NULL, 0}\n};\n',
         "void R_init_ricemath_energybasic(DllInfo *dll);\n\n"
         "void R_init_ricemath_energybasic(DllInfo *dll)\n{\n"
         "    R_registerRoutines(dll, NULL, calls, NULL, NULL);\n"
         "    R_useDynamicSymbols(dll, FALSE);\n}\n"
-    )
+    ))
     return "\n".join(parts)
 
 

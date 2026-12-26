@@ -78,7 +78,7 @@ def test_from_degree_days_and_frozen_record() -> None:
 def test_bad_input_names_the_argument(change: dict, name: str) -> None:
     """Given a bad input, when called, then the error names the argument."""
     with pytest.raises(rm.InvalidInputError) as caught:
-        rm.heating_energy_year(**{**BOILER, **change})
+        rm.heating_energy_year(**(BOILER | change))
     assert caught.value.name == name
     with pytest.raises(rm.InvalidInputError) as again:
         rm.heating_energy_from_degree_days(math.nan, 1.0, 1.0)

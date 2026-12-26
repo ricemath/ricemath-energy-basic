@@ -369,8 +369,12 @@ def wrapper(f: dict, mo: dict) -> list[str]:
     )
     lines.extend(_declarations(mo))
     call = _call_args(f, mo)
-    lines.append("    status = Native.{}({});".format(pascal(f["name"]), ", ".join(call)))
-    lines.append("if (status != 0) throw EnergyBasicException.FromStatus(status, in detail);")
+    lines.extend(
+        (
+            "    status = Native.{}({});".format(pascal(f["name"]), ", ".join(call)),
+            "if (status != 0) throw EnergyBasicException.FromStatus(status, in detail);",
+        )
+    )
     lines.extend(_return_lines(mo))
     return lines
 
@@ -417,7 +421,7 @@ def _dispatch_case(mo: dict) -> str:
 
 def _records(funcs_records: list[str]) -> list[str]:
     """Append the record structs of the C header to the result records."""
-    records = list(funcs_records)
+    records = funcs_records.copy()
     for cname, fields in STRUCTS.items():
         if cname.removesuffix("_f32").startswith("rm_energybasic_heating_"):
             continue

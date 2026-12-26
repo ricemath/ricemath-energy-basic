@@ -106,7 +106,7 @@ def _year(
         return [
             _array(real, means), ct.c_size_t(len(means)),
             _array(real, sigmas), ct.c_size_t(len(sigmas)),
-            ct.c_int32(int(bool(leap_year))), real(t_set), real(gains), real(ua),
+            ct.c_int32(1 if leap_year else 0), real(t_set), real(gains), real(ua),
             real(efficiency),
         ]  # fmt: skip
 
