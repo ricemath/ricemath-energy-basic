@@ -1233,3 +1233,69 @@ export function rc_network_step_cn(
     ),
   ]);
 }
+
+/** Returns the heating energy of a building for a year in one row.
+ * @customfunction HEATING_ENERGY_YEAR
+ * @param mean_temperatures Twelve monthly mean outside temperatures, one row or column, in degrees.
+ * @param daily_sigmas Twelve monthly standard deviations of the daily mean, one row or column, nonnegative, in degrees.
+ * @param leap_year Leap year flag: 0 or 1; finite whole number.
+ * @param t_set Set temperature, finite, in degrees.
+ * @param gains Mean gains, finite, in W.
+ * @param ua Heat loss coefficient, finite and greater than zero, in W/K.
+ * @param efficiency Dimensionless efficiency, finite and greater than zero; may exceed one.
+ * @returns One row of 29 values: base temperature, 12 monthly degree days, degree days of the year, 12 monthly energies, energy of the year, heat of the year (kWh), mean power (W).
+ */
+export function heating_energy_year(
+  mean_temperatures: number[][],
+  daily_sigmas: number[][],
+  leap_year: number,
+  t_set: number,
+  gains: number,
+  ua: number,
+  efficiency: number,
+): number[][] {
+  return call(() => {
+    const r = engine().f64.heatingEnergyYear({
+      meanTemperatures: mean_temperatures.flat(),
+      dailySigmas: daily_sigmas.flat(),
+      leapYear: selector(leap_year, [false, true]),
+      tSet: t_set,
+      gains,
+      ua,
+      efficiency,
+    });
+    return [
+      [
+        r.baseTemperature,
+        ...r.degreeDays,
+        r.degreeDaysYear,
+        ...r.energyKwhMonths,
+        r.energyKwhYear,
+        r.heatKwhYear,
+        r.meanPowerW,
+      ],
+    ];
+  });
+}
+
+/** Returns the heat and the energy of a year from its degree days.
+ * @customfunction HEATING_ENERGY_FROM_DEGREE_DAYS
+ * @param degree_days_year Degree days of the year, finite and at least zero, in K days.
+ * @param ua Heat loss coefficient, finite and greater than zero, in W/K.
+ * @param efficiency Dimensionless efficiency, finite and greater than zero; may exceed one.
+ * @returns One row: heat, energy, both in kWh.
+ */
+export function heating_energy_from_degree_days(
+  degree_days_year: number,
+  ua: number,
+  efficiency: number,
+): number[][] {
+  return call(() => {
+    const r = engine().f64.heatingEnergyFromDegreeDays({
+      degreeDaysYear: degree_days_year,
+      ua,
+      efficiency,
+    });
+    return [[r.heatKwh, r.energyKwh]];
+  });
+}
