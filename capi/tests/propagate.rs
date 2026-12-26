@@ -298,7 +298,7 @@ fn invalid_calls_leave_every_buffer_unchanged() {
             d.field
                 .iter()
                 .take(7)
-                .map(|c| char::from(c.cast_unsigned()))
+                .map(|c| char::from(c.to_ne_bytes()[0]))
                 .collect::<String>(),
             field
         );
