@@ -7,17 +7,17 @@ Each `file <sha256> <path>` line of SNAPSHOT must match a regular file of the fo
 extra, changed or linked file fails, and the message names the file. The self-test works on
 copies below target/.
 """
+
 import hashlib
-import os
 import shutil
 import sys
 from pathlib import Path
 
-ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-DEFAULT = os.path.join(ROOT, "vendor", "generated", "num-core")
+ROOT = Path(__file__).resolve().parent.parent
+DEFAULT = ROOT / "vendor" / "generated" / "num-core"
 
 
-def _expected(snap):
+def _expected(snap: Path) -> dict[str, str]:
     """Map each path of the SNAPSHOT file to its sha256."""
     result = {}
     for line in snap.read_text(encoding="utf-8").splitlines():
@@ -27,7 +27,7 @@ def _expected(snap):
     return result
 
 
-def _scan(folder, problems):
+def _scan(folder: Path, problems: list[str]) -> set[str]:
     """Return the regular files below folder; add each link to problems."""
     found = set()
     for full in sorted(folder.rglob("*")):
@@ -39,7 +39,7 @@ def _scan(folder, problems):
     return found
 
 
-def check(folder):
+def check(folder: str | Path) -> list[str]:
     """Return a list of problems (each names a file) for the folder."""
     folder = Path(folder)
     snap = folder / "SNAPSHOT"
@@ -58,7 +58,7 @@ def check(folder):
     return problems
 
 
-def report(folder):
+def report(folder: str | Path) -> int:
     """Print each problem to stderr; return the exit status."""
     problems = check(folder)
     for problem in problems:
@@ -66,40 +66,40 @@ def report(folder):
     return 1 if problems else 0
 
 
-def self_test():
+def self_test() -> int:
     """Check the folder, then break copies of it below target/ and expect each failure."""
-    work = os.path.join(ROOT, "target", "check_core_snapshot_selftest")
+    work = ROOT / "target" / "check_core_snapshot_selftest"
     shutil.rmtree(work, ignore_errors=True)
-    Path(work).mkdir(parents=True)
+    work.mkdir(parents=True)
 
-    def fresh(name):
-        dest = os.path.join(work, name)
+    def fresh(name: str) -> Path:
+        dest = work / name
         shutil.copytree(DEFAULT, dest)
         return dest
 
     ok = check(fresh("clean")) == []
     changed = fresh("changed")
-    with open(os.path.join(changed, "src", "measured.rs"), "ab") as handle:
+    with (changed / "src" / "measured.rs").open("ab") as handle:
         handle.write(b" ")
     ok &= check(changed) == ["src/measured.rs: changed"]
     missing = fresh("missing")
     Path(missing, "src", "dual.rs").unlink()
     ok &= check(missing) == ["src/dual.rs: missing"]
     extra = fresh("extra")
-    with open(os.path.join(extra, "src", "new.rs"), "w", encoding="utf-8") as handle:
+    with (extra / "src" / "new.rs").open("w", encoding="utf-8") as handle:
         handle.write("\n")
     ok &= check(extra) == ["src/new.rs: extra"]
     linked = fresh("linked")
-    target = os.path.join(linked, "src", "dual.rs")
-    Path(target).unlink()
-    os.symlink(os.path.join(linked, "src", "lib.rs"), target)
+    target = linked / "src" / "dual.rs"
+    target.unlink()
+    target.symlink_to(linked / "src" / "lib.rs")
     ok &= any(p.startswith("src/dual.rs") for p in check(linked))
     shutil.rmtree(work, ignore_errors=True)
     print("self-test ok" if ok else "self-test FAILED")
     return 0 if ok else 1
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
     """Run the check or the self-test."""
     if argv[1:] == ["--self-test"]:
         return self_test()
