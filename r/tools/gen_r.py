@@ -108,19 +108,27 @@ def struct_role(ctype: str) -> str | None:
     return next((role for key, role in STRUCT_ROLES if key in ctype), None)
 
 
-def plain_param(
-    ctype: str, name: str, const: bool, pointer: bool, size: int | None, sized: bool
-) -> Param:
-    """Return the parameter for one declaration; `sized` has a length after it."""
+@dataclass
+class Shape:
+    """The qualifiers of one declaration; `sized` has a length after it."""
+
+    const: bool
+    pointer: bool
+    size: int | None
+    sized: bool
+
+
+def plain_param(ctype: str, name: str, shape: Shape) -> Param:
+    """Return the parameter for one declaration."""
     role = struct_role(ctype)
     if role:
         return Param(role, ctype, name)
-    if sized and (pointer or size):
-        width = 2 if size else WIDTHS.get(name, 1)
-        return Param("array" if const else "buffer", ctype, name, width)
-    if size:
-        return Param("array" if const else "pair", ctype, name, size)
-    if pointer:
+    if shape.sized and (shape.pointer or shape.size):
+        width = 2 if shape.size else WIDTHS.get(name, 1)
+        return Param("array" if shape.const else "buffer", ctype, name, width)
+    if shape.size:
+        return Param("array" if shape.const else "pair", ctype, name, shape.size)
+    if shape.pointer:
         return Param("fit" if "fit_result" in ctype else "out", ctype, name)
     return Param("int" if name in INTS else "scalar", ctype, name)
 
@@ -143,7 +151,7 @@ def parse_plain(text: str) -> list[Param]:
             re.fullmatch(rf"size_t ({name}_len|n|out_len)", parts[index])
         )
         param = plain_param(
-            words[-2], name, words[0] == "const", raw.startswith("*"), size, sized
+            words[-2], name, Shape(words[0] == "const", raw.startswith("*"), size, sized)
         )
         if param.role in ("array", "buffer") and sized and (raw.startswith("*") or size):
             index += 1
@@ -421,16 +429,19 @@ def c_source(items: list[Function]) -> str:
     return "\n".join(parts)
 
 
+ROLE_WRAPPERS = {
+    "net": "net_values",
+    "building": "building_values",
+    "binput": "input_values",
+    "nmat": "matrix_values",
+}
+
+
 def r_argument(p: Param) -> str:
     """Return the R expression that prepares one argument for .Call."""
-    if p.role == "net":
-        return f"net_values({p.name})"
-    if p.role == "building":
-        return f"building_values({p.name})"
-    if p.role == "binput":
-        return f"input_values({p.name})"
-    if p.role == "nmat":
-        return f"matrix_values({p.name})"
+    wrapper = ROLE_WRAPPERS.get(p.role)
+    if wrapper:
+        return f"{wrapper}({p.name})"
     if p.name == "kind":
         return 'code_of(kind, c("heating", "cooling"))'
     if p.name == "method":
@@ -444,22 +455,34 @@ def r_result(function: Function) -> list[str]:
     """Return the R lines that shape the result `value`."""
     roles = [p.role for p in function.params]
     scalars = [p.name.removesuffix("_out") for p in function.params if p.role == "out"]
+    named: list[str] | None = None
     if "fit" in roles:
-        return ['  as.list(stats::setNames(value, c("c", "n", "r_squared")))']
-    if "bstate" in roles:
-        names = ", ".join(f'"{n}"' for n in STATE_NAMES)
-        return [f"  as.list(stats::setNames(value, c({names})))"]
-    if "pair" in roles:
-        names = ", ".join(f'"{n}"' for n in PAIR_NAMES.get(function.base, ("air", "mass")))
-        return [f"  stats::setNames(value, c({names}))"]
+        named = ["c", "n", "r_squared"]
+    elif "bstate" in roles:
+        named = list(STATE_NAMES)
+    elif "pair" in roles:
+        pair = ", ".join(f'"{n}"' for n in PAIR_NAMES.get(function.base, ("air", "mass")))
+        return [f"  stats::setNames(value, c({pair}))"]
+    if named is not None:
+        return [_set_names(named)]
+    return _buffer_result(function, scalars)
+
+
+def _set_names(names: list[str]) -> str:
+    """Return the R line that turns `value` into a named list."""
+    quoted = ", ".join(f'"{n}"' for n in names)
+    return f"  as.list(stats::setNames(value, c({quoted})))"
+
+
+def _buffer_result(function: Function, scalars: list[str]) -> list[str]:
+    """Return the R lines for results that have a buffer or several scalars."""
     buffers = [p for p in function.params if p.role == "buffer"]
     if buffers and scalars:
         return ["  list(flows = value[-length(value)], inflow = value[length(value)])"]
     if buffers and buffers[0].width == 2:
         return ['  matrix(value, ncol = 2, byrow = TRUE, dimnames = list(NULL, c("air", "mass")))']
     if len(scalars) > 1:
-        names = ", ".join(f'"{n}"' for n in scalars)
-        return [f"  as.list(stats::setNames(value, c({names})))"]
+        return [_set_names(scalars)]
     return ["  value"]
 
 

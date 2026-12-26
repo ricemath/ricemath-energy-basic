@@ -171,8 +171,6 @@ func (c *sineCtx) joins(half int, at sinePlaces, warning **Warning) ([2]bool, er
 }
 
 // half returns the gradients to compare for one day: one, or one for each side of a reached join.
-//
-//nolint:gocyclo,funlen // join and seam branches, mirrors the Rust core
 func (c *sineCtx) half(half int, warning **Warning) ([][]float64, error) {
 	loAt, baseAt := 0, 2
 	if half != 0 {
@@ -196,37 +194,7 @@ func (c *sineCtx) half(half int, warning **Warning) ([][]float64, error) {
 		weight = 0.5
 	}
 	if c.kind == 3 {
-		nominal := 0
-		switch {
-		case upper >= hi:
-			nominal = 2
-		case upper >= lo:
-			nominal = 1
-		}
-		low := reach[0] && nominal <= 1
-		high := reach[1] && nominal >= 1
-		atJoin := upper
-		if reach[0] {
-			atJoin = lo
-		} else if reach[1] {
-			atJoin = hi
-		}
-		var out [][]float64
-		for region := 0; region < 3; region++ {
-			wanted := region == nominal
-			switch region {
-			case 0:
-				wanted = wanted || low
-			case 1:
-				wanted = wanted || low || high
-			default:
-				wanted = wanted || high
-			}
-			if wanted {
-				out = append(out, c.embed(sineCutoffGrad(true, region, lo, hi, base, atJoin), at, weight))
-			}
-		}
-		return out, nil
+		return c.cutoffRegions(reach, at, weight, lo, hi, base, upper), nil
 	}
 	var g [4]float64
 	if c.cut() {
@@ -238,19 +206,43 @@ func (c *sineCtx) half(half int, warning **Warning) ([][]float64, error) {
 	return [][]float64{c.embed(g, at, weight)}, nil
 }
 
-//nolint:gocyclo,funlen // one branch per sine kind, mirrors the Rust core
-func sineRun[T Float](kind int, double bool, values, std []T, corr [][]T, full bool) (Result[T], error) {
-	var names []string
+// cutoffRegions returns the gradient of each region that the nominal point or a reached join selects.
+func (c *sineCtx) cutoffRegions(reach [2]bool, at sinePlaces, weight, lo, hi, base, upper float64) [][]float64 {
+	nominal := 0
 	switch {
-	case double && kind >= 2:
-		names = []string{"t_min", "t_max", "t_min_next", "base", "upper"}
-	case double:
-		names = []string{"t_min", "t_max", "t_min_next", "base"}
-	case kind >= 2:
-		names = []string{"t_min", "t_max", "base", "upper"}
-	default:
-		names = []string{"t_min", "t_max", "base"}
+	case upper >= hi:
+		nominal = 2
+	case upper >= lo:
+		nominal = 1
 	}
+	low := reach[0] && nominal <= 1
+	high := reach[1] && nominal >= 1
+	atJoin := upper
+	if reach[0] {
+		atJoin = lo
+	} else if reach[1] {
+		atJoin = hi
+	}
+	var out [][]float64
+	for region := 0; region < 3; region++ {
+		wanted := region == nominal
+		switch region {
+		case 0:
+			wanted = wanted || low
+		case 1:
+			wanted = wanted || low || high
+		default:
+			wanted = wanted || high
+		}
+		if wanted {
+			out = append(out, c.embed(sineCutoffGrad(true, region, lo, hi, base, atJoin), at, weight))
+		}
+	}
+	return out
+}
+
+func sineRun[T Float](kind int, double bool, values, std []T, corr [][]T, full bool) (Result[T], error) {
+	names := sineNames(kind, double)
 	n := len(names)
 	if len(values) != n || len(std) != n {
 		return Result[T]{}, &InvalidInputError{Name: "values", Reason: "need one value and one std_dev for each input"}
@@ -261,7 +253,7 @@ func sineRun[T Float](kind int, double bool, values, std []T, corr [][]T, full b
 	}
 	c := &sineCtx{kind: kind, double: double, full: full, x: make([]float64, n), u: make([]float64, n)}
 	for i := range names {
-		if err = (Measured[T]{Value: values[i], StdDev: std[i]}).Validate(names[i]); err != nil {
+		if err := (Measured[T]{Value: values[i], StdDev: std[i]}).Validate(names[i]); err != nil {
 			return Result[T]{}, err
 		}
 		c.x[i], c.u[i] = float64(values[i]), float64(std[i])
@@ -280,21 +272,9 @@ func sineRun[T Float](kind int, double bool, values, std []T, corr [][]T, full b
 			return Result[T]{}, err
 		}
 	}
-	best := make([]float64, n)
-	largest := -1.0
-	for _, one := range first {
-		for _, other := range second {
-			g := make([]float64, n)
-			for i := range g {
-				g[i] = one[i] + other[i]
-			}
-			if err := finiteGradientFull(g, c.u, names, full); err != nil {
-				return Result[T]{}, err
-			}
-			if size := deviation(g, c.u, c.l); size > largest {
-				largest, best = size, g
-			}
-		}
+	best, err := c.best(first, second, names)
+	if err != nil {
+		return Result[T]{}, err
 	}
 	sd := deviation(best, c.u, c.l)
 	if math.IsNaN(sd) || math.IsInf(sd, 0) {
@@ -392,4 +372,42 @@ func CddDoubleSineVerticalU[T Float](tMin, tMax, tMinNext, base, upper Measured[
 // CddDoubleSineVerticalPropagate is the slice form of CddDoubleSineVerticalU with an optional correlation matrix.
 func CddDoubleSineVerticalPropagate[T Float](values, stdDev []T, correlation [][]T) (Result[T], error) {
 	return sineRun(3, true, values, stdDev, correlation, true)
+}
+
+// best picks the combined gradient with the largest deviation.
+func (c *sineCtx) best(first, second [][]float64, names []string) ([]float64, error) {
+	n := len(names)
+	best := make([]float64, n)
+	largest := -1.0
+	for _, one := range first {
+		for _, other := range second {
+			g := make([]float64, n)
+			for i := range g {
+				g[i] = one[i] + other[i]
+			}
+			if err := finiteGradientFull(g, c.u, names, c.full); err != nil {
+				return nil, err
+			}
+			if size := deviation(g, c.u, c.l); size > largest {
+				largest, best = size, g
+			}
+		}
+	}
+	return best, nil
+}
+
+// sineNames lists the input names of a sine kind.
+func sineNames(kind int, double bool) []string {
+	var names []string
+	switch {
+	case double && kind >= 2:
+		names = []string{"t_min", "t_max", "t_min_next", "base", "upper"}
+	case double:
+		names = []string{"t_min", "t_max", "t_min_next", "base"}
+	case kind >= 2:
+		names = []string{"t_min", "t_max", "base", "upper"}
+	default:
+		names = []string{"t_min", "t_max", "base"}
+	}
+	return names
 }
