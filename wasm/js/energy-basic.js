@@ -281,7 +281,6 @@ export async function load(source) {
       const width = 3 + values.length;
       const count = raw.length / width;
       /** @type {string[]} */
-      /** @type {string[]} */
       const warnings = [];
       /** @type {{index: number, reason: string}[]} */
       const unavailable = [];

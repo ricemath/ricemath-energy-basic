@@ -117,7 +117,8 @@ EXTRA = {
     "iso13790_5r1c_demand_cn": (("Gives the heat flow that holds the air at `set_air` over one "
         "Crank-Nicolson step of the 5R1C model."), (f"`building`, `dt`, `mass`, `input`, "
         f"`set_air`. {FIVE} `set_air` is the air temperature to hold."), "Heat flow in watts."),
-    "iso13790_gain_split": ("Splits internal and solar gains into the air, surface and mass shares.",
+    "iso13790_gain_split": ("Splits internal and solar gains into the air, surface and mass "
+         "shares.",
         ("`phi_int`, `phi_sol` (heat flows, W), `air_fraction` (0 to 1), `a_m`, `a_t` (areas, m2), "
         "`h_w` (W/K) and `h_surface` (W/(m2 K))."),
         "A named vector with `air`, `surface` and `mass` (W)."),
@@ -247,18 +248,21 @@ Plain and uncertain calls side by side:
 
 ```r
 plain <- hdd_met_office(5, 20, 15.5)          # a number
-measured <- hdd_met_office(outside, 20, 15.5) # an uncertain value, with outside = 5 plus or minus 0.5
+measured <- hdd_met_office(outside, 20, 15.5) # an uncertain value, with outside = 5 plus or \
+minus 0.5
 std_dev(measured)                             # the deviation of the result
 nominal(measured) == plain                    # TRUE
 ```
 
-- A deviation of 0 adds no deviation to the result. A temperature deviation is a difference in degrees.
+- A deviation of 0 adds no deviation to the result. A temperature deviation is a \
+difference in degrees.
 - When an input is within two standard deviations of a limit or of a switch in a formula, the call
   gives the result and a warning of class `near_limit`. The result is valid.
 - When the deviation is not available at a formula seam, the call stops with an error of class
   `energybasic_unavailable`.
 - An input outside its range raises `energybasic_error`, and the error names the input.
-- Give one uncertain value per input. A list of uncertain values is not accepted: call once for each.
+- Give one uncertain value per input. A list of uncertain values is not \
+accepted: call once for each.
 
 ## Read an error
 
