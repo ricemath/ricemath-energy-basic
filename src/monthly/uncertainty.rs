@@ -25,7 +25,7 @@ use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError};
 /// # References
 ///
 /// - Same method as [`hdd_monthly_erbs`].
-/// - Open gap: same method as hdd_monthly_erbs; the named work was not read; the formula is not traced to it.
+/// - Open gap: same method as `hdd_monthly_erbs`; the named work was not read; the formula is not traced to it.
 pub fn hdd_monthly_erbs_u<T: Float>(
     t_mean: Measured<T>,
     sigma: Measured<T>,
@@ -69,7 +69,7 @@ pub fn hdd_monthly_erbs_u<T: Float>(
 /// # References
 ///
 /// - Same method as [`hdd_monthly_erbs`].
-/// - Open gap: same method as hdd_monthly_erbs; the named work was not read; the formula is not traced to it.
+/// - Open gap: same method as `hdd_monthly_erbs`; the named work was not read; the formula is not traced to it.
 pub fn hdd_monthly_erbs_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
@@ -121,7 +121,7 @@ fn run_hdd_monthly_erbs<T: Float>(
 /// # References
 ///
 /// - Same method as [`cdd_monthly_erbs`].
-/// - Open gap: same method as cdd_monthly_erbs; the named work was not read; the formula is not traced to it.
+/// - Open gap: same method as `cdd_monthly_erbs`; the named work was not read; the formula is not traced to it.
 pub fn cdd_monthly_erbs_u<T: Float>(
     t_mean: Measured<T>,
     sigma: Measured<T>,
@@ -165,7 +165,7 @@ pub fn cdd_monthly_erbs_u<T: Float>(
 /// # References
 ///
 /// - Same method as [`cdd_monthly_erbs`].
-/// - Open gap: same method as cdd_monthly_erbs; the named work was not read; the formula is not traced to it.
+/// - Open gap: same method as `cdd_monthly_erbs`; the named work was not read; the formula is not traced to it.
 pub fn cdd_monthly_erbs_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
@@ -217,7 +217,7 @@ fn run_cdd_monthly_erbs<T: Float>(
 /// # References
 ///
 /// - Same method as [`hdd_monthly_hitchin`].
-/// - Open gap: same method as hdd_monthly_hitchin; the named work was not read; the formula is not traced to it.
+/// - Open gap: same method as `hdd_monthly_hitchin`; the named work was not read; the formula is not traced to it.
 pub fn hdd_monthly_hitchin_u<T: Float>(
     t_mean: Measured<T>,
     base: Measured<T>,
@@ -261,7 +261,7 @@ pub fn hdd_monthly_hitchin_u<T: Float>(
 /// # References
 ///
 /// - Same method as [`hdd_monthly_hitchin`].
-/// - Open gap: same method as hdd_monthly_hitchin; the named work was not read; the formula is not traced to it.
+/// - Open gap: same method as `hdd_monthly_hitchin`; the named work was not read; the formula is not traced to it.
 pub fn hdd_monthly_hitchin_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
@@ -313,7 +313,7 @@ fn run_hdd_monthly_hitchin<T: Float>(
 /// # References
 ///
 /// - Same method as [`cdd_monthly_hitchin`].
-/// - Open gap: same method as cdd_monthly_hitchin; the named work was not read; the formula is not traced to it.
+/// - Open gap: same method as `cdd_monthly_hitchin`; the named work was not read; the formula is not traced to it.
 pub fn cdd_monthly_hitchin_u<T: Float>(
     t_mean: Measured<T>,
     base: Measured<T>,
@@ -357,7 +357,7 @@ pub fn cdd_monthly_hitchin_u<T: Float>(
 /// # References
 ///
 /// - Same method as [`cdd_monthly_hitchin`].
-/// - Open gap: same method as cdd_monthly_hitchin; the named work was not read; the formula is not traced to it.
+/// - Open gap: same method as `cdd_monthly_hitchin`; the named work was not read; the formula is not traced to it.
 pub fn cdd_monthly_hitchin_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
