@@ -403,10 +403,31 @@ mod tests {
 
     fn check_rounding(b: u64) {
         let v = f64::from_bits(b);
+        let got = <f32 as Float>::from_f64(v);
+        // IEEE 754 leaves the sign and payload of a NaN from a conversion open
+        // (RISC-V and x86-64 differ), so a NaN is checked only as a NaN.
+        if Float::is_nan(v) {
+            assert!(Float::is_nan(got), "{b:#x}");
+            return;
+        }
+        assert_eq!(got.to_bits(), f64_bits_to_f32_bits(b), "{b:#x}");
+    }
+
+    #[test]
+    fn nan_input_gives_nan_and_negative_zero_keeps_its_sign() {
+        // Only the NaN-ness is fixed: the sign and payload are not (IEEE 754).
+        let nan = <f32 as Float>::from_f64(f64::from_bits(0xfff0_0000_0000_0001));
+        assert!(Float::is_nan(nan));
+        let quiet = <f32 as Float>::from_f64(f64::from_bits(0x7ff8_0000_0000_0000));
+        assert!(Float::is_nan(quiet));
+        // -0.0 keeps its sign bit through the conversion.
         assert_eq!(
-            <f32 as Float>::from_f64(v).to_bits(),
-            f64_bits_to_f32_bits(b),
-            "{b:#x}"
+            <f32 as Float>::from_f64(-0.0_f64).to_bits(),
+            (-0.0_f32).to_bits()
+        );
+        assert_eq!(
+            <f32 as Float>::from_f64(0.0_f64).to_bits(),
+            0.0_f32.to_bits()
         );
     }
 }
