@@ -296,6 +296,7 @@ try:
             shutil.copyfile(repo / name, root / name)
         manifest = (root / "Cargo.toml").read_text().replace(
             '"vendor/generated/num-core"', f'"{repo / "vendor" / "generated" / "num-core"}"')
+        manifest = re.sub(r"^(members|exclude) = \[.*\]\n", "", manifest, flags=re.M)
         (root / "Cargo.toml").write_text(manifest)
     else:
         with tarfile.open(crates[0], "r:gz") as tar:
