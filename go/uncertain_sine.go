@@ -253,8 +253,8 @@ func sineRun[T Float](kind int, double bool, values, std []T, corr [][]T, full b
 	}
 	c := &sineCtx{kind: kind, double: double, full: full, x: make([]float64, n), u: make([]float64, n)}
 	for i := range names {
-		if err := (Measured[T]{Value: values[i], StdDev: std[i]}).Validate(names[i]); err != nil {
-			return Result[T]{}, err
+		if verr := (Measured[T]{Value: values[i], StdDev: std[i]}).Validate(names[i]); verr != nil {
+			return Result[T]{}, verr
 		}
 		c.x[i], c.u[i] = float64(values[i]), float64(std[i])
 	}
