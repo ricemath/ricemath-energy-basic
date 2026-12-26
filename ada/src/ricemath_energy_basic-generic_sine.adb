@@ -576,6 +576,8 @@ is
             Has (1) := True;
          end if;
       end Half;
+      procedure Combine;
+
       procedure Combine is
       begin
          for A in 1 .. 3 loop
