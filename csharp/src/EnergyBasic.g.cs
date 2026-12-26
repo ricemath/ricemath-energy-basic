@@ -41,6 +41,18 @@ public readonly record struct FiveROneCState(double MassEnd, double MassMean, do
 [StructLayout(LayoutKind.Sequential)]
 public readonly record struct FiveROneCStateF32(float MassEnd, float MassMean, float Surface, float Air);
 
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct HeatingYear(double BaseTemperature, double DegreeDays[12], double DegreeDaysYear, double EnergyKwhMonths[12], double EnergyKwhYear, double HeatKwhYear, double MeanPowerW);
+
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct HeatingYearF32(float BaseTemperature, float DegreeDays[12], float DegreeDaysYear, float EnergyKwhMonths[12], float EnergyKwhYear, float HeatKwhYear, float MeanPowerW);
+
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct HeatingDegreeDays(double HeatKwh, double EnergyKwh);
+
+[StructLayout(LayoutKind.Sequential)]
+public readonly record struct HeatingDegreeDaysF32(float HeatKwh, float EnergyKwh);
+
 public static partial class EnergyBasic
 {
     public static unsafe DegreeDayRegressionResult DegreeDayRegression(ReadOnlySpan<double> tMean, ReadOnlySpan<double> energy, double baseTemp, DegreeDayKind kind)

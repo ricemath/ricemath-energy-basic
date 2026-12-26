@@ -294,6 +294,30 @@ R itself also stops you, with a plain error, when an input is not a number.
 
 **Sources:** derived (no outside source is named). Method: `docs/methods/balance.md#ua_from_energy`.
 
+### heating_energy_year
+
+**In plain words:** Tells you the heating energy of a building for a whole year, when you know the mean outside temperature of each month. Use it to get the complete answer in one call.
+
+**Inputs:** twelve monthly mean temperatures in degC (January first), twelve standard deviations of the daily means in K (above 0), `leap_year`, `t_set` in degC, `gains` in W (0 or more), `ua` in W/K (above 0) and `efficiency` (a fraction above 0; 0.9 for a boiler, about 3 for a heat pump).
+
+**Result:** A record with `base_temperature`, `degree_days`, `degree_days_year`, `energy_kwh_months`, `energy_kwh_year`, `heat_kwh_year` and `mean_power_w`.
+
+**It fails when:** An input is not finite or outside its range. The error names the argument; for the arrays it names the month number. Common mistakes: efficiency 90 for 0.9, and `ua` in kW/K.
+
+**Sources:** derived (no outside source is named). Method: `docs/methods/whole_task.md#heating_energy_year`.
+
+### heating_energy_from_degree_days
+
+**In plain words:** Tells you the heat and the energy of a year, when you know its degree days already.
+
+**Inputs:** `degree_days_year` in K d (0 or more), `ua` in W/K (0 or more) and `efficiency` (above 0).
+
+**Result:** `(heat_kwh, energy_kwh)`.
+
+**It fails when:** An input is not finite or outside its range, or the result is not finite.
+
+**Sources:** derived (no outside source is named). Method: `docs/methods/whole_task.md#heating_energy_from_degree_days`.
+
 ### stack_pressure
 
 **In plain words:** Tells you the pressure that warm air makes when it rises in a building. Use it when you want to know what pushes air through the gaps on a cold day.

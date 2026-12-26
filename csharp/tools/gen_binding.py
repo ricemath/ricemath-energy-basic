@@ -466,7 +466,13 @@ def _write_files(funcs: list[dict], parts: dict) -> None:
 
 def main() -> None:
     """Generate the binding files."""
-    funcs = [f for f in build() if f["ret"] == "int32_t " and f["name"] != "error_kind"]
+    funcs = [
+        f
+        for f in build()
+        if f["ret"] == "int32_t "
+        and f["name"] != "error_kind"
+        and not f["name"].removesuffix("_f32").startswith("heating_energy_")
+    ]
     parts = {"wrappers": [], "sigs": [], "dispatch": []}
     records = []
     for f in funcs:
