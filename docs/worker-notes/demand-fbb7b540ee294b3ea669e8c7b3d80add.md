@@ -1,0 +1,3 @@
+- start: ci.yml on: line -> new text; fix gate-prerequisites.mjs assertion; CHANGELOG line
+- edited mjs line 223 assertion to new on: text; running node test
+- done: node --test gate-prerequisites.mjs 133/133 pass; committed
