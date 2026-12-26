@@ -167,11 +167,32 @@ fn host_line_decides_skip() {
     assert!(host_mismatch("rustc 1.90.0\n", "x86_64", "linux").is_err());
 }
 
+/// Runs `rustc -vV` and returns false (after printing SKIP) when it builds for another system.
+/// Panics when the version text has no host line.
+fn host_matches_or_skip() -> bool {
+    use std::process::Command;
+    let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".into());
+    let version = Command::new(&rustc).arg("-vV").output().expect("rustc -vV");
+    let version_text = String::from_utf8_lossy(&version.stdout);
+    match host_mismatch(&version_text, std::env::consts::ARCH, std::env::consts::OS) {
+        Err(message) => panic!("{message}"),
+        Ok(Some(message)) => {
+            println!("SKIP: {message}");
+            false
+        }
+        Ok(None) => true,
+    }
+}
+
 #[test]
 fn each_example_runs_and_prints_the_text_block() {
     // Given each README example, when it is compiled and run, then its output equals the next block.
     use core::fmt::Write;
     use std::process::Command;
+    if !host_matches_or_skip() {
+        return;
+    }
+    let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".into());
     let mut examples = Vec::new();
     for part in README.split("```rust\n").skip(1) {
         let (code, rest) = part.split_once("```").expect("closed fence");
@@ -201,21 +222,6 @@ fn each_example_runs_and_prints_the_text_block() {
     let source = dir.join("main.rs");
     std::fs::write(&source, program).expect("write source");
     let binary = dir.join("main_bin");
-    let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".into());
-    let version = Command::new(&rustc).arg("-vV").output().expect("rustc -vV");
-    let version_text = String::from_utf8_lossy(&version.stdout);
-    match host_mismatch(&version_text, std::env::consts::ARCH, std::env::consts::OS) {
-        Err(message) => {
-            let _ = std::fs::remove_dir_all(&dir);
-            panic!("{message}");
-        }
-        Ok(Some(message)) => {
-            println!("SKIP: {message}");
-            let _ = std::fs::remove_dir_all(&dir);
-            return;
-        }
-        Ok(None) => {}
-    }
     let build = Command::new(&rustc)
         .args(["--edition", "2024", "-A", "warnings", "-L"])
         .arg(format!(
