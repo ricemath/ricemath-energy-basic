@@ -18,13 +18,17 @@ SRC = "/// Alpha.\npub fn alpha(x: f64) -> f64 { x }\n/// Beta.\npub fn beta(x: 
 WORKS = '[w1]\nkind = "paper"\nauthors = ["A, B."]\ntitle = "T"\nyear = 2000\nchecked = "no"\n'
 FUNCS = (
     '["alpha"]\nkind = "derived"\nmethod = "docs/methods/m.md#alpha"\n\n'
-    '["beta"]\nkind = "published"\nrefs = [{ work = "w1", locator = "p. 1", read = "direct", role = "formula" }]\n'
+    '["beta"]\nkind = "published"\n'
+    'refs = [{ work = "w1", locator = "p. 1", read = "direct", role = "formula" }]\n'
 )
 METHODS = "# M\n\n## alpha\n\nText.\n"
 
 
 class Sample(unittest.TestCase):
-    def setUp(self):
+    """One sample repository per test."""
+
+    def setUp(self) -> None:
+        """Build the sample repository."""
         self.dir = tempfile.mkdtemp()
         self.root = Path(self.dir)
         self.put("src/lib.rs", SRC)
@@ -36,77 +40,92 @@ class Sample(unittest.TestCase):
         (self.root / "spec").mkdir()
         self.write()
 
-    def tearDown(self):
+    def tearDown(self) -> None:
+        """Remove the sample repository."""
         shutil.rmtree(self.dir)
 
-    def put(self, rel, text):
+    def put(self, rel: str, text: str) -> None:
+        """Write one file of the sample."""
         path = self.root / rel
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(text, encoding="utf-8")
 
-    def write(self):
-        self.assertEqual(bib.main(["--write", "--root", self.dir]), 0)
+    def write(self) -> None:
+        """Run --write on the sample."""
+        assert bib.main(["--write", "--root", self.dir]) == 0
 
-    def faults(self):
+    def faults(self) -> str:
+        """Return the faults of the sample as text."""
         return "\n".join(bib.faults_of(self.root))
 
-    def test_sample_is_clean(self):
-        self.assertEqual(self.faults(), "")
+    def test_sample_is_clean(self) -> None:
+        """Test sample is clean."""
+        assert self.faults() == ""
 
-    def test_new_function_without_entry_is_named(self):
+    def test_new_function_without_entry_is_named(self) -> None:
+        """Test new function without entry is named."""
         self.put("src/lib.rs", SRC + "/// Gamma.\npub fn gamma(x: f64) -> f64 { x }\n")
-        self.assertIn("gamma", self.faults())
-        self.assertIn("no entry", self.faults())
+        assert "gamma" in self.faults()
+        assert "no entry" in self.faults()
 
-    def test_gap_name_not_in_first_gaps_fails(self):
+    def test_gap_name_not_in_first_gaps_fails(self) -> None:
+        """Test gap name not in first gaps fails."""
         self.put("docs/missing-citations.txt", "beta\tnot read\n")
-        self.assertIn("beta is complete", self.faults())
+        assert "beta is complete" in self.faults()
         self.put("docs/missing-citations.txt", "gone\tx\n")
-        self.assertIn("gone does not exist", self.faults())
+        assert "gone does not exist" in self.faults()
 
-    def test_incomplete_function_must_be_in_gap_list(self):
+    def test_incomplete_function_must_be_in_gap_list(self) -> None:
+        """Test incomplete function must be in gap list."""
         self.put(
             "docs/bibliography/functions.toml",
             FUNCS.replace('read = "direct"', 'read = "none"').replace('"p. 1"', '"missing"'),
         )
         self.write()
-        self.assertIn("beta: not complete", self.faults())
+        assert "beta: not complete" in self.faults()
         self.put("docs/missing-citations.txt", "beta\tnot read\n")
-        self.assertIn("not in first-gaps.txt", self.faults())
+        assert "not in first-gaps.txt" in self.faults()
         self.put("docs/bibliography/first-gaps.txt", "beta\tnot read\n")
         self.write()
-        self.assertEqual(self.faults(), "")
+        assert self.faults() == ""
 
-    def test_complete_function_in_gap_list_fails(self):
+    def test_complete_function_in_gap_list_fails(self) -> None:
+        """Test complete function in gap list fails."""
         self.put("docs/missing-citations.txt", "alpha\tx\n")
         self.put("docs/bibliography/first-gaps.txt", "alpha\tx\n")
-        self.assertIn("alpha is complete", self.faults())
+        assert "alpha is complete" in self.faults()
 
-    def test_name_not_in_src_fails(self):
+    def test_name_not_in_src_fails(self) -> None:
+        """Test name not in src fails."""
         self.put("docs/bibliography/functions.toml", FUNCS + '\n["ghost"]\nkind = "definition"\n')
-        self.assertIn("ghost", self.faults())
+        assert "ghost" in self.faults()
 
-    def test_ref_names_no_work(self):
+    def test_ref_names_no_work(self) -> None:
+        """Test ref names no work."""
         self.put("docs/bibliography/functions.toml", FUNCS.replace('work = "w1"', 'work = "nope"'))
-        self.assertIn("names no work", self.faults())
+        assert "names no work" in self.faults()
 
-    def test_via_and_heading_missing(self):
+    def test_via_and_heading_missing(self) -> None:
+        """Test via and heading missing."""
         text = FUNCS.replace('read = "direct"', 'read = "via"')
         self.put("docs/bibliography/functions.toml", text)
-        self.assertIn("needs `via`", self.faults())
+        assert "needs `via`" in self.faults()
         self.put("docs/bibliography/functions.toml", FUNCS)
         self.put("docs/methods/m.md", "# M\n")
-        self.assertIn("add the heading alpha", self.faults())
+        assert "add the heading alpha" in self.faults()
 
-    def test_direct_ref_needs_locator(self):
+    def test_direct_ref_needs_locator(self) -> None:
+        """Test direct ref needs locator."""
         self.put("docs/bibliography/functions.toml", FUNCS.replace('"p. 1"', '"missing"'))
-        self.assertIn("needs a locator", self.faults())
+        assert "needs a locator" in self.faults()
 
-    def test_written_file_must_match(self):
+    def test_written_file_must_match(self) -> None:
+        """Test written file must match."""
         self.put("docs/bibliography/works.bib", "hand edit\n")
-        self.assertIn("works.bib: differs", self.faults())
+        assert "works.bib: differs" in self.faults()
 
-    def test_spec_read_may_not_exceed_register(self):
+    def test_spec_read_may_not_exceed_register(self) -> None:
+        """Test spec read may not exceed register."""
         self.put(
             "docs/bibliography/functions.toml",
             FUNCS.replace('read = "direct"', 'read = "none"').replace('"p. 1"', '"missing"'),
@@ -114,12 +133,13 @@ class Sample(unittest.TestCase):
         self.put("docs/missing-citations.txt", "beta\tx\n")
         self.put("docs/bibliography/first-gaps.txt", "beta\tx\n")
         self.put("spec/s.yaml", 'citations:\n  - source: "x"\n    work: w1\n    read: direct\n')
-        self.assertIn("says more than the register", self.faults())
+        assert "says more than the register" in self.faults()
 
-    def test_rustdoc_references_are_written(self):
+    def test_rustdoc_references_are_written(self) -> None:
+        """Test rustdoc references are written."""
         text = (self.root / "src/lib.rs").read_text(encoding="utf-8")
-        self.assertIn("/// # References", text)
-        self.assertIn("docs/methods/m.md#alpha", text)
+        assert "/// # References" in text
+        assert "docs/methods/m.md#alpha" in text
 
 
 if __name__ == "__main__":
