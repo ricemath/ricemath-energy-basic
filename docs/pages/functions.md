@@ -249,6 +249,30 @@ Every function works in one consistent set of units. The library does not conver
 **Method:** It multiplies the energy by the efficiency and divides by 24 hours times the degree days.
 **Sources:** derived (no outside source is named). Method: `docs/methods/balance.md#ua_from_energy`.
 
+## Whole tasks in one call
+
+These functions give a complete answer in one record. They are in Rust now; the other languages do not have them yet.
+
+### heating_energy_year
+**In plain words:** Tells you the heating energy of a building for a whole year, when you know the mean outside temperature of each month. Use it to get the complete answer in one call.
+**More detail:** The function finds the base temperature with [balance_point](#balance_point), the degree days of each month with [hdd_monthly_erbs](#hdd_monthly_erbs) and the energy with [degree_day_energy](#degree_day_energy). The record has the base temperature, the degree days and the energy of each month and of the year, the heat that the building needs and the mean heat power. The Erbs formula estimates degree days from monthly means; hourly data with [hdd_hourly](#hdd_hourly) is better. Hot water is not included.
+**How it fits:** Use [heating_energy_from_degree_days](#heating_energy_from_degree_days) when you have the degree days already. For a measured `ua` or efficiency, give the yearly degree days of the record to `degree_day_energy_u`.
+**Inputs:** twelve monthly mean temperatures in degC (January first), twelve standard deviations of the daily means in K (above 0), `leap_year`, `t_set` in degC, `gains` in W (0 or more), `ua` in W/K (above 0) and `efficiency` (a fraction above 0; 0.9 for a boiler, about 3 for a heat pump).
+**Result:** A record with `base_temperature`, `degree_days`, `degree_days_year`, `energy_kwh_months`, `energy_kwh_year`, `heat_kwh_year` and `mean_power_w`.
+**It fails when:** An input is not finite or outside its range. The error names the argument; for the arrays it names the month number. Common mistakes: efficiency 90 for 0.9, and `ua` in kW/K.
+**Method:** It calls the three functions above for each month and adds the months.
+**Sources:** derived (no outside source is named). Method: `docs/methods/whole_task.md#heating_energy_year`.
+
+### heating_energy_from_degree_days
+**In plain words:** Tells you the heat and the energy of a year, when you know its degree days already.
+**More detail:** For 2000 K d, 200 W/K and an efficiency of 0.8 the result is 9600 kWh of heat and 12000 kWh of energy. `heating_energy_from_degree_days_u` takes a measured value for each input.
+**How it fits:** [heating_energy_year](#heating_energy_year) makes the degree days from monthly temperatures.
+**Inputs:** `degree_days_year` in K d (0 or more), `ua` in W/K (0 or more) and `efficiency` (above 0).
+**Result:** `(heat_kwh, energy_kwh)`.
+**It fails when:** An input is not finite or outside its range, or the result is not finite.
+**Method:** It calls [degree_day_energy](#degree_day_energy) with efficiency 1 and with the given efficiency, and divides by 1000.
+**Sources:** derived (no outside source is named). Method: `docs/methods/whole_task.md#heating_energy_from_degree_days`.
+
 ## Pressure and air flow
 
 ### stack_pressure

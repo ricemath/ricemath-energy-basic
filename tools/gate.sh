@@ -268,7 +268,8 @@ if run.returncode != 0:
     # While a dependency of the [patch.crates-io] table is not yet on crates.io, cargo package cannot
     # resolve it offline. Then the package folder is built from the file list of cargo package --list
     # (the same files), and the patch path points to the checked copy in this repository.
-    if "failed to select a version for the requirement `ricemath-core" not in run.stderr:
+    if ("failed to select a version for the requirement `ricemath-core" not in run.stderr
+            and "no matching package named `ricemath-core` found" not in run.stderr):
         fail(f"cargo package failed (exit {run.returncode}): {run.stderr.strip()}")
     staged = True
     listing = subprocess.run(

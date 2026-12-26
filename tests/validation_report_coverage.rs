@@ -10,6 +10,9 @@ const BATCH: &str = "batch function: the scalar function is in the report; tests
 const U_FN: &str = "uncertainty function: its reference rows are in tests/data/uncertain_reference.tsv \
                     and are not in the report yet; it is not shown as checked against the report";
 
+const RECORD: &str = "whole task: its reference rows are in tests/data/whole_task.tsv (made by \
+                      tools/oracle/gen_whole_task.py) and are checked by tests/whole_task.rs; not in the report yet";
+
 /// The documented functions that have no entry in the report, each with its reason.
 const NOT_IN_REPORT: &[(&str, &str)] = &[
     ("balance_point_batch", BATCH),
@@ -52,6 +55,8 @@ const NOT_IN_REPORT: &[(&str, &str)] = &[
     ("ach_from_decay_propagate", U_FN),
     ("ach_from_constant_injection_u", U_FN),
     ("ach_from_constant_injection_propagate", U_FN),
+    ("heating_energy_year", RECORD),
+    ("heating_energy_from_degree_days", RECORD),
 ];
 
 fn read(parts: &[&str]) -> String {

@@ -765,3 +765,17 @@ of = "wind_speed_site"
 ["wind_speed_site_u"]
 kind = "same-as"
 of = "wind_speed_site"
+
+["heating_energy_year"]
+kind = "derived"
+method = "docs/methods/whole_task.md#heating_energy_year"
+note = "Calls balance_point, hdd_monthly_erbs and degree_day_energy for the twelve months; no formula is written twice."
+
+["heating_energy_from_degree_days"]
+kind = "derived"
+method = "docs/methods/whole_task.md#heating_energy_from_degree_days"
+note = "degree_day_energy in kWh, with efficiency 1 and with the given efficiency."
+
+["heating_energy_from_degree_days_u"]
+kind = "same-as"
+of = "heating_energy_from_degree_days"

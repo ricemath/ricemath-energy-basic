@@ -82,6 +82,9 @@ a small record of numbers. The plain calls do not change:
 | `cdd_single_sine_vertical` | sine | yes |  |
 | `cdd_double_sine_horizontal` | sine | yes |  |
 | `cdd_double_sine_vertical` | sine | yes |  |
+| `heating_energy_year` | whole_task | no | not in scope for the C forms: the result is a record; each part has its own form for uncertain numbers |
+| `heating_energy_from_degree_days` | whole_task | no | not in scope for the C forms: the result is a record; each part has its own form for uncertain numbers |
+| `heating_energy_from_degree_days_u` | whole_task | no | not in scope for the C forms: the result is a record; each part has its own form for uncertain numbers |
 
 ## Seams
 

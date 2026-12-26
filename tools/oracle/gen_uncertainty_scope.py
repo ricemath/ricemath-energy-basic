@@ -105,11 +105,24 @@ MONTHLY = {
 }
 
 
+# Whole-task functions: the result is a record, so the C header has no form for them.
+RECORD_RESULT = {
+    "heating_energy_year",
+    "heating_energy_from_degree_days",
+    "heating_energy_from_degree_days_u",
+}
+
+
 def classify(sig: str, name: str, ret: str) -> tuple[str, str]:
     """Give the scope (yes or no) and the reason."""
     args = sig.split("->", maxsplit=1)[0]
     reason = "helper"
-    if name.endswith("_batch"):
+    if name in RECORD_RESULT:
+        reason = (
+            "not in scope for the C forms: the result is a record; "
+            "each part has its own form for uncertain numbers"
+        )
+    elif name.endswith("_batch"):
         reason = "batch function"
     elif "&[" in sig or "&mut [" in sig:
         reason = "takes arrays"
@@ -183,6 +196,13 @@ NOTES = {
 }
 
 
+def ada_section() -> list[str]:
+    """Give the Ada coverage section that the page already has (it is kept as written)."""
+    text = (ROOT / "docs" / "uncertainty-scope.md").read_text()
+    start = text.find("## Ada coverage")
+    return text[start:].rstrip("\n").split("\n") if start >= 0 else []
+
+
 def main() -> None:
     """Write the document."""
     funcs = public_functions()
@@ -253,6 +273,8 @@ def main() -> None:
         "or positive as",
         "the function states; `n` is in (0, 1]; `t_max >= t_min`; `t_min_next <= t_max`;",
         "`upper > base`.",
+        "",
+        *ada_section(),
         "",
     ]
     (ROOT / "docs" / "uncertainty-scope.md").write_text("\n".join(lines))
