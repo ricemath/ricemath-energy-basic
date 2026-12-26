@@ -2,8 +2,8 @@
 //! conversion, and `from_fraction` gives an input with no uncertainty.
 use num_core::Fraction;
 use num_core::measured::Measured as SharedMeasured;
-use ricemath_energy_basic::uncertain::{Measured, UncertainError};
 use ricemath_energy_basic::power_law;
+use ricemath_energy_basic::uncertain::{Measured, UncertainError};
 
 type TestResult = Result<(), Box<dyn core::error::Error>>;
 
