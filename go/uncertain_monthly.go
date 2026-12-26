@@ -5,7 +5,7 @@ import "math"
 const erbsA = 3.396
 
 // erbsBr returns the stable Erbs bracket of h and its slope.
-func erbsBr(h float64) (float64, float64) {
+func erbsBr(h float64) (bracket, slope float64) {
 	e := math.Exp(-erbsA * math.Abs(h))
 	x := math.Log1p(e) / erbsA
 	if h > 0 {
@@ -66,7 +66,7 @@ func erbsRun[T Float](heating bool, values, std []T, corr [][]T) (Result[T], err
 }
 
 // hitchinH returns t/(exp(k t)-1) and its slope in t and in k, for t >= 0.
-func hitchinH(t, k float64) (float64, float64, float64) {
+func hitchinH(t, k float64) (value, dt, dk float64) {
 	z := k * t
 	if z < 0.25 {
 		z2 := z * z

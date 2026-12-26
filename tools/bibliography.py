@@ -9,8 +9,11 @@ The form of the register is in docs/bibliography/README.md.
 import re
 import sys
 import tomllib
+from collections.abc import Iterator
 from pathlib import Path
+from typing import Any
 
+Table = dict[str, Any]
 ROOT = Path(__file__).resolve().parent.parent
 BIB = "docs/bibliography"
 KINDS = ("published", "textbook", "derived", "definition", "algorithm", "constants", "same-as")
@@ -27,17 +30,18 @@ FN_RE = re.compile(r"^(\s*)pub (?:const )?fn (\w+)")
 IMPL_RE = re.compile(r"^impl(?:<[^>]*>)?\s+(?:[\w:<>, ]+\s+for\s+)?(\w+)")
 
 
-def _tick(text) -> str:
+def _tick(text: str) -> str:
     """Put code identifiers (snake_case words) in backticks for rustdoc."""
     return re.sub(r"\b[a-z0-9]+(?:_[a-z0-9]+)+\b", lambda m: "`" + m.group(0) + "`", text)
 
 
-def load(root, rel):
-    with open(root / rel, "rb") as handle:
+def load(root: Path, rel: str) -> Table:
+    """Read one TOML file under `root`."""
+    with (root / rel).open("rb") as handle:
         return tomllib.load(handle)
 
 
-def scan(root):
+def scan(root: Path) -> Table:
     """Map each public function name to (file, line); methods are `Type::method`."""
     found = {}
     for path in sorted((root / "src").rglob("*.rs")):
@@ -62,7 +66,8 @@ def scan(root):
     return found
 
 
-def read_gaps(root, rel):
+def read_gaps(root: Path, rel: str) -> Table:
+    """Read a gap list: name to reason."""
     gaps = {}
     path = root / rel
     if path.exists():
@@ -73,34 +78,38 @@ def read_gaps(root, rel):
     return gaps
 
 
-def entry_for(funcs, name):
+def entry_for(funcs: Table, name: str) -> Table | None:
+    """Return the register entry of `name`, or None."""
     if name in funcs:
         return funcs[name]
     if "::" in name:
-        return funcs.get(name.split("::")[0] + "::*")
+        return funcs.get(name.split("::", 1)[0] + "::*")
     return None
 
 
-def has_good_ref(entry):
+def has_good_ref(entry: Table) -> bool:
+    """Tell whether `entry` has a source that counts."""
     return any(
         r.get("read") in ("direct", "via") and r.get("locator", "missing") not in ("", "missing")
         for r in entry.get("refs", [])
     )
 
 
-def complete(funcs, name, seen=()):
+def complete(funcs: Table, name: str, seen: tuple[str, ...] = ()) -> bool:
+    """Tell whether the entry of `name` is complete."""
     entry = entry_for(funcs, name)
     if entry is None or name in seen:
         return False
     kind = entry.get("kind")
     if kind == "same-as":
-        return complete(funcs, entry.get("of", ""), seen + (name,))
+        return complete(funcs, entry.get("of", ""), (*seen, name))
     if kind in ("definition", "derived"):
         return bool(entry.get("method"))
     return has_good_ref(entry)
 
 
-def headings(root, rel):
+def headings(root: Path, rel: str) -> set[str]:
+    """Return the heading anchors of a methods file."""
     path = root / rel
     if not path.exists():
         return set()
@@ -110,7 +119,7 @@ def headings(root, rel):
     }
 
 
-def spec_citations(root):
+def spec_citations(root: Path) -> Iterator[tuple[str, str, str]]:
     """Yield (file, work key, read) for each spec citation that has a `work:` line."""
     for path in sorted((root / "spec").glob("*.yaml")):
         cite = {}
@@ -126,18 +135,22 @@ def spec_citations(root):
                             yield path.name, cite["work"], cite["read"]
 
 
-def work_faults(works):
+def work_faults(works: Table) -> list[str]:
+    """Return the faults of the works table."""
     errors = []
     for key, work in works.items():
-        for field in ("kind", "authors", "title", "year", "checked"):
-            if field not in work:
-                errors.append(f"works.toml [{key}]: add the key {field}")
+        errors.extend(
+            f"works.toml [{key}]: add the key {field}"
+            for field in ("kind", "authors", "title", "year", "checked")
+            if field not in work
+        )
         if work.get("kind") not in WORK_KINDS:
             errors.append(f"works.toml [{key}]: kind must be one of {', '.join(WORK_KINDS)}")
     return errors
 
 
-def ref_faults(name, ref, works):
+def ref_faults(name: str, ref: Table, works: Table) -> list[str]:
+    """Return the faults of one reference."""
     where = f"functions.toml [{name}]"
     read = ref.get("read")
     checks = [
@@ -153,7 +166,8 @@ def ref_faults(name, ref, works):
     return [f"{where}: {msg}" for bad, msg in checks if bad]
 
 
-def name_faults(name, src):
+def name_faults(name: str, src: Table) -> list[str]:
+    """Return the faults of one function name."""
     where = f"functions.toml [{name}]"
     if name.endswith("::*"):
         if not any(n.startswith(name[:-1]) for n in src):
@@ -163,7 +177,11 @@ def name_faults(name, src):
     return []
 
 
-def entry_faults(root, name, entry, works, funcs, src):
+def entry_faults(
+    root: Path, name: str, entry: Table, tables: tuple[Table, Table, Table]
+) -> list[str]:
+    """Return the faults of one register entry."""
+    works, funcs, src = tables
     where = f"functions.toml [{name}]"
     errors = name_faults(name, src)
     kind = entry.get("kind")
@@ -184,29 +202,40 @@ def entry_faults(root, name, entry, works, funcs, src):
     return errors
 
 
-def gap_faults(funcs, src, gaps, first):
+def gap_faults(funcs: Table, src: Table, gaps: Table, first: Table) -> list[str]:
+    """Return the faults of the missing-citations list."""
     errors = []
     for name in src:
         found = entry_for(funcs, name) is not None
         if not found and name not in gaps:
             errors.append(
-                f"{name} ({src[name][0]}): no entry; add [\"{name}\"] to {BIB}/functions.toml "
+                f'{name} ({src[name][0]}): no entry; add ["{name}"] to {BIB}/functions.toml '
                 f"or a line `{name}<TAB>reason` to docs/missing-citations.txt"
             )
         elif found and not complete(funcs, name) and name not in gaps:
-            errors.append(f"{name}: not complete; add `{name}<TAB>reason` to docs/missing-citations.txt")
+            errors.append(
+                f"{name}: not complete; add `{name}<TAB>reason` to docs/missing-citations.txt"
+            )
     for name in gaps:
         if name not in src:
             errors.append(f"missing-citations.txt: {name} does not exist in src/; remove the line")
         elif complete(funcs, name):
             errors.append(f"missing-citations.txt: {name} is complete; remove the line")
         if name not in first:
-            errors.append(f"missing-citations.txt: {name} is not in first-gaps.txt; the list only gets shorter")
-    errors += [f"first-gaps.txt: {n} does not exist in src/; remove the line" for n in first if n not in src]
+            errors.append(
+                f"missing-citations.txt: {name} is not in first-gaps.txt; "
+                "the list only gets shorter"
+            )
+    errors += [
+        f"first-gaps.txt: {n} does not exist in src/; remove the line"
+        for n in first
+        if n not in src
+    ]
     return errors
 
 
-def spec_faults(root, works, funcs):
+def spec_faults(root: Path, works: Table, funcs: Table) -> list[str]:
+    """Return the faults of the spec citations."""
     best = {}
     for entry in funcs.values():
         for ref in entry.get("refs", []):
@@ -220,7 +249,7 @@ def spec_faults(root, works, funcs):
     return errors
 
 
-def faults_of(root):
+def faults_of(root: Path) -> list[str]:
     """Return the faults of the register against src/, the gap lists and the generated files."""
     works = load(root, f"{BIB}/works.toml")
     funcs = load(root, f"{BIB}/functions.toml")
@@ -229,7 +258,7 @@ def faults_of(root):
     first = read_gaps(root, f"{BIB}/first-gaps.txt")
     errors = work_faults(works)
     for name, entry in funcs.items():
-        errors += entry_faults(root, name, entry, works, funcs, src)
+        errors += entry_faults(root, name, entry, (works, funcs, src))
     errors += gap_faults(funcs, src, gaps, first)
     errors += spec_faults(root, works, funcs)
     if errors:
@@ -237,15 +266,19 @@ def faults_of(root):
     for rel, text in generated(root, works, funcs, src, gaps).items():
         path = root / rel
         if not path.exists() or path.read_text(encoding="utf-8") != text:
-            errors.append(f"{rel}: differs from the register; run python3 -I tools/bibliography.py --write")
+            errors.append(
+                f"{rel}: differs from the register; run python3 -I tools/bibliography.py --write"
+            )
     return errors
 
 
-def author_line(work):
+def author_line(work: Table) -> str:
+    """Return the author names of `work` in one line."""
     return "; ".join(work["authors"])
 
 
-def cite(work):
+def cite(work: Table) -> str:
+    """Return the citation text of `work`."""
     parts = [author_line(work), f"({work['year']})", work["title"]]
     if work.get("container"):
         place = work["container"]
@@ -261,7 +294,8 @@ def cite(work):
     return ", ".join(parts)
 
 
-def bib_text(works):
+def bib_text(works: Table) -> str:
+    """Return the text of the generated bibliography."""
     kinds = {"paper": "article", "book": "book", "report": "techreport", "standard": "misc"}
     out = []
     for key in sorted(works):
@@ -283,7 +317,8 @@ def bib_text(works):
     return "\n".join(out)
 
 
-def users(funcs):
+def users(funcs: Table) -> Table:
+    """Map each work key to the functions that use it."""
     used = {}
     for name, entry in sorted(funcs.items()):
         for ref in entry.get("refs", []):
@@ -291,7 +326,8 @@ def users(funcs):
     return used
 
 
-def page_text(works, funcs):
+def page_text(works: Table, funcs: Table) -> str:
+    """Return the text of the generated page."""
     used = users(funcs)
     lines = [
         "# Sources",
@@ -315,7 +351,7 @@ def page_text(works, funcs):
     return "\n".join(lines)
 
 
-def refs_block(name, funcs, works, gaps):
+def refs_block(name: str, funcs: Table, works: Table, gaps: Table) -> list[str]:
     """Return the lines of the `# References` part of a function's rustdoc."""
     entry = entry_for(funcs, name)
     if entry is None:
@@ -329,7 +365,9 @@ def refs_block(name, funcs, works, gaps):
         for ref in entry.get("refs", []):
             w = works[ref["work"]]
             place = "" if ref.get("locator", "missing") == "missing" else f", {ref['locator']}"
-            lines.append(f"/// - {author_line(w)} ({w['year']}), {w['title']}{place} ({WORDS[ref['read']]}).")
+            lines.append(
+                f"/// - {author_line(w)} ({w['year']}), {w['title']}{place} ({WORDS[ref['read']]})."
+            )
         if not entry.get("refs"):
             lines.append(f"/// - Kind: {entry.get('kind')}; no outside source is named.")
     if name in gaps:
@@ -337,7 +375,7 @@ def refs_block(name, funcs, works, gaps):
     return lines
 
 
-def splice_refs(out, name, funcs, works, gaps):
+def splice_refs(out: list[str], name: str, funcs: Table, works: Table, gaps: Table) -> None:
     """Replace the `# References` part of the doc block that ends `out` (before attributes)."""
     j = len(out)
     while j > 0 and out[j - 1].lstrip().startswith("#["):
@@ -354,8 +392,9 @@ def splice_refs(out, name, funcs, works, gaps):
         out[k:j] = doc + refs_block(name, funcs, works, gaps)
 
 
-def rewrite_src(text, rel, src, funcs, works, gaps):
-    """Return `text` with the `# References` part of each documented function set from the register."""
+def rewrite_src(text: str, rel: str, src: Table, tables: tuple[Table, Table, Table]) -> str:
+    """Return `text` with the `# References` part of each documented function set."""
+    funcs, works, gaps = tables
     lines = text.splitlines()
     out = []
     owner = None
@@ -370,26 +409,31 @@ def rewrite_src(text, rel, src, funcs, works, gaps):
             name = hit.group(2)
             if hit.group(1) and owner:
                 name = f"{owner}::{name}"
-            if src.get(name, (None,))[0] == rel and entry_for(funcs, name) is not None and not hit.group(1):
+            in_file = src.get(name, (None,))[0] == rel
+            if in_file and entry_for(funcs, name) is not None and not hit.group(1):
                 splice_refs(out, name, funcs, works, gaps)
         out.append(line)
         i += 1
     return "\n".join(out) + ("\n" if text.endswith("\n") else "")
 
 
-def sources_line(name, funcs, works, gaps):
+def sources_line(name: str, funcs: Table, works: Table, gaps: Table) -> str | None:
+    """Return the Sources line of one function."""
     entry = entry_for(funcs, name)
     if entry is None:
         return None
     if entry.get("kind") == "same-as":
         return f"**Sources:** same method as [{entry['of']}](#{entry['of']})."
-    bits = [f"{works[ref['work']]['title']} ({WORDS[ref['read']]})" for ref in entry.get("refs", [])]
+    bits = [
+        f"{works[ref['work']]['title']} ({WORDS[ref['read']]})" for ref in entry.get("refs", [])
+    ]
     text = "; ".join(bits) if bits else f"{entry.get('kind')} (no outside source is named)"
     tail = f" Open gap: {gaps[name]}." if name in gaps else ""
     return f"**Sources:** {text}.{tail} Method: `{entry.get('method', 'none')}`."
 
 
-def page_functions(text, funcs, works, gaps):
+def page_functions(text: str, funcs: Table, works: Table, gaps: Table) -> str:
+    """Return `text` with the function sources set."""
     out = []
     current = None
     for line in text.splitlines():
@@ -406,22 +450,26 @@ def page_functions(text, funcs, works, gaps):
     return "\n".join(out) + "\n"
 
 
-def generated(root, works, funcs, src, gaps):
+def generated(root: Path, works: Table, funcs: Table, src: Table, gaps: Table) -> Table:
+    """Return the generated files as a map of path to text."""
     files = {
         f"{BIB}/works.bib": bib_text(works),
         "docs/pages/bibliography.md": page_text(works, funcs),
     }
     for rel in sorted({v[0] for v in src.values()}):
         text = (root / rel).read_text(encoding="utf-8")
-        new = rewrite_src(text, rel, src, funcs, works, gaps)
+        new = rewrite_src(text, rel, src, (funcs, works, gaps))
         files[rel] = new
     page = root / "docs/pages/functions.md"
     if page.exists():
-        files["docs/pages/functions.md"] = page_functions(page.read_text(encoding="utf-8"), funcs, works, gaps)
+        files["docs/pages/functions.md"] = page_functions(
+            page.read_text(encoding="utf-8"), funcs, works, gaps
+        )
     return files
 
 
-def main(argv):
+def main(argv: list[str]) -> int:
+    """Run the command line and return the exit code."""
     root = ROOT
     if "--root" in argv:
         root = Path(argv[argv.index("--root") + 1])

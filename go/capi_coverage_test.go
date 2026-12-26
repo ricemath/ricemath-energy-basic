@@ -83,9 +83,7 @@ func goTopLevelFuncs(fsys fs.FS) (map[string]bool, error) {
 }
 
 // capiMissing returns the C functions of header (not the _f32 forms) that have no Go function in have, with their Go names.
-func capiMissing(header string, have map[string]bool) ([]string, int) {
-	var missing []string
-	count := 0
+func capiMissing(header string, have map[string]bool) (missing []string, count int) {
 	for _, m := range capiFunctionPattern.FindAllStringSubmatch(header, -1) {
 		name := m[1]
 		if strings.HasSuffix(name, "_f32") {

@@ -54,7 +54,7 @@ func enhancedRun[T Float](values, std []T, corr [][]T, full bool) (Result[T], er
 	u := make([]float64, 7)
 	p := make([]float64, 7)
 	for i := range u {
-		if err := (Measured[T]{Value: values[i], StdDev: std[i]}).Validate(names[i]); err != nil {
+		if err = (Measured[T]{Value: values[i], StdDev: std[i]}).Validate(names[i]); err != nil {
 			return Result[T]{}, err
 		}
 		u[i], p[i] = float64(std[i]), float64(values[i])
@@ -162,7 +162,7 @@ func shermanGrimsrudRun[T Float](values, std []T, corr [][]T, full bool) (Result
 	u := make([]float64, 5)
 	p := make([]float64, 5)
 	for i := range u {
-		if err := (Measured[T]{Value: values[i], StdDev: std[i]}).Validate(names[i]); err != nil {
+		if err = (Measured[T]{Value: values[i], StdDev: std[i]}).Validate(names[i]); err != nil {
 			return Result[T]{}, err
 		}
 		u[i], p[i] = float64(std[i]), float64(values[i])

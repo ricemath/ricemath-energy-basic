@@ -46,7 +46,7 @@ func dailyRun[T Float](kind int, values, std []T, corr [][]T, full bool) (Result
 	}
 	u := make([]float64, n)
 	for i := range u {
-		if err := (Measured[T]{Value: values[i], StdDev: std[i]}).Validate(names[i]); err != nil {
+		if err = (Measured[T]{Value: values[i], StdDev: std[i]}).Validate(names[i]); err != nil {
 			return Result[T]{}, err
 		}
 		u[i] = float64(std[i])
@@ -213,7 +213,7 @@ func dailyAllowed(kind, region, nominal int, reach [3]bool) bool {
 	return reach[2]
 }
 
-func dailySlopes(kind, region int, width, height float64) (float64, float64) {
+func dailySlopes(kind, region int, width, height float64) (first, second float64) {
 	if kind == 4 || kind == 5 {
 		if region == 0 {
 			return 0.5, 0.5

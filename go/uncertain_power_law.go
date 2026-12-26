@@ -28,7 +28,7 @@ func rangeRun[T Float](names []string, limits []*Range, plain func(v []T) (T, er
 		x[i] = float64(values[i])
 	}
 	// Validate the standard deviations and the correlation matrix before any warning, as the core does.
-	if _, err := Propagate(in, corr, []Output[T]{{Value: value, Gradient: make([]T, n)}}); err != nil {
+	if _, err = Propagate(in, corr, []Output[T]{{Value: value, Gradient: make([]T, n)}}); err != nil {
 		return Result[T]{}, err
 	}
 	for i, lim := range limits {
