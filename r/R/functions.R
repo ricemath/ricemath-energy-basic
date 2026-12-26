@@ -924,6 +924,86 @@ cdd_monthly_hitchin_f32 <- function(t_mean, base, k, days) {
   value
 }
 
+iso13790_5r1c_step_cn <- function(building, dt, mass, input) {
+  value <- checked(.Call(R_iso13790_5r1c_step_cn, building_values(building), dt, mass, input_values(input)))
+  as.list(stats::setNames(value, c("mass_end", "mass_mean", "surface", "air")))
+}
+
+iso13790_5r1c_step_cn_f32 <- function(building, dt, mass, input) {
+  value <- checked(.Call(R_iso13790_5r1c_step_cn_f32, building_values(building), dt, mass, input_values(input)))
+  as.list(stats::setNames(value, c("mass_end", "mass_mean", "surface", "air")))
+}
+
+iso13790_5r1c_step_exact <- function(building, dt, mass, input) {
+  value <- checked(.Call(R_iso13790_5r1c_step_exact, building_values(building), dt, mass, input_values(input)))
+  as.list(stats::setNames(value, c("mass_end", "mass_mean", "surface", "air")))
+}
+
+iso13790_5r1c_step_exact_f32 <- function(building, dt, mass, input) {
+  value <- checked(.Call(R_iso13790_5r1c_step_exact_f32, building_values(building), dt, mass, input_values(input)))
+  as.list(stats::setNames(value, c("mass_end", "mass_mean", "surface", "air")))
+}
+
+iso13790_5r1c_demand_cn <- function(building, dt, mass, input, set_air) {
+  value <- checked(.Call(R_iso13790_5r1c_demand_cn, building_values(building), dt, mass, input_values(input), set_air))
+  value
+}
+
+iso13790_5r1c_demand_cn_f32 <- function(building, dt, mass, input, set_air) {
+  value <- checked(.Call(R_iso13790_5r1c_demand_cn_f32, building_values(building), dt, mass, input_values(input), set_air))
+  value
+}
+
+iso13790_gain_split <- function(phi_int, phi_sol, air_fraction, a_m, a_t, h_w, h_surface) {
+  value <- checked(.Call(R_iso13790_gain_split, phi_int, phi_sol, air_fraction, a_m, a_t, h_w, h_surface))
+  stats::setNames(value, c("air", "surface", "mass"))
+}
+
+iso13790_gain_split_f32 <- function(phi_int, phi_sol, air_fraction, a_m, a_t, h_w, h_surface) {
+  value <- checked(.Call(R_iso13790_gain_split_f32, phi_int, phi_sol, air_fraction, a_m, a_t, h_w, h_surface))
+  stats::setNames(value, c("air", "surface", "mass"))
+}
+
+rc_network_steady <- function(capacitance, g_out, g, t_out, heat) {
+  value <- checked(.Call(R_rc_network_steady, capacitance, g_out, matrix_values(g), t_out, heat))
+  value
+}
+
+rc_network_steady_f32 <- function(capacitance, g_out, g, t_out, heat) {
+  value <- checked(.Call(R_rc_network_steady_f32, capacitance, g_out, matrix_values(g), t_out, heat))
+  value
+}
+
+rc_network_time_constants <- function(capacitance, g_out, g) {
+  value <- checked(.Call(R_rc_network_time_constants, capacitance, g_out, matrix_values(g)))
+  value
+}
+
+rc_network_time_constants_f32 <- function(capacitance, g_out, g) {
+  value <- checked(.Call(R_rc_network_time_constants_f32, capacitance, g_out, matrix_values(g)))
+  value
+}
+
+rc_network_step_exact <- function(capacitance, g_out, g, dt, state, t_out, heat) {
+  value <- checked(.Call(R_rc_network_step_exact, capacitance, g_out, matrix_values(g), dt, state, t_out, heat))
+  value
+}
+
+rc_network_step_exact_f32 <- function(capacitance, g_out, g, dt, state, t_out, heat) {
+  value <- checked(.Call(R_rc_network_step_exact_f32, capacitance, g_out, matrix_values(g), dt, state, t_out, heat))
+  value
+}
+
+rc_network_step_cn <- function(capacitance, g_out, g, dt, state, t_out, heat) {
+  value <- checked(.Call(R_rc_network_step_cn, capacitance, g_out, matrix_values(g), dt, state, t_out, heat))
+  value
+}
+
+rc_network_step_cn_f32 <- function(capacitance, g_out, g, dt, state, t_out, heat) {
+  value <- checked(.Call(R_rc_network_step_cn_f32, capacitance, g_out, matrix_values(g), dt, state, t_out, heat))
+  value
+}
+
 wind_speed_power_law <- function(speed_ref, z_ref, z, alpha) {
   if (!((is.numeric(speed_ref) && !is.object(speed_ref)) && (is.numeric(z_ref) && !is.object(z_ref)) && (is.numeric(z) && !is.object(z)) && (is.numeric(alpha) && !is.object(alpha)))) {
     found <- uncertain_call("wind_speed_power_law", c("speed_ref", "z_ref", "z", "alpha"), list(speed_ref, z_ref, z, alpha), FALSE, parent.frame())

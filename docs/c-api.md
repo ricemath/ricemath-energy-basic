@@ -175,6 +175,14 @@ Each function has the name `rm_energybasic_<function>` for `double` values. Add 
 | [`two_node_steady`](#two_node_steady) | Tells you the final temperatures of the air and of the mass in a room, when the outside temperature and the heat inputs stay the same. |
 | [`two_node_time_constants`](#two_node_time_constants) | Tells you how fast a two-node model reacts. |
 | [`two_node_step`](#two_node_step) | Tells you the temperatures of the air and of the mass after some time, when the outside temperature and the heat inputs stay the same. |
+| [`rc_network_steady`](#rc_network_steady) | Gives the steady temperature of each node in a network of up to 8 nodes, each with a heat store, joined by heat conductances, when heat flows have stayed constant for a long time. |
+| [`rc_network_time_constants`](#rc_network_time_constants) | Gives the time constants of the network: how fast each mode of the network settles. |
+| [`rc_network_step_exact`](#rc_network_step_exact) | Moves the node temperatures forward by one time step. |
+| [`rc_network_step_cn`](#rc_network_step_cn) | The same step with the Crank-Nicolson method. |
+| [`iso13790_5r1c_step_exact`](#iso13790_5r1c_step_exact) | Moves a building of the ISO 13790 5R1C model forward by one step. |
+| [`iso13790_5r1c_step_cn`](#iso13790_5r1c_step_cn) | The same step with the Crank-Nicolson method. |
+| [`iso13790_5r1c_demand_cn`](#iso13790_5r1c_demand_cn) | Gives the heat power that keeps the air at a set temperature over one step. |
+| [`iso13790_gain_split`](#iso13790_gain_split) | Splits the internal and solar heat gains of a room into the three nodes of the ISO 13790 5R1C model: air, surface and mass. |
 | [`hdd_single_triangle`](#hdd_single_triangle) | Tells you how many heating degree days one day gives. |
 | [`cdd_single_triangle`](#cdd_single_triangle) | Tells you how many cooling degree days one day gives. |
 | [`hdd_double_triangle`](#hdd_double_triangle) | Tells you how many heating degree days one day gives. |
@@ -1450,6 +1458,313 @@ two_node_step 18.525565036340161 18.986967529512924
 ```
 
 - **Method:** It uses the exact solution of the two linked equations over the step.
+
+### `rc_network_steady`
+
+- **In plain words:** Gives the steady temperature of each node in a network of up to 8 nodes, each with a heat store, joined by heat conductances, when heat flows have stayed constant for a long time.
+- **Call:** `rm_energybasic_rc_network_steady`, from the header:
+
+```c
+int32_t rm_energybasic_rc_network_steady(size_t n, const double *capacitance, const double *g_out, const double *g, double t_out, const double *heat, double *out, rm_energybasic_error_detail *detail);
+```
+
+- **Inputs:** each real input is a `double`. Pass `NULL` for `detail` when you do not need the error detail.
+
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `size_t` | none | number of nodes | 1 to 8 |
+| `capacitance` | `const double *` | J/K | heat store of each node | `n` values; at least 0 (above 0 for a step) |
+| `g_out` | `const double *` | W/K | conductance from each node to the outside | `n` values; at least 0 |
+| `g` | `const double *` | W/K | conductances between nodes, `n` by `n` in row order | `n * n` values; symmetric; zero diagonal; at least 0 |
+| `t_out` | `double` | temperature, one scale for all | outside temperature | finite |
+| `heat` | `const double *` | W | heat flow into each node | `n` values; finite |
+| `out` | `double *` | deg C | steady temperature of each node | `n` values |
+
+- **Result:** The function returns an `int32_t` status; 0 is success. On success it writes `out` (`n` values): the steady temperature of each node. Single precision: `rm_energybasic_rc_network_steady_f32` takes `float` for each real value and writes a `float`. The structs have the suffix `_f32` too.
+- **Errors:** Status `invalid_input` (1): `n` is 0 or above 8, an input is not finite, or a capacitance or conductance is negative. It also fails when no steady state exists, or a result is not finite. Correct the input that the argument position of the code names. Status `null_pointer` (3): a pointer other than `detail` is NULL.
+- **Example:** this block runs in the page test, and the block after it is its printed output.
+
+```c
+const double heat[] = {100, 0};
+double cap[] = {1e6, 2e6};
+double g_out[] = {10, 5};
+double g[] = {0, 20, 20, 0};
+double out[2];
+if (rm_energybasic_rc_network_steady(2, cap, g_out, g, 0, heat, out, NULL) == 0) {
+    printf("rc_network_steady %.17g %.17g\n", out[0], out[1]);
+}
+```
+
+```text
+rc_network_steady 7.1428571428571415 5.7142857142857126
+```
+
+### `rc_network_time_constants`
+
+- **In plain words:** Gives the time constants of the network: how fast each mode of the network settles.
+- **Call:** `rm_energybasic_rc_network_time_constants`, from the header:
+
+```c
+int32_t rm_energybasic_rc_network_time_constants(size_t n, const double *capacitance, const double *g_out, const double *g, double *out, rm_energybasic_error_detail *detail);
+```
+
+- **Inputs:** each real input is a `double`. Pass `NULL` for `detail` when you do not need the error detail.
+
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `size_t` | none | number of nodes | 1 to 8 |
+| `capacitance` | `const double *` | J/K | heat store of each node | `n` values; at least 0 (above 0 for a step) |
+| `g_out` | `const double *` | W/K | conductance from each node to the outside | `n` values; at least 0 |
+| `g` | `const double *` | W/K | conductances between nodes, `n` by `n` in row order | `n * n` values; symmetric; zero diagonal; at least 0 |
+| `out` | `double *` | s | time constants | `n` values |
+
+- **Result:** The function returns an `int32_t` status; 0 is success. On success it writes `out` (`n` values): the time constants in s, from the largest to the smallest. Single precision: `rm_energybasic_rc_network_time_constants_f32` takes `float` for each real value and writes a `float`. The structs have the suffix `_f32` too.
+- **Errors:** Status `invalid_input` (1): `n` is 0 or above 8, an input is not finite, or a capacitance or conductance is negative. It also fails when no steady state exists, or a result is not finite. Correct the input that the argument position of the code names. Status `null_pointer` (3): a pointer other than `detail` is NULL.
+- **Example:** this block runs in the page test, and the block after it is its printed output.
+
+```c
+double cap[] = {1e6, 2e6};
+double g_out[] = {10, 5};
+double g[] = {0, 20, 20, 0};
+double out[2];
+if (rm_energybasic_rc_network_time_constants(2, cap, g_out, g, out, NULL) == 0) {
+    printf("rc_network_time_constants %.17g %.17g\n", out[0], out[1]);
+}
+```
+
+```text
+rc_network_time_constants 216458.10496892911 26399.037888213781
+```
+
+### `rc_network_step_exact`
+
+- **In plain words:** Moves the node temperatures forward by one time step. The step is exact for constant inputs.
+- **Call:** `rm_energybasic_rc_network_step_exact`, from the header:
+
+```c
+int32_t rm_energybasic_rc_network_step_exact(size_t n, const double *capacitance, const double *g_out, const double *g, double dt, const double *state, double t_out, const double *heat, double *out, rm_energybasic_error_detail *detail);
+```
+
+- **Inputs:** each real input is a `double`. Pass `NULL` for `detail` when you do not need the error detail.
+
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `size_t` | none | number of nodes | 1 to 8 |
+| `capacitance` | `const double *` | J/K | heat store of each node | `n` values; at least 0 (above 0 for a step) |
+| `g_out` | `const double *` | W/K | conductance from each node to the outside | `n` values; at least 0 |
+| `g` | `const double *` | W/K | conductances between nodes, `n` by `n` in row order | `n * n` values; symmetric; zero diagonal; at least 0 |
+| `dt` | `double` | s | length of the step | at least 0 |
+| `state` | `const double *` | temperature, one scale for all | start temperature of each node | `n` values; finite |
+| `t_out` | `double` | temperature, one scale for all | outside temperature | finite |
+| `heat` | `const double *` | W | heat flow into each node | `n` values; finite |
+| `out` | `double *` | deg C | node temperatures after `dt` | `n` values |
+
+- **Result:** The function returns an `int32_t` status; 0 is success. On success it writes `out` (`n` values): the temperature of each node after `dt`. Single precision: `rm_energybasic_rc_network_step_exact_f32` takes `float` for each real value and writes a `float`. The structs have the suffix `_f32` too.
+- **Errors:** Status `invalid_input` (1): `n` is 0 or above 8, an input is not finite, or a capacitance or conductance is negative, or `dt` is negative (steps). It also fails when no steady state exists, or a result is not finite. Correct the input that the argument position of the code names. Status `null_pointer` (3): a pointer other than `detail` is NULL.
+- **Example:** this block runs in the page test, and the block after it is its printed output.
+
+```c
+const double heat[] = {100, 0};
+const double state[] = {20, 15};
+double cap[] = {1e6, 2e6};
+double g_out[] = {10, 5};
+double g[] = {0, 20, 20, 0};
+double out[2];
+if (rm_energybasic_rc_network_step_exact(2, cap, g_out, g, 3600, state, 0, heat, out, NULL) == 0) {
+    printf("rc_network_step_exact %.17g %.17g\n", out[0], out[1]);
+}
+```
+
+```text
+rc_network_step_exact 19.318765976368564 15.031699761950797
+```
+
+### `rc_network_step_cn`
+
+- **In plain words:** The same step with the Crank-Nicolson method. It is stable for any step and a little less exact than the exact step.
+- **Call:** `rm_energybasic_rc_network_step_cn`, from the header:
+
+```c
+int32_t rm_energybasic_rc_network_step_cn(size_t n, const double *capacitance, const double *g_out, const double *g, double dt, const double *state, double t_out, const double *heat, double *out, rm_energybasic_error_detail *detail);
+```
+
+- **Inputs:** each real input is a `double`. Pass `NULL` for `detail` when you do not need the error detail.
+
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `n` | `size_t` | none | number of nodes | 1 to 8 |
+| `capacitance` | `const double *` | J/K | heat store of each node | `n` values; at least 0 (above 0 for a step) |
+| `g_out` | `const double *` | W/K | conductance from each node to the outside | `n` values; at least 0 |
+| `g` | `const double *` | W/K | conductances between nodes, `n` by `n` in row order | `n * n` values; symmetric; zero diagonal; at least 0 |
+| `dt` | `double` | s | length of the step | at least 0 |
+| `state` | `const double *` | temperature, one scale for all | start temperature of each node | `n` values; finite |
+| `t_out` | `double` | temperature, one scale for all | outside temperature | finite |
+| `heat` | `const double *` | W | heat flow into each node | `n` values; finite |
+| `out` | `double *` | deg C | node temperatures after `dt` | `n` values |
+
+- **Result:** The function returns an `int32_t` status; 0 is success. On success it writes `out` (`n` values): the temperature of each node after `dt`. Single precision: `rm_energybasic_rc_network_step_cn_f32` takes `float` for each real value and writes a `float`. The structs have the suffix `_f32` too.
+- **Errors:** Status `invalid_input` (1): `n` is 0 or above 8, an input is not finite, or a capacitance or conductance is negative, or `dt` is negative (steps). It also fails when no steady state exists, or a result is not finite. Correct the input that the argument position of the code names. Status `null_pointer` (3): a pointer other than `detail` is NULL.
+- **Example:** this block runs in the page test, and the block after it is its printed output.
+
+```c
+const double heat[] = {100, 0};
+const double state[] = {20, 15};
+double cap[] = {1e6, 2e6};
+double g_out[] = {10, 5};
+double g[] = {0, 20, 20, 0};
+double out[2];
+if (rm_energybasic_rc_network_step_cn(2, cap, g_out, g, 3600, state, 0, heat, out, NULL) == 0) {
+    printf("rc_network_step_cn %.17g %.17g\n", out[0], out[1]);
+}
+```
+
+```text
+rc_network_step_cn 19.317981146948146 15.032003580092974
+```
+
+### `iso13790_5r1c_step_exact`
+
+- **In plain words:** Moves a building of the ISO 13790 5R1C model forward by one step. The step is exact for constant inputs.
+- **Call:** `rm_energybasic_iso13790_5r1c_step_exact`, from the header:
+
+```c
+int32_t rm_energybasic_iso13790_5r1c_step_exact(const rm_energybasic_five_r_one_c *building, double dt, double mass, const rm_energybasic_five_r_one_c_input *input, rm_energybasic_five_r_one_c_state *out, rm_energybasic_error_detail *detail);
+```
+
+- **Inputs:** each real input is a `double`. Pass `NULL` for `detail` when you do not need the error detail.
+
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `building` | `const rm_energybasic_five_r_one_c *` | W/K and J/K | fields `h_ve`, `h_is`, `h_w`, `h_ms`, `h_em` (W/K) and `c_m` (J/K) | not NULL; each above 0 |
+| `dt` | `double` | s | length of the step | at least 0 |
+| `mass` | `double` | temperature, one scale for all | mass temperature at the start | finite |
+| `input` | `const rm_energybasic_five_r_one_c_input *` | temperature and W | fields `t_sup`, `t_ext` (temperature), `phi_air`, `phi_surface`, `phi_mass` (W) | not NULL; finite |
+| `out` | `rm_energybasic_five_r_one_c_state *` | temperature | the four end temperatures | not NULL |
+
+- **Result:** The function returns an `int32_t` status; 0 is success. On success it writes `out`: a struct of four temperatures `mass_end`, `mass_mean`, `surface` and `air`. Single precision: `rm_energybasic_iso13790_5r1c_step_exact_f32` takes `float` for each real value and writes a `float`. The structs have the suffix `_f32` too.
+- **Errors:** Status `invalid_input` (1): An input is not finite, `dt` is negative, or a conductance or the capacity is not above 0. It also fails when a result is not finite. Correct the input that the argument position of the code names. Status `null_pointer` (3): a pointer other than `detail` is NULL.
+- **Example:** this block runs in the page test, and the block after it is its printed output.
+
+```c
+rm_energybasic_five_r_one_c building = {20, 100, 30, 400, 50, 3e7};
+rm_energybasic_five_r_one_c_input input = {-5, -5, 200, 300, 250};
+rm_energybasic_five_r_one_c_state state;
+if (rm_energybasic_iso13790_5r1c_step_exact(&building, 3600, 20, &input, &state, NULL) == 0) {
+    printf("iso13790_5r1c_step_exact %.17g %.17g\n", state.air, state.mass_end);
+}
+```
+
+```text
+iso13790_5r1c_step_exact 16.121451844048124 19.805847370781851
+```
+
+### `iso13790_5r1c_step_cn`
+
+- **In plain words:** The same step with the Crank-Nicolson method.
+- **Call:** `rm_energybasic_iso13790_5r1c_step_cn`, from the header:
+
+```c
+int32_t rm_energybasic_iso13790_5r1c_step_cn(const rm_energybasic_five_r_one_c *building, double dt, double mass, const rm_energybasic_five_r_one_c_input *input, rm_energybasic_five_r_one_c_state *out, rm_energybasic_error_detail *detail);
+```
+
+- **Inputs:** each real input is a `double`. Pass `NULL` for `detail` when you do not need the error detail.
+
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `building` | `const rm_energybasic_five_r_one_c *` | W/K and J/K | fields `h_ve`, `h_is`, `h_w`, `h_ms`, `h_em` (W/K) and `c_m` (J/K) | not NULL; each above 0 |
+| `dt` | `double` | s | length of the step | at least 0 |
+| `mass` | `double` | temperature, one scale for all | mass temperature at the start | finite |
+| `input` | `const rm_energybasic_five_r_one_c_input *` | temperature and W | fields `t_sup`, `t_ext` (temperature), `phi_air`, `phi_surface`, `phi_mass` (W) | not NULL; finite |
+| `out` | `rm_energybasic_five_r_one_c_state *` | temperature | the four end temperatures | not NULL |
+
+- **Result:** The function returns an `int32_t` status; 0 is success. On success it writes `out`: a struct of four temperatures `mass_end`, `mass_mean`, `surface` and `air`. Single precision: `rm_energybasic_iso13790_5r1c_step_cn_f32` takes `float` for each real value and writes a `float`. The structs have the suffix `_f32` too.
+- **Errors:** Status `invalid_input` (1): An input is not finite, `dt` is negative, or a conductance or the capacity is not above 0. It also fails when a result is not finite. Correct the input that the argument position of the code names. Status `null_pointer` (3): a pointer other than `detail` is NULL.
+- **Example:** this block runs in the page test, and the block after it is its printed output.
+
+```c
+rm_energybasic_five_r_one_c building = {20, 100, 30, 400, 50, 3e7};
+rm_energybasic_five_r_one_c_input input = {-5, -5, 200, 300, 250};
+rm_energybasic_five_r_one_c_state state;
+if (rm_energybasic_iso13790_5r1c_step_cn(&building, 3600, 20, &input, &state, NULL) == 0) {
+    printf("iso13790_5r1c_step_cn %.17g %.17g\n", state.air, state.mass_end);
+}
+```
+
+```text
+iso13790_5r1c_step_cn 16.121584111386543 19.805845418515936
+```
+
+### `iso13790_5r1c_demand_cn`
+
+- **In plain words:** Gives the heat power that keeps the air at a set temperature over one step.
+- **Call:** `rm_energybasic_iso13790_5r1c_demand_cn`, from the header:
+
+```c
+int32_t rm_energybasic_iso13790_5r1c_demand_cn(const rm_energybasic_five_r_one_c *building, double dt, double mass, const rm_energybasic_five_r_one_c_input *input, double set_air, double *out, rm_energybasic_error_detail *detail);
+```
+
+- **Inputs:** each real input is a `double`. Pass `NULL` for `detail` when you do not need the error detail.
+
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `building` | `const rm_energybasic_five_r_one_c *` | W/K and J/K | fields `h_ve`, `h_is`, `h_w`, `h_ms`, `h_em` (W/K) and `c_m` (J/K) | not NULL; each above 0 |
+| `dt` | `double` | s | length of the step | at least 0 |
+| `mass` | `double` | temperature, one scale for all | mass temperature at the start | finite |
+| `input` | `const rm_energybasic_five_r_one_c_input *` | temperature and W | fields `t_sup`, `t_ext` (temperature), `phi_air`, `phi_surface`, `phi_mass` (W) | not NULL; finite |
+| `set_air` | `double` | temperature, one scale for all | wanted air temperature | finite |
+| `out` | `double *` | W | heat power | not NULL |
+
+- **Result:** The function returns an `int32_t` status; 0 is success. On success it writes `out`: the power in W. A positive value is heating. A negative value is cooling. Single precision: `rm_energybasic_iso13790_5r1c_demand_cn_f32` takes `float` for each real value and writes a `float`. The structs have the suffix `_f32` too.
+- **Errors:** Status `invalid_input` (1): An input is not finite, `dt` is negative, or a conductance or the capacity is not above 0. It also fails when a result is not finite. Correct the input that the argument position of the code names. Status `null_pointer` (3): a pointer other than `detail` is NULL.
+- **Example:** this block runs in the page test, and the block after it is its printed output.
+
+```c
+rm_energybasic_five_r_one_c building = {20, 100, 30, 400, 50, 3e7};
+rm_energybasic_five_r_one_c_input input = {-5, -5, 200, 300, 250};
+double power;
+if (rm_energybasic_iso13790_5r1c_demand_cn(&building, 3600, 20, &input, 21, &power, NULL) == 0) {
+    printf("iso13790_5r1c_demand_cn %.17g\n", power);
+}
+```
+
+```text
+iso13790_5r1c_demand_cn 491.71176899627835
+```
+
+### `iso13790_gain_split`
+
+- **In plain words:** Splits the internal and solar heat gains of a room into the three nodes of the ISO 13790 5R1C model: air, surface and mass.
+- **Call:** `rm_energybasic_iso13790_gain_split`, from the header:
+
+```c
+int32_t rm_energybasic_iso13790_gain_split(double phi_int, double phi_sol, double air_fraction, double a_m, double a_t, double h_w, double h_surface, double out[3], rm_energybasic_error_detail *detail);
+```
+
+- **Inputs:** each real input is a `double`. Pass `NULL` for `detail` when you do not need the error detail.
+
+| Name | C type | Unit | Meaning | Limits |
+|---|---|---|---|---|
+| `phi_int`, `phi_sol` | `double` | W | internal and solar heat gains | finite |
+| `air_fraction` | `double` | none | part of the internal gain that goes to the air | 0 to 1 |
+| `a_m`, `a_t` | `double` | m2 | effective mass area and total surface area | above 0; `a_m` at most `a_t` |
+| `h_w` | `double` | W/K | window conductance | at least 0 |
+| `h_surface` | `double` | W/(m2 K) | surface coefficient | above 0 |
+| `out` | `double[3]` | W | air, surface and mass shares | not NULL |
+
+- **Result:** The function returns an `int32_t` status; 0 is success. On success it writes `out` (`double[3]`): three numbers in W for the air, the surface and the mass. A part `h_w / (h_surface * a_t)` of the rest goes to no node. You give all seven numbers. The library has no default for them. Single precision: `rm_energybasic_iso13790_gain_split_f32` takes `float` for each real value and writes a `float`. The structs have the suffix `_f32` too.
+- **Errors:** Status `invalid_input` (1): An input is not finite, `air_fraction` is outside 0 to 1, `a_m` or `a_t` is not above 0, `a_m` is above `a_t`, `h_w` is negative or `h_surface` is not above 0. The call names the first bad input. Correct the input that the argument position of the code names. Status `null_pointer` (3): a pointer other than `detail` is NULL.
+- **Example:** this block runs in the page test, and the block after it is its printed output.
+
+```c
+double split[3];
+if (rm_energybasic_iso13790_gain_split(1000, 0, 0.25, 100, 500, 0, 8, split, NULL) == 0) {
+    printf("iso13790_gain_split %.17g %.17g %.17g\n", split[0], split[1], split[2]);
+}
+```
+
+```text
+iso13790_gain_split 250 600 150
+```
 
 ### `hdd_single_triangle`
 

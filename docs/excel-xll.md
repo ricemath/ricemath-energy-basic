@@ -78,6 +78,26 @@ Coefficients must match the selected units; no handbook coefficient table is sup
 | `ENERGYBASIC.HDD_HOURLY` | temps (hourly T range), base (T) | `rm_energybasic_hdd_hourly` | DD |
 | `ENERGYBASIC.CDD_HOURLY` | temps (hourly T range), base (T) | `rm_energybasic_cdd_hourly` | DD |
 | `ENERGYBASIC.DEGREE_DAY_SUM` | days (two-column T range), base (T), kind, method (enum numbers) | `rm_energybasic_degree_day_sum` | DD |
+| `ENERGYBASIC.ACH_FROM_DECAY_SERIES` | times (s), conc (one unit), c_out (same unit) | `rm_energybasic_ach_from_decay_series` | 1/h |
+| `ENERGYBASIC.BIN_ENERGY` | bin_temps (T), hours (h), ua (W/K), balance (T), efficiency (1) | `rm_energybasic_bin_energy` | Wh |
+| `ENERGYBASIC.DEGREE_DAYS_FROM_BINS` | bin_temps (T), hours (h), base (T), kind | `rm_energybasic_degree_days_from_bins` | T-days |
+| `ENERGYBASIC.DEGREE_DAY_REGRESSION` | t_mean (T), energy, base (T), kind | `rm_energybasic_degree_day_regression` | Row: intercept, slope, R squared |
+| `ENERGYBASIC.VARIABLE_BASE_FIT` | t_mean (T), energy, kind, base_lo (T), base_hi (T), steps | `rm_energybasic_variable_base_fit` | Row: base, intercept, slope, R squared |
+| `ENERGYBASIC.DEGREE_DAYS_HITCHIN_MONTHS` | months (two columns: mean T, days), base (T), k (1), kind | `rm_energybasic_degree_days_hitchin_months` | T-days |
+| `ENERGYBASIC.NEUTRAL_LEVEL` | leaks (three columns: z m, c, n), rho_out (kg/m3), g (m/s2), t_in (K), t_out (K) | `rm_energybasic_neutral_level` | m |
+| `ENERGYBASIC.STACK_FLOWS` | leaks (three columns: z m, c, n), rho_out (kg/m3), g (m/s2), t_in (K), t_out (K) | `rm_energybasic_stack_flows` | Column: total inflow, then signed opening flows (volume/s) |
+| `ENERGYBASIC.RC1_SIMULATE` | r (K/W), c (J/K), dt (s), t0 (T), t_out (T range), q (W range) | `rm_energybasic_rc1_simulate` | Column: temperatures (T) |
+| `ENERGYBASIC.RC1_HEAT_FOR_SETPOINTS` | r (K/W), c (J/K), dt (s), t0 (T), t_out (T range), t_set (T range) | `rm_energybasic_rc1_heat_for_setpoints` | Column: heat (W) |
+| `ENERGYBASIC.TWO_NODE_SIMULATE` | net (five cells), dt (s), state (two T cells), t_out (T range), q_air, q_mass (W ranges) | `rm_energybasic_two_node_simulate` | Rows: air, mass (T) per step |
+| `ENERGYBASIC.TEMPERATURE_BINS` | temps (T range), lowest (T), width (T), hours (h range) | `rm_energybasic_temperature_bins` | Column: updated hours per bin |
+| `ENERGYBASIC.ISO13790_5R1C_STEP_CN` | building (six cells: h_ve, h_is, h_w, h_ms, h_em in W/K, c_m in J/K), dt (s), mass (T), input (five cells: t_sup, t_ext in T, phi_air, phi_surface, phi_mass in W) | `rm_energybasic_iso13790_5r1c_step_cn` | Row: mass_end, mass_mean, surface, air (T) |
+| `ENERGYBASIC.ISO13790_5R1C_STEP_EXACT` | building (six cells), dt (s), mass (T), input (five cells) | `rm_energybasic_iso13790_5r1c_step_exact` | Row: mass_end, mass_mean, surface, air (T) |
+| `ENERGYBASIC.ISO13790_5R1C_DEMAND_CN` | building (six cells), dt (s), mass (T), input (five cells), set_air (T) | `rm_energybasic_iso13790_5r1c_demand_cn` | W |
+| `ENERGYBASIC.ISO13790_GAIN_SPLIT` | phi_int, phi_sol (W), air_fraction (1), a_m, a_t (m2), h_w (W/K), h_surface (W/(m2 K)) | `rm_energybasic_iso13790_gain_split` | Row: air, surface, mass gains (W) |
+| `ENERGYBASIC.RC_NETWORK_STEADY` | capacitance (n cells, J/K), g_out (n cells, W/K), g (n by n, W/K), t_out (T), heat (n cells, W) | `rm_energybasic_rc_network_steady` | Row: node temperatures (T) |
+| `ENERGYBASIC.RC_NETWORK_TIME_CONSTANTS` | capacitance (n cells), g_out (n cells), g (n by n) | `rm_energybasic_rc_network_time_constants` | Row: time constants (s) |
+| `ENERGYBASIC.RC_NETWORK_STEP_CN` | capacitance, g_out, g, dt (s), state (n cells, T), t_out (T), heat (n cells, W) | `rm_energybasic_rc_network_step_cn` | Row: node temperatures (T) |
+| `ENERGYBASIC.RC_NETWORK_STEP_EXACT` | capacitance, g_out, g, dt (s), state (n cells, T), t_out (T), heat (n cells, W) | `rm_energybasic_rc_network_step_exact` | Row: node temperatures (T) |
 
 `kind`: 0 = heating, 1 = cooling. `method`: 0 = mean, 1 = Met Office,
 2 = single sine. Other numbers, including fractional selectors, are rejected.
@@ -87,7 +107,23 @@ Ranges contain numeric cells only and are read in row order. `days` has one
 minimum/maximum pair per row. The fit takes matching pressure and flow ranges.
 `net` has five values in order: c_air, c_mass (J/K), g_air_out, g_air_mass,
 g_mass_out (W/K). Set g_mass_out to zero for a 2R2C network. `state` has air,
-mass temperatures in that order. Multi-value results occupy one horizontal row.
+mass temperatures in that order. Multi-value results occupy one horizontal row, except the series results (`RC1_SIMULATE`, `RC1_HEAT_FOR_SETPOINTS`, `TEMPERATURE_BINS`, `STACK_FLOWS`), which occupy one column, and `TWO_NODE_SIMULATE`, which has one row per step. A one-value result is a plain number. A result of more than 4096 cells gives #VALUE!.
+An RC network has 1 to 8 nodes: `capacitance` and `g_out` have n cells and `g` has n by n cells, symmetric with a zero diagonal. `building` has six cells and `input` five cells, in the order of the table. Series ranges have equal nonzero lengths. A wrong range size, a text cell or an invalid number gives #NUM!. The 5R1C and network functions are in the Excel add-in under the names `FIVE_R1C_*` and `RC_NETWORK_*`.
+
+## Range functions added
+
+The XLL has 21 more functions that take ranges: `ACH_FROM_DECAY_SERIES`, `BIN_ENERGY`, `DEGREE_DAYS_FROM_BINS`, `DEGREE_DAY_REGRESSION`, `VARIABLE_BASE_FIT`, `DEGREE_DAYS_HITCHIN_MONTHS`, `NEUTRAL_LEVEL`, `STACK_FLOWS`, `RC1_SIMULATE`, `RC1_HEAT_FOR_SETPOINTS`, `TWO_NODE_SIMULATE`, `TEMPERATURE_BINS`, `ISO13790_5R1C_STEP_CN`, `ISO13790_5R1C_STEP_EXACT`, `ISO13790_5R1C_DEMAND_CN`, `ISO13790_GAIN_SPLIT`, `RC_NETWORK_STEADY`, `RC_NETWORK_TIME_CONSTANTS`, `RC_NETWORK_STEP_CN` and `RC_NETWORK_STEP_EXACT`. Units are in the function table. A range that has a text cell, a wrong size or an invalid number gives `#NUM!`, as does any input that the C function rejects. Excel cannot pass a callback across the C call, so none is used. An RC network has at most 8 nodes. The harness replays every row of the reference files for these functions and compares the result bits with the C library. It also tests one invalid input for each function that the reference rows do not reject. Example, with the real output of the C function behind it:
+
+```text
+=ENERGYBASIC.DEGREE_DAYS_FROM_BINS({10;20},{24;24},18,0)
+8
+=ENERGYBASIC.TEMPERATURE_BINS({-1;1;9},0,1,{0;0})
+{1;2}   (a column)
+=ENERGYBASIC.RC_NETWORK_STEADY({1000000;2000000},{10;0},{0,5;5,0},0,{100;0})
+{10,10}   (a row)
+=ENERGYBASIC.RC_NETWORK_STEADY({-1;2000000},{10;0},{0,5;5,0},0,{100;0})
+#NUM!
+```
 
 ## Uncertainty
 

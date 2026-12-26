@@ -14,3 +14,4 @@ gfortran "${flags[@]}" fortran/test/check.f90 "$out/ricemath_energybasic.o" "$li
 gfortran "${flags[@]}" fortran/example/example.f90 "$out/ricemath_energybasic.o" "$lib" -ldl -lpthread -lm -o "$out/example"
 "$out/check" tests/fixtures/values.tsv
 "$out/uncertain" tests/data/uncertain_reference.tsv
+bash fortran/test/page_examples.sh "$out" "$lib"
