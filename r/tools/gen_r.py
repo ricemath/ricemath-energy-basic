@@ -455,7 +455,7 @@ def r_result(function: Function) -> list[str]:
     """Return the R lines that shape the result `value`."""
     roles = [p.role for p in function.params]
     scalars = [p.name.removesuffix("_out") for p in function.params if p.role == "out"]
-    named = None
+    named: list[str] | None = None
     if "fit" in roles:
         named = ["c", "n", "r_squared"]
     elif "bstate" in roles:
