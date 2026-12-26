@@ -7,7 +7,7 @@ use ricemath_energy_basic_capi as capi;
 
 /// One pointer to each exported C function.
 #[used]
-pub(crate) static KEEP: [AtomicPtr<()>; 308] = [
+pub(crate) static KEEP: [AtomicPtr<()>; 312] = [
     AtomicPtr::new(capi::rm_energybasic_ach_from_constant_injection as *mut ()),
     AtomicPtr::new(capi::rm_energybasic_ach_from_constant_injection_f32 as *mut ()),
     AtomicPtr::new(capi::rm_energybasic_ach_from_constant_injection_f32_u as *mut ()),
@@ -182,6 +182,10 @@ pub(crate) static KEEP: [AtomicPtr<()>; 308] = [
     AtomicPtr::new(capi::rm_energybasic_hdd_single_triangle_propagate as *mut ()),
     AtomicPtr::new(capi::rm_energybasic_hdd_single_triangle_propagate_f32 as *mut ()),
     AtomicPtr::new(capi::rm_energybasic_hdd_single_triangle_u as *mut ()),
+    AtomicPtr::new(capi::rm_energybasic_heating_energy_from_degree_days as *mut ()),
+    AtomicPtr::new(capi::rm_energybasic_heating_energy_from_degree_days_f32 as *mut ()),
+    AtomicPtr::new(capi::rm_energybasic_heating_energy_year as *mut ()),
+    AtomicPtr::new(capi::rm_energybasic_heating_energy_year_f32 as *mut ()),
     AtomicPtr::new(capi::rm_energybasic_iso13790_5r1c_demand_cn as *mut ()),
     AtomicPtr::new(capi::rm_energybasic_iso13790_5r1c_demand_cn_f32 as *mut ()),
     AtomicPtr::new(capi::rm_energybasic_iso13790_5r1c_step_cn as *mut ()),
