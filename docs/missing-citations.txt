@@ -20,12 +20,6 @@ hdd_monthly_erbs_u	same method as hdd_monthly_erbs; the named work was not read;
 hdd_monthly_hitchin	the named work was not read; the formula is not traced to it
 hdd_monthly_hitchin_propagate	same method as hdd_monthly_hitchin; the named work was not read; the formula is not traced to it
 hdd_monthly_hitchin_u	same method as hdd_monthly_hitchin; the named work was not read; the formula is not traced to it
-iso13790_5r1c_demand_cn	only a paid standard; closed by the owner's decision of 2026-12-25
-iso13790_5r1c_step_cn	only a paid standard; closed by the owner's decision of 2026-12-25
-iso13790_5r1c_step_exact	only a paid standard; closed by the owner's decision of 2026-12-25
-iso13790_gain_split	only a paid standard; closed by the owner's decision of 2026-12-25
-iso13790_gain_split_propagate	same method as iso13790_gain_split; only a paid standard; closed by the owner's decision of 2026-12-25
-iso13790_gain_split_u	same method as iso13790_gain_split; only a paid standard; closed by the owner's decision of 2026-12-25
 sherman_grimsrud_flow	the named work was not read; the formula is not traced to it
 sherman_grimsrud_flow_propagate	same method as sherman_grimsrud_flow; the named work was not read; the formula is not traced to it
 sherman_grimsrud_flow_u	same method as sherman_grimsrud_flow; the named work was not read; the formula is not traced to it

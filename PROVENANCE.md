@@ -7,6 +7,9 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | mpmath | 1.4.1 | BSD-3-Clause | documentation | the oracle (routes O and S), imported by `tools/oracle/formulas.py` |
 | numpy | 2.5.5 | BSD-3-Clause | documentation | the float64 and float32 mirror of the methods (tolerance factors); route X values (`polyfit`, `corrcoef`, `linalg.solve`, `linalg.eigvals`) |
 | scipy | 1.18.1 | BSD-3-Clause | documentation | route X values: `integrate.quad`, `integrate.solve_ivp`, `linalg.expm`; source not read |
+| P. Michalak, Energies 15(10):3709 (2022), Eqs. 1 to 11 | as published | CC BY 4.0 | text | network and Crank-Nicolson step of the room model (Eq. 11 of the paper has a misprint; our code is right) |
+| P. Michalak, Energies 15(11):4175 (2022), https://doi.org/10.3390/en15114175 , Eqs. 9 to 11 | as published | CC BY 4.0 | text | split of the gains of the room model |
+| NIST Technical Note 1297, Eq. (A-3) | as published | US government publication | text | uncertain forms (`_u`, `_propagate`) |
 | The papers and method descriptions in `spec/*.yaml` | as published | papers, guides, handbooks, standards (cite, no text or table copied) | text | the sources of the methods; not read for the seed (`read: none`) |
 
 The Rust code is written new from the mathematics of the methods: the closed form of the

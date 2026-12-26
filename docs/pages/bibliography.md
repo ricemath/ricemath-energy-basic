@@ -70,6 +70,32 @@ Publication data checked: no.
 
 - `power_law_fit`: formula, read directly (eq. 2 to 5, p. 3 (n and C))
 
+## michalak2022a
+
+Michalak, P., (2022), Energies 15(10):3709, Energies 15(10), 3709
+
+Publication data checked: no.
+
+- `iso13790_5r1c_demand_cn`: formula, read directly (Eqs. 1 to 11)
+- `iso13790_5r1c_step_cn`: formula, read directly (Eqs. 1 to 11 (Eq. 11 has a misprint; the code does not copy it))
+- `iso13790_5r1c_step_exact`: formula, read directly (Eqs. 1 to 11, network; the exact step is derived in the method section)
+
+## michalak2022b
+
+Michalak, P., (2022), Energies 15(11):4175, Energies 15(11), 4175, doi:10.3390/en15114175
+
+Publication data checked: no.
+
+- `iso13790_gain_split`: formula, read directly (Eqs. 9 to 11)
+
+## nist1297
+
+National Institute of Standards and Technology, (n.d.), Technical Note 1297
+
+Publication data checked: no.
+
+- No function uses this work yet.
+
 ## sherman1980
 
 Sherman, M. H.; Grimsrud, D. T., (1980), Infiltration-pressurization correlation: simplified physical modeling

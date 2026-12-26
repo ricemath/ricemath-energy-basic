@@ -23,8 +23,6 @@ WORDS = {
     "via": "known only through another work that was read",
     "none": "not read; the formula is not yet traced to this work",
 }
-BEGIN = "<!-- bibliography:begin -->"
-END = "<!-- bibliography:end -->"
 FN_RE = re.compile(r"^(\s*)pub (?:const )?fn (\w+)")
 IMPL_RE = re.compile(r"^impl(?:<[^>]*>)?\s+(?:[\w:<>, ]+\s+for\s+)?(\w+)")
 
@@ -408,20 +406,6 @@ def page_functions(text, funcs, works, gaps):
     return "\n".join(out) + "\n"
 
 
-def readme_text(text, works, funcs, src, gaps):
-    complete_n = sum(1 for n in src if complete(funcs, n))
-    line = (
-        f"{BEGIN}\nSources and methods: {complete_n} of {len(src)} public functions have a complete "
-        f"source or derivation; {len(gaps)} are open gaps. See "
-        "[docs/bibliography/README.md](docs/bibliography/README.md) and "
-        "[docs/pages/bibliography.md](docs/pages/bibliography.md).\n" + END
-    )
-    if BEGIN in text:
-        return re.sub(re.escape(BEGIN) + ".*?" + re.escape(END), lambda _: line, text, flags=re.DOTALL)
-    marker = "\n## Install"
-    return text.replace(marker, "\n" + line + "\n" + marker, 1)
-
-
 def generated(root, works, funcs, src, gaps):
     files = {
         f"{BIB}/works.bib": bib_text(works),
@@ -434,9 +418,6 @@ def generated(root, works, funcs, src, gaps):
     page = root / "docs/pages/functions.md"
     if page.exists():
         files["docs/pages/functions.md"] = page_functions(page.read_text(encoding="utf-8"), funcs, works, gaps)
-    readme = root / "README.md"
-    if readme.exists():
-        files["README.md"] = readme_text(readme.read_text(encoding="utf-8"), works, funcs, src, gaps)
     return files
 
 

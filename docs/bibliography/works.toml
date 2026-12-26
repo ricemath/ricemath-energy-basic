@@ -88,3 +88,33 @@ issue = "3"
 pages = "514-517"
 doi = "10.2307/1933912"
 checked = "Crossref register, 2026-12-25"
+
+[michalak2022a]
+kind = "paper"
+authors = ["Michalak, P."]
+title = "Energies 15(10):3709"
+year = 2022
+container = "Energies"
+volume = "15"
+issue = "10"
+pages = "3709"
+checked = "no"
+
+[michalak2022b]
+kind = "paper"
+authors = ["Michalak, P."]
+title = "Energies 15(11):4175"
+year = 2022
+container = "Energies"
+volume = "15"
+issue = "11"
+pages = "4175"
+doi = "10.3390/en15114175"
+checked = "no"
+
+[nist1297]
+kind = "report"
+authors = ["National Institute of Standards and Technology"]
+title = "Technical Note 1297"
+year = "n.d."
+checked = "no"

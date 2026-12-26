@@ -4,6 +4,7 @@ Each release below is in a package registry. The date is the day of the release.
 
 ## Unreleased
 
+- Room model: sources are free papers (Michalak, Energies 15(10):3709 and 15(11):4175; NIST TN 1297), the exact step is derived in the methods page, and the `iso13790_gain_split` examples use `h_surface` 9.1 instead of 3.45. No result changes.
 - Gate: when the Ada `gnatcheck` step fails, it prints the source file, line, column and rule text of each finding from `gnatcheck.out`, and an old `gnatcheck.out` is removed before the step.
 - Tests: `cargo test` skips a test that needs another program (python3, cc, c++, cobc, octave, gfortran) when the program is missing; the gate (`RICEMATH_REPO_TESTS=1`) still fails.
 

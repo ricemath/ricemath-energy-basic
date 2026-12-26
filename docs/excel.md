@@ -1648,15 +1648,15 @@ Rules for all functions:
   | `a_m` | Effective mass area in m2. |
   | `a_t` | Total internal surface area in m2. |
   | `h_w` | Window conductance in W/K. |
-  | `h_surface` | Surface coefficient in W/(m2 K). |
+  | `h_surface` | Coefficient that links the room air to the surface node for the gains, in W/(m2 K); the value for this input is 9.1 (Michalak, Energies 15(11):4175, Eq. 11), not 3.45, which is the coefficient from air to surface. |
 
 - **Errors:** `#NUM!` when an input is not valid or the result has no finite value. `#VALUE!` when a range has the wrong shape.
 
 - **Example:**
 
   ```text
-  =ENERGYBASIC.ISO13790_GAIN_SPLIT(500,300,0.5,50,100,40,3.45)
-  250.000000000, 211.231884058, 275.000000000
+  =ENERGYBASIC.ISO13790_GAIN_SPLIT(500,300,0.5,50,100,40,9.1)
+  250.000000000, 250.824175824, 275.000000000
   ```
 
 ### `RC_NETWORK_STEADY`

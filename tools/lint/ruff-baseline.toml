@@ -3,4 +3,4 @@ extend = "ruff.toml"
 [lint.extend-per-file-ignores]
 "tests/test_bdd_go_uncertain_forms.py" = ["S603"]
 "tests/bibliography/check_bibliography.py" = ["ANN001", "ANN201", "D101", "D102", "E501", "PT009"]
-"tools/bibliography.py" = ["ANN001", "ANN201", "ARG001", "D103", "E501", "PERF401", "PLR0913", "PLR0917", "PTH123", "Q003", "RUF005"]
+"tools/bibliography.py" = ["ANN001", "ANN201", "D103", "E501", "PERF401", "PLR0913", "PLR0917", "PTH123", "Q003", "RUF005"]
