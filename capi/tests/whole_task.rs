@@ -1,8 +1,10 @@
 //! Given/When/Then: the C functions of the whole task "heating energy of a year" give the same
 //! bits as the Rust functions, agree with the reference rows of `tests/data/whole_task.tsv`, and
 //! report bad input with the argument position and the core name.
+#![cfg(test)]
+
 use core::ptr::{null, null_mut};
-use ricemath_energy_basic::whole_task;
+use ricemath_energy_basic::{Float, whole_task};
 use ricemath_energy_basic_capi::*;
 
 const DATA: &str = include_str!("../../tests/data/whole_task.tsv");
@@ -66,8 +68,8 @@ fn call(
             args[1],
             args[2],
             args[3],
-            &mut out,
-            &mut detail,
+            &raw mut out,
+            &raw mut detail,
         )
     };
     (code, out, detail)
@@ -111,7 +113,7 @@ fn year_matches_rust_bits_and_reference() {
 
 #[test]
 fn year_f32_matches_rust_bits() {
-    let mean: Vec<f32> = MEAN.iter().map(|v| *v as f32).collect();
+    let mean: Vec<f32> = MEAN.iter().map(|v| f32::from_f64(*v)).collect();
     let sigma = [3.0_f32; 12];
     let mut out = RmEnergybasicHeatingYear::<f32> {
         base_temperature: 0.0,
@@ -134,7 +136,7 @@ fn year_f32_matches_rust_bits() {
             500.0,
             200.0,
             0.9,
-            &mut out,
+            &raw mut out,
             null_mut(),
         )
     };
@@ -178,7 +180,7 @@ fn year_null_pointer_is_refused() {
             500.0,
             200.0,
             0.9,
-            &mut out,
+            &raw mut out,
             null_mut(),
         )
     };
@@ -210,7 +212,7 @@ fn degree_days_matches_rust_and_refuses_bad_input() {
     };
     // SAFETY: out is valid.
     let code = unsafe {
-        rm_energybasic_heating_energy_from_degree_days(2000.0, 200.0, 0.8, &mut out, null_mut())
+        rm_energybasic_heating_energy_from_degree_days(2000.0, 200.0, 0.8, &raw mut out, null_mut())
     };
     assert_eq!(code, 0);
     let (h, e) = whole_task::heating_energy_from_degree_days(2000.0_f64, 200.0, 0.8).unwrap();
@@ -219,7 +221,13 @@ fn degree_days_matches_rust_and_refuses_bad_input() {
     let mut d = empty_detail();
     // SAFETY: out and d are valid.
     let code = unsafe {
-        rm_energybasic_heating_energy_from_degree_days(f64::NAN, 200.0, 0.8, &mut out, &mut d)
+        rm_energybasic_heating_energy_from_degree_days(
+            f64::NAN,
+            200.0,
+            0.8,
+            &raw mut out,
+            &raw mut d,
+        )
     };
     assert_eq!(code, 1 + 256);
     assert_eq!(field_of(&d), "degree_days_year");
