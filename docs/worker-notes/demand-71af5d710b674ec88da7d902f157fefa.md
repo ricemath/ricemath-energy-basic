@@ -1,0 +1,1 @@
+- fixed ruff/refurb findings in tools/check_core_snapshot.py (removed shebang, split check, pathlib); self-test ok

@@ -1,4 +1,3 @@
-#!/usr/bin/env python3
 """Check a vendor folder against its SNAPSHOT file.
 
 Usage: check_core_snapshot.py [folder]   (default: vendor/generated/num-core)
@@ -12,42 +11,50 @@ import hashlib
 import os
 import shutil
 import sys
+from pathlib import Path
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 DEFAULT = os.path.join(ROOT, "vendor", "generated", "num-core")
 
 
+def _expected(snap):
+    """Map each path of the SNAPSHOT file to its sha256."""
+    result = {}
+    for line in snap.read_text(encoding="utf-8").splitlines():
+        parts = line.split(" ", 2)
+        if parts[0] == "file" and len(parts) == 3:
+            result[parts[2]] = parts[1]
+    return result
+
+
+def _scan(folder, problems):
+    """Return the regular files below folder; add each link to problems."""
+    found = set()
+    for full in sorted(folder.rglob("*")):
+        rel = full.relative_to(folder).as_posix()
+        if full.is_symlink():
+            problems.append(f"{rel}: is a link")
+        elif full.is_file() and rel != "SNAPSHOT":
+            found.add(rel)
+    return found
+
+
 def check(folder):
     """Return a list of problems (each names a file) for the folder."""
-    snap = os.path.join(folder, "SNAPSHOT")
-    if not os.path.isfile(snap) or os.path.islink(snap):
+    folder = Path(folder)
+    snap = folder / "SNAPSHOT"
+    if not snap.is_file() or snap.is_symlink():
         return ["SNAPSHOT: missing"]
-    expected = {}
-    with open(snap, encoding="utf-8") as handle:
-        for line in handle:
-            parts = line.rstrip("\n").split(" ", 2)
-            if parts[0] == "file" and len(parts) == 3:
-                expected[parts[2]] = parts[1]
+    expected = _expected(snap)
     problems = []
-    found = set()
-    for base, dirs, files in os.walk(folder, followlinks=False):
-        for name in dirs + files:
-            full = os.path.join(base, name)
-            rel = os.path.relpath(full, folder).replace(os.sep, "/")
-            if os.path.islink(full):
-                problems.append(f"{rel}: is a link")
-            elif os.path.isfile(full) and rel != "SNAPSHOT":
-                found.add(rel)
+    found = _scan(folder, problems)
     for rel in sorted(expected):
-        if rel not in found:
-            if not os.path.islink(os.path.join(folder, rel)):
-                problems.append(f"{rel}: missing")
-            continue
-        with open(os.path.join(folder, rel), "rb") as handle:
-            if hashlib.sha256(handle.read()).hexdigest() != expected[rel]:
+        if rel in found:
+            if hashlib.sha256((folder / rel).read_bytes()).hexdigest() != expected[rel]:
                 problems.append(f"{rel}: changed")
-    for rel in sorted(found - set(expected)):
-        problems.append(f"{rel}: extra")
+        elif not (folder / rel).is_symlink():
+            problems.append(f"{rel}: missing")
+    problems.extend(f"{rel}: extra" for rel in sorted(found - set(expected)))
     return problems
 
 
@@ -63,7 +70,7 @@ def self_test():
     """Check the folder, then break copies of it below target/ and expect each failure."""
     work = os.path.join(ROOT, "target", "check_core_snapshot_selftest")
     shutil.rmtree(work, ignore_errors=True)
-    os.makedirs(work)
+    Path(work).mkdir(parents=True)
 
     def fresh(name):
         dest = os.path.join(work, name)
@@ -76,7 +83,7 @@ def self_test():
         handle.write(b" ")
     ok &= check(changed) == ["src/measured.rs: changed"]
     missing = fresh("missing")
-    os.unlink(os.path.join(missing, "src", "dual.rs"))
+    Path(missing, "src", "dual.rs").unlink()
     ok &= check(missing) == ["src/dual.rs: missing"]
     extra = fresh("extra")
     with open(os.path.join(extra, "src", "new.rs"), "w", encoding="utf-8") as handle:
@@ -84,7 +91,7 @@ def self_test():
     ok &= check(extra) == ["src/new.rs: extra"]
     linked = fresh("linked")
     target = os.path.join(linked, "src", "dual.rs")
-    os.unlink(target)
+    Path(target).unlink()
     os.symlink(os.path.join(linked, "src", "lib.rs"), target)
     ok &= any(p.startswith("src/dual.rs") for p in check(linked))
     shutil.rmtree(work, ignore_errors=True)
