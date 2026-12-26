@@ -142,12 +142,14 @@ Each function takes plain Python numbers. The package does not convert units: us
 - One-node thermal model: [`rc1_time_constant`](#rc1_time_constant), [`rc1_steady`](#rc1_steady), [`rc1_step`](#rc1_step), [`rc1_heat_for_setpoint`](#rc1_heat_for_setpoint)
 - 5R1C building model: [`iso13790_5r1c_step_cn`](#iso13790_5r1c_step_cn), [`iso13790_5r1c_step_exact`](#iso13790_5r1c_step_exact), [`iso13790_5r1c_demand_cn`](#iso13790_5r1c_demand_cn), [`iso13790_gain_split`](#iso13790_gain_split)
 - Networks of 1 to 8 nodes: [`rc_network_steady`](#rc_network_steady), [`rc_network_time_constants`](#rc_network_time_constants), [`rc_network_step_exact`](#rc_network_step_exact), [`rc_network_step_cn`](#rc_network_step_cn)
+- Whole task, one call: [`heating_energy_year`](#heating_energy_year), [`heating_energy_from_degree_days`](#heating_energy_from_degree_days)
 - Two-node thermal model: [`two_node_steady`](#two_node_steady), [`two_node_time_constants`](#two_node_time_constants), [`two_node_step`](#two_node_step)
 
 ### Result classes
 
 - `TwoNode`: a frozen dataclass with the fields `c_air`, `c_mass` (heat capacities, J/K), `g_air_out`, `g_air_mass` and `g_mass_out` (conductances, W/K). It describes a room with an air node and a mass node. The three two-node functions use it.
 - `FiveRoneC`, `FiveRoneCInput` and `FiveRoneCState`: the building, the step inputs and the step result of the 5R1C model.
+- `HeatingYear` and `HeatingDegreeDays`: frozen dataclasses that the two whole-task functions return.
 - `RcNetwork`: `capacitance`, `g_out` (one value for each node) and `g` (a list of rows), for the network functions.
 - `PowerLawFit`: a frozen dataclass with the fields `c` (flow at a pressure difference of 1), `n` (exponent) and `r_squared` (fit quality, 0 to 1). `power_law_fit` returns it.
 - `DegreeDayKind`: `HEATING` (0) or `COOLING` (1). `degree_day_sum` takes it as `kind`.
@@ -1674,6 +1676,77 @@ Output:
 ```
 
 - **Method:** The Crank-Nicolson scheme.
+
+### `heating_energy_year`
+
+- **In plain words:** Tells you the heating energy of a building for a whole year, when you know the mean outside temperature of each month. One call gives the base temperature, the degree days and the energy of each month and of the year, the heat, and the mean heat power. A caller with measured inputs uses `degree_day_energy_u`, `balance_point_u` and `hdd_monthly_erbs_u`.
+- **Call:** `heating_energy_year(mean_temperatures: Sequence[float], daily_sigmas: Sequence[float], leap_year: bool, t_set: float, gains: float, ua: float, efficiency: float) -> HeatingYear`
+- **Float32 form:** `heating_energy_year_f32` has the same arguments. It does its sums in 32-bit numbers. It returns a `HeatingYear` of Python `float` values.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `mean_temperatures` | `Sequence[float]` | degC | mean outside temperature of each month, January first | 12 finite values |
+| `daily_sigmas` | `Sequence[float]` | K | standard deviation of the daily means in each month | 12 finite values above 0 |
+| `leap_year` | `bool` | none | true gives 29 days in February | none |
+| `t_set` | `float` | degC | wanted indoor temperature | finite |
+| `gains` | `float` | W | mean free heat from sun, people and devices | finite, at least 0 |
+| `ua` | `float` | W/K | heat-loss coefficient of the building | finite, above 0 |
+| `efficiency` | `float` | fraction | 0.9 for a boiler; the mean coefficient of performance for a heat pump | finite, above 0 |
+
+- **Result:** `HeatingYear`, a frozen dataclass with `base_temperature` (degC), `degree_days` (12 values, K d), `degree_days_year` (K d), `energy_kwh_months` (12 values, kWh), `energy_kwh_year` (kWh), `heat_kwh_year` (kWh) and `mean_power_w` (W).
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: An input is not finite or is out of range, or a list does not have 12 values; the error names the argument (`mean_temperatures_len` for the list length). Correct the input and call again.
+  - `NoValueError` (also an `ArithmeticError`). Cause: A result is not finite. Use smaller inputs.
+- **Example:**
+
+```python
+import pyrmathenergybasic as energy
+
+y = energy.heating_energy_year([5.0] * 12, [2.0] * 12, True, 20.0, 0.0, 150.0, 3.0)
+print(y.base_temperature, y.degree_days_year, y.heat_kwh_year, y.energy_kwh_year)
+```
+
+Output:
+
+```text
+20.0 5501.790616247724 19806.44621849181 6602.148739497269
+```
+
+- **Method:** It finds the base temperature with `balance_point`, the degree days of each month with `hdd_monthly_erbs`, and the energy with `degree_day_energy`. The Erbs formula estimates degree days from monthly means. Hot water is not included.
+
+### `heating_energy_from_degree_days`
+
+- **In plain words:** Tells you the heat and the energy of a year, when you know its degree days already. A caller with measured inputs uses `degree_day_energy_u`, `balance_point_u` and `hdd_monthly_erbs_u`.
+- **Call:** `heating_energy_from_degree_days(degree_days_year: float, ua: float, efficiency: float) -> HeatingDegreeDays`
+- **Float32 form:** `heating_energy_from_degree_days_f32` has the same arguments. It does its sums in 32-bit numbers.
+- **Inputs:**
+
+| Name | Type | Unit | Meaning | Limits |
+| --- | --- | --- | --- | --- |
+| `degree_days_year` | `float` | K d | heating degree days of the year | finite, at least 0 |
+| `ua` | `float` | W/K | heat-loss coefficient of the building | finite, at least 0 |
+| `efficiency` | `float` | fraction | 0.9 for a boiler | finite, above 0 |
+
+- **Result:** `HeatingDegreeDays`, a frozen dataclass with `heat_kwh` (the heat that the building needs) and `energy_kwh` (the energy that the heating system uses), both in kWh.
+- **Errors:**
+  - `InvalidInputError` (also a `ValueError`). Cause: An input is not finite or is out of range; the error names the argument. Correct the input and call again.
+  - `NoValueError` (also an `ArithmeticError`). Cause: A result is not finite. Use smaller inputs.
+- **Example:**
+
+```python
+import pyrmathenergybasic as energy
+
+print(energy.heating_energy_from_degree_days(2000.0, 200.0, 0.8))
+```
+
+Output:
+
+```text
+HeatingDegreeDays(heat_kwh=9600.0, energy_kwh=12000.0)
+```
+
+- **Method:** The heat is `24 * ua * degree_days_year / 1000` kWh. The energy is the heat divided by `efficiency`.
 
 ## Errors
 
