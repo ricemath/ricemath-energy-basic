@@ -6,6 +6,11 @@ use crate::{Error, Float};
 use core::fmt;
 
 /// A nominal value and a finite, nonnegative standard deviation.
+///
+/// # References
+///
+/// - Method of `Measured::new`, `exact`, `value` and `std_dev`: `docs/methods/uncertain.md#measured`.
+/// - No outside source is named: the type is a definition.
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub struct Measured<T> {
     value: T,
