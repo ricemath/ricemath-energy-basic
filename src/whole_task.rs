@@ -120,7 +120,7 @@ pub struct HeatingYear<T> {
 /// # References
 ///
 /// - Method: `docs/methods/whole_task.md#heating_energy_year`.
-/// - Kind: derived; the parts have their own citations.
+/// - Kind: derived; no outside source is named.
 pub fn heating_energy_year<T: Float>(
     mean_temperatures: &[T; 12],
     daily_sigmas: &[T; 12],
@@ -230,7 +230,7 @@ pub fn heating_energy_year<T: Float>(
 /// # References
 ///
 /// - Method: `docs/methods/whole_task.md#heating_energy_from_degree_days`.
-/// - Kind: derived; see [`degree_day_energy`].
+/// - Kind: derived; no outside source is named.
 pub fn heating_energy_from_degree_days<T: Float>(
     degree_days_year: T,
     ua: T,
@@ -288,8 +288,7 @@ fn rename(e: Error) -> Error {
 ///
 /// # References
 ///
-/// - Method: `docs/methods/whole_task.md#heating_energy_from_degree_days_u`.
-/// - Kind: derived; see [`degree_day_energy_u`].
+/// - Same method as `heating_energy_from_degree_days`.
 pub fn heating_energy_from_degree_days_u<T: Float>(
     degree_days_year: Measured<T>,
     ua: Measured<T>,
