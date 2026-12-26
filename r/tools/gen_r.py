@@ -108,19 +108,27 @@ def struct_role(ctype: str) -> str | None:
     return next((role for key, role in STRUCT_ROLES if key in ctype), None)
 
 
-def plain_param(
-    ctype: str, name: str, const: bool, pointer: bool, size: int | None, sized: bool
-) -> Param:
-    """Return the parameter for one declaration; `sized` has a length after it."""
+@dataclass
+class Shape:
+    """The qualifiers of one declaration; `sized` has a length after it."""
+
+    const: bool
+    pointer: bool
+    size: int | None
+    sized: bool
+
+
+def plain_param(ctype: str, name: str, shape: Shape) -> Param:
+    """Return the parameter for one declaration."""
     role = struct_role(ctype)
     if role:
         return Param(role, ctype, name)
-    if sized and (pointer or size):
-        width = 2 if size else WIDTHS.get(name, 1)
-        return Param("array" if const else "buffer", ctype, name, width)
-    if size:
-        return Param("array" if const else "pair", ctype, name, size)
-    if pointer:
+    if shape.sized and (shape.pointer or shape.size):
+        width = 2 if shape.size else WIDTHS.get(name, 1)
+        return Param("array" if shape.const else "buffer", ctype, name, width)
+    if shape.size:
+        return Param("array" if shape.const else "pair", ctype, name, shape.size)
+    if shape.pointer:
         return Param("fit" if "fit_result" in ctype else "out", ctype, name)
     return Param("int" if name in INTS else "scalar", ctype, name)
 
@@ -143,7 +151,7 @@ def parse_plain(text: str) -> list[Param]:
             re.fullmatch(rf"size_t ({name}_len|n|out_len)", parts[index])
         )
         param = plain_param(
-            words[-2], name, words[0] == "const", raw.startswith("*"), size, sized
+            words[-2], name, Shape(words[0] == "const", raw.startswith("*"), size, sized)
         )
         if param.role in ("array", "buffer") and sized and (raw.startswith("*") or size):
             index += 1
