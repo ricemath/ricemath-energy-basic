@@ -429,16 +429,19 @@ def c_source(items: list[Function]) -> str:
     return "\n".join(parts)
 
 
+ROLE_WRAPPERS = {
+    "net": "net_values",
+    "building": "building_values",
+    "binput": "input_values",
+    "nmat": "matrix_values",
+}
+
+
 def r_argument(p: Param) -> str:
     """Return the R expression that prepares one argument for .Call."""
-    if p.role == "net":
-        return f"net_values({p.name})"
-    if p.role == "building":
-        return f"building_values({p.name})"
-    if p.role == "binput":
-        return f"input_values({p.name})"
-    if p.role == "nmat":
-        return f"matrix_values({p.name})"
+    wrapper = ROLE_WRAPPERS.get(p.role)
+    if wrapper:
+        return f"{wrapper}({p.name})"
     if p.name == "kind":
         return 'code_of(kind, c("heating", "cooling"))'
     if p.name == "method":
@@ -452,22 +455,34 @@ def r_result(function: Function) -> list[str]:
     """Return the R lines that shape the result `value`."""
     roles = [p.role for p in function.params]
     scalars = [p.name.removesuffix("_out") for p in function.params if p.role == "out"]
+    named = None
     if "fit" in roles:
-        return ['  as.list(stats::setNames(value, c("c", "n", "r_squared")))']
-    if "bstate" in roles:
-        names = ", ".join(f'"{n}"' for n in STATE_NAMES)
-        return [f"  as.list(stats::setNames(value, c({names})))"]
-    if "pair" in roles:
-        names = ", ".join(f'"{n}"' for n in PAIR_NAMES.get(function.base, ("air", "mass")))
-        return [f"  stats::setNames(value, c({names}))"]
+        named = ["c", "n", "r_squared"]
+    elif "bstate" in roles:
+        named = list(STATE_NAMES)
+    elif "pair" in roles:
+        pair = ", ".join(f'"{n}"' for n in PAIR_NAMES.get(function.base, ("air", "mass")))
+        return [f"  stats::setNames(value, c({pair}))"]
+    if named is not None:
+        return [_set_names(named)]
+    return _buffer_result(function, scalars)
+
+
+def _set_names(names: list[str]) -> str:
+    """Return the R line that turns `value` into a named list."""
+    quoted = ", ".join(f'"{n}"' for n in names)
+    return f"  as.list(stats::setNames(value, c({quoted})))"
+
+
+def _buffer_result(function: Function, scalars: list[str]) -> list[str]:
+    """Return the R lines for results that have a buffer or several scalars."""
     buffers = [p for p in function.params if p.role == "buffer"]
     if buffers and scalars:
         return ["  list(flows = value[-length(value)], inflow = value[length(value)])"]
     if buffers and buffers[0].width == 2:
         return ['  matrix(value, ncol = 2, byrow = TRUE, dimnames = list(NULL, c("air", "mass")))']
     if len(scalars) > 1:
-        names = ", ".join(f'"{n}"' for n in scalars)
-        return [f"  as.list(stats::setNames(value, c({names})))"]
+        return [_set_names(scalars)]
     return ["  value"]
 
 
