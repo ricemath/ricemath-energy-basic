@@ -15,6 +15,13 @@ crate-type = ["cdylib"]
 pyo3 = { version = "=0.30.1", features = ["extension-module"] }
 ricemath-energy-basic-capi = { path = "../../capi" }
 ricemath-energy-basic = { path = "../..", package = "ricemath-energy-basic" }
+# Named here so that maturin puts the checked copy into the source package (the patch below
+# needs it there). Cargo takes the patched crate for the library itself.
+ricemath-core = { path = "../../vendor/generated/num-core" }
+
+# The shared number crate, until ricemath-core 0.1.3 is published (see the root Cargo.toml).
+[patch.crates-io]
+ricemath-core = { path = "../../vendor/generated/num-core" }
 
 [features]
 default = ["abi3"]
