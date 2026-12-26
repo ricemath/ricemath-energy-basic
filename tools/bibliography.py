@@ -27,7 +27,7 @@ BEGIN = "<!-- bibliography:begin -->"
 END = "<!-- bibliography:end -->"
 FN_RE = re.compile(r"^(\s*)pub (?:const )?fn (\w+)")
 IMPL_RE = re.compile(r"^impl(?:<[^>]*>)?\s+(?:[\w:<>, ]+\s+for\s+)?(\w+)")
-
+def _tick(text) -> str:
 
 def _tick(text):
     """Put code identifiers (snake_case words) in backticks for rustdoc."""
