@@ -9,6 +9,8 @@ __all__ = [
     "FiveRoneC",
     "FiveRoneCInput",
     "FiveRoneCState",
+    "HeatingDegreeDays",
+    "HeatingYear",
     "InvalidInputError",
     "NoValueError",
     "PowerLawFit",
@@ -56,6 +58,10 @@ __all__ = [
     "hdd_monthly_erbs_f32",
     "hdd_single_sine",
     "hdd_single_sine_f32",
+    "heating_energy_from_degree_days",
+    "heating_energy_from_degree_days_f32",
+    "heating_energy_year",
+    "heating_energy_year_f32",
     "iso13790_5r1c_demand_cn",
     "iso13790_5r1c_demand_cn_f32",
     "iso13790_5r1c_step_cn",
@@ -344,3 +350,52 @@ def rc_network_step_cn(
 def rc_network_step_cn_f32(
     net: RcNetwork, dt: float, state: Sequence[float], t_out: float, heat: Sequence[float]
 ) -> tuple[float, ...]: ...
+
+class HeatingYear:
+    base_temperature: float
+    degree_days: tuple[float, ...]
+    degree_days_year: float
+    energy_kwh_months: tuple[float, ...]
+    energy_kwh_year: float
+    heat_kwh_year: float
+    mean_power_w: float
+    def __init__(
+        self,
+        base_temperature: float,
+        degree_days: Sequence[float],
+        degree_days_year: float,
+        energy_kwh_months: Sequence[float],
+        energy_kwh_year: float,
+        heat_kwh_year: float,
+        mean_power_w: float,
+    ) -> None: ...
+
+class HeatingDegreeDays:
+    heat_kwh: float
+    energy_kwh: float
+    def __init__(self, heat_kwh: float, energy_kwh: float) -> None: ...
+
+def heating_energy_year(
+    mean_temperatures: Sequence[float],
+    daily_sigmas: Sequence[float],
+    leap_year: bool,
+    t_set: float,
+    gains: float,
+    ua: float,
+    efficiency: float,
+) -> HeatingYear: ...
+def heating_energy_year_f32(
+    mean_temperatures: Sequence[float],
+    daily_sigmas: Sequence[float],
+    leap_year: bool,
+    t_set: float,
+    gains: float,
+    ua: float,
+    efficiency: float,
+) -> HeatingYear: ...
+def heating_energy_from_degree_days(
+    degree_days_year: float, ua: float, efficiency: float
+) -> HeatingDegreeDays: ...
+def heating_energy_from_degree_days_f32(
+    degree_days_year: float, ua: float, efficiency: float
+) -> HeatingDegreeDays: ...
