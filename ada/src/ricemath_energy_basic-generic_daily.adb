@@ -223,17 +223,16 @@ is
    end Slopes;
 
    --  Private helpers of Half: the same tests, in the same order.
-   function Seam_Of (Kind, J : Natural; Lo, Hi, Mean : Real) return Real is
-     (if Kind in 4 .. 5
-      then Mean
-      elsif J = 1
-      then Lo
-      elsif J = 2
-      then (if Kind >= 6 then Mean else Hi)
-      else Hi);
+   function Seam_Of (Kind, J : Natural; Lo, Hi, Mean : Real) return Real
+   is (if Kind in 4 .. 5
+       then Mean
+       elsif J = 1
+       then Lo
+       elsif J = 2
+       then (if Kind >= 6 then Mean else Hi)
+       else Hi);
 
-   procedure Seam_Slopes
-     (Kind, J : Natural; Slope_L, Slope_H : out Real) is
+   procedure Seam_Slopes (Kind, J : Natural; Slope_L, Slope_H : out Real) is
    begin
       if Kind in 4 .. 5 or else (Kind >= 6 and then J = 2) then
          Slope_L := -0.5;
@@ -247,8 +246,8 @@ is
       end if;
    end Seam_Slopes;
 
-   function Nominal_Of (Kind : Natural; Lo, Hi, Mean, Base : Real)
-     return Natural is
+   function Nominal_Of
+     (Kind : Natural; Lo, Hi, Mean, Base : Real) return Natural is
    begin
       if Kind in 4 .. 5 then
          return (if Base >= Mean then 1 else 0);
@@ -264,12 +263,11 @@ is
    end Nominal_Of;
 
    function Collapsed
-     (Kind : Natural; Width, Width_U, Base, Mean, Mean_U : Real)
-      return Boolean is
-     (Kind not in 4 .. 5
-      and then Width <= 2.0 * Width_U
-      and then abs (Base - Mean) <= 2.0 * Mean_U
-      and then (Width_U > 0.0 or else Mean_U > 0.0));
+     (Kind : Natural; Width, Width_U, Base, Mean, Mean_U : Real) return Boolean
+   is (Kind not in 4 .. 5
+       and then Width <= 2.0 * Width_U
+       and then abs (Base - Mean) <= 2.0 * Mean_U
+       and then (Width_U > 0.0 or else Mean_U > 0.0));
 
    --  One half of a day: the candidate gradients and the note. Unavail is set
    --  for the collapsed day.

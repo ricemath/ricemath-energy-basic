@@ -378,12 +378,11 @@ is
    end Embed;
 
    --  Private helpers of Run: the same tests, in the same order.
-   function Seam_Grad (Slot, K : Positive) return G4 is
-     (if K = 1
-      then
-        (if Slot = 3 then [-1.0, 0.0, 1.0, 0.0] else [-1.0, 0.0, 0.0, 1.0])
-      else
-        (if Slot = 3 then [0.0, -1.0, 1.0, 0.0] else [0.0, -1.0, 0.0, 1.0]));
+   function Seam_Grad (Slot, K : Positive) return G4
+   is (if K = 1
+       then (if Slot = 3 then [-1.0, 0.0, 1.0, 0.0] else [-1.0, 0.0, 0.0, 1.0])
+       else
+         (if Slot = 3 then [0.0, -1.0, 1.0, 0.0] else [0.0, -1.0, 0.0, 1.0]));
 
    function Is_Collapsed
      (Width, Width_U, P, Mean, Mean_U : Real) return Boolean
