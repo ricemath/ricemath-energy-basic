@@ -242,17 +242,7 @@ func (c *sineCtx) cutoffRegions(reach [2]bool, at sinePlaces, weight, lo, hi, ba
 }
 
 func sineRun[T Float](kind int, double bool, values, std []T, corr [][]T, full bool) (Result[T], error) {
-	var names []string
-	switch {
-	case double && kind >= 2:
-		names = []string{"t_min", "t_max", "t_min_next", "base", "upper"}
-	case double:
-		names = []string{"t_min", "t_max", "t_min_next", "base"}
-	case kind >= 2:
-		names = []string{"t_min", "t_max", "base", "upper"}
-	default:
-		names = []string{"t_min", "t_max", "base"}
-	}
+	names := sineNames(kind, double)
 	n := len(names)
 	if len(values) != n || len(std) != n {
 		return Result[T]{}, &InvalidInputError{Name: "values", Reason: "need one value and one std_dev for each input"}
@@ -404,4 +394,20 @@ func (c *sineCtx) best(first, second [][]float64, names []string) ([]float64, er
 		}
 	}
 	return best, nil
+}
+
+// sineNames lists the input names of a sine kind.
+func sineNames(kind int, double bool) []string {
+	var names []string
+	switch {
+	case double && kind >= 2:
+		names = []string{"t_min", "t_max", "t_min_next", "base", "upper"}
+	case double:
+		names = []string{"t_min", "t_max", "t_min_next", "base"}
+	case kind >= 2:
+		names = []string{"t_min", "t_max", "base", "upper"}
+	default:
+		names = []string{"t_min", "t_max", "base"}
+	}
+	return names
 }

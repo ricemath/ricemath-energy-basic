@@ -27,6 +27,8 @@ func dailyPlain[T Float](kind int, v []T) (T, error) {
 
 // dailyRun is the shared U and Propagate path of the daily functions. full also requires finite
 // derivatives for exact inputs.
+//
+//nolint:gocyclo // one branch per daily kind, mirrors the Rust core
 func dailyRun[T Float](kind int, values, std []T, corr [][]T, full bool) (Result[T], error) {
 	double := kind == 2 || kind == 3
 	n := 3
@@ -74,10 +76,8 @@ func dailyRun[T Float](kind int, values, std []T, corr [][]T, full bool) (Result
 	if warning == nil {
 		warning = other
 	}
-	for i, g := range best {
-		if (math.IsNaN(g) || math.IsInf(g, 0)) && (full || u[i] > 0) {
-			return Result[T]{}, &UnavailableError{Reason: "input has no finite single derivative"}
-		}
+	if err := dailyFinite(best, u, full); err != nil {
+		return Result[T]{}, err
 	}
 	sd := deviation(best, u, l)
 	if math.IsNaN(sd) || math.IsInf(sd, 0) {
@@ -312,4 +312,14 @@ func dailyBest(first, second [][]float64, double bool, u []float64, l [][]float6
 		}
 	}
 	return best
+}
+
+// dailyFinite refuses a non-finite slope of an input with a deviation, or of any input when full.
+func dailyFinite(best, u []float64, full bool) error {
+	for i, g := range best {
+		if (math.IsNaN(g) || math.IsInf(g, 0)) && (full || u[i] > 0) {
+			return &UnavailableError{Reason: "input has no finite single derivative"}
+		}
+	}
+	return nil
 }
