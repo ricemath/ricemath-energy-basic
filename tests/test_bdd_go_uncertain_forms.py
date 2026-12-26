@@ -1,5 +1,6 @@
 """Steps for tests/features/go_uncertain_forms.feature. The steps run the Go tests."""
 
+import os
 import pathlib
 import subprocess
 
@@ -22,9 +23,11 @@ def run_go_tests(names: str) -> subprocess.CompletedProcess[str]:
     """Run the named Go tests with one -run pattern."""
     tests = [n for n in names.replace(" and ", " ").split() if n.startswith("Test")]
     pattern = "^(" + "|".join(tests) + ")$"
+    env = {**os.environ, "GOFLAGS": f"-run={pattern}"}
     return subprocess.run(
-        ["/usr/bin/env", "go", "test", "-run", pattern, "."],
+        ["/usr/bin/env", "go", "test", "."],
         cwd=GO_DIR,
+        env=env,
         capture_output=True,
         text=True,
         timeout=55,
