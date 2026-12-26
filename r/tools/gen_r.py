@@ -28,6 +28,9 @@ PAIR_NAMES = {
 }
 # X24 functions have no propagate path in R: the propagator takes one scalar result.
 NOT_BOUND = ("iso13790_", "rc_network_")
+# The whole-task heating functions give a record of several results; the single functions that
+# they join are in R.
+UNBOUND_RECORDS = ("heating_energy_",)
 NETWORK_VECTORS = ("capacitance", "g_out", "heat", "state")
 STATE_NAMES = ("mass_end", "mass_mean", "surface", "air")
 INTS = ("kind", "method", "steps")
@@ -165,6 +168,7 @@ def functions() -> list[Function]:
     return [
         Function(name, parse_params(args))
         for name, args in PROTO.findall(text)
+        if not name.removeprefix("rm_energybasic_").startswith(UNBOUND_RECORDS)
     ]
 
 
