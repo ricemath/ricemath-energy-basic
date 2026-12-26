@@ -181,7 +181,7 @@ fn run_rc1_heat_for_setpoint<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`rc1_time_constant`].
+/// - Same method as `rc1_time_constant`.
 pub fn rc1_time_constant_u<T: Float>(
     r: Measured<T>,
     c: Measured<T>,
@@ -217,7 +217,7 @@ pub fn rc1_time_constant_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`rc1_time_constant`].
+/// - Same method as `rc1_time_constant`.
 pub fn rc1_time_constant_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -247,7 +247,7 @@ pub fn rc1_time_constant_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`rc1_steady`].
+/// - Same method as `rc1_steady`.
 pub fn rc1_steady_u<T: Float>(
     r: Measured<T>,
     t_out: Measured<T>,
@@ -284,7 +284,7 @@ pub fn rc1_steady_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`rc1_steady`].
+/// - Same method as `rc1_steady`.
 pub fn rc1_steady_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -314,7 +314,7 @@ pub fn rc1_steady_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`rc1_step`].
+/// - Same method as `rc1_step`.
 pub fn rc1_step_u<T: Float>(
     r: Measured<T>,
     c: Measured<T>,
@@ -368,7 +368,7 @@ pub fn rc1_step_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`rc1_step`].
+/// - Same method as `rc1_step`.
 pub fn rc1_step_propagate<T: Float>(
     values: [T; 6],
     std_dev: [T; 6],
@@ -398,7 +398,7 @@ pub fn rc1_step_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`rc1_heat_for_setpoint`].
+/// - Same method as `rc1_heat_for_setpoint`.
 pub fn rc1_heat_for_setpoint_u<T: Float>(
     r: Measured<T>,
     c: Measured<T>,
@@ -452,7 +452,7 @@ pub fn rc1_heat_for_setpoint_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`rc1_heat_for_setpoint`].
+/// - Same method as `rc1_heat_for_setpoint`.
 pub fn rc1_heat_for_setpoint_propagate<T: Float>(
     values: [T; 6],
     std_dev: [T; 6],

@@ -24,7 +24,7 @@ use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError};
 ///
 /// # References
 ///
-/// - Same method as [`stack_pressure`].
+/// - Same method as `stack_pressure`.
 pub fn stack_pressure_u<T: Float>(
     rho_out: Measured<T>,
     g: Measured<T>,
@@ -75,7 +75,7 @@ pub fn stack_pressure_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`stack_pressure`].
+/// - Same method as `stack_pressure`.
 pub fn stack_pressure_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],
@@ -126,7 +126,7 @@ fn run_stack_pressure<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`wind_pressure`].
+/// - Same method as `wind_pressure`.
 pub fn wind_pressure_u<T: Float>(
     rho: Measured<T>,
     cp: Measured<T>,
@@ -163,7 +163,7 @@ pub fn wind_pressure_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`wind_pressure`].
+/// - Same method as `wind_pressure`.
 pub fn wind_pressure_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -214,7 +214,7 @@ fn run_wind_pressure<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`wind_speed_power_law`].
+/// - Same method as `wind_speed_power_law`.
 pub fn wind_speed_power_law_u<T: Float>(
     speed_ref: Measured<T>,
     z_ref: Measured<T>,
@@ -257,7 +257,7 @@ pub fn wind_speed_power_law_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`wind_speed_power_law`].
+/// - Same method as `wind_speed_power_law`.
 pub fn wind_speed_power_law_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
@@ -308,7 +308,7 @@ fn run_wind_speed_power_law<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`wind_speed_log_law`].
+/// - Same method as `wind_speed_log_law`.
 pub fn wind_speed_log_law_u<T: Float>(
     speed_ref: Measured<T>,
     z_ref: Measured<T>,
@@ -351,7 +351,7 @@ pub fn wind_speed_log_law_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`wind_speed_log_law`].
+/// - Same method as `wind_speed_log_law`.
 pub fn wind_speed_log_law_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
@@ -402,7 +402,7 @@ fn run_wind_speed_log_law<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`wind_speed_site`].
+/// - Same method as `wind_speed_site`.
 pub fn wind_speed_site_u<T: Float>(
     speed_met: Measured<T>,
     z_met: Measured<T>,
@@ -459,7 +459,7 @@ pub fn wind_speed_site_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`wind_speed_site`].
+/// - Same method as `wind_speed_site`.
 pub fn wind_speed_site_propagate<T: Float>(
     values: [T; 7],
     std_dev: [T; 7],
@@ -518,7 +518,7 @@ fn run_wind_speed_site<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`wind_pressure_at_height`].
+/// - Same method as `wind_pressure_at_height`.
 pub fn wind_pressure_at_height_u<T: Float>(
     rho: Measured<T>,
     cp: Measured<T>,
@@ -572,7 +572,7 @@ pub fn wind_pressure_at_height_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`wind_pressure_at_height`].
+/// - Same method as `wind_pressure_at_height`.
 pub fn wind_pressure_at_height_propagate<T: Float>(
     values: [T; 6],
     std_dev: [T; 6],
@@ -623,7 +623,7 @@ fn run_wind_pressure_at_height<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`power_law_flow`].
+/// - Same method as `power_law_flow`.
 pub fn power_law_flow_u<T: Float>(
     c: Measured<T>,
     n: Measured<T>,
@@ -660,7 +660,7 @@ pub fn power_law_flow_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`power_law_flow`].
+/// - Same method as `power_law_flow`.
 pub fn power_law_flow_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -711,7 +711,7 @@ fn run_power_law_flow<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`leakage_area`].
+/// - Same method as `leakage_area`.
 pub fn leakage_area_u<T: Float>(
     c: Measured<T>,
     n: Measured<T>,
@@ -762,7 +762,7 @@ pub fn leakage_area_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`leakage_area`].
+/// - Same method as `leakage_area`.
 pub fn leakage_area_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],
@@ -966,7 +966,7 @@ fn parts_leakage_area(v: &[f64; 5]) -> ([Lim; 5], Slope<5>) {
 ///
 /// # References
 ///
-/// - Same method as [`superpose_flows`].
+/// - Same method as `superpose_flows`.
 /// - Open gap: same method as `superpose_flows`; the named work was not read; the formula is not traced to it.
 pub fn superpose_flows_u<T: Float>(
     q_stack: Measured<T>,
@@ -1010,7 +1010,7 @@ pub fn superpose_flows_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`superpose_flows`].
+/// - Same method as `superpose_flows`.
 /// - Open gap: same method as `superpose_flows`; the named work was not read; the formula is not traced to it.
 pub fn superpose_flows_propagate<T: Float>(
     values: [T; 4],

@@ -119,7 +119,7 @@ fn run3<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`balance_point`].
+/// - Same method as `balance_point`.
 pub fn balance_point_batch<T: Float>(
     t_set: &[T],
     gains: &[T],
@@ -163,7 +163,7 @@ pub fn balance_point_batch<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`degree_day_energy`].
+/// - Same method as `degree_day_energy`.
 pub fn degree_day_energy_batch<T: Float>(
     ua: &[T],
     degree_days: &[T],
@@ -207,7 +207,7 @@ pub fn degree_day_energy_batch<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`ua_from_energy`].
+/// - Same method as `ua_from_energy`.
 pub fn ua_from_energy_batch<T: Float>(
     energy: &[T],
     degree_days: &[T],
@@ -250,7 +250,7 @@ pub fn ua_from_energy_batch<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`air_changes_per_hour`].
+/// - Same method as `air_changes_per_hour`.
 pub fn air_changes_per_hour_batch<T: Float>(
     flow: &[T],
     volume: &[T],

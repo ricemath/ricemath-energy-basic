@@ -36,7 +36,7 @@ const NAMES: [&str; 7] = [
 ///
 /// # References
 ///
-/// - Same method as [`iso13790_gain_split`].
+/// - Same method as `iso13790_gain_split`.
 /// - Open gap: same method as `iso13790_gain_split`; only a paid standard; closed by the owner's decision of 2026-12-25.
 pub fn iso13790_gain_split_u<T: Float>(
     phi_int: Measured<T>,
@@ -78,7 +78,7 @@ pub fn iso13790_gain_split_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`iso13790_gain_split`].
+/// - Same method as `iso13790_gain_split`.
 /// - Open gap: same method as `iso13790_gain_split`; only a paid standard; closed by the owner's decision of 2026-12-25.
 pub fn iso13790_gain_split_propagate<T: Float>(
     values: [T; 7],

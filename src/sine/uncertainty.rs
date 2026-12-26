@@ -336,7 +336,7 @@ fn run<T: Float, const N: usize>(
 ///
 /// # References
 ///
-/// - Same method as [`hdd_single_sine`].
+/// - Same method as `hdd_single_sine`.
 pub fn hdd_single_sine_u<T: Float>(
     t_min: Measured<T>,
     t_max: Measured<T>,
@@ -375,7 +375,7 @@ pub fn hdd_single_sine_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`hdd_single_sine`].
+/// - Same method as `hdd_single_sine`.
 pub fn hdd_single_sine_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -405,7 +405,7 @@ pub fn hdd_single_sine_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`cdd_single_sine`].
+/// - Same method as `cdd_single_sine`.
 pub fn cdd_single_sine_u<T: Float>(
     t_min: Measured<T>,
     t_max: Measured<T>,
@@ -444,7 +444,7 @@ pub fn cdd_single_sine_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`cdd_single_sine`].
+/// - Same method as `cdd_single_sine`.
 pub fn cdd_single_sine_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -474,7 +474,7 @@ pub fn cdd_single_sine_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`hdd_double_sine`].
+/// - Same method as `hdd_double_sine`.
 pub fn hdd_double_sine_u<T: Float>(
     t_min: Measured<T>,
     t_max: Measured<T>,
@@ -524,7 +524,7 @@ pub fn hdd_double_sine_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`hdd_double_sine`].
+/// - Same method as `hdd_double_sine`.
 pub fn hdd_double_sine_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
@@ -554,7 +554,7 @@ pub fn hdd_double_sine_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`cdd_double_sine`].
+/// - Same method as `cdd_double_sine`.
 pub fn cdd_double_sine_u<T: Float>(
     t_min: Measured<T>,
     t_max: Measured<T>,
@@ -604,7 +604,7 @@ pub fn cdd_double_sine_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`cdd_double_sine`].
+/// - Same method as `cdd_double_sine`.
 pub fn cdd_double_sine_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
@@ -634,7 +634,7 @@ pub fn cdd_double_sine_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`cdd_single_sine_horizontal`].
+/// - Same method as `cdd_single_sine_horizontal`.
 pub fn cdd_single_sine_horizontal_u<T: Float>(
     t_min: Measured<T>,
     t_max: Measured<T>,
@@ -679,7 +679,7 @@ pub fn cdd_single_sine_horizontal_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`cdd_single_sine_horizontal`].
+/// - Same method as `cdd_single_sine_horizontal`.
 pub fn cdd_single_sine_horizontal_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
@@ -709,7 +709,7 @@ pub fn cdd_single_sine_horizontal_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`cdd_single_sine_vertical`].
+/// - Same method as `cdd_single_sine_vertical`.
 pub fn cdd_single_sine_vertical_u<T: Float>(
     t_min: Measured<T>,
     t_max: Measured<T>,
@@ -754,7 +754,7 @@ pub fn cdd_single_sine_vertical_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`cdd_single_sine_vertical`].
+/// - Same method as `cdd_single_sine_vertical`.
 pub fn cdd_single_sine_vertical_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
@@ -784,7 +784,7 @@ pub fn cdd_single_sine_vertical_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`cdd_double_sine_horizontal`].
+/// - Same method as `cdd_double_sine_horizontal`.
 pub fn cdd_double_sine_horizontal_u<T: Float>(
     t_min: Measured<T>,
     t_max: Measured<T>,
@@ -837,7 +837,7 @@ pub fn cdd_double_sine_horizontal_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`cdd_double_sine_horizontal`].
+/// - Same method as `cdd_double_sine_horizontal`.
 pub fn cdd_double_sine_horizontal_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],
@@ -867,7 +867,7 @@ pub fn cdd_double_sine_horizontal_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`cdd_double_sine_vertical`].
+/// - Same method as `cdd_double_sine_vertical`.
 pub fn cdd_double_sine_vertical_u<T: Float>(
     t_min: Measured<T>,
     t_max: Measured<T>,
@@ -920,7 +920,7 @@ pub fn cdd_double_sine_vertical_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`cdd_double_sine_vertical`].
+/// - Same method as `cdd_double_sine_vertical`.
 pub fn cdd_double_sine_vertical_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],

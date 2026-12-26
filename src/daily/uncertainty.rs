@@ -23,7 +23,7 @@ use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError};
 ///
 /// # References
 ///
-/// - Same method as [`hdd_single_triangle`].
+/// - Same method as `hdd_single_triangle`.
 pub fn hdd_single_triangle_u<T: Float>(
     t_min: Measured<T>,
     t_max: Measured<T>,
@@ -61,7 +61,7 @@ pub fn hdd_single_triangle_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`hdd_single_triangle`].
+/// - Same method as `hdd_single_triangle`.
 pub fn hdd_single_triangle_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -91,7 +91,7 @@ pub fn hdd_single_triangle_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`cdd_single_triangle`].
+/// - Same method as `cdd_single_triangle`.
 pub fn cdd_single_triangle_u<T: Float>(
     t_min: Measured<T>,
     t_max: Measured<T>,
@@ -129,7 +129,7 @@ pub fn cdd_single_triangle_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`cdd_single_triangle`].
+/// - Same method as `cdd_single_triangle`.
 pub fn cdd_single_triangle_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -159,7 +159,7 @@ pub fn cdd_single_triangle_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`hdd_double_triangle`].
+/// - Same method as `hdd_double_triangle`.
 pub fn hdd_double_triangle_u<T: Float>(
     t_min: Measured<T>,
     t_max: Measured<T>,
@@ -208,7 +208,7 @@ pub fn hdd_double_triangle_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`hdd_double_triangle`].
+/// - Same method as `hdd_double_triangle`.
 pub fn hdd_double_triangle_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
@@ -238,7 +238,7 @@ pub fn hdd_double_triangle_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`cdd_double_triangle`].
+/// - Same method as `cdd_double_triangle`.
 pub fn cdd_double_triangle_u<T: Float>(
     t_min: Measured<T>,
     t_max: Measured<T>,
@@ -287,7 +287,7 @@ pub fn cdd_double_triangle_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`cdd_double_triangle`].
+/// - Same method as `cdd_double_triangle`.
 pub fn cdd_double_triangle_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
@@ -317,7 +317,7 @@ pub fn cdd_double_triangle_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`hdd_mean`].
+/// - Same method as `hdd_mean`.
 pub fn hdd_mean_u<T: Float>(
     t_min: Measured<T>,
     t_max: Measured<T>,
@@ -355,7 +355,7 @@ pub fn hdd_mean_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`hdd_mean`].
+/// - Same method as `hdd_mean`.
 pub fn hdd_mean_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -385,7 +385,7 @@ pub fn hdd_mean_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`cdd_mean`].
+/// - Same method as `cdd_mean`.
 pub fn cdd_mean_u<T: Float>(
     t_min: Measured<T>,
     t_max: Measured<T>,
@@ -423,7 +423,7 @@ pub fn cdd_mean_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`cdd_mean`].
+/// - Same method as `cdd_mean`.
 pub fn cdd_mean_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -453,7 +453,7 @@ pub fn cdd_mean_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`hdd_met_office`].
+/// - Same method as `hdd_met_office`.
 /// - Open gap: same method as `hdd_met_office`; no source was read for this method.
 pub fn hdd_met_office_u<T: Float>(
     t_min: Measured<T>,
@@ -492,7 +492,7 @@ pub fn hdd_met_office_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`hdd_met_office`].
+/// - Same method as `hdd_met_office`.
 /// - Open gap: same method as `hdd_met_office`; no source was read for this method.
 pub fn hdd_met_office_propagate<T: Float>(
     values: [T; 3],
@@ -523,7 +523,7 @@ pub fn hdd_met_office_propagate<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`cdd_met_office`].
+/// - Same method as `cdd_met_office`.
 /// - Open gap: same method as `cdd_met_office`; no source was read for this method.
 pub fn cdd_met_office_u<T: Float>(
     t_min: Measured<T>,
@@ -562,7 +562,7 @@ pub fn cdd_met_office_u<T: Float>(
 ///
 /// # References
 ///
-/// - Same method as [`cdd_met_office`].
+/// - Same method as `cdd_met_office`.
 /// - Open gap: same method as `cdd_met_office`; no source was read for this method.
 pub fn cdd_met_office_propagate<T: Float>(
     values: [T; 3],

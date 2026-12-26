@@ -324,7 +324,7 @@ def refs_block(name, funcs, works, gaps):
         return []
     lines = ["///", "/// # References", "///"]
     if entry.get("kind") == "same-as":
-        lines.append(f"/// - Same method as [`{entry['of']}`].")
+        lines.append(f"/// - Same method as `{entry['of']}`.")
     else:
         if entry.get("method"):
             lines.append(f"/// - Method: `{entry['method']}`.")
