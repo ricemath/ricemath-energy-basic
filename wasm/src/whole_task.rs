@@ -1,5 +1,5 @@
 //! WebAssembly calls 68 and 69: the heating energy of a year, over the C functions.
-//! Call 68 takes 12 means, 12 sigmas, leap year (0 or 1), t_set, gains, ua, efficiency and gives
+//! Call 68 takes 12 means, 12 sigmas, leap year (0 or 1), `t_set`, gains, ua, efficiency and gives
 //! base temperature, 12 degree days, degree days of the year, 12 energies, energy of the year,
 //! heat and mean power (29 numbers). Call 69 takes degree days, ua, efficiency and gives heat
 //! and energy.
@@ -103,7 +103,7 @@ macro_rules! part {
 part!(f64_part, f64; rm_energybasic_heating_energy_year, rm_energybasic_heating_energy_from_degree_days);
 part!(f32_part, f32; rm_energybasic_heating_energy_year_f32, rm_energybasic_heating_energy_from_degree_days_f32);
 
-/// Calls function 68 or 69 in the precision selected by T; clears `out` first.
+/// Calls function 68 or 69 in the precision selected by `T`; clears `out` first.
 pub(crate) fn call<T: Float>(function: u32, args: &[f64], out: &mut Vec<f64>) -> Result<(), Fault> {
     out.clear();
     if T::MANTISSA_DIGITS == 24 {
@@ -150,7 +150,7 @@ mod tests {
         };
         assert_eq!(code, 1 + 256 * 8);
         assert_eq!(detail.field.first().map(|c| c.to_ne_bytes()), Some(*b"u"));
-        assert!(out.is_empty());
+        assert_eq!(out, Vec::<f64>::new());
         assert!(call::<f64>(68, &[1.0], &mut out).is_err());
     }
 
