@@ -24,7 +24,7 @@ use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError};
 /// # References
 ///
 /// - Same method as [`sherman_grimsrud_flow`].
-/// - Open gap: same method as sherman_grimsrud_flow; the named work was not read; the formula is not traced to it.
+/// - Open gap: same method as `sherman_grimsrud_flow`; the named work was not read; the formula is not traced to it.
 pub fn sherman_grimsrud_flow_u<T: Float>(
     ela: Measured<T>,
     dt: Measured<T>,
@@ -77,7 +77,7 @@ pub fn sherman_grimsrud_flow_u<T: Float>(
 /// # References
 ///
 /// - Same method as [`sherman_grimsrud_flow`].
-/// - Open gap: same method as sherman_grimsrud_flow; the named work was not read; the formula is not traced to it.
+/// - Open gap: same method as `sherman_grimsrud_flow`; the named work was not read; the formula is not traced to it.
 pub fn sherman_grimsrud_flow_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],
@@ -108,7 +108,7 @@ pub fn sherman_grimsrud_flow_propagate<T: Float>(
 /// # References
 ///
 /// - Same method as [`enhanced_flow`].
-/// - Open gap: same method as enhanced_flow; no source was read for this method.
+/// - Open gap: same method as `enhanced_flow`; no source was read for this method.
 pub fn enhanced_flow_u<T: Float>(
     c: Measured<T>,
     n: Measured<T>,
@@ -167,7 +167,7 @@ pub fn enhanced_flow_u<T: Float>(
 /// # References
 ///
 /// - Same method as [`enhanced_flow`].
-/// - Open gap: same method as enhanced_flow; no source was read for this method.
+/// - Open gap: same method as `enhanced_flow`; no source was read for this method.
 pub fn enhanced_flow_propagate<T: Float>(
     values: [T; 7],
     std_dev: [T; 7],

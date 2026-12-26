@@ -967,7 +967,7 @@ fn parts_leakage_area(v: &[f64; 5]) -> ([Lim; 5], Slope<5>) {
 /// # References
 ///
 /// - Same method as [`superpose_flows`].
-/// - Open gap: same method as superpose_flows; the named work was not read; the formula is not traced to it.
+/// - Open gap: same method as `superpose_flows`; the named work was not read; the formula is not traced to it.
 pub fn superpose_flows_u<T: Float>(
     q_stack: Measured<T>,
     q_wind: Measured<T>,
@@ -1011,7 +1011,7 @@ pub fn superpose_flows_u<T: Float>(
 /// # References
 ///
 /// - Same method as [`superpose_flows`].
-/// - Open gap: same method as superpose_flows; the named work was not read; the formula is not traced to it.
+/// - Open gap: same method as `superpose_flows`; the named work was not read; the formula is not traced to it.
 pub fn superpose_flows_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
