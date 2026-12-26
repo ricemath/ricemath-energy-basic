@@ -344,7 +344,7 @@ static const struct {
 static SEXP R_propagate(SEXP s_name, SEXP s_value, SEXP s_std_dev, SEXP s_corr, SEXP s_single)
 {
     const char *name = Rf_isString(s_name) && XLENGTH(s_name) == 1 ? \
-        CHAR(STRING_ELT(s_name, 0)) : "";
+CHAR(STRING_ELT(s_name, 0)) : "";
     size_t k = 0;
     while (propagators[k].name && strcmp(propagators[k].name, name) != 0) k++;
     if (!propagators[k].name) Rf_error("no propagation for %%s", name);
@@ -484,7 +484,14 @@ def r_guard(f: Function) -> list[str]:
         f'    found <- uncertain_call("{f.base}", c({quoted}), '
         f"list({', '.join(names)}), {single}, parent.frame())"
     )
-    return [f"  if (!({plain})) {{", found, "    if (!is.null(found)) {", "      return(found)", "    }", "  }"]
+    return [
+        f"  if (!({plain})) {{",
+        found,
+        "    if (!is.null(found)) {",
+        "      return(found)",
+        "    }",
+        "  }",
+    ]
 
 
 def r_source(items: list[Function]) -> str:
