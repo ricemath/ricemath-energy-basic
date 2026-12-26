@@ -627,7 +627,7 @@ if ada_have gnatcheck; then
   gnatcheck_log="$RICEMATH_ADA_OBJ/gnatcheck.stdout"
   mkdir -p "$RICEMATH_ADA_OBJ/lib"
   rm -f "$gnatcheck_out" "$gnatcheck_log"
-  if ! gnatcheck -q -P ada/ricemath_energy_basic.gpr -rules -from=ada/gnatcheck.rules >"$gnatcheck_log" 2>&1; then
+  if ! gnatcheck -q -P ada/ricemath_energy_basic.gpr -rules -from="$PWD/ada/gnatcheck.rules" >"$gnatcheck_log" 2>&1; then
     echo "gnatcheck found rule violations. Findings (source file, line, column and rule text):"
     if [ -f "$gnatcheck_out" ] && grep -E '^[^[:space:]]+:[0-9]+:[0-9]+:' "$gnatcheck_out"; then
       :

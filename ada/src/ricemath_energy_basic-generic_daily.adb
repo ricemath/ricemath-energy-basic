@@ -222,6 +222,55 @@ is
       end if;
    end Slopes;
 
+   --  Private helpers of Half: the same tests, in the same order.
+   function Seam_Of (Kind, J : Natural; Lo, Hi, Mean : Real) return Real is
+     (if Kind in 4 .. 5
+      then Mean
+      elsif J = 1
+      then Lo
+      elsif J = 2
+      then (if Kind >= 6 then Mean else Hi)
+      else Hi);
+
+   procedure Seam_Slopes
+     (Kind, J : Natural; Slope_L, Slope_H : out Real) is
+   begin
+      if Kind in 4 .. 5 or else (Kind >= 6 and then J = 2) then
+         Slope_L := -0.5;
+         Slope_H := -0.5;
+      elsif J = 1 then
+         Slope_L := -1.0;
+         Slope_H := 0.0;
+      else
+         Slope_L := 0.0;
+         Slope_H := -1.0;
+      end if;
+   end Seam_Slopes;
+
+   function Nominal_Of (Kind : Natural; Lo, Hi, Mean, Base : Real)
+     return Natural is
+   begin
+      if Kind in 4 .. 5 then
+         return (if Base >= Mean then 1 else 0);
+      elsif Base <= Lo then
+         return 0;
+      elsif Base >= Hi then
+         return 3;
+      elsif Kind >= 6 and then Base >= Mean then
+         return 2;
+      else
+         return 1;
+      end if;
+   end Nominal_Of;
+
+   function Collapsed
+     (Kind : Natural; Width, Width_U, Base, Mean, Mean_U : Real)
+      return Boolean is
+     (Kind not in 4 .. 5
+      and then Width <= 2.0 * Width_U
+      and then abs (Base - Mean) <= 2.0 * Mean_U
+      and then (Width_U > 0.0 or else Mean_U > 0.0));
+
    --  One half of a day: the candidate gradients and the note. Unavail is set
    --  for the collapsed day.
    procedure Half
@@ -284,33 +333,13 @@ is
               (if Lo_Index = 1 then Hi_Name'Access else Next_Name'Access),
             Reason => null);
       end if;
-      if Kind not in 4 .. 5
-        and then Width <= 2.0 * Width_U
-        and then abs (Base - Mean) <= 2.0 * Mean_U
-        and then (Width_U > 0.0 or else Mean_U > 0.0)
-      then
+      if Collapsed (Kind, Width, Width_U, Base, Mean, Mean_U) then
          Unavail := True;
          return;
       end if;
       for J in 1 .. 3 loop
-         Seam :=
-           (if Kind in 4 .. 5
-            then Mean
-            elsif J = 1
-            then Lo
-            elsif J = 2
-            then (if Kind >= 6 then Mean else Hi)
-            else Hi);
-         if Kind in 4 .. 5 or else (Kind >= 6 and then J = 2) then
-            Slope_L := -0.5;
-            Slope_H := -0.5;
-         elsif J = 1 then
-            Slope_L := -1.0;
-            Slope_H := 0.0;
-         else
-            Slope_L := 0.0;
-            Slope_H := -1.0;
-         end if;
+         Seam := Seam_Of (Kind, J, Lo, Hi, Mean);
+         Seam_Slopes (Kind, J, Slope_L, Slope_H);
          Du := Dev (Decision (Slope_L, Slope_H), Sd, Corr, N);
          if Du > 0.0 and then abs (Base - Seam) <= 2.0 * Du then
             Reach (J) := True;
@@ -321,17 +350,7 @@ is
                Reason => null);
          end if;
       end loop;
-      if Kind in 4 .. 5 then
-         Nominal := (if Base >= Mean then 1 else 0);
-      elsif Base <= Lo then
-         Nominal := 0;
-      elsif Base >= Hi then
-         Nominal := 3;
-      elsif Kind >= 6 and then Base >= Mean then
-         Nominal := 2;
-      else
-         Nominal := 1;
-      end if;
+      Nominal := Nominal_Of (Kind, Lo, Hi, Mean, Base);
       for Region in 0 .. 3 loop
          if Allowed (Kind, Region, Nominal, Reach) then
             Slopes (Kind, Region, Width, Hi - Base, Low, High);
