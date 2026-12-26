@@ -4,6 +4,8 @@ Use this page when you measured an input and want to know how sure the result is
 
 ## When to use it
 
+The measured-value types (`Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable`, `Field`) are shared by the ricemath libraries: they come from `ricemath-core` (module `measured`) and this library exports them again at the same paths. A `Measured` value of another ricemath library goes into a `_u` function with no conversion.
+
 Use it when an input has a known error, for example a temperature from a sensor with a stated accuracy. Each measured input is a pair: the value and its `std_dev`. The result then also has a `std_dev`, the deviation that comes from the inputs.
 
 `std_dev` is a standard deviation. It has the unit of its input. For a temperature it is a difference in degrees. A `std_dev` of 0 means the input is exact. If all inputs are exact, the result has `std_dev` 0. A `std_dev` that is negative, infinite or not a number is an error that names `std_dev`.

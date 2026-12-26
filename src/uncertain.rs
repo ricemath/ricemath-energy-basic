@@ -2,11 +2,14 @@
 //!
 //! Plain calls remain available without these types. Standard deviations use the input's unit;
 //! for temperatures they represent differences. Correlations are dimensionless.
+//!
+//! `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are the types of
+//! `ricemath-core`, shared by the ricemath libraries; this module exports them again.
 use crate::{Error, Float};
 use core::fmt;
 
 pub use num_core::Fraction;
-pub use num_core::measured::{Field, Measured, Uncertain, Unavailable, Warning, WarningKind};
+pub use num_core::measured::{Field, Measured, Unavailable, Uncertain, Warning, WarningKind};
 
 /// Failure of an uncertainty calculation; plain errors retain their original text.
 #[derive(Debug, Clone, Copy, PartialEq)]
