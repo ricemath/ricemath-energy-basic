@@ -1,0 +1,39 @@
+# Milestone ENERGY-MS-RELEASE-13a070dc: Release: the next version
+
+- ENERGY-RELEASE-WORKFLOW-AND-REGISTRY-TEXT | energybasic: release.yml publishes with trusted publishing and the pages say which packages are published | 06a1fbf2766ecac21c75c5c35e0093770613e3fc
+- ENERGY-UNCERTAIN-08-EXCEL | energybasic: Excel functions with _U take values and standard deviations from cells | 9387d2b8e9e11ed4656131910547fc27df137f88
+  - ENERGY-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB | energybasic: JavaScript, Perl and MATLAB functions accept uncertain numbers under the same name | none (closed without a recorded merge)
+    - ENERGY-UNCERTAIN-03-C-ABI | energybasic: C functions with _u for numbers with an uncertainty | none (closed without a recorded merge)
+      - ENERGY-UNCERTAIN-02-PART-3-RUST-U-FUNCTIONS | energybasic: Rust functions with _u take and return numbers with an uncertainty (part 3 of 3) | 09adbf0b6c3ec581d89ccc733b85004fcce2ed3a
+        - ENERGY-UNCERTAIN-02-PART-2-RUST-U-FUNCTIONS | energybasic: Rust functions with _u take and return numbers with an uncertainty (part 2 of 3) | bdbfc2e6b9f2e23f5c164c6a015b2d6a938fba51
+          - ENERGY-UNCERTAIN-02-RUST-U-FUNCTIONS | energybasic: Rust functions with _u take and return numbers with an uncertainty (part 1 of 3) | 7ee0413b14a0ab0f5f9e703dab3d7837ef914fce
+            - ENERGY-UNCERTAIN-01-PLAIN-CALLS-PINNED | energybasic: a test pins the plain signatures and results, and a table lists the functions, limits and seams for uncertain numbers | 114facc2ba6e2c1b55ee311cac1daff57df11a50
+      - ENERGY-UNCERTAIN-03-C-ABI-1 | energybasic: Add the optional C uncertainty header and shared measured types | 3c0cc1f2788b686092980fb2d317c27f7ce42eb9
+      - ENERGY-UNCERTAIN-03-C-ABI-2 | energybasic: Export C propagation functions with correlations and seam handling | 83f55b0c508e0c31635c69bf9c69abcbb61cd0c3
+      - ENERGY-UNCERTAIN-03-C-ABI-3 | energybasic: Complete measured C calls, examples and end-to-end verification | 5d6a0ad7457439a4717358652f8ef2dbf3b844ae
+    - ENERGY-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-1 | energybasic: Accept measured inputs in JavaScript and export the uncertainty calculation through WASM | 4c22eb401e16673c8cecc3c4f9c0a47882f2bd4e
+    - ENERGY-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-2 | energybasic: Accept measured inputs in Perl and document independent inputs | 9c8e54566c68405e9da2d6339c12600013b48418
+    - ENERGY-UNCERTAIN-05-JAVASCRIPT-PERL-MATLAB-3 | energybasic: Accept measured scalar structs through MATLAB MEX and verify all supported bindings | c5443eb08ebadb70c4278b3737c3069febb7a32a
+- ENERGY-UNCERTAIN-09-JAVA | energybasic: Java methods accept uncertain numbers under the same name | none (closed without a recorded merge)
+  - ENERGY-UNCERTAIN-09-JAVA-1 | energybasic: Add Java measured inputs, uncertainty results and binding errors | dc61f3f381f1909ab4da08fa85acea7cef139be3
+  - ENERGY-UNCERTAIN-09-JAVA-2 | energybasic: Connect every in-scope Java overload to native uncertainty propagation | b0838f7567e95b1e1877ba6fe1e3713684eff8cf
+  - ENERGY-UNCERTAIN-09-JAVA-3 | energybasic: Document Java uncertainty calls and verify the offline gate | e3053bbc40bb66ecabe7b01813b7cdd71fabdd96
+- ENERGY-UNCERTAIN-10-USER-DOCUMENTATION | energybasic: user pages explain numbers with an uncertainty and that plain calls do not change | 0e67c905d3a87d11231ee7343a712b2efb712eec
+  - ENERGY-UNCERTAIN-04-PYTHON-AND-R | energybasic: Python and R functions accept uncertain numbers under the same name | none (closed without a recorded merge)
+    - ENERGY-UNCERTAIN-04-PYTHON-AND-R-1 | energybasic: Accept uncertain scalar inputs in the Python binding | 4ab58359034ca683e5d5bc5ba6401cfd790e6052
+    - ENERGY-UNCERTAIN-04-PYTHON-AND-R-2 | energybasic: Accept uncertain scalar inputs in the R binding | ae826054151f4a83fe3ee10f0b467dca90d1660f
+    - ENERGY-UNCERTAIN-04-PYTHON-AND-R-3 | energybasic: Verify propagation across bindings and document plain and uncertain calls | 1a6fd88cabd58aa141b5c96df6326fae10d8a88b
+  - ENERGY-UNCERTAIN-06-ADA-FORTRAN-COBOL | energybasic: Ada and Fortran accept uncertain numbers under the same name, COBOL has _u calls | none (closed without a recorded merge)
+    - ENERGY-UNCERTAIN-06-ADA-FORTRAN-COBOL-1 | energybasic: Add Ada measured overloads, output notes and reference tests | 321e579148b467ae4f8debafdb6721723d3d73fa
+      - ENERGY-ADA-TESTS-RUN-IN-THE-GATE-AND-PASS | The Ada tests run in the gate and all pass | b3692bef39bb23e750acb912a7f7571ef3de1cf6
+    - ENERGY-UNCERTAIN-06-ADA-FORTRAN-COBOL-2 | energybasic: Add Fortran measured generics, output notes and reference tests | 542760a34deca9ce2acd6fa97f044fe3467ce536
+    - ENERGY-UNCERTAIN-06-ADA-FORTRAN-COBOL-3 | energybasic: Add COBOL -U calls and verify all supported bindings together | 076cc87650a9cd1c66f88735a042b5e0e2427f36
+  - ENERGY-UNCERTAIN-07-GO | energybasic: Go functions with the suffix U take and return numbers with an uncertainty | none (closed without a recorded merge)
+    - ENERGY-UNCERTAIN-07-GO-1 | energybasic: Add native Go measured values and uncertainty propagation | 843ea4c482cb8555c659579406284b901e0171ba
+    - ENERGY-UNCERTAIN-07-GO-2 | energybasic: Port derivatives and expose U and Propagate for every in-scope Go function | d393db0d44584ffafe91147cba56885169142114
+    - ENERGY-UNCERTAIN-07-GO-3 | energybasic: Verify Go parity with Rust and document the optional uncertainty calls | d988b43358a1766019042614e99bf32a20b2a712
+- ENERGY-UNCERTAIN-11-CSHARP | energybasic: C# methods accept uncertain numbers under the same name | 00902e6d2523717d5a1d8b5e408461ae31fdce45
+  - ENERGY-CSHARP-1-BINDING-TESTS-AND-PAGE | energybasic: C# binding in csharp/ over the C library, with replay tests and the user page | 29924ed0da22fa0e1531bc5b22c38a438ebea5cf
+    - ENERGY-JAVA-2-JAR-WITH-LIBRARIES-AND-MAVEN-WORKFLOW | energybasic: Java jar with the C library for each platform, and the Maven Central workflow | 68570bb5df3cf5e51e5e153767efd483f2880687
+      - ENERGY-JAVA-1-BINDING-TESTS-AND-PAGE | energybasic: Java binding in java/ over the C library, with replay tests and the user page | 4b01393c666ef2d1a8e12b434357372d0d63c766
+      - ENERGY-PLATFORM-TEMPLATE | ricemath-energy-basic: own platform workflows for Linux, macOS, Windows (Intel and ARM) and Python wheels, from the template | e3e005d9d34b42be6682c3b4fd5fca1515238297
