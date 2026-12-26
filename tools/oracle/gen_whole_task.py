@@ -11,29 +11,30 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from typing import Any
 
 import mpmath as mp
 
-mp.mp.dps = 70
 ROOT = Path(__file__).resolve().parents[2]
-A = mp.mpf("1.698")  # the constant of the Erbs formula
+A_TEXT = "1.698"  # the constant of the Erbs formula
 DAYS = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31]
 
 
-def erbs_heating(mean: mp.mpf, sigma: mp.mpf, base: mp.mpf, days: int) -> mp.mpf:
+def erbs_heating(mean: Any, sigma: Any, base: Any, days: int) -> Any:
     """Monthly heating degree days: sigma N^(3/2) (h/2 + ln(2 cosh(a h)) / (2 a))."""
+    a = mp.mpf(A_TEXT)
     n = mp.mpf(days)
     h = (base - mean) / (sigma * mp.sqrt(n))
-    return sigma * n ** mp.mpf("1.5") * (h / 2 + mp.log(2 * mp.cosh(A * h)) / (2 * A))
+    return sigma * n ** mp.mpf("1.5") * (h / 2 + mp.log(2 * mp.cosh(a * h)) / (2 * a))
 
 
 def year(
     case: str, mean: list[str], sigma: list[str], *, leap: bool, args: tuple[str, ...]
-) -> list[tuple[str, str, str, mp.mpf]]:
+) -> list[tuple[str, str, str, Any]]:
     """Give the rows of one case of heating_energy_year."""
     t_set, gains, ua, eff = (mp.mpf(a) for a in args)
     base = t_set - gains / ua
-    days = list(DAYS)
+    days = DAYS.copy()
     if leap:
         days[1] = 29
     dd = [
@@ -56,6 +57,12 @@ def year(
 
 def main() -> None:
     """Write the file."""
+    with mp.workdps(70):
+        write()
+
+
+def write() -> None:
+    """Make the rows at 70 digits and write them."""
     mean1 = ["0.5", "1.5", "5", "9", "14", "17", "19", "18.5", "14.5", "9.5", "4.5", "1.5"]
     rows = year("house_boiler", mean1, ["3"] * 12, leap=False, args=("20", "500", "200", "0.9"))
     rows += year("heat_pump_leap", ["5"] * 12, ["2"] * 12, leap=True, args=("20", "0", "150", "3"))
