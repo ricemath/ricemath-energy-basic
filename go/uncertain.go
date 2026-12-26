@@ -314,7 +314,7 @@ func outputGradient[T Float](o Output[T], u []float64, l [][]float64, names []st
 	return best, warning, nil
 }
 
-func widestSide[T Float](o Output[T], sides, near []int, u []float64, l [][]float64, names []string) (widest []float64, span float64, err error) {
+func widestSide[T Float](o Output[T], sides, near []int, u []float64, l [][]float64, names []string) (widest []float64, span float64, failure error) {
 	var best []float64
 	width := -1.0
 	for mask := 0; mask < 1<<len(near); mask++ {
