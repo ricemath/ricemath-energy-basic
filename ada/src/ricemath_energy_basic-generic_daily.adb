@@ -232,6 +232,8 @@ is
        then (if Kind >= 6 then Mean else Hi)
        else Hi);
 
+   procedure Seam_Slopes (Kind, J : Natural; Slope_L, Slope_H : out Real);
+
    procedure Seam_Slopes (Kind, J : Natural; Slope_L, Slope_H : out Real) is
    begin
       if Kind in 4 .. 5 or else (Kind >= 6 and then J = 2) then
@@ -245,6 +247,9 @@ is
          Slope_H := -1.0;
       end if;
    end Seam_Slopes;
+
+   function Nominal_Of
+     (Kind : Natural; Lo, Hi, Mean, Base : Real) return Natural;
 
    function Nominal_Of
      (Kind : Natural; Lo, Hi, Mean, Base : Real) return Natural is
