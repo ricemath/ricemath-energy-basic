@@ -434,9 +434,6 @@ def generated(root, works, funcs, src, gaps):
     page = root / "docs/pages/functions.md"
     if page.exists():
         files["docs/pages/functions.md"] = page_functions(page.read_text(encoding="utf-8"), funcs, works, gaps)
-    readme = root / "README.md"
-    if readme.exists():
-        files["README.md"] = readme_text(readme.read_text(encoding="utf-8"), works, funcs, src, gaps)
     return files
 
 
