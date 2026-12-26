@@ -91,7 +91,7 @@ pub struct HeatingYear<T> {
 /// Common mistakes: efficiency 90 for 0.9, and `ua` in kW/K.
 /// This function has no `_u` form. For a measured `ua` or efficiency, give
 /// `degree_days_year` of this record to
-/// [`degree_day_energy_u`](crate::balance::degree_day_energy_u).
+/// [`degree_day_energy_u`].
 ///
 /// # Errors
 ///
