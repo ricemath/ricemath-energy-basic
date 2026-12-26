@@ -17,6 +17,13 @@ include = [
     "/LICENSE-APACHE", "/NOTICE", "/PROVENANCE.md", "/CHANGELOG.md",
     "/CITATION.cff", "/Cargo.toml",
     "!/tests/doc_examples.rs", "!/tests/fn_docs.rs", "!/tests/validation_report.rs",
+    "!/tests/ada_uncertain_coverage.rs", "!/tests/benchmarks_doc.rs", "!/tests/cobol_uncertain.rs",
+    "!/tests/fortran_uncertain.rs", "!/tests/go_uncertain_coverage.rs",
+    "!/tests/guide_uncertainty_page.rs", "!/tests/java_uncertain_docs.rs",
+    "!/tests/matlab_uncertain.rs", "!/tests/plain_api_unchanged.rs", "!/tests/sverif.rs",
+    "!/tests/uncertainty_scope_doc.rs", "!/tests/validation_report_coverage.rs",
+    "!/tests/tool_present/**", "!/tests/bibliography/**", "!/tests/features/**",
+    "!/tests/sverif/**", "!/tests/test_bdd_*.py",
 ]
 
 [lib]

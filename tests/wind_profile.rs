@@ -11,7 +11,7 @@ use ricemath_energy_basic::{Error, Float};
 fn replay<T: Float>(function: &str, f: impl Fn(&[T]) -> Result<T, Error>) -> usize {
     let suffix = if T::MANTISSA_DIGITS == 53 { "" } else { "_f32" };
     let path: PathBuf = [
-        env!("CARGO_MANIFEST_DIR"),
+        std::env::var("CARGO_MANIFEST_DIR").unwrap().as_str(),
         "tests",
         "data",
         &format!("wind_profile{suffix}.tsv"),

@@ -244,6 +244,99 @@ if size > LIMIT:
 print(f"crates.io package: {len(listed)} files, archive {size} bytes")
 PYPACKAGE
 
+step "crate package: unpack it in a new folder and run its tests with no python3, node or git"
+python3 -I - <<'PYUNPACKED'
+import glob, os, pathlib, re, shutil, subprocess, sys, tarfile, tempfile
+
+CRATE = "ricemath-energy-basic"
+repo = pathlib.Path.cwd()
+target = repo / "target" / "package-test"
+
+
+def fail(message):
+    sys.exit(f"gate: ERROR: unpacked package: {message}")
+
+
+for old in glob.glob(str(repo / "target" / "package" / f"{CRATE}-*.crate")):
+    os.remove(old)
+run = subprocess.run(
+    ["cargo", "package", "--no-verify", "--allow-dirty", "--offline"],
+    capture_output=True, text=True, check=False,
+)
+staged = False
+if run.returncode != 0:
+    # While a dependency of the [patch.crates-io] table is not yet on crates.io, cargo package cannot
+    # resolve it offline. Then the package folder is built from the file list of cargo package --list
+    # (the same files), and the patch path points to the checked copy in this repository.
+    if "failed to select a version for the requirement `ricemath-core" not in run.stderr:
+        fail(f"cargo package failed (exit {run.returncode}): {run.stderr.strip()}")
+    staged = True
+    listing = subprocess.run(
+        ["cargo", "package", "--list", "--allow-dirty", "--offline"],
+        capture_output=True, text=True, check=False,
+    )
+    if listing.returncode != 0:
+        fail(f"cargo package --list failed (exit {listing.returncode}): {listing.stderr.strip()}")
+    crates = ["staged"]
+else:
+    crates = glob.glob(str(repo / "target" / "package" / f"{CRATE}-*.crate"))
+if len(crates) != 1:
+    fail(f"expected exactly one .crate file, found {len(crates)}")
+work = pathlib.Path(tempfile.mkdtemp(prefix="package-test-"))
+try:
+    unpacked = work / "unpacked"
+    unpacked.mkdir()
+    if staged:
+        version = re.search(r'^version\s*=\s*"([^"]+)"', (repo / "Cargo.toml").read_text(), re.M).group(1)
+        root = unpacked / f"{CRATE}-{version}"
+        for name in listing.stdout.split():
+            if name in ("Cargo.toml.orig", "Cargo.lock") or not (repo / name).is_file():
+                continue
+            (root / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(repo / name, root / name)
+        manifest = (root / "Cargo.toml").read_text().replace(
+            '"vendor/generated/num-core"', f'"{repo / "vendor" / "generated" / "num-core"}"')
+        manifest = re.sub(r"^(members|exclude) = \[.*\]\n", "", manifest, flags=re.M)
+        (root / "Cargo.toml").write_text(manifest)
+    else:
+        with tarfile.open(crates[0], "r:gz") as tar:
+            tar.extractall(unpacked, filter="data") if hasattr(tarfile, "data_filter") else tar.extractall(unpacked)
+    roots = [p for p in unpacked.iterdir() if p.is_dir() and p.name.startswith(CRATE + "-")]
+    if len(roots) != 1:
+        fail("the .crate file has no single package folder")
+    bin_dir = work / "bin"
+    bin_dir.mkdir()
+    for tool in ("cargo", "rustc", "cc", "gcc", "ld", "as", "ar"):
+        found = shutil.which(tool)
+        if found:
+            os.symlink(found, bin_dir / tool)
+    for tool in ("python3", "node", "git"):
+        script = bin_dir / tool
+        script.write_text(f"#!/bin/sh\necho '{tool}: not available in the package test' >&2\nexit 127\n")
+        script.chmod(0o755)
+    env = dict(os.environ, PATH=str(bin_dir), CARGO_TARGET_DIR=str(target))
+    # The files of a new unpack carry old mtimes and the same package id, so cargo could reuse a test
+    # binary of an earlier unpack (with its folder baked in). Clean the artifacts of this crate first.
+    subprocess.run(
+        ["cargo", "clean", "--offline", "-p", CRATE], cwd=roots[0], env=env,
+        capture_output=True, text=True, check=False,
+    )
+    test = subprocess.run(
+        ["cargo", "test", "--offline"], cwd=roots[0], env=env,
+        capture_output=True, text=True, check=False,
+    )
+    if test.returncode != 0:
+        sys.stdout.write(test.stdout)
+        sys.stderr.write(test.stderr)
+        fail(f"cargo test in the unpacked package failed (exit {test.returncode})")
+    total = sum(int(n) for n in re.findall(r"test result: ok\. (\d+) passed", test.stdout))
+    print(f"unpacked package: {total} tests passed")
+    if total == 0:
+        fail("the unpacked package ran 0 tests")
+finally:
+    shutil.rmtree(work, ignore_errors=True)
+PYUNPACKED
+
 step "fixtures match tests/fixtures/MANIFEST (standard-library check)"
 python3 -I tools/check_fixtures.py
 step "user pages: plain words, Languages line, footer (standard-library check)"

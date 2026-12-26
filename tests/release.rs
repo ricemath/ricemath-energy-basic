@@ -6,8 +6,11 @@ use std::fs;
 fn release_version_and_readme_list_all_public_functions() {
     assert_eq!(ricemath_energy_basic::VERSION, "0.1.2");
 
-    let readme = fs::read_to_string(concat!(env!("CARGO_MANIFEST_DIR"), "/README.md"))
-        .expect("README.md should be readable");
+    let readme = fs::read_to_string(format!(
+        "{}/README.md",
+        std::env::var("CARGO_MANIFEST_DIR").unwrap()
+    ))
+    .expect("README.md should be readable");
     let functions = [
         "hdd_mean",
         "cdd_mean",

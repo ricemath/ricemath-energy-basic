@@ -4,6 +4,7 @@ Each release below is in a package registry. The date is the day of the release.
 
 ## Unreleased
 
+- Tests: the package of the crate leaves out the tests of the repository itself (documents, generators, lint), and the gate and the platform runs (native, Alpine, emulated) run `cargo test` in the unpacked package.
 - Rust API (for release 0.2.0; the package version does not change): the types `Measured`, `Uncertain`, `Warning`, `WarningKind`, `Unavailable` and `Field` are the shared types of `ricemath-core` (module `measured`), exported again at the same paths, so a measured value goes between ricemath libraries with no conversion. `Measured::new` now returns the shared error; `From` makes the error of this library from it, with the same texts. `Measured::from_fraction` and `Fraction` are available. The `Float` trait has `MeasuredFloat` as a supertrait. `Measured::value` and `Measured::std_dev` take `&self`. No result, warning or error text changes.
 - Gate: the gnatcheck step puts `$HOME/.local/opt/gnatcheck/gate-bin` first on PATH when that folder exists, reads `ada/gnatcheck.rules` by absolute path, and no longer skips where the tool is installed. Four subprograms above complexity 20 are divided into private helpers; no result changes.
 - Gate: the `gate` workflow runs on pushes to `main`, `dev-*`, `release/**` and tags, and on pull requests; task branches are gated on our own computers, and a newer run of the same ref cancels the older one.
