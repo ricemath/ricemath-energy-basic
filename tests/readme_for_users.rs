@@ -125,11 +125,74 @@ fn each_function_section_has_all_parts() {
     assert_eq!(count, 32);
 }
 
+/// Compares the `host:` line of `rustc -vV` with this test program's processor and system.
+/// Ok(None): same. Ok(Some(text)): differ, so skip with this text. Err: no host line.
+fn host_mismatch(version: &str, arch: &str, os: &str) -> Result<Option<String>, String> {
+    let host = version
+        .lines()
+        .find_map(|line| line.strip_prefix("host: "))
+        .ok_or_else(|| "rustc -vV has no host line".to_string())?
+        .trim();
+    let mut parts = host.split('-');
+    let host_arch = parts.next().unwrap_or("");
+    let host_os = parts.nth(1).unwrap_or("");
+    let host_os = if host_os == "darwin" {
+        "macos"
+    } else {
+        host_os
+    };
+    if host_arch == arch && host_os == os {
+        return Ok(None);
+    }
+    Ok(Some(format!(
+        "rustc builds for {host} but the test runs on {arch}-{os}; examples are skipped here"
+    )))
+}
+
+#[test]
+fn host_line_decides_skip() {
+    // Given rustc -vV text, when compared with the test system, then equal hosts pass, different ones skip, and a missing host line is an error.
+    let linux = "rustc 1.90.0\nhost: x86_64-unknown-linux-gnu\n";
+    assert_eq!(host_mismatch(linux, "x86_64", "linux"), Ok(None));
+    assert!(matches!(
+        host_mismatch(linux, "aarch64", "linux"),
+        Ok(Some(_))
+    ));
+    assert!(matches!(
+        host_mismatch(linux, "x86_64", "windows"),
+        Ok(Some(_))
+    ));
+    let mac = "host: aarch64-apple-darwin\n";
+    assert_eq!(host_mismatch(mac, "aarch64", "macos"), Ok(None));
+    assert!(host_mismatch("rustc 1.90.0\n", "x86_64", "linux").is_err());
+}
+
+/// Runs `rustc -vV` and returns false (after printing SKIP) when it builds for another system.
+/// Panics when the version text has no host line.
+fn host_matches_or_skip() -> bool {
+    use std::process::Command;
+    let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".into());
+    let version = Command::new(&rustc).arg("-vV").output().expect("rustc -vV");
+    let version_text = String::from_utf8_lossy(&version.stdout);
+    match host_mismatch(&version_text, std::env::consts::ARCH, std::env::consts::OS) {
+        Err(message) => panic!("{message}"),
+        Ok(Some(message)) => {
+            println!("SKIP: {message}");
+            false
+        }
+        Ok(None) => true,
+    }
+}
+
 #[test]
 fn each_example_runs_and_prints_the_text_block() {
     // Given each README example, when it is compiled and run, then its output equals the next block.
     use core::fmt::Write;
     use std::process::Command;
+    if !host_matches_or_skip() {
+        return;
+    }
+    let rustc = std::env::var("RUSTC").unwrap_or_else(|_| "rustc".into());
     let mut examples = Vec::new();
     for part in README.split("```rust\n").skip(1) {
         let (code, rest) = part.split_once("```").expect("closed fence");
@@ -159,7 +222,7 @@ fn each_example_runs_and_prints_the_text_block() {
     let source = dir.join("main.rs");
     std::fs::write(&source, program).expect("write source");
     let binary = dir.join("main_bin");
-    let build = Command::new(std::env::var("RUSTC").unwrap_or_else(|_| "rustc".into()))
+    let build = Command::new(&rustc)
         .args(["--edition", "2024", "-A", "warnings", "-L"])
         .arg(format!(
             "dependency={}",
