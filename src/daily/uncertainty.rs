@@ -454,7 +454,7 @@ pub fn cdd_mean_propagate<T: Float>(
 /// # References
 ///
 /// - Same method as [`hdd_met_office`].
-/// - Open gap: same method as `hdd_met_office`; no source was read for this method.
+/// - Open gap: same method as hdd_met_office; no source was read for this method.
 pub fn hdd_met_office_u<T: Float>(
     t_min: Measured<T>,
     t_max: Measured<T>,
@@ -493,7 +493,7 @@ pub fn hdd_met_office_u<T: Float>(
 /// # References
 ///
 /// - Same method as [`hdd_met_office`].
-/// - Open gap: same method as `hdd_met_office`; no source was read for this method.
+/// - Open gap: same method as hdd_met_office; no source was read for this method.
 pub fn hdd_met_office_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -524,7 +524,7 @@ pub fn hdd_met_office_propagate<T: Float>(
 /// # References
 ///
 /// - Same method as [`cdd_met_office`].
-/// - Open gap: same method as `cdd_met_office`; no source was read for this method.
+/// - Open gap: same method as cdd_met_office; no source was read for this method.
 pub fn cdd_met_office_u<T: Float>(
     t_min: Measured<T>,
     t_max: Measured<T>,
@@ -563,7 +563,7 @@ pub fn cdd_met_office_u<T: Float>(
 /// # References
 ///
 /// - Same method as [`cdd_met_office`].
-/// - Open gap: same method as `cdd_met_office`; no source was read for this method.
+/// - Open gap: same method as cdd_met_office; no source was read for this method.
 pub fn cdd_met_office_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
