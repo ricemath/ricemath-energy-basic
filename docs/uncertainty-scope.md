@@ -82,6 +82,9 @@ a small record of numbers. The plain calls do not change:
 | `cdd_single_sine_vertical` | sine | yes |  |
 | `cdd_double_sine_horizontal` | sine | yes |  |
 | `cdd_double_sine_vertical` | sine | yes |  |
+| `heating_energy_year` | whole_task | no | not in scope for the C forms: the result is a record; each part has its own form for uncertain numbers |
+| `heating_energy_from_degree_days` | whole_task | no | not in scope for the C forms: the result is a record; each part has its own form for uncertain numbers |
+| `heating_energy_from_degree_days_u` | whole_task | no | not in scope for the C forms: the result is a record; each part has its own form for uncertain numbers |
 
 ## Seams
 
@@ -148,9 +151,3 @@ must be finite. Days, areas, heat capacities and conductances must be non-negati
 or positive as
 the function states; `n` is in (0, 1]; `t_max >= t_min`; `t_min_next <= t_max`;
 `upper > base`.
-
-## Ada coverage
-
-`tests/ada_uncertain_coverage.rs` (run by `tools/gate.sh`) checks that each function with a `_u` or `_propagate` form in the C header has a measured overload in `ada/src`; the `_f32` form counts with its f64 form. A function without one needs a reason in the test, and "not written yet" is not a reason. The test reads the header and the Ada specifications only. It names each missing function and fails.
-
-Today every function with an uncertainty form in the C header has an Ada measured overload: the balance, infiltration, 1R1C, ISO 13790, power law and wind functions, the daily degree-day functions (mean, Met Office, single and double triangle), the sine degree-day functions (single and double, with the horizontal and vertical cutoffs) and the monthly Erbs and Hitchin functions. The reasoned list is empty. The Ada tests check each form against `tests/data/uncertain_reference.tsv`, with a correlated call, a seam call and a near-limit call.

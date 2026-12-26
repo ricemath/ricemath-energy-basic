@@ -26,6 +26,7 @@ MODULES = [
     "rc2",
     "iso13790",
     "rc_network",
+    "whole_task",
 ]
 # Data files whose first column is the kind of the row, not the function name: the kind of
 # the rows of each function.

@@ -1,0 +1,32 @@
+# Spec of public functions; checked by tools/check_specs.py.
+name: whole_task
+module: whole_task
+status: implemented
+row: ENERGY-WHOLE-HEATING-ENERGY-YEAR-1-RS
+functions: [heating_energy_year, heating_energy_from_degree_days, heating_energy_from_degree_days_u]
+signatures: |
+  pub fn heating_energy_year<T: Float>(mean_temperatures: &[T; 12], daily_sigmas: &[T; 12], leap_year: bool, t_set: T, gains: T, ua: T, efficiency: T) -> Result<HeatingYear<T>, Error>
+  pub fn heating_energy_from_degree_days<T: Float>(degree_days_year: T, ua: T, efficiency: T) -> Result<(T, T), Error>
+  pub fn heating_energy_from_degree_days_u<T: Float>(degree_days_year: Measured<T>, ua: Measured<T>, efficiency: Measured<T>) -> Result<(Uncertain<T>, Uncertain<T>), UncertainError>
+summary: "the heating energy of a building for a year in one record, and the heat and energy from yearly degree days"
+fixture: ../data/whole_task.tsv heating_energy_year
+formula: "base = balance_point; monthly degree days by hdd_monthly_erbs; energy kWh = degree_day_energy / 1000; heat = same with efficiency 1; mean power = heat kWh * 1000 / hours of the year"
+range_note: "temperatures finite; sigmas finite and positive; t_set finite; gains at least 0; ua positive; efficiency positive (else InvalidInput; the array reasons name the month number)"
+citations:
+  - source: "the degree-day energy method and the Erbs monthly formula, as in the spec of balance and monthly (public method descriptions; mathematics)"
+    locator: "missing"
+    read: none
+  - source: "mpmath (Python package, BSD-3-Clause)"
+    locator: "route O only; the documentation was used, the source was not read"
+    read: none
+validation:
+  - route: O
+    what: "mpmath at 70 digits, tests/data/whole_task.tsv made by tools/oracle/gen_whole_task.py; relative 1e-9; the error rows name the argument"
+    test: tests/whole_task.rs
+  - route: X
+    what: "none independent: the two worked examples of the task text agree with route O"
+    test: tests/whole_task.rs
+  - route: P
+    what: "each field equals the direct call of the function that makes it (same bits); f32 runs"
+    test: tests/whole_task.rs
+types: [f32, f64]

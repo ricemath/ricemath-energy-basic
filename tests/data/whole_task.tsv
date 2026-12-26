@@ -60,3 +60,5 @@ heating_energy_year	heat_pump_leap	heat_kwh_year	19806.4462184918076129412773059
 heating_energy_year	heat_pump_leap	mean_power_w	2254.832219773657515134480567612503245118
 heating_energy_from_degree_days	example	heat_kwh	9600.0
 heating_energy_from_degree_days	example	energy_kwh	12000.0
+heating_energy_from_degree_days_u	example	heat_kwh	9600.0
+heating_energy_from_degree_days_u	example	energy_kwh	12000.0

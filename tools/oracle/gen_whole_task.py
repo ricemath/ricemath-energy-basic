@@ -59,6 +59,7 @@ def main() -> None:
         ("heating_energy_from_degree_days", "example", "heat_kwh", 24 * ua * dd / 1000),
         ("heating_energy_from_degree_days", "example", "energy_kwh", 24 * ua * dd / eff / 1000),
     ]
+    rows += [("heating_energy_from_degree_days_u", c, f, v) for _fn, c, f, v in rows[-2:]]
     head = [
         f"# gen_whole_task.py v1; Python {sys.version.split()[0]}; mpmath {mp.__version__}",
         "# O 70 digits; no code of the crate; columns: function, case, field, value",

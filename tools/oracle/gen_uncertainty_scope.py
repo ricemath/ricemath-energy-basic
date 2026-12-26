@@ -105,11 +105,24 @@ MONTHLY = {
 }
 
 
+# Whole-task functions: the result is a record, so the C header has no form for them.
+RECORD_RESULT = {
+    "heating_energy_year",
+    "heating_energy_from_degree_days",
+    "heating_energy_from_degree_days_u",
+}
+
+
 def classify(sig: str, name: str, ret: str) -> tuple[str, str]:
     """Give the scope (yes or no) and the reason."""
     args = sig.split("->", maxsplit=1)[0]
     reason = "helper"
-    if name.endswith("_batch"):
+    if name in RECORD_RESULT:
+        reason = (
+            "not in scope for the C forms: the result is a record; "
+            "each part has its own form for uncertain numbers"
+        )
+    elif name.endswith("_batch"):
         reason = "batch function"
     elif "&[" in sig or "&mut [" in sig:
         reason = "takes arrays"
