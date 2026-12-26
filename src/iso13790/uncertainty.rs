@@ -29,7 +29,7 @@ const NAMES: [&str; 7] = [
 /// use ricemath_energy_basic::iso13790::iso13790_gain_split_u;
 /// use ricemath_energy_basic::uncertain::Measured;
 /// let e = Measured::exact;
-/// assert!(iso13790_gain_split_u(e(100.0_f64), e(200.0), e(0.5), e(80.0), e(100.0), e(10.0), e(3.45)).is_ok());
+/// assert!(iso13790_gain_split_u(e(100.0_f64), e(200.0), e(0.5), e(80.0), e(100.0), e(10.0), e(9.1)).is_ok());
 /// ```
 /// # See also
 /// [`super::iso13790_gain_split`] and [`crate::uncertain::Measured`].
@@ -69,7 +69,7 @@ pub fn iso13790_gain_split_u<T: Float>(
 /// # Examples
 /// ```
 /// use ricemath_energy_basic::iso13790::iso13790_gain_split_propagate;
-/// let v = [100.0, 200.0, 0.5, 80.0, 100.0, 10.0, 3.45_f64];
+/// let v = [100.0, 200.0, 0.5, 80.0, 100.0, 10.0, 9.1_f64];
 /// assert!(iso13790_gain_split_propagate(v, [0.0; 7], None).is_ok());
 /// ```
 /// # See also

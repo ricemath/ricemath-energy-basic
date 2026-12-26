@@ -1,4 +1,4 @@
-//! The 5R1C building model of the ISO 13790 simple hourly method.
+//! The 5R1C room model (the model known from ISO 13790), hourly simple method.
 //!
 //! Three temperature nodes (air, surface, mass), five conductances and one capacitance:
 //! supply air - `h_ve` - air - `h_is` - surface; surface - `h_w` - outside;
@@ -6,12 +6,12 @@
 //! Only the mass node stores heat, so the air and surface nodes are eliminated and the mass
 //! node obeys `c_m dθ/dt = φ - g θ`.
 //!
-//! Source: ISO 13790:2008, simple hourly method (no source text was read; the equations are
-//! the node balances of the network, written from memory of its public description; locator
-//! missing). The standard's coefficients are not in the crate: the caller gives them.
-//!
-//! Only a paid standard; closed by the owner's decision of 2026-12-25. Do not extend these functions.
-//! Their results do not change.
+//! The model is known from ISO 13790; this library was made from free papers. Sources: P. Michalak,
+//! Energies 15(10):3709 (2022), Eqs. 1 to 11 (network and Crank-Nicolson step; Eq. 11 of the paper has a
+//! misprint, the code does not copy it); P. Michalak, Energies 15(11):4175 (2022),
+//! <https://doi.org/10.3390/en15114175>, Eqs. 9 to 11 (split of the gains). Both are CC BY 4.0; the
+//! formulas are used, not the text. No number of the standard is in the crate: the caller gives the
+//! coefficients. The names of the functions stay. Their results do not change.
 
 use crate::error::{Error, Rule, check, finite};
 use crate::float::Float;
@@ -133,7 +133,7 @@ fn state<T: Float>(
     })
 }
 
-/// One step of the 5R1C model by the Crank-Nicolson scheme of ISO 13790.
+/// One step of the 5R1C model by the Crank-Nicolson scheme (Michalak, Energies 15(10):3709, Eqs. 1 to 11).
 ///
 /// # Usage
 ///
@@ -291,7 +291,7 @@ pub fn iso13790_5r1c_demand_cn<T: Float>(
     finite((set_air - free.air) / slope, "overflow")
 }
 
-/// The split `[air, surface, mass]` of internal and solar gains (W) by the rule of ISO 13790.
+/// The split `[air, surface, mass]` of internal and solar gains (W) by the rule of Michalak, Energies 15(11):4175, Eqs. 9 to 11.
 ///
 /// # Usage
 ///
@@ -301,7 +301,8 @@ pub fn iso13790_5r1c_demand_cn<T: Float>(
 /// `h_w / (h_surface * a_t)` of `rest` goes to no node. The caller takes `air_fraction`
 /// (0 to 1), the effective mass area `a_m` and the total surface area `a_t` (m2,
 /// `0 < a_m <= a_t`) and the surface coefficient `h_surface` (W/(m2 K), > 0) from their
-/// source; `h_w` >= 0 (W/K). Source: ISO 13790:2008 (no source text was read).
+/// source; `h_w` >= 0 (W/K). `h_surface` links the room air to the surface node for the gains; the value
+/// for this input is 9.1 (Michalak, Energies 15(11):4175, Eq. 11), not the air-to-surface coefficient 3.45.
 ///
 /// # Errors
 ///

@@ -286,7 +286,7 @@ export function ach_from_constant_injection_u(rate: number, conc: number, c_out:
  * @param a_m Effective mass area in m2.
  * @param a_t Total internal surface area in m2.
  * @param h_w Window conductance in W/K.
- * @param h_surface Surface coefficient in W/(m2 K).
+ * @param h_surface Coefficient that links the room air to the surface node for the gains, in W/(m2 K); the value for this input is 9.1 (Michalak, Energies 15(11):4175, Eq. 11), not 3.45, which is the coefficient from air to surface.
  * @param phi_int_sd Standard deviation of phi_int, in its unit; empty counts as 0.
  * @param phi_sol_sd Standard deviation of phi_sol, in its unit; empty counts as 0.
  * @param air_fraction_sd Standard deviation of air_fraction, in its unit; empty counts as 0.

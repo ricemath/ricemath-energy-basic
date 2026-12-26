@@ -55,9 +55,9 @@ fn plain_bits_and_exact_inputs() -> TestResult {
         e(80.0),
         e(100.0),
         e(10.0),
-        e(3.45),
+        e(9.1),
     )?;
-    let plain = iso13790::iso13790_gain_split(100.0_f64, 200.0, 0.5, 80.0, 100.0, 10.0, 3.45)?;
+    let plain = iso13790::iso13790_gain_split(100.0_f64, 200.0, 0.5, 80.0, 100.0, 10.0, 9.1)?;
     for (u, p) in g.iter().zip(plain) {
         assert_eq!(u.value.to_bits(), p.to_bits());
         assert_eq!(u.std_dev, 0.0);
@@ -123,7 +123,7 @@ fn near_limit_names_the_input() -> TestResult {
         e(80.0),
         e(100.0),
         e(10.0),
-        e(3.45),
+        e(9.1),
     )?;
     assert_eq!(g[0].warning.ok_or("warning")?.input, "air_fraction");
     Ok(())

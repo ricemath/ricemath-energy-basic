@@ -1119,7 +1119,7 @@ export function five_r1c_demand_cn(
  * @param a_m Effective mass area in m2.
  * @param a_t Total internal surface area in m2.
  * @param h_w Window conductance in W/K.
- * @param h_surface Surface coefficient in W/(m2 K).
+ * @param h_surface Coefficient that links the room air to the surface node for the gains, in W/(m2 K); the value for this input is 9.1 (Michalak, Energies 15(11):4175, Eq. 11), not 3.45, which is the coefficient from air to surface.
  * @returns One row: air, surface and mass gains in W.
  */
 export function iso13790_gain_split(
