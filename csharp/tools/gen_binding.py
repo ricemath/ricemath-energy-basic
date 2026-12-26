@@ -419,6 +419,8 @@ def _records(funcs_records: list[str]) -> list[str]:
     """Append the record structs of the C header to the result records."""
     records = list(funcs_records)
     for cname, fields in STRUCTS.items():
+        if cname.removesuffix("_f32").startswith("rm_energybasic_heating_"):
+            continue
         single = cname.endswith("_f32")
         cs = struct_cs(cname, single=single)
         elem = "float" if single else "double"
