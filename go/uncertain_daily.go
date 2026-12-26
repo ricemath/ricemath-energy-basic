@@ -27,8 +27,6 @@ func dailyPlain[T Float](kind int, v []T) (T, error) {
 
 // dailyRun is the shared U and Propagate path of the daily functions. full also requires finite
 // derivatives for exact inputs.
-//
-//nolint:gocyclo // one branch per daily kind, mirrors the Rust core
 func dailyRun[T Float](kind int, values, std []T, corr [][]T, full bool) (Result[T], error) {
 	double := kind == 2 || kind == 3
 	n := 3
@@ -44,21 +42,15 @@ func dailyRun[T Float](kind int, values, std []T, corr [][]T, full bool) (Result
 	if err != nil {
 		return Result[T]{}, err
 	}
-	u := make([]float64, n)
-	for i := range u {
-		if err := (Measured[T]{Value: values[i], StdDev: std[i]}).Validate(names[i]); err != nil {
-			return Result[T]{}, err
-		}
-		u[i] = float64(std[i])
+	u, err := dailyDeviations(values, std, names)
+	if err != nil {
+		return Result[T]{}, err
 	}
 	l, err := factor(corr, n)
 	if err != nil {
 		return Result[T]{}, err
 	}
-	x := make([]float64, n)
-	for i := range x {
-		x[i] = float64(values[i])
-	}
+	x := toFloat64(values[:n])
 	base := x[n-1]
 	first, warning, err := dailyHalf(kind, []float64{x[0], x[1], base}, 0, double, u, l, full)
 	if err != nil {
@@ -322,4 +314,25 @@ func dailyFinite(best, u []float64, full bool) error {
 		}
 	}
 	return nil
+}
+
+// toFloat64 converts each value to float64.
+func toFloat64[T Float](v []T) []float64 {
+	x := make([]float64, len(v))
+	for i := range x {
+		x[i] = float64(v[i])
+	}
+	return x
+}
+
+// dailyDeviations validates each input and returns the standard deviations as float64.
+func dailyDeviations[T Float](values, std []T, names []string) ([]float64, error) {
+	u := make([]float64, len(names))
+	for i := range u {
+		if err := (Measured[T]{Value: values[i], StdDev: std[i]}).Validate(names[i]); err != nil {
+			return nil, err
+		}
+		u[i] = float64(std[i])
+	}
+	return u, nil
 }
