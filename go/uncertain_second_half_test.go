@@ -242,7 +242,10 @@ func TestRemainingSeamAndNearLimit(t *testing.T) {
 // The float32 instance of each generic form runs.
 func TestRemainingFloat32(t *testing.T) {
 	r, err := WindPressureU(Exact(float32(1.2)), Exact(float32(0.5)), Measured[float32]{Value: 5, StdDev: 0.1})
-	want, _ := WindPressure(float32(1.2), float32(0.5), float32(5))
+	want, werr := WindPressure(float32(1.2), float32(0.5), float32(5))
+	if werr != nil {
+		t.Fatal(werr)
+	}
 	if err != nil || r.Value != want || !(r.StdDev > 0) {
 		t.Errorf("%v %v", r, err)
 	}

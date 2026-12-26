@@ -28,7 +28,7 @@ func dailyPlain[T Float](kind int, v []T) (T, error) {
 // dailyRun is the shared U and Propagate path of the daily functions. full also requires finite
 // derivatives for exact inputs.
 //
-//nolint:gocyclo,funlen // one branch per daily kind, mirrors the Rust core
+//nolint:gocyclo // one branch per daily kind, mirrors the Rust core
 func dailyRun[T Float](kind int, values, std []T, corr [][]T, full bool) (Result[T], error) {
 	double := kind == 2 || kind == 3
 	n := 3
@@ -46,7 +46,7 @@ func dailyRun[T Float](kind int, values, std []T, corr [][]T, full bool) (Result
 	}
 	u := make([]float64, n)
 	for i := range u {
-		if err := (Measured[T]{Value: values[i], StdDev: std[i]}).Validate(names[i]); err != nil {
+		if err = (Measured[T]{Value: values[i], StdDev: std[i]}).Validate(names[i]); err != nil {
 			return Result[T]{}, err
 		}
 		u[i] = float64(std[i])
@@ -106,7 +106,7 @@ func dailyRun[T Float](kind int, values, std []T, corr [][]T, full bool) (Result
 	return Result[T]{Value: value, StdDev: T(sd), Gradient: grad, Warning: warning}, nil
 }
 
-//nolint:gocyclo,funlen // one branch per daily kind, mirrors the Rust core
+//nolint:gocyclo // one branch per daily kind, mirrors the Rust core
 func dailyHalf(kind int, point []float64, loIndex int, double bool, u []float64, l [][]float64, full bool) ([][]float64, *Warning, error) {
 	lo, hi, base := point[0], point[1], point[2]
 	width := hi - lo
@@ -213,7 +213,7 @@ func dailyAllowed(kind, region, nominal int, reach [3]bool) bool {
 	return reach[2]
 }
 
-func dailySlopes(kind, region int, width, height float64) (float64, float64) {
+func dailySlopes(kind, region int, width, height float64) (first, second float64) {
 	if kind == 4 || kind == 5 {
 		if region == 0 {
 			return 0.5, 0.5
