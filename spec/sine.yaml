@@ -15,9 +15,11 @@ formula: "T(theta) = mean + amp sin(theta); s = (base - mean)/amp; heating: ((ba
 range_note: "t_min, t_max finite with t_max >= t_min; t_min_next finite with t_min_next <= t_max; base finite (else InvalidInput)"
 citations:
   - source: "Baskerville, G. L. and Emin, P. (1969), rapid estimation of heat accumulation from maximum and minimum temperatures (paper; the single sine method)"
+    work: baskerville1969
     locator: "missing"
     read: none
   - source: "Allen, J. C. (1976), a modified sine wave method for calculating degree days (paper; the double sine method)"
+    work: allen1976
     locator: "missing"
     read: none
   - source: "mpmath (Python package, BSD-3-Clause), version 1.4.1"

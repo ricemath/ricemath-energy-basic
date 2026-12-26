@@ -131,6 +131,7 @@ Every function works in one consistent set of units. The library does not conver
 **Result:** Degree days, in the unit of the inputs. It is 0 when the base is at or below `t_min`.
 **It fails when:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is not finite.
 **Method:** It averages the part of a sine wave that is below the base over one full period.
+**Sources:** Rapid Estimation of Heat Accumulation from Maximum and Minimum Temperatures (not read; the formula is not yet traced to this work). Method: `docs/methods/sine.md#hdd_single_sine`.
 
 ### cdd_single_sine
 **In plain words:** Tells you how many cooling degree days one day gives, when you assume that the temperature moves up and down like a smooth wave. Use it when you have only the lowest and the highest temperature of the day, and you want a better value than the mean method.
@@ -140,6 +141,7 @@ Every function works in one consistent set of units. The library does not conver
 **Result:** Degree days, in the unit of the inputs. It is 0 when the base is at or above `t_max`.
 **It fails when:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is not finite.
 **Method:** It averages the part of a sine wave that is above the base over one full period.
+**Sources:** Rapid Estimation of Heat Accumulation from Maximum and Minimum Temperatures (not read; the formula is not yet traced to this work). Method: `docs/methods/sine.md#cdd_single_sine`.
 
 ### hdd_double_sine
 **In plain words:** Tells you how many heating degree days one day gives, when you also know the lowest temperature of the next day. The night then has a better shape than in the single sine method. Use it when you have a series of daily values.
@@ -149,6 +151,7 @@ Every function works in one consistent set of units. The library does not conver
 **Result:** Degree days, in the unit of the inputs.
 **It fails when:** An input is not finite, `t_max` is below `t_min`, or `t_min_next` is above `t_max`. It also fails when the result is not finite.
 **Method:** It takes half of the single sine value for the day and half of the single sine value with the next minimum.
+**Sources:** A Modified Sine Wave Method for Calculating Degree Days 1 (not read; the formula is not yet traced to this work). Method: `docs/methods/sine.md#hdd_double_sine`.
 
 ### cdd_double_sine
 **In plain words:** Tells you how many cooling degree days one day gives, when you also know the lowest temperature of the next day. The night then has a better shape than in the single sine method. Use it when you have a series of daily values.
@@ -158,6 +161,7 @@ Every function works in one consistent set of units. The library does not conver
 **Result:** Degree days, in the unit of the inputs.
 **It fails when:** An input is not finite, `t_max` is below `t_min`, or `t_min_next` is above `t_max`. It also fails when the result is not finite.
 **Method:** It takes half of the single sine value for the day and half of the single sine value with the next minimum.
+**Sources:** A Modified Sine Wave Method for Calculating Degree Days 1 (not read; the formula is not yet traced to this work). Method: `docs/methods/sine.md#cdd_double_sine`.
 
 ## Degree days of many days or hours
 
@@ -169,6 +173,7 @@ Every function works in one consistent set of units. The library does not conver
 **Result:** Degree days, in the unit of the inputs. It is the sum of the hourly shortfalls divided by 24.
 **It fails when:** The list is empty, or a temperature or the base is not finite. It also fails when the sum is too large to hold.
 **Method:** It adds how far each hour is below the base and divides the total by 24.
+**Sources:** definition (no outside source is named). Method: `docs/methods/series.md#hdd_hourly`.
 
 ### cdd_hourly
 **In plain words:** Tells you how many cooling degree days a list of hourly temperatures gives. Use it when you have measured the temperature every hour. The list can be any length.
@@ -178,6 +183,7 @@ Every function works in one consistent set of units. The library does not conver
 **Result:** Degree days, in the unit of the inputs. It is the sum of the hourly excesses divided by 24.
 **It fails when:** The list is empty, or a temperature or the base is not finite. It also fails when the sum is too large to hold.
 **Method:** It adds how far each hour is above the base and divides the total by 24.
+**Sources:** definition (no outside source is named). Method: `docs/methods/series.md#cdd_hourly`.
 
 ### degree_day_sum
 **In plain words:** Tells you the total degree days of many days, when you know the lowest and the highest temperature of each day. You choose heating or cooling, and you choose the method for one day. Use it for a month or a year of daily data.
@@ -187,6 +193,7 @@ Every function works in one consistent set of units. The library does not conver
 **Result:** The sum of the degree days of all days, in the unit of the inputs.
 **It fails when:** The list is empty. It also fails with the error of the daily function for the first day that is not valid. It fails when a sum is too large to hold.
 **Method:** It calls the daily function that you chose for each day and adds the results.
+**Sources:** definition (no outside source is named). Method: `docs/methods/series.md#degree_day_sum`.
 
 ## Monthly degree days
 
@@ -338,6 +345,7 @@ The batch functions are in the Rust library only. Each takes slices and writes o
 **Result:** Each lane of `out` holds the result or the error of `balance_point`.
 **It fails when:** A slice has the wrong length. A lane fails when the scalar function fails.
 **Method:** Each lane calls `balance_point` in order, in chunks of at most 64 lanes.
+**Sources:** same method as [balance_point](#balance_point).
 
 ### degree_day_energy_batch
 **In plain words:** Runs `degree_day_energy` over many inputs in one call.
@@ -347,6 +355,7 @@ The batch functions are in the Rust library only. Each takes slices and writes o
 **Result:** Each lane of `out` holds the result or the error of `degree_day_energy`.
 **It fails when:** A slice has the wrong length. A lane fails when the scalar function fails.
 **Method:** Each lane calls `degree_day_energy` in order, in chunks of at most 64 lanes.
+**Sources:** same method as [degree_day_energy](#degree_day_energy).
 
 ### ua_from_energy_batch
 **In plain words:** Runs `ua_from_energy` over many inputs in one call.
@@ -356,6 +365,7 @@ The batch functions are in the Rust library only. Each takes slices and writes o
 **Result:** Each lane of `out` holds the result or the error of `ua_from_energy`.
 **It fails when:** A slice has the wrong length. A lane fails when the scalar function fails.
 **Method:** Each lane calls `ua_from_energy` in order, in chunks of at most 64 lanes.
+**Sources:** same method as [ua_from_energy](#ua_from_energy).
 
 ### air_changes_per_hour_batch
 **In plain words:** Runs `air_changes_per_hour` over many inputs in one call.
@@ -365,6 +375,7 @@ The batch functions are in the Rust library only. Each takes slices and writes o
 **Result:** Each lane of `out` holds the result or the error of `air_changes_per_hour`.
 **It fails when:** A slice has the wrong length. A lane fails when the scalar function fails.
 **Method:** Each lane calls `air_changes_per_hour` in order, in chunks of at most 64 lanes.
+**Sources:** same method as [air_changes_per_hour](#air_changes_per_hour).
 
 ### batch_kernel
 **In plain words:** Tells you which kernel the batch functions run: `scalar`, `avx2` or `neon`.

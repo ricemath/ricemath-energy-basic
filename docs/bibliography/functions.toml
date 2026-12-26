@@ -305,3 +305,456 @@ note = "Derived from the network equation in the section."
 kind = "derived"
 method = "docs/methods/rc_network.md#rc_network_step_cn"
 note = "Derived from the network equation in the section."
+
+# Part 2: series, sine, uncertain, and the forms of every function.
+
+["hdd_hourly"]
+kind = "definition"
+method = "docs/methods/series.md#hdd_hourly"
+note = "Defined by the sum in the section."
+
+["cdd_hourly"]
+kind = "definition"
+method = "docs/methods/series.md#cdd_hourly"
+note = "Defined by the sum in the section."
+
+["degree_day_sum"]
+kind = "definition"
+method = "docs/methods/series.md#degree_day_sum"
+note = "Defined by the sum in the section."
+
+["temperature_bins"]
+kind = "definition"
+method = "docs/methods/series.md#temperature_bins"
+note = "Defined by the sum in the section."
+
+["degree_days_from_bins"]
+kind = "definition"
+method = "docs/methods/series.md#degree_days_from_bins"
+note = "Defined by the sum in the section."
+
+["bin_energy"]
+kind = "derived"
+method = "docs/methods/series.md#bin_energy"
+note = "Derived in the section from the heat flow at the balance temperature."
+
+["hdd_single_sine"]
+kind = "derived"
+method = "docs/methods/sine.md#hdd_single_sine"
+refs = [
+  { work = "baskerville1969", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Derived in the section from the sine model of the day; Baskerville and Emin (1969) was not read."
+
+["cdd_single_sine"]
+kind = "derived"
+method = "docs/methods/sine.md#cdd_single_sine"
+refs = [
+  { work = "baskerville1969", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Derived in the section from the sine model of the day; Baskerville and Emin (1969) was not read."
+
+["cdd_single_sine_horizontal"]
+kind = "derived"
+method = "docs/methods/sine.md#cdd_single_sine_horizontal"
+refs = [
+  { work = "baskerville1969", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Derived in the section from the sine model of the day; Baskerville and Emin (1969) was not read."
+
+["cdd_single_sine_vertical"]
+kind = "derived"
+method = "docs/methods/sine.md#cdd_single_sine_vertical"
+refs = [
+  { work = "baskerville1969", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Derived in the section from the sine model of the day; Baskerville and Emin (1969) was not read."
+
+["hdd_double_sine"]
+kind = "derived"
+method = "docs/methods/sine.md#hdd_double_sine"
+refs = [
+  { work = "allen1976", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Mean of two single sine days, as in the section; Allen (1976) was not read."
+
+["cdd_double_sine"]
+kind = "derived"
+method = "docs/methods/sine.md#cdd_double_sine"
+refs = [
+  { work = "allen1976", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Mean of two single sine days, as in the section; Allen (1976) was not read."
+
+["cdd_double_sine_horizontal"]
+kind = "derived"
+method = "docs/methods/sine.md#cdd_double_sine_horizontal"
+refs = [
+  { work = "allen1976", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Mean of two single sine days, as in the section; Allen (1976) was not read."
+
+["cdd_double_sine_vertical"]
+kind = "derived"
+method = "docs/methods/sine.md#cdd_double_sine_vertical"
+refs = [
+  { work = "allen1976", locator = "missing", read = "none", role = "see-also" },
+]
+note = "Mean of two single sine days, as in the section; Allen (1976) was not read."
+
+["Measured::*"]
+kind = "definition"
+method = "docs/methods/uncertain.md#measured"
+note = "A value with a standard deviation; the only rule is that the standard deviation is finite and not negative."
+
+["ach_from_constant_injection_propagate"]
+kind = "same-as"
+of = "ach_from_constant_injection"
+
+["ach_from_constant_injection_u"]
+kind = "same-as"
+of = "ach_from_constant_injection"
+
+["ach_from_decay_propagate"]
+kind = "same-as"
+of = "ach_from_decay"
+
+["ach_from_decay_u"]
+kind = "same-as"
+of = "ach_from_decay"
+
+["air_changes_per_hour_batch"]
+kind = "same-as"
+of = "air_changes_per_hour"
+
+["air_changes_per_hour_propagate"]
+kind = "same-as"
+of = "air_changes_per_hour"
+
+["air_changes_per_hour_u"]
+kind = "same-as"
+of = "air_changes_per_hour"
+
+["balance_point_batch"]
+kind = "same-as"
+of = "balance_point"
+
+["balance_point_propagate"]
+kind = "same-as"
+of = "balance_point"
+
+["balance_point_u"]
+kind = "same-as"
+of = "balance_point"
+
+["cdd_double_sine_horizontal_propagate"]
+kind = "same-as"
+of = "cdd_double_sine_horizontal"
+
+["cdd_double_sine_horizontal_u"]
+kind = "same-as"
+of = "cdd_double_sine_horizontal"
+
+["cdd_double_sine_propagate"]
+kind = "same-as"
+of = "cdd_double_sine"
+
+["cdd_double_sine_u"]
+kind = "same-as"
+of = "cdd_double_sine"
+
+["cdd_double_sine_vertical_propagate"]
+kind = "same-as"
+of = "cdd_double_sine_vertical"
+
+["cdd_double_sine_vertical_u"]
+kind = "same-as"
+of = "cdd_double_sine_vertical"
+
+["cdd_double_triangle_propagate"]
+kind = "same-as"
+of = "cdd_double_triangle"
+
+["cdd_double_triangle_u"]
+kind = "same-as"
+of = "cdd_double_triangle"
+
+["cdd_mean_propagate"]
+kind = "same-as"
+of = "cdd_mean"
+
+["cdd_mean_u"]
+kind = "same-as"
+of = "cdd_mean"
+
+["cdd_met_office_propagate"]
+kind = "same-as"
+of = "cdd_met_office"
+
+["cdd_met_office_u"]
+kind = "same-as"
+of = "cdd_met_office"
+
+["cdd_monthly_erbs_propagate"]
+kind = "same-as"
+of = "cdd_monthly_erbs"
+
+["cdd_monthly_erbs_u"]
+kind = "same-as"
+of = "cdd_monthly_erbs"
+
+["cdd_monthly_hitchin_propagate"]
+kind = "same-as"
+of = "cdd_monthly_hitchin"
+
+["cdd_monthly_hitchin_u"]
+kind = "same-as"
+of = "cdd_monthly_hitchin"
+
+["cdd_single_sine_horizontal_propagate"]
+kind = "same-as"
+of = "cdd_single_sine_horizontal"
+
+["cdd_single_sine_horizontal_u"]
+kind = "same-as"
+of = "cdd_single_sine_horizontal"
+
+["cdd_single_sine_propagate"]
+kind = "same-as"
+of = "cdd_single_sine"
+
+["cdd_single_sine_u"]
+kind = "same-as"
+of = "cdd_single_sine"
+
+["cdd_single_sine_vertical_propagate"]
+kind = "same-as"
+of = "cdd_single_sine_vertical"
+
+["cdd_single_sine_vertical_u"]
+kind = "same-as"
+of = "cdd_single_sine_vertical"
+
+["cdd_single_triangle_propagate"]
+kind = "same-as"
+of = "cdd_single_triangle"
+
+["cdd_single_triangle_u"]
+kind = "same-as"
+of = "cdd_single_triangle"
+
+["degree_day_energy_batch"]
+kind = "same-as"
+of = "degree_day_energy"
+
+["degree_day_energy_propagate"]
+kind = "same-as"
+of = "degree_day_energy"
+
+["degree_day_energy_u"]
+kind = "same-as"
+of = "degree_day_energy"
+
+["enhanced_flow_propagate"]
+kind = "same-as"
+of = "enhanced_flow"
+
+["enhanced_flow_u"]
+kind = "same-as"
+of = "enhanced_flow"
+
+["hdd_double_sine_propagate"]
+kind = "same-as"
+of = "hdd_double_sine"
+
+["hdd_double_sine_u"]
+kind = "same-as"
+of = "hdd_double_sine"
+
+["hdd_double_triangle_propagate"]
+kind = "same-as"
+of = "hdd_double_triangle"
+
+["hdd_double_triangle_u"]
+kind = "same-as"
+of = "hdd_double_triangle"
+
+["hdd_mean_propagate"]
+kind = "same-as"
+of = "hdd_mean"
+
+["hdd_mean_u"]
+kind = "same-as"
+of = "hdd_mean"
+
+["hdd_met_office_propagate"]
+kind = "same-as"
+of = "hdd_met_office"
+
+["hdd_met_office_u"]
+kind = "same-as"
+of = "hdd_met_office"
+
+["hdd_monthly_erbs_propagate"]
+kind = "same-as"
+of = "hdd_monthly_erbs"
+
+["hdd_monthly_erbs_u"]
+kind = "same-as"
+of = "hdd_monthly_erbs"
+
+["hdd_monthly_hitchin_propagate"]
+kind = "same-as"
+of = "hdd_monthly_hitchin"
+
+["hdd_monthly_hitchin_u"]
+kind = "same-as"
+of = "hdd_monthly_hitchin"
+
+["hdd_single_sine_propagate"]
+kind = "same-as"
+of = "hdd_single_sine"
+
+["hdd_single_sine_u"]
+kind = "same-as"
+of = "hdd_single_sine"
+
+["hdd_single_triangle_propagate"]
+kind = "same-as"
+of = "hdd_single_triangle"
+
+["hdd_single_triangle_u"]
+kind = "same-as"
+of = "hdd_single_triangle"
+
+["iso13790_gain_split_propagate"]
+kind = "same-as"
+of = "iso13790_gain_split"
+
+["iso13790_gain_split_u"]
+kind = "same-as"
+of = "iso13790_gain_split"
+
+["leakage_area_propagate"]
+kind = "same-as"
+of = "leakage_area"
+
+["leakage_area_u"]
+kind = "same-as"
+of = "leakage_area"
+
+["power_law_flow_propagate"]
+kind = "same-as"
+of = "power_law_flow"
+
+["power_law_flow_u"]
+kind = "same-as"
+of = "power_law_flow"
+
+["rc1_heat_for_setpoint_propagate"]
+kind = "same-as"
+of = "rc1_heat_for_setpoint"
+
+["rc1_heat_for_setpoint_u"]
+kind = "same-as"
+of = "rc1_heat_for_setpoint"
+
+["rc1_steady_propagate"]
+kind = "same-as"
+of = "rc1_steady"
+
+["rc1_steady_u"]
+kind = "same-as"
+of = "rc1_steady"
+
+["rc1_step_propagate"]
+kind = "same-as"
+of = "rc1_step"
+
+["rc1_step_u"]
+kind = "same-as"
+of = "rc1_step"
+
+["rc1_time_constant_propagate"]
+kind = "same-as"
+of = "rc1_time_constant"
+
+["rc1_time_constant_u"]
+kind = "same-as"
+of = "rc1_time_constant"
+
+["sherman_grimsrud_flow_propagate"]
+kind = "same-as"
+of = "sherman_grimsrud_flow"
+
+["sherman_grimsrud_flow_u"]
+kind = "same-as"
+of = "sherman_grimsrud_flow"
+
+["stack_pressure_propagate"]
+kind = "same-as"
+of = "stack_pressure"
+
+["stack_pressure_u"]
+kind = "same-as"
+of = "stack_pressure"
+
+["superpose_flows_propagate"]
+kind = "same-as"
+of = "superpose_flows"
+
+["superpose_flows_u"]
+kind = "same-as"
+of = "superpose_flows"
+
+["ua_from_energy_batch"]
+kind = "same-as"
+of = "ua_from_energy"
+
+["ua_from_energy_propagate"]
+kind = "same-as"
+of = "ua_from_energy"
+
+["ua_from_energy_u"]
+kind = "same-as"
+of = "ua_from_energy"
+
+["wind_pressure_at_height_propagate"]
+kind = "same-as"
+of = "wind_pressure_at_height"
+
+["wind_pressure_at_height_u"]
+kind = "same-as"
+of = "wind_pressure_at_height"
+
+["wind_pressure_propagate"]
+kind = "same-as"
+of = "wind_pressure"
+
+["wind_pressure_u"]
+kind = "same-as"
+of = "wind_pressure"
+
+["wind_speed_log_law_propagate"]
+kind = "same-as"
+of = "wind_speed_log_law"
+
+["wind_speed_log_law_u"]
+kind = "same-as"
+of = "wind_speed_log_law"
+
+["wind_speed_power_law_propagate"]
+kind = "same-as"
+of = "wind_speed_power_law"
+
+["wind_speed_power_law_u"]
+kind = "same-as"
+of = "wind_speed_power_law"
+
+["wind_speed_site_propagate"]
+kind = "same-as"
+of = "wind_speed_site"
+
+["wind_speed_site_u"]
+kind = "same-as"
+of = "wind_speed_site"

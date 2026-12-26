@@ -64,3 +64,27 @@ authors = ["United States Environmental Protection Agency"]
 title = "40 CFR 1065.602"
 year = "n.d."
 checked = "no"
+
+[allen1976]
+kind = "paper"
+authors = ["Allen, J. C."]
+title = "A Modified Sine Wave Method for Calculating Degree Days 1"
+year = 1976
+container = "Environmental Entomology"
+volume = "5"
+issue = "3"
+pages = "388-396"
+doi = "10.1093/ee/5.3.388"
+checked = "Crossref register, 2026-12-25"
+
+[baskerville1969]
+kind = "paper"
+authors = ["Baskerville, G. L.", "Emin, P."]
+title = "Rapid Estimation of Heat Accumulation from Maximum and Minimum Temperatures"
+year = 1969
+container = "Ecology"
+volume = "50"
+issue = "3"
+pages = "514-517"
+doi = "10.2307/1933912"
+checked = "Crossref register, 2026-12-25"

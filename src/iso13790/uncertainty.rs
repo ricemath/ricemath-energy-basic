@@ -33,6 +33,11 @@ const NAMES: [&str; 7] = [
 /// ```
 /// # See also
 /// [`super::iso13790_gain_split`] and [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Same method as [`iso13790_gain_split`].
+/// - Open gap: same method as iso13790_gain_split; only a paid standard; closed by the owner's decision of 2026-12-25.
 pub fn iso13790_gain_split_u<T: Float>(
     phi_int: Measured<T>,
     phi_sol: Measured<T>,
@@ -70,6 +75,11 @@ pub fn iso13790_gain_split_u<T: Float>(
 /// ```
 /// # See also
 /// [`super::iso13790_gain_split`] and [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Same method as [`iso13790_gain_split`].
+/// - Open gap: same method as iso13790_gain_split; only a paid standard; closed by the owner's decision of 2026-12-25.
 pub fn iso13790_gain_split_propagate<T: Float>(
     values: [T; 7],
     std_dev: [T; 7],

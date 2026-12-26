@@ -1,121 +1,35 @@
-Measured::exact	next part
-Measured::new	next part
-Measured::std_dev	next part
-Measured::value	next part
-ach_from_constant_injection_propagate	next part
-ach_from_constant_injection_u	next part
-ach_from_decay_propagate	next part
-ach_from_decay_u	next part
-air_changes_per_hour_batch	next part
-air_changes_per_hour_propagate	next part
-air_changes_per_hour_u	next part
-balance_point_batch	next part
-balance_point_propagate	next part
-balance_point_u	next part
-bin_energy	next part
-cdd_double_sine	next part
-cdd_double_sine_horizontal	next part
-cdd_double_sine_horizontal_propagate	next part
-cdd_double_sine_horizontal_u	next part
-cdd_double_sine_propagate	next part
-cdd_double_sine_u	next part
-cdd_double_sine_vertical	next part
-cdd_double_sine_vertical_propagate	next part
-cdd_double_sine_vertical_u	next part
-cdd_double_triangle_propagate	next part
-cdd_double_triangle_u	next part
-cdd_hourly	next part
-cdd_mean_propagate	next part
-cdd_mean_u	next part
 cdd_met_office	no source was read for this method
-cdd_met_office_propagate	next part
-cdd_met_office_u	next part
+cdd_met_office_propagate	same method as cdd_met_office; no source was read for this method
+cdd_met_office_u	same method as cdd_met_office; no source was read for this method
 cdd_monthly_erbs	the named work was not read; the formula is not traced to it
-cdd_monthly_erbs_propagate	next part
-cdd_monthly_erbs_u	next part
+cdd_monthly_erbs_propagate	same method as cdd_monthly_erbs; the named work was not read; the formula is not traced to it
+cdd_monthly_erbs_u	same method as cdd_monthly_erbs; the named work was not read; the formula is not traced to it
 cdd_monthly_hitchin	the named work was not read; the formula is not traced to it
-cdd_monthly_hitchin_propagate	next part
-cdd_monthly_hitchin_u	next part
-cdd_single_sine	next part
-cdd_single_sine_horizontal	next part
-cdd_single_sine_horizontal_propagate	next part
-cdd_single_sine_horizontal_u	next part
-cdd_single_sine_propagate	next part
-cdd_single_sine_u	next part
-cdd_single_sine_vertical	next part
-cdd_single_sine_vertical_propagate	next part
-cdd_single_sine_vertical_u	next part
-cdd_single_triangle_propagate	next part
-cdd_single_triangle_u	next part
-degree_day_energy_batch	next part
-degree_day_energy_propagate	next part
-degree_day_energy_u	next part
-degree_day_sum	next part
-degree_days_from_bins	next part
+cdd_monthly_hitchin_propagate	same method as cdd_monthly_hitchin; the named work was not read; the formula is not traced to it
+cdd_monthly_hitchin_u	same method as cdd_monthly_hitchin; the named work was not read; the formula is not traced to it
 degree_days_hitchin_months	the named work was not read; the formula is not traced to it
 enhanced_flow	no source was read for this method
-enhanced_flow_propagate	next part
-enhanced_flow_u	next part
-hdd_double_sine	next part
-hdd_double_sine_propagate	next part
-hdd_double_sine_u	next part
-hdd_double_triangle_propagate	next part
-hdd_double_triangle_u	next part
-hdd_hourly	next part
-hdd_mean_propagate	next part
-hdd_mean_u	next part
+enhanced_flow_propagate	same method as enhanced_flow; no source was read for this method
+enhanced_flow_u	same method as enhanced_flow; no source was read for this method
 hdd_met_office	no source was read for this method
-hdd_met_office_propagate	next part
-hdd_met_office_u	next part
+hdd_met_office_propagate	same method as hdd_met_office; no source was read for this method
+hdd_met_office_u	same method as hdd_met_office; no source was read for this method
 hdd_monthly_erbs	the named work was not read; the formula is not traced to it
-hdd_monthly_erbs_propagate	next part
-hdd_monthly_erbs_u	next part
+hdd_monthly_erbs_propagate	same method as hdd_monthly_erbs; the named work was not read; the formula is not traced to it
+hdd_monthly_erbs_u	same method as hdd_monthly_erbs; the named work was not read; the formula is not traced to it
 hdd_monthly_hitchin	the named work was not read; the formula is not traced to it
-hdd_monthly_hitchin_propagate	next part
-hdd_monthly_hitchin_u	next part
-hdd_single_sine	next part
-hdd_single_sine_propagate	next part
-hdd_single_sine_u	next part
-hdd_single_triangle_propagate	next part
-hdd_single_triangle_u	next part
+hdd_monthly_hitchin_propagate	same method as hdd_monthly_hitchin; the named work was not read; the formula is not traced to it
+hdd_monthly_hitchin_u	same method as hdd_monthly_hitchin; the named work was not read; the formula is not traced to it
 iso13790_5r1c_demand_cn	only a paid standard; closed by the owner's decision of 2026-12-25
 iso13790_5r1c_step_cn	only a paid standard; closed by the owner's decision of 2026-12-25
 iso13790_5r1c_step_exact	only a paid standard; closed by the owner's decision of 2026-12-25
 iso13790_gain_split	only a paid standard; closed by the owner's decision of 2026-12-25
-iso13790_gain_split_propagate	next part
-iso13790_gain_split_u	next part
-leakage_area_propagate	next part
-leakage_area_u	next part
-power_law_flow_propagate	next part
-power_law_flow_u	next part
-rc1_heat_for_setpoint_propagate	next part
-rc1_heat_for_setpoint_u	next part
-rc1_steady_propagate	next part
-rc1_steady_u	next part
-rc1_step_propagate	next part
-rc1_step_u	next part
-rc1_time_constant_propagate	next part
-rc1_time_constant_u	next part
+iso13790_gain_split_propagate	same method as iso13790_gain_split; only a paid standard; closed by the owner's decision of 2026-12-25
+iso13790_gain_split_u	same method as iso13790_gain_split; only a paid standard; closed by the owner's decision of 2026-12-25
 sherman_grimsrud_flow	the named work was not read; the formula is not traced to it
-sherman_grimsrud_flow_propagate	next part
-sherman_grimsrud_flow_u	next part
-stack_pressure_propagate	next part
-stack_pressure_u	next part
+sherman_grimsrud_flow_propagate	same method as sherman_grimsrud_flow; the named work was not read; the formula is not traced to it
+sherman_grimsrud_flow_u	same method as sherman_grimsrud_flow; the named work was not read; the formula is not traced to it
 superpose_flows	the named work was not read; the formula is not traced to it
-superpose_flows_propagate	next part
-superpose_flows_u	next part
-temperature_bins	next part
-ua_from_energy_batch	next part
-ua_from_energy_propagate	next part
-ua_from_energy_u	next part
+superpose_flows_propagate	same method as superpose_flows; the named work was not read; the formula is not traced to it
+superpose_flows_u	same method as superpose_flows; the named work was not read; the formula is not traced to it
 variable_base_fit	the named work was not read; the formula is not traced to it
-wind_pressure_at_height_propagate	next part
-wind_pressure_at_height_u	next part
-wind_pressure_propagate	next part
-wind_pressure_u	next part
-wind_speed_log_law_propagate	next part
-wind_speed_log_law_u	next part
-wind_speed_power_law_propagate	next part
-wind_speed_power_law_u	next part
-wind_speed_site_propagate	next part
-wind_speed_site_u	next part

@@ -20,6 +20,10 @@ use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError};
 /// ```
 /// # See also
 /// [`super::balance_point`] and [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Same method as [`balance_point`].
 pub fn balance_point_u<T: Float>(
     t_set: Measured<T>,
     gains: Measured<T>,
@@ -54,6 +58,10 @@ pub fn balance_point_u<T: Float>(
 /// ```
 /// # See also
 /// [`super::balance_point`] and [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Same method as [`balance_point`].
 pub fn balance_point_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -80,6 +88,10 @@ pub fn balance_point_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`super::degree_day_energy`] and [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Same method as [`degree_day_energy`].
 pub fn degree_day_energy_u<T: Float>(
     ua: Measured<T>,
     degree_days: Measured<T>,
@@ -114,6 +126,10 @@ pub fn degree_day_energy_u<T: Float>(
 /// ```
 /// # See also
 /// [`super::degree_day_energy`] and [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Same method as [`degree_day_energy`].
 pub fn degree_day_energy_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],
@@ -140,6 +156,10 @@ pub fn degree_day_energy_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`super::ua_from_energy`] and [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Same method as [`ua_from_energy`].
 pub fn ua_from_energy_u<T: Float>(
     energy: Measured<T>,
     degree_days: Measured<T>,
@@ -178,6 +198,10 @@ pub fn ua_from_energy_u<T: Float>(
 /// ```
 /// # See also
 /// [`super::ua_from_energy`] and [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Same method as [`ua_from_energy`].
 pub fn ua_from_energy_propagate<T: Float>(
     values: [T; 3],
     std_dev: [T; 3],

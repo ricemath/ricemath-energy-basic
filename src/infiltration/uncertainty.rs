@@ -20,6 +20,11 @@ use crate::uncertain::{Measured, Propagated, Uncertain, UncertainError};
 /// ```
 /// # See also
 /// [`super::sherman_grimsrud_flow`] and [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Same method as [`sherman_grimsrud_flow`].
+/// - Open gap: same method as sherman_grimsrud_flow; the named work was not read; the formula is not traced to it.
 pub fn sherman_grimsrud_flow_u<T: Float>(
     ela: Measured<T>,
     dt: Measured<T>,
@@ -68,6 +73,11 @@ pub fn sherman_grimsrud_flow_u<T: Float>(
 /// ```
 /// # See also
 /// [`super::sherman_grimsrud_flow`] and [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Same method as [`sherman_grimsrud_flow`].
+/// - Open gap: same method as sherman_grimsrud_flow; the named work was not read; the formula is not traced to it.
 pub fn sherman_grimsrud_flow_propagate<T: Float>(
     values: [T; 5],
     std_dev: [T; 5],
@@ -94,6 +104,11 @@ pub fn sherman_grimsrud_flow_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`super::enhanced_flow`] and [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Same method as [`enhanced_flow`].
+/// - Open gap: same method as enhanced_flow; no source was read for this method.
 pub fn enhanced_flow_u<T: Float>(
     c: Measured<T>,
     n: Measured<T>,
@@ -148,6 +163,11 @@ pub fn enhanced_flow_u<T: Float>(
 /// ```
 /// # See also
 /// [`super::enhanced_flow`] and [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Same method as [`enhanced_flow`].
+/// - Open gap: same method as enhanced_flow; no source was read for this method.
 pub fn enhanced_flow_propagate<T: Float>(
     values: [T; 7],
     std_dev: [T; 7],
@@ -174,6 +194,10 @@ pub fn enhanced_flow_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`super::air_changes_per_hour`] and [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Same method as [`air_changes_per_hour`].
 pub fn air_changes_per_hour_u<T: Float>(
     flow: Measured<T>,
     volume: Measured<T>,
@@ -207,6 +231,10 @@ pub fn air_changes_per_hour_u<T: Float>(
 /// ```
 /// # See also
 /// [`super::air_changes_per_hour`] and [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Same method as [`air_changes_per_hour`].
 pub fn air_changes_per_hour_propagate<T: Float>(
     values: [T; 2],
     std_dev: [T; 2],
@@ -233,6 +261,10 @@ pub fn air_changes_per_hour_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`super::ach_from_decay`] and [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Same method as [`ach_from_decay`].
 pub fn ach_from_decay_u<T: Float>(
     c0: Measured<T>,
     c1: Measured<T>,
@@ -268,6 +300,10 @@ pub fn ach_from_decay_u<T: Float>(
 /// ```
 /// # See also
 /// [`super::ach_from_decay`] and [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Same method as [`ach_from_decay`].
 pub fn ach_from_decay_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],
@@ -294,6 +330,10 @@ pub fn ach_from_decay_propagate<T: Float>(
 /// ```
 /// # See also
 /// [`super::ach_from_constant_injection`] and [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Same method as [`ach_from_constant_injection`].
 pub fn ach_from_constant_injection_u<T: Float>(
     rate: Measured<T>,
     conc: Measured<T>,
@@ -334,6 +374,10 @@ pub fn ach_from_constant_injection_u<T: Float>(
 /// ```
 /// # See also
 /// [`super::ach_from_constant_injection`] and [`crate::uncertain::Measured`].
+///
+/// # References
+///
+/// - Same method as [`ach_from_constant_injection`].
 pub fn ach_from_constant_injection_propagate<T: Float>(
     values: [T; 4],
     std_dev: [T; 4],

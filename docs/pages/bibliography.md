@@ -4,6 +4,28 @@ Each work below is a source that a function of this library names. The read stat
 whether the formula was traced to the work. A work that was not read is a gap, and its
 functions stay in the list of open gaps.
 
+## allen1976
+
+Allen, J. C., (1976), A Modified Sine Wave Method for Calculating Degree Days 1, Environmental Entomology 5(3), 388-396, doi:10.1093/ee/5.3.388
+
+Publication data checked: Crossref register, 2026-12-25.
+
+- `cdd_double_sine`: see-also, not read; the formula is not yet traced to this work
+- `cdd_double_sine_horizontal`: see-also, not read; the formula is not yet traced to this work
+- `cdd_double_sine_vertical`: see-also, not read; the formula is not yet traced to this work
+- `hdd_double_sine`: see-also, not read; the formula is not yet traced to this work
+
+## baskerville1969
+
+Baskerville, G. L.; Emin, P., (1969), Rapid Estimation of Heat Accumulation from Maximum and Minimum Temperatures, Ecology 50(3), 514-517, doi:10.2307/1933912
+
+Publication data checked: Crossref register, 2026-12-25.
+
+- `cdd_single_sine`: see-also, not read; the formula is not yet traced to this work
+- `cdd_single_sine_horizontal`: see-also, not read; the formula is not yet traced to this work
+- `cdd_single_sine_vertical`: see-also, not read; the formula is not yet traced to this work
+- `hdd_single_sine`: see-also, not read; the formula is not yet traced to this work
+
 ## cfr1065
 
 United States Environmental Protection Agency, (n.d.), 40 CFR 1065.602
