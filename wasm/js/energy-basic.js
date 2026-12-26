@@ -281,6 +281,7 @@ export async function load(source) {
       const width = 3 + values.length;
       const count = raw.length / width;
       /** @type {string[]} */
+      /** @type {string[]} */
       const warnings = [];
       /** @type {{index: number, reason: string}[]} */
       const unavailable = [];
@@ -296,7 +297,7 @@ export async function load(source) {
           const address = exports.rm_energybasic_wasm_propagate_input_name(functionNames.indexOf(name), position);
           warnings.push(`near_limit${address ? `: ${text(address)}` : ""}`);
         }
-        return { value: raw[at], stdDev: raw[at + 1], gradient: Array.from(raw.subarray(at + 3, at + width)), warnings: [] };
+        return { value: raw[at], stdDev: raw[at + 1], gradient: Array.from(raw.subarray(at + 3, at + width)), warnings: /** @type {string[]} */ ([]) };
       });
       for (const warning of warnings) globalThis.console?.warn(warning);
       if (count === 1) {
