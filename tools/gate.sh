@@ -601,6 +601,11 @@ cp -R go "$tmp/go"
 rm -rf "$tmp"
 
 export RICEMATH_ADA_OBJ="$PWD/target/ada"
+# The gnatcheck tool may be in a folder that is not on the default PATH. When it is not found, the step keeps its SKIPPED line.
+if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
+  PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
+  export PATH
+fi
 ada_have() { command -v "$1" >/dev/null 2>&1; }
 
 step "Ada: build with warnings as errors (ada/)"
@@ -622,7 +627,7 @@ if ada_have gnatcheck; then
   gnatcheck_log="$RICEMATH_ADA_OBJ/gnatcheck.stdout"
   mkdir -p "$RICEMATH_ADA_OBJ/lib"
   rm -f "$gnatcheck_out" "$gnatcheck_log"
-  if ! gnatcheck -q -P ada/ricemath_energy_basic.gpr -rules -from=ada/gnatcheck.rules >"$gnatcheck_log" 2>&1; then
+  if ! gnatcheck -q -P ada/ricemath_energy_basic.gpr -rules -from="$PWD/ada/gnatcheck.rules" >"$gnatcheck_log" 2>&1; then
     echo "gnatcheck found rule violations. Findings (source file, line, column and rule text):"
     if [ -f "$gnatcheck_out" ] && grep -E '^[^[:space:]]+:[0-9]+:[0-9]+:' "$gnatcheck_out"; then
       :
