@@ -1,0 +1,13 @@
+# Used by cross in release-ci.yml through CROSS_CONFIG (the package is tested outside the workspace).
+[target.i686-unknown-linux-gnu]
+
+[target.armv7-unknown-linux-gnueabihf]
+
+[target.s390x-unknown-linux-gnu]
+# The QEMU 5.1.0 of the cross images calculates wrongly; the step before installs a new one on the runner.
+runner = "native"
+
+[target.riscv64gc-unknown-linux-gnu]
+
+[target.powerpc64le-unknown-linux-gnu]
+runner = "native"
