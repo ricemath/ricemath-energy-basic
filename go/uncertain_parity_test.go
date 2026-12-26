@@ -1,6 +1,7 @@
 package energybasic
 
 import (
+	"bytes"
 	"errors"
 	"math"
 	"os"
@@ -138,7 +139,7 @@ func TestUncertainReferenceCopyIsIdentical(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if string(got) != string(want) {
+	if !bytes.Equal(got, want) {
 		t.Error("go/testdata copy differs from tests/data/uncertain_reference.tsv")
 	}
 }

@@ -14,13 +14,15 @@ OUT = "fortran/src/ricemath_energybasic_uncertain.f90"
 DISPATCH = "fortran/test/uncertain_dispatch.f90"
 
 
-def functions():
+def functions() -> list[tuple[str, list[str], int]]:
+    """Return (name, input names, output count) for each propagate function."""
     plain = Path(PLAIN).read_text()
     body = plain[plain.index("contains"):]
     names = re.findall(r"rm_energybasic_(\w+?)_propagate\(", Path(HEADER).read_text())
     result = []
     for name in names:
-        m = re.search(rf"  subroutine {name}\((.*?)\)\n(.*?)end subroutine {name}\n", body, re.DOTALL)
+        pattern = rf"  subroutine {name}\((.*?)\)\n(.*?)end subroutine {name}\n"
+        m = re.search(pattern, body, re.DOTALL)
         k = re.search(r"intent\(out\) :: out(?:\((\d+)\))?", m.group(2) if m else "")
         if m is None or k is None:
             msg = f"gen_fortran_uncertain: no plain subroutine {name}"
@@ -185,44 +187,64 @@ PROP = """  subroutine propagate_{p}(fn, names, m, out, status, corr, field)
 """
 
 
-def build():
+def build() -> str:
+    """Return the text of the Fortran module."""
     fns = functions()
     lines = [HEAD.rstrip("\n")]
     pub = []
     for name, _, _ in fns:
         pub += [name, name + "_f32"]
-    for i in range(0, len(pub), 4):
-        lines.append("  public :: " + ", ".join(pub[i:i + 4]))
-    for name, _, _ in fns:
-        for suffix, pre in (("", "d"), ("_f32", "s")):
-            lines.append(f'  procedure(prop_{pre}), bind(c, name="rm_energybasic_{name}_propagate{suffix}") '
-                         f":: c_{name}{suffix}")
+    lines.extend("  public :: " + ", ".join(pub[i:i + 4]) for i in range(0, len(pub), 4))
+    lines.extend(
+        f'  procedure(prop_{pre}), bind(c, name="rm_energybasic_{name}_propagate{suffix}") '
+        f":: c_{name}{suffix}"
+        for name, _, _ in fns
+        for suffix, pre in (("", "d"), ("_f32", "s"))
+    )
     for name, _, _ in fns:
         for suffix in ("", "_f32"):
-            lines.append(f"  interface {name}{suffix}")
-            lines.append(f"    module procedure {name}{suffix}, {name}{suffix}_measured")
-            lines.append(f"  end interface {name}{suffix}")
-    lines.append(TAIL.replace("%%", "%").rstrip("\n"))
-    lines.append(PROP.format(p="d", k="kd", mt="measured", rt="measured_result").rstrip("\n"))
-    lines.append(PROP.format(p="s", k="ks", mt="measured_f32", rt="measured_result_f32").rstrip("\n"))
+            lines.extend((
+                f"  interface {name}{suffix}",
+                f"    module procedure {name}{suffix}, {name}{suffix}_measured",
+                f"  end interface {name}{suffix}",
+            ))
+    lines.extend((
+        TAIL.replace("%%", "%").rstrip("\n"),
+        PROP.format(p="d", k="kd", mt="measured", rt="measured_result").rstrip("\n"),
+        PROP.format(p="s", k="ks", mt="measured_f32", rt="measured_result_f32").rstrip("\n"),
+    ))
     for name, inputs, nout in fns:
         arglist = ", ".join(inputs)
-        for suffix, mt, rt, pre in (("", "measured", "measured_result", "d"),
-                                    ("_f32", "measured_f32", "measured_result_f32", "s")):
+        variants = (
+            ("", "measured", "measured_result", "d"),
+            ("_f32", "measured_f32", "measured_result_f32", "s"),
+        )
+        for suffix, mt, rt, pre in variants:
             kind = "kd" if pre == "d" else "ks"
             outdim = "" if nout == 1 else f"({nout})"
             quoted = ", ".join(f"'{i}'" for i in inputs)
-            lines.append(f"  subroutine {name}{suffix}_measured({arglist}, out, status, corr, field)")
-            lines.append(f"    type({mt}), intent(in) :: {arglist}")
-            lines.append(f"    type({rt}), intent(out) :: out{outdim}")
-            lines.append("    integer, intent(out) :: status")
-            lines.append(f"    real({kind}), intent(in), optional :: corr(:, :)")
-            lines.append("    character(len=*), intent(out), optional :: field")
-            lines.append(f"    character(len=32), parameter :: names({len(inputs)}) = [character(len=32) :: &\n"
-                         f"        {quoted}]")
+            head = f"  subroutine {name}{suffix}_measured({arglist}, out, status, corr, field)"
+            lines.extend((head, f"    type({mt}), intent(in) :: {arglist}"))
+            lines.extend((
+                f"    type({rt}), intent(out) :: out{outdim}",
+                "    integer, intent(out) :: status",
+            ))
+            lines.extend((
+                f"    real({kind}), intent(in), optional :: corr(:, :)",
+                "    character(len=*), intent(out), optional :: field",
+            ))
+            lines.append(
+                f"    character(len=32), parameter :: names({len(inputs)}) = "
+                f"[character(len=32) :: &\n        {quoted}]",
+            )
             call = f"    call propagate_{pre}(c_{name}{suffix}, names, [{arglist}], &"
             if nout == 1:
-                lines += [f"    type({rt}) :: o1(1)", call, "        o1, status, corr, field)", "    out = o1(1)"]
+                lines += [
+                    f"    type({rt}) :: o1(1)",
+                    call,
+                    "        o1, status, corr, field)",
+                    "    out = o1(1)",
+                ]
             else:
                 lines += [call, "        out, status, corr, field)"]
             lines.append(f"  end subroutine {name}{suffix}_measured")
@@ -230,8 +252,8 @@ def build():
     return "\n".join(lines) + "\n"
 
 
-def build_dispatch():
-    """A test helper: calls the plain and the measured form of a function chosen by name."""
+def build_dispatch() -> str:
+    """Return a test helper that calls the plain and the measured form by name."""
     lines = [
         "! Generated by tools/gen_fortran_uncertain.py; do not edit by hand.",
         "! Calls the plain and the measured form of one function chosen by its name.",
@@ -269,15 +291,15 @@ def build_dispatch():
         lines.append(f"    case ('{name}')")
         po = "plain(1)" if nout == 1 else "plain"
         ro = "r(1)" if nout == 1 else "r"
-        lines.append(f"      call {name}({plain}, {po}, pstatus)")
-        lines.append(f"      call {name}({meas}, &")
+        lines.extend((f"      call {name}({plain}, {po}, pstatus)", f"      call {name}({meas}, &"))
         lines.append(f"          {ro}, status, corr, field)")
     lines += ["    case default", "      status = -2", "    end select",
               "  end subroutine run_case", "end module uncertain_dispatch"]
     return "\n".join(lines) + "\n"
 
 
-def main():
+def main() -> int:
+    """Write the files, or compare them with --check."""
     pairs = ((OUT, build()), (DISPATCH, build_dispatch()))
     for path, text in pairs:
         target = Path(path)

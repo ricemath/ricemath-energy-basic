@@ -235,7 +235,10 @@ def _tail_lines(lines: list[str], outputs: Outputs) -> None:
     lines.extend(("    if (status != 0) {", "        UNPROTECT(protected_count);"))
     lines.extend(("        return failure(status, &detail);", "    }"))
     total = " + ".join(size for size, _ in outputs)
-    lines.extend((f"    SEXP result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)({total})));", "    double *to = REAL(result);"))
+    lines.extend((
+        f"    SEXP result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)({total})));",
+        "    double *to = REAL(result);",
+    ))
     for size, value in outputs:
         if size == "1":
             lines.append(f"    *to++ = (double){value};")
@@ -264,7 +267,10 @@ def c_network(function: Function, real: str) -> str:
     sizes = {"nvec": "n", "nmat": "n * n"}
     for p in function.inputs:
         if p.role in sizes:
-            lines.extend((f'    SEXP v_{p.name} = PROTECT(numbers(s_{p.name}, "{p.name}"));', "    protected_count++;"))
+            lines.extend((
+                f'    SEXP v_{p.name} = PROTECT(numbers(s_{p.name}, "{p.name}"));',
+                "    protected_count++;",
+            ))
     lines.append("    size_t n = (size_t)XLENGTH(v_capacitance);")
     for p in function.inputs:
         if p.role in sizes:
@@ -337,7 +343,8 @@ static const struct {
 /* One propagated call: returns c(value, std_dev, note, gradient) or a failure list. */
 static SEXP R_propagate(SEXP s_name, SEXP s_value, SEXP s_std_dev, SEXP s_corr, SEXP s_single)
 {
-    const char *name = Rf_isString(s_name) && XLENGTH(s_name) == 1 ? CHAR(STRING_ELT(s_name, 0)) : "";
+    const char *name = Rf_isString(s_name) && XLENGTH(s_name) == 1 ? \
+CHAR(STRING_ELT(s_name, 0)) : "";
     size_t k = 0;
     while (propagators[k].name && strcmp(propagators[k].name, name) != 0) k++;
     if (!propagators[k].name) Rf_error("no propagation for %%s", name);
@@ -477,7 +484,14 @@ def r_guard(f: Function) -> list[str]:
         f'    found <- uncertain_call("{f.base}", c({quoted}), '
         f"list({', '.join(names)}), {single}, parent.frame())"
     )
-    return [f"  if (!({plain})) {{", found, "    if (!is.null(found)) {", "      return(found)", "    }", "  }"]
+    return [
+        f"  if (!({plain})) {{",
+        found,
+        "    if (!is.null(found)) {",
+        "      return(found)",
+        "    }",
+        "  }",
+    ]
 
 
 def r_source(items: list[Function]) -> str:

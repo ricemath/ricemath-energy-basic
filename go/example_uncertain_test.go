@@ -7,7 +7,10 @@ import (
 )
 
 func ExampleBalancePointU() {
-	plain, _ := energybasic.BalancePoint(18.0, -100.0, 50.0)
+	plain, err := energybasic.BalancePoint(18.0, -100.0, 50.0)
+	if err != nil {
+		panic(err)
+	}
 	r, err := energybasic.BalancePointU(
 		energybasic.Exact(18.0), energybasic.Exact(-100.0), energybasic.Measured[float64]{Value: 50, StdDev: 1})
 	if err != nil {

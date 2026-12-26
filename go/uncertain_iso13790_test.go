@@ -30,8 +30,8 @@ func TestIso13790GainSplitUncertain(t *testing.T) {
 			a, b := append([]float64{}, x...), append([]float64{}, x...)
 			a[i] += h
 			b[i] -= h
-			fa, _ := Iso13790GainSplit(a[0], a[1], a[2], a[3], a[4], a[5], a[6])
-			fb, _ := Iso13790GainSplit(b[0], b[1], b[2], b[3], b[4], b[5], b[6])
+			fa := noErr(Iso13790GainSplit(a[0], a[1], a[2], a[3], a[4], a[5], a[6]))
+			fb := noErr(Iso13790GainSplit(b[0], b[1], b[2], b[3], b[4], b[5], b[6]))
 			if want := (fa[k] - fb[k]) / (2 * h); math.Abs(r[k].Gradient[i]-want) > 1e-6*(math.Abs(want)+1e-9) {
 				t.Errorf("output %d gradient %d: %v want %v", k, i, r[k].Gradient[i], want)
 			}
@@ -53,7 +53,7 @@ func TestIso13790GainSplitUncertainLimits(t *testing.T) {
 	if _, err := Iso13790GainSplitU(e(300), e(200), e(1.5), e(60), e(120), e(20), e(3)); err == nil {
 		t.Fatal("plain error expected")
 	}
-	z, _ := Iso13790GainSplitU(e(300), e(200), e(0.4), e(60), e(120), e(20), e(3))
+	z := noErr(Iso13790GainSplitU(e(300), e(200), e(0.4), e(60), e(120), e(20), e(3)))
 	if z[0].StdDev != 0 || z[1].StdDev != 0 || z[2].StdDev != 0 {
 		t.Fatal("exact inputs give zero deviation")
 	}

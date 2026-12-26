@@ -48,9 +48,9 @@ func TestPropagateCorrelatedAndExactInputs(t *testing.T) {
 	res, err := Propagate(inputs(ex...), r, out)
 	require(t, err == nil && res[0].StdDev == 0 && res[0].Warning == nil, "%v %v", res, err)
 	for _, bad := range [][][]float64{{{1, 2, 0}, {2, 1, 0}, {0, 0, 1}}, {{1, .5, 0}, {.4, 1, 0}, {0, 0, 1}}, {{1, 1, 0}, {1, 1, 0}, {0, 0, 2}}, {{1, .9, -.9}, {.9, 1, .9}, {-.9, .9, 1}}, {{1}}} {
-		_, err := Propagate(inputs(m...), bad, out)
+		_, badErr := Propagate(inputs(m...), bad, out)
 		var ce *BadCorrelationError
-		require(t, errors.As(err, &ce) && errors.Is(err, ErrBadCorrelation), "matrix %v: %v", bad, err)
+		require(t, errors.As(badErr, &ce) && errors.Is(badErr, ErrBadCorrelation), "matrix %v: %v", bad, badErr)
 	}
 	// Float32 inputs give a float32 result.
 	r32, err := Propagate(inputs(Measured[float32]{2, .5}), nil, []Output[float32]{{Value: 4, Gradient: []float32{2}}})

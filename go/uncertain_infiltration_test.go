@@ -6,7 +6,7 @@ import (
 )
 
 func TestInfiltrationUncertainForms(t *testing.T) {
-	plain, _ := AirChangesPerHour(0.05, 250.0)
+	plain := noErr(AirChangesPerHour(0.05, 250.0))
 	r, err := AirChangesPerHourU(Measured[float64]{0.05, 0.005}, Measured[float64]{250, 10})
 	if err != nil || math.Float64bits(r.Value) != math.Float64bits(plain) {
 		t.Fatalf("%v %v", r, err)
@@ -15,7 +15,7 @@ func TestInfiltrationUncertainForms(t *testing.T) {
 	if !near64(r.StdDev, want) {
 		t.Fatalf("got %v want %v", r.StdDev, want)
 	}
-	d0, _ := AchFromDecay(1000.0, 600.0, 400.0, 3600.0)
+	d0 := noErr(AchFromDecay(1000.0, 600.0, 400.0, 3600.0))
 	d, err := AchFromDecayU(Measured[float64]{1000, 10}, Measured[float64]{600, 10}, Exact(400.0), Measured[float64]{3600, 60})
 	if err != nil || d.Value != d0 || d.StdDev <= 0 || d.Warning != nil {
 		t.Fatalf("%v %v", d, err)
@@ -37,7 +37,7 @@ func TestInfiltrationUncertainBoundaries(t *testing.T) {
 	if err != nil || d.Warning == nil || d.Warning.Input != "c1" {
 		t.Fatalf("%v %v", d, err)
 	}
-	d, _ = AchFromDecayU(Exact(1000.0), Measured[float64]{421, 10}, Exact(400.0), Exact(3600.0))
+	d = noErr(AchFromDecayU(Exact(1000.0), Measured[float64]{421, 10}, Exact(400.0), Exact(3600.0)))
 	if d.Warning != nil {
 		t.Fatal("outside two deviations gives no warning")
 	}
@@ -51,7 +51,7 @@ func TestInfiltrationUncertainBoundaries(t *testing.T) {
 	if _, err := AchFromDecayU(Exact(1.0), Exact(1.0), Exact(1.0), Exact(1.0)); err == nil {
 		t.Fatal("plain error expected")
 	}
-	e, _ := AirChangesPerHourU(Exact(0.05), Exact(250.0))
+	e := noErr(AirChangesPerHourU(Exact(0.05), Exact(250.0)))
 	if e.StdDev != 0 {
 		t.Fatal("exact inputs give zero deviation")
 	}

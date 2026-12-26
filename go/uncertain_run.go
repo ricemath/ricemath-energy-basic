@@ -57,10 +57,10 @@ func (s spec[T]) run(values, std []T, corr [][]T, warn func(x, u []float64, l []
 		in[i] = Input[T]{Name: s.names[i], Measured: Measured[T]{Value: values[i], StdDev: std[i]}}
 		x[i] = float64(values[i])
 		// Two deviations reaching zero warn, also at equality, so a positive value uses an open end.
-		if s.lower != nil && s.lower[i] != 0 {
+		if len(s.lower) > 0 && s.lower[i] != 0 {
 			in[i].Range = &Range{Lo: 0, Hi: math.Inf(1), LoOpen: x[i] > 0}
 		}
-		if s.limits != nil && s.limits[i] != nil {
+		if len(s.limits) > 0 && s.limits[i] != nil {
 			in[i].Range = s.limits[i]
 		}
 	}

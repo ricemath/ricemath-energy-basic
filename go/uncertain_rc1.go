@@ -8,7 +8,7 @@ var (
 )
 
 // rc1Response returns e = 1-exp(-dt/(r*c)) and its derivatives with respect to r, c and dt.
-func rc1Response(r, c, dt float64) (float64, [3]float64) {
+func rc1Response(r, c, dt float64) (response float64, gradient [3]float64) {
 	tau := r * c
 	x := dt / tau
 	decay := math.Exp(-x)
