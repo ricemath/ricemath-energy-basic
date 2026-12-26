@@ -27,8 +27,6 @@ func dailyPlain[T Float](kind int, v []T) (T, error) {
 
 // dailyRun is the shared U and Propagate path of the daily functions. full also requires finite
 // derivatives for exact inputs.
-//
-//nolint:gocyclo // one branch per daily kind, mirrors the Rust core
 func dailyRun[T Float](kind int, values, std []T, corr [][]T, full bool) (Result[T], error) {
 	double := kind == 2 || kind == 3
 	n := 3
@@ -72,21 +70,7 @@ func dailyRun[T Float](kind int, values, std []T, corr [][]T, full bool) (Result
 			return Result[T]{}, err
 		}
 	}
-	best := make([]float64, n)
-	largest := -1.0
-	for _, f := range first {
-		for _, s := range second {
-			g := append([]float64(nil), f...)
-			if double {
-				for i := range g {
-					g[i] = 0.5*g[i] + 0.5*s[i]
-				}
-			}
-			if size := deviation(g, u, l); size > largest {
-				largest, best = size, g
-			}
-		}
-	}
+	best := dailyBest(first, second, double, u, l)
 	if warning == nil {
 		warning = other
 	}
@@ -308,4 +292,24 @@ func CddMetOfficeU[T Float](tMin, tMax, base Measured[T]) (Result[T], error) {
 // CddMetOfficePropagate is the slice form of CddMetOfficeU with an optional correlation matrix.
 func CddMetOfficePropagate[T Float](values, stdDev []T, correlation [][]T) (Result[T], error) {
 	return dailyRun(7, values, stdDev, correlation, true)
+}
+
+// dailyBest picks the combined gradient with the largest deviation.
+func dailyBest(first, second [][]float64, double bool, u []float64, l [][]float64) []float64 {
+	best := make([]float64, len(u))
+	largest := -1.0
+	for _, f := range first {
+		for _, s := range second {
+			g := append([]float64(nil), f...)
+			if double {
+				for i := range g {
+					g[i] = 0.5*g[i] + 0.5*s[i]
+				}
+			}
+			if size := deviation(g, u, l); size > largest {
+				largest, best = size, g
+			}
+		}
+	}
+	return best
 }

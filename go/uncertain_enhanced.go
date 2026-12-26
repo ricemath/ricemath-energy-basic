@@ -41,7 +41,6 @@ func enhancedGradient(p []float64) []float64 {
 	return []float64{norm, a * exponent, a * dt, a * windSlope * h, a * s * pw, a * w * q, a * windSlope * d}
 }
 
-//nolint:gocyclo // one check per input, mirrors the Rust core
 func enhancedRun[T Float](values, std []T, corr [][]T, full bool) (Result[T], error) {
 	names := []string{"c", "n", "dt", "wind", "c_stack", "c_wind", "shelter"}
 	if len(values) != 7 || len(std) != 7 {
@@ -79,23 +78,9 @@ func enhancedRun[T Float](values, std []T, corr [][]T, full bool) (Result[T], er
 			g = other
 		}
 	}
-	a, b, c, d, e, f, h := p[0], p[1], p[2], p[3], p[4], p[5], p[6]
-	if u[2] > 0 && math.Abs(c) <= 2*u[2] {
-		if e > 0 && (b < 0.5 || (f*h*d == 0 && b < 1)) {
-			return Result[T]{}, &UnavailableError{Reason: "dt has no finite single derivative near zero"}
-		}
-		warning = nearLimit("dt")
-	}
-	if u[1] > 0 && b+2*u[1] >= 1 {
-		warning = nearLimit("n")
-	}
-	qs, qw := make([]float64, 7), make([]float64, 7)
-	qs[4] = a * math.Pow(math.Abs(c), b)
-	qw[5] = a * math.Pow(h*d, 2*b)
-	us, uw := deviation(qs, u, l), deviation(qw, u, l)
-	stack, wind := a*e*math.Pow(math.Abs(c), b), a*f*math.Pow(h*d, 2*b)
-	if us > 0 && uw > 0 && stack <= 2*us && wind <= 2*uw {
-		return Result[T]{}, &UnavailableError{Reason: "c_stack and c_wind have direction-dependent slopes near zero flow"}
+	warning, err = enhancedLimits(p, u, l, warning)
+	if err != nil {
+		return Result[T]{}, err
 	}
 	if err := finiteGradientFull(g, u, names, full); err != nil {
 		return Result[T]{}, err
@@ -109,6 +94,29 @@ func enhancedRun[T Float](values, std []T, corr [][]T, full bool) (Result[T], er
 		gt[i] = T(g[i])
 	}
 	return Result[T]{Value: value, StdDev: T(sd), Gradient: gt, Warning: warning}, nil
+}
+
+// enhancedLimits checks the near-zero cases of the enhanced flow and returns the updated warning.
+func enhancedLimits(p, u []float64, l [][]float64, warning *Warning) (*Warning, error) {
+	a, b, c, d, e, f, h := p[0], p[1], p[2], p[3], p[4], p[5], p[6]
+	if u[2] > 0 && math.Abs(c) <= 2*u[2] {
+		if e > 0 && (b < 0.5 || (f*h*d == 0 && b < 1)) {
+			return warning, &UnavailableError{Reason: "dt has no finite single derivative near zero"}
+		}
+		warning = nearLimit("dt")
+	}
+	if u[1] > 0 && b+2*u[1] >= 1 {
+		warning = nearLimit("n")
+	}
+	qs, qw := make([]float64, 7), make([]float64, 7)
+	qs[4] = a * math.Pow(math.Abs(c), b)
+	qw[5] = a * math.Pow(h*d, 2*b)
+	us, uw := deviation(qs, u, l), deviation(qw, u, l)
+	stack, wind := a*e*math.Pow(math.Abs(c), b), a*f*math.Pow(h*d, 2*b)
+	if us > 0 && uw > 0 && stack <= 2*us && wind <= 2*uw {
+		return warning, &UnavailableError{Reason: "c_stack and c_wind have direction-dependent slopes near zero flow"}
+	}
+	return warning, nil
 }
 
 // EnhancedFlowU propagates uncertainty through EnhancedFlow (inputs c, n, dt, wind, c_stack, c_wind, shelter).
