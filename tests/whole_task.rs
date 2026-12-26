@@ -6,7 +6,8 @@ use ricemath_energy_basic::balance::{balance_point, degree_day_energy};
 use ricemath_energy_basic::monthly::hdd_monthly_erbs;
 use ricemath_energy_basic::uncertain::Measured;
 use ricemath_energy_basic::whole_task::{
-    heating_energy_from_degree_days, heating_energy_from_degree_days_u, heating_energy_year,
+    HeatingYear, heating_energy_from_degree_days, heating_energy_from_degree_days_u,
+    heating_energy_year,
 };
 
 const MEAN: [f64; 12] = [
@@ -18,25 +19,46 @@ fn close(a: f64, b: f64, rel: f64) {
     assert!((a - b).abs() <= rel * b.abs(), "{a} vs {b}");
 }
 
+const DATA: &str = include_str!("data/whole_task.tsv");
+
+/// Reads one reference value (made by `tools/oracle/gen_whole_task.py`).
+fn reference(function: &str, case: &str, field: &str) -> f64 {
+    for line in DATA.lines().filter(|l| !l.starts_with('#')) {
+        let c: Vec<&str> = line.split('\t').collect();
+        if c.len() == 4 && c[0] == function && c[1] == case && c[2] == field {
+            return c[3].parse().expect("number");
+        }
+    }
+    panic!("no reference row {function} {case} {field}");
+}
+
+fn check_year(case: &str, y: &HeatingYear<f64>) {
+    let r = |f: &str| reference("heating_energy_year", case, f);
+    close(y.base_temperature, r("base_temperature"), 1e-9);
+    close(y.degree_days_year, r("degree_days_year"), 1e-9);
+    close(y.energy_kwh_year, r("energy_kwh_year"), 1e-9);
+    close(y.heat_kwh_year, r("heat_kwh_year"), 1e-9);
+    close(y.mean_power_w, r("mean_power_w"), 1e-9);
+    for i in 0..12 {
+        close(y.degree_days[i], r(&format!("degree_days_{}", i + 1)), 1e-9);
+        close(
+            y.energy_kwh_months[i],
+            r(&format!("energy_kwh_months_{}", i + 1)),
+            1e-9,
+        );
+    }
+}
+
 #[test]
 fn example_one_house_with_boiler() {
     let y = heating_energy_year(&MEAN, &SIGMA, false, 20.0, 500.0, 200.0, 0.9).unwrap();
-    close(y.base_temperature, 17.5, 1e-9);
-    close(y.degree_days[0], 531.735_565_376, 1e-9);
-    close(y.degree_days[6], 84.202_810_945, 1e-9);
-    close(y.degree_days_year, 3_443.180_386_09, 1e-9);
-    close(y.heat_kwh_year, 16_527.265_853_2, 1e-9);
-    close(y.energy_kwh_year, 18_363.628_725_8, 1e-9);
-    close(y.energy_kwh_months[0], 2_835.923_015_34, 1e-9);
+    check_year("house_boiler", &y);
 }
 
 #[test]
 fn example_two_heat_pump_leap_year() {
     let y = heating_energy_year(&[5.0; 12], &[2.0; 12], true, 20.0, 0.0, 150.0, 3.0).unwrap();
-    close(y.base_temperature, 20.0, 1e-9);
-    close(y.degree_days_year, 5_501.790_616_25, 1e-9);
-    close(y.heat_kwh_year, 19_806.446_218_5, 1e-9);
-    close(y.energy_kwh_year, 6_602.148_739_5, 1e-9);
+    check_year("heat_pump_leap", &y);
 }
 
 #[test]
@@ -89,8 +111,16 @@ fn f32_runs() {
 #[test]
 fn from_degree_days_example_and_bits() {
     let (h, e) = heating_energy_from_degree_days(2000.0_f64, 200.0, 0.8).unwrap();
-    close(h, 9600.0, 1e-9);
-    close(e, 12000.0, 1e-9);
+    close(
+        h,
+        reference("heating_energy_from_degree_days", "example", "heat_kwh"),
+        1e-9,
+    );
+    close(
+        e,
+        reference("heating_energy_from_degree_days", "example", "energy_kwh"),
+        1e-9,
+    );
     assert_eq!(
         h.to_bits(),
         (degree_day_energy(200.0_f64, 2000.0, 1.0).unwrap() / 1000.0).to_bits()
