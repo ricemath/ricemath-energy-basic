@@ -1266,6 +1266,78 @@ public final class EnergyBasic {
             if (code != 0) throw new EnergyBasicException(detail);
         }
     }
+    /** Calls the C heating_energy_year calculation in caller units.
+     * @param meanTemperatures the meanTemperatures input, 12 monthly means
+     * @param dailySigmas the dailySigmas input, 12 values
+     * @param leapYear true for a leap year
+     * @param tSet the tSet input
+     * @param gains the gains input
+     * @param ua the ua input
+     * @param efficiency the efficiency input
+     * @param out the out input, 29 values in header field order */
+    public static void heatingEnergyYear(double[] meanTemperatures, double[] dailySigmas, boolean leapYear, double tSet, double gains, double ua, double efficiency, double[] out) {
+        try (Arena arena = Arena.ofConfined()) {
+            NativeAccess.minimum(out.length, 29, "out");
+            MemorySegment meanMemory = NativeAccess.array(arena, meanTemperatures);
+            MemorySegment sigmaMemory = NativeAccess.array(arena, dailySigmas);
+            MemorySegment outMemory = NativeAccess.array(arena, out);
+            MemorySegment detail = arena.allocate(208, 8);
+            int code = NativeAccess.call("heating_energy_year", new MemoryLayout[] {ValueLayout.ADDRESS, NativeAccess.SIZE_T, ValueLayout.ADDRESS, NativeAccess.SIZE_T, ValueLayout.JAVA_INT, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS, ValueLayout.ADDRESS}, meanMemory, (long) meanTemperatures.length, sigmaMemory, (long) dailySigmas.length, leapYear ? 1 : 0, tSet, gains, ua, efficiency, outMemory, detail);
+            NativeAccess.copy(outMemory, out);
+            if (code != 0) throw new EnergyBasicException(detail);
+        }
+    }
+    /** Calls the C heating_energy_from_degree_days calculation in caller units.
+     * @param degreeDaysYear the degreeDaysYear input
+     * @param ua the ua input
+     * @param efficiency the efficiency input
+     * @param out the out input, heat then energy */
+    public static void heatingEnergyFromDegreeDays(double degreeDaysYear, double ua, double efficiency, double[] out) {
+        try (Arena arena = Arena.ofConfined()) {
+            NativeAccess.minimum(out.length, 2, "out");
+            MemorySegment outMemory = NativeAccess.array(arena, out);
+            MemorySegment detail = arena.allocate(208, 8);
+            int code = NativeAccess.call("heating_energy_from_degree_days", new MemoryLayout[] {ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.JAVA_DOUBLE, ValueLayout.ADDRESS, ValueLayout.ADDRESS}, degreeDaysYear, ua, efficiency, outMemory, detail);
+            NativeAccess.copy(outMemory, out);
+            if (code != 0) throw new EnergyBasicException(detail);
+        }
+    }
+    /** Calls the C heating_energy_year calculation in caller units.
+     * @param meanTemperatures the meanTemperatures input, 12 monthly means
+     * @param dailySigmas the dailySigmas input, 12 values
+     * @param leapYear true for a leap year
+     * @param tSet the tSet input
+     * @param gains the gains input
+     * @param ua the ua input
+     * @param efficiency the efficiency input
+     * @param out the out input, 29 values in header field order */
+    public static void heatingEnergyYear(float[] meanTemperatures, float[] dailySigmas, boolean leapYear, float tSet, float gains, float ua, float efficiency, float[] out) {
+        try (Arena arena = Arena.ofConfined()) {
+            NativeAccess.minimum(out.length, 29, "out");
+            MemorySegment meanMemory = NativeAccess.array(arena, meanTemperatures);
+            MemorySegment sigmaMemory = NativeAccess.array(arena, dailySigmas);
+            MemorySegment outMemory = NativeAccess.array(arena, out);
+            MemorySegment detail = arena.allocate(208, 8);
+            int code = NativeAccess.call("heating_energy_year_f32", new MemoryLayout[] {ValueLayout.ADDRESS, NativeAccess.SIZE_T, ValueLayout.ADDRESS, NativeAccess.SIZE_T, ValueLayout.JAVA_INT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS, ValueLayout.ADDRESS}, meanMemory, (long) meanTemperatures.length, sigmaMemory, (long) dailySigmas.length, leapYear ? 1 : 0, tSet, gains, ua, efficiency, outMemory, detail);
+            NativeAccess.copy(outMemory, out);
+            if (code != 0) throw new EnergyBasicException(detail);
+        }
+    }
+    /** Calls the C heating_energy_from_degree_days calculation in caller units.
+     * @param degreeDaysYear the degreeDaysYear input
+     * @param ua the ua input
+     * @param efficiency the efficiency input
+     * @param out the out input, heat then energy */
+    public static void heatingEnergyFromDegreeDays(float degreeDaysYear, float ua, float efficiency, float[] out) {
+        try (Arena arena = Arena.ofConfined()) {
+            NativeAccess.minimum(out.length, 2, "out");
+            MemorySegment outMemory = NativeAccess.array(arena, out);
+            MemorySegment detail = arena.allocate(208, 8);
+            int code = NativeAccess.call("heating_energy_from_degree_days_f32", new MemoryLayout[] {ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.JAVA_FLOAT, ValueLayout.ADDRESS, ValueLayout.ADDRESS}, degreeDaysYear, ua, efficiency, outMemory, detail);
+            NativeAccess.copy(outMemory, out);
+            if (code != 0) throw new EnergyBasicException(detail);
+        }
+    }
     /** Calls the C rc_network_steady calculation in caller units.
      * @param capacitance the capacitance input
      * @param gOut the gOut input
