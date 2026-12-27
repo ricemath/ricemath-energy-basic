@@ -7,7 +7,6 @@ import re
 import sys
 from pathlib import Path
 
-
 INSTALL = re.compile(r"\b(?:pip\s+install|npm\s+install)\b", re.IGNORECASE)
 VERSION = re.compile(r"(?<![\w])v?\d+\.\d+\.\d+(?![\w])")
 PAGES = (
@@ -21,11 +20,11 @@ PAGES = (
 
 
 def violations(path: str, text: str) -> list[str]:
-    found = []
-    for number, line in enumerate(text.splitlines(), 1):
-        if INSTALL.search(line) and VERSION.search(line):
-            found.append(f"{path}:{number}: version number on pip/npm install line")
-    return found
+    return [
+        f"{path}:{number}: version number on pip/npm install line"
+        for number, line in enumerate(text.splitlines(), 1)
+        if INSTALL.search(line) and VERSION.search(line)
+    ]
 
 
 def main() -> int:
