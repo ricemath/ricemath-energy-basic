@@ -2,6 +2,146 @@
 
 **Languages:** [Rust](https://github.com/ricemath/ricemath-energy-basic/blob/main/README.md) | [Go](https://github.com/ricemath/ricemath-energy-basic/blob/main/go/README.md) | [Python](https://github.com/ricemath/ricemath-energy-basic/blob/main/python/README.md) | [JavaScript and TypeScript](https://github.com/ricemath/ricemath-energy-basic/blob/main/wasm/js/README.md) | [C](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/c-api.md) | [R](https://github.com/ricemath/ricemath-energy-basic/blob/main/r/README.md) | [Perl](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/perl.md) | [Java](https://github.com/ricemath/ricemath-energy-basic/blob/main/java/README.md) | [Ada](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/ada.md) | [COBOL](https://github.com/ricemath/ricemath-energy-basic/blob/main/cobol/README.md) | [Kotlin](https://github.com/ricemath/ricemath-energy-basic/blob/main/kotlin/README.md) | [Fortran](https://github.com/ricemath/ricemath-energy-basic/blob/main/fortran/README.md) | [MATLAB and Octave](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/matlab.md) | [C# and .NET](https://github.com/ricemath/ricemath-energy-basic/blob/main/csharp/README.md) | [Excel](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/excel.md) | [PHP](https://github.com/ricemath/ricemath-energy-basic/blob/main/php/README.md) | [Swift](https://github.com/ricemath/ricemath-energy-basic/blob/main/swift/README.md) | [Visual Basic](https://github.com/ricemath/ricemath-energy-basic/blob/main/vb/README.md)
 
+This library counts degree days, estimates air leakage and steps building heat models.
+Give it temperatures, air flows or heat flows. It checks the inputs and returns a result.
+The PHP package calls the C library of this project with the FFI extension of PHP.
+It needs PHP 8.2 or later with `ext-ffi`. It needs no other PHP package.
+
+## Install
+
+The package is not on Packagist. Build it from the source. Work in a copy of this repository:
+
+1. Build the C library: `cargo build --release -p ricemath-energy-basic-capi`.
+   The file is `target/release/libricemath_energy_basic_capi.so` (on macOS `.dylib`, on Windows `ricemath_energy_basic_capi.dll`).
+2. Copy the folder `php/` to a place that your project can reach. Put the C library file in `php/lib/`, or set the variable `RICEMATH_ENERGY_BASIC_LIB` to its full path.
+3. In the `composer.json` of your project, add a Composer path repository and the package:
+
+```json
+{
+    "repositories": [{ "type": "path", "url": "/path/to/php" }],
+    "require": { "ricemath/energy-basic": "@dev" }
+}
+```
+
+Then run `composer update`. Without Composer, use `require '/path/to/php/src/autoload.php';`.
+
+The loader looks for the C library in this order:
+
+1. The file that `RICEMATH_ENERGY_BASIC_LIB` names. If this file cannot load, the loader stops with an error. It does not use another file.
+2. The folder `php/lib/`.
+3. The system search of the operating system (the library file name only).
+
+When no place works, `EnergyBasicException` has the kind `LibraryNotFound`. Its message names each place that the loader tried.
+
+### FFI settings
+
+PHP blocks FFI by default. The setting `ffi.enable` has three values: `0` (off), `1` (on) and `preload` (the default).
+With `preload`, only a script that `opcache.preload` loads can call `FFI::cdef`. The loader of this package runs `FFI::cdef` when your code first calls a function. So the default does not work in a web server (PHP-FPM, Apache).
+
+- For a command line program, run `php -d ffi.enable=1 your_script.php`.
+- For a web server, set `ffi.enable=1` in `php.ini` (or in the pool file of PHP-FPM with `php_admin_value[ffi.enable] = 1`). Then restart the server.
+- `ffi.enable` cannot be changed with `ini_set()` at run time.
+
+## Complete example
+
+Save this as `example.php` in a project that has `vendor/autoload.php`:
+
+```php
+<?php
+declare(strict_types=1);
+
+require __DIR__ . '/vendor/autoload.php';
+
+use RiceMath\EnergyBasic\EnergyBasic;
+use RiceMath\EnergyBasic\EnergyBasicException;
+use RiceMath\EnergyBasic\Measured;
+
+$base = EnergyBasic::balancePoint(20.0, 500.0, 250.0);
+echo "balance point: $base\n";
+echo 'degree days: ', EnergyBasic::hddMean(5.0, 15.0, $base), "\n";
+
+try {
+    EnergyBasic::hddMean(NAN, 20.0, 18.0);
+} catch (EnergyBasicException $error) {
+    echo $error->kind->name, ' ', $error->field, ' ', $error->reason, "\n";
+}
+
+$result = EnergyBasic::hddMeanU(new Measured(5.0, 0.1), new Measured(15.0, 0.1), new Measured($base, 0.2));
+printf("%.4f +- %.4f (%s)\n", $result->value, $result->stdDev, $result->noteText());
+```
+
+Run it:
+
+```sh
+php -d ffi.enable=1 example.php
+```
+
+Output:
+
+```text
+balance point: 18
+degree days: 8
+InvalidInput t_min must be finite
+8.0000 +- 0.2121 (no note)
+```
+
+## Read an error
+
+A call returns a value or throws `RiceMath\EnergyBasic\EnergyBasicException`. It never returns a status number.
+The exception has these fields:
+
+- `kind` is the enum `ErrorKind`: `InvalidInput`, `NoValue`, `NullPointer`, `Panic` or `UnknownError`.
+  Two more kinds come from PHP: `LibraryNotFound` (no C library could load) and `BadArgument` (a PHP array is too short for the call).
+- `field` is the name of the input that is wrong, for example `t_min`. `reason` says why.
+- `position` is the position of the C argument, counted from zero, or -1 when there is none.
+- `cCode` is the number of the C library: kind + 256 × (position + 1).
+- `set`, `expected`, `found`, `index`, `expectedValue` and `foundValue` are the other fields of the C error detail. `set` has one bit for each field that holds a value: 1 for `expected`, 2 for `found`, 4 for `index`, 8 for `expectedValue` and 16 for `foundValue`.
+
+```php
+try {
+    EnergyBasic::hddMean(NAN, 20.0, 18.0);
+} catch (EnergyBasicException $error) {
+    echo $error->kind->name;  // InvalidInput
+    echo $error->field;       // t_min
+    echo $error->reason;      // must be finite
+}
+```
+
+## Read a result with a standard deviation
+
+A method with the ending `U` takes `Measured` values (`new Measured($value, $stdDev)`) and returns a `MeasuredOut`.
+`MeasuredOut` has `value`, `stdDev` and `note`. The note is a whole number:
+
+- 0: no note.
+- 1: the input is near a limit of the method, so the standard deviation is less sure.
+- 2: no standard deviation is available.
+
+`noteText()` returns the text of the note. A method with the ending `Propagate` takes arrays of values and standard deviations, and an optional correlation matrix (a list of rows, or `null` for no correlation). It returns `Propagated` with `value`, `stdDev`, `note` and `gradient` (a list).
+Methods with the ending `F32` use single precision (C `float`) inside the C library. PHP always shows the numbers as `float` (double precision).
+
+## Types and units
+
+All methods are static methods of `RiceMath\EnergyBasic\EnergyBasic`. Names use lower camel case (`hdd_mean` becomes `hddMean`).
+The files use `declare(strict_types=1)`. Record types are readonly classes with the fields in the order of the C header:
+`TwoNode` has `cAir`, `cMass`, `gAirOut`, `gAirMass`, `gMassOut`. `FitResult` has `c`, `n`, `rSquared`.
+`FiveROneC` has `hVe`, `hIs`, `hW`, `hMs`, `hEm`, `cM`. `FiveROneCInput` has `tSup`, `tExt`, `phiAir`, `phiSurface`, `phiMass`.
+`FiveROneCState` has `massEnd`, `massMean`, `surface`, `air`. A method with more than one result returns a class such as `DegreeDayRegressionResult`.
+
+Use one set of units. A resistance is in K/W, a capacitance in J/K, a conductance in W/K, a heat flow in W and a time in s.
+Pressure is in Pa when density is in kg/m³, height in m and speed in m/s. Degree-day energy is in Wh when conductance is in W/K and degree days are in kelvin days.
+Stack pressure needs absolute temperatures. Coefficients for air leakage and wind are inputs of the caller, in matching units.
+
+An array parameter is a PHP list of numbers. These lists hold records, one after the other, in a flat list:
+`days` has pairs `[minimum, maximum]`, `months` has pairs `[mean, days]`, `leaks` has triples `[height, coefficient, exponent]`.
+Matrices are flat lists in row order. The library takes the length from the PHP list. For the network functions, the size is the length of `capacitance`; it must be 1 to 8.
+A parameter `array &$out` is an output list that you give. It is filled by the call, also when the call fails after a part of the write. Use `[]` when the size is fixed by the function. A function with only this output also returns the list.
+`kind` is 0 for heating or 1 for cooling. `method` is 0 for mean, 1 for Met Office or 2 for single sine.
+The library keeps no state, and each call uses its own memory. Calls are safe in PHP processes that do not share memory.
+
+## Function table
+
+Each line holds the methods of one function. The `F32` method is the single precision form. The `U` and `Propagate` methods are the forms with a standard deviation.
+
 <!-- BEGIN function table -->
 
 | PHP methods | Inputs and units | Result and unit |
@@ -82,6 +222,8 @@
 | `noteText` | `note` (caller unit) | text or code |
 
 <!-- END function table -->
+
+## Functions
 
 <!-- BEGIN function sections -->
 
@@ -695,7 +837,7 @@ Not in this language: air_changes_per_hour_batch, balance_point_batch, batch_ker
 
 ## Release notes
 
-No release yet.
+0.1.2: first version of the PHP package. It is not on Packagist; install it from the source as shown above.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
