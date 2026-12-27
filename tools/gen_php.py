@@ -605,9 +605,7 @@ def sections_text(funcs: list[Func], structs: dict[str, Struct]) -> str:
             continue
         sig = signature(func, structs)
         out.append(f"### {method_name(func)}\n\n`{sig}`\n\n" + "\n".join(lines) + "\n")
-    missing = sorted({*blocks, *public_names()} - {n for n in by_name if n in blocks or True}
-                     - {n for n in blocks if norm(n) in known})
-    missing = [n for n in missing if norm(n) not in known]
+    missing = sorted(n for n in {*blocks, *public_names()} if norm(n) not in known)
     out.append("Not in this language: " + ", ".join(missing) + "\n")
     return "\n".join(out)
 
