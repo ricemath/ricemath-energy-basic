@@ -112,6 +112,13 @@ test('npm pack tarball installs offline and load() works with and without bytes'
       const text = readFileSync(join(unpacked, 'package', file), 'latin1');
       assert.ok(!text.includes(oldName), `tarball file "${file}" contains "${oldName}"`);
     }
+    for (const file of ['LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE']) {
+      assert.deepEqual(
+        readFileSync(join(unpacked, 'package', file)),
+        readFileSync(join(root, file)),
+        `npm package ${file} matches the root copy`,
+      );
+    }
 
     const app = join(dir, 'app');
     mkdirSync(app);

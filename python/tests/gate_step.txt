@@ -3,7 +3,7 @@ if command -v maturin >/dev/null 2>&1; then
   rm -rf target/wheels target/wheel-venv target/wheel-run
   mkdir -p python/pyrmathenergybasic/_lib target/wheels
   cp target/release/libricemath_energy_basic_capi.so python/pyrmathenergybasic/_lib/
-  cp LICENSE-MIT LICENSE-APACHE python/
+  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
   (cd python && maturin build --release --offline --locked -q -o ../target/wheels)
   [ "$(find target/wheels -name '*.whl' | wc -l)" = 1 ] || fail "expected exactly one wheel in target/wheels"
   WHEELS=$(find target/wheels -name 'pyrmathenergybasic-0.1.0-*abi3*.whl')

@@ -88,6 +88,13 @@ fn workflow_builds_five_targets_and_releases_only_tag_pushes() {
 }
 
 #[test]
+fn c_archive_stages_the_root_licence_files() {
+    // Given the archive staging command, when checked, then all three root files are copied.
+    let text = read(".github/workflows/c-release.yml");
+    assert!(text.contains("cp LICENSE-MIT LICENSE-APACHE NOTICE \"$package/\""));
+}
+
+#[test]
 fn workflow_check_rejects_manual_release_and_unpinned_actions() {
     // Given unsafe edits, when checked, then manual release and removed pins fail.
     let text = read(".github/workflows/c-release.yml");
