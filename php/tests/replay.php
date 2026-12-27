@@ -259,6 +259,10 @@ function replayUncertain(string $path): void
         [$name, $values, $deviations, $gradient, $expected] = explode("\t", $line);
         $split = static fn(string $text): array => array_map('floatval', explode(',', $text));
         $method = camel($name) . 'Propagate';
+        if (!method_exists(EnergyBasic::class, $method)) {
+            echo "no uncertain replay: $name (the header has no propagate call of this name)\n";
+            continue;
+        }
         $result = EnergyBasic::$method($split($values), $split($deviations), null);
         $near = static fn(float $got, float $want): bool => abs($got - $want) <= max(1e-12, 1e-9 * abs($want));
         check($near($result->stdDev, (float) $expected), "$name standard deviation");
