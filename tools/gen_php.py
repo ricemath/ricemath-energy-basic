@@ -72,6 +72,7 @@ RESULT_UNITS = (
     (r"^leakage_area", "m²"),
     (r"^(air_changes|ach_)", "1/h"),
     (r"^(rc1_time_constant|rc_network_time|two_node_time)", "s"),
+    (r"^(rc1_simulate|two_node_simulate)", "temperatures in `out`, same unit as the inputs"),
     (r"^rc1_heat", "W"),
     (r"^wind_speed", "m/s"),
     (r"^neutral_level", "m"),

@@ -211,11 +211,11 @@ Each line holds the methods of one function. The `F32` method is the single prec
 | `neutralLevel`, `neutralLevelF32` | `leaks` (triples [height m, coefficient, exponent]), `rhoOut` (kg/m³), `g` (m/s²), `tIn` (K, absolute), `tOut` (K, absolute) | m |
 | `degreeDaysFromBins`, `degreeDaysFromBinsF32` | `binTemps` (temperature, °C or K), `hours` (h), `base` (temperature, °C or K), `kind` (0 heating, 1 cooling) | degree days, K·day |
 | `binEnergy`, `binEnergyF32` | `binTemps` (temperature, °C or K), `hours` (h), `ua` (W/K), `balance` (temperature, °C or K), `efficiency` (1, no unit) | energy (Wh) |
-| `rc1Simulate`, `rc1SimulateF32` | `r` (K/W), `c` (J/K), `dt` (s), `t0` (temperature, °C or K), `tOut` (temperature, °C or K), `q` (W) | caller unit |
+| `rc1Simulate`, `rc1SimulateF32` | `r` (K/W), `c` (J/K), `dt` (s), `t0` (temperature, °C or K), `tOut` (temperature, °C or K), `q` (W) | temperatures in `out`, same unit as the inputs |
 | `rc1HeatForSetpoints`, `rc1HeatForSetpointsF32` | `r` (K/W), `c` (J/K), `dt` (s), `t0` (temperature, °C or K), `tOut` (temperature, °C or K), `tSet` (temperature, °C or K) | W |
 | `temperatureBins`, `temperatureBinsF32` | `temps` (temperature, °C or K), `lowest` (temperature, °C or K), `width` (temperature, °C or K) | hours in each bin (added to `out`) |
 | `stackFlows`, `stackFlowsF32` | `leaks` (triples [height m, coefficient, exponent]), `rhoOut` (kg/m³), `g` (m/s²), `tIn` (K, absolute), `tOut` (K, absolute) | flow (m³/s) |
-| `twoNodeSimulate`, `twoNodeSimulateF32` | `net` (`TwoNode` record, J/K and W/K), `dt` (s), `state` (temperature, °C or K), `tOut` (temperature, °C or K), `qAir` (W), `qMass` (W) | caller unit |
+| `twoNodeSimulate`, `twoNodeSimulateF32` | `net` (`TwoNode` record, J/K and W/K), `dt` (s), `state` (temperature, °C or K), `tOut` (temperature, °C or K), `qAir` (W), `qMass` (W) | temperatures in `out`, same unit as the inputs |
 | `errorKind` | `code` (caller unit) | text or code |
 | `errorKindName` | `code` (caller unit) | text or code |
 | `version` | none | text or code |
