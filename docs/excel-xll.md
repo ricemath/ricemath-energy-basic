@@ -2,11 +2,44 @@
 
 This page keeps the install and technical text of the XLL. The main page, with every function, is [Excel](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/excel.md).
 
-## Status
+## Install
 
 The XLL supports **64-bit Excel for Windows desktop only**. It is not published.
-It is not signed and will never be code-signed (owner decision D55).
+It is not signed and is never code-signed.
 The build has no signing step or certificate placeholder.
+
+### Build
+
+The XLL steps require mingw-w64 (`x86_64-w64-mingw32-gcc`) and the installed Rust
+`x86_64-pc-windows-gnu` target. No Excel installation or SDK is needed to build.
+Build the static C library with:
+
+```sh
+nice -n 10 cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-energy-basic-capi
+nice -n 10 cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-energy-basic-capi --lib --crate-type staticlib -- --print native-static-libs
+```
+
+Link `excel-xll/src/xll.c` as a shared library (`-static-libgcc -shared`) with the
+reported native libraries. The output is `target/xll/ricemath_energybasic.xll`.
+
+### Install and unblock
+
+1. Build the XLL, or get a build from the maker of this library, and copy it to a trusted folder
+   that you control on the Windows computer running 64-bit Excel.
+2. For a downloaded file, right-click `ricemath_energybasic.xll`, select
+   **Properties**, tick **Unblock**, then select **Apply** and **OK** before
+   adding it to Excel. If Unblock is absent, Windows has no unblock option for
+   that file. If it came in an archive, unblock the archive before extracting,
+   or unblock the extracted XLL.
+3. In Excel select **File > Options > Add-ins**. Select **Excel Add-ins** in
+   Manage, then **Go > Browse**, select the XLL and enable its checkbox.
+4. Load only one ENERGYBASIC add-in route. Enter a formula from the example
+   below to check that the functions are available.
+
+The add-in is never signed. Windows SmartScreen or Excel may warn about
+an unsigned add-in. Follow the organization's add-in policy; unblocking a file
+does not override that policy. There is no certificate to install or signing
+step to perform. Do these steps by hand on your computer.
 
 ## Which route
 
@@ -194,8 +227,6 @@ New `_U` forms (triangle degree days, Hitchin monthly degree days, wind speed an
 =ENERGYBASIC.WIND_SPEED_POWER_LAW_U(4,10,30,0.2,0.2,0,0,0.02)
 ```
 
-`tools/check_xll_uncertain.py` runs in the gate. It fails when a function with an uncertainty form in the C header has no `_U` function in `excel-xll/`.
-
 ## Errors
 
 Core invalid input and no finite result map to `#NUM!`, including reversed daily
@@ -203,48 +234,6 @@ extrema, invalid selectors, malformed ranges and disconnected thermal networks.
 Other C library failures map to `#VALUE!`. Excel can also reject an argument
 before calling the UDF. The XLL returns worksheet errors rather than C detail
 structs; consult the C API guide for the underlying input domains.
-
-## Build
-
-From the repository root run the project gate:
-
-```sh
-nice -n 10 tools/gate.sh
-```
-
-The XLL steps require mingw-w64 (`x86_64-w64-mingw32-gcc`) and the installed Rust
-`x86_64-pc-windows-gnu` target. Wine enables execution of the test harness on Linux.
-The gate builds the static C library with:
-
-```sh
-nice -n 10 cargo build --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-energy-basic-capi
-nice -n 10 cargo rustc --offline --locked -j 2 --release --target x86_64-pc-windows-gnu -p ricemath-energy-basic-capi --lib --crate-type staticlib -- --print native-static-libs
-```
-
-It uses the reported native libraries when linking `excel-xll/src/xll.c` as a
-shared library (`-static-libgcc -shared`) and `excel-xll/tests/harness.c` as an
-executable. The outputs are `target/xll/ricemath_energybasic.xll` and
-`target/xll/harness.exe`. No Excel installation or SDK is needed to build.
-A gate that skips a missing tool does not prove that tool's check passed.
-
-## Install and unblock (owner steps)
-
-1. Build the XLL, or obtain the owner's build, and copy it to a trusted folder
-   that you control on the Windows computer running 64-bit Excel.
-2. For a downloaded file, right-click `ricemath_energybasic.xll`, select
-   **Properties**, tick **Unblock**, then select **Apply** and **OK** before
-   adding it to Excel. If Unblock is absent, Windows has no unblock option for
-   that file. If it came in an archive, unblock the archive before extracting,
-   or unblock the extracted XLL.
-3. In Excel select **File > Options > Add-ins**. Select **Excel Add-ins** in
-   Manage, then **Go > Browse**, select the XLL and enable its checkbox.
-4. Load only one ENERGYBASIC add-in route. Enter a formula from the example
-   below to check that the functions are available.
-
-The add-in is never signed (D55). Windows SmartScreen or Excel may warn about
-an unsigned add-in. Follow the organization's add-in policy; unblocking a file
-does not override that policy. There is no certificate to install or signing
-step to perform. These installation actions belong to the owner, not the gate.
 
 ## The declarations
 
@@ -258,7 +247,44 @@ Their layout is pinned by compile-time checks: 8-byte pointers, 2-byte XCHAR,
 signatures and lifecycle callbacks against these declarations. These checks
 are not a claim of testing in every Excel version.
 
-## Lint and tests
+## Example
+
+Enter these formulas with a leading `=` in Excel. They exercise daily, balance
+and power-law modules, then an invalid daily input. Numeric results below use
+12 significant digits (`%.12g`); trailing zeros are omitted. These are checked
+example results, not hand-authored fixture data.
+
+<!-- expected output of the XLL harness example -->
+```text
+ENERGYBASIC.HDD_MET_OFFICE(5,20,15.5) = 4.125
+ENERGYBASIC.BALANCE_POINT(20,300,100) = 17
+ENERGYBASIC.WIND_PRESSURE(1.2,0.6,5) = 9
+ENERGYBASIC.HDD_MET_OFFICE(20,5,15.5) = #NUM!
+```
+
+## Technical notes
+
+This section is for people who build or maintain the library. A user does not need it.
+
+### Gate build
+
+From the repository root run the project gate:
+
+```sh
+nice -n 10 tools/gate.sh
+```
+
+Wine enables execution of the test harness on Linux.
+The gate builds the static C library with the two commands above.
+It uses the reported native libraries when linking `excel-xll/src/xll.c` as a
+shared library (`-static-libgcc -shared`) and `excel-xll/tests/harness.c` as an
+executable. The outputs are `target/xll/ricemath_energybasic.xll` and
+`target/xll/harness.exe`.
+A gate that skips a missing tool does not prove that tool's check passed.
+
+`tools/check_xll_uncertain.py` runs in the gate. It fails when a function with an uncertainty form in the C header has no `_U` function in `excel-xll/`.
+
+### Lint and tests
 
 The cross build uses C11, `-O2`, and these GCC diagnostics as errors:
 
@@ -290,18 +316,3 @@ errors and fixture replay, then requires exactly one table row for every
 registered Excel name and compares the example below with actual exported-UDF
 results. A mismatch reports the first differing line and exits unsuccessfully.
 The complete gate must exit zero with `GATE GREEN` as its last line.
-
-## Example
-
-Enter these formulas with a leading `=` in Excel. They exercise daily, balance
-and power-law modules, then an invalid daily input. Numeric results below use
-12 significant digits (`%.12g`); trailing zeros are omitted. These are checked
-example results, not hand-authored fixture data.
-
-<!-- expected output of the XLL harness example -->
-```text
-ENERGYBASIC.HDD_MET_OFFICE(5,20,15.5) = 4.125
-ENERGYBASIC.BALANCE_POINT(20,300,100) = 17
-ENERGYBASIC.WIND_PRESSURE(1.2,0.6,5) = 9
-ENERGYBASIC.HDD_MET_OFFICE(20,5,15.5) = #NUM!
-```
