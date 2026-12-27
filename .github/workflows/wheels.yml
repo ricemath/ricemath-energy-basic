@@ -178,6 +178,16 @@ jobs:
           find target/capi/release -maxdepth 1 \( -name 'lib*.so' -o -name 'lib*.dylib' -o -name '*.dll' \) -exec cp {} "python/$LIB_PYTHON_PACKAGE/_lib/" \;
           cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           (cd python && python -m maturin build --release --locked --no-default-features --features free-threaded -i python --out ../wheelhouse)
+          python - <<'PYWHEELNOTICE'
+          import pathlib
+          import sys
+          import zipfile
+          wheel_path = next(pathlib.Path("wheelhouse").glob("*.whl"))
+          with zipfile.ZipFile(wheel_path) as wheel:
+              for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+                  if wheel.read("pyrmathenergybasic-" + name) != pathlib.Path("python", name).read_bytes():
+                      sys.exit("wheel copy differs from python/" + name)
+          PYWHEELNOTICE
       - name: Test the wheel with the replay and four threads
         shell: bash
         env:

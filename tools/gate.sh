@@ -617,13 +617,6 @@ with zipfile.ZipFile(sys.argv[1]) as wheel:
         if packaged != pathlib.Path("../" + name).read_bytes():
             sys.exit("gate: ERROR: wheel copy differs from root " + name)
 PYWHEELNOTICE
-  python3 -I - "$WHEELS" <<'PYWHEELNOTICE'
-import pathlib, sys, zipfile
-with zipfile.ZipFile(sys.argv[1]) as wheel:
-    for name in ('LICENSE-MIT', 'LICENSE-APACHE', 'NOTICE'):
-        if wheel.read('pyrmathenergybasic-' + name) != pathlib.Path('../' + name).read_bytes():
-            sys.exit('gate: ERROR: wheel copy differs from root ' + name)
-PYWHEELNOTICE
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEELS"
   mkdir -p target/wheel-run
