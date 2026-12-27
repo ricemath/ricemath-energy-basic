@@ -24,7 +24,7 @@ def tree(folder: Path) -> str:
             "cargo",
             "tree",
             "--workspace",
-            "--edges=normal",
+            "--edges=normal,no-proc-macro",
             "--prefix=none",
             "--locked",
             "--offline",
@@ -51,13 +51,12 @@ def packages(folder: Path) -> list[dict]:
 def compiled_crates() -> dict[tuple[str, str], tuple[str, Path]]:
     """Return (name, version) -> (licence, source folder) of each crate in a compiled package."""
     found = {}
-    locks = [
-        p for glob in ("Cargo.lock", "*/Cargo.lock", "*/*/Cargo.lock") for p in ROOT.glob(glob)
-    ]
+    locks = [p for g in ("Cargo.lock", "*/Cargo.lock", "*/*/Cargo.lock") for p in ROOT.glob(g)]
     for lock in sorted(locks):
         if not lock.with_name("Cargo.toml").is_file():
             continue
-        used = {tuple(line.split()[:2]) for line in tree(lock.parent).splitlines() if line.strip()}
+        lines = tree(lock.parent).splitlines()
+        used = {tuple(line.split()[:2]) for line in lines if line.strip()}
         for package in packages(lock.parent):
             key = (package["name"], package["version"])
             own = package["source"] is None or package["name"].startswith("ricemath")
