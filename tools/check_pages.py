@@ -13,18 +13,18 @@ import tempfile
 from pathlib import Path
 
 BASE = "https://github.com/ricemath/ricemath-energy-basic/blob/main/"
-UC = BASE + "docs/pages/under-construction.md#"
 LANGUAGES = (
     "**Languages:** [Rust](" + BASE + "README.md) | [Go](" + BASE + "go/README.md) | [Python]("
     + BASE + "python/README.md) | [JavaScript and TypeScript](" + BASE + "wasm/js/README.md) | [C]("
     + BASE + "docs/c-api.md) | [R](" + BASE
     + "r/README.md) | [Perl](" + BASE
     + "docs/perl.md) | [Java](" + BASE + "java/README.md) | [Ada]("
-    + BASE + "docs/ada.md) | [COBOL](" + BASE + "cobol/README.md) | [Kotlin (under construction)]("
-    + UC + "kotlin) | [Fortran](" + BASE + "fortran/README.md) | [MATLAB and Octave](" + BASE
+    + BASE + "docs/ada.md) | [COBOL](" + BASE + "cobol/README.md) | [Kotlin]("
+    + BASE + "kotlin/README.md) | [Fortran](" + BASE + "fortran/README.md) | [MATLAB and Octave]("
+    + BASE
     + "docs/matlab.md) | [C# and .NET](" + BASE + "csharp/README.md) | [Excel](" + BASE
-    + "docs/excel.md) | [PHP (under construction)](" + UC + "php) | [Swift (under construction)]("
-    + UC + "swift) | [Visual Basic (under construction)](" + UC + "vb)"
+    + "docs/excel.md) | [PHP](" + BASE + "php/README.md) | [Swift]("
+    + BASE + "swift/README.md) | [Visual Basic](" + BASE + "vb/README.md)"
 )
 FOOTER = (
     "---\n"
@@ -42,7 +42,7 @@ BANNED = (
 PAGES = (
     "README.md", "python/README.md", "wasm/js/README.md",
     "go/README.md", "fortran/README.md", "r/README.md", "java/README.md", "csharp/README.md",
-    "cobol/README.md",
+    "cobol/README.md", "kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md",
     "docs/guide/numbers-with-an-uncertainty.md",
 )
 STRICT = ("docs/c-api.md", "fortran/README.md", "go/README.md")  # all functions of functions.md
@@ -50,6 +50,8 @@ PAGE_GLOBS = ("docs/*.md", "docs/pages/*.md")
 PLAIN = "**In plain words:**"
 SPECIAL = ("functions.md", "under-construction.md")
 MULTI = re.MULTILINE
+PREP = "<!-- package: in preparation -->"
+LANG_PAGES = ("kotlin/README.md", "php/README.md", "swift/README.md", "vb/README.md")
 
 
 def norm(name: str) -> str:
@@ -152,7 +154,9 @@ def run(root: Path) -> list[str]:
             continue
         rel = path.relative_to(root).as_posix()
         faults = check_frame(text, path.name)
-        if path.name not in SPECIAL:
+        if rel in LANG_PAGES and PREP not in text and "### " not in text:
+            faults.append("no package line and no function text")
+        if path.name not in SPECIAL and PREP not in text:
             use = strict if rel in STRICT else names
             faults += check_documented(text, use, words)
         errors += [f"{rel}: {fault}" for fault in faults]
@@ -201,6 +205,16 @@ def self_test() -> int:
         "strict page leaves out a function that is not exported": (ok, "gamma_fn"),
         "strict page lists every function": (strict_ok, ""),
     }
+    prep = f"# K\n\n{LANGUAGES}\n\n{PREP}\nThe K package is in preparation.\n\n## Release notes\n\n"
+    prep += f"No release yet.\n\n{FOOTER}\n"
+    for label, page, want in (
+        ("page in preparation needs no functions", prep, ""),
+        ("language page with no package line", prep.replace(PREP, ""), "no package"),
+    ):
+        errors = [e for e in one_case(page, "kotlin/README.md") if e.startswith("kotlin/")]
+        passed = any(want in e for e in errors) if want else not errors
+        print(("ok   " if passed else "FAIL ") + label + ("" if passed else f": {errors}"))
+        bad += not passed
     for label, (page, want) in strict.items():
         errors = [e for e in one_case(page, "go/README.md") if e.startswith("go/README.md")]
         passed = any(want in e for e in errors) if want else not errors
