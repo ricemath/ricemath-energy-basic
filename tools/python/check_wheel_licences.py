@@ -12,10 +12,12 @@ LICENCES = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
 
 
 def normalized(data: bytes) -> bytes:
+    """Normalize common line endings for licence comparison."""
     return data.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
 
 
 def wheel_problem(wheel_path: pathlib.Path, expected: dict[str, bytes]) -> str | None:
+    """Return a description when a wheel licence is absent or differs."""
     try:
         with zipfile.ZipFile(wheel_path) as wheel:
             names = wheel.namelist()
