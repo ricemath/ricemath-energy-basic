@@ -56,6 +56,10 @@ done
 cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
 cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
 
+step "third-party licence notices are current"
+python3 -I tools/third_party_notices.py --check
+python3 -I tools/check_notice_copies.py
+
 step "shared number crate: vendor copy matches SNAPSHOT"
 python3 -I tools/check_core_snapshot.py
 python3 -I tools/check_core_snapshot.py --self-test
@@ -595,7 +599,7 @@ if command -v maturin >/dev/null 2>&1; then
   rm -rf target/wheels target/wheel-venv target/wheel-run
   mkdir -p python/pyrmathenergybasic/_lib target/wheels
   cp target/release/libricemath_energy_basic_capi.so python/pyrmathenergybasic/_lib/
-  cp LICENSE-MIT LICENSE-APACHE python/
+  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
   (cd python && maturin build --release --offline --locked -q -o ../target/wheels)
   [ "$(find target/wheels -name '*.whl' | wc -l)" = 1 ] || fail "expected exactly one wheel in target/wheels"
   WHEELS=$(find target/wheels -name 'pyrmathenergybasic-0.1.2-*abi3*.whl')
@@ -603,6 +607,21 @@ if command -v maturin >/dev/null 2>&1; then
   case "$WHEELS" in *-any.whl) fail "the wheel must be platform specific, not -any" ;; esac
   python3 -I -m zipfile -l "$WHEELS" | grep -q 'pyrmathenergybasic/_lib/' || fail "the wheel does not hold pyrmathenergybasic/_lib/"
   python3 -I -m zipfile -l "$WHEELS" | grep -q 'pyrmathenergybasic/_native_pyo3' || fail "the wheel does not hold the pyo3 module"
+  python3 -I - "$WHEELS" <<'PYWHEELNOTICE'
+import pathlib
+import sys
+import zipfile
+
+with zipfile.ZipFile(sys.argv[1]) as wheel:
+    for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+        # maturin stores license-files under <dist-info>/licenses/ in the wheel.
+        matches = [m for m in wheel.namelist() if m.endswith(".dist-info/licenses/" + name)]
+        if len(matches) != 1:
+            sys.exit("gate: ERROR: the wheel must hold exactly one licenses/" + name)
+        packaged = wheel.read(matches[0])
+        if packaged != pathlib.Path(name).read_bytes():
+            sys.exit("gate: ERROR: wheel copy differs from root " + name)
+PYWHEELNOTICE
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEELS"
   mkdir -p target/wheel-run
@@ -638,7 +657,7 @@ for suffix in (".so", ".dylib", ".dll", ".a", ".lib", ".pyd"):
     bad = [name for name in names if name.endswith(suffix)]
     if bad:
         sys.exit("gate: ERROR: the source package holds a built file: " + bad[0])
-for needed in ("LICENSE-MIT", "LICENSE-APACHE", "Cargo.lock", "python/pyo3/Cargo.lock",
+for needed in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "Cargo.lock", "python/pyo3/Cargo.lock",
                "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs", "capi/src/lib.rs", "src/lib.rs"):
     if needed not in names:
         sys.exit("gate: ERROR: the source package lacks " + needed)

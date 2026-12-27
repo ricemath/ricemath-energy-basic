@@ -64,7 +64,7 @@ jobs:
           mkdir -p target/python "python/$LIB_PYTHON_PACKAGE/_lib"
           cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > target/python/fixture_results.tsv
           cp target/capi/release/lib*.so "python/$LIB_PYTHON_PACKAGE/_lib/"
-          cp LICENSE-MIT LICENSE-APACHE python/
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           cd python
           "$py/python" -m maturin build --release --locked --out ../wheelhouse
           cd ..
@@ -101,7 +101,7 @@ jobs:
           mkdir -p target/python "python/$LIB_PYTHON_PACKAGE/_lib"
           cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > target/python/fixture_results.tsv
           find target/capi/release -maxdepth 1 \( -name 'lib*.so' -o -name 'lib*.dylib' -o -name '*.dll' \) -exec cp {} "python/$LIB_PYTHON_PACKAGE/_lib/" \;
-          cp LICENSE-MIT LICENSE-APACHE python/
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           cd python
           python -m maturin build --release --locked --out ../wheelhouse
       - name: Test the wheel with the fixture replay
@@ -176,8 +176,19 @@ jobs:
           mkdir -p target/python "python/$LIB_PYTHON_PACKAGE/_lib"
           cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > target/python/fixture_results.tsv
           find target/capi/release -maxdepth 1 \( -name 'lib*.so' -o -name 'lib*.dylib' -o -name '*.dll' \) -exec cp {} "python/$LIB_PYTHON_PACKAGE/_lib/" \;
-          cp LICENSE-MIT LICENSE-APACHE python/
+          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
           (cd python && python -m maturin build --release --locked --no-default-features --features free-threaded -i python --out ../wheelhouse)
+          python - <<'PYWHEELNOTICE'
+          import pathlib
+          import sys
+          import zipfile
+          wheel_path = next(pathlib.Path("wheelhouse").glob("*.whl"))
+          with zipfile.ZipFile(wheel_path) as wheel:
+              for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
+                  matches = [m for m in wheel.namelist() if m.endswith(".dist-info/licenses/" + name)]
+                  if len(matches) != 1 or wheel.read(matches[0]) != pathlib.Path("python", name).read_bytes():
+                      sys.exit("wheel copy differs from python/" + name)
+          PYWHEELNOTICE
       - name: Test the wheel with the replay and four threads
         shell: bash
         env:
