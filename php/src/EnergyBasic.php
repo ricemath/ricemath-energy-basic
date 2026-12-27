@@ -19,10 +19,7 @@ final class EnergyBasic
         $cIntercept = $ffi->new('double');
         $cSlope = $ffi->new('double');
         $cRSquared = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_degree_day_regression($cTMean, count($tMean), $cEnergy, count($energy), $base, $kind, \FFI::addr($cIntercept), \FFI::addr($cSlope), \FFI::addr($cRSquared), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_degree_day_regression($cTMean, count($tMean), $cEnergy, count($energy), $base, $kind, \FFI::addr($cIntercept), \FFI::addr($cSlope), \FFI::addr($cRSquared), \FFI::addr($detail));
         Native::check($status, $detail);
         return new DegreeDayRegressionResult($cIntercept->cdata, $cSlope->cdata, $cRSquared->cdata);
     }
@@ -36,10 +33,7 @@ final class EnergyBasic
         $cIntercept = $ffi->new('float');
         $cSlope = $ffi->new('float');
         $cRSquared = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_degree_day_regression_f32($cTMean, count($tMean), $cEnergy, count($energy), $base, $kind, \FFI::addr($cIntercept), \FFI::addr($cSlope), \FFI::addr($cRSquared), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_degree_day_regression_f32($cTMean, count($tMean), $cEnergy, count($energy), $base, $kind, \FFI::addr($cIntercept), \FFI::addr($cSlope), \FFI::addr($cRSquared), \FFI::addr($detail));
         Native::check($status, $detail);
         return new DegreeDayRegressionResult($cIntercept->cdata, $cSlope->cdata, $cRSquared->cdata);
     }
@@ -54,10 +48,7 @@ final class EnergyBasic
         $cIntercept = $ffi->new('double');
         $cSlope = $ffi->new('double');
         $cRSquared = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_variable_base_fit($cTMean, count($tMean), $cEnergy, count($energy), $kind, $baseLo, $baseHi, $steps, \FFI::addr($cBaseOut), \FFI::addr($cIntercept), \FFI::addr($cSlope), \FFI::addr($cRSquared), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_variable_base_fit($cTMean, count($tMean), $cEnergy, count($energy), $kind, $baseLo, $baseHi, $steps, \FFI::addr($cBaseOut), \FFI::addr($cIntercept), \FFI::addr($cSlope), \FFI::addr($cRSquared), \FFI::addr($detail));
         Native::check($status, $detail);
         return new VariableBaseFitResult($cBaseOut->cdata, $cIntercept->cdata, $cSlope->cdata, $cRSquared->cdata);
     }
@@ -72,10 +63,7 @@ final class EnergyBasic
         $cIntercept = $ffi->new('float');
         $cSlope = $ffi->new('float');
         $cRSquared = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_variable_base_fit_f32($cTMean, count($tMean), $cEnergy, count($energy), $kind, $baseLo, $baseHi, $steps, \FFI::addr($cBaseOut), \FFI::addr($cIntercept), \FFI::addr($cSlope), \FFI::addr($cRSquared), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_variable_base_fit_f32($cTMean, count($tMean), $cEnergy, count($energy), $kind, $baseLo, $baseHi, $steps, \FFI::addr($cBaseOut), \FFI::addr($cIntercept), \FFI::addr($cSlope), \FFI::addr($cRSquared), \FFI::addr($detail));
         Native::check($status, $detail);
         return new VariableBaseFitResult($cBaseOut->cdata, $cIntercept->cdata, $cSlope->cdata, $cRSquared->cdata);
     }
@@ -87,10 +75,7 @@ final class EnergyBasic
         $cTimes = Native::input($ffi, 'double', $times, 0);
         $cConc = Native::input($ffi, 'double', $conc, 0);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_ach_from_decay_series($cTimes, count($times), $cConc, count($conc), $cOut, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_ach_from_decay_series($cTimes, count($times), $cConc, count($conc), $cOut, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -102,10 +87,7 @@ final class EnergyBasic
         $cTimes = Native::input($ffi, 'float', $times, 0);
         $cConc = Native::input($ffi, 'float', $conc, 0);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_ach_from_decay_series_f32($cTimes, count($times), $cConc, count($conc), $cOut, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_ach_from_decay_series_f32($cTimes, count($times), $cConc, count($conc), $cOut, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -116,10 +98,7 @@ final class EnergyBasic
         $detail = Native::detail($ffi);
         $cMonths = Native::input($ffi, 'double', $months, 0);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_degree_days_hitchin_months($cMonths, intdiv(count($months), 2), $base, $k, $kind, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_degree_days_hitchin_months($cMonths, intdiv(count($months), 2), $base, $k, $kind, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -130,10 +109,7 @@ final class EnergyBasic
         $detail = Native::detail($ffi);
         $cMonths = Native::input($ffi, 'float', $months, 0);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_degree_days_hitchin_months_f32($cMonths, intdiv(count($months), 2), $base, $k, $kind, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_degree_days_hitchin_months_f32($cMonths, intdiv(count($months), 2), $base, $k, $kind, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -145,7 +121,7 @@ final class EnergyBasic
         $cNet = $net->toNative($ffi, 'rm_energybasic_two_node');
         $sizeOut = max(count($out), 2);
         $cOut = Native::buffer($ffi, 'double', $out, $sizeOut);
-        $status = false;
+        $status = 0;
         try {
             $status = $ffi->rm_energybasic_two_node_steady(\FFI::addr($cNet), $tOut, $qAir, $qMass, $cOut, \FFI::addr($detail));
         } finally {
@@ -162,7 +138,7 @@ final class EnergyBasic
         $cNet = $net->toNative($ffi, 'rm_energybasic_two_node_f32');
         $sizeOut = max(count($out), 2);
         $cOut = Native::buffer($ffi, 'float', $out, $sizeOut);
-        $status = false;
+        $status = 0;
         try {
             $status = $ffi->rm_energybasic_two_node_steady_f32(\FFI::addr($cNet), $tOut, $qAir, $qMass, $cOut, \FFI::addr($detail));
         } finally {
@@ -179,7 +155,7 @@ final class EnergyBasic
         $cNet = $net->toNative($ffi, 'rm_energybasic_two_node');
         $sizeOut = max(count($out), 2);
         $cOut = Native::buffer($ffi, 'double', $out, $sizeOut);
-        $status = false;
+        $status = 0;
         try {
             $status = $ffi->rm_energybasic_two_node_time_constants(\FFI::addr($cNet), $cOut, \FFI::addr($detail));
         } finally {
@@ -196,7 +172,7 @@ final class EnergyBasic
         $cNet = $net->toNative($ffi, 'rm_energybasic_two_node_f32');
         $sizeOut = max(count($out), 2);
         $cOut = Native::buffer($ffi, 'float', $out, $sizeOut);
-        $status = false;
+        $status = 0;
         try {
             $status = $ffi->rm_energybasic_two_node_time_constants_f32(\FFI::addr($cNet), $cOut, \FFI::addr($detail));
         } finally {
@@ -214,7 +190,7 @@ final class EnergyBasic
         $cState = Native::input($ffi, 'double', $state, 2);
         $sizeOut = max(count($out), 2);
         $cOut = Native::buffer($ffi, 'double', $out, $sizeOut);
-        $status = false;
+        $status = 0;
         try {
             $status = $ffi->rm_energybasic_two_node_step(\FFI::addr($cNet), $dt, $cState, $tOut, $qAir, $qMass, $cOut, \FFI::addr($detail));
         } finally {
@@ -232,7 +208,7 @@ final class EnergyBasic
         $cState = Native::input($ffi, 'float', $state, 2);
         $sizeOut = max(count($out), 2);
         $cOut = Native::buffer($ffi, 'float', $out, $sizeOut);
-        $status = false;
+        $status = 0;
         try {
             $status = $ffi->rm_energybasic_two_node_step_f32(\FFI::addr($cNet), $dt, $cState, $tOut, $qAir, $qMass, $cOut, \FFI::addr($detail));
         } finally {
@@ -249,10 +225,7 @@ final class EnergyBasic
         $cDp = Native::input($ffi, 'double', $dp, 0);
         $cQ = Native::input($ffi, 'double', $q, 0);
         $cOut = $ffi->new('rm_energybasic_fit_result');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_power_law_fit($cDp, count($dp), $cQ, count($q), \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_power_law_fit($cDp, count($dp), $cQ, count($q), \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return FitResult::fromNative($cOut);
     }
@@ -264,10 +237,7 @@ final class EnergyBasic
         $cDp = Native::input($ffi, 'float', $dp, 0);
         $cQ = Native::input($ffi, 'float', $q, 0);
         $cOut = $ffi->new('rm_energybasic_fit_result_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_power_law_fit_f32($cDp, count($dp), $cQ, count($q), \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_power_law_fit_f32($cDp, count($dp), $cQ, count($q), \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return FitResult::fromNative($cOut);
     }
@@ -278,10 +248,7 @@ final class EnergyBasic
         $detail = Native::detail($ffi);
         $cTemps = Native::input($ffi, 'double', $temps, 0);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_hourly($cTemps, count($temps), $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_hourly($cTemps, count($temps), $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -292,10 +259,7 @@ final class EnergyBasic
         $detail = Native::detail($ffi);
         $cTemps = Native::input($ffi, 'float', $temps, 0);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_hourly_f32($cTemps, count($temps), $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_hourly_f32($cTemps, count($temps), $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -306,10 +270,7 @@ final class EnergyBasic
         $detail = Native::detail($ffi);
         $cTemps = Native::input($ffi, 'double', $temps, 0);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_hourly($cTemps, count($temps), $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_hourly($cTemps, count($temps), $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -320,10 +281,7 @@ final class EnergyBasic
         $detail = Native::detail($ffi);
         $cTemps = Native::input($ffi, 'float', $temps, 0);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_hourly_f32($cTemps, count($temps), $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_hourly_f32($cTemps, count($temps), $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -334,10 +292,7 @@ final class EnergyBasic
         $detail = Native::detail($ffi);
         $cDays = Native::input($ffi, 'double', $days, 0);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_degree_day_sum($cDays, intdiv(count($days), 2), $base, $kind, $method, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_degree_day_sum($cDays, intdiv(count($days), 2), $base, $kind, $method, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -348,10 +303,7 @@ final class EnergyBasic
         $detail = Native::detail($ffi);
         $cDays = Native::input($ffi, 'float', $days, 0);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_degree_day_sum_f32($cDays, intdiv(count($days), 2), $base, $kind, $method, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_degree_day_sum_f32($cDays, intdiv(count($days), 2), $base, $kind, $method, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -361,10 +313,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_mean($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_mean($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -374,10 +323,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_mean_f32($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_mean_f32($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -387,10 +333,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_mean($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_mean($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -400,10 +343,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_mean_f32($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_mean_f32($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -413,10 +353,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_met_office($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_met_office($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -426,10 +363,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_met_office_f32($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_met_office_f32($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -439,10 +373,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_met_office($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_met_office($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -452,10 +383,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_met_office_f32($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_met_office_f32($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -465,10 +393,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_single_sine($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_single_sine($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -478,10 +403,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_single_sine_f32($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_single_sine_f32($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -491,10 +413,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_single_sine($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_single_sine($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -504,10 +423,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_single_sine_f32($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_single_sine_f32($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -517,10 +433,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_double_sine($tMin, $tMax, $tMinNext, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_double_sine($tMin, $tMax, $tMinNext, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -530,10 +443,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_double_sine_f32($tMin, $tMax, $tMinNext, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_double_sine_f32($tMin, $tMax, $tMinNext, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -543,10 +453,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_double_sine($tMin, $tMax, $tMinNext, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_double_sine($tMin, $tMax, $tMinNext, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -556,10 +463,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_double_sine_f32($tMin, $tMax, $tMinNext, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_double_sine_f32($tMin, $tMax, $tMinNext, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -569,10 +473,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_single_sine_horizontal($tMin, $tMax, $base, $upper, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_single_sine_horizontal($tMin, $tMax, $base, $upper, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -582,10 +483,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_single_sine_horizontal_f32($tMin, $tMax, $base, $upper, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_single_sine_horizontal_f32($tMin, $tMax, $base, $upper, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -595,10 +493,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_single_sine_vertical($tMin, $tMax, $base, $upper, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_single_sine_vertical($tMin, $tMax, $base, $upper, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -608,10 +503,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_single_sine_vertical_f32($tMin, $tMax, $base, $upper, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_single_sine_vertical_f32($tMin, $tMax, $base, $upper, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -621,10 +513,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_double_sine_horizontal($tMin, $tMax, $tMinNext, $base, $upper, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_double_sine_horizontal($tMin, $tMax, $tMinNext, $base, $upper, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -634,10 +523,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_double_sine_horizontal_f32($tMin, $tMax, $tMinNext, $base, $upper, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_double_sine_horizontal_f32($tMin, $tMax, $tMinNext, $base, $upper, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -647,10 +533,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_double_sine_vertical($tMin, $tMax, $tMinNext, $base, $upper, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_double_sine_vertical($tMin, $tMax, $tMinNext, $base, $upper, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -660,10 +543,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_double_sine_vertical_f32($tMin, $tMax, $tMinNext, $base, $upper, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_double_sine_vertical_f32($tMin, $tMax, $tMinNext, $base, $upper, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -673,10 +553,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_monthly_erbs($tMean, $sigma, $base, $days, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_monthly_erbs($tMean, $sigma, $base, $days, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -686,10 +563,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_monthly_erbs_f32($tMean, $sigma, $base, $days, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_monthly_erbs_f32($tMean, $sigma, $base, $days, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -699,10 +573,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_monthly_erbs($tMean, $sigma, $base, $days, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_monthly_erbs($tMean, $sigma, $base, $days, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -712,10 +583,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_monthly_erbs_f32($tMean, $sigma, $base, $days, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_monthly_erbs_f32($tMean, $sigma, $base, $days, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -725,10 +593,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_balance_point($tSet, $gains, $ua, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_balance_point($tSet, $gains, $ua, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -738,10 +603,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_balance_point_f32($tSet, $gains, $ua, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_balance_point_f32($tSet, $gains, $ua, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -751,10 +613,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_degree_day_energy($ua, $degreeDays, $efficiency, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_degree_day_energy($ua, $degreeDays, $efficiency, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -764,10 +623,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_degree_day_energy_f32($ua, $degreeDays, $efficiency, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_degree_day_energy_f32($ua, $degreeDays, $efficiency, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -777,10 +633,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_ua_from_energy($energy, $degreeDays, $efficiency, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_ua_from_energy($energy, $degreeDays, $efficiency, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -790,10 +643,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_ua_from_energy_f32($energy, $degreeDays, $efficiency, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_ua_from_energy_f32($energy, $degreeDays, $efficiency, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -803,10 +653,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_rc1_time_constant($r, $c, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_rc1_time_constant($r, $c, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -816,10 +663,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_rc1_time_constant_f32($r, $c, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_rc1_time_constant_f32($r, $c, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -829,10 +673,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_rc1_steady($r, $tOut, $q, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_rc1_steady($r, $tOut, $q, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -842,10 +683,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_rc1_steady_f32($r, $tOut, $q, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_rc1_steady_f32($r, $tOut, $q, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -855,10 +693,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_rc1_step($r, $c, $dt, $t0, $tOut, $q, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_rc1_step($r, $c, $dt, $t0, $tOut, $q, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -868,10 +703,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_rc1_step_f32($r, $c, $dt, $t0, $tOut, $q, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_rc1_step_f32($r, $c, $dt, $t0, $tOut, $q, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -881,10 +713,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_rc1_heat_for_setpoint($r, $c, $dt, $t0, $tOut, $tSet, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_rc1_heat_for_setpoint($r, $c, $dt, $t0, $tOut, $tSet, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -894,10 +723,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_rc1_heat_for_setpoint_f32($r, $c, $dt, $t0, $tOut, $tSet, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_rc1_heat_for_setpoint_f32($r, $c, $dt, $t0, $tOut, $tSet, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -907,10 +733,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_sherman_grimsrud_flow($ela, $dt, $wind, $cStack, $cWind, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_sherman_grimsrud_flow($ela, $dt, $wind, $cStack, $cWind, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -920,10 +743,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_sherman_grimsrud_flow_f32($ela, $dt, $wind, $cStack, $cWind, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_sherman_grimsrud_flow_f32($ela, $dt, $wind, $cStack, $cWind, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -933,10 +753,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_enhanced_flow($c, $n, $dt, $wind, $cStack, $cWind, $shelter, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_enhanced_flow($c, $n, $dt, $wind, $cStack, $cWind, $shelter, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -946,10 +763,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_enhanced_flow_f32($c, $n, $dt, $wind, $cStack, $cWind, $shelter, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_enhanced_flow_f32($c, $n, $dt, $wind, $cStack, $cWind, $shelter, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -959,10 +773,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_air_changes_per_hour($flow, $volume, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_air_changes_per_hour($flow, $volume, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -972,10 +783,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_air_changes_per_hour_f32($flow, $volume, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_air_changes_per_hour_f32($flow, $volume, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -985,10 +793,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_stack_pressure($rhoOut, $g, $height, $tIn, $tOut, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_stack_pressure($rhoOut, $g, $height, $tIn, $tOut, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -998,10 +803,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_stack_pressure_f32($rhoOut, $g, $height, $tIn, $tOut, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_stack_pressure_f32($rhoOut, $g, $height, $tIn, $tOut, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1011,10 +813,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_wind_pressure($rho, $cp, $speed, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_wind_pressure($rho, $cp, $speed, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1024,10 +823,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_wind_pressure_f32($rho, $cp, $speed, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_wind_pressure_f32($rho, $cp, $speed, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1037,10 +833,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_power_law_flow($c, $n, $dp, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_power_law_flow($c, $n, $dp, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1050,10 +843,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_power_law_flow_f32($c, $n, $dp, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_power_law_flow_f32($c, $n, $dp, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1063,10 +853,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_leakage_area($c, $n, $dpRef, $rho, $cd, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_leakage_area($c, $n, $dpRef, $rho, $cd, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1076,10 +863,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_leakage_area_f32($c, $n, $dpRef, $rho, $cd, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_leakage_area_f32($c, $n, $dpRef, $rho, $cd, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1089,10 +873,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_superpose_flows($qStack, $qWind, $n, $b, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_superpose_flows($qStack, $qWind, $n, $b, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1102,10 +883,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_superpose_flows_f32($qStack, $qWind, $n, $b, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_superpose_flows_f32($qStack, $qWind, $n, $b, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1115,10 +893,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_single_triangle($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_single_triangle($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1128,10 +903,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_single_triangle_f32($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_single_triangle_f32($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1141,10 +913,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_double_triangle($tMin, $tMax, $tMinNext, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_double_triangle($tMin, $tMax, $tMinNext, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1154,10 +923,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_double_triangle_f32($tMin, $tMax, $tMinNext, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_double_triangle_f32($tMin, $tMax, $tMinNext, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1167,10 +933,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_single_triangle($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_single_triangle($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1180,10 +943,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_single_triangle_f32($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_single_triangle_f32($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1193,10 +953,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_double_triangle($tMin, $tMax, $tMinNext, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_double_triangle($tMin, $tMax, $tMinNext, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1206,10 +963,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_double_triangle_f32($tMin, $tMax, $tMinNext, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_double_triangle_f32($tMin, $tMax, $tMinNext, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1219,10 +973,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_ach_from_decay($c0, $c1, $cOut, $dt, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_ach_from_decay($c0, $c1, $cOut, $dt, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1232,10 +983,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_ach_from_decay_f32($c0, $c1, $cOut, $dt, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_ach_from_decay_f32($c0, $c1, $cOut, $dt, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1245,10 +993,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_ach_from_constant_injection($rate, $conc, $cOut, $volume, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_ach_from_constant_injection($rate, $conc, $cOut, $volume, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1258,10 +1003,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_ach_from_constant_injection_f32($rate, $conc, $cOut, $volume, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_ach_from_constant_injection_f32($rate, $conc, $cOut, $volume, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1271,10 +1013,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_monthly_hitchin($tMean, $base, $k, $days, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_monthly_hitchin($tMean, $base, $k, $days, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1284,10 +1023,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_monthly_hitchin_f32($tMean, $base, $k, $days, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_monthly_hitchin_f32($tMean, $base, $k, $days, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1297,10 +1033,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_monthly_hitchin($tMean, $base, $k, $days, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_monthly_hitchin($tMean, $base, $k, $days, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1310,10 +1043,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_monthly_hitchin_f32($tMean, $base, $k, $days, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_monthly_hitchin_f32($tMean, $base, $k, $days, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1325,10 +1055,7 @@ final class EnergyBasic
         $cBuilding = $building->toNative($ffi, 'rm_energybasic_five_r_one_c');
         $cInput = $input->toNative($ffi, 'rm_energybasic_five_r_one_c_input');
         $cOut = $ffi->new('rm_energybasic_five_r_one_c_state');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_iso13790_5r1c_step_cn(\FFI::addr($cBuilding), $dt, $mass, \FFI::addr($cInput), \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_iso13790_5r1c_step_cn(\FFI::addr($cBuilding), $dt, $mass, \FFI::addr($cInput), \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return FiveROneCState::fromNative($cOut);
     }
@@ -1340,10 +1067,7 @@ final class EnergyBasic
         $cBuilding = $building->toNative($ffi, 'rm_energybasic_five_r_one_c_f32');
         $cInput = $input->toNative($ffi, 'rm_energybasic_five_r_one_c_input_f32');
         $cOut = $ffi->new('rm_energybasic_five_r_one_c_state_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_iso13790_5r1c_step_cn_f32(\FFI::addr($cBuilding), $dt, $mass, \FFI::addr($cInput), \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_iso13790_5r1c_step_cn_f32(\FFI::addr($cBuilding), $dt, $mass, \FFI::addr($cInput), \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return FiveROneCState::fromNative($cOut);
     }
@@ -1355,10 +1079,7 @@ final class EnergyBasic
         $cBuilding = $building->toNative($ffi, 'rm_energybasic_five_r_one_c');
         $cInput = $input->toNative($ffi, 'rm_energybasic_five_r_one_c_input');
         $cOut = $ffi->new('rm_energybasic_five_r_one_c_state');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_iso13790_5r1c_step_exact(\FFI::addr($cBuilding), $dt, $mass, \FFI::addr($cInput), \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_iso13790_5r1c_step_exact(\FFI::addr($cBuilding), $dt, $mass, \FFI::addr($cInput), \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return FiveROneCState::fromNative($cOut);
     }
@@ -1370,10 +1091,7 @@ final class EnergyBasic
         $cBuilding = $building->toNative($ffi, 'rm_energybasic_five_r_one_c_f32');
         $cInput = $input->toNative($ffi, 'rm_energybasic_five_r_one_c_input_f32');
         $cOut = $ffi->new('rm_energybasic_five_r_one_c_state_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_iso13790_5r1c_step_exact_f32(\FFI::addr($cBuilding), $dt, $mass, \FFI::addr($cInput), \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_iso13790_5r1c_step_exact_f32(\FFI::addr($cBuilding), $dt, $mass, \FFI::addr($cInput), \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return FiveROneCState::fromNative($cOut);
     }
@@ -1385,10 +1103,7 @@ final class EnergyBasic
         $cBuilding = $building->toNative($ffi, 'rm_energybasic_five_r_one_c');
         $cInput = $input->toNative($ffi, 'rm_energybasic_five_r_one_c_input');
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_iso13790_5r1c_demand_cn(\FFI::addr($cBuilding), $dt, $mass, \FFI::addr($cInput), $setAir, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_iso13790_5r1c_demand_cn(\FFI::addr($cBuilding), $dt, $mass, \FFI::addr($cInput), $setAir, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1400,10 +1115,7 @@ final class EnergyBasic
         $cBuilding = $building->toNative($ffi, 'rm_energybasic_five_r_one_c_f32');
         $cInput = $input->toNative($ffi, 'rm_energybasic_five_r_one_c_input_f32');
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_iso13790_5r1c_demand_cn_f32(\FFI::addr($cBuilding), $dt, $mass, \FFI::addr($cInput), $setAir, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_iso13790_5r1c_demand_cn_f32(\FFI::addr($cBuilding), $dt, $mass, \FFI::addr($cInput), $setAir, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1415,10 +1127,7 @@ final class EnergyBasic
         $cMeanTemperatures = Native::input($ffi, 'double', $meanTemperatures, 0);
         $cDailySigmas = Native::input($ffi, 'double', $dailySigmas, 0);
         $cOut = $ffi->new('rm_energybasic_heating_year');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_heating_energy_year($cMeanTemperatures, count($meanTemperatures), $cDailySigmas, count($dailySigmas), $leapYear, $tSet, $gains, $ua, $efficiency, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_heating_energy_year($cMeanTemperatures, count($meanTemperatures), $cDailySigmas, count($dailySigmas), $leapYear, $tSet, $gains, $ua, $efficiency, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return HeatingYear::fromNative($cOut);
     }
@@ -1430,10 +1139,7 @@ final class EnergyBasic
         $cMeanTemperatures = Native::input($ffi, 'float', $meanTemperatures, 0);
         $cDailySigmas = Native::input($ffi, 'float', $dailySigmas, 0);
         $cOut = $ffi->new('rm_energybasic_heating_year_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_heating_energy_year_f32($cMeanTemperatures, count($meanTemperatures), $cDailySigmas, count($dailySigmas), $leapYear, $tSet, $gains, $ua, $efficiency, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_heating_energy_year_f32($cMeanTemperatures, count($meanTemperatures), $cDailySigmas, count($dailySigmas), $leapYear, $tSet, $gains, $ua, $efficiency, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return HeatingYear::fromNative($cOut);
     }
@@ -1443,10 +1149,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('rm_energybasic_heating_degree_days');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_heating_energy_from_degree_days($degreeDaysYear, $ua, $efficiency, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_heating_energy_from_degree_days($degreeDaysYear, $ua, $efficiency, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return HeatingDegreeDays::fromNative($cOut);
     }
@@ -1456,10 +1159,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('rm_energybasic_heating_degree_days_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_heating_energy_from_degree_days_f32($degreeDaysYear, $ua, $efficiency, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_heating_energy_from_degree_days_f32($degreeDaysYear, $ua, $efficiency, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return HeatingDegreeDays::fromNative($cOut);
     }
@@ -1470,7 +1170,7 @@ final class EnergyBasic
         $detail = Native::detail($ffi);
         $sizeOut = max(count($out), 3);
         $cOut = Native::buffer($ffi, 'double', $out, $sizeOut);
-        $status = false;
+        $status = 0;
         try {
             $status = $ffi->rm_energybasic_iso13790_gain_split($phiInt, $phiSol, $airFraction, $aM, $aT, $hW, $hSurface, $cOut, \FFI::addr($detail));
         } finally {
@@ -1486,7 +1186,7 @@ final class EnergyBasic
         $detail = Native::detail($ffi);
         $sizeOut = max(count($out), 3);
         $cOut = Native::buffer($ffi, 'float', $out, $sizeOut);
-        $status = false;
+        $status = 0;
         try {
             $status = $ffi->rm_energybasic_iso13790_gain_split_f32($phiInt, $phiSol, $airFraction, $aM, $aT, $hW, $hSurface, $cOut, \FFI::addr($detail));
         } finally {
@@ -1507,7 +1207,7 @@ final class EnergyBasic
         $cHeat = Native::input($ffi, 'double', $heat, $n);
         $sizeOut = max(count($out), $n);
         $cOut = Native::buffer($ffi, 'double', $out, $sizeOut);
-        $status = false;
+        $status = 0;
         try {
             $status = $ffi->rm_energybasic_rc_network_steady($n, $cCapacitance, $cGOut, $cG, $tOut, $cHeat, $cOut, \FFI::addr($detail));
         } finally {
@@ -1528,7 +1228,7 @@ final class EnergyBasic
         $cHeat = Native::input($ffi, 'float', $heat, $n);
         $sizeOut = max(count($out), $n);
         $cOut = Native::buffer($ffi, 'float', $out, $sizeOut);
-        $status = false;
+        $status = 0;
         try {
             $status = $ffi->rm_energybasic_rc_network_steady_f32($n, $cCapacitance, $cGOut, $cG, $tOut, $cHeat, $cOut, \FFI::addr($detail));
         } finally {
@@ -1548,7 +1248,7 @@ final class EnergyBasic
         $cG = Native::input($ffi, 'double', $g, $n * $n);
         $sizeOut = max(count($out), $n);
         $cOut = Native::buffer($ffi, 'double', $out, $sizeOut);
-        $status = false;
+        $status = 0;
         try {
             $status = $ffi->rm_energybasic_rc_network_time_constants($n, $cCapacitance, $cGOut, $cG, $cOut, \FFI::addr($detail));
         } finally {
@@ -1568,7 +1268,7 @@ final class EnergyBasic
         $cG = Native::input($ffi, 'float', $g, $n * $n);
         $sizeOut = max(count($out), $n);
         $cOut = Native::buffer($ffi, 'float', $out, $sizeOut);
-        $status = false;
+        $status = 0;
         try {
             $status = $ffi->rm_energybasic_rc_network_time_constants_f32($n, $cCapacitance, $cGOut, $cG, $cOut, \FFI::addr($detail));
         } finally {
@@ -1590,7 +1290,7 @@ final class EnergyBasic
         $cHeat = Native::input($ffi, 'double', $heat, $n);
         $sizeOut = max(count($out), $n);
         $cOut = Native::buffer($ffi, 'double', $out, $sizeOut);
-        $status = false;
+        $status = 0;
         try {
             $status = $ffi->rm_energybasic_rc_network_step_exact($n, $cCapacitance, $cGOut, $cG, $dt, $cState, $tOut, $cHeat, $cOut, \FFI::addr($detail));
         } finally {
@@ -1612,7 +1312,7 @@ final class EnergyBasic
         $cHeat = Native::input($ffi, 'float', $heat, $n);
         $sizeOut = max(count($out), $n);
         $cOut = Native::buffer($ffi, 'float', $out, $sizeOut);
-        $status = false;
+        $status = 0;
         try {
             $status = $ffi->rm_energybasic_rc_network_step_exact_f32($n, $cCapacitance, $cGOut, $cG, $dt, $cState, $tOut, $cHeat, $cOut, \FFI::addr($detail));
         } finally {
@@ -1634,7 +1334,7 @@ final class EnergyBasic
         $cHeat = Native::input($ffi, 'double', $heat, $n);
         $sizeOut = max(count($out), $n);
         $cOut = Native::buffer($ffi, 'double', $out, $sizeOut);
-        $status = false;
+        $status = 0;
         try {
             $status = $ffi->rm_energybasic_rc_network_step_cn($n, $cCapacitance, $cGOut, $cG, $dt, $cState, $tOut, $cHeat, $cOut, \FFI::addr($detail));
         } finally {
@@ -1656,7 +1356,7 @@ final class EnergyBasic
         $cHeat = Native::input($ffi, 'float', $heat, $n);
         $sizeOut = max(count($out), $n);
         $cOut = Native::buffer($ffi, 'float', $out, $sizeOut);
-        $status = false;
+        $status = 0;
         try {
             $status = $ffi->rm_energybasic_rc_network_step_cn_f32($n, $cCapacitance, $cGOut, $cG, $dt, $cState, $tOut, $cHeat, $cOut, \FFI::addr($detail));
         } finally {
@@ -1671,10 +1371,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_wind_speed_power_law($speedRef, $zRef, $z, $alpha, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_wind_speed_power_law($speedRef, $zRef, $z, $alpha, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1684,10 +1381,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_wind_speed_power_law_f32($speedRef, $zRef, $z, $alpha, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_wind_speed_power_law_f32($speedRef, $zRef, $z, $alpha, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1697,10 +1391,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_wind_speed_log_law($speedRef, $zRef, $z, $z0, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_wind_speed_log_law($speedRef, $zRef, $z, $z0, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1710,10 +1401,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_wind_speed_log_law_f32($speedRef, $zRef, $z, $z0, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_wind_speed_log_law_f32($speedRef, $zRef, $z, $z0, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1723,10 +1411,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_wind_speed_site($speedMet, $zMet, $alphaMet, $deltaMet, $z, $alpha, $delta, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_wind_speed_site($speedMet, $zMet, $alphaMet, $deltaMet, $z, $alpha, $delta, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1736,10 +1421,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_wind_speed_site_f32($speedMet, $zMet, $alphaMet, $deltaMet, $z, $alpha, $delta, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_wind_speed_site_f32($speedMet, $zMet, $alphaMet, $deltaMet, $z, $alpha, $delta, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1749,10 +1431,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_wind_pressure_at_height($rho, $cp, $speedRef, $zRef, $z, $alpha, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_wind_pressure_at_height($rho, $cp, $speedRef, $zRef, $z, $alpha, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1762,10 +1441,7 @@ final class EnergyBasic
         $ffi = Native::ffi();
         $detail = Native::detail($ffi);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_wind_pressure_at_height_f32($rho, $cp, $speedRef, $zRef, $z, $alpha, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_wind_pressure_at_height_f32($rho, $cp, $speedRef, $zRef, $z, $alpha, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1776,10 +1452,7 @@ final class EnergyBasic
         $detail = Native::detail($ffi);
         $cLeaks = Native::input($ffi, 'double', $leaks, 0);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_neutral_level($cLeaks, intdiv(count($leaks), 3), $rhoOut, $g, $tIn, $tOut, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_neutral_level($cLeaks, intdiv(count($leaks), 3), $rhoOut, $g, $tIn, $tOut, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1790,10 +1463,7 @@ final class EnergyBasic
         $detail = Native::detail($ffi);
         $cLeaks = Native::input($ffi, 'float', $leaks, 0);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_neutral_level_f32($cLeaks, intdiv(count($leaks), 3), $rhoOut, $g, $tIn, $tOut, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_neutral_level_f32($cLeaks, intdiv(count($leaks), 3), $rhoOut, $g, $tIn, $tOut, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1805,10 +1475,7 @@ final class EnergyBasic
         $cBinTemps = Native::input($ffi, 'double', $binTemps, 0);
         $cHours = Native::input($ffi, 'double', $hours, 0);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_degree_days_from_bins($cBinTemps, count($binTemps), $cHours, count($hours), $base, $kind, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_degree_days_from_bins($cBinTemps, count($binTemps), $cHours, count($hours), $base, $kind, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1820,10 +1487,7 @@ final class EnergyBasic
         $cBinTemps = Native::input($ffi, 'float', $binTemps, 0);
         $cHours = Native::input($ffi, 'float', $hours, 0);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_degree_days_from_bins_f32($cBinTemps, count($binTemps), $cHours, count($hours), $base, $kind, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_degree_days_from_bins_f32($cBinTemps, count($binTemps), $cHours, count($hours), $base, $kind, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1835,10 +1499,7 @@ final class EnergyBasic
         $cBinTemps = Native::input($ffi, 'double', $binTemps, 0);
         $cHours = Native::input($ffi, 'double', $hours, 0);
         $cOut = $ffi->new('double');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_bin_energy($cBinTemps, count($binTemps), $cHours, count($hours), $ua, $balance, $efficiency, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_bin_energy($cBinTemps, count($binTemps), $cHours, count($hours), $ua, $balance, $efficiency, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1850,10 +1511,7 @@ final class EnergyBasic
         $cBinTemps = Native::input($ffi, 'float', $binTemps, 0);
         $cHours = Native::input($ffi, 'float', $hours, 0);
         $cOut = $ffi->new('float');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_bin_energy_f32($cBinTemps, count($binTemps), $cHours, count($hours), $ua, $balance, $efficiency, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_bin_energy_f32($cBinTemps, count($binTemps), $cHours, count($hours), $ua, $balance, $efficiency, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return $cOut->cdata;
     }
@@ -1866,7 +1524,7 @@ final class EnergyBasic
         $cQ = Native::input($ffi, 'double', $q, 0);
         $sizeOut = count($out);
         $cOut = Native::buffer($ffi, 'double', $out, $sizeOut);
-        $status = false;
+        $status = 0;
         try {
             $status = $ffi->rm_energybasic_rc1_simulate($r, $c, $dt, $t0, $cTOut, count($tOut), $cQ, count($q), $cOut, count($out), \FFI::addr($detail));
         } finally {
@@ -1884,7 +1542,7 @@ final class EnergyBasic
         $cQ = Native::input($ffi, 'float', $q, 0);
         $sizeOut = count($out);
         $cOut = Native::buffer($ffi, 'float', $out, $sizeOut);
-        $status = false;
+        $status = 0;
         try {
             $status = $ffi->rm_energybasic_rc1_simulate_f32($r, $c, $dt, $t0, $cTOut, count($tOut), $cQ, count($q), $cOut, count($out), \FFI::addr($detail));
         } finally {
@@ -1902,7 +1560,7 @@ final class EnergyBasic
         $cTSet = Native::input($ffi, 'double', $tSet, 0);
         $sizeOut = count($out);
         $cOut = Native::buffer($ffi, 'double', $out, $sizeOut);
-        $status = false;
+        $status = 0;
         try {
             $status = $ffi->rm_energybasic_rc1_heat_for_setpoints($r, $c, $dt, $t0, $cTOut, count($tOut), $cTSet, count($tSet), $cOut, count($out), \FFI::addr($detail));
         } finally {
@@ -1920,7 +1578,7 @@ final class EnergyBasic
         $cTSet = Native::input($ffi, 'float', $tSet, 0);
         $sizeOut = count($out);
         $cOut = Native::buffer($ffi, 'float', $out, $sizeOut);
-        $status = false;
+        $status = 0;
         try {
             $status = $ffi->rm_energybasic_rc1_heat_for_setpoints_f32($r, $c, $dt, $t0, $cTOut, count($tOut), $cTSet, count($tSet), $cOut, count($out), \FFI::addr($detail));
         } finally {
@@ -1937,7 +1595,7 @@ final class EnergyBasic
         $cTemps = Native::input($ffi, 'double', $temps, 0);
         $sizeOut = count($out);
         $cOut = Native::buffer($ffi, 'double', $out, $sizeOut);
-        $status = false;
+        $status = 0;
         try {
             $status = $ffi->rm_energybasic_temperature_bins($cTemps, count($temps), $lowest, $width, $cOut, count($out), \FFI::addr($detail));
         } finally {
@@ -1954,7 +1612,7 @@ final class EnergyBasic
         $cTemps = Native::input($ffi, 'float', $temps, 0);
         $sizeOut = count($out);
         $cOut = Native::buffer($ffi, 'float', $out, $sizeOut);
-        $status = false;
+        $status = 0;
         try {
             $status = $ffi->rm_energybasic_temperature_bins_f32($cTemps, count($temps), $lowest, $width, $cOut, count($out), \FFI::addr($detail));
         } finally {
@@ -1972,7 +1630,7 @@ final class EnergyBasic
         $sizeOut = count($out);
         $cOut = Native::buffer($ffi, 'double', $out, $sizeOut);
         $cInflow = $ffi->new('double');
-        $status = false;
+        $status = 0;
         try {
             $status = $ffi->rm_energybasic_stack_flows($cLeaks, intdiv(count($leaks), 3), $rhoOut, $g, $tIn, $tOut, $cOut, count($out), \FFI::addr($cInflow), \FFI::addr($detail));
         } finally {
@@ -1990,7 +1648,7 @@ final class EnergyBasic
         $sizeOut = count($out);
         $cOut = Native::buffer($ffi, 'float', $out, $sizeOut);
         $cInflow = $ffi->new('float');
-        $status = false;
+        $status = 0;
         try {
             $status = $ffi->rm_energybasic_stack_flows_f32($cLeaks, intdiv(count($leaks), 3), $rhoOut, $g, $tIn, $tOut, $cOut, count($out), \FFI::addr($cInflow), \FFI::addr($detail));
         } finally {
@@ -2011,7 +1669,7 @@ final class EnergyBasic
         $cQMass = Native::input($ffi, 'double', $qMass, 0);
         $sizeOut = count($out);
         $cOut = Native::buffer($ffi, 'double', $out, $sizeOut);
-        $status = false;
+        $status = 0;
         try {
             $status = $ffi->rm_energybasic_two_node_simulate(\FFI::addr($cNet), $dt, $cState, $cTOut, count($tOut), $cQAir, count($qAir), $cQMass, count($qMass), $cOut, intdiv(count($out), 2), \FFI::addr($detail));
         } finally {
@@ -2032,7 +1690,7 @@ final class EnergyBasic
         $cQMass = Native::input($ffi, 'float', $qMass, 0);
         $sizeOut = count($out);
         $cOut = Native::buffer($ffi, 'float', $out, $sizeOut);
-        $status = false;
+        $status = 0;
         try {
             $status = $ffi->rm_energybasic_two_node_simulate_f32(\FFI::addr($cNet), $dt, $cState, $cTOut, count($tOut), $cQAir, count($qAir), $cQMass, count($qMass), $cOut, count($out), \FFI::addr($detail));
         } finally {
@@ -2074,10 +1732,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_mean_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_mean_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -2094,10 +1749,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_mean_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_mean_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -2110,10 +1762,7 @@ final class EnergyBasic
         $tMax = $tMax->toNative($ffi, 'rm_measured');
         $base = $base->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_mean_u($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_mean_u($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -2126,10 +1775,7 @@ final class EnergyBasic
         $tMax = $tMax->toNative($ffi, 'rm_measured_f32');
         $base = $base->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_mean_f32_u($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_mean_f32_u($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -2146,10 +1792,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_mean_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_mean_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -2166,10 +1809,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_mean_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_mean_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -2182,10 +1822,7 @@ final class EnergyBasic
         $tMax = $tMax->toNative($ffi, 'rm_measured');
         $base = $base->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_mean_u($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_mean_u($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -2198,10 +1835,7 @@ final class EnergyBasic
         $tMax = $tMax->toNative($ffi, 'rm_measured_f32');
         $base = $base->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_mean_f32_u($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_mean_f32_u($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -2218,10 +1852,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_met_office_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_met_office_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -2238,10 +1869,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_met_office_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_met_office_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -2254,10 +1882,7 @@ final class EnergyBasic
         $tMax = $tMax->toNative($ffi, 'rm_measured');
         $base = $base->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_met_office_u($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_met_office_u($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -2270,10 +1895,7 @@ final class EnergyBasic
         $tMax = $tMax->toNative($ffi, 'rm_measured_f32');
         $base = $base->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_met_office_f32_u($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_met_office_f32_u($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -2290,10 +1912,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_met_office_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_met_office_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -2310,10 +1929,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_met_office_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_met_office_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -2326,10 +1942,7 @@ final class EnergyBasic
         $tMax = $tMax->toNative($ffi, 'rm_measured');
         $base = $base->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_met_office_u($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_met_office_u($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -2342,10 +1955,7 @@ final class EnergyBasic
         $tMax = $tMax->toNative($ffi, 'rm_measured_f32');
         $base = $base->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_met_office_f32_u($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_met_office_f32_u($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -2362,10 +1972,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_single_sine_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_single_sine_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -2382,10 +1989,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_single_sine_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_single_sine_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -2398,10 +2002,7 @@ final class EnergyBasic
         $tMax = $tMax->toNative($ffi, 'rm_measured');
         $base = $base->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_single_sine_u($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_single_sine_u($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -2414,10 +2015,7 @@ final class EnergyBasic
         $tMax = $tMax->toNative($ffi, 'rm_measured_f32');
         $base = $base->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_single_sine_f32_u($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_single_sine_f32_u($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -2434,10 +2032,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_single_sine_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_single_sine_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -2454,10 +2049,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_single_sine_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_single_sine_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -2470,10 +2062,7 @@ final class EnergyBasic
         $tMax = $tMax->toNative($ffi, 'rm_measured');
         $base = $base->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_single_sine_u($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_single_sine_u($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -2486,10 +2075,7 @@ final class EnergyBasic
         $tMax = $tMax->toNative($ffi, 'rm_measured_f32');
         $base = $base->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_single_sine_f32_u($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_single_sine_f32_u($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -2506,10 +2092,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_double_sine_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_double_sine_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -2526,10 +2109,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_double_sine_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_double_sine_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -2543,10 +2123,7 @@ final class EnergyBasic
         $tMinNext = $tMinNext->toNative($ffi, 'rm_measured');
         $base = $base->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_double_sine_u($tMin, $tMax, $tMinNext, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_double_sine_u($tMin, $tMax, $tMinNext, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -2560,10 +2137,7 @@ final class EnergyBasic
         $tMinNext = $tMinNext->toNative($ffi, 'rm_measured_f32');
         $base = $base->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_double_sine_f32_u($tMin, $tMax, $tMinNext, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_double_sine_f32_u($tMin, $tMax, $tMinNext, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -2580,10 +2154,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_double_sine_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_double_sine_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -2600,10 +2171,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_double_sine_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_double_sine_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -2617,10 +2185,7 @@ final class EnergyBasic
         $tMinNext = $tMinNext->toNative($ffi, 'rm_measured');
         $base = $base->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_double_sine_u($tMin, $tMax, $tMinNext, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_double_sine_u($tMin, $tMax, $tMinNext, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -2634,10 +2199,7 @@ final class EnergyBasic
         $tMinNext = $tMinNext->toNative($ffi, 'rm_measured_f32');
         $base = $base->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_double_sine_f32_u($tMin, $tMax, $tMinNext, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_double_sine_f32_u($tMin, $tMax, $tMinNext, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -2654,10 +2216,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_single_sine_horizontal_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_single_sine_horizontal_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -2674,10 +2233,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_single_sine_horizontal_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_single_sine_horizontal_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -2691,10 +2247,7 @@ final class EnergyBasic
         $base = $base->toNative($ffi, 'rm_measured');
         $upper = $upper->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_single_sine_horizontal_u($tMin, $tMax, $base, $upper, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_single_sine_horizontal_u($tMin, $tMax, $base, $upper, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -2708,10 +2261,7 @@ final class EnergyBasic
         $base = $base->toNative($ffi, 'rm_measured_f32');
         $upper = $upper->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_single_sine_horizontal_f32_u($tMin, $tMax, $base, $upper, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_single_sine_horizontal_f32_u($tMin, $tMax, $base, $upper, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -2728,10 +2278,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_single_sine_vertical_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_single_sine_vertical_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -2748,10 +2295,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_single_sine_vertical_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_single_sine_vertical_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -2765,10 +2309,7 @@ final class EnergyBasic
         $base = $base->toNative($ffi, 'rm_measured');
         $upper = $upper->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_single_sine_vertical_u($tMin, $tMax, $base, $upper, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_single_sine_vertical_u($tMin, $tMax, $base, $upper, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -2782,10 +2323,7 @@ final class EnergyBasic
         $base = $base->toNative($ffi, 'rm_measured_f32');
         $upper = $upper->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_single_sine_vertical_f32_u($tMin, $tMax, $base, $upper, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_single_sine_vertical_f32_u($tMin, $tMax, $base, $upper, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -2802,10 +2340,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_double_sine_horizontal_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_double_sine_horizontal_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -2822,10 +2357,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_double_sine_horizontal_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_double_sine_horizontal_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -2840,10 +2372,7 @@ final class EnergyBasic
         $base = $base->toNative($ffi, 'rm_measured');
         $upper = $upper->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_double_sine_horizontal_u($tMin, $tMax, $tMinNext, $base, $upper, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_double_sine_horizontal_u($tMin, $tMax, $tMinNext, $base, $upper, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -2858,10 +2387,7 @@ final class EnergyBasic
         $base = $base->toNative($ffi, 'rm_measured_f32');
         $upper = $upper->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_double_sine_horizontal_f32_u($tMin, $tMax, $tMinNext, $base, $upper, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_double_sine_horizontal_f32_u($tMin, $tMax, $tMinNext, $base, $upper, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -2878,10 +2404,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_double_sine_vertical_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_double_sine_vertical_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -2898,10 +2421,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_double_sine_vertical_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_double_sine_vertical_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -2916,10 +2436,7 @@ final class EnergyBasic
         $base = $base->toNative($ffi, 'rm_measured');
         $upper = $upper->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_double_sine_vertical_u($tMin, $tMax, $tMinNext, $base, $upper, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_double_sine_vertical_u($tMin, $tMax, $tMinNext, $base, $upper, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -2934,10 +2451,7 @@ final class EnergyBasic
         $base = $base->toNative($ffi, 'rm_measured_f32');
         $upper = $upper->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_double_sine_vertical_f32_u($tMin, $tMax, $tMinNext, $base, $upper, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_double_sine_vertical_f32_u($tMin, $tMax, $tMinNext, $base, $upper, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -2954,10 +2468,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_monthly_erbs_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_monthly_erbs_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -2974,10 +2485,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_monthly_erbs_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_monthly_erbs_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -2991,10 +2499,7 @@ final class EnergyBasic
         $base = $base->toNative($ffi, 'rm_measured');
         $days = $days->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_monthly_erbs_u($tMean, $sigma, $base, $days, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_monthly_erbs_u($tMean, $sigma, $base, $days, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -3008,10 +2513,7 @@ final class EnergyBasic
         $base = $base->toNative($ffi, 'rm_measured_f32');
         $days = $days->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_monthly_erbs_f32_u($tMean, $sigma, $base, $days, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_monthly_erbs_f32_u($tMean, $sigma, $base, $days, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -3028,10 +2530,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_monthly_erbs_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_monthly_erbs_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -3048,10 +2547,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_monthly_erbs_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_monthly_erbs_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -3065,10 +2561,7 @@ final class EnergyBasic
         $base = $base->toNative($ffi, 'rm_measured');
         $days = $days->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_monthly_erbs_u($tMean, $sigma, $base, $days, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_monthly_erbs_u($tMean, $sigma, $base, $days, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -3082,10 +2575,7 @@ final class EnergyBasic
         $base = $base->toNative($ffi, 'rm_measured_f32');
         $days = $days->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_monthly_erbs_f32_u($tMean, $sigma, $base, $days, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_monthly_erbs_f32_u($tMean, $sigma, $base, $days, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -3102,10 +2592,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_balance_point_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_balance_point_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -3122,10 +2609,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_balance_point_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_balance_point_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -3138,10 +2622,7 @@ final class EnergyBasic
         $gains = $gains->toNative($ffi, 'rm_measured');
         $ua = $ua->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_balance_point_u($tSet, $gains, $ua, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_balance_point_u($tSet, $gains, $ua, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -3154,10 +2635,7 @@ final class EnergyBasic
         $gains = $gains->toNative($ffi, 'rm_measured_f32');
         $ua = $ua->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_balance_point_f32_u($tSet, $gains, $ua, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_balance_point_f32_u($tSet, $gains, $ua, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -3174,10 +2652,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_degree_day_energy_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_degree_day_energy_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -3194,10 +2669,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_degree_day_energy_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_degree_day_energy_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -3210,10 +2682,7 @@ final class EnergyBasic
         $degreeDays = $degreeDays->toNative($ffi, 'rm_measured');
         $efficiency = $efficiency->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_degree_day_energy_u($ua, $degreeDays, $efficiency, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_degree_day_energy_u($ua, $degreeDays, $efficiency, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -3226,10 +2695,7 @@ final class EnergyBasic
         $degreeDays = $degreeDays->toNative($ffi, 'rm_measured_f32');
         $efficiency = $efficiency->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_degree_day_energy_f32_u($ua, $degreeDays, $efficiency, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_degree_day_energy_f32_u($ua, $degreeDays, $efficiency, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -3246,10 +2712,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_ua_from_energy_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_ua_from_energy_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -3266,10 +2729,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_ua_from_energy_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_ua_from_energy_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -3282,10 +2742,7 @@ final class EnergyBasic
         $degreeDays = $degreeDays->toNative($ffi, 'rm_measured');
         $efficiency = $efficiency->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_ua_from_energy_u($energy, $degreeDays, $efficiency, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_ua_from_energy_u($energy, $degreeDays, $efficiency, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -3298,10 +2755,7 @@ final class EnergyBasic
         $degreeDays = $degreeDays->toNative($ffi, 'rm_measured_f32');
         $efficiency = $efficiency->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_ua_from_energy_f32_u($energy, $degreeDays, $efficiency, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_ua_from_energy_f32_u($energy, $degreeDays, $efficiency, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -3318,10 +2772,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_rc1_time_constant_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_rc1_time_constant_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -3338,10 +2789,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_rc1_time_constant_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_rc1_time_constant_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -3353,10 +2801,7 @@ final class EnergyBasic
         $r = $r->toNative($ffi, 'rm_measured');
         $c = $c->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_rc1_time_constant_u($r, $c, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_rc1_time_constant_u($r, $c, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -3368,10 +2813,7 @@ final class EnergyBasic
         $r = $r->toNative($ffi, 'rm_measured_f32');
         $c = $c->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_rc1_time_constant_f32_u($r, $c, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_rc1_time_constant_f32_u($r, $c, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -3388,10 +2830,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_rc1_steady_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_rc1_steady_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -3408,10 +2847,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_rc1_steady_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_rc1_steady_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -3424,10 +2860,7 @@ final class EnergyBasic
         $tOut = $tOut->toNative($ffi, 'rm_measured');
         $q = $q->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_rc1_steady_u($r, $tOut, $q, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_rc1_steady_u($r, $tOut, $q, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -3440,10 +2873,7 @@ final class EnergyBasic
         $tOut = $tOut->toNative($ffi, 'rm_measured_f32');
         $q = $q->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_rc1_steady_f32_u($r, $tOut, $q, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_rc1_steady_f32_u($r, $tOut, $q, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -3460,10 +2890,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_rc1_step_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_rc1_step_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -3480,10 +2907,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_rc1_step_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_rc1_step_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -3499,10 +2923,7 @@ final class EnergyBasic
         $tOut = $tOut->toNative($ffi, 'rm_measured');
         $q = $q->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_rc1_step_u($r, $c, $dt, $t0, $tOut, $q, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_rc1_step_u($r, $c, $dt, $t0, $tOut, $q, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -3518,10 +2939,7 @@ final class EnergyBasic
         $tOut = $tOut->toNative($ffi, 'rm_measured_f32');
         $q = $q->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_rc1_step_f32_u($r, $c, $dt, $t0, $tOut, $q, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_rc1_step_f32_u($r, $c, $dt, $t0, $tOut, $q, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -3538,10 +2956,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_rc1_heat_for_setpoint_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_rc1_heat_for_setpoint_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -3558,10 +2973,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_rc1_heat_for_setpoint_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_rc1_heat_for_setpoint_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -3577,10 +2989,7 @@ final class EnergyBasic
         $tOut = $tOut->toNative($ffi, 'rm_measured');
         $tSet = $tSet->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_rc1_heat_for_setpoint_u($r, $c, $dt, $t0, $tOut, $tSet, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_rc1_heat_for_setpoint_u($r, $c, $dt, $t0, $tOut, $tSet, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -3596,10 +3005,7 @@ final class EnergyBasic
         $tOut = $tOut->toNative($ffi, 'rm_measured_f32');
         $tSet = $tSet->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_rc1_heat_for_setpoint_f32_u($r, $c, $dt, $t0, $tOut, $tSet, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_rc1_heat_for_setpoint_f32_u($r, $c, $dt, $t0, $tOut, $tSet, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -3616,10 +3022,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_sherman_grimsrud_flow_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_sherman_grimsrud_flow_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -3636,10 +3039,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_sherman_grimsrud_flow_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_sherman_grimsrud_flow_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -3654,10 +3054,7 @@ final class EnergyBasic
         $cStack = $cStack->toNative($ffi, 'rm_measured');
         $cWind = $cWind->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_sherman_grimsrud_flow_u($ela, $dt, $wind, $cStack, $cWind, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_sherman_grimsrud_flow_u($ela, $dt, $wind, $cStack, $cWind, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -3672,10 +3069,7 @@ final class EnergyBasic
         $cStack = $cStack->toNative($ffi, 'rm_measured_f32');
         $cWind = $cWind->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_sherman_grimsrud_flow_f32_u($ela, $dt, $wind, $cStack, $cWind, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_sherman_grimsrud_flow_f32_u($ela, $dt, $wind, $cStack, $cWind, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -3692,10 +3086,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_enhanced_flow_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_enhanced_flow_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -3712,10 +3103,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_enhanced_flow_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_enhanced_flow_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -3732,10 +3120,7 @@ final class EnergyBasic
         $cWind = $cWind->toNative($ffi, 'rm_measured');
         $shelter = $shelter->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_enhanced_flow_u($c, $n, $dt, $wind, $cStack, $cWind, $shelter, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_enhanced_flow_u($c, $n, $dt, $wind, $cStack, $cWind, $shelter, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -3752,10 +3137,7 @@ final class EnergyBasic
         $cWind = $cWind->toNative($ffi, 'rm_measured_f32');
         $shelter = $shelter->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_enhanced_flow_f32_u($c, $n, $dt, $wind, $cStack, $cWind, $shelter, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_enhanced_flow_f32_u($c, $n, $dt, $wind, $cStack, $cWind, $shelter, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -3772,10 +3154,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_air_changes_per_hour_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_air_changes_per_hour_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -3792,10 +3171,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_air_changes_per_hour_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_air_changes_per_hour_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -3807,10 +3183,7 @@ final class EnergyBasic
         $flow = $flow->toNative($ffi, 'rm_measured');
         $volume = $volume->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_air_changes_per_hour_u($flow, $volume, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_air_changes_per_hour_u($flow, $volume, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -3822,10 +3195,7 @@ final class EnergyBasic
         $flow = $flow->toNative($ffi, 'rm_measured_f32');
         $volume = $volume->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_air_changes_per_hour_f32_u($flow, $volume, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_air_changes_per_hour_f32_u($flow, $volume, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -3842,10 +3212,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_stack_pressure_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_stack_pressure_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -3862,10 +3229,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_stack_pressure_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_stack_pressure_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -3880,10 +3244,7 @@ final class EnergyBasic
         $tIn = $tIn->toNative($ffi, 'rm_measured');
         $tOut = $tOut->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_stack_pressure_u($rhoOut, $g, $height, $tIn, $tOut, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_stack_pressure_u($rhoOut, $g, $height, $tIn, $tOut, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -3898,10 +3259,7 @@ final class EnergyBasic
         $tIn = $tIn->toNative($ffi, 'rm_measured_f32');
         $tOut = $tOut->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_stack_pressure_f32_u($rhoOut, $g, $height, $tIn, $tOut, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_stack_pressure_f32_u($rhoOut, $g, $height, $tIn, $tOut, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -3918,10 +3276,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_wind_pressure_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_wind_pressure_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -3938,10 +3293,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_wind_pressure_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_wind_pressure_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -3954,10 +3306,7 @@ final class EnergyBasic
         $cp = $cp->toNative($ffi, 'rm_measured');
         $speed = $speed->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_wind_pressure_u($rho, $cp, $speed, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_wind_pressure_u($rho, $cp, $speed, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -3970,10 +3319,7 @@ final class EnergyBasic
         $cp = $cp->toNative($ffi, 'rm_measured_f32');
         $speed = $speed->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_wind_pressure_f32_u($rho, $cp, $speed, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_wind_pressure_f32_u($rho, $cp, $speed, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -3990,10 +3336,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_power_law_flow_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_power_law_flow_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -4010,10 +3353,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_power_law_flow_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_power_law_flow_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -4026,10 +3366,7 @@ final class EnergyBasic
         $n = $n->toNative($ffi, 'rm_measured');
         $dp = $dp->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_power_law_flow_u($c, $n, $dp, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_power_law_flow_u($c, $n, $dp, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -4042,10 +3379,7 @@ final class EnergyBasic
         $n = $n->toNative($ffi, 'rm_measured_f32');
         $dp = $dp->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_power_law_flow_f32_u($c, $n, $dp, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_power_law_flow_f32_u($c, $n, $dp, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -4062,10 +3396,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_leakage_area_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_leakage_area_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -4082,10 +3413,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_leakage_area_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_leakage_area_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -4100,10 +3428,7 @@ final class EnergyBasic
         $rho = $rho->toNative($ffi, 'rm_measured');
         $cd = $cd->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_leakage_area_u($c, $n, $dpRef, $rho, $cd, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_leakage_area_u($c, $n, $dpRef, $rho, $cd, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -4118,10 +3443,7 @@ final class EnergyBasic
         $rho = $rho->toNative($ffi, 'rm_measured_f32');
         $cd = $cd->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_leakage_area_f32_u($c, $n, $dpRef, $rho, $cd, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_leakage_area_f32_u($c, $n, $dpRef, $rho, $cd, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -4138,10 +3460,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_superpose_flows_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_superpose_flows_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -4158,10 +3477,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_superpose_flows_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_superpose_flows_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -4175,10 +3491,7 @@ final class EnergyBasic
         $n = $n->toNative($ffi, 'rm_measured');
         $b = $b->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_superpose_flows_u($qStack, $qWind, $n, $b, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_superpose_flows_u($qStack, $qWind, $n, $b, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -4192,10 +3505,7 @@ final class EnergyBasic
         $n = $n->toNative($ffi, 'rm_measured_f32');
         $b = $b->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_superpose_flows_f32_u($qStack, $qWind, $n, $b, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_superpose_flows_f32_u($qStack, $qWind, $n, $b, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -4212,10 +3522,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_single_triangle_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_single_triangle_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -4232,10 +3539,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_single_triangle_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_single_triangle_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -4248,10 +3552,7 @@ final class EnergyBasic
         $tMax = $tMax->toNative($ffi, 'rm_measured');
         $base = $base->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_single_triangle_u($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_single_triangle_u($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -4264,10 +3565,7 @@ final class EnergyBasic
         $tMax = $tMax->toNative($ffi, 'rm_measured_f32');
         $base = $base->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_single_triangle_f32_u($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_single_triangle_f32_u($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -4284,10 +3582,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_double_triangle_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_double_triangle_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -4304,10 +3599,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_double_triangle_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_double_triangle_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -4321,10 +3613,7 @@ final class EnergyBasic
         $tMinNext = $tMinNext->toNative($ffi, 'rm_measured');
         $base = $base->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_double_triangle_u($tMin, $tMax, $tMinNext, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_double_triangle_u($tMin, $tMax, $tMinNext, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -4338,10 +3627,7 @@ final class EnergyBasic
         $tMinNext = $tMinNext->toNative($ffi, 'rm_measured_f32');
         $base = $base->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_double_triangle_f32_u($tMin, $tMax, $tMinNext, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_double_triangle_f32_u($tMin, $tMax, $tMinNext, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -4358,10 +3644,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_single_triangle_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_single_triangle_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -4378,10 +3661,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_single_triangle_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_single_triangle_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -4394,10 +3674,7 @@ final class EnergyBasic
         $tMax = $tMax->toNative($ffi, 'rm_measured');
         $base = $base->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_single_triangle_u($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_single_triangle_u($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -4410,10 +3687,7 @@ final class EnergyBasic
         $tMax = $tMax->toNative($ffi, 'rm_measured_f32');
         $base = $base->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_single_triangle_f32_u($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_single_triangle_f32_u($tMin, $tMax, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -4430,10 +3704,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_double_triangle_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_double_triangle_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -4450,10 +3721,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_double_triangle_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_double_triangle_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -4467,10 +3735,7 @@ final class EnergyBasic
         $tMinNext = $tMinNext->toNative($ffi, 'rm_measured');
         $base = $base->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_double_triangle_u($tMin, $tMax, $tMinNext, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_double_triangle_u($tMin, $tMax, $tMinNext, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -4484,10 +3749,7 @@ final class EnergyBasic
         $tMinNext = $tMinNext->toNative($ffi, 'rm_measured_f32');
         $base = $base->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_double_triangle_f32_u($tMin, $tMax, $tMinNext, $base, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_double_triangle_f32_u($tMin, $tMax, $tMinNext, $base, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -4504,10 +3766,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_ach_from_decay_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_ach_from_decay_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -4524,10 +3783,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_ach_from_decay_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_ach_from_decay_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -4541,10 +3797,7 @@ final class EnergyBasic
         $cOut = $cOut->toNative($ffi, 'rm_measured');
         $dt = $dt->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_ach_from_decay_u($c0, $c1, $cOut, $dt, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_ach_from_decay_u($c0, $c1, $cOut, $dt, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -4558,10 +3811,7 @@ final class EnergyBasic
         $cOut = $cOut->toNative($ffi, 'rm_measured_f32');
         $dt = $dt->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_ach_from_decay_f32_u($c0, $c1, $cOut, $dt, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_ach_from_decay_f32_u($c0, $c1, $cOut, $dt, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -4578,10 +3828,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_ach_from_constant_injection_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_ach_from_constant_injection_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -4598,10 +3845,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_ach_from_constant_injection_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_ach_from_constant_injection_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -4615,10 +3859,7 @@ final class EnergyBasic
         $cOut = $cOut->toNative($ffi, 'rm_measured');
         $volume = $volume->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_ach_from_constant_injection_u($rate, $conc, $cOut, $volume, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_ach_from_constant_injection_u($rate, $conc, $cOut, $volume, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -4632,10 +3873,7 @@ final class EnergyBasic
         $cOut = $cOut->toNative($ffi, 'rm_measured_f32');
         $volume = $volume->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_ach_from_constant_injection_f32_u($rate, $conc, $cOut, $volume, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_ach_from_constant_injection_f32_u($rate, $conc, $cOut, $volume, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -4652,10 +3890,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_monthly_hitchin_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_monthly_hitchin_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -4672,10 +3907,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_monthly_hitchin_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_monthly_hitchin_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -4689,10 +3921,7 @@ final class EnergyBasic
         $k = $k->toNative($ffi, 'rm_measured');
         $days = $days->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_monthly_hitchin_u($tMean, $base, $k, $days, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_monthly_hitchin_u($tMean, $base, $k, $days, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -4706,10 +3935,7 @@ final class EnergyBasic
         $k = $k->toNative($ffi, 'rm_measured_f32');
         $days = $days->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_hdd_monthly_hitchin_f32_u($tMean, $base, $k, $days, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_hdd_monthly_hitchin_f32_u($tMean, $base, $k, $days, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -4726,10 +3952,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_monthly_hitchin_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_monthly_hitchin_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -4746,10 +3969,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_monthly_hitchin_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_monthly_hitchin_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -4763,10 +3983,7 @@ final class EnergyBasic
         $k = $k->toNative($ffi, 'rm_measured');
         $days = $days->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_monthly_hitchin_u($tMean, $base, $k, $days, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_monthly_hitchin_u($tMean, $base, $k, $days, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -4780,10 +3997,7 @@ final class EnergyBasic
         $k = $k->toNative($ffi, 'rm_measured_f32');
         $days = $days->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_cdd_monthly_hitchin_f32_u($tMean, $base, $k, $days, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_cdd_monthly_hitchin_f32_u($tMean, $base, $k, $days, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -4800,10 +4014,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_wind_speed_power_law_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_wind_speed_power_law_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -4820,10 +4031,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_wind_speed_power_law_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_wind_speed_power_law_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -4837,10 +4045,7 @@ final class EnergyBasic
         $z = $z->toNative($ffi, 'rm_measured');
         $alpha = $alpha->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_wind_speed_power_law_u($speedRef, $zRef, $z, $alpha, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_wind_speed_power_law_u($speedRef, $zRef, $z, $alpha, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -4854,10 +4059,7 @@ final class EnergyBasic
         $z = $z->toNative($ffi, 'rm_measured_f32');
         $alpha = $alpha->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_wind_speed_power_law_f32_u($speedRef, $zRef, $z, $alpha, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_wind_speed_power_law_f32_u($speedRef, $zRef, $z, $alpha, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -4874,10 +4076,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_wind_speed_log_law_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_wind_speed_log_law_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -4894,10 +4093,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_wind_speed_log_law_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_wind_speed_log_law_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -4911,10 +4107,7 @@ final class EnergyBasic
         $z = $z->toNative($ffi, 'rm_measured');
         $z0 = $z0->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_wind_speed_log_law_u($speedRef, $zRef, $z, $z0, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_wind_speed_log_law_u($speedRef, $zRef, $z, $z0, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -4928,10 +4121,7 @@ final class EnergyBasic
         $z = $z->toNative($ffi, 'rm_measured_f32');
         $z0 = $z0->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_wind_speed_log_law_f32_u($speedRef, $zRef, $z, $z0, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_wind_speed_log_law_f32_u($speedRef, $zRef, $z, $z0, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -4948,10 +4138,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_wind_speed_site_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_wind_speed_site_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -4968,10 +4155,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_wind_speed_site_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_wind_speed_site_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -4988,10 +4172,7 @@ final class EnergyBasic
         $alpha = $alpha->toNative($ffi, 'rm_measured');
         $delta = $delta->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_wind_speed_site_u($speedMet, $zMet, $alphaMet, $deltaMet, $z, $alpha, $delta, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_wind_speed_site_u($speedMet, $zMet, $alphaMet, $deltaMet, $z, $alpha, $delta, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -5008,10 +4189,7 @@ final class EnergyBasic
         $alpha = $alpha->toNative($ffi, 'rm_measured_f32');
         $delta = $delta->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_wind_speed_site_f32_u($speedMet, $zMet, $alphaMet, $deltaMet, $z, $alpha, $delta, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_wind_speed_site_f32_u($speedMet, $zMet, $alphaMet, $deltaMet, $z, $alpha, $delta, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -5028,10 +4206,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_wind_pressure_at_height_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_wind_pressure_at_height_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -5048,10 +4223,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_wind_pressure_at_height_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_wind_pressure_at_height_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -5067,10 +4239,7 @@ final class EnergyBasic
         $z = $z->toNative($ffi, 'rm_measured');
         $alpha = $alpha->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_wind_pressure_at_height_u($rho, $cp, $speedRef, $zRef, $z, $alpha, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_wind_pressure_at_height_u($rho, $cp, $speedRef, $zRef, $z, $alpha, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -5086,10 +4255,7 @@ final class EnergyBasic
         $z = $z->toNative($ffi, 'rm_measured_f32');
         $alpha = $alpha->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_wind_pressure_at_height_f32_u($rho, $cp, $speedRef, $zRef, $z, $alpha, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_wind_pressure_at_height_f32_u($rho, $cp, $speedRef, $zRef, $z, $alpha, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -5106,10 +4272,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('double');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'double', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_iso13790_gain_split_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_iso13790_gain_split_propagate($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -5126,10 +4289,7 @@ final class EnergyBasic
         $cOutStdDev = $ffi->new('float');
         $cOutNote = $ffi->new('int32_t');
         $cOutGrad = Native::buffer($ffi, 'float', [], $n);
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_iso13790_gain_split_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_iso13790_gain_split_propagate_f32($cValue, $cStdDev, $cCorr, \FFI::addr($cOut), \FFI::addr($cOutStdDev), \FFI::addr($cOutNote), $cOutGrad, \FFI::addr($detail));
         Native::check($status, $detail);
         return new Propagated($cOut->cdata, $cOutStdDev->cdata, $cOutNote->cdata, Native::list($cOutGrad, $n));
     }
@@ -5146,10 +4306,7 @@ final class EnergyBasic
         $hW = $hW->toNative($ffi, 'rm_measured');
         $hSurface = $hSurface->toNative($ffi, 'rm_measured');
         $cOut = $ffi->new('rm_measured_out');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_iso13790_gain_split_u($phiInt, $phiSol, $airFraction, $aM, $aT, $hW, $hSurface, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_iso13790_gain_split_u($phiInt, $phiSol, $airFraction, $aM, $aT, $hW, $hSurface, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }
@@ -5166,10 +4323,7 @@ final class EnergyBasic
         $hW = $hW->toNative($ffi, 'rm_measured_f32');
         $hSurface = $hSurface->toNative($ffi, 'rm_measured_f32');
         $cOut = $ffi->new('rm_measured_out_f32');
-        $status = false;
-        try {
-            $status = $ffi->rm_energybasic_iso13790_gain_split_f32_u($phiInt, $phiSol, $airFraction, $aM, $aT, $hW, $hSurface, \FFI::addr($cOut), \FFI::addr($detail));
-        }
+        $status = $ffi->rm_energybasic_iso13790_gain_split_f32_u($phiInt, $phiSol, $airFraction, $aM, $aT, $hW, $hSurface, \FFI::addr($cOut), \FFI::addr($detail));
         Native::check($status, $detail);
         return MeasuredOut::fromNative($cOut);
     }

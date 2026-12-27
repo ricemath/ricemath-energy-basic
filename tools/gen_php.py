@@ -56,7 +56,8 @@ UNITS = {
     "shelter": "1 (no unit)", "c_stack": "caller unit", "c_wind": "caller unit",
     "n": "1 (no unit)", "a_m": "m²", "a_t": "m²", "h_w": "W/K", "h_surface": "W/K",
     "phi_int": "W", "phi_sol": "W", "air_fraction": "1 (no unit)", "hours": "h",
-    "leaks": "triples [height m, coefficient, exponent]", "months": "pairs [mean temperature, days]",
+    "leaks": "triples [height m, coefficient, exponent]",
+    "months": "pairs [mean temperature, days]",
     "times": "time (one unit)", "conc": "concentration (one unit)", "c0": "concentration",
     "c1": "concentration", "c_out": "concentration", "rate": "m³/s", "g_ref": "m/s²",
 }
@@ -238,7 +239,7 @@ def classify(func: Func, structs: dict[str, Struct]) -> list[Arg]:
     return args
 
 
-def php_type(arg: Arg, structs: dict[str, Struct]) -> str:
+def php_type(arg: Arg) -> str:
     """Return the PHP type of a method parameter."""
     kind = arg.kind
     if kind in ("struct", "value"):
@@ -277,8 +278,9 @@ def size_name(arg: Arg) -> str:
     return "$size" + studly(arg.param.name)
 
 
-def setup_lines(func: Func, args: list[Arg], structs: dict[str, Struct]) -> list[str]:
+def setup_lines(func_args: list[Arg]) -> list[str]:
     """Return the PHP lines that make the C values of a call."""
+    args = func_args
     lines = []
     first = next((a for a in args if a.kind == "array"), None)
     needs_n = any(a.kind in ("net", "internal") for a in args) or any(
@@ -287,7 +289,7 @@ def setup_lines(func: Func, args: list[Arg], structs: dict[str, Struct]) -> list
     if needs_n and first is not None:
         lines.append(f"$n = count(${first.php});")
     for arg in args:
-        lines += _setup_one(func, arg, args, structs)
+        lines += _setup_one(arg, args)
     return lines
 
 
@@ -296,31 +298,32 @@ def _has_len(args: list[Arg], arg: Arg) -> bool:
     return any(a.kind == "len" and a.peer == arg.param.name for a in args)
 
 
-def _setup_one(func: Func, arg: Arg, args: list[Arg], structs: dict[str, Struct]) -> list[str]:
+def _setup_one(arg: Arg, args: list[Arg]) -> list[str]:
     """Return the PHP setup lines of one parameter."""
     param, php = arg.param, arg.php
     ctype = param.ctype
+    cvar = f"$c{studly(param.name)}"
+    lines: list[str] = []
     if arg.kind == "array":
-        return [_array_line(arg, _has_len(args, arg))]
-    if arg.kind == "struct":
-        return [f"$c{studly(param.name)} = ${php}->toNative($ffi, '{ctype}');"]
-    if arg.kind == "value":
-        return [f"${php} = ${php}->toNative($ffi, '{ctype}');"]
-    if arg.kind in ("outscalar", "outstruct"):
-        return [f"$c{studly(param.name)} = $ffi->new('{ctype}');"]
-    if arg.kind == "internal":
-        return [f"$c{studly(param.name)} = Native::buffer($ffi, '{ctype}', [], $n);"]
-    if arg.kind == "outarray":
-        return _outarray_lines(arg, _has_len(args, arg))
-    return []
+        lines = [_array_line(arg, args)]
+    elif arg.kind in ("struct", "value"):
+        target = cvar if arg.kind == "struct" else f"${php}"
+        lines = [f"{target} = ${php}->toNative($ffi, '{ctype}');"]
+    elif arg.kind in ("outscalar", "outstruct"):
+        lines = [f"{cvar} = $ffi->new('{ctype}');"]
+    elif arg.kind == "internal":
+        lines = [f"{cvar} = Native::buffer($ffi, '{ctype}', [], $n);"]
+    elif arg.kind == "outarray":
+        lines = _outarray_lines(arg, args)
+    return lines
 
 
-def _array_line(arg: Arg, has_len: bool) -> str:
+def _array_line(arg: Arg, args: list[Arg]) -> str:
     """Return the PHP line that copies an input array to C memory."""
     param = arg.param
     if param.fixed:
         need = str(param.fixed)
-    elif has_len:
+    elif _has_len(args, arg):
         need = "0"
     else:
         need = "$n * $n" if param.name in ("g", "corr") else "$n"
@@ -328,11 +331,11 @@ def _array_line(arg: Arg, has_len: bool) -> str:
     return f"$c{studly(param.name)} = {call};"
 
 
-def _outarray_lines(arg: Arg, has_len: bool) -> list[str]:
+def _outarray_lines(arg: Arg, args: list[Arg]) -> list[str]:
     """Return the PHP lines that make an output buffer."""
     param, php = arg.param, arg.php
     size = size_name(arg)
-    if has_len:
+    if _has_len(args, arg):
         first = f"{size} = count(${php});"
     elif param.fixed:
         first = f"{size} = max(count(${php}), {param.fixed});"
@@ -351,9 +354,7 @@ def call_args(func: Func, args: list[Arg]) -> list[str]:
             out.append(length_expr(func, arg))
         elif arg.kind == "net":
             out.append("$n")
-        elif arg.kind == "scalar":
-            out.append(f"${arg.php}")
-        elif arg.kind == "value":
+        elif arg.kind in ("scalar", "value"):
             out.append(f"${arg.php}")
         elif arg.kind == "array":
             out.append(name)
@@ -364,13 +365,13 @@ def call_args(func: Func, args: list[Arg]) -> list[str]:
     return out
 
 
-def php_params(args: list[Arg], structs: dict[str, Struct]) -> str:
+def php_params(args: list[Arg]) -> str:
     """Return the PHP parameter list of a method."""
     items = []
     for arg in args:
         if arg.kind not in ("scalar", "value", "struct", "array", "outarray"):
             continue
-        kind = php_type(arg, structs)
+        kind = php_type(arg)
         ref = "&" if arg.kind == "outarray" else ""
         default = " = null" if arg.param.name == "corr" else ""
         items.append(f"{kind} {ref}${arg.php}{default}")
@@ -416,22 +417,21 @@ def method_text(func: Func, structs: dict[str, Struct], results: dict[str, list[
     """Return the PHP source of the method of one C function."""
     args = classify(func, structs)
     ret_type, ret_lines, cls = result_parts(func, args)
-    head = f"    public static function {method_name(func)}({php_params(args, structs)}): {ret_type}"
+    head = f"    public static function {method_name(func)}({php_params(args)}): {ret_type}"
     if cls:
         outs = [a for a in args if a.kind in ("outscalar", "outstruct")]
         results[cls] = [f"{_out_type(a)} ${a.php}" for a in outs]
     lines = [head, "    {", "        $ffi = Native::ffi();", "        $detail = Native::detail($ffi);"]
-    body = setup_lines(func, args, structs)
+    body = setup_lines(args)
     call = ", ".join([*call_args(func, args), "\\FFI::addr($detail)"])
-    body.append("$status = false;")
-    body.append("try {")
-    body.append(f"    $status = $ffi->{func.cname}({call});")
     arrays = [a for a in args if a.kind == "outarray"]
     if arrays:
-        body.append("} finally {")
+        body += ["$status = 0;", "try {", f"    $status = $ffi->{func.cname}({call});", "} finally {"]
         body += [f"    ${a.php} = Native::list($c{studly(a.param.name)}, {size_name(a)});"
                  for a in arrays]
-    body.append("}")
+        body.append("}")
+    else:
+        body.append(f"$status = $ffi->{func.cname}({call});")
     body.append("Native::check($status, $detail);")
     lines += ["        " + line for line in body]
     lines += ["        " + line for line in ret_lines]
@@ -589,7 +589,7 @@ def signature(func: Func, structs: dict[str, Struct]) -> str:
     """Return the PHP signature of a method for the page."""
     args = classify(func, structs)
     ret = result_parts(func, args)[0] if any(p.name == "detail" for p in func.params) else "int"
-    params = php_params(args, structs) if ret != "int" or args else ""
+    params = php_params(args) if ret != "int" or args else ""
     return f"EnergyBasic::{method_name(func)}({params}): {ret}"
 
 
