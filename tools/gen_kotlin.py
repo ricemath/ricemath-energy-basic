@@ -100,8 +100,7 @@ class Method:
 
 def camel(text: str) -> str:
     """Return a snake_case name in lower camel case."""
-    head, *rest = text.split("_")
-    return head + "".join(part[:1].upper() + part[1:] for part in rest)
+    return re.sub(r"_(.)", lambda m: m.group(1).upper(), text)
 
 
 def norm(name: str) -> str:
