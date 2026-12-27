@@ -421,12 +421,14 @@ def method_text(func: Func, structs: dict[str, Struct], results: dict[str, list[
     if cls:
         outs = [a for a in args if a.kind in ("outscalar", "outstruct")]
         results[cls] = [f"{_out_type(a)} ${a.php}" for a in outs]
-    lines = [head, "    {", "        $ffi = Native::ffi();", "        $detail = Native::detail($ffi);"]
+    lines = [head, "    {", "        $ffi = Native::ffi();"]
+    lines.append("        $detail = Native::detail($ffi);")
     body = setup_lines(args)
     call = ", ".join([*call_args(func, args), "\\FFI::addr($detail)"])
     arrays = [a for a in args if a.kind == "outarray"]
     if arrays:
-        body += ["$status = 0;", "try {", f"    $status = $ffi->{func.cname}({call});", "} finally {"]
+        body += ["$status = 0;", "try {", f"    $status = $ffi->{func.cname}({call});"]
+        body.append("} finally {")
         body += [f"    ${a.php} = Native::list($c{studly(a.param.name)}, {size_name(a)});"
                  for a in arrays]
         body.append("}")
@@ -524,7 +526,8 @@ def norm(name: str) -> str:
 def doc_blocks() -> dict[str, list[str]]:
     """Return the key lines of each function block of functions.md, by header name."""
     text = FUNCTIONS_MD.read_text(encoding="utf-8")
-    keys = ("**In plain words:**", "**Inputs:**", "**Result:**", "**It fails when:**", "**Method:**")
+    keys = tuple(f"**{k}:**" for k in
+                 ("In plain words", "Inputs", "Result", "It fails when", "Method"))
     found: dict[str, list[str]] = {}
     for block in re.split(r"^### ", text, flags=re.MULTILINE)[1:]:
         head, _, rest = block.partition("\n")
