@@ -35,6 +35,8 @@ def main() -> int:
         assert not violations("page", "npm install @scope/package")
         assert violations("page", "pip install package (PyPI, release 0.1.1)")
         assert violations("page", "npm install @scope/package@0.1.1")
+        assert violations("page", "pip install package (PyPI, release 0.0.0)")
+        assert violations("page", "npm install @scope/package@0.0.0")
         return 0
     if sys.argv[1:]:
         print("usage: check_install_versions.py [--self-test]", file=sys.stderr)
