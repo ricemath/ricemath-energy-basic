@@ -48,7 +48,7 @@ this checkout. `pkg install -local` normally updates your user package list; the
 
 ### Build with MATLAB
 
-Build the C static library as above. On Linux, from the checkout root in MATLAB, compile the gateway with a configured C compiler:
+Build the C static library as above. On Linux, from the checkout root in MATLAB, compile the MEX gateway with a configured C compiler:
 
 ```octave
 mex('-R2018a', 'CFLAGS=$CFLAGS -std=c99', '-Icapi/include', '-Imatlab/src', ...
@@ -59,7 +59,7 @@ addpath(fullfile(pwd, 'matlab', 'src'), fullfile(pwd, 'matlab', 'generated'), ..
         fullfile(pwd, 'target', 'matlab'));
 ```
 
-Adjust native library names and system link flags for other operating systems. This MATLAB command has not been run by the gate. The Octave archive builder is an Octave utility; MATLAB users use the checkout paths directly. The owner runs MATLAB `checkcode` with a licensed installation (D54).
+Adjust native library names and system link flags for other operating systems. The Octave archive builder is an Octave utility; MATLAB users use the checkout paths directly.
 
 ## Quick start
 
@@ -1155,6 +1155,10 @@ The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-energy-
 
 Ask a question or report a fault on the [issues page](https://github.com/ricemath/ricemath-energy-basic/issues).
 
+The batch functions are in the Rust library only.
+
+Not in this language: balance_point_batch, degree_day_energy_batch, ua_from_energy_batch, air_changes_per_hour_batch, batch_kernel balance_point_u, balance_point_propagate, degree_day_energy_u, degree_day_energy_propagate, ua_from_energy_u, ua_from_energy_propagate, hdd_single_triangle_u, hdd_single_triangle_propagate, cdd_single_triangle_u, cdd_single_triangle_propagate, hdd_double_triangle_u, hdd_double_triangle_propagate, cdd_double_triangle_u, cdd_double_triangle_propagate, hdd_mean_u, hdd_mean_propagate, cdd_mean_u, cdd_mean_propagate, hdd_met_office_u, hdd_met_office_propagate, cdd_met_office_u, cdd_met_office_propagate, sherman_grimsrud_flow_u, sherman_grimsrud_flow_propagate, enhanced_flow_u, enhanced_flow_propagate, air_changes_per_hour_u, air_changes_per_hour_propagate, ach_from_decay_u, ach_from_decay_propagate, ach_from_constant_injection_u, ach_from_constant_injection_propagate
+
 ## Technical notes
 
 These notes are for the people who maintain the binding.
@@ -1214,10 +1218,6 @@ use `%| pragma Justify(mh_metric, "<metric>", "<reason>");` or `% mh:ignore_styl
 `matlab/tests/run_tests.m` discovers every `test_*.m` and runs its Octave `%!test` blocks. `test_docs.m` compares the example source and captured output with this page, names a mismatching output line, and checks every generator-listed call. `test_pkg.m` builds and installs into temporary
 directories, loads the installed package with checkout bindings removed from the path, checks both precisions, uninstalls it, and uses `onCleanup` to remove the temporary directories. The tests finish in under one minute. Run the full project gate before handing in a change; its final line must be
 `GATE GREEN`.
-
-The batch functions are in the Rust library only.
-
-Not in this language: balance_point_batch, degree_day_energy_batch, ua_from_energy_batch, air_changes_per_hour_batch, batch_kernel balance_point_u, balance_point_propagate, degree_day_energy_u, degree_day_energy_propagate, ua_from_energy_u, ua_from_energy_propagate, hdd_single_triangle_u, hdd_single_triangle_propagate, cdd_single_triangle_u, cdd_single_triangle_propagate, hdd_double_triangle_u, hdd_double_triangle_propagate, cdd_double_triangle_u, cdd_double_triangle_propagate, hdd_mean_u, hdd_mean_propagate, cdd_mean_u, cdd_mean_propagate, hdd_met_office_u, hdd_met_office_propagate, cdd_met_office_u, cdd_met_office_propagate, sherman_grimsrud_flow_u, sherman_grimsrud_flow_propagate, enhanced_flow_u, enhanced_flow_propagate, air_changes_per_hour_u, air_changes_per_hour_propagate, ach_from_decay_u, ach_from_decay_propagate, ach_from_constant_injection_u, ach_from_constant_injection_propagate
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
