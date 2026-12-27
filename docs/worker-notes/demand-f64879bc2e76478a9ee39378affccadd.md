@@ -3,3 +3,5 @@
 - Focused tests only; no full gate (too slow for 40 min).
 - wrote capi/build.rs (turn 5). next: capi/tests/soname.rs, workflow steps, doc, changelog
 - workflow steps added (turn ~7)
+- soname tests pass (3/3, turn 12). next: doc line, changelog, commit
+- doc+changelog done (turn 14). next: commit
