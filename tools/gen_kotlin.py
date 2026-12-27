@@ -296,22 +296,38 @@ def section_text(methods: list[Method]) -> tuple[list[str], list[str]]:
     return out, skipped
 
 
+def form_names(methods: list[Method], name: str) -> str:
+    """Return the words for the forms of one function, in the order of the page."""
+    words = {"f64": "Double", "f32": "Float", "u": "Measured"}
+    kinds = {m.kind for m in methods if m.name == name}
+    out = [words[k] for k in ("f64", "f32", "u") if k in kinds]
+    if any(m.name == name + "Propagate" for m in methods):
+        out.append("Propagate")
+    return ", ".join(out)
+
+
+def inputs_text(first: Method, block: dict[str, str]) -> str:
+    """Return the inputs cell: the words of functions.md, or the names of the inputs."""
+    if "Inputs" in block:
+        return block["Inputs"].replace("**Inputs:** ", "")
+    names = ", ".join(f"`{p.name}`" for p in first.params) or "none"
+    return f"{names} (in the units that you use for the call)"
+
+
 def table_rows(methods: list[Method], blocks: dict[str, dict[str, str]]) -> list[str]:
     """Return the table rows: one for each function, with its forms on the same line."""
     rows = []
     names = sorted({m.name for m in methods if not m.name.endswith("Propagate")})
     for name in names:
-        forms = {m.kind for m in methods if m.name in (name, name + "Propagate")}
         first = find_method(methods, name, "f64") or find_method(methods, name, "f32")
         if first is None:
             continue
         block = blocks.get(norm(name), {})
-        inputs = block.get("Inputs", "none").replace("**Inputs:** ", "")
         result = block.get("Result", "").replace("**Result:** ", "")
         if not result:
-            result = f"`{kotlin_type(first.ret)}`"
-        note = ", ".join(sorted(forms))
-        cell = f"| {signature(first)} Forms: {note}. | {inputs} | {result} |"
+            result = f"`{kotlin_type(first.ret)}`, in the unit of the inputs"
+        cell = f"| {signature(first)} Forms: {form_names(methods, name)}. "
+        cell += f"| {inputs_text(first, block)} | {result} |"
         rows.append(cell.replace("\n", " "))
     return rows
 
