@@ -1692,7 +1692,7 @@ final class EnergyBasic
         $cOut = Native::buffer($ffi, 'float', $out, $sizeOut);
         $status = 0;
         try {
-            $status = $ffi->rm_energybasic_two_node_simulate_f32(\FFI::addr($cNet), $dt, $cState, $cTOut, count($tOut), $cQAir, count($qAir), $cQMass, count($qMass), $cOut, count($out), \FFI::addr($detail));
+            $status = $ffi->rm_energybasic_two_node_simulate_f32(\FFI::addr($cNet), $dt, $cState, $cTOut, count($tOut), $cQAir, count($qAir), $cQMass, count($qMass), $cOut, intdiv(count($out), 2), \FFI::addr($detail));
         } finally {
             $out = Native::list($cOut, $sizeOut);
         }

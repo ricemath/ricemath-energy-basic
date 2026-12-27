@@ -262,7 +262,7 @@ def base_name(cname: str) -> str:
 
 def stride(func: Func, name: str) -> int:
     """Return the number of values in one record of an array parameter."""
-    key = func.cname.removeprefix(PREFIX) + "." + name
+    key = base_name(func.cname) + "." + name
     return STRIDES.get(key, STRIDES.get(name, 1))
 
 
