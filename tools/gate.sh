@@ -613,7 +613,11 @@ import zipfile
 
 with zipfile.ZipFile(sys.argv[1]) as wheel:
     for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
-        packaged = wheel.read("pyrmathenergybasic-" + name)
+        # maturin stores license-files under <dist-info>/licenses/ in the wheel.
+        matches = [m for m in wheel.namelist() if m.endswith(".dist-info/licenses/" + name)]
+        if len(matches) != 1:
+            sys.exit("gate: ERROR: the wheel must hold exactly one licenses/" + name)
+        packaged = wheel.read(matches[0])
         if packaged != pathlib.Path("../" + name).read_bytes():
             sys.exit("gate: ERROR: wheel copy differs from root " + name)
 PYWHEELNOTICE
