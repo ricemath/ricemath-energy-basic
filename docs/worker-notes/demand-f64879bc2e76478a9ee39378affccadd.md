@@ -2,3 +2,4 @@
 - Plan: add capi/build.rs (SONAME / install_name), Linux test in capi/tests/ using readelf, workflow steps in c-release.yml, doc+changelog line.
 - Focused tests only; no full gate (too slow for 40 min).
 - wrote capi/build.rs (turn 5). next: capi/tests/soname.rs, workflow steps, doc, changelog
+- workflow steps added (turn ~7)

@@ -25,13 +25,19 @@ fn tags_named(dump: &str, tag: &str) -> Vec<String> {
         .collect()
 }
 
-/// The shared library is in the cargo target folder beside `deps/`.
+/// The shared library is built by cargo into the profile folder above `deps/`.
+/// Integration tests do not build the cdylib, so this builds the library first.
 fn shared_library() -> PathBuf {
     let exe = std::env::current_exe().unwrap_or_else(|e| panic!("no test binary path: {e}"));
     let profile = exe
         .parent()
         .and_then(Path::parent)
         .unwrap_or_else(|| panic!("no profile folder above {}", exe.display()));
+    let status = Command::new(env!("CARGO"))
+        .args(["build", "--offline", "--locked", "-p", "ricemath-energy-basic-capi", "--lib"])
+        .status()
+        .unwrap_or_else(|e| panic!("cargo build failed to start: {e}"));
+    assert!(status.success(), "cargo build of the C library failed");
     let path = profile.join(LIB);
     assert!(path.is_file(), "shared library not built at {}", path.display());
     path
