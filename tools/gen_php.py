@@ -34,7 +34,7 @@ PARAM = re.compile(
 )
 FUNC = re.compile(r"^(?P<ret>[^(]*?)(?P<name>rm_energybasic_\w+)\((?P<params>.*)\);$")
 INT_TYPES = ("int32_t", "uint32_t", "uint64_t", "size_t", "int")
-TEMPERATURE = "temperature (one unit, °C or K)"
+TEMPERATURE = "temperature, °C or K"
 UNITS = {
     "t_min": TEMPERATURE, "t_max": TEMPERATURE, "t_min_next": TEMPERATURE,
     "base": TEMPERATURE, "upper": TEMPERATURE, "t_mean": TEMPERATURE, "t_set": TEMPERATURE,
@@ -44,29 +44,29 @@ UNITS = {
     "set_air": TEMPERATURE, "mean_temperatures": TEMPERATURE, "state": TEMPERATURE,
     "mass": TEMPERATURE, "sigma": "K", "daily_sigmas": "K", "gains": "W", "ua": "W/K",
     "degree_days": "K·day", "degree_days_year": "K·day", "energy": "Wh",
-    "efficiency": "1 (no unit)", "days": "day (number)", "k": "1 (no unit)",
+    "efficiency": "1, no unit", "days": "days, a count", "k": "1, no unit",
     "kind": "0 heating, 1 cooling", "method": "0 mean, 1 Met Office, 2 single sine",
     "steps": "count", "leap_year": "0 or 1", "r": "K/W", "dt": "s", "q_air": "W",
     "q_mass": "W", "heat": "W", "capacitance": "J/K", "g_out": "W/K", "rho": "kg/m³",
     "rho_out": "kg/m³", "height": "m", "z": "m", "z_ref": "m", "z_met": "m", "z0": "m",
-    "speed": "m/s", "speed_ref": "m/s", "speed_met": "m/s", "wind": "m/s", "cp": "1 (no unit)",
-    "alpha": "1 (no unit)", "alpha_met": "1 (no unit)", "delta": "1 (no unit)",
-    "delta_met": "1 (no unit)", "dp": "Pa", "dp_ref": "Pa", "flow": "m³/s",
-    "volume": "m³", "ela": "m²", "cd": "1 (no unit)", "b": "1 (no unit)",
-    "shelter": "1 (no unit)", "c_stack": "caller unit", "c_wind": "caller unit",
-    "n": "1 (no unit)", "a_m": "m²", "a_t": "m²", "h_w": "W/K", "h_surface": "W/K",
-    "phi_int": "W", "phi_sol": "W", "air_fraction": "1 (no unit)", "hours": "h",
+    "speed": "m/s", "speed_ref": "m/s", "speed_met": "m/s", "wind": "m/s", "cp": "1, no unit",
+    "alpha": "1, no unit", "alpha_met": "1, no unit", "delta": "1, no unit",
+    "delta_met": "1, no unit", "dp": "Pa", "dp_ref": "Pa", "flow": "m³/s",
+    "volume": "m³", "ela": "m²", "cd": "1, no unit", "b": "1, no unit",
+    "shelter": "1, no unit", "c_stack": "caller unit", "c_wind": "caller unit",
+    "n": "1, no unit", "a_m": "m²", "a_t": "m²", "h_w": "W/K", "h_surface": "W/K",
+    "phi_int": "W", "phi_sol": "W", "air_fraction": "1, no unit", "hours": "h",
     "leaks": "triples [height m, coefficient, exponent]",
     "months": "pairs [mean temperature, days]",
-    "times": "time (one unit)", "conc": "concentration (one unit)", "c0": "concentration",
+    "times": "time, one unit", "conc": "concentration, one unit", "c0": "concentration",
     "c1": "concentration", "c_out": "concentration", "rate": "m³/s", "g_ref": "m/s²",
 }
 RESULT_UNITS = (
-    (r"^(hdd|cdd|degree_days_from_bins|degree_day_sum)", "degree days (K·day)"),
+    (r"^(hdd|cdd|degree_days_|degree_day_sum)", "degree days, K·day"),
     (r"^(degree_day_energy|bin_energy)", "energy (Wh)"),
     (r"^ua_from_energy", "W/K"),
     (r"^(balance_point|rc1_steady|rc1_step|two_node_steady|two_node_step|rc_network_s)",
-     "temperature (same unit as the inputs)"),
+     "temperature, same unit as the inputs"),
     (r"^(stack_pressure|wind_pressure)", "Pa"),
     (r"^(power_law_flow|sherman|enhanced|superpose|stack_flows)", "flow (m³/s)"),
     (r"^leakage_area", "m²"),
@@ -79,7 +79,8 @@ RESULT_UNITS = (
     (r"^iso13790_gain", "W (air, surface, mass)"),
     (r"^iso13790_5r1c_step", "FiveROneCState (temperatures)"),
     (r"^power_law_fit", "FitResult (c, n, r_squared)"),
-    (r"^(variable_base_fit|degree_day_regression)", "base, intercept, slope, r_squared"),
+    (r"^variable_base_fit", "base_out, intercept, slope, r_squared"),
+    (r"^degree_day_regression", "intercept, slope, r_squared"),
     (r"^temperature_bins", "hours in each bin (added to `out`)"),
     (r"^heating_energy", "year record (kWh, degree days, W)"),
     (r"^(error_|version|note_text)", "text or code"),
@@ -554,8 +555,13 @@ def unit_of(func: Func, param: Param) -> str:
     if param.name == "q":
         return "W" if name.startswith("rc1") else "flow (m³/s)"
     if param.name in ("t_in", "t_out") and name.startswith(("stack", "neutral")):
-        return "K (absolute)"
+        return "K, absolute"
     return UNITS.get(param.name, "caller unit")
+
+
+def struct_unit(name: str) -> str:
+    """Return the unit text of a record input."""
+    return f"`{name}` record, J/K and W/K" if name == "TwoNode" else f"`{name}` record, SI units"
 
 
 def result_unit(base: str) -> str:
@@ -564,6 +570,13 @@ def result_unit(base: str) -> str:
         if re.match(pattern, base):
             return unit
     return "caller unit"
+
+
+def _unit_text(func: Func, arg: Arg) -> str:
+    """Return the unit text of one input of the table."""
+    if arg.kind in ("struct", "value"):
+        return struct_unit(class_name(arg.param.ctype))
+    return unit_of(func, arg.param)
 
 
 def table_text(funcs: list[Func], structs: dict[str, Struct]) -> str:
@@ -577,7 +590,7 @@ def table_text(funcs: list[Func], structs: dict[str, Struct]) -> str:
         first = items[0]
         args = [a for a in classify(first, structs) if a.kind in ("scalar", "value", "struct",
                                                                   "array")]
-        inputs = ", ".join(f"`{a.php}` ({unit_of(first, a.param)})" for a in args) or "none"
+        inputs = ", ".join(f"`{a.php}` ({_unit_text(first, a)})" for a in args) or "none"
         result = result_unit(base)
         if any(f.cname.endswith("_u") or "_u(" in f.cname or f.cname.endswith("f32_u")
                for f in items):
