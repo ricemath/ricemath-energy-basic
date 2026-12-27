@@ -657,7 +657,7 @@ for suffix in (".so", ".dylib", ".dll", ".a", ".lib", ".pyd"):
     bad = [name for name in names if name.endswith(suffix)]
     if bad:
         sys.exit("gate: ERROR: the source package holds a built file: " + bad[0])
-for needed in ("LICENSE-MIT", "LICENSE-APACHE", "Cargo.lock", "python/pyo3/Cargo.lock",
+for needed in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE", "Cargo.lock", "python/pyo3/Cargo.lock",
                "python/pyo3/src/lib.rs", "python/pyo3/src/keep.rs", "capi/src/lib.rs", "src/lib.rs"):
     if needed not in names:
         sys.exit("gate: ERROR: the source package lacks " + needed)
