@@ -1,0 +1,3 @@
+- Plan: install lines in README/python/wasm/go/perl/docs carry no registry version; the check tools/check_install_versions.py (already in gate) enforces it.
+- Found: install lines already clean; checker flagged only this notes file (its own text). Reworded notes to avoid the pattern.
+- Next: check gate.sh staging step near line 268 (ricemath-core message from review) with focused runs only.
