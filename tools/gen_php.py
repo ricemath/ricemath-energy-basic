@@ -132,8 +132,7 @@ class Arg:
 
 def camel(text: str) -> str:
     """Return a lower camel case name for a snake case name."""
-    head, *tail = text.split("_")
-    return head + "".join(part[:1].upper() + part[1:] for part in tail)
+    return re.sub(r"_(\w)", lambda m: m[1].upper(), text)
 
 
 def studly(text: str) -> str:
@@ -166,7 +165,11 @@ def parse_params(text: str) -> tuple[Param, ...]:
 
 def parse_struct(statement: str) -> Struct:
     """Return the struct of a typedef statement."""
-    body, name = re.match(r"typedef struct[^{]*\{([^}]*)\}\s*(\w+);", statement).groups()
+    head = re.match(r"typedef struct[^{]*\{([^}]*)\}\s*(\w+);", statement)
+    if head is None:
+        message = f"cannot parse the C struct '{statement}'"
+        raise ValueError(message)
+    body, name = head.groups()
     fields = []
     for decl in body.split(";"):
         words = decl.strip().split(None, 1)
@@ -174,6 +177,9 @@ def parse_struct(statement: str) -> Struct:
             continue
         for item in words[1].split(","):
             match = re.match(r"(\w+)(?:\[(\d+)\])?$", item.strip())
+            if match is None:
+                message = f"cannot parse the C field '{item.strip()}'"
+                raise ValueError(message)
             fields.append((words[0], match[1], int(match[2] or 0)))
     return Struct(name, tuple(fields))
 
@@ -195,6 +201,9 @@ def parse_headers() -> tuple[list[str], dict[str, Struct], list[Func]]:
                 structs[struct.cname] = struct
             else:
                 parsed = FUNC.match(statement)
+                if parsed is None:
+                    message = f"cannot parse the C declaration '{statement}'"
+                    raise ValueError(message)
                 params = parse_params(parsed["params"])
                 funcs[parsed["name"]] = Func(parsed["name"], parsed["ret"].strip(), params)
     return statements, structs, list(funcs.values())
@@ -215,30 +224,32 @@ def is_len(params: tuple[Param, ...], index: int) -> bool:
     return before.ptr and param.name in (before.name + "_len", "n")
 
 
+def _role(params: tuple[Param, ...], index: int, structs: dict[str, Struct]) -> Arg:
+    """Return the role of one parameter."""
+    param = params[index]
+    has_net = params[0].name == "n" and not params[0].ptr
+    if is_len(params, index):
+        return Arg("len", param, params[index - 1].name)
+    if index == 0 and has_net:
+        return Arg("net", param)
+    if not param.ptr:
+        return Arg("value" if param.ctype in structs else "scalar", param)
+    if param.const:
+        return Arg("struct" if param.ctype in structs and not param.fixed else "array", param)
+    has_len = index + 1 < len(params) and is_len(params, index + 1)
+    if param.name == "out_grad":
+        kind = "internal"
+    elif has_len or param.fixed or (has_net and param.name == "out"):
+        kind = "outarray"
+    else:
+        kind = "outstruct" if param.ctype in structs else "outscalar"
+    return Arg(kind, param)
+
+
 def classify(func: Func, structs: dict[str, Struct]) -> list[Arg]:
     """Return the role of each parameter of a C function, without the detail pointer."""
     params = tuple(p for p in func.params if p.name != "detail")
-    has_net = bool(params) and params[0].name == "n" and not params[0].ptr
-    args = []
-    for index, param in enumerate(params):
-        nxt = params[index + 1] if index + 1 < len(params) else None
-        has_len = nxt is not None and is_len(params, index + 1)
-        if is_len(params, index):
-            args.append(Arg("len", param, params[index - 1].name))
-        elif index == 0 and has_net:
-            args.append(Arg("net", param))
-        elif not param.ptr:
-            args.append(Arg("value" if param.ctype in structs else "scalar", param))
-        elif param.const:
-            kind = "struct" if param.ctype in structs and not param.fixed else "array"
-            args.append(Arg(kind, param))
-        elif param.name == "out_grad":
-            args.append(Arg("internal", param))
-        elif has_len or param.fixed or (has_net and param.name == "out"):
-            args.append(Arg("outarray", param))
-        else:
-            args.append(Arg("outstruct" if param.ctype in structs else "outscalar", param))
-    return args
+    return [_role(params, index, structs) for index in range(len(params))]
 
 
 def php_type(arg: Arg) -> str:
