@@ -1,1 +1,3 @@
 - 02:16 Gate red: tests/release_ci_capi_jobs.rs fails. Plan: read that test and release-ci.yml, fix the cause, run only that test, commit.
+- 02:16 Cause: Cargo include packages tests/** but not .github, so release_ci_capi_jobs.rs reads empty workflow in unpacked crate. Fix: exclude it in Cargo.toml include (like sverif.rs). Verifying with cargo package --list.
+- 02:16 Verified: packaged list no longer has release_ci_capi_jobs; focused test passes in repo (3/3). Last line: committed the Cargo include fix; whole gate not run (time limit).
