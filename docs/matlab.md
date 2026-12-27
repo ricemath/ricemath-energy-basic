@@ -110,7 +110,7 @@ ricemath:energybasic:invalid_input
 
 Call each function as `ricemath.energybasic.<name>(...)`. There is one call for both number types: if any input is `single`, the call works in single precision and returns `single`. The library does not convert units: use one consistent set of units. Use absolute temperatures (K) in the stack equations.
 
-The table is the index. Each name in the first column links to its section when the function has one. In the table each calculation export also has an `_f32` twin in the C library; the gateway chooses it for you.
+The table is the index. Each name in the first column links to its section when the function has one. In the table each calculation export also has an `_f32` twin in the C library; the MEX gateway chooses it for you.
 
 | Function | C export (double) | MATLAB call (arguments in order) | Result |
 |---|---|---|---|
