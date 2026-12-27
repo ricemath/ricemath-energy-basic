@@ -3,3 +3,4 @@ Will read AGENTS.md, workflow, capi/tests listing, then edit.
 Found: native+musl run only 5 --test names; 6 capi test files missing. Plan: run full -p in native+musl, exception list header in workflow, new root check tests/release_ci_capi_jobs.rs.
 Workflow edited: full -p in native+musl, exception header added.
 Wrote tests/release_ci_capi_jobs.rs; running focused test.
+CHANGELOG added; native/musl full run; check tests pass; old workflow fails. Next: commit.
