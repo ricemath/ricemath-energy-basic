@@ -1,0 +1,2 @@
+- start: prior commits hold build.rs, soname.rs, workflow. fmt diff in soname.rs. plan: rustfmt that file, run soname test, check workflow and docs.
+- fmt fixed in soname.rs; soname tests 3/3 pass; docs+changelog+workflow already present. next: run release_ci_capi_jobs test, commit.

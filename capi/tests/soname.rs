@@ -14,7 +14,11 @@ fn readelf(path: &Path) -> String {
         .arg(path)
         .output()
         .unwrap_or_else(|e| panic!("readelf failed to start: {e}"));
-    assert!(out.status.success(), "readelf -d failed on {}", path.display());
+    assert!(
+        out.status.success(),
+        "readelf -d failed on {}",
+        path.display()
+    );
     String::from_utf8_lossy(&out.stdout).into_owned()
 }
 
@@ -29,17 +33,32 @@ fn tags_named(dump: &str, tag: &str) -> Vec<String> {
 /// Integration tests do not build the cdylib, so this builds the library first.
 fn shared_library() -> PathBuf {
     let target = std::env::var_os("CARGO_TARGET_DIR").map_or_else(
-        || Path::new(env!("CARGO_MANIFEST_DIR")).join("..").join("target"),
+        || {
+            Path::new(env!("CARGO_MANIFEST_DIR"))
+                .join("..")
+                .join("target")
+        },
         PathBuf::from,
     );
     let profile = target.join("debug");
     let status = Command::new(env!("CARGO"))
-        .args(["build", "--offline", "--locked", "-p", "ricemath-energy-basic-capi", "--lib"])
+        .args([
+            "build",
+            "--offline",
+            "--locked",
+            "-p",
+            "ricemath-energy-basic-capi",
+            "--lib",
+        ])
         .status()
         .unwrap_or_else(|e| panic!("cargo build failed to start: {e}"));
     assert!(status.success(), "cargo build of the C library failed");
     let path = profile.join(LIB);
-    assert!(path.is_file(), "shared library not built at {}", path.display());
+    assert!(
+        path.is_file(),
+        "shared library not built at {}",
+        path.display()
+    );
     path
 }
 
@@ -68,19 +87,28 @@ fn program_linked_by_full_path_needs_short_name() {
         .arg(&exe)
         .status()
         .unwrap_or_else(|e| panic!("cc failed to start: {e}"));
-    assert!(status.success(), "cc could not link smoke.c with {}", lib.display());
+    assert!(
+        status.success(),
+        "cc could not link smoke.c with {}",
+        lib.display()
+    );
     let needed = tags_named(&readelf(&exe), "(NEEDED)");
     let _ = fs::remove_dir_all(&folder);
     assert!(needed.contains(&LIB.to_string()), "NEEDED is {needed:?}");
-    assert!(needed.iter().all(|name| !name.contains('/')), "NEEDED has a path: {needed:?}");
+    assert!(
+        needed.iter().all(|name| !name.contains('/')),
+        "NEEDED has a path: {needed:?}"
+    );
 }
 
 #[test]
 fn workflow_checks_name_and_runs_from_new_folder() {
     // Given the release workflow, when it is read, then it checks the name on Unix
     // and runs the staged library from a folder with no build folder.
-    let text = fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows/c-release.yml"))
-        .unwrap_or_else(|e| panic!("cannot read workflow: {e}"));
+    let text = fs::read_to_string(
+        Path::new(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows/c-release.yml"),
+    )
+    .unwrap_or_else(|e| panic!("cannot read workflow: {e}"));
     assert!(text.contains("Check the name of the staged shared library"));
     assert!(text.contains("Run the staged library from a folder with no build folder"));
     assert!(text.contains("otool -D"));
