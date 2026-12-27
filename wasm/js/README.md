@@ -1121,7 +1121,7 @@ The tests of the repository run the native Rust results through the module, in b
 Newest first. Only what a user of JavaScript and TypeScript can see.
 
 - **Unreleased:** no change to this package.
-- **0.1.1 (2026-12-12):** package `@ricemath/energy-basic` on npm. New: the library as a WebAssembly module with a JavaScript wrapper. The results have the same bits as the Rust library.
+- New: the library as a WebAssembly module with a JavaScript wrapper. The results have the same bits as the Rust library.
 
 The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-energy-basic/blob/main/CHANGELOG.md).
 
