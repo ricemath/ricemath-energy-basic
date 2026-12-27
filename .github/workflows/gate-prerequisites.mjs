@@ -484,3 +484,35 @@ test('setup check rejects a new Rust target without an install', () => {
   assert.ok(setupFailures(setup, ci, gate.replace('for target in thumbv7em-none-eabihf',
     'for target in missing-rust-target thumbv7em-none-eabihf')).includes('missing-rust-target'));
 });
+
+function wheelLicenceWorkflowAsserts(workflow, name = 'wheels.yml') {
+  const builds = [...workflow.matchAll(/maturin build/g)];
+  assert.ok(builds.length > 0, `${name} must contain wheel builds`);
+  for (const match of builds) {
+    const stepStart = workflow.lastIndexOf('\n      - ', match.index) + 1;
+    const nextStep = workflow.indexOf('\n      - ', match.index);
+    const step = workflow.slice(stepStart, nextStep < 0 ? workflow.length : nextStep);
+    const buildIndex = match.index - stepStart;
+    const stageIndex = step.indexOf('bash tools/python/stage_licences.sh');
+    assert.ok(stageIndex >= 0 && stageIndex < buildIndex,
+      `${name}: every maturin build step must stage licence files first`);
+    assert.ok(step.indexOf('python3 -I tools/python/check_wheel_licences.py wheelhouse', buildIndex) > buildIndex,
+      `${name}: every wheel build step must check wheel licences after building`);
+  }
+  const sdistStart = workflow.indexOf('\n  sdist:');
+  const sdistEnd = workflow.indexOf('\n  freethreaded:', sdistStart);
+  if (sdistStart >= 0 && sdistEnd >= 0) {
+    assert.doesNotMatch(workflow.slice(sdistStart, sdistEnd), /stage_licences|check_wheel_licences/,
+      'source package job must not run wheel licence steps');
+  }
+}
+
+test('wheel workflow stages and checks licences around every wheel build', () => {
+  const workflow = readFileSync(new URL('./wheels.yml', import.meta.url), 'utf8');
+  wheelLicenceWorkflowAsserts(workflow);
+});
+test('wheel workflow check refuses a build step without licence staging', () => {
+  const workflow = readFileSync(new URL('./wheels.yml', import.meta.url), 'utf8');
+  const changed = workflow.replace('bash tools/python/stage_licences.sh', 'bash tools/python/other-step.sh');
+  assert.throws(() => wheelLicenceWorkflowAsserts(changed), /must stage licence files first/);
+});

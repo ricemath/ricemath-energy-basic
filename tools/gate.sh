@@ -599,29 +599,15 @@ if command -v maturin >/dev/null 2>&1; then
   rm -rf target/wheels target/wheel-venv target/wheel-run
   mkdir -p python/pyrmathenergybasic/_lib target/wheels
   cp target/release/libricemath_energy_basic_capi.so python/pyrmathenergybasic/_lib/
-  cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+  bash tools/python/stage_licences.sh
   (cd python && maturin build --release --offline --locked -q -o ../target/wheels)
+  python3 -I tools/python/check_wheel_licences.py target/wheels
   [ "$(find target/wheels -name '*.whl' | wc -l)" = 1 ] || fail "expected exactly one wheel in target/wheels"
   WHEELS=$(find target/wheels -name 'pyrmathenergybasic-0.1.2-*abi3*.whl')
   [ "$(printf '%s\n' "$WHEELS" | grep -c .)" = 1 ] || fail "expected one pyrmathenergybasic-0.1.2 abi3 wheel"
   case "$WHEELS" in *-any.whl) fail "the wheel must be platform specific, not -any" ;; esac
   python3 -I -m zipfile -l "$WHEELS" | grep -q 'pyrmathenergybasic/_lib/' || fail "the wheel does not hold pyrmathenergybasic/_lib/"
   python3 -I -m zipfile -l "$WHEELS" | grep -q 'pyrmathenergybasic/_native_pyo3' || fail "the wheel does not hold the pyo3 module"
-  python3 -I - "$WHEELS" <<'PYWHEELNOTICE'
-import pathlib
-import sys
-import zipfile
-
-with zipfile.ZipFile(sys.argv[1]) as wheel:
-    for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
-        # maturin stores license-files under <dist-info>/licenses/ in the wheel.
-        matches = [m for m in wheel.namelist() if m.endswith(".dist-info/licenses/" + name)]
-        if len(matches) != 1:
-            sys.exit("gate: ERROR: the wheel must hold exactly one licenses/" + name)
-        packaged = wheel.read(matches[0])
-        if packaged != pathlib.Path(name).read_bytes():
-            sys.exit("gate: ERROR: wheel copy differs from root " + name)
-PYWHEELNOTICE
   python3 -m venv --system-site-packages target/wheel-venv
   target/wheel-venv/bin/python -m pip install -q --no-deps --no-index "$WHEELS"
   mkdir -p target/wheel-run
