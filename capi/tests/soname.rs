@@ -2,18 +2,31 @@
 //! Linux only: it reads the SONAME and the NEEDED list with `readelf -d`.
 #![cfg(target_os = "linux")]
 
+use std::fmt::Display;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 
 const LIB: &str = "libricemath_energy_basic_capi.so";
 
+/// Returns the value of a step, or fails the test with the step's name and the error.
+fn ok<T, E: Display>(result: Result<T, E>, what: &str) -> T {
+    let msg = match &result {
+        Ok(_) => String::new(),
+        Err(e) => format!("{what}: {e}"),
+    };
+    assert!(msg.is_empty(), "{msg}");
+    match result {
+        Ok(value) => value,
+        Err(_) => unreachable!("checked above"),
+    }
+}
+
 fn readelf(path: &Path) -> String {
-    let out = Command::new("readelf")
-        .arg("-d")
-        .arg(path)
-        .output()
-        .unwrap_or_else(|e| panic!("readelf failed to start: {e}"));
+    let out = ok(
+        Command::new("readelf").arg("-d").arg(path).output(),
+        "readelf failed to start",
+    );
     assert!(
         out.status.success(),
         "readelf -d failed on {}",
@@ -41,17 +54,19 @@ fn shared_library() -> PathBuf {
         PathBuf::from,
     );
     let profile = target.join("debug");
-    let status = Command::new(env!("CARGO"))
-        .args([
-            "build",
-            "--offline",
-            "--locked",
-            "-p",
-            "ricemath-energy-basic-capi",
-            "--lib",
-        ])
-        .status()
-        .unwrap_or_else(|e| panic!("cargo build failed to start: {e}"));
+    let status = ok(
+        Command::new(env!("CARGO"))
+            .args([
+                "build",
+                "--offline",
+                "--locked",
+                "-p",
+                "ricemath-energy-basic-capi",
+                "--lib",
+            ])
+            .status(),
+        "cargo build failed to start",
+    );
     assert!(status.success(), "cargo build of the C library failed");
     let path = profile.join(LIB);
     assert!(
@@ -75,18 +90,20 @@ fn program_linked_by_full_path_needs_short_name() {
     // then its NEEDED list has the short name only, without a folder.
     let lib = shared_library();
     let folder = std::env::temp_dir().join(format!("soname-{}", std::process::id()));
-    fs::create_dir_all(&folder).unwrap_or_else(|e| panic!("cannot make folder: {e}"));
+    ok(fs::create_dir_all(&folder), "cannot make folder");
     let exe = folder.join("smoke");
-    let status = Command::new("cc")
-        .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic"])
-        .arg("-I")
-        .arg(Path::new(env!("CARGO_MANIFEST_DIR")).join("include"))
-        .arg(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/smoke.c"))
-        .arg(&lib)
-        .args(["-lm", "-ldl", "-lpthread", "-o"])
-        .arg(&exe)
-        .status()
-        .unwrap_or_else(|e| panic!("cc failed to start: {e}"));
+    let status = ok(
+        Command::new("cc")
+            .args(["-std=c99", "-Wall", "-Wextra", "-Werror", "-pedantic"])
+            .arg("-I")
+            .arg(Path::new(env!("CARGO_MANIFEST_DIR")).join("include"))
+            .arg(Path::new(env!("CARGO_MANIFEST_DIR")).join("tests/smoke.c"))
+            .arg(&lib)
+            .args(["-lm", "-ldl", "-lpthread", "-o"])
+            .arg(&exe)
+            .status(),
+        "cc failed to start",
+    );
     assert!(
         status.success(),
         "cc could not link smoke.c with {}",
@@ -105,10 +122,12 @@ fn program_linked_by_full_path_needs_short_name() {
 fn workflow_checks_name_and_runs_from_new_folder() {
     // Given the release workflow, when it is read, then it checks the name on Unix
     // and runs the staged library from a folder with no build folder.
-    let text = fs::read_to_string(
-        Path::new(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows/c-release.yml"),
-    )
-    .unwrap_or_else(|e| panic!("cannot read workflow: {e}"));
+    let text = ok(
+        fs::read_to_string(
+            Path::new(env!("CARGO_MANIFEST_DIR")).join("../.github/workflows/c-release.yml"),
+        ),
+        "cannot read workflow",
+    );
     assert!(text.contains("Check the name of the staged shared library"));
     assert!(text.contains("Run the staged library from a folder with no build folder"));
     assert!(text.contains("otool -D"));
