@@ -302,7 +302,7 @@ def _setup_one(arg: Arg, args: list[Arg]) -> list[str]:
     """Return the PHP setup lines of one parameter."""
     param, php = arg.param, arg.php
     ctype = param.ctype
-    cvar = f"$c{studly(param.name)}"
+    cvar = f"$_{camel(param.name)}"
     lines: list[str] = []
     if arg.kind == "array":
         lines = [_array_line(arg, args)]
@@ -328,7 +328,7 @@ def _array_line(arg: Arg, args: list[Arg]) -> str:
     else:
         need = "$n * $n" if param.name in ("g", "corr") else "$n"
     call = f"Native::input($ffi, '{param.ctype}', ${arg.php}, {need})"
-    return f"$c{studly(param.name)} = {call};"
+    return f"$_{camel(param.name)} = {call};"
 
 
 def _outarray_lines(arg: Arg, args: list[Arg]) -> list[str]:
@@ -341,7 +341,7 @@ def _outarray_lines(arg: Arg, args: list[Arg]) -> list[str]:
         first = f"{size} = max(count(${php}), {param.fixed});"
     else:
         first = f"{size} = max(count(${php}), $n);"
-    copy = f"$c{studly(param.name)} = Native::buffer($ffi, '{param.ctype}', ${php}, {size});"
+    copy = f"$_{camel(param.name)} = Native::buffer($ffi, '{param.ctype}', ${php}, {size});"
     return [first, copy]
 
 
@@ -349,7 +349,7 @@ def call_args(func: Func, args: list[Arg]) -> list[str]:
     """Return the PHP expressions that are the arguments of the C call."""
     out = []
     for arg in args:
-        name = f"$c{studly(arg.param.name)}"
+        name = f"$_{camel(arg.param.name)}"
         if arg.kind == "len":
             out.append(length_expr(func, arg))
         elif arg.kind == "net":
@@ -383,9 +383,9 @@ def result_parts(func: Func, args: list[Arg]) -> tuple[str, list[str], str]:
     outs = [a for a in args if a.kind in ("outscalar", "outstruct")]
     arrays = [a for a in args if a.kind == "outarray"]
     if "_propagate" in func.cname:
-        names = [f"$c{studly(a.param.name)}->cdata" for a in outs]
+        names = [f"$_{camel(a.param.name)}->cdata" for a in outs]
         grad = next(a for a in args if a.kind == "internal")
-        names.append(f"Native::list($c{studly(grad.param.name)}, $n)")
+        names.append(f"Native::list($_{camel(grad.param.name)}, $n)")
         return "Propagated", [f"return new Propagated({', '.join(names)});"], ""
     if not outs:
         if len(arrays) == 1:
@@ -400,7 +400,7 @@ def result_parts(func: Func, args: list[Arg]) -> tuple[str, list[str], str]:
 
 def _out_value(arg: Arg) -> str:
     """Return the PHP expression that reads one output."""
-    name = f"$c{studly(arg.param.name)}"
+    name = f"$_{camel(arg.param.name)}"
     if arg.kind == "outstruct":
         return f"{class_name(arg.param.ctype)}::fromNative({name})"
     return f"{name}->cdata"
@@ -429,7 +429,7 @@ def method_text(func: Func, structs: dict[str, Struct], results: dict[str, list[
     if arrays:
         body += ["$status = 0;", "try {", f"    $status = $ffi->{func.cname}({call});"]
         body.append("} finally {")
-        body += [f"    ${a.php} = Native::list($c{studly(a.param.name)}, {size_name(a)});"
+        body += [f"    ${a.php} = Native::list($_{camel(a.param.name)}, {size_name(a)});"
                  for a in arrays]
         body.append("}")
     else:
