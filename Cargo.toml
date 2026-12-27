@@ -21,6 +21,7 @@ include = [
     "!/tests/fortran_uncertain.rs", "!/tests/go_uncertain_coverage.rs",
     "!/tests/guide_uncertainty_page.rs", "!/tests/java_uncertain_docs.rs",
     "!/tests/matlab_uncertain.rs", "!/tests/plain_api_unchanged.rs", "!/tests/sverif.rs",
+    "!/tests/release_ci_capi_jobs.rs",
     "!/tests/uncertainty_scope_doc.rs", "!/tests/validation_report_coverage.rs",
     "!/tests/tool_present/**", "!/tests/bibliography/**", "!/tests/features/**",
     "!/tests/sverif/**", "!/tests/test_bdd_*.py",
