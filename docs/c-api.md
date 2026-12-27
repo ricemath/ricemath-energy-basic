@@ -28,6 +28,8 @@ cc -std=c99 -I capi/include prog.c -L target/release -lricemath_energy_basic_cap
 LD_LIBRARY_PATH=target/release ./prog
 ```
 
+The shared library names itself by its short name (`lib<name>.so` on Linux, `@rpath/lib<name>.dylib` on macOS), so a program finds it through the search path or a standard folder, not through the build folder. Set `-Wl,-rpath` to a folder of your choice to run it from there.
+
 The include line is:
 
 ```c
