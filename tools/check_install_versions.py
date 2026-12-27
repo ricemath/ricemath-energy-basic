@@ -20,6 +20,7 @@ PAGES = (
 
 
 def violations(path: str, text: str) -> list[str]:
+    """Return install-command lines that include a package version."""
     return [
         f"{path}:{number}: version number on pip/npm install line"
         for number, line in enumerate(text.splitlines(), 1)
@@ -28,6 +29,7 @@ def violations(path: str, text: str) -> list[str]:
 
 
 def main() -> int:
+    """Check documented install commands for pinned registry versions."""
     if sys.argv[1:] == ["--self-test"]:
         assert not violations("page", "pip install package")
         assert not violations("page", "npm install @scope/package")
