@@ -69,7 +69,9 @@ fn named_by_test_flag(workflow: &str, stem: &str) -> bool {
     JOBS.iter().any(|job| {
         job_text(workflow, job).lines().any(|line| {
             let words: Vec<&str> = line.split_whitespace().collect();
-            words.windows(2).any(|pair| pair[0] == "--test" && pair[1] == stem)
+            words
+                .windows(2)
+                .any(|pair| pair[0] == "--test" && pair[1] == stem)
         })
     })
 }
@@ -119,7 +121,8 @@ fn a_new_test_file_in_neither_place_is_a_fault() {
 
 #[test]
 fn an_exception_needs_a_reason() {
-    let workflow = "# capi-test-exceptions:\n#   a.rs: needs the repository files\n#   b.rs:\nname: t\n";
+    let workflow =
+        "# capi-test-exceptions:\n#   a.rs: needs the repository files\n#   b.rs:\nname: t\n";
     assert_eq!(exceptions(workflow), vec!["a.rs".to_string()]);
     let files = vec!["a.rs".to_string(), "b.rs".to_string()];
     assert_eq!(uncovered(workflow, &files), vec!["b.rs".to_string()]);
