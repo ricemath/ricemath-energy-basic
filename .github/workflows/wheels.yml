@@ -64,10 +64,11 @@ jobs:
           mkdir -p target/python "python/$LIB_PYTHON_PACKAGE/_lib"
           cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > target/python/fixture_results.tsv
           cp target/capi/release/lib*.so "python/$LIB_PYTHON_PACKAGE/_lib/"
-          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+          bash tools/python/stage_licences.sh
           cd python
           "$py/python" -m maturin build --release --locked --out ../wheelhouse
           cd ..
+          python3 -I tools/python/check_wheel_licences.py wheelhouse
           rm -rf target/wheel-run && mkdir -p target/wheel-run
           "$py/python" -m venv target/wheel-venv
           target/wheel-venv/bin/python -m pip install pytest
@@ -101,9 +102,11 @@ jobs:
           mkdir -p target/python "python/$LIB_PYTHON_PACKAGE/_lib"
           cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > target/python/fixture_results.tsv
           find target/capi/release -maxdepth 1 \( -name 'lib*.so' -o -name 'lib*.dylib' -o -name '*.dll' \) -exec cp {} "python/$LIB_PYTHON_PACKAGE/_lib/" \;
-          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+          bash tools/python/stage_licences.sh
           cd python
           python -m maturin build --release --locked --out ../wheelhouse
+          cd ..
+          python3 -I tools/python/check_wheel_licences.py wheelhouse
       - name: Test the wheel with the fixture replay
         if: matrix.image == ''
         shell: bash
@@ -176,19 +179,9 @@ jobs:
           mkdir -p target/python "python/$LIB_PYTHON_PACKAGE/_lib"
           cargo run --locked --quiet -p "$LIB_WASM_PACKAGE" --example "$LIB_REPLAY_EXAMPLE" > target/python/fixture_results.tsv
           find target/capi/release -maxdepth 1 \( -name 'lib*.so' -o -name 'lib*.dylib' -o -name '*.dll' \) -exec cp {} "python/$LIB_PYTHON_PACKAGE/_lib/" \;
-          cp LICENSE-MIT LICENSE-APACHE NOTICE python/
+          bash tools/python/stage_licences.sh
           (cd python && python -m maturin build --release --locked --no-default-features --features free-threaded -i python --out ../wheelhouse)
-          python - <<'PYWHEELNOTICE'
-          import pathlib
-          import sys
-          import zipfile
-          wheel_path = next(pathlib.Path("wheelhouse").glob("*.whl"))
-          with zipfile.ZipFile(wheel_path) as wheel:
-              for name in ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE"):
-                  matches = [m for m in wheel.namelist() if m.endswith(".dist-info/licenses/" + name)]
-                  if len(matches) != 1 or wheel.read(matches[0]) != pathlib.Path("python", name).read_bytes():
-                      sys.exit("wheel copy differs from python/" + name)
-          PYWHEELNOTICE
+          python3 -I tools/python/check_wheel_licences.py wheelhouse
       - name: Test the wheel with the replay and four threads
         shell: bash
         env:
