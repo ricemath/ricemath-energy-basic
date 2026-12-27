@@ -49,7 +49,11 @@ var capiGoNames = map[string]string{
 
 // capiExceptions lists the C functions that Go does not offer, each with its reason.
 var capiExceptions = map[string]string{
-	"error_kind": "Go reports errors as typed values (errors.go), so no integer error code needs a lookup function",
+	"heating_energy_year":                 "It gives a record of several results; the single functions that it joins are in this language.",
+	"heating_energy_year_f32":             "It gives a record of several results; the single functions that it joins are in this language.",
+	"heating_energy_from_degree_days":     "It gives a record of several results; the single functions that it joins are in this language.",
+	"heating_energy_from_degree_days_f32": "It gives a record of several results; the single functions that it joins are in this language.",
+	"error_kind":                          "Go reports errors as typed values (errors.go), so no integer error code needs a lookup function",
 }
 
 var capiFunctionPattern = regexp.MustCompile(`int32_t rm_energybasic_([a-z0-9_]+)\(`)

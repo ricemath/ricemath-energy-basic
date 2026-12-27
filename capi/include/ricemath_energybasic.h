@@ -60,6 +60,10 @@ typedef struct rm_energybasic_five_r_one_c_input { double t_sup; double t_ext; d
 typedef struct rm_energybasic_five_r_one_c_input_f32 { float t_sup; float t_ext; float phi_air; float phi_surface; float phi_mass; } rm_energybasic_five_r_one_c_input_f32;
 typedef struct rm_energybasic_five_r_one_c_state { double mass_end; double mass_mean; double surface; double air; } rm_energybasic_five_r_one_c_state;
 typedef struct rm_energybasic_five_r_one_c_state_f32 { float mass_end; float mass_mean; float surface; float air; } rm_energybasic_five_r_one_c_state_f32;
+typedef struct rm_energybasic_heating_year { double base_temperature; double degree_days[12]; double degree_days_year; double energy_kwh_months[12]; double energy_kwh_year; double heat_kwh_year; double mean_power_w; } rm_energybasic_heating_year;
+typedef struct rm_energybasic_heating_year_f32 { float base_temperature; float degree_days[12]; float degree_days_year; float energy_kwh_months[12]; float energy_kwh_year; float heat_kwh_year; float mean_power_w; } rm_energybasic_heating_year_f32;
+typedef struct rm_energybasic_heating_degree_days { double heat_kwh; double energy_kwh; } rm_energybasic_heating_degree_days;
+typedef struct rm_energybasic_heating_degree_days_f32 { float heat_kwh; float energy_kwh; } rm_energybasic_heating_degree_days_f32;
 /* Reads matching temperature and energy slices; writes intercept, slope and R squared. */
 int32_t rm_energybasic_degree_day_regression(const double *t_mean, size_t t_mean_len, const double *energy, size_t energy_len, double base, int32_t kind, double *intercept, double *slope, double *r_squared, rm_energybasic_error_detail *detail);
 int32_t rm_energybasic_degree_day_regression_f32(const float *t_mean, size_t t_mean_len, const float *energy, size_t energy_len, float base, int32_t kind, float *intercept, float *slope, float *r_squared, rm_energybasic_error_detail *detail);
@@ -213,6 +217,12 @@ int32_t rm_energybasic_iso13790_5r1c_step_exact_f32(const rm_energybasic_five_r_
 /* Heat flow that holds the air at set_air over one Crank-Nicolson step of the 5R1C model. */
 int32_t rm_energybasic_iso13790_5r1c_demand_cn(const rm_energybasic_five_r_one_c *building, double dt, double mass, const rm_energybasic_five_r_one_c_input *input, double set_air, double *out, rm_energybasic_error_detail *detail);
 int32_t rm_energybasic_iso13790_5r1c_demand_cn_f32(const rm_energybasic_five_r_one_c_f32 *building, float dt, float mass, const rm_energybasic_five_r_one_c_input_f32 *input, float set_air, float *out, rm_energybasic_error_detail *detail);
+/* Heating energy of a building for a year from 12 monthly means and 12 sigmas; writes one record. */
+int32_t rm_energybasic_heating_energy_year(const double *mean_temperatures, size_t mean_temperatures_len, const double *daily_sigmas, size_t daily_sigmas_len, int32_t leap_year, double t_set, double gains, double ua, double efficiency, rm_energybasic_heating_year *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_heating_energy_year_f32(const float *mean_temperatures, size_t mean_temperatures_len, const float *daily_sigmas, size_t daily_sigmas_len, int32_t leap_year, float t_set, float gains, float ua, float efficiency, rm_energybasic_heating_year_f32 *out, rm_energybasic_error_detail *detail);
+/* Heat and energy of a year from its degree days; writes one record. */
+int32_t rm_energybasic_heating_energy_from_degree_days(double degree_days_year, double ua, double efficiency, rm_energybasic_heating_degree_days *out, rm_energybasic_error_detail *detail);
+int32_t rm_energybasic_heating_energy_from_degree_days_f32(float degree_days_year, float ua, float efficiency, rm_energybasic_heating_degree_days_f32 *out, rm_energybasic_error_detail *detail);
 /* Splits internal and solar gains into the air, surface and mass shares. */
 int32_t rm_energybasic_iso13790_gain_split(double phi_int, double phi_sol, double air_fraction, double a_m, double a_t, double h_w, double h_surface, double out[3], rm_energybasic_error_detail *detail);
 int32_t rm_energybasic_iso13790_gain_split_f32(float phi_int, float phi_sol, float air_fraction, float a_m, float a_t, float h_w, float h_surface, float out[3], rm_energybasic_error_detail *detail);

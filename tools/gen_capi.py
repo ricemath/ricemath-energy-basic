@@ -21,11 +21,13 @@ STRUCTS = {
     "RmEnergybasicFiveRoneC": "rm_energybasic_five_r_one_c",
     "RmEnergybasicFiveRoneCInput": "rm_energybasic_five_r_one_c_input",
     "RmEnergybasicFiveRoneCState": "rm_energybasic_five_r_one_c_state",
+    "RmEnergybasicHeatingYear": "rm_energybasic_heating_year",
+    "RmEnergybasicHeatingDegreeDays": "rm_energybasic_heating_degree_days",
 }
 FIELDS = {
     "T": "{r} {a}", "i32": "int32_t {a}", "u32": "uint32_t {a}",
     "u64": "uint64_t {a}", "f64": "double {a}",
-    "[c_char; 32]": "char {a}[32]", "[c_char; 128]": "char {a}[128]",
+    "[T; 12]": "{r} {a}[12]", "[c_char; 32]": "char {a}[32]", "[c_char; 128]": "char {a}[128]",
 }
 FIXED = {
     "rm_energybasic_error_kind": "int32_t rm_energybasic_error_kind(int32_t code);",
@@ -97,7 +99,8 @@ def structs(source: str) -> list[str]:
             for field in fields:
                 parsed = parse(r"\s*pub (\w+): (.+?)\s*", field)
                 arg, kind = parsed.groups()
-                require(kind in FIELDS and (kind != "T" or generic), field)
+                plain = not kind.startswith("[T") and kind != "T"
+                require(kind in FIELDS and (plain or generic), field)
                 declarations.append(FIELDS[kind].format(r=real, a=arg) + ";")
             c_name = STRUCTS[name] + suffix
             result.append(f"typedef struct {c_name} {{ {' '.join(declarations)} }} {c_name};")
@@ -131,6 +134,31 @@ def five_prototypes(line: str) -> list[str]:
         "const rm_energybasic_five_r_one_c_input{s} *input, "
         "rm_energybasic_five_r_one_c_state{s} *out"
     )
+    return prototypes(doc, name, twin, params)
+
+
+def heating_prototypes(line: str) -> list[str]:
+    """Render a whole-task heating export that writes one record."""
+    match = parse(r"heating_(year|dd)_export! \{ (\w+), (\w+) \}", line)
+    kind, name, twin = match.groups()
+    pair(name, twin, line)
+    if kind == "year":
+        params = (
+            "const {r} *mean_temperatures, size_t mean_temperatures_len, "
+            "const {r} *daily_sigmas, size_t daily_sigmas_len, int32_t leap_year, "
+            "{r} t_set, {r} gains, {r} ua, {r} efficiency, "
+            "rm_energybasic_heating_year{s} *out"
+        )
+        doc = (
+            "Heating energy of a building for a year from 12 monthly means and 12 sigmas; "
+            "writes one record."
+        )
+    else:
+        params = (
+            "{r} degree_days_year, {r} ua, {r} efficiency, "
+            "rm_energybasic_heating_degree_days{s} *out"
+        )
+        doc = "Heat and energy of a year from its degree days; writes one record."
     return prototypes(doc, name, twin, params)
 
 
@@ -184,6 +212,8 @@ def x24_export(line: str) -> list[str]:
     """Render a 5R1C or N-node export line, rejecting an unknown macro."""
     if line.startswith("five_export! "):
         return five_prototypes(line)
+    if line.startswith(("heating_year_export! ", "heating_dd_export! ")):
+        return heating_prototypes(line)
     if line.startswith("demand_export! "):
         return demand_prototypes(line)
     if line.startswith("split_export! "):
@@ -209,7 +239,14 @@ def exports(source: str) -> list[str]:
         # This existing private helper emits Rust bodies, not C exports.
         if line.startswith("network_body! { "):
             continue
-        if line.startswith(("five_export! ", "demand_export! ", "split_export! ", "rc_export! ")):
+        if line.startswith((
+            "five_export! ",
+            "heating_year_export! ",
+            "heating_dd_export! ",
+            "demand_export! ",
+            "split_export! ",
+            "rc_export! ",
+        )):
             result.extend(x24_export(line))
             continue
         match = parse(EXPORT.pattern, line)

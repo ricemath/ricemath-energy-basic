@@ -7,6 +7,8 @@ known-first-party = ["pyrmathenergybasic"]
 "**/pyrmathenergybasic/__init__.pyi" = ["PLR0913", "PLR0917"]
 # These public signatures mirror the six-input Rust and C two-node step.
 "**/pyrmathenergybasic/_general.py" = ["PLR0913", "PLR0917"]
+# The whole-task signatures mirror the seven-input Rust and C functions.
+"**/pyrmathenergybasic/_whole_task.py" = ["PLR0913", "PLR0917", "FBT001"]
 # setup.py runs the cargo found on PATH with a fixed argument list to build the C library.
 "setup.py" = ["S603"]
 # The pyo3 layout tests run cargo, maturin and the current interpreter with fixed argument lists.

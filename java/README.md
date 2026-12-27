@@ -638,6 +638,22 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 
 **Result:** The extra heat flow needed for the wanted air temperature, in power units.
 
+### heatingEnergyYear
+
+`heatingEnergyYear(double[] meanTemperatures, double[] dailySigmas, boolean leapYear, double tSet, double gains, double ua, double efficiency)` → `HeatingYear`.
+
+**Inputs:** `meanTemperatures`: 12 monthly mean temperatures in degrees Celsius. `dailySigmas`: 12 daily standard deviations in kelvin. `leapYear`: true for a leap year. `tSet`: set temperature in degrees Celsius. `gains`: heat gains in W. `ua`: heat-loss coefficient in W/K. `efficiency`: dimensionless system efficiency. A caller with measured inputs uses the measured-input functions of the other pages.
+
+**Result:** A `HeatingYear` record with the fields: base temperature, 12 monthly degree days, yearly degree days, 12 monthly energies in kWh, yearly energy in kWh, yearly heat in kWh and mean power in W.
+
+### heatingEnergyFromDegreeDays
+
+`heatingEnergyFromDegreeDays(double degreeDaysYear, double ua, double efficiency)` → `HeatingDegreeDays`.
+
+**Inputs:** `degreeDaysYear`: degree days of the year in K day. `ua`: heat-loss coefficient in W/K. `efficiency`: dimensionless system efficiency.
+
+**Result:** A `HeatingDegreeDays` record with `heatKwh` and `energyKwh` in kWh.
+
 ### iso13790GainSplit
 
 `iso13790GainSplit(double phiInt, double phiSol, double airFraction, double aM, double aT, double hW, double hSurface, double[] out)` → `void`.

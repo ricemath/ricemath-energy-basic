@@ -8,7 +8,7 @@ use ricemath_energy_basic::rc_network::{self, RcNetwork};
 use ricemath_energy_basic::{
     DailyMethod, DegreeDayKind, Float, PowerLawFit, TwoNode, fit, power_law, rc2, series,
 };
-use ricemath_energy_basic::{Error, balance, daily, infiltration, monthly, rc1, sine};
+use ricemath_energy_basic::{Error, balance, daily, infiltration, monthly, rc1, sine, whole_task};
 
 mod propagate;
 pub use propagate::*;
@@ -740,6 +740,108 @@ macro_rules! demand_export {
     };
 }
 demand_export! { rm_energybasic_iso13790_5r1c_demand_cn, rm_energybasic_iso13790_5r1c_demand_cn_f32 }
+
+/// C layout of the heating of one building for one year; the arrays start with January.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmEnergybasicHeatingYear<T> {
+    /// Base temperature in degC.
+    pub base_temperature: T,
+    /// Heating degree days of each month in K d.
+    pub degree_days: [T; 12],
+    /// Heating degree days of the year in K d.
+    pub degree_days_year: T,
+    /// Energy that the heating system uses in each month, in kWh.
+    pub energy_kwh_months: [T; 12],
+    /// Energy that the heating system uses in the year, in kWh.
+    pub energy_kwh_year: T,
+    /// Heat that the building needs in the year, in kWh.
+    pub heat_kwh_year: T,
+    /// Mean heat power over the year in W.
+    pub mean_power_w: T,
+}
+
+/// C layout of the heat and the energy of a year from its degree days.
+#[repr(C)]
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct RmEnergybasicHeatingDegreeDays<T> {
+    /// Heat that the building needs in kWh.
+    pub heat_kwh: T,
+    /// Energy that the heating system uses in kWh.
+    pub energy_kwh: T,
+}
+
+macro_rules! heating_year_export {
+    ($f64:ident, $f32:ident) => {
+        heating_year_export!(@one $f64, f64);
+        heating_year_export!(@one $f32, f32);
+    };
+    (@one $name:ident, $t:ty) => {
+        /// Heating energy of a building for a year; reads 12 monthly means and 12 sigmas, writes one record.
+        /// Writes `out` only on success (code 0).
+        /// # Safety
+        /// Nonnull pointers must be aligned and valid: the two lists readable for their lengths, `out` writable.
+        /// `detail` is null or valid for one struct write; no argument overlaps another.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(mean_temperatures: *const $t, mean_temperatures_len: usize, daily_sigmas: *const $t, daily_sigmas_len: usize, leap_year: i32, t_set: $t, gains: $t, ua: $t, efficiency: $t, out: *mut RmEnergybasicHeatingYear<$t>, detail: *mut RmEnergybasicErrorDetail) -> i32 {
+            finish(guard(&["mean_temperatures", "mean_temperatures_len", "daily_sigmas", "daily_sigmas_len", "leap_year", "t_set", "gains", "ua", "efficiency", "out"], || {
+                not_null(mean_temperatures, "mean_temperatures")?;
+                not_null(daily_sigmas, "daily_sigmas")?;
+                not_null(out, "out")?;
+                // SAFETY: the pointer is nonnull and the caller guarantees its readable length.
+                let means = unsafe { slice_in(mean_temperatures, mean_temperatures_len, "mean_temperatures_len")? };
+                // SAFETY: the pointer is nonnull and the caller guarantees its readable length.
+                let sigmas = unsafe { slice_in(daily_sigmas, daily_sigmas_len, "daily_sigmas_len")? };
+                if means.len() != 12 {
+                    return Err(Fail::Core(Error::InvalidInput { name: "mean_temperatures_len", reason: "must be 12" }));
+                }
+                if sigmas.len() != 12 {
+                    return Err(Fail::Core(Error::InvalidInput { name: "daily_sigmas_len", reason: "must be 12" }));
+                }
+                let means: [$t; 12] = array_from(means, "mean_temperatures_len")?;
+                let sigmas: [$t; 12] = array_from(sigmas, "daily_sigmas_len")?;
+                let y = whole_task::heating_energy_year(&means, &sigmas, leap_year != 0, t_set, gains, ua, efficiency)?;
+                // SAFETY: out is nonnull and the caller guarantees writable storage.
+                unsafe { out.write(RmEnergybasicHeatingYear {
+                    base_temperature: y.base_temperature,
+                    degree_days: y.degree_days,
+                    degree_days_year: y.degree_days_year,
+                    energy_kwh_months: y.energy_kwh_months,
+                    energy_kwh_year: y.energy_kwh_year,
+                    heat_kwh_year: y.heat_kwh_year,
+                    mean_power_w: y.mean_power_w,
+                }) };
+                Ok(())
+            }), detail)
+        }
+    };
+}
+heating_year_export! { rm_energybasic_heating_energy_year, rm_energybasic_heating_energy_year_f32 }
+
+macro_rules! heating_dd_export {
+    ($f64:ident, $f32:ident) => {
+        heating_dd_export!(@one $f64, f64);
+        heating_dd_export!(@one $f32, f32);
+    };
+    (@one $name:ident, $t:ty) => {
+        /// Heat and energy of a year from its degree days; writes one record.
+        /// Writes `out` only on success (code 0).
+        /// # Safety
+        /// A nonnull `out` must be aligned and writable.
+        /// `detail` is null or valid for one struct write; no argument overlaps another.
+        #[unsafe(no_mangle)]
+        pub unsafe extern "C" fn $name(degree_days_year: $t, ua: $t, efficiency: $t, out: *mut RmEnergybasicHeatingDegreeDays<$t>, detail: *mut RmEnergybasicErrorDetail) -> i32 {
+            finish(guard(&["degree_days_year", "ua", "efficiency", "out"], || {
+                not_null(out, "out")?;
+                let (heat_kwh, energy_kwh) = whole_task::heating_energy_from_degree_days(degree_days_year, ua, efficiency)?;
+                // SAFETY: out is nonnull and the caller guarantees writable storage.
+                unsafe { out.write(RmEnergybasicHeatingDegreeDays { heat_kwh, energy_kwh }) };
+                Ok(())
+            }), detail)
+        }
+    };
+}
+heating_dd_export! { rm_energybasic_heating_energy_from_degree_days, rm_energybasic_heating_energy_from_degree_days_f32 }
 
 macro_rules! split_export {
     ($f64:ident, $f32:ident) => {

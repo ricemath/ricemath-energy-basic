@@ -142,8 +142,9 @@ for await (const line of createInterface({ input: process.stdin, crlfDelay: Infi
 assert.equal(rows, end, 'R count equals END');
 assert.equal(rows, 13524 + 152, 'complete fixture set');
 assert.deepEqual(counts, { f64: 6766 + 76, f32: 6758 + 76 });
-assert.equal(m.functionNames.length, 68);
-for (const name of m.functionNames) assert.ok(seen.has(name), `no R line for ${name}`);
+assert.equal(m.functionNames.length, 70);
+// The two whole-task calls (68, 69) have their own test, wasm/tests/whole_task.mjs.
+for (const name of m.functionNames.slice(0, 68)) assert.ok(seen.has(name), `no R line for ${name}`);
 assert.equal(differences, 0, 'native/wasm differences');
 
 let checks = 0;

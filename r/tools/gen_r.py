@@ -28,6 +28,9 @@ PAIR_NAMES = {
 }
 # X24 functions have no propagate path in R: the propagator takes one scalar result.
 NOT_BOUND = ("iso13790_", "rc_network_")
+# The whole-task heating functions give a record of several results; the single functions that
+# they join are in R.
+UNBOUND_RECORDS = ("heating_energy_",)
 NETWORK_VECTORS = ("capacitance", "g_out", "heat", "state")
 STATE_NAMES = ("mass_end", "mass_mean", "surface", "air")
 INTS = ("kind", "method", "steps")
@@ -165,6 +168,7 @@ def functions() -> list[Function]:
     return [
         Function(name, parse_params(args))
         for name, args in PROTO.findall(text)
+        if not name.removeprefix("rm_energybasic_").startswith(UNBOUND_RECORDS)
     ]
 
 
@@ -415,16 +419,18 @@ def c_source(items: list[Function]) -> str:
     table = "".join(
         f'    {{"R_{f.name}", (DL_FUNC)&R_{f.name}, {len(f.inputs)}}},\n' for f in items
     )
-    parts.append(
-        "static const R_CallMethodDef calls[] = {\n" + table
-        + '    {"R_propagate", (DL_FUNC)&R_propagate, 5},\n'
-        + '    {"R_version", (DL_FUNC)&R_version, 0},\n    {NULL, NULL, 0}\n};\n'
-    )
-    parts.append(
-        "void R_init_ricemath_energybasic(DllInfo *dll);\n\n"
-        "void R_init_ricemath_energybasic(DllInfo *dll)\n{\n"
-        "    R_registerRoutines(dll, NULL, calls, NULL, NULL);\n"
-        "    R_useDynamicSymbols(dll, FALSE);\n}\n"
+    parts.extend(
+        (
+            "static const R_CallMethodDef calls[] = {\n" + table
+            + '    {"R_propagate", (DL_FUNC)&R_propagate, 5},\n'
+            + '    {"R_version", (DL_FUNC)&R_version, 0},\n    {NULL, NULL, 0}\n};\n',
+            (
+                "void R_init_ricemath_energybasic(DllInfo *dll);\n\n"
+                "void R_init_ricemath_energybasic(DllInfo *dll)\n{\n"
+                "    R_registerRoutines(dll, NULL, calls, NULL, NULL);\n"
+                "    R_useDynamicSymbols(dll, FALSE);\n}\n"
+            ),
+        )
     )
     return "\n".join(parts)
 

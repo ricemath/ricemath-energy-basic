@@ -369,8 +369,12 @@ def wrapper(f: dict, mo: dict) -> list[str]:
     )
     lines.extend(_declarations(mo))
     call = _call_args(f, mo)
-    lines.append("    status = Native.{}({});".format(pascal(f["name"]), ", ".join(call)))
-    lines.append("if (status != 0) throw EnergyBasicException.FromStatus(status, in detail);")
+    lines.extend(
+        (
+            "    status = Native.{}({});".format(pascal(f["name"]), ", ".join(call)),
+            "if (status != 0) throw EnergyBasicException.FromStatus(status, in detail);",
+        )
+    )
     lines.extend(_return_lines(mo))
     return lines
 
@@ -417,8 +421,10 @@ def _dispatch_case(mo: dict) -> str:
 
 def _records(funcs_records: list[str]) -> list[str]:
     """Append the record structs of the C header to the result records."""
-    records = list(funcs_records)
+    records = funcs_records.copy()
     for cname, fields in STRUCTS.items():
+        if cname.removesuffix("_f32").startswith("rm_energybasic_heating_"):
+            continue
         single = cname.endswith("_f32")
         cs = struct_cs(cname, single=single)
         elem = "float" if single else "double"
@@ -466,7 +472,13 @@ def _write_files(funcs: list[dict], parts: dict) -> None:
 
 def main() -> None:
     """Generate the binding files."""
-    funcs = [f for f in build() if f["ret"] == "int32_t " and f["name"] != "error_kind"]
+    funcs = [
+        f
+        for f in build()
+        if f["ret"] == "int32_t "
+        and f["name"] != "error_kind"
+        and not f["name"].removesuffix("_f32").startswith("heating_energy_")
+    ]
     parts = {"wrappers": [], "sigs": [], "dispatch": []}
     records = []
     for f in funcs:

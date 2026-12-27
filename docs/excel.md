@@ -124,6 +124,8 @@ Rules for all functions:
 | [`ENERGYBASIC.RC_NETWORK_TIME_CONSTANTS`](#rc_network_time_constants) | Returns the time constants of an N-node RC network |
 | [`ENERGYBASIC.RC_NETWORK_STEP_EXACT`](#rc_network_step_exact) | Steps an N-node RC network with the exact solution |
 | [`ENERGYBASIC.RC_NETWORK_STEP_CN`](#rc_network_step_cn) | Steps an N-node RC network with the Crank-Nicolson scheme |
+| [`ENERGYBASIC.HEATING_ENERGY_YEAR`](#heating_energy_year) | Returns the heating energy of a building for a year in one row |
+| [`ENERGYBASIC.HEATING_ENERGY_FROM_DEGREE_DAYS`](#heating_energy_from_degree_days) | Returns the heat and the energy of a year from its degree days |
 
 ### `BALANCE_POINT`
 
@@ -1751,6 +1753,54 @@ Rules for all functions:
   ```text
   =ENERGYBASIC.RC_NETWORK_STEP_CN({1000000;2000000},{10;20},{0,30;30,0},3600,{10;10},0,{100;0})
   9.98262396070, 9.65505344205
+  ```
+
+### `HEATING_ENERGY_YEAR`
+
+- **In plain words:** Returns the heating energy of a building for a year in one row. The row has 29 values: base temperature, 12 monthly degree days, degree days of the year, 12 monthly energies, energy of the year, heat of the year (kWh) and mean power (W). It takes plain numbers. For measured inputs use `DEGREE_DAY_ENERGY_U`, `BALANCE_POINT_U` and `HDD_MONTHLY_ERBS_U`.
+- **Call:** `=ENERGYBASIC.HEATING_ENERGY_YEAR(mean_temperatures, daily_sigmas, leap_year, t_set, gains, ua, efficiency)`
+- **Inputs:**
+
+  | Name | Meaning, unit and limits |
+  |---|---|
+  | `mean_temperatures` | Twelve monthly mean outside temperatures, one row or column, in degrees. |
+  | `daily_sigmas` | Twelve monthly standard deviations of the daily mean, one row or column, nonnegative, in degrees. |
+  | `leap_year` | Leap year flag: 0 or 1; finite whole number. |
+  | `t_set` | Set temperature, finite, in degrees. |
+  | `gains` | Mean gains, finite, in W. |
+  | `ua` | Heat loss coefficient, finite and greater than zero, in W/K. |
+  | `efficiency` | Dimensionless efficiency, finite and greater than zero; may exceed one. |
+
+- **Errors:** `#NUM!` when an input is not valid or the result has no finite value. `#VALUE!` when a range has the wrong shape.
+
+- **Example:**
+
+  ```text
+  =ENERGYBASIC.HEATING_ENERGY_YEAR({0.5,1.5,5,9,14,17,19,18.5,14.5,9.5,4.5,1.5},{3,3,3,3,3,3,3,3,3,3,3,3},0,20,500,200,0.9)
+  17.5000000000, 531.735565376, 452.201250499, 399.058679444, 278.113333405, 169.391020649, 108.308250158, 84.2028109450, 90.9734865809, 152.480880515, 275.368659881, 399.563237506, 501.783211132, 3443.18038609, 2835.92301534, 2411.74000266, 2128.31295703, 1483.27111149, 903.418776795, 577.644000841, 449.081658374, 485.191928431, 813.231362748, 1468.63285270, 2131.00393336, 2676.17712604, 18363.6287258, 16527.2658532, 1886.67418416
+  ```
+
+- **Method:** The base temperature is the set temperature less the gains over the heat loss coefficient. Each month has its degree days from the monthly mean and sigma. Energy is heat over efficiency.
+
+### `HEATING_ENERGY_FROM_DEGREE_DAYS`
+
+- **In plain words:** Returns the heat and the energy of a year from its degree days. It takes plain numbers.
+- **Call:** `=ENERGYBASIC.HEATING_ENERGY_FROM_DEGREE_DAYS(degree_days_year, ua, efficiency)`
+- **Inputs:**
+
+  | Name | Meaning, unit and limits |
+  |---|---|
+  | `degree_days_year` | Degree days of the year, finite and at least zero, in K days. |
+  | `ua` | Heat loss coefficient, finite and greater than zero, in W/K. |
+  | `efficiency` | Dimensionless efficiency, finite and greater than zero; may exceed one. |
+
+- **Errors:** `#NUM!` when an input is not valid or the result has no finite value.
+
+- **Example:**
+
+  ```text
+  =ENERGYBASIC.HEATING_ENERGY_FROM_DEGREE_DAYS(3443.18038609,200,0.9)
+  16527.2658532, 18363.6287258
   ```
 
 ## Uncertainty

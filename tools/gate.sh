@@ -264,11 +264,14 @@ run = subprocess.run(
     capture_output=True, text=True, check=False,
 )
 staged = False
-if run.returncode != 0:
+# A crate file never carries the [patch.crates-io] table, so while the table points to the checked copy
+# the unpacked crate cannot resolve ricemath-core offline: stage from the file list in that case too.
+patched = 'vendor/generated/num-core' in (repo / "Cargo.toml").read_text()
+if run.returncode != 0 or patched:
     # While a dependency of the [patch.crates-io] table is not yet on crates.io, cargo package cannot
     # resolve it offline. Then the package folder is built from the file list of cargo package --list
     # (the same files), and the patch path points to the checked copy in this repository.
-    if ("failed to select a version for the requirement `ricemath-core" not in run.stderr
+    if run.returncode != 0 and ("failed to select a version for the requirement `ricemath-core" not in run.stderr
             and "no matching package named `ricemath-core` found" not in run.stderr):
         fail(f"cargo package failed (exit {run.returncode}): {run.stderr.strip()}")
     staged = True
@@ -558,6 +561,7 @@ cargo run --offline --locked $J --quiet -p ricemath-energy-basic-wasm --example 
 # The wasm replay also takes the 5R1C rows; the Excel tests read the default file above.
 cargo run --offline --locked $J --quiet -p ricemath-energy-basic-wasm --example fixture_results -- --x24 > target/wasm/fixture_results_x24.tsv
 node wasm/tests/replay.mjs target/wasm/ricemath_energy_basic_wasm.wasm < target/wasm/fixture_results_x24.tsv
+node wasm/tests/whole_task.mjs target/wasm/ricemath_energy_basic_wasm.wasm
 
 step "WebAssembly: example of docs/wasm.md, output as in the document"
 node wasm/js/example.mjs target/wasm/ricemath_energy_basic_wasm.wasm > target/wasm/example.actual

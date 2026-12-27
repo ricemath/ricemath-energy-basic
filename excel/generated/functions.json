@@ -2453,6 +2453,88 @@
       }
     },
     {
+      "id": "HEATING_ENERGY_YEAR",
+      "name": "HEATING_ENERGY_YEAR",
+      "description": "Returns the heating energy of a building for a year in one row.",
+      "parameters": [
+        {
+          "name": "mean_temperatures",
+          "description": "Twelve monthly mean outside temperatures, one row or column, in degrees.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "daily_sigmas",
+          "description": "Twelve monthly standard deviations of the daily mean, one row or column, nonnegative, in degrees.",
+          "type": "number",
+          "dimensionality": "matrix"
+        },
+        {
+          "name": "leap_year",
+          "description": "Leap year flag: 0 or 1; finite whole number.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "t_set",
+          "description": "Set temperature, finite, in degrees.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "gains",
+          "description": "Mean gains, finite, in W.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ua",
+          "description": "Heat loss coefficient, finite and greater than zero, in W/K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "efficiency",
+          "description": "Dimensionless efficiency, finite and greater than zero; may exceed one.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
+      "id": "HEATING_ENERGY_FROM_DEGREE_DAYS",
+      "name": "HEATING_ENERGY_FROM_DEGREE_DAYS",
+      "description": "Returns the heat and the energy of a year from its degree days.",
+      "parameters": [
+        {
+          "name": "degree_days_year",
+          "description": "Degree days of the year, finite and at least zero, in K days.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "ua",
+          "description": "Heat loss coefficient, finite and greater than zero, in W/K.",
+          "type": "number",
+          "dimensionality": "scalar"
+        },
+        {
+          "name": "efficiency",
+          "description": "Dimensionless efficiency, finite and greater than zero; may exceed one.",
+          "type": "number",
+          "dimensionality": "scalar"
+        }
+      ],
+      "result": {
+        "type": "number",
+        "dimensionality": "matrix"
+      }
+    },
+    {
       "id": "BALANCE_POINT_U",
       "name": "BALANCE_POINT_U",
       "description": "Returns the balance-point temperature from set point and gains. With a standard deviation for each input; the result is one row of value, std_dev and note.",

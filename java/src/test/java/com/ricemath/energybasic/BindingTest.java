@@ -46,7 +46,7 @@ public final class BindingTest {
             check(exists, "Missing binding: " + name);
             found.add(javaName); count++;
         }
-        check(count == 139, "Unexpected header count: " + count);
+        check(count == 143, "Unexpected header count: " + count);
         String page = Files.readString(Path.of("java/README.md"));
         for (String name : found) check(page.contains("`" + name + "("), "Undocumented: " + name);
         check(page.contains("```text\n18.0\n"), "Missing example output");
