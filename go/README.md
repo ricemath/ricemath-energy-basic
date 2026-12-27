@@ -10,7 +10,7 @@ The Go package `energybasic` is a pure Go port of the Rust crate `ricemath-energ
 
 ## Install
 
-Install the released version 0.1.2 with `go get ricemath.com/energy-basic@v0.1.2`. Build it from a checkout for unreleased changes.
+Install with `go get ricemath.com/energy-basic@v0.1.2`. Build it from a checkout for unreleased changes.
 
 - Go version: 1.24 or later.
 - Platforms: all platforms that Go 1.24 supports. The package is pure Go. It needs no cgo, no C compiler and no other module. It uses only the Go standard library.
@@ -1381,7 +1381,7 @@ Go results can differ from Rust results in the last bits. Go and Rust results ar
 
 ## Release notes
 
-Newest first. The Go package is released: v0.1.2 is on proxy.golang.org. Its version will be the version of the Rust crate. A release will be a git tag of the form `go/vX.Y.Z`. Version v0 makes no stability promise. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/CHANGELOG.md).
+Newest first. The Go package is on proxy.golang.org. Its version will be the version of the Rust crate. A release will be a git tag of the form `go/vX.Y.Z`. Version v0 makes no stability promise. The full list is in [CHANGELOG.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/CHANGELOG.md).
 
 - Go package v0.1.2: `go get ricemath.com/energy-basic@v0.1.2` works. Unreleased changes are in this repository only: build them from a checkout, as the Install section shows.
 - Library 0.1.1 (2026-12-08): better text for users in the documentation of each function.

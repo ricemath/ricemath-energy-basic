@@ -15,7 +15,7 @@ npm install @ricemath/energy-basic
 - **Supported versions:** Node 22 or later, and browsers that run WebAssembly.
 - **Platforms:** any platform that runs Node 22 or such a browser. The package has no native code.
 - **Module type:** the package is an ES module only. Use `import`, not `require`.
-- **Release:** version 0.1.1 is on npm (released 2026-12-12).
+- **Release:** the package is on npm.
 - **Import line:**
 
 ```js
