@@ -2,3 +2,4 @@
 - Found: install lines already clean; checker flagged only this notes file (its own text). Reworded notes to avoid the pattern.
 - Next: check gate.sh staging step near line 268 (ricemath-core message from review) with focused runs only.
 - Focused checks: install-version self-test and check pass; gate-prerequisites node test run.
+- Fixed gate.sh step title (word 'have' broke gate-prerequisites test). Re-ran focused checks.
