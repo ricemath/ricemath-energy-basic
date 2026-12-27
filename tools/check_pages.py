@@ -20,7 +20,8 @@ LANGUAGES = (
     + "r/README.md) | [Perl](" + BASE
     + "docs/perl.md) | [Java](" + BASE + "java/README.md) | [Ada]("
     + BASE + "docs/ada.md) | [COBOL](" + BASE + "cobol/README.md) | [Kotlin]("
-    + BASE + "kotlin/README.md) | [Fortran](" + BASE + "fortran/README.md) | [MATLAB and Octave](" + BASE
+    + BASE + "kotlin/README.md) | [Fortran](" + BASE + "fortran/README.md) | [MATLAB and Octave]("
+    + BASE
     + "docs/matlab.md) | [C# and .NET](" + BASE + "csharp/README.md) | [Excel](" + BASE
     + "docs/excel.md) | [PHP](" + BASE + "php/README.md) | [Swift]("
     + BASE + "swift/README.md) | [Visual Basic](" + BASE + "vb/README.md)"
@@ -208,7 +209,7 @@ def self_test() -> int:
     prep += f"No release yet.\n\n{FOOTER}\n"
     for label, page, want in (
         ("page in preparation needs no functions", prep, ""),
-        ("language page with no package line and no functions", prep.replace(PREP, ""), "no package"),
+        ("language page with no package line", prep.replace(PREP, ""), "no package"),
     ):
         errors = [e for e in one_case(page, "kotlin/README.md") if e.startswith("kotlin/")]
         passed = any(want in e for e in errors) if want else not errors
