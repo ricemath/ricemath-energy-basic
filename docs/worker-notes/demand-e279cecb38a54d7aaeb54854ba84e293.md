@@ -1,0 +1,1 @@
+- 02:16 Gate red: tests/release_ci_capi_jobs.rs fails. Plan: read that test and release-ci.yml, fix the cause, run only that test, commit.
