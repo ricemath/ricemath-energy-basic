@@ -130,7 +130,7 @@ def read_doc(lines: list[str], end: int) -> tuple[str, ...]:
 def parse_java(text: str) -> tuple[list[Method], list[str]]:
     """Return the public static methods and the record names of the Java class."""
     lines = text.split("\n")
-    pattern = re.compile(r"^\s*public static (\S+) (\w+)\((.*)\) \{$")
+    pattern = re.compile(r"^\s*public static (\S+) (\w+)\(([^)]*)\) \{")
     methods = []
     for number, line in enumerate(lines):
         found = pattern.match(line)
@@ -141,7 +141,7 @@ def parse_java(text: str) -> tuple[list[Method], list[str]]:
     return methods, records
 
 
-def kotlin_type(java_type: str, records: list[str]) -> str:
+def kotlin_type(java_type: str) -> str:
     """Return the Kotlin type of a Java type."""
     if java_type in SIMPLE:
         return SIMPLE[java_type]
@@ -158,20 +158,20 @@ def doc_lines(method: Method) -> list[str]:
     return out
 
 
-def param_text(param: Param, records: list[str]) -> str:
+def param_text(param: Param) -> str:
     """Return the Kotlin parameter text, with a default for `corr`."""
     name = f"`{param.name}`" if param.name in KEYWORDS else param.name
-    kind = kotlin_type(param.java_type, records)
+    kind = kotlin_type(param.java_type)
     if param.name == "corr" and param.java_type == "double[][]":
         return f"{name}: {kind}? = null"
     return f"{name}: {kind}"
 
 
-def wrapper_function(method: Method, records: list[str]) -> list[str]:
+def wrapper_function(method: Method) -> list[str]:
     """Return the Kotlin lines of one wrapper function."""
-    params = ", ".join(param_text(p, records) for p in method.params)
+    params = ", ".join(param_text(p) for p in method.params)
     args = ", ".join(f"`{p.name}`" if p.name in KEYWORDS else p.name for p in method.params)
-    ret = kotlin_type(method.ret, records)
+    ret = kotlin_type(method.ret)
     head = f"fun {method.name}({params}): {ret} ="
     return [*doc_lines(method), head, f"    JavaEnergyBasic.{method.name}({args})", ""]
 
@@ -186,7 +186,7 @@ def wrapper_text(methods: list[Method], records: list[str]) -> str:
             "",
         ]
     for method in methods:
-        out += wrapper_function(method, records)
+        out += wrapper_function(method)
     return "\n".join(out).rstrip("\n") + "\n"
 
 
@@ -203,7 +203,7 @@ def c_to_java(name: str) -> tuple[str, str]:
     for suffix, tail, kind in (
         ("_propagate_f32", "_propagate", "f32"),
         ("_propagate", "_propagate", "f64"),
-        ("_u_f32", "", "uf32"),
+        ("_f32_u", "", "uf32"),
         ("_u", "", "u"),
         ("_f32", "", "f32"),
     ):
@@ -257,8 +257,8 @@ def public_names() -> list[str]:
 
 def signature(method: Method) -> str:
     """Return the short Kotlin call text of a method."""
-    params = ", ".join(p.name + ": " + kotlin_type(p.java_type, []) for p in method.params)
-    return f"`{method.name}({params})` returns `{kotlin_type(method.ret, [])}`."
+    params = ", ".join(p.name + ": " + kotlin_type(p.java_type) for p in method.params)
+    return f"`{method.name}({params})` returns `{kotlin_type(method.ret)}`."
 
 
 def section(head: str, method: Method, block: dict[str, str]) -> list[str]:
@@ -309,7 +309,7 @@ def table_rows(methods: list[Method], blocks: dict[str, dict[str, str]]) -> list
         inputs = block.get("Inputs", "none").replace("**Inputs:** ", "")
         result = block.get("Result", "").replace("**Result:** ", "")
         if not result:
-            result = f"`{kotlin_type(first.ret, [])}`"
+            result = f"`{kotlin_type(first.ret)}`"
         note = ", ".join(sorted(forms))
         cell = f"| {signature(first)} Forms: {note}. | {inputs} | {result} |"
         rows.append(cell.replace("\n", " "))
