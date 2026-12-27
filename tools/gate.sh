@@ -357,7 +357,7 @@ python3 -I tools/check_specs.py
 step "user-facing text has no task names or plan rows (standard-library check, with self-test)"
 python3 -I tools/check_user_text.py --self-test
 python3 -I tools/check_user_text.py
-step "pip and npm install lines have no registry version numbers (standard-library check)"
+step "pip and npm install lines name no registry version number (standard-library check)"
 python3 -I tools/check_install_versions.py --self-test
 python3 -I tools/check_install_versions.py
 
