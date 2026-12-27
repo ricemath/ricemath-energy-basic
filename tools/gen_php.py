@@ -362,3 +362,290 @@ def call_args(func: Func, args: list[Arg]) -> list[str]:
         else:
             out.append(name)
     return out
+
+
+def php_params(args: list[Arg], structs: dict[str, Struct]) -> str:
+    """Return the PHP parameter list of a method."""
+    items = []
+    for arg in args:
+        if arg.kind not in ("scalar", "value", "struct", "array", "outarray"):
+            continue
+        kind = php_type(arg, structs)
+        ref = "&" if arg.kind == "outarray" else ""
+        default = " = null" if arg.param.name == "corr" else ""
+        items.append(f"{kind} {ref}${arg.php}{default}")
+    return ", ".join(items)
+
+
+def result_parts(func: Func, args: list[Arg]) -> tuple[str, list[str], str]:
+    """Return the PHP return type, the return lines and the result class name or empty."""
+    outs = [a for a in args if a.kind in ("outscalar", "outstruct")]
+    arrays = [a for a in args if a.kind == "outarray"]
+    if "_propagate" in func.cname:
+        names = [f"$c{studly(a.param.name)}->cdata" for a in outs]
+        grad = next(a for a in args if a.kind == "internal")
+        names.append(f"Native::list($c{studly(grad.param.name)}, $n)")
+        return "Propagated", [f"return new Propagated({', '.join(names)});"], ""
+    if not outs:
+        if len(arrays) == 1:
+            return "array", [f"return ${arrays[0].php};"], ""
+        return "void", [], ""
+    values = [_out_value(a) for a in outs]
+    if len(outs) == 1:
+        return _out_type(outs[0]), [f"return {values[0]};"], ""
+    cls = studly(base_name(func.cname)) + "Result"
+    return cls, [f"return new {cls}({', '.join(values)});"], cls
+
+
+def _out_value(arg: Arg) -> str:
+    """Return the PHP expression that reads one output."""
+    name = f"$c{studly(arg.param.name)}"
+    if arg.kind == "outstruct":
+        return f"{class_name(arg.param.ctype)}::fromNative({name})"
+    return f"{name}->cdata"
+
+
+def _out_type(arg: Arg) -> str:
+    """Return the PHP type of one output."""
+    if arg.kind == "outstruct":
+        return class_name(arg.param.ctype)
+    return "int" if arg.param.ctype in INT_TYPES else "float"
+
+
+def method_text(func: Func, structs: dict[str, Struct], results: dict[str, list[str]]) -> str:
+    """Return the PHP source of the method of one C function."""
+    args = classify(func, structs)
+    ret_type, ret_lines, cls = result_parts(func, args)
+    head = f"    public static function {method_name(func)}({php_params(args, structs)}): {ret_type}"
+    if cls:
+        outs = [a for a in args if a.kind in ("outscalar", "outstruct")]
+        results[cls] = [f"{_out_type(a)} ${a.php}" for a in outs]
+    lines = [head, "    {", "        $ffi = Native::ffi();", "        $detail = Native::detail($ffi);"]
+    body = setup_lines(func, args, structs)
+    call = ", ".join([*call_args(func, args), "\\FFI::addr($detail)"])
+    body.append("$status = false;")
+    body.append("try {")
+    body.append(f"    $status = $ffi->{func.cname}({call});")
+    arrays = [a for a in args if a.kind == "outarray"]
+    if arrays:
+        body.append("} finally {")
+        body += [f"    ${a.php} = Native::list($c{studly(a.param.name)}, {size_name(a)});"
+                 for a in arrays]
+    body.append("}")
+    body.append("Native::check($status, $detail);")
+    lines += ["        " + line for line in body]
+    lines += ["        " + line for line in ret_lines]
+    lines.append("    }")
+    return "\n".join(lines)
+
+
+def plain_method_text(func: Func) -> str:
+    """Return the PHP source of a method for a C function with no detail pointer."""
+    params = [p for p in func.params if p.name != "detail"]
+    decl = ", ".join(f"int ${camel(p.name)}" for p in params)
+    call = ", ".join(f"${camel(p.name)}" for p in params)
+    text = "string" if "char" in func.ret else "int"
+    expr = f"Native::ffi()->{func.cname}({call})"
+    if text == "string":
+        expr = f"Native::text({expr})"
+    head = f"    public static function {method_name(func)}({decl}): {text}"
+    return f"{head}\n    {{\n        return {expr};\n    }}"
+
+
+def class_text(struct: Struct) -> str:
+    """Return the PHP source of the readonly class of one C struct."""
+    name = class_name(struct.cname)
+    props, to_native, from_native = [], [], []
+    for ctype, field, size in struct.fields:
+        prop = camel(field)
+        kind = "array" if size else ("int" if ctype in INT_TYPES else "float")
+        props.append(f"        public {kind} ${prop},")
+        if size:
+            to_native.append(f"        Native::store($c->{field}, $this->{prop});")
+            from_native.append(f"Native::list($c->{field}, {size})")
+        else:
+            to_native.append(f"        $c->{field} = $this->{prop};")
+            from_native.append(f"$c->{field}")
+    lines = [f"final readonly class {name}", "{", "    public function __construct("]
+    lines += [*props, "    ) {", "    }", ""]
+    lines += ["    public function toNative(\\FFI $ffi, string $type): \\FFI\\CData", "    {"]
+    lines += ["        $c = $ffi->new($type);", *to_native, "        return $c;", "    }", ""]
+    lines += ["    public static function fromNative(\\FFI\\CData $c): self", "    {"]
+    lines += [f"        return new self({', '.join(from_native)});", "    }"]
+    if name == "MeasuredOut":
+        lines += ["", "    public function noteText(): string", "    {"]
+        lines += ["        return EnergyBasic::noteText($this->note);", "    }"]
+    lines += ["}"]
+    return "\n".join(lines)
+
+
+def php_file(body: str) -> str:
+    """Return a PHP source file with the standard first lines."""
+    head = f"<?php\n// {BANNER}\ndeclare(strict_types=1);\n\nnamespace {NAMESPACE};\n\n"
+    return head + body
+
+
+def render_sources(statements: list[str], structs: dict[str, Struct], funcs: list[Func]) -> dict:
+    """Return the text of each generated source file, by path."""
+    results: dict[str, list[str]] = {}
+    methods = []
+    for func in funcs:
+        if any(p.name == "detail" for p in func.params):
+            methods.append(method_text(func, structs, results))
+        else:
+            methods.append(plain_method_text(func))
+    main = "final class EnergyBasic\n{\n    private function __construct()\n    {\n    }\n\n"
+    main += "\n\n".join(methods) + "\n}\n"
+    classes = [class_text(s) for s in structs.values()
+               if s.cname != PREFIX + "error_detail" and not s.cname.endswith("_f32")]
+    for name, fields in sorted(results.items()):
+        items = "".join(f"        public {item},\n" for item in fields)
+        classes.append(f"final readonly class {name}\n{{\n    public function __construct(\n"
+                       f"{items}    ) {{\n    }}\n}}")
+    classes.append(
+        "final readonly class Propagated\n{\n    /** @param list<float> $gradient */\n"
+        "    public function __construct(\n        public float $value,\n"
+        "        public float $stdDev,\n        public int $note,\n"
+        "        public array $gradient,\n    ) {\n    }\n}"
+    )
+    header = f"/* {BANNER} */\n"
+    return {
+        PHP_DIR / "src/declarations.h": header + "\n".join(statements) + "\n",
+        PHP_DIR / "src/EnergyBasic.php": php_file(main),
+        PHP_DIR / "src/Types.php": php_file("\n\n".join(classes) + "\n"),
+    }
+
+
+def norm(name: str) -> str:
+    """Return a name without case, underscores and backticks."""
+    return name.replace("_", "").replace("`", "").strip().lower().replace("fiveronec", "5r1c")
+
+
+def doc_blocks() -> dict[str, list[str]]:
+    """Return the key lines of each function block of functions.md, by header name."""
+    text = FUNCTIONS_MD.read_text(encoding="utf-8")
+    keys = ("**In plain words:**", "**Inputs:**", "**Result:**", "**It fails when:**", "**Method:**")
+    found: dict[str, list[str]] = {}
+    for block in re.split(r"^### ", text, flags=re.MULTILINE)[1:]:
+        head, _, rest = block.partition("\n")
+        found[head.strip()] = [x for x in rest.split("\n") if x.startswith(keys)]
+    return found
+
+
+def public_names() -> list[str]:
+    """Return the function names that the crate root re-exports."""
+    text = (ROOT / "src/lib.rs").read_text(encoding="utf-8")
+    names: set[str] = set()
+    for group in re.findall(r"^pub use \w+::\{?([^;]*?)\}?;", text, re.MULTILINE):
+        names |= {n.strip() for n in group.split(",") if re.fullmatch(r"[a-z]\w*", n.strip())}
+    return sorted(names)
+
+
+def unit_of(func: Func, param: Param) -> str:
+    """Return the unit text of one input."""
+    name = func.cname.removeprefix(PREFIX)
+    if param.name == "g":
+        return "W/K" if name.startswith("rc_network") else "m/s²"
+    if param.name == "c":
+        return "J/K" if name.startswith("rc1") else "flow coefficient"
+    if param.name == "q":
+        return "W" if name.startswith("rc1") else "flow (m³/s)"
+    if param.name in ("t_in", "t_out") and name.startswith(("stack", "neutral")):
+        return "K (absolute)"
+    return UNITS.get(param.name, "caller unit")
+
+
+def result_unit(base: str) -> str:
+    """Return the unit text of the result of a function."""
+    for pattern, unit in RESULT_UNITS:
+        if re.match(pattern, base):
+            return unit
+    return "caller unit"
+
+
+def table_text(funcs: list[Func], structs: dict[str, Struct]) -> str:
+    """Return the function table of the page, one line for each group of forms."""
+    groups: dict[str, list[Func]] = {}
+    for func in funcs:
+        groups.setdefault(base_name(func.cname), []).append(func)
+    rows = ["| PHP methods | Inputs and units | Result and unit |", "|---|---|---|"]
+    for base, items in groups.items():
+        names = ", ".join(f"`{method_name(f)}`" for f in items)
+        first = items[0]
+        args = [a for a in classify(first, structs) if a.kind in ("scalar", "value", "struct",
+                                                                  "array")]
+        inputs = ", ".join(f"`{a.php}` ({unit_of(first, a.param)})" for a in args) or "none"
+        result = result_unit(base)
+        if any(f.cname.endswith("_u") or "_u(" in f.cname or f.cname.endswith("f32_u")
+               for f in items):
+            result += "; the `U` forms take `Measured` and return `MeasuredOut`"
+        if any("_propagate" in f.cname for f in items):
+            result += "; `Propagate` returns `Propagated`"
+        rows.append(f"| {names} | {inputs} | {result} |")
+    return "\n".join(rows)
+
+
+def signature(func: Func, structs: dict[str, Struct]) -> str:
+    """Return the PHP signature of a method for the page."""
+    args = classify(func, structs)
+    ret = result_parts(func, args)[0] if any(p.name == "detail" for p in func.params) else "int"
+    params = php_params(args, structs) if ret != "int" or args else ""
+    return f"EnergyBasic::{method_name(func)}({params}): {ret}"
+
+
+def sections_text(funcs: list[Func], structs: dict[str, Struct]) -> str:
+    """Return the function sections of the page, with the words of functions.md."""
+    blocks = doc_blocks()
+    by_name = {f.cname.removeprefix(PREFIX): f for f in funcs}
+    known = {norm(n) for n in by_name}
+    out = []
+    for header, lines in blocks.items():
+        func = by_name.get(header)
+        if func is None:
+            continue
+        sig = signature(func, structs)
+        out.append(f"### {method_name(func)}\n\n`{sig}`\n\n" + "\n".join(lines) + "\n")
+    missing = sorted({*blocks, *public_names()} - {n for n in by_name if n in blocks or True}
+                     - {n for n in blocks if norm(n) in known})
+    missing = [n for n in missing if norm(n) not in known]
+    out.append("Not in this language: " + ", ".join(missing) + "\n")
+    return "\n".join(out)
+
+
+def replace_region(text: str, marks: tuple[str, str], body: str) -> str:
+    """Return the page text with the body between two marker comments replaced."""
+    start, end = marks
+    if start not in text or end not in text:
+        message = f"the page has no marker {start}"
+        raise ValueError(message)
+    head, rest = text.split(start, 1)
+    tail = rest.split(end, 1)[1]
+    return f"{head}{start}\n\n{body.rstrip()}\n\n{end}{tail}"
+
+
+def render_page(structs: dict[str, Struct], funcs: list[Func]) -> str:
+    """Return the page text with both generated regions."""
+    text = PAGE.read_text(encoding="utf-8")
+    text = replace_region(text, TABLE_MARK, table_text(funcs, structs))
+    return replace_region(text, SECTION_MARK, sections_text(funcs, structs))
+
+
+def main() -> int:
+    """Write the generated files, or with `--check` find a file that is out of date."""
+    statements, structs, funcs = parse_headers()
+    files = render_sources(statements, structs, funcs)
+    files[PAGE] = render_page(structs, funcs)
+    stale = [p for p, text in files.items() if not p.is_file()
+             or p.read_text(encoding="utf-8") != text]
+    if "--check" in sys.argv[1:]:
+        for path in stale:
+            print(f"gen_php: out of date: {path.relative_to(ROOT)}; run python3 tools/gen_php.py")
+        return 1 if stale else 0
+    for path in stale:
+        path.write_text(files[path], encoding="utf-8")
+        print(f"gen_php: wrote {path.relative_to(ROOT)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
