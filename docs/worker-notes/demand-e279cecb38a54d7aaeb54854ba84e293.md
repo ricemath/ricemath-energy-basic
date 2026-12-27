@@ -4,3 +4,4 @@ Found: native+musl run only 5 --test names; 6 capi test files missing. Plan: run
 Workflow edited: full -p in native+musl, exception header added.
 Wrote tests/release_ci_capi_jobs.rs; running focused test.
 CHANGELOG added; native/musl full run; check tests pass; old workflow fails. Next: commit.
+Committed fbdd6b91. Running native changed command (full capi package) now.
