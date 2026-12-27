@@ -1,1 +1,0 @@
-- lint fix: replaced case-sensitive .rs checks with is_rs() (Path extension, eq_ignore_ascii_case) in tests/release_ci_capi_jobs.rs; fmt, clippy, and the focused test pass.
