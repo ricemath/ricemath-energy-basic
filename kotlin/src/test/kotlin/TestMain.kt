@@ -14,6 +14,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 
 private val WRAPPER: Class<*> = Class.forName("com.ricemath.energybasic.kotlin.EnergyBasicKt")
+private val CALLS: List<Method> = WRAPPER.declaredMethods.filter { !it.isSynthetic }
 private val HEADERS = listOf(
     "capi/include/ricemath_energybasic.h",
     "capi/include/ricemath_energybasic_uncertain.h",
@@ -75,7 +76,7 @@ private fun notInPackage(): Map<String, String> {
 private fun coverage() {
     val names = headerNames()
     check(names.isNotEmpty(), "no function name found in the C headers")
-    val have = WRAPPER.declaredMethods.map { Pair(it.name, kindOf(it)) }.toSet()
+    val have = CALLS.map { Pair(it.name, kindOf(it)) }.toSet()
     val listed = notInPackage()
     val missing = names.filter { cToKotlin(it) !in have && it !in listed }
     check(missing.isEmpty(), "no Kotlin call and no line in not-in-this-package.tsv: " + missing.joinToString())
@@ -114,7 +115,7 @@ private fun errors() {
 private fun page() {
     val text = Files.readString(Path.of("kotlin/README.md"))
     check(!text.contains("<!-- package: in preparation -->"), "page still says in preparation")
-    val names = WRAPPER.declaredMethods.map { it.name }.filter { it != "measured" }.toSortedSet()
+    val names = CALLS.map { it.name }.filter { it != "measured" }.toSortedSet()
     val absent = names.filter { !text.contains("`$it(") }
     check(absent.isEmpty(), "functions that the page does not show: " + absent.joinToString())
     for (part in listOf("## Complete example", "## Read an error", "## Release notes", "```kotlin")) {
@@ -242,7 +243,7 @@ private fun bits(values: List<Double>): String =
 
 private fun select(name: String, single: Boolean): Method? {
     var selected: Method? = null
-    for (method in WRAPPER.declaredMethods) {
+    for (method in CALLS) {
         if (method.name == name && kindOf(method) == (if (single) "f32" else "f64")) selected = method
     }
     return selected
@@ -306,7 +307,7 @@ private fun replayAll(path: String) {
     }
     check(rows > 0 && lines.last() == "END $rows", "END row count")
     alteredRowsDiffer(lines)
-    for (method in WRAPPER.declaredMethods.sortedBy { it.name }) {
+    for (method in CALLS.sortedBy { it.name }) {
         val kind = kindOf(method)
         if (kind != "u" && Pair(method.name, kind) !in seen && method.name != "measured") {
             val reason = if (method.name.endsWith("Propagate")) "the reference stream has no rows for the uncertain calls"

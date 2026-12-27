@@ -257,7 +257,7 @@ def public_names() -> list[str]:
 
 def signature(method: Method) -> str:
     """Return the short Kotlin call text of a method."""
-    params = ", ".join(p.name + ": " + kotlin_type(p.java_type) for p in method.params)
+    params = ", ".join(param_text(p) for p in method.params)
     return f"`{method.name}({params})` returns `{kotlin_type(method.ret)}`."
 
 
@@ -314,6 +314,12 @@ def inputs_text(first: Method, block: dict[str, str]) -> str:
     return f"{names} (in the units that you use for the call)"
 
 
+def propagate_text(methods: list[Method], name: str) -> str:
+    """Return the table words for the Propagate call of a function, or an empty text."""
+    method = find_method(methods, name + "Propagate", "f64")
+    return f"Propagate call: {signature(method)} " if method else ""
+
+
 def table_rows(methods: list[Method], blocks: dict[str, dict[str, str]]) -> list[str]:
     """Return the table rows: one for each function, with its forms on the same line."""
     rows = []
@@ -327,6 +333,7 @@ def table_rows(methods: list[Method], blocks: dict[str, dict[str, str]]) -> list
         if not result:
             result = f"`{kotlin_type(first.ret)}`, in the unit of the inputs"
         cell = f"| {signature(first)} Forms: {form_names(methods, name)}. "
+        cell += propagate_text(methods, name)
         cell += f"| {inputs_text(first, block)} | {result} |"
         rows.append(cell.replace("\n", " "))
     return rows
