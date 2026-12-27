@@ -8,6 +8,13 @@ const JOBS: [&str; 3] = ["native", "musl", "emulated"];
 const FULL_RUN: &str = "cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\"";
 const EXCEPTION_HEADER: &str = "# capi-test-exceptions:";
 
+// True when the file name has a .rs extension (any letter case).
+fn is_rs(name: &str) -> bool {
+    Path::new(name)
+        .extension()
+        .is_some_and(|ext| ext.eq_ignore_ascii_case("rs"))
+}
+
 fn read(rel: &str) -> String {
     fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join(rel)).unwrap_or_default()
 }
@@ -47,7 +54,7 @@ fn exceptions(workflow: &str) -> Vec<String> {
         let body = line.trim_start_matches('#').trim();
         if let Some((name, reason)) = body.split_once(':') {
             let name = name.trim();
-            if name.ends_with(".rs") && !reason.trim().is_empty() {
+            if is_rs(name) && !reason.trim().is_empty() {
                 names.push(name.to_string());
             }
         }
@@ -98,7 +105,7 @@ fn capi_test_files() -> Vec<String> {
     let mut names: Vec<String> = entries
         .filter_map(Result::ok)
         .map(|entry| entry.file_name().to_string_lossy().into_owned())
-        .filter(|name| name.ends_with(".rs"))
+        .filter(|name| is_rs(name))
         .collect();
     names.sort();
     names
