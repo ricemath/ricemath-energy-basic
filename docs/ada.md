@@ -31,17 +31,6 @@ gprbuild -P ada/ricemath_energy_basic.gpr
 
 In your project file, add `with "ricemath_energy_basic.gpr";`. A GNAT compiler with Ada 2022 support is required.
 
-## Tests
-
-The AUnit tests are in `ada/tests/`. They need AUnit on `GPR_PROJECT_PATH`; the gate adds `/usr/share/gpr`, `/usr/local/share/gpr` and `$HOME/.local/share/gpr` to it. Run them from the repository root, because the test data are read by relative path:
-
-```sh
-gprbuild -P ada/tests/ricemath_energy_basic_tests.gpr
-target/ada/bin/run_tests
-```
-
-`tools/gate.sh` builds the tests in a clean folder and runs them. A missing `gprbuild` or AUnit fails the gate and names the tool; a failed test gives a non-zero exit status and fails the gate.
-
 ## Choose a precision
 
 Each calculation package is generic over a floating-point type. The ready packages are:
@@ -118,7 +107,7 @@ Error: invalid input volume: must be finite and greater than 0
 
 ## Uncertain numbers
 
-Plain calls do not change. Their signatures, results, errors and speed are the same as before. This section is optional: it adds a second call with the same name for numbers that have a standard deviation. At present the measured calls exist for `Balance_Point`, `Degree_Day_Energy`, `Ua_From_Energy`, `Air_Changes_Per_Hour`, `Ach_From_Decay` and `Ach_From_Constant_Injection`, and for the degree-day functions of one day (mean, Met Office, single and double triangle, single and double sine, with the horizontal and vertical cutoffs) and of one month (Erbs and Hitchin). The gate runs `tests/ada_uncertain_coverage.rs`: each function with an uncertainty form in the C header must have a measured call in `ada/src`.
+Plain calls do not change. Their signatures, results, errors and speed are the same as before. This section is optional: it adds a second call with the same name for numbers that have a standard deviation. At present the measured calls exist for `Balance_Point`, `Degree_Day_Energy`, `Ua_From_Energy`, `Air_Changes_Per_Hour`, `Ach_From_Decay` and `Ach_From_Constant_Injection`, and for the degree-day functions of one day (mean, Met Office, single and double triangle, single and double sine, with the horizontal and vertical cutoffs) and of one month (Erbs and Hitchin).
 
 A `Measured` has a `Value` and a `Std_Dev`. A `Std_Dev` of 0 means the number is exact. The measured call takes one `Measured` for each input, in the order of the plain call, and an optional `Corr`: a row-major correlation matrix with one row and one column for each input. Without `Corr`, the inputs are independent. The result has `Value` (the same bits as the plain result), `Std_Dev`, `Gradient` (one partial derivative for each input, exact inputs included), `Note` and `Error`.
 
@@ -1833,6 +1822,25 @@ R : constant M.Triple_Result := M.Gain_Split (100.0, 200.0, 0.5, 50.0, 100.0, 10
 ## Licence
 
 MIT or Apache Licence 2.0, at your option.
+
+## Technical notes
+
+This section is for people who build or maintain the library. A user does not need it.
+
+### Tests
+
+The AUnit tests are in `ada/tests/`. They need AUnit on `GPR_PROJECT_PATH`; the gate adds `/usr/share/gpr`, `/usr/local/share/gpr` and `$HOME/.local/share/gpr` to it. Run them from the repository root, because the test data are read by relative path:
+
+```sh
+gprbuild -P ada/tests/ricemath_energy_basic_tests.gpr
+target/ada/bin/run_tests
+```
+
+`tools/gate.sh` builds the tests in a clean folder and runs them. A missing `gprbuild` or AUnit fails the gate and names the tool; a failed test gives a non-zero exit status and fails the gate.
+
+### Coverage check
+
+The gate runs `tests/ada_uncertain_coverage.rs`: each function with an uncertainty form in the C header must have a measured call in `ada/src`.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

@@ -1144,11 +1144,15 @@ These functions are checked against the reference files in `tests/data/` by `bas
 
 ## Release notes
 
-- 0.1.2: the first COBOL page. The tests of `cobol/` run in the gate, and the test program reads `nan`, `inf` and lists that start with a negative number.
+- 0.1.2: the first COBOL page.
 
 ## Licence
 
 MIT or Apache Licence 2.0, at your option.
+
+## Technical notes
+
+The tests of `cobol/` run in the gate, and the test program reads `nan`, `inf` and lists that start with a negative number.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

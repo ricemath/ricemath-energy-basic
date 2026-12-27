@@ -163,8 +163,6 @@ near a corner: 0 +/- 0.6123724356957945 (warning: near_limit: base)
 error: InvalidStdDev (std_dev)
 ```
 
-The gate runs these calls and compares the output with the block above.
-
 ## Release notes
 
 - 0.1.2: the first C# binding. It has a method for each function of the C library, in double and single precision.
@@ -495,18 +493,13 @@ Not in this language: air_changes_per_hour_batch, balance_point_batch, batch_ker
 **It fails when:** An input is not finite, a capacity is not greater than 0, a conductance is below 0, or `dt` is below 0. It also fails when a node has no path to the outside, or a result is not finite.
 **Method:** It uses the exact solution of the two linked equations over the step.
 
----
 ## Functions not in C#
 
 It gives a record of several results; the single functions that it joins are in this language.
 
 Not callable from C#: heating_energy_year, heating_energy_year_f32, heating_energy_from_degree_days, heating_energy_from_degree_days_f32
 
-**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
 
-Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-energy-basic/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-energy-basic/blob/main/LICENSE-APACHE), at your option.
-
-<!-- user-page -->
 
 ### degreeDayRegression
 
@@ -823,6 +816,10 @@ Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://githu
 ## Release notes
 
 0.1.0: Java 22 bindings for all C header functions, with double and single precision.
+
+## Technical notes
+
+The gate runs these calls and compares the output with the block above.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
