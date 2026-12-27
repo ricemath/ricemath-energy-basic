@@ -58,6 +58,7 @@ cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy i
 
 step "third-party licence notices are current"
 python3 -I tools/third_party_notices.py --check
+python3 -I tools/check_notice_copies.py
 
 step "shared number crate: vendor copy matches SNAPSHOT"
 python3 -I tools/check_core_snapshot.py
