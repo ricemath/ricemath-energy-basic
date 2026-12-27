@@ -42,8 +42,8 @@ ricemath-energy-basic = "0.1"
 
 The same library is in other languages. The Languages line at the top of this page links to each page.
 
-- Python: `pip install pyrmathenergybasic` (PyPI, release 0.1.1).
-- JavaScript and TypeScript: `npm install @ricemath/energy-basic` (npm, release 0.1.1). See [docs/wasm.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/wasm.md).
+- Python: `pip install pyrmathenergybasic` (PyPI).
+- JavaScript and TypeScript: `npm install @ricemath/energy-basic` (npm). See [docs/wasm.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/wasm.md).
 - Go: `go get ricemath.com/energy-basic@v0.1.2` (Go module proxy). Build it from a checkout of this repository for unreleased changes, as [docs/go.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/go.md) shows.
 - Ada: the package is not in the Alire index yet. Build it from a copy of this repository: see the source steps in [docs/ada.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/ada.md). The native power-law package includes `Neutral_Level` and `Stack_Flows` for Float and Long_Float. See [docs/ada.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/ada.md).
 - Perl: `cpanm Math::RiceMath::EnergyBasic` (CPAN). See [docs/perl.md](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/perl.md) for the install steps and the C library.

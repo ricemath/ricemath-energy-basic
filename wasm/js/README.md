@@ -15,7 +15,7 @@ npm install @ricemath/energy-basic
 - **Supported versions:** Node 22 or later, and browsers that run WebAssembly.
 - **Platforms:** any platform that runs Node 22 or such a browser. The package has no native code.
 - **Module type:** the package is an ES module only. Use `import`, not `require`.
-- **Release:** version 0.1.1 is on npm (released 2026-12-12).
+- **Release:** the package is on npm.
 - **Import line:**
 
 ```js
@@ -1121,7 +1121,7 @@ The tests of the repository run the native Rust results through the module, in b
 Newest first. Only what a user of JavaScript and TypeScript can see.
 
 - **Unreleased:** no change to this package.
-- **0.1.1 (2026-12-12):** package `@ricemath/energy-basic` on npm. New: the library as a WebAssembly module with a JavaScript wrapper. The results have the same bits as the Rust library.
+- New: the library as a WebAssembly module with a JavaScript wrapper. The results have the same bits as the Rust library.
 
 The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-energy-basic/blob/main/CHANGELOG.md).
 
