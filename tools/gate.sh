@@ -619,7 +619,7 @@ with zipfile.ZipFile(sys.argv[1]) as wheel:
         if len(matches) != 1:
             sys.exit("gate: ERROR: the wheel must hold exactly one licenses/" + name)
         packaged = wheel.read(matches[0])
-        if packaged != pathlib.Path("../" + name).read_bytes():
+        if packaged != pathlib.Path(name).read_bytes():
             sys.exit("gate: ERROR: wheel copy differs from root " + name)
 PYWHEELNOTICE
   python3 -m venv --system-site-packages target/wheel-venv
