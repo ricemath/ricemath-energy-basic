@@ -7,7 +7,6 @@ import pathlib
 import sys
 import zipfile
 
-
 ROOT = pathlib.Path(__file__).resolve().parents[2]
 LICENCES = ("LICENSE-MIT", "LICENSE-APACHE", "NOTICE")
 
