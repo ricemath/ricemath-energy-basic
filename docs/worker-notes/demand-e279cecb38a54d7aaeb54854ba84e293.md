@@ -5,3 +5,4 @@ Workflow edited: full -p in native+musl, exception header added.
 Wrote tests/release_ci_capi_jobs.rs; running focused test.
 CHANGELOG added; native/musl full run; check tests pass; old workflow fails. Next: commit.
 Committed fbdd6b91. Running native changed command (full capi package) now.
+Done: full capi package run exit 0 (all binaries ok). Not run: whole gate (per budget), musl docker, cross, GitHub workflow. Stopping.
