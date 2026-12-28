@@ -60,7 +60,10 @@ do {
 The program prints:
 
 ```text
-@@OUT@@```
+hddMean = 9.5
+uncertain: value 9.5, std dev 0.3535533905932738, note 0
+error: invalidInput, field t_max, code 513
+```
 
 ## Read an error
 
