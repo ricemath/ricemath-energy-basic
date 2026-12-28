@@ -32,7 +32,7 @@ Module Program
     End Function
 
     Private Function FromBits(text As String) As Double
-        Return BitConverter.Int64BitsToDouble(CLng(ULong.Parse(text, NumberStyles.HexNumber, CultureInfo.InvariantCulture)))
+        Return BitConverter.UInt64BitsToDouble(ULong.Parse(text, NumberStyles.HexNumber, CultureInfo.InvariantCulture))
     End Function
 
     Private Function Args(row As String()) As Double()
