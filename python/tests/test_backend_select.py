@@ -6,9 +6,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
-
 import pyrmathenergybasic as energy
+import pytest
 
 PACKAGE = Path(__file__).resolve().parents[1]
 WHEEL_ENV = "RICEMATH_WHEEL_INSTALLED"
