@@ -145,8 +145,7 @@ def heating_energy_year(
     Inputs: monthly means in degC (January first), the 12 sigmas of the daily means in K,
     `leap_year`, wanted indoor `t_set` in degC, `gains` in W, `ua` in W/K, `efficiency` as a
     fraction. Plain numbers only: a caller with measured inputs uses `degree_day_energy_u`,
-    `balance_point_u` and `hdd_monthly_erbs_u`. Raises InvalidInputError that names
-    the argument.
+    `balance_point_u` and `hdd_monthly_erbs_u`. Raises InvalidInputError that names the argument.
     Calls rm_energybasic_heating_energy_year.
     """
     inputs = _YearInputs(mean_temperatures, daily_sigmas, leap_year, t_set, gains, ua, efficiency)
