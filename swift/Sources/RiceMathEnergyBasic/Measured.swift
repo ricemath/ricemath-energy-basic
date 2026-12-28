@@ -8,7 +8,7 @@ public struct Measured: Sendable {
         self.value = value
         self.stdDev = stdDev
     }
-    var c: rm_measured { rm_measured(value: value, std_dev: stdDev) }
+    var asC: rm_measured { rm_measured(value: value, std_dev: stdDev) }
 }
 
 /// A value with its standard deviation (float).
@@ -19,7 +19,7 @@ public struct MeasuredF32: Sendable {
         self.value = value
         self.stdDev = stdDev
     }
-    var c: rm_measured_f32 { rm_measured_f32(value: value, std_dev: stdDev) }
+    var asC: rm_measured_f32 { rm_measured_f32(value: value, std_dev: stdDev) }
 }
 
 /// A result with its standard deviation and a note code (double).
@@ -28,10 +28,10 @@ public struct MeasuredOut: Sendable {
     public var stdDev: Double
     /// Zero, or a note: kind + 256 * (input position + 1). Read it with `noteText`.
     public var note: Int32
-    init(_ c: rm_measured_out) {
-        value = c.value
-        stdDev = c.std_dev
-        note = c.note
+    init(_ raw: rm_measured_out) {
+        value = raw.value
+        stdDev = raw.std_dev
+        note = raw.note
     }
 }
 
@@ -40,10 +40,10 @@ public struct MeasuredOutF32: Sendable {
     public var value: Float
     public var stdDev: Float
     public var note: Int32
-    init(_ c: rm_measured_out_f32) {
-        value = c.value
-        stdDev = c.std_dev
-        note = c.note
+    init(_ raw: rm_measured_out_f32) {
+        value = raw.value
+        stdDev = raw.std_dev
+        note = raw.note
     }
 }
 

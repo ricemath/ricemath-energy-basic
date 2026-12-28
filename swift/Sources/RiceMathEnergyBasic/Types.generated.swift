@@ -18,15 +18,15 @@ public struct TwoNode: Sendable {
     public init(_ a: [Double]) {
         self.init(cAir: Double(a[0]), cMass: Double(a[1]), gAirOut: Double(a[2]), gAirMass: Double(a[3]), gMassOut: Double(a[4]))
     }
-    var c: rm_energybasic_two_node {
+    var asC: rm_energybasic_two_node {
         rm_energybasic_two_node(c_air: cAir, c_mass: cMass, g_air_out: gAirOut, g_air_mass: gAirMass, g_mass_out: gMassOut)
     }
-    init(_ c: rm_energybasic_two_node) {
-        cAir = c.c_air
-        cMass = c.c_mass
-        gAirOut = c.g_air_out
-        gAirMass = c.g_air_mass
-        gMassOut = c.g_mass_out
+    init(_ raw: rm_energybasic_two_node) {
+        cAir = raw.c_air
+        cMass = raw.c_mass
+        gAirOut = raw.g_air_out
+        gAirMass = raw.g_air_mass
+        gMassOut = raw.g_mass_out
     }
 }
 
@@ -47,15 +47,15 @@ public struct TwoNodeF32: Sendable {
     public init(_ a: [Double]) {
         self.init(cAir: Float(a[0]), cMass: Float(a[1]), gAirOut: Float(a[2]), gAirMass: Float(a[3]), gMassOut: Float(a[4]))
     }
-    var c: rm_energybasic_two_node_f32 {
+    var asC: rm_energybasic_two_node_f32 {
         rm_energybasic_two_node_f32(c_air: cAir, c_mass: cMass, g_air_out: gAirOut, g_air_mass: gAirMass, g_mass_out: gMassOut)
     }
-    init(_ c: rm_energybasic_two_node_f32) {
-        cAir = c.c_air
-        cMass = c.c_mass
-        gAirOut = c.g_air_out
-        gAirMass = c.g_air_mass
-        gMassOut = c.g_mass_out
+    init(_ raw: rm_energybasic_two_node_f32) {
+        cAir = raw.c_air
+        cMass = raw.c_mass
+        gAirOut = raw.g_air_out
+        gAirMass = raw.g_air_mass
+        gMassOut = raw.g_mass_out
     }
 }
 
@@ -72,13 +72,13 @@ public struct FitResult: Sendable {
     public init(_ a: [Double]) {
         self.init(c: Double(a[0]), n: Double(a[1]), rSquared: Double(a[2]))
     }
-    var c: rm_energybasic_fit_result {
+    var asC: rm_energybasic_fit_result {
         rm_energybasic_fit_result(c: c, n: n, r_squared: rSquared)
     }
-    init(_ c: rm_energybasic_fit_result) {
-        c = c.c
-        n = c.n
-        rSquared = c.r_squared
+    init(_ raw: rm_energybasic_fit_result) {
+        c = raw.c
+        n = raw.n
+        rSquared = raw.r_squared
     }
 }
 
@@ -95,13 +95,13 @@ public struct FitResultF32: Sendable {
     public init(_ a: [Double]) {
         self.init(c: Float(a[0]), n: Float(a[1]), rSquared: Float(a[2]))
     }
-    var c: rm_energybasic_fit_result_f32 {
+    var asC: rm_energybasic_fit_result_f32 {
         rm_energybasic_fit_result_f32(c: c, n: n, r_squared: rSquared)
     }
-    init(_ c: rm_energybasic_fit_result_f32) {
-        c = c.c
-        n = c.n
-        rSquared = c.r_squared
+    init(_ raw: rm_energybasic_fit_result_f32) {
+        c = raw.c
+        n = raw.n
+        rSquared = raw.r_squared
     }
 }
 
@@ -124,16 +124,16 @@ public struct FiveROneC: Sendable {
     public init(_ a: [Double]) {
         self.init(hVe: Double(a[0]), hIs: Double(a[1]), hW: Double(a[2]), hMs: Double(a[3]), hEm: Double(a[4]), cM: Double(a[5]))
     }
-    var c: rm_energybasic_five_r_one_c {
+    var asC: rm_energybasic_five_r_one_c {
         rm_energybasic_five_r_one_c(h_ve: hVe, h_is: hIs, h_w: hW, h_ms: hMs, h_em: hEm, c_m: cM)
     }
-    init(_ c: rm_energybasic_five_r_one_c) {
-        hVe = c.h_ve
-        hIs = c.h_is
-        hW = c.h_w
-        hMs = c.h_ms
-        hEm = c.h_em
-        cM = c.c_m
+    init(_ raw: rm_energybasic_five_r_one_c) {
+        hVe = raw.h_ve
+        hIs = raw.h_is
+        hW = raw.h_w
+        hMs = raw.h_ms
+        hEm = raw.h_em
+        cM = raw.c_m
     }
 }
 
@@ -156,16 +156,16 @@ public struct FiveROneCF32: Sendable {
     public init(_ a: [Double]) {
         self.init(hVe: Float(a[0]), hIs: Float(a[1]), hW: Float(a[2]), hMs: Float(a[3]), hEm: Float(a[4]), cM: Float(a[5]))
     }
-    var c: rm_energybasic_five_r_one_c_f32 {
+    var asC: rm_energybasic_five_r_one_c_f32 {
         rm_energybasic_five_r_one_c_f32(h_ve: hVe, h_is: hIs, h_w: hW, h_ms: hMs, h_em: hEm, c_m: cM)
     }
-    init(_ c: rm_energybasic_five_r_one_c_f32) {
-        hVe = c.h_ve
-        hIs = c.h_is
-        hW = c.h_w
-        hMs = c.h_ms
-        hEm = c.h_em
-        cM = c.c_m
+    init(_ raw: rm_energybasic_five_r_one_c_f32) {
+        hVe = raw.h_ve
+        hIs = raw.h_is
+        hW = raw.h_w
+        hMs = raw.h_ms
+        hEm = raw.h_em
+        cM = raw.c_m
     }
 }
 
@@ -186,15 +186,15 @@ public struct FiveROneCInput: Sendable {
     public init(_ a: [Double]) {
         self.init(tSup: Double(a[0]), tExt: Double(a[1]), phiAir: Double(a[2]), phiSurface: Double(a[3]), phiMass: Double(a[4]))
     }
-    var c: rm_energybasic_five_r_one_c_input {
+    var asC: rm_energybasic_five_r_one_c_input {
         rm_energybasic_five_r_one_c_input(t_sup: tSup, t_ext: tExt, phi_air: phiAir, phi_surface: phiSurface, phi_mass: phiMass)
     }
-    init(_ c: rm_energybasic_five_r_one_c_input) {
-        tSup = c.t_sup
-        tExt = c.t_ext
-        phiAir = c.phi_air
-        phiSurface = c.phi_surface
-        phiMass = c.phi_mass
+    init(_ raw: rm_energybasic_five_r_one_c_input) {
+        tSup = raw.t_sup
+        tExt = raw.t_ext
+        phiAir = raw.phi_air
+        phiSurface = raw.phi_surface
+        phiMass = raw.phi_mass
     }
 }
 
@@ -215,15 +215,15 @@ public struct FiveROneCInputF32: Sendable {
     public init(_ a: [Double]) {
         self.init(tSup: Float(a[0]), tExt: Float(a[1]), phiAir: Float(a[2]), phiSurface: Float(a[3]), phiMass: Float(a[4]))
     }
-    var c: rm_energybasic_five_r_one_c_input_f32 {
+    var asC: rm_energybasic_five_r_one_c_input_f32 {
         rm_energybasic_five_r_one_c_input_f32(t_sup: tSup, t_ext: tExt, phi_air: phiAir, phi_surface: phiSurface, phi_mass: phiMass)
     }
-    init(_ c: rm_energybasic_five_r_one_c_input_f32) {
-        tSup = c.t_sup
-        tExt = c.t_ext
-        phiAir = c.phi_air
-        phiSurface = c.phi_surface
-        phiMass = c.phi_mass
+    init(_ raw: rm_energybasic_five_r_one_c_input_f32) {
+        tSup = raw.t_sup
+        tExt = raw.t_ext
+        phiAir = raw.phi_air
+        phiSurface = raw.phi_surface
+        phiMass = raw.phi_mass
     }
 }
 
@@ -242,14 +242,14 @@ public struct FiveROneCState: Sendable {
     public init(_ a: [Double]) {
         self.init(massEnd: Double(a[0]), massMean: Double(a[1]), surface: Double(a[2]), air: Double(a[3]))
     }
-    var c: rm_energybasic_five_r_one_c_state {
+    var asC: rm_energybasic_five_r_one_c_state {
         rm_energybasic_five_r_one_c_state(mass_end: massEnd, mass_mean: massMean, surface: surface, air: air)
     }
-    init(_ c: rm_energybasic_five_r_one_c_state) {
-        massEnd = c.mass_end
-        massMean = c.mass_mean
-        surface = c.surface
-        air = c.air
+    init(_ raw: rm_energybasic_five_r_one_c_state) {
+        massEnd = raw.mass_end
+        massMean = raw.mass_mean
+        surface = raw.surface
+        air = raw.air
     }
 }
 
@@ -268,14 +268,14 @@ public struct FiveROneCStateF32: Sendable {
     public init(_ a: [Double]) {
         self.init(massEnd: Float(a[0]), massMean: Float(a[1]), surface: Float(a[2]), air: Float(a[3]))
     }
-    var c: rm_energybasic_five_r_one_c_state_f32 {
+    var asC: rm_energybasic_five_r_one_c_state_f32 {
         rm_energybasic_five_r_one_c_state_f32(mass_end: massEnd, mass_mean: massMean, surface: surface, air: air)
     }
-    init(_ c: rm_energybasic_five_r_one_c_state_f32) {
-        massEnd = c.mass_end
-        massMean = c.mass_mean
-        surface = c.surface
-        air = c.air
+    init(_ raw: rm_energybasic_five_r_one_c_state_f32) {
+        massEnd = raw.mass_end
+        massMean = raw.mass_mean
+        surface = raw.surface
+        air = raw.air
     }
 }
 
@@ -296,18 +296,18 @@ public struct HeatingYear: Sendable {
         self.heatKwhYear = heatKwhYear
         self.meanPowerW = meanPowerW
     }
-    init(_ c: rm_energybasic_heating_year) {
-        baseTemperature = c.base_temperature
-        degreeDays = withUnsafeBytes(of: c.degree_days) {
+    init(_ raw: rm_energybasic_heating_year) {
+        baseTemperature = raw.base_temperature
+        degreeDays = withUnsafeBytes(of: raw.degree_days) {
             Array($0.bindMemory(to: Double.self))
         }
-        degreeDaysYear = c.degree_days_year
-        energyKwhMonths = withUnsafeBytes(of: c.energy_kwh_months) {
+        degreeDaysYear = raw.degree_days_year
+        energyKwhMonths = withUnsafeBytes(of: raw.energy_kwh_months) {
             Array($0.bindMemory(to: Double.self))
         }
-        energyKwhYear = c.energy_kwh_year
-        heatKwhYear = c.heat_kwh_year
-        meanPowerW = c.mean_power_w
+        energyKwhYear = raw.energy_kwh_year
+        heatKwhYear = raw.heat_kwh_year
+        meanPowerW = raw.mean_power_w
     }
 }
 
@@ -328,18 +328,18 @@ public struct HeatingYearF32: Sendable {
         self.heatKwhYear = heatKwhYear
         self.meanPowerW = meanPowerW
     }
-    init(_ c: rm_energybasic_heating_year_f32) {
-        baseTemperature = c.base_temperature
-        degreeDays = withUnsafeBytes(of: c.degree_days) {
+    init(_ raw: rm_energybasic_heating_year_f32) {
+        baseTemperature = raw.base_temperature
+        degreeDays = withUnsafeBytes(of: raw.degree_days) {
             Array($0.bindMemory(to: Float.self))
         }
-        degreeDaysYear = c.degree_days_year
-        energyKwhMonths = withUnsafeBytes(of: c.energy_kwh_months) {
+        degreeDaysYear = raw.degree_days_year
+        energyKwhMonths = withUnsafeBytes(of: raw.energy_kwh_months) {
             Array($0.bindMemory(to: Float.self))
         }
-        energyKwhYear = c.energy_kwh_year
-        heatKwhYear = c.heat_kwh_year
-        meanPowerW = c.mean_power_w
+        energyKwhYear = raw.energy_kwh_year
+        heatKwhYear = raw.heat_kwh_year
+        meanPowerW = raw.mean_power_w
     }
 }
 
@@ -354,12 +354,12 @@ public struct HeatingDegreeDays: Sendable {
     public init(_ a: [Double]) {
         self.init(heatKwh: Double(a[0]), energyKwh: Double(a[1]))
     }
-    var c: rm_energybasic_heating_degree_days {
+    var asC: rm_energybasic_heating_degree_days {
         rm_energybasic_heating_degree_days(heat_kwh: heatKwh, energy_kwh: energyKwh)
     }
-    init(_ c: rm_energybasic_heating_degree_days) {
-        heatKwh = c.heat_kwh
-        energyKwh = c.energy_kwh
+    init(_ raw: rm_energybasic_heating_degree_days) {
+        heatKwh = raw.heat_kwh
+        energyKwh = raw.energy_kwh
     }
 }
 
@@ -374,12 +374,12 @@ public struct HeatingDegreeDaysF32: Sendable {
     public init(_ a: [Double]) {
         self.init(heatKwh: Float(a[0]), energyKwh: Float(a[1]))
     }
-    var c: rm_energybasic_heating_degree_days_f32 {
+    var asC: rm_energybasic_heating_degree_days_f32 {
         rm_energybasic_heating_degree_days_f32(heat_kwh: heatKwh, energy_kwh: energyKwh)
     }
-    init(_ c: rm_energybasic_heating_degree_days_f32) {
-        heatKwh = c.heat_kwh
-        energyKwh = c.energy_kwh
+    init(_ raw: rm_energybasic_heating_degree_days_f32) {
+        heatKwh = raw.heat_kwh
+        energyKwh = raw.energy_kwh
     }
 }
 

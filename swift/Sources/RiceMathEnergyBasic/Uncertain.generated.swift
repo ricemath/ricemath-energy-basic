@@ -41,7 +41,7 @@ public func hddMeanPropagate(value: [Float], stdDev: [Float], corr: [Float]? = n
 public func hddMean(tMin: Measured, tMax: Measured, base: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_hdd_mean_u(tMin.c, tMax.c, base.c, &out, &detail)
+    let status = rm_energybasic_hdd_mean_u(tMin.asC, tMax.asC, base.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -50,7 +50,7 @@ public func hddMean(tMin: Measured, tMax: Measured, base: Measured) throws -> Me
 public func hddMean(tMin: MeasuredF32, tMax: MeasuredF32, base: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_hdd_mean_f32_u(tMin.c, tMax.c, base.c, &out, &detail)
+    let status = rm_energybasic_hdd_mean_f32_u(tMin.asC, tMax.asC, base.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -95,7 +95,7 @@ public func cddMeanPropagate(value: [Float], stdDev: [Float], corr: [Float]? = n
 public func cddMean(tMin: Measured, tMax: Measured, base: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_cdd_mean_u(tMin.c, tMax.c, base.c, &out, &detail)
+    let status = rm_energybasic_cdd_mean_u(tMin.asC, tMax.asC, base.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -104,7 +104,7 @@ public func cddMean(tMin: Measured, tMax: Measured, base: Measured) throws -> Me
 public func cddMean(tMin: MeasuredF32, tMax: MeasuredF32, base: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_cdd_mean_f32_u(tMin.c, tMax.c, base.c, &out, &detail)
+    let status = rm_energybasic_cdd_mean_f32_u(tMin.asC, tMax.asC, base.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -149,7 +149,7 @@ public func hddMetOfficePropagate(value: [Float], stdDev: [Float], corr: [Float]
 public func hddMetOffice(tMin: Measured, tMax: Measured, base: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_hdd_met_office_u(tMin.c, tMax.c, base.c, &out, &detail)
+    let status = rm_energybasic_hdd_met_office_u(tMin.asC, tMax.asC, base.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -158,7 +158,7 @@ public func hddMetOffice(tMin: Measured, tMax: Measured, base: Measured) throws 
 public func hddMetOffice(tMin: MeasuredF32, tMax: MeasuredF32, base: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_hdd_met_office_f32_u(tMin.c, tMax.c, base.c, &out, &detail)
+    let status = rm_energybasic_hdd_met_office_f32_u(tMin.asC, tMax.asC, base.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -203,7 +203,7 @@ public func cddMetOfficePropagate(value: [Float], stdDev: [Float], corr: [Float]
 public func cddMetOffice(tMin: Measured, tMax: Measured, base: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_cdd_met_office_u(tMin.c, tMax.c, base.c, &out, &detail)
+    let status = rm_energybasic_cdd_met_office_u(tMin.asC, tMax.asC, base.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -212,7 +212,7 @@ public func cddMetOffice(tMin: Measured, tMax: Measured, base: Measured) throws 
 public func cddMetOffice(tMin: MeasuredF32, tMax: MeasuredF32, base: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_cdd_met_office_f32_u(tMin.c, tMax.c, base.c, &out, &detail)
+    let status = rm_energybasic_cdd_met_office_f32_u(tMin.asC, tMax.asC, base.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -257,7 +257,7 @@ public func hddSingleSinePropagate(value: [Float], stdDev: [Float], corr: [Float
 public func hddSingleSine(tMin: Measured, tMax: Measured, base: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_hdd_single_sine_u(tMin.c, tMax.c, base.c, &out, &detail)
+    let status = rm_energybasic_hdd_single_sine_u(tMin.asC, tMax.asC, base.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -266,7 +266,7 @@ public func hddSingleSine(tMin: Measured, tMax: Measured, base: Measured) throws
 public func hddSingleSine(tMin: MeasuredF32, tMax: MeasuredF32, base: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_hdd_single_sine_f32_u(tMin.c, tMax.c, base.c, &out, &detail)
+    let status = rm_energybasic_hdd_single_sine_f32_u(tMin.asC, tMax.asC, base.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -311,7 +311,7 @@ public func cddSingleSinePropagate(value: [Float], stdDev: [Float], corr: [Float
 public func cddSingleSine(tMin: Measured, tMax: Measured, base: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_cdd_single_sine_u(tMin.c, tMax.c, base.c, &out, &detail)
+    let status = rm_energybasic_cdd_single_sine_u(tMin.asC, tMax.asC, base.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -320,7 +320,7 @@ public func cddSingleSine(tMin: Measured, tMax: Measured, base: Measured) throws
 public func cddSingleSine(tMin: MeasuredF32, tMax: MeasuredF32, base: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_cdd_single_sine_f32_u(tMin.c, tMax.c, base.c, &out, &detail)
+    let status = rm_energybasic_cdd_single_sine_f32_u(tMin.asC, tMax.asC, base.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -365,7 +365,7 @@ public func hddDoubleSinePropagate(value: [Float], stdDev: [Float], corr: [Float
 public func hddDoubleSine(tMin: Measured, tMax: Measured, tMinNext: Measured, base: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_hdd_double_sine_u(tMin.c, tMax.c, tMinNext.c, base.c, &out, &detail)
+    let status = rm_energybasic_hdd_double_sine_u(tMin.asC, tMax.asC, tMinNext.asC, base.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -374,7 +374,7 @@ public func hddDoubleSine(tMin: Measured, tMax: Measured, tMinNext: Measured, ba
 public func hddDoubleSine(tMin: MeasuredF32, tMax: MeasuredF32, tMinNext: MeasuredF32, base: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_hdd_double_sine_f32_u(tMin.c, tMax.c, tMinNext.c, base.c, &out, &detail)
+    let status = rm_energybasic_hdd_double_sine_f32_u(tMin.asC, tMax.asC, tMinNext.asC, base.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -419,7 +419,7 @@ public func cddDoubleSinePropagate(value: [Float], stdDev: [Float], corr: [Float
 public func cddDoubleSine(tMin: Measured, tMax: Measured, tMinNext: Measured, base: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_cdd_double_sine_u(tMin.c, tMax.c, tMinNext.c, base.c, &out, &detail)
+    let status = rm_energybasic_cdd_double_sine_u(tMin.asC, tMax.asC, tMinNext.asC, base.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -428,7 +428,7 @@ public func cddDoubleSine(tMin: Measured, tMax: Measured, tMinNext: Measured, ba
 public func cddDoubleSine(tMin: MeasuredF32, tMax: MeasuredF32, tMinNext: MeasuredF32, base: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_cdd_double_sine_f32_u(tMin.c, tMax.c, tMinNext.c, base.c, &out, &detail)
+    let status = rm_energybasic_cdd_double_sine_f32_u(tMin.asC, tMax.asC, tMinNext.asC, base.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -473,7 +473,7 @@ public func cddSingleSineHorizontalPropagate(value: [Float], stdDev: [Float], co
 public func cddSingleSineHorizontal(tMin: Measured, tMax: Measured, base: Measured, upper: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_cdd_single_sine_horizontal_u(tMin.c, tMax.c, base.c, upper.c, &out, &detail)
+    let status = rm_energybasic_cdd_single_sine_horizontal_u(tMin.asC, tMax.asC, base.asC, upper.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -482,7 +482,7 @@ public func cddSingleSineHorizontal(tMin: Measured, tMax: Measured, base: Measur
 public func cddSingleSineHorizontal(tMin: MeasuredF32, tMax: MeasuredF32, base: MeasuredF32, upper: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_cdd_single_sine_horizontal_f32_u(tMin.c, tMax.c, base.c, upper.c, &out, &detail)
+    let status = rm_energybasic_cdd_single_sine_horizontal_f32_u(tMin.asC, tMax.asC, base.asC, upper.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -527,7 +527,7 @@ public func cddSingleSineVerticalPropagate(value: [Float], stdDev: [Float], corr
 public func cddSingleSineVertical(tMin: Measured, tMax: Measured, base: Measured, upper: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_cdd_single_sine_vertical_u(tMin.c, tMax.c, base.c, upper.c, &out, &detail)
+    let status = rm_energybasic_cdd_single_sine_vertical_u(tMin.asC, tMax.asC, base.asC, upper.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -536,7 +536,7 @@ public func cddSingleSineVertical(tMin: Measured, tMax: Measured, base: Measured
 public func cddSingleSineVertical(tMin: MeasuredF32, tMax: MeasuredF32, base: MeasuredF32, upper: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_cdd_single_sine_vertical_f32_u(tMin.c, tMax.c, base.c, upper.c, &out, &detail)
+    let status = rm_energybasic_cdd_single_sine_vertical_f32_u(tMin.asC, tMax.asC, base.asC, upper.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -581,7 +581,7 @@ public func cddDoubleSineHorizontalPropagate(value: [Float], stdDev: [Float], co
 public func cddDoubleSineHorizontal(tMin: Measured, tMax: Measured, tMinNext: Measured, base: Measured, upper: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_cdd_double_sine_horizontal_u(tMin.c, tMax.c, tMinNext.c, base.c, upper.c, &out, &detail)
+    let status = rm_energybasic_cdd_double_sine_horizontal_u(tMin.asC, tMax.asC, tMinNext.asC, base.asC, upper.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -590,7 +590,7 @@ public func cddDoubleSineHorizontal(tMin: Measured, tMax: Measured, tMinNext: Me
 public func cddDoubleSineHorizontal(tMin: MeasuredF32, tMax: MeasuredF32, tMinNext: MeasuredF32, base: MeasuredF32, upper: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_cdd_double_sine_horizontal_f32_u(tMin.c, tMax.c, tMinNext.c, base.c, upper.c, &out, &detail)
+    let status = rm_energybasic_cdd_double_sine_horizontal_f32_u(tMin.asC, tMax.asC, tMinNext.asC, base.asC, upper.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -635,7 +635,7 @@ public func cddDoubleSineVerticalPropagate(value: [Float], stdDev: [Float], corr
 public func cddDoubleSineVertical(tMin: Measured, tMax: Measured, tMinNext: Measured, base: Measured, upper: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_cdd_double_sine_vertical_u(tMin.c, tMax.c, tMinNext.c, base.c, upper.c, &out, &detail)
+    let status = rm_energybasic_cdd_double_sine_vertical_u(tMin.asC, tMax.asC, tMinNext.asC, base.asC, upper.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -644,7 +644,7 @@ public func cddDoubleSineVertical(tMin: Measured, tMax: Measured, tMinNext: Meas
 public func cddDoubleSineVertical(tMin: MeasuredF32, tMax: MeasuredF32, tMinNext: MeasuredF32, base: MeasuredF32, upper: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_cdd_double_sine_vertical_f32_u(tMin.c, tMax.c, tMinNext.c, base.c, upper.c, &out, &detail)
+    let status = rm_energybasic_cdd_double_sine_vertical_f32_u(tMin.asC, tMax.asC, tMinNext.asC, base.asC, upper.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -689,7 +689,7 @@ public func hddMonthlyErbsPropagate(value: [Float], stdDev: [Float], corr: [Floa
 public func hddMonthlyErbs(tMean: Measured, sigma: Measured, base: Measured, days: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_hdd_monthly_erbs_u(tMean.c, sigma.c, base.c, days.c, &out, &detail)
+    let status = rm_energybasic_hdd_monthly_erbs_u(tMean.asC, sigma.asC, base.asC, days.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -698,7 +698,7 @@ public func hddMonthlyErbs(tMean: Measured, sigma: Measured, base: Measured, day
 public func hddMonthlyErbs(tMean: MeasuredF32, sigma: MeasuredF32, base: MeasuredF32, days: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_hdd_monthly_erbs_f32_u(tMean.c, sigma.c, base.c, days.c, &out, &detail)
+    let status = rm_energybasic_hdd_monthly_erbs_f32_u(tMean.asC, sigma.asC, base.asC, days.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -743,7 +743,7 @@ public func cddMonthlyErbsPropagate(value: [Float], stdDev: [Float], corr: [Floa
 public func cddMonthlyErbs(tMean: Measured, sigma: Measured, base: Measured, days: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_cdd_monthly_erbs_u(tMean.c, sigma.c, base.c, days.c, &out, &detail)
+    let status = rm_energybasic_cdd_monthly_erbs_u(tMean.asC, sigma.asC, base.asC, days.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -752,7 +752,7 @@ public func cddMonthlyErbs(tMean: Measured, sigma: Measured, base: Measured, day
 public func cddMonthlyErbs(tMean: MeasuredF32, sigma: MeasuredF32, base: MeasuredF32, days: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_cdd_monthly_erbs_f32_u(tMean.c, sigma.c, base.c, days.c, &out, &detail)
+    let status = rm_energybasic_cdd_monthly_erbs_f32_u(tMean.asC, sigma.asC, base.asC, days.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -797,7 +797,7 @@ public func balancePointPropagate(value: [Float], stdDev: [Float], corr: [Float]
 public func balancePoint(tSet: Measured, gains: Measured, ua: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_balance_point_u(tSet.c, gains.c, ua.c, &out, &detail)
+    let status = rm_energybasic_balance_point_u(tSet.asC, gains.asC, ua.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -806,7 +806,7 @@ public func balancePoint(tSet: Measured, gains: Measured, ua: Measured) throws -
 public func balancePoint(tSet: MeasuredF32, gains: MeasuredF32, ua: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_balance_point_f32_u(tSet.c, gains.c, ua.c, &out, &detail)
+    let status = rm_energybasic_balance_point_f32_u(tSet.asC, gains.asC, ua.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -851,7 +851,7 @@ public func degreeDayEnergyPropagate(value: [Float], stdDev: [Float], corr: [Flo
 public func degreeDayEnergy(ua: Measured, degreeDays: Measured, efficiency: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_degree_day_energy_u(ua.c, degreeDays.c, efficiency.c, &out, &detail)
+    let status = rm_energybasic_degree_day_energy_u(ua.asC, degreeDays.asC, efficiency.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -860,7 +860,7 @@ public func degreeDayEnergy(ua: Measured, degreeDays: Measured, efficiency: Meas
 public func degreeDayEnergy(ua: MeasuredF32, degreeDays: MeasuredF32, efficiency: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_degree_day_energy_f32_u(ua.c, degreeDays.c, efficiency.c, &out, &detail)
+    let status = rm_energybasic_degree_day_energy_f32_u(ua.asC, degreeDays.asC, efficiency.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -905,7 +905,7 @@ public func uaFromEnergyPropagate(value: [Float], stdDev: [Float], corr: [Float]
 public func uaFromEnergy(energy: Measured, degreeDays: Measured, efficiency: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_ua_from_energy_u(energy.c, degreeDays.c, efficiency.c, &out, &detail)
+    let status = rm_energybasic_ua_from_energy_u(energy.asC, degreeDays.asC, efficiency.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -914,7 +914,7 @@ public func uaFromEnergy(energy: Measured, degreeDays: Measured, efficiency: Mea
 public func uaFromEnergy(energy: MeasuredF32, degreeDays: MeasuredF32, efficiency: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_ua_from_energy_f32_u(energy.c, degreeDays.c, efficiency.c, &out, &detail)
+    let status = rm_energybasic_ua_from_energy_f32_u(energy.asC, degreeDays.asC, efficiency.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -959,7 +959,7 @@ public func rc1TimeConstantPropagate(value: [Float], stdDev: [Float], corr: [Flo
 public func rc1TimeConstant(r: Measured, c: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_rc1_time_constant_u(r.c, c.c, &out, &detail)
+    let status = rm_energybasic_rc1_time_constant_u(r.asC, c.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -968,7 +968,7 @@ public func rc1TimeConstant(r: Measured, c: Measured) throws -> MeasuredOut {
 public func rc1TimeConstant(r: MeasuredF32, c: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_rc1_time_constant_f32_u(r.c, c.c, &out, &detail)
+    let status = rm_energybasic_rc1_time_constant_f32_u(r.asC, c.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -1013,7 +1013,7 @@ public func rc1SteadyPropagate(value: [Float], stdDev: [Float], corr: [Float]? =
 public func rc1Steady(r: Measured, tOut: Measured, q: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_rc1_steady_u(r.c, tOut.c, q.c, &out, &detail)
+    let status = rm_energybasic_rc1_steady_u(r.asC, tOut.asC, q.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -1022,7 +1022,7 @@ public func rc1Steady(r: Measured, tOut: Measured, q: Measured) throws -> Measur
 public func rc1Steady(r: MeasuredF32, tOut: MeasuredF32, q: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_rc1_steady_f32_u(r.c, tOut.c, q.c, &out, &detail)
+    let status = rm_energybasic_rc1_steady_f32_u(r.asC, tOut.asC, q.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -1067,7 +1067,7 @@ public func rc1StepPropagate(value: [Float], stdDev: [Float], corr: [Float]? = n
 public func rc1Step(r: Measured, c: Measured, dt: Measured, t0: Measured, tOut: Measured, q: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_rc1_step_u(r.c, c.c, dt.c, t0.c, tOut.c, q.c, &out, &detail)
+    let status = rm_energybasic_rc1_step_u(r.asC, c.asC, dt.asC, t0.asC, tOut.asC, q.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -1076,7 +1076,7 @@ public func rc1Step(r: Measured, c: Measured, dt: Measured, t0: Measured, tOut: 
 public func rc1Step(r: MeasuredF32, c: MeasuredF32, dt: MeasuredF32, t0: MeasuredF32, tOut: MeasuredF32, q: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_rc1_step_f32_u(r.c, c.c, dt.c, t0.c, tOut.c, q.c, &out, &detail)
+    let status = rm_energybasic_rc1_step_f32_u(r.asC, c.asC, dt.asC, t0.asC, tOut.asC, q.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -1121,7 +1121,7 @@ public func rc1HeatForSetpointPropagate(value: [Float], stdDev: [Float], corr: [
 public func rc1HeatForSetpoint(r: Measured, c: Measured, dt: Measured, t0: Measured, tOut: Measured, tSet: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_rc1_heat_for_setpoint_u(r.c, c.c, dt.c, t0.c, tOut.c, tSet.c, &out, &detail)
+    let status = rm_energybasic_rc1_heat_for_setpoint_u(r.asC, c.asC, dt.asC, t0.asC, tOut.asC, tSet.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -1130,7 +1130,7 @@ public func rc1HeatForSetpoint(r: Measured, c: Measured, dt: Measured, t0: Measu
 public func rc1HeatForSetpoint(r: MeasuredF32, c: MeasuredF32, dt: MeasuredF32, t0: MeasuredF32, tOut: MeasuredF32, tSet: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_rc1_heat_for_setpoint_f32_u(r.c, c.c, dt.c, t0.c, tOut.c, tSet.c, &out, &detail)
+    let status = rm_energybasic_rc1_heat_for_setpoint_f32_u(r.asC, c.asC, dt.asC, t0.asC, tOut.asC, tSet.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -1175,7 +1175,7 @@ public func shermanGrimsrudFlowPropagate(value: [Float], stdDev: [Float], corr: 
 public func shermanGrimsrudFlow(ela: Measured, dt: Measured, wind: Measured, cStack: Measured, cWind: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_sherman_grimsrud_flow_u(ela.c, dt.c, wind.c, cStack.c, cWind.c, &out, &detail)
+    let status = rm_energybasic_sherman_grimsrud_flow_u(ela.asC, dt.asC, wind.asC, cStack.asC, cWind.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -1184,7 +1184,7 @@ public func shermanGrimsrudFlow(ela: Measured, dt: Measured, wind: Measured, cSt
 public func shermanGrimsrudFlow(ela: MeasuredF32, dt: MeasuredF32, wind: MeasuredF32, cStack: MeasuredF32, cWind: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_sherman_grimsrud_flow_f32_u(ela.c, dt.c, wind.c, cStack.c, cWind.c, &out, &detail)
+    let status = rm_energybasic_sherman_grimsrud_flow_f32_u(ela.asC, dt.asC, wind.asC, cStack.asC, cWind.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -1229,7 +1229,7 @@ public func enhancedFlowPropagate(value: [Float], stdDev: [Float], corr: [Float]
 public func enhancedFlow(c: Measured, n: Measured, dt: Measured, wind: Measured, cStack: Measured, cWind: Measured, shelter: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_enhanced_flow_u(c.c, n.c, dt.c, wind.c, cStack.c, cWind.c, shelter.c, &out, &detail)
+    let status = rm_energybasic_enhanced_flow_u(c.asC, n.asC, dt.asC, wind.asC, cStack.asC, cWind.asC, shelter.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -1238,7 +1238,7 @@ public func enhancedFlow(c: Measured, n: Measured, dt: Measured, wind: Measured,
 public func enhancedFlow(c: MeasuredF32, n: MeasuredF32, dt: MeasuredF32, wind: MeasuredF32, cStack: MeasuredF32, cWind: MeasuredF32, shelter: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_enhanced_flow_f32_u(c.c, n.c, dt.c, wind.c, cStack.c, cWind.c, shelter.c, &out, &detail)
+    let status = rm_energybasic_enhanced_flow_f32_u(c.asC, n.asC, dt.asC, wind.asC, cStack.asC, cWind.asC, shelter.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -1283,7 +1283,7 @@ public func airChangesPerHourPropagate(value: [Float], stdDev: [Float], corr: [F
 public func airChangesPerHour(flow: Measured, volume: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_air_changes_per_hour_u(flow.c, volume.c, &out, &detail)
+    let status = rm_energybasic_air_changes_per_hour_u(flow.asC, volume.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -1292,7 +1292,7 @@ public func airChangesPerHour(flow: Measured, volume: Measured) throws -> Measur
 public func airChangesPerHour(flow: MeasuredF32, volume: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_air_changes_per_hour_f32_u(flow.c, volume.c, &out, &detail)
+    let status = rm_energybasic_air_changes_per_hour_f32_u(flow.asC, volume.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -1337,7 +1337,7 @@ public func stackPressurePropagate(value: [Float], stdDev: [Float], corr: [Float
 public func stackPressure(rhoOut: Measured, g: Measured, height: Measured, tIn: Measured, tOut: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_stack_pressure_u(rhoOut.c, g.c, height.c, tIn.c, tOut.c, &out, &detail)
+    let status = rm_energybasic_stack_pressure_u(rhoOut.asC, g.asC, height.asC, tIn.asC, tOut.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -1346,7 +1346,7 @@ public func stackPressure(rhoOut: Measured, g: Measured, height: Measured, tIn: 
 public func stackPressure(rhoOut: MeasuredF32, g: MeasuredF32, height: MeasuredF32, tIn: MeasuredF32, tOut: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_stack_pressure_f32_u(rhoOut.c, g.c, height.c, tIn.c, tOut.c, &out, &detail)
+    let status = rm_energybasic_stack_pressure_f32_u(rhoOut.asC, g.asC, height.asC, tIn.asC, tOut.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -1391,7 +1391,7 @@ public func windPressurePropagate(value: [Float], stdDev: [Float], corr: [Float]
 public func windPressure(rho: Measured, cp: Measured, speed: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_wind_pressure_u(rho.c, cp.c, speed.c, &out, &detail)
+    let status = rm_energybasic_wind_pressure_u(rho.asC, cp.asC, speed.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -1400,7 +1400,7 @@ public func windPressure(rho: Measured, cp: Measured, speed: Measured) throws ->
 public func windPressure(rho: MeasuredF32, cp: MeasuredF32, speed: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_wind_pressure_f32_u(rho.c, cp.c, speed.c, &out, &detail)
+    let status = rm_energybasic_wind_pressure_f32_u(rho.asC, cp.asC, speed.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -1445,7 +1445,7 @@ public func powerLawFlowPropagate(value: [Float], stdDev: [Float], corr: [Float]
 public func powerLawFlow(c: Measured, n: Measured, dp: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_power_law_flow_u(c.c, n.c, dp.c, &out, &detail)
+    let status = rm_energybasic_power_law_flow_u(c.asC, n.asC, dp.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -1454,7 +1454,7 @@ public func powerLawFlow(c: Measured, n: Measured, dp: Measured) throws -> Measu
 public func powerLawFlow(c: MeasuredF32, n: MeasuredF32, dp: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_power_law_flow_f32_u(c.c, n.c, dp.c, &out, &detail)
+    let status = rm_energybasic_power_law_flow_f32_u(c.asC, n.asC, dp.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -1499,7 +1499,7 @@ public func leakageAreaPropagate(value: [Float], stdDev: [Float], corr: [Float]?
 public func leakageArea(c: Measured, n: Measured, dpRef: Measured, rho: Measured, cd: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_leakage_area_u(c.c, n.c, dpRef.c, rho.c, cd.c, &out, &detail)
+    let status = rm_energybasic_leakage_area_u(c.asC, n.asC, dpRef.asC, rho.asC, cd.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -1508,7 +1508,7 @@ public func leakageArea(c: Measured, n: Measured, dpRef: Measured, rho: Measured
 public func leakageArea(c: MeasuredF32, n: MeasuredF32, dpRef: MeasuredF32, rho: MeasuredF32, cd: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_leakage_area_f32_u(c.c, n.c, dpRef.c, rho.c, cd.c, &out, &detail)
+    let status = rm_energybasic_leakage_area_f32_u(c.asC, n.asC, dpRef.asC, rho.asC, cd.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -1553,7 +1553,7 @@ public func superposeFlowsPropagate(value: [Float], stdDev: [Float], corr: [Floa
 public func superposeFlows(qStack: Measured, qWind: Measured, n: Measured, b: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_superpose_flows_u(qStack.c, qWind.c, n.c, b.c, &out, &detail)
+    let status = rm_energybasic_superpose_flows_u(qStack.asC, qWind.asC, n.asC, b.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -1562,7 +1562,7 @@ public func superposeFlows(qStack: Measured, qWind: Measured, n: Measured, b: Me
 public func superposeFlows(qStack: MeasuredF32, qWind: MeasuredF32, n: MeasuredF32, b: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_superpose_flows_f32_u(qStack.c, qWind.c, n.c, b.c, &out, &detail)
+    let status = rm_energybasic_superpose_flows_f32_u(qStack.asC, qWind.asC, n.asC, b.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -1607,7 +1607,7 @@ public func hddSingleTrianglePropagate(value: [Float], stdDev: [Float], corr: [F
 public func hddSingleTriangle(tMin: Measured, tMax: Measured, base: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_hdd_single_triangle_u(tMin.c, tMax.c, base.c, &out, &detail)
+    let status = rm_energybasic_hdd_single_triangle_u(tMin.asC, tMax.asC, base.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -1616,7 +1616,7 @@ public func hddSingleTriangle(tMin: Measured, tMax: Measured, base: Measured) th
 public func hddSingleTriangle(tMin: MeasuredF32, tMax: MeasuredF32, base: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_hdd_single_triangle_f32_u(tMin.c, tMax.c, base.c, &out, &detail)
+    let status = rm_energybasic_hdd_single_triangle_f32_u(tMin.asC, tMax.asC, base.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -1661,7 +1661,7 @@ public func hddDoubleTrianglePropagate(value: [Float], stdDev: [Float], corr: [F
 public func hddDoubleTriangle(tMin: Measured, tMax: Measured, tMinNext: Measured, base: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_hdd_double_triangle_u(tMin.c, tMax.c, tMinNext.c, base.c, &out, &detail)
+    let status = rm_energybasic_hdd_double_triangle_u(tMin.asC, tMax.asC, tMinNext.asC, base.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -1670,7 +1670,7 @@ public func hddDoubleTriangle(tMin: Measured, tMax: Measured, tMinNext: Measured
 public func hddDoubleTriangle(tMin: MeasuredF32, tMax: MeasuredF32, tMinNext: MeasuredF32, base: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_hdd_double_triangle_f32_u(tMin.c, tMax.c, tMinNext.c, base.c, &out, &detail)
+    let status = rm_energybasic_hdd_double_triangle_f32_u(tMin.asC, tMax.asC, tMinNext.asC, base.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -1715,7 +1715,7 @@ public func cddSingleTrianglePropagate(value: [Float], stdDev: [Float], corr: [F
 public func cddSingleTriangle(tMin: Measured, tMax: Measured, base: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_cdd_single_triangle_u(tMin.c, tMax.c, base.c, &out, &detail)
+    let status = rm_energybasic_cdd_single_triangle_u(tMin.asC, tMax.asC, base.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -1724,7 +1724,7 @@ public func cddSingleTriangle(tMin: Measured, tMax: Measured, base: Measured) th
 public func cddSingleTriangle(tMin: MeasuredF32, tMax: MeasuredF32, base: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_cdd_single_triangle_f32_u(tMin.c, tMax.c, base.c, &out, &detail)
+    let status = rm_energybasic_cdd_single_triangle_f32_u(tMin.asC, tMax.asC, base.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -1769,7 +1769,7 @@ public func cddDoubleTrianglePropagate(value: [Float], stdDev: [Float], corr: [F
 public func cddDoubleTriangle(tMin: Measured, tMax: Measured, tMinNext: Measured, base: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_cdd_double_triangle_u(tMin.c, tMax.c, tMinNext.c, base.c, &out, &detail)
+    let status = rm_energybasic_cdd_double_triangle_u(tMin.asC, tMax.asC, tMinNext.asC, base.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -1778,7 +1778,7 @@ public func cddDoubleTriangle(tMin: Measured, tMax: Measured, tMinNext: Measured
 public func cddDoubleTriangle(tMin: MeasuredF32, tMax: MeasuredF32, tMinNext: MeasuredF32, base: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_cdd_double_triangle_f32_u(tMin.c, tMax.c, tMinNext.c, base.c, &out, &detail)
+    let status = rm_energybasic_cdd_double_triangle_f32_u(tMin.asC, tMax.asC, tMinNext.asC, base.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -1823,7 +1823,7 @@ public func achFromDecayPropagate(value: [Float], stdDev: [Float], corr: [Float]
 public func achFromDecay(c0: Measured, c1: Measured, cOut: Measured, dt: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_ach_from_decay_u(c0.c, c1.c, cOut.c, dt.c, &out, &detail)
+    let status = rm_energybasic_ach_from_decay_u(c0.asC, c1.asC, cOut.asC, dt.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -1832,7 +1832,7 @@ public func achFromDecay(c0: Measured, c1: Measured, cOut: Measured, dt: Measure
 public func achFromDecay(c0: MeasuredF32, c1: MeasuredF32, cOut: MeasuredF32, dt: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_ach_from_decay_f32_u(c0.c, c1.c, cOut.c, dt.c, &out, &detail)
+    let status = rm_energybasic_ach_from_decay_f32_u(c0.asC, c1.asC, cOut.asC, dt.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -1877,7 +1877,7 @@ public func achFromConstantInjectionPropagate(value: [Float], stdDev: [Float], c
 public func achFromConstantInjection(rate: Measured, conc: Measured, cOut: Measured, volume: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_ach_from_constant_injection_u(rate.c, conc.c, cOut.c, volume.c, &out, &detail)
+    let status = rm_energybasic_ach_from_constant_injection_u(rate.asC, conc.asC, cOut.asC, volume.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -1886,7 +1886,7 @@ public func achFromConstantInjection(rate: Measured, conc: Measured, cOut: Measu
 public func achFromConstantInjection(rate: MeasuredF32, conc: MeasuredF32, cOut: MeasuredF32, volume: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_ach_from_constant_injection_f32_u(rate.c, conc.c, cOut.c, volume.c, &out, &detail)
+    let status = rm_energybasic_ach_from_constant_injection_f32_u(rate.asC, conc.asC, cOut.asC, volume.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -1931,7 +1931,7 @@ public func hddMonthlyHitchinPropagate(value: [Float], stdDev: [Float], corr: [F
 public func hddMonthlyHitchin(tMean: Measured, base: Measured, k: Measured, days: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_hdd_monthly_hitchin_u(tMean.c, base.c, k.c, days.c, &out, &detail)
+    let status = rm_energybasic_hdd_monthly_hitchin_u(tMean.asC, base.asC, k.asC, days.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -1940,7 +1940,7 @@ public func hddMonthlyHitchin(tMean: Measured, base: Measured, k: Measured, days
 public func hddMonthlyHitchin(tMean: MeasuredF32, base: MeasuredF32, k: MeasuredF32, days: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_hdd_monthly_hitchin_f32_u(tMean.c, base.c, k.c, days.c, &out, &detail)
+    let status = rm_energybasic_hdd_monthly_hitchin_f32_u(tMean.asC, base.asC, k.asC, days.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -1985,7 +1985,7 @@ public func cddMonthlyHitchinPropagate(value: [Float], stdDev: [Float], corr: [F
 public func cddMonthlyHitchin(tMean: Measured, base: Measured, k: Measured, days: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_cdd_monthly_hitchin_u(tMean.c, base.c, k.c, days.c, &out, &detail)
+    let status = rm_energybasic_cdd_monthly_hitchin_u(tMean.asC, base.asC, k.asC, days.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -1994,7 +1994,7 @@ public func cddMonthlyHitchin(tMean: Measured, base: Measured, k: Measured, days
 public func cddMonthlyHitchin(tMean: MeasuredF32, base: MeasuredF32, k: MeasuredF32, days: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_cdd_monthly_hitchin_f32_u(tMean.c, base.c, k.c, days.c, &out, &detail)
+    let status = rm_energybasic_cdd_monthly_hitchin_f32_u(tMean.asC, base.asC, k.asC, days.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -2039,7 +2039,7 @@ public func windSpeedPowerLawPropagate(value: [Float], stdDev: [Float], corr: [F
 public func windSpeedPowerLaw(speedRef: Measured, zRef: Measured, z: Measured, alpha: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_wind_speed_power_law_u(speedRef.c, zRef.c, z.c, alpha.c, &out, &detail)
+    let status = rm_energybasic_wind_speed_power_law_u(speedRef.asC, zRef.asC, z.asC, alpha.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -2048,7 +2048,7 @@ public func windSpeedPowerLaw(speedRef: Measured, zRef: Measured, z: Measured, a
 public func windSpeedPowerLaw(speedRef: MeasuredF32, zRef: MeasuredF32, z: MeasuredF32, alpha: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_wind_speed_power_law_f32_u(speedRef.c, zRef.c, z.c, alpha.c, &out, &detail)
+    let status = rm_energybasic_wind_speed_power_law_f32_u(speedRef.asC, zRef.asC, z.asC, alpha.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -2093,7 +2093,7 @@ public func windSpeedLogLawPropagate(value: [Float], stdDev: [Float], corr: [Flo
 public func windSpeedLogLaw(speedRef: Measured, zRef: Measured, z: Measured, z0: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_wind_speed_log_law_u(speedRef.c, zRef.c, z.c, z0.c, &out, &detail)
+    let status = rm_energybasic_wind_speed_log_law_u(speedRef.asC, zRef.asC, z.asC, z0.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -2102,7 +2102,7 @@ public func windSpeedLogLaw(speedRef: Measured, zRef: Measured, z: Measured, z0:
 public func windSpeedLogLaw(speedRef: MeasuredF32, zRef: MeasuredF32, z: MeasuredF32, z0: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_wind_speed_log_law_f32_u(speedRef.c, zRef.c, z.c, z0.c, &out, &detail)
+    let status = rm_energybasic_wind_speed_log_law_f32_u(speedRef.asC, zRef.asC, z.asC, z0.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -2147,7 +2147,7 @@ public func windSpeedSitePropagate(value: [Float], stdDev: [Float], corr: [Float
 public func windSpeedSite(speedMet: Measured, zMet: Measured, alphaMet: Measured, deltaMet: Measured, z: Measured, alpha: Measured, delta: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_wind_speed_site_u(speedMet.c, zMet.c, alphaMet.c, deltaMet.c, z.c, alpha.c, delta.c, &out, &detail)
+    let status = rm_energybasic_wind_speed_site_u(speedMet.asC, zMet.asC, alphaMet.asC, deltaMet.asC, z.asC, alpha.asC, delta.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -2156,7 +2156,7 @@ public func windSpeedSite(speedMet: Measured, zMet: Measured, alphaMet: Measured
 public func windSpeedSite(speedMet: MeasuredF32, zMet: MeasuredF32, alphaMet: MeasuredF32, deltaMet: MeasuredF32, z: MeasuredF32, alpha: MeasuredF32, delta: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_wind_speed_site_f32_u(speedMet.c, zMet.c, alphaMet.c, deltaMet.c, z.c, alpha.c, delta.c, &out, &detail)
+    let status = rm_energybasic_wind_speed_site_f32_u(speedMet.asC, zMet.asC, alphaMet.asC, deltaMet.asC, z.asC, alpha.asC, delta.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -2201,7 +2201,7 @@ public func windPressureAtHeightPropagate(value: [Float], stdDev: [Float], corr:
 public func windPressureAtHeight(rho: Measured, cp: Measured, speedRef: Measured, zRef: Measured, z: Measured, alpha: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_wind_pressure_at_height_u(rho.c, cp.c, speedRef.c, zRef.c, z.c, alpha.c, &out, &detail)
+    let status = rm_energybasic_wind_pressure_at_height_u(rho.asC, cp.asC, speedRef.asC, zRef.asC, z.asC, alpha.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -2210,7 +2210,7 @@ public func windPressureAtHeight(rho: Measured, cp: Measured, speedRef: Measured
 public func windPressureAtHeight(rho: MeasuredF32, cp: MeasuredF32, speedRef: MeasuredF32, zRef: MeasuredF32, z: MeasuredF32, alpha: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_wind_pressure_at_height_f32_u(rho.c, cp.c, speedRef.c, zRef.c, z.c, alpha.c, &out, &detail)
+    let status = rm_energybasic_wind_pressure_at_height_f32_u(rho.asC, cp.asC, speedRef.asC, zRef.asC, z.asC, alpha.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }
@@ -2255,7 +2255,7 @@ public func iso13790GainSplitPropagate(value: [Float], stdDev: [Float], corr: [F
 public func iso13790GainSplit(phiInt: Measured, phiSol: Measured, airFraction: Measured, aM: Measured, aT: Measured, hW: Measured, hSurface: Measured) throws -> MeasuredOut {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out()
-    let status = rm_energybasic_iso13790_gain_split_u(phiInt.c, phiSol.c, airFraction.c, aM.c, aT.c, hW.c, hSurface.c, &out, &detail)
+    let status = rm_energybasic_iso13790_gain_split_u(phiInt.asC, phiSol.asC, airFraction.asC, aM.asC, aT.asC, hW.asC, hSurface.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOut(out)
 }
@@ -2264,7 +2264,7 @@ public func iso13790GainSplit(phiInt: Measured, phiSol: Measured, airFraction: M
 public func iso13790GainSplit(phiInt: MeasuredF32, phiSol: MeasuredF32, airFraction: MeasuredF32, aM: MeasuredF32, aT: MeasuredF32, hW: MeasuredF32, hSurface: MeasuredF32) throws -> MeasuredOutF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_measured_out_f32()
-    let status = rm_energybasic_iso13790_gain_split_f32_u(phiInt.c, phiSol.c, airFraction.c, aM.c, aT.c, hW.c, hSurface.c, &out, &detail)
+    let status = rm_energybasic_iso13790_gain_split_f32_u(phiInt.asC, phiSol.asC, airFraction.asC, aM.asC, aT.asC, hW.asC, hSurface.asC, &out, &detail)
     try checkStatus(status, detail)
     return MeasuredOutF32(out)
 }

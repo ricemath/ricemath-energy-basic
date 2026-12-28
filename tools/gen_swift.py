@@ -208,7 +208,7 @@ def emit_plain(func: Func, real: str) -> str:
                 if is_struct:
                     sig.append(f"{swift_name}: {element}")
                     items.append(("struct", swift_name, element))
-                    args.append(f"{swift_name}.c")
+                    args.append(f"[{swift_name}.asC]")
                 else:
                     sig.append(f"{swift_name}: [{element}]")
                     items.append(("array", swift_name, element))
@@ -223,13 +223,13 @@ def emit_plain(func: Func, real: str) -> str:
             outs.append(make_out(p, has_lead, real))
             args.append(outs[-1].arg)
             continue
-        kind = "bool" if p.name == "leap_year" else wrap_type(p.ctype, real)
+        kind = "Bool" if p.name == "leap_year" else wrap_type(p.ctype, real)
         sig.append(f"{swift_name}: {kind}")
         items.append(("scalar", swift_name, kind))
         if p.name == "leap_year":
             args.append(f"{swift_name} ? 1 : 0")
         elif p.ctype.startswith("rm_measured"):
-            args.append(f"{swift_name}.c")
+            args.append(f"{swift_name}.asC")
         else:
             args.append(swift_name)
     lines, _ = guards(func, real)
@@ -243,12 +243,12 @@ def make_out(p: Param, has_lead: bool, real: str) -> Out:
     if p.arr:
         swift = f"[{real}]"
         decl = f"var {label} = [{real}](repeating: 0, count: {p.arr})"
-        return Out(label, swift, decl, label, label)
+        return Out(label, swift, decl, "&" + label, label)
     if p.ctype in SCALARS:
         swift = real if SCALARS[p.ctype] == "T" else SCALARS[p.ctype]
         if has_lead:
             decl = f"var {label} = [{real}](repeating: 0, count: n)"
-            return Out(label, f"[{real}]", decl, label, label)
+            return Out(label, f"[{real}]", decl, "&" + label, label)
         decl = f"var {label}: {swift} = 0"
         return Out(label, swift, decl, "&" + label, label)
     swift = struct_name(p.ctype)
@@ -335,17 +335,17 @@ def swift_struct(cname: str, fields: list[tuple[str, str, int]]) -> str:
         lines.append("        self.init(" + ", ".join(
             f"{m[0]}: {m[4]}(a[{i}])" for i, m in enumerate(members)) + ")")
         lines.append("    }")
-        lines.append(f"    var c: {cname} {{")
+        lines.append(f"    var asC: {cname} {{")
         lines.append(f"        {cname}(" + ", ".join(f"{m[1]}: {m[0]}" for m in members) + ")")
         lines.append("    }")
-    lines.append(f"    init(_ c: {cname}) {{")
+    lines.append(f"    init(_ raw: {cname}) {{")
     for m in members:
         if m[3]:
-            lines.append(f"        {m[0]} = withUnsafeBytes(of: c.{m[1]}) {{")
+            lines.append(f"        {m[0]} = withUnsafeBytes(of: raw.{m[1]}) {{")
             lines.append(f"            Array($0.bindMemory(to: {m[4]}.self))")
             lines.append("        }")
         else:
-            lines.append(f"        {m[0]} = c.{m[1]}")
+            lines.append(f"        {m[0]} = raw.{m[1]}")
     lines.append("    }")
     lines.append("}\n")
     return "\n".join(lines) + "\n"

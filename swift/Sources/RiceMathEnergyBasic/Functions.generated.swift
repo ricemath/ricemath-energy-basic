@@ -92,7 +92,7 @@ public func degreeDaysHitchinMonths(months: [Float], base: Float, k: Float, kind
 public func twoNodeSteady(net: TwoNode, tOut: Double, qAir: Double, qMass: Double) throws -> [Double] {
     var detail = rm_energybasic_error_detail()
     var out = [Double](repeating: 0, count: 2)
-    let status = rm_energybasic_two_node_steady(net.c, tOut, qAir, qMass, out, &detail)
+    let status = rm_energybasic_two_node_steady([net.asC], tOut, qAir, qMass, &out, &detail)
     try checkStatus(status, detail)
     return out
 }
@@ -101,7 +101,7 @@ public func twoNodeSteady(net: TwoNode, tOut: Double, qAir: Double, qMass: Doubl
 public func twoNodeSteady(net: TwoNodeF32, tOut: Float, qAir: Float, qMass: Float) throws -> [Float] {
     var detail = rm_energybasic_error_detail()
     var out = [Float](repeating: 0, count: 2)
-    let status = rm_energybasic_two_node_steady_f32(net.c, tOut, qAir, qMass, out, &detail)
+    let status = rm_energybasic_two_node_steady_f32([net.asC], tOut, qAir, qMass, &out, &detail)
     try checkStatus(status, detail)
     return out
 }
@@ -111,7 +111,7 @@ public func twoNodeSteady(net: TwoNodeF32, tOut: Float, qAir: Float, qMass: Floa
 public func twoNodeTimeConstants(net: TwoNode) throws -> [Double] {
     var detail = rm_energybasic_error_detail()
     var out = [Double](repeating: 0, count: 2)
-    let status = rm_energybasic_two_node_time_constants(net.c, out, &detail)
+    let status = rm_energybasic_two_node_time_constants([net.asC], &out, &detail)
     try checkStatus(status, detail)
     return out
 }
@@ -120,7 +120,7 @@ public func twoNodeTimeConstants(net: TwoNode) throws -> [Double] {
 public func twoNodeTimeConstants(net: TwoNodeF32) throws -> [Float] {
     var detail = rm_energybasic_error_detail()
     var out = [Float](repeating: 0, count: 2)
-    let status = rm_energybasic_two_node_time_constants_f32(net.c, out, &detail)
+    let status = rm_energybasic_two_node_time_constants_f32([net.asC], &out, &detail)
     try checkStatus(status, detail)
     return out
 }
@@ -131,7 +131,7 @@ public func twoNodeStep(net: TwoNode, dt: Double, state: [Double], tOut: Double,
     try requireCount(state, 2, "state")
     var detail = rm_energybasic_error_detail()
     var out = [Double](repeating: 0, count: 2)
-    let status = rm_energybasic_two_node_step(net.c, dt, state, tOut, qAir, qMass, out, &detail)
+    let status = rm_energybasic_two_node_step([net.asC], dt, state, tOut, qAir, qMass, &out, &detail)
     try checkStatus(status, detail)
     return out
 }
@@ -141,7 +141,7 @@ public func twoNodeStep(net: TwoNodeF32, dt: Float, state: [Float], tOut: Float,
     try requireCount(state, 2, "state")
     var detail = rm_energybasic_error_detail()
     var out = [Float](repeating: 0, count: 2)
-    let status = rm_energybasic_two_node_step_f32(net.c, dt, state, tOut, qAir, qMass, out, &detail)
+    let status = rm_energybasic_two_node_step_f32([net.asC], dt, state, tOut, qAir, qMass, &out, &detail)
     try checkStatus(status, detail)
     return out
 }
@@ -930,7 +930,7 @@ public func cddMonthlyHitchin(tMean: Float, base: Float, k: Float, days: Float) 
 public func iso137905r1cStepCn(building: FiveROneC, dt: Double, mass: Double, input: FiveROneCInput) throws -> FiveROneCState {
     var detail = rm_energybasic_error_detail()
     var out = rm_energybasic_five_r_one_c_state()
-    let status = rm_energybasic_iso13790_5r1c_step_cn(building.c, dt, mass, input.c, &out, &detail)
+    let status = rm_energybasic_iso13790_5r1c_step_cn([building.asC], dt, mass, [input.asC], &out, &detail)
     try checkStatus(status, detail)
     return FiveROneCState(out)
 }
@@ -939,7 +939,7 @@ public func iso137905r1cStepCn(building: FiveROneC, dt: Double, mass: Double, in
 public func iso137905r1cStepCn(building: FiveROneCF32, dt: Float, mass: Float, input: FiveROneCInputF32) throws -> FiveROneCStateF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_energybasic_five_r_one_c_state_f32()
-    let status = rm_energybasic_iso13790_5r1c_step_cn_f32(building.c, dt, mass, input.c, &out, &detail)
+    let status = rm_energybasic_iso13790_5r1c_step_cn_f32([building.asC], dt, mass, [input.asC], &out, &detail)
     try checkStatus(status, detail)
     return FiveROneCStateF32(out)
 }
@@ -949,7 +949,7 @@ public func iso137905r1cStepCn(building: FiveROneCF32, dt: Float, mass: Float, i
 public func iso137905r1cStepExact(building: FiveROneC, dt: Double, mass: Double, input: FiveROneCInput) throws -> FiveROneCState {
     var detail = rm_energybasic_error_detail()
     var out = rm_energybasic_five_r_one_c_state()
-    let status = rm_energybasic_iso13790_5r1c_step_exact(building.c, dt, mass, input.c, &out, &detail)
+    let status = rm_energybasic_iso13790_5r1c_step_exact([building.asC], dt, mass, [input.asC], &out, &detail)
     try checkStatus(status, detail)
     return FiveROneCState(out)
 }
@@ -958,7 +958,7 @@ public func iso137905r1cStepExact(building: FiveROneC, dt: Double, mass: Double,
 public func iso137905r1cStepExact(building: FiveROneCF32, dt: Float, mass: Float, input: FiveROneCInputF32) throws -> FiveROneCStateF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_energybasic_five_r_one_c_state_f32()
-    let status = rm_energybasic_iso13790_5r1c_step_exact_f32(building.c, dt, mass, input.c, &out, &detail)
+    let status = rm_energybasic_iso13790_5r1c_step_exact_f32([building.asC], dt, mass, [input.asC], &out, &detail)
     try checkStatus(status, detail)
     return FiveROneCStateF32(out)
 }
@@ -968,7 +968,7 @@ public func iso137905r1cStepExact(building: FiveROneCF32, dt: Float, mass: Float
 public func iso137905r1cDemandCn(building: FiveROneC, dt: Double, mass: Double, input: FiveROneCInput, setAir: Double) throws -> Double {
     var detail = rm_energybasic_error_detail()
     var out: Double = 0
-    let status = rm_energybasic_iso13790_5r1c_demand_cn(building.c, dt, mass, input.c, setAir, &out, &detail)
+    let status = rm_energybasic_iso13790_5r1c_demand_cn([building.asC], dt, mass, [input.asC], setAir, &out, &detail)
     try checkStatus(status, detail)
     return out
 }
@@ -977,14 +977,14 @@ public func iso137905r1cDemandCn(building: FiveROneC, dt: Double, mass: Double, 
 public func iso137905r1cDemandCn(building: FiveROneCF32, dt: Float, mass: Float, input: FiveROneCInputF32, setAir: Float) throws -> Float {
     var detail = rm_energybasic_error_detail()
     var out: Float = 0
-    let status = rm_energybasic_iso13790_5r1c_demand_cn_f32(building.c, dt, mass, input.c, setAir, &out, &detail)
+    let status = rm_energybasic_iso13790_5r1c_demand_cn_f32([building.asC], dt, mass, [input.asC], setAir, &out, &detail)
     try checkStatus(status, detail)
     return out
 }
 
 /// Heating energy of a building for a year from 12 monthly means and 12 sigmas; writes one record.
 /// Calls `rm_energybasic_heating_energy_year`.
-public func heatingEnergyYear(meanTemperatures: [Double], dailySigmas: [Double], leapYear: bool, tSet: Double, gains: Double, ua: Double, efficiency: Double) throws -> HeatingYear {
+public func heatingEnergyYear(meanTemperatures: [Double], dailySigmas: [Double], leapYear: Bool, tSet: Double, gains: Double, ua: Double, efficiency: Double) throws -> HeatingYear {
     var detail = rm_energybasic_error_detail()
     var out = rm_energybasic_heating_year()
     let status = rm_energybasic_heating_energy_year(meanTemperatures, meanTemperatures.count, dailySigmas, dailySigmas.count, leapYear ? 1 : 0, tSet, gains, ua, efficiency, &out, &detail)
@@ -993,7 +993,7 @@ public func heatingEnergyYear(meanTemperatures: [Double], dailySigmas: [Double],
 }
 
 /// Calls `rm_energybasic_heating_energy_year_f32`.
-public func heatingEnergyYear(meanTemperatures: [Float], dailySigmas: [Float], leapYear: bool, tSet: Float, gains: Float, ua: Float, efficiency: Float) throws -> HeatingYearF32 {
+public func heatingEnergyYear(meanTemperatures: [Float], dailySigmas: [Float], leapYear: Bool, tSet: Float, gains: Float, ua: Float, efficiency: Float) throws -> HeatingYearF32 {
     var detail = rm_energybasic_error_detail()
     var out = rm_energybasic_heating_year_f32()
     let status = rm_energybasic_heating_energy_year_f32(meanTemperatures, meanTemperatures.count, dailySigmas, dailySigmas.count, leapYear ? 1 : 0, tSet, gains, ua, efficiency, &out, &detail)
@@ -1025,7 +1025,7 @@ public func heatingEnergyFromDegreeDays(degreeDaysYear: Float, ua: Float, effici
 public func iso13790GainSplit(phiInt: Double, phiSol: Double, airFraction: Double, aM: Double, aT: Double, hW: Double, hSurface: Double) throws -> [Double] {
     var detail = rm_energybasic_error_detail()
     var out = [Double](repeating: 0, count: 3)
-    let status = rm_energybasic_iso13790_gain_split(phiInt, phiSol, airFraction, aM, aT, hW, hSurface, out, &detail)
+    let status = rm_energybasic_iso13790_gain_split(phiInt, phiSol, airFraction, aM, aT, hW, hSurface, &out, &detail)
     try checkStatus(status, detail)
     return out
 }
@@ -1034,7 +1034,7 @@ public func iso13790GainSplit(phiInt: Double, phiSol: Double, airFraction: Doubl
 public func iso13790GainSplit(phiInt: Float, phiSol: Float, airFraction: Float, aM: Float, aT: Float, hW: Float, hSurface: Float) throws -> [Float] {
     var detail = rm_energybasic_error_detail()
     var out = [Float](repeating: 0, count: 3)
-    let status = rm_energybasic_iso13790_gain_split_f32(phiInt, phiSol, airFraction, aM, aT, hW, hSurface, out, &detail)
+    let status = rm_energybasic_iso13790_gain_split_f32(phiInt, phiSol, airFraction, aM, aT, hW, hSurface, &out, &detail)
     try checkStatus(status, detail)
     return out
 }
@@ -1048,7 +1048,7 @@ public func rcNetworkSteady(capacitance: [Double], gOut: [Double], g: [Double], 
     try requireCount(heat, capacitance.count, "heat")
     var detail = rm_energybasic_error_detail()
     var out = [Double](repeating: 0, count: n)
-    let status = rm_energybasic_rc_network_steady(n, capacitance, gOut, g, tOut, heat, out, &detail)
+    let status = rm_energybasic_rc_network_steady(n, capacitance, gOut, g, tOut, heat, &out, &detail)
     try checkStatus(status, detail)
     return out
 }
@@ -1061,7 +1061,7 @@ public func rcNetworkSteady(capacitance: [Float], gOut: [Float], g: [Float], tOu
     try requireCount(heat, capacitance.count, "heat")
     var detail = rm_energybasic_error_detail()
     var out = [Float](repeating: 0, count: n)
-    let status = rm_energybasic_rc_network_steady_f32(n, capacitance, gOut, g, tOut, heat, out, &detail)
+    let status = rm_energybasic_rc_network_steady_f32(n, capacitance, gOut, g, tOut, heat, &out, &detail)
     try checkStatus(status, detail)
     return out
 }
@@ -1074,7 +1074,7 @@ public func rcNetworkTimeConstants(capacitance: [Double], gOut: [Double], g: [Do
     try requireCount(g, capacitance.count * capacitance.count, "g")
     var detail = rm_energybasic_error_detail()
     var out = [Double](repeating: 0, count: n)
-    let status = rm_energybasic_rc_network_time_constants(n, capacitance, gOut, g, out, &detail)
+    let status = rm_energybasic_rc_network_time_constants(n, capacitance, gOut, g, &out, &detail)
     try checkStatus(status, detail)
     return out
 }
@@ -1086,7 +1086,7 @@ public func rcNetworkTimeConstants(capacitance: [Float], gOut: [Float], g: [Floa
     try requireCount(g, capacitance.count * capacitance.count, "g")
     var detail = rm_energybasic_error_detail()
     var out = [Float](repeating: 0, count: n)
-    let status = rm_energybasic_rc_network_time_constants_f32(n, capacitance, gOut, g, out, &detail)
+    let status = rm_energybasic_rc_network_time_constants_f32(n, capacitance, gOut, g, &out, &detail)
     try checkStatus(status, detail)
     return out
 }
@@ -1101,7 +1101,7 @@ public func rcNetworkStepExact(capacitance: [Double], gOut: [Double], g: [Double
     try requireCount(heat, capacitance.count, "heat")
     var detail = rm_energybasic_error_detail()
     var out = [Double](repeating: 0, count: n)
-    let status = rm_energybasic_rc_network_step_exact(n, capacitance, gOut, g, dt, state, tOut, heat, out, &detail)
+    let status = rm_energybasic_rc_network_step_exact(n, capacitance, gOut, g, dt, state, tOut, heat, &out, &detail)
     try checkStatus(status, detail)
     return out
 }
@@ -1115,7 +1115,7 @@ public func rcNetworkStepExact(capacitance: [Float], gOut: [Float], g: [Float], 
     try requireCount(heat, capacitance.count, "heat")
     var detail = rm_energybasic_error_detail()
     var out = [Float](repeating: 0, count: n)
-    let status = rm_energybasic_rc_network_step_exact_f32(n, capacitance, gOut, g, dt, state, tOut, heat, out, &detail)
+    let status = rm_energybasic_rc_network_step_exact_f32(n, capacitance, gOut, g, dt, state, tOut, heat, &out, &detail)
     try checkStatus(status, detail)
     return out
 }
@@ -1130,7 +1130,7 @@ public func rcNetworkStepCn(capacitance: [Double], gOut: [Double], g: [Double], 
     try requireCount(heat, capacitance.count, "heat")
     var detail = rm_energybasic_error_detail()
     var out = [Double](repeating: 0, count: n)
-    let status = rm_energybasic_rc_network_step_cn(n, capacitance, gOut, g, dt, state, tOut, heat, out, &detail)
+    let status = rm_energybasic_rc_network_step_cn(n, capacitance, gOut, g, dt, state, tOut, heat, &out, &detail)
     try checkStatus(status, detail)
     return out
 }
@@ -1144,7 +1144,7 @@ public func rcNetworkStepCn(capacitance: [Float], gOut: [Float], g: [Float], dt:
     try requireCount(heat, capacitance.count, "heat")
     var detail = rm_energybasic_error_detail()
     var out = [Float](repeating: 0, count: n)
-    let status = rm_energybasic_rc_network_step_cn_f32(n, capacitance, gOut, g, dt, state, tOut, heat, out, &detail)
+    let status = rm_energybasic_rc_network_step_cn_f32(n, capacitance, gOut, g, dt, state, tOut, heat, &out, &detail)
     try checkStatus(status, detail)
     return out
 }
@@ -1351,7 +1351,7 @@ public func stackFlows(leaks: [Float], rhoOut: Float, g: Float, tIn: Float, tOut
 public func twoNodeSimulate(net: TwoNode, dt: Double, state: [Double], tOut: [Double], qAir: [Double], qMass: [Double], out: inout [Double]) throws {
     try requireCount(state, 2, "state")
     var detail = rm_energybasic_error_detail()
-    let status = rm_energybasic_two_node_simulate(net.c, dt, state, tOut, tOut.count, qAir, qAir.count, qMass, qMass.count, &out, out.count, &detail)
+    let status = rm_energybasic_two_node_simulate([net.asC], dt, state, tOut, tOut.count, qAir, qAir.count, qMass, qMass.count, &out, out.count, &detail)
     try checkStatus(status, detail)
 }
 
@@ -1359,7 +1359,7 @@ public func twoNodeSimulate(net: TwoNode, dt: Double, state: [Double], tOut: [Do
 public func twoNodeSimulate(net: TwoNodeF32, dt: Float, state: [Float], tOut: [Float], qAir: [Float], qMass: [Float], out: inout [Float]) throws {
     try requireCount(state, 2, "state")
     var detail = rm_energybasic_error_detail()
-    let status = rm_energybasic_two_node_simulate_f32(net.c, dt, state, tOut, tOut.count, qAir, qAir.count, qMass, qMass.count, &out, out.count, &detail)
+    let status = rm_energybasic_two_node_simulate_f32([net.asC], dt, state, tOut, tOut.count, qAir, qAir.count, qMass, qMass.count, &out, out.count, &detail)
     try checkStatus(status, detail)
 }
 
