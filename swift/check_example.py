@@ -27,7 +27,7 @@ def main() -> int:
     os.chdir(ROOT)
     env = os.environ | {"LD_LIBRARY_PATH": "target/release"}
     run = subprocess.run(
-        [str(ROOT / "target/swift/release/RiceMathEnergyBasicExample")],
+        ["./target/swift/release/RiceMathEnergyBasicExample"],
         capture_output=True, text=True, env=env, check=False,
     )
     if run.stdout != found.group("out"):
