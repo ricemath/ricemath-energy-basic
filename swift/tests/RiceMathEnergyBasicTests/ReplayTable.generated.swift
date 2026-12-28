@@ -225,7 +225,10 @@ enum ReplayTable {
         },
         "rc_network_steady": { v in
             let n = Int(v[0]); var at = 1
-            func take(_ w: Int) -> [Double] { defer { at += w }; return Array(v[at..<at + w]) }
+            func take(_ w: Int) -> [Double] {
+                defer { at += w }
+                return Array(v[at..<at + w])
+            }
             let a0 = take(n)
             let a1 = take(n)
             let a2 = take(n * n)
@@ -236,7 +239,10 @@ enum ReplayTable {
         },
         "rc_network_time_constants": { v in
             let n = Int(v[0]); var at = 1
-            func take(_ w: Int) -> [Double] { defer { at += w }; return Array(v[at..<at + w]) }
+            func take(_ w: Int) -> [Double] {
+                defer { at += w }
+                return Array(v[at..<at + w])
+            }
             let a0 = take(n)
             let a1 = take(n)
             let a2 = take(n * n)
@@ -245,7 +251,10 @@ enum ReplayTable {
         },
         "rc_network_step_exact": { v in
             let n = Int(v[0]); var at = 1
-            func take(_ w: Int) -> [Double] { defer { at += w }; return Array(v[at..<at + w]) }
+            func take(_ w: Int) -> [Double] {
+                defer { at += w }
+                return Array(v[at..<at + w])
+            }
             let a0 = take(n)
             let a1 = take(n)
             let a2 = take(n * n)
@@ -258,7 +267,10 @@ enum ReplayTable {
         },
         "rc_network_step_cn": { v in
             let n = Int(v[0]); var at = 1
-            func take(_ w: Int) -> [Double] { defer { at += w }; return Array(v[at..<at + w]) }
+            func take(_ w: Int) -> [Double] {
+                defer { at += w }
+                return Array(v[at..<at + w])
+            }
             let a0 = take(n)
             let a1 = take(n)
             let a2 = take(n * n)
@@ -552,7 +564,10 @@ enum ReplayTable {
         },
         "rc_network_steady": { v in
             let n = Int(v[0]); var at = 1
-            func take(_ w: Int) -> [Double] { defer { at += w }; return Array(v[at..<at + w]) }
+            func take(_ w: Int) -> [Double] {
+                defer { at += w }
+                return Array(v[at..<at + w])
+            }
             let a0 = take(n)
             let a1 = take(n)
             let a2 = take(n * n)
@@ -563,7 +578,10 @@ enum ReplayTable {
         },
         "rc_network_time_constants": { v in
             let n = Int(v[0]); var at = 1
-            func take(_ w: Int) -> [Double] { defer { at += w }; return Array(v[at..<at + w]) }
+            func take(_ w: Int) -> [Double] {
+                defer { at += w }
+                return Array(v[at..<at + w])
+            }
             let a0 = take(n)
             let a1 = take(n)
             let a2 = take(n * n)
@@ -572,7 +590,10 @@ enum ReplayTable {
         },
         "rc_network_step_exact": { v in
             let n = Int(v[0]); var at = 1
-            func take(_ w: Int) -> [Double] { defer { at += w }; return Array(v[at..<at + w]) }
+            func take(_ w: Int) -> [Double] {
+                defer { at += w }
+                return Array(v[at..<at + w])
+            }
             let a0 = take(n)
             let a1 = take(n)
             let a2 = take(n * n)
@@ -585,7 +606,10 @@ enum ReplayTable {
         },
         "rc_network_step_cn": { v in
             let n = Int(v[0]); var at = 1
-            func take(_ w: Int) -> [Double] { defer { at += w }; return Array(v[at..<at + w]) }
+            func take(_ w: Int) -> [Double] {
+                defer { at += w }
+                return Array(v[at..<at + w])
+            }
             let a0 = take(n)
             let a1 = take(n)
             let a2 = take(n * n)
