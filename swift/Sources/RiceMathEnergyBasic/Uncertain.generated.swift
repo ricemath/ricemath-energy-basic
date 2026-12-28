@@ -10,8 +10,10 @@ public func hddMeanPropagate(value: [Double], stdDev: [Double], corr: [Double]? 
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_hdd_mean_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_hdd_mean_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -26,8 +28,10 @@ public func hddMeanPropagate(value: [Float], stdDev: [Float], corr: [Float]? = n
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_hdd_mean_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_hdd_mean_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -60,8 +64,10 @@ public func cddMeanPropagate(value: [Double], stdDev: [Double], corr: [Double]? 
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_cdd_mean_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_cdd_mean_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -76,8 +82,10 @@ public func cddMeanPropagate(value: [Float], stdDev: [Float], corr: [Float]? = n
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_cdd_mean_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_cdd_mean_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -110,8 +118,10 @@ public func hddMetOfficePropagate(value: [Double], stdDev: [Double], corr: [Doub
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_hdd_met_office_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_hdd_met_office_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -126,8 +136,10 @@ public func hddMetOfficePropagate(value: [Float], stdDev: [Float], corr: [Float]
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_hdd_met_office_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_hdd_met_office_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -160,8 +172,10 @@ public func cddMetOfficePropagate(value: [Double], stdDev: [Double], corr: [Doub
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_cdd_met_office_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_cdd_met_office_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -176,8 +190,10 @@ public func cddMetOfficePropagate(value: [Float], stdDev: [Float], corr: [Float]
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_cdd_met_office_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_cdd_met_office_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -210,8 +226,10 @@ public func hddSingleSinePropagate(value: [Double], stdDev: [Double], corr: [Dou
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_hdd_single_sine_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_hdd_single_sine_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -226,8 +244,10 @@ public func hddSingleSinePropagate(value: [Float], stdDev: [Float], corr: [Float
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_hdd_single_sine_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_hdd_single_sine_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -260,8 +280,10 @@ public func cddSingleSinePropagate(value: [Double], stdDev: [Double], corr: [Dou
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_cdd_single_sine_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_cdd_single_sine_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -276,8 +298,10 @@ public func cddSingleSinePropagate(value: [Float], stdDev: [Float], corr: [Float
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_cdd_single_sine_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_cdd_single_sine_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -310,8 +334,10 @@ public func hddDoubleSinePropagate(value: [Double], stdDev: [Double], corr: [Dou
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_hdd_double_sine_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_hdd_double_sine_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -326,8 +352,10 @@ public func hddDoubleSinePropagate(value: [Float], stdDev: [Float], corr: [Float
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_hdd_double_sine_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_hdd_double_sine_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -360,8 +388,10 @@ public func cddDoubleSinePropagate(value: [Double], stdDev: [Double], corr: [Dou
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_cdd_double_sine_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_cdd_double_sine_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -376,8 +406,10 @@ public func cddDoubleSinePropagate(value: [Float], stdDev: [Float], corr: [Float
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_cdd_double_sine_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_cdd_double_sine_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -410,8 +442,10 @@ public func cddSingleSineHorizontalPropagate(value: [Double], stdDev: [Double], 
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_cdd_single_sine_horizontal_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_cdd_single_sine_horizontal_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -426,8 +460,10 @@ public func cddSingleSineHorizontalPropagate(value: [Float], stdDev: [Float], co
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_cdd_single_sine_horizontal_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_cdd_single_sine_horizontal_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -460,8 +496,10 @@ public func cddSingleSineVerticalPropagate(value: [Double], stdDev: [Double], co
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_cdd_single_sine_vertical_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_cdd_single_sine_vertical_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -476,8 +514,10 @@ public func cddSingleSineVerticalPropagate(value: [Float], stdDev: [Float], corr
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_cdd_single_sine_vertical_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_cdd_single_sine_vertical_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -510,8 +550,10 @@ public func cddDoubleSineHorizontalPropagate(value: [Double], stdDev: [Double], 
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_cdd_double_sine_horizontal_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_cdd_double_sine_horizontal_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -526,8 +568,10 @@ public func cddDoubleSineHorizontalPropagate(value: [Float], stdDev: [Float], co
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_cdd_double_sine_horizontal_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_cdd_double_sine_horizontal_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -560,8 +604,10 @@ public func cddDoubleSineVerticalPropagate(value: [Double], stdDev: [Double], co
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_cdd_double_sine_vertical_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_cdd_double_sine_vertical_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -576,8 +622,10 @@ public func cddDoubleSineVerticalPropagate(value: [Float], stdDev: [Float], corr
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_cdd_double_sine_vertical_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_cdd_double_sine_vertical_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -610,8 +658,10 @@ public func hddMonthlyErbsPropagate(value: [Double], stdDev: [Double], corr: [Do
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_hdd_monthly_erbs_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_hdd_monthly_erbs_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -626,8 +676,10 @@ public func hddMonthlyErbsPropagate(value: [Float], stdDev: [Float], corr: [Floa
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_hdd_monthly_erbs_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_hdd_monthly_erbs_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -660,8 +712,10 @@ public func cddMonthlyErbsPropagate(value: [Double], stdDev: [Double], corr: [Do
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_cdd_monthly_erbs_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_cdd_monthly_erbs_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -676,8 +730,10 @@ public func cddMonthlyErbsPropagate(value: [Float], stdDev: [Float], corr: [Floa
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_cdd_monthly_erbs_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_cdd_monthly_erbs_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -710,8 +766,10 @@ public func balancePointPropagate(value: [Double], stdDev: [Double], corr: [Doub
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_balance_point_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_balance_point_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -726,8 +784,10 @@ public func balancePointPropagate(value: [Float], stdDev: [Float], corr: [Float]
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_balance_point_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_balance_point_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -760,8 +820,10 @@ public func degreeDayEnergyPropagate(value: [Double], stdDev: [Double], corr: [D
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_degree_day_energy_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_degree_day_energy_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -776,8 +838,10 @@ public func degreeDayEnergyPropagate(value: [Float], stdDev: [Float], corr: [Flo
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_degree_day_energy_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_degree_day_energy_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -810,8 +874,10 @@ public func uaFromEnergyPropagate(value: [Double], stdDev: [Double], corr: [Doub
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_ua_from_energy_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_ua_from_energy_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -826,8 +892,10 @@ public func uaFromEnergyPropagate(value: [Float], stdDev: [Float], corr: [Float]
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_ua_from_energy_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_ua_from_energy_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -860,8 +928,10 @@ public func rc1TimeConstantPropagate(value: [Double], stdDev: [Double], corr: [D
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_rc1_time_constant_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_rc1_time_constant_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -876,8 +946,10 @@ public func rc1TimeConstantPropagate(value: [Float], stdDev: [Float], corr: [Flo
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_rc1_time_constant_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_rc1_time_constant_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -910,8 +982,10 @@ public func rc1SteadyPropagate(value: [Double], stdDev: [Double], corr: [Double]
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_rc1_steady_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_rc1_steady_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -926,8 +1000,10 @@ public func rc1SteadyPropagate(value: [Float], stdDev: [Float], corr: [Float]? =
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_rc1_steady_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_rc1_steady_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -960,8 +1036,10 @@ public func rc1StepPropagate(value: [Double], stdDev: [Double], corr: [Double]? 
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_rc1_step_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_rc1_step_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -976,8 +1054,10 @@ public func rc1StepPropagate(value: [Float], stdDev: [Float], corr: [Float]? = n
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_rc1_step_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_rc1_step_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1010,8 +1090,10 @@ public func rc1HeatForSetpointPropagate(value: [Double], stdDev: [Double], corr:
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_rc1_heat_for_setpoint_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_rc1_heat_for_setpoint_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1026,8 +1108,10 @@ public func rc1HeatForSetpointPropagate(value: [Float], stdDev: [Float], corr: [
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_rc1_heat_for_setpoint_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_rc1_heat_for_setpoint_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1060,8 +1144,10 @@ public func shermanGrimsrudFlowPropagate(value: [Double], stdDev: [Double], corr
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_sherman_grimsrud_flow_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_sherman_grimsrud_flow_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1076,8 +1162,10 @@ public func shermanGrimsrudFlowPropagate(value: [Float], stdDev: [Float], corr: 
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_sherman_grimsrud_flow_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_sherman_grimsrud_flow_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1110,8 +1198,10 @@ public func enhancedFlowPropagate(value: [Double], stdDev: [Double], corr: [Doub
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_enhanced_flow_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_enhanced_flow_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1126,8 +1216,10 @@ public func enhancedFlowPropagate(value: [Float], stdDev: [Float], corr: [Float]
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_enhanced_flow_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_enhanced_flow_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1160,8 +1252,10 @@ public func airChangesPerHourPropagate(value: [Double], stdDev: [Double], corr: 
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_air_changes_per_hour_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_air_changes_per_hour_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1176,8 +1270,10 @@ public func airChangesPerHourPropagate(value: [Float], stdDev: [Float], corr: [F
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_air_changes_per_hour_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_air_changes_per_hour_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1210,8 +1306,10 @@ public func stackPressurePropagate(value: [Double], stdDev: [Double], corr: [Dou
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_stack_pressure_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_stack_pressure_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1226,8 +1324,10 @@ public func stackPressurePropagate(value: [Float], stdDev: [Float], corr: [Float
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_stack_pressure_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_stack_pressure_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1260,8 +1360,10 @@ public func windPressurePropagate(value: [Double], stdDev: [Double], corr: [Doub
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_wind_pressure_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_wind_pressure_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1276,8 +1378,10 @@ public func windPressurePropagate(value: [Float], stdDev: [Float], corr: [Float]
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_wind_pressure_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_wind_pressure_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1310,8 +1414,10 @@ public func powerLawFlowPropagate(value: [Double], stdDev: [Double], corr: [Doub
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_power_law_flow_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_power_law_flow_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1326,8 +1432,10 @@ public func powerLawFlowPropagate(value: [Float], stdDev: [Float], corr: [Float]
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_power_law_flow_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_power_law_flow_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1360,8 +1468,10 @@ public func leakageAreaPropagate(value: [Double], stdDev: [Double], corr: [Doubl
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_leakage_area_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_leakage_area_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1376,8 +1486,10 @@ public func leakageAreaPropagate(value: [Float], stdDev: [Float], corr: [Float]?
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_leakage_area_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_leakage_area_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1410,8 +1522,10 @@ public func superposeFlowsPropagate(value: [Double], stdDev: [Double], corr: [Do
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_superpose_flows_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_superpose_flows_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1426,8 +1540,10 @@ public func superposeFlowsPropagate(value: [Float], stdDev: [Float], corr: [Floa
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_superpose_flows_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_superpose_flows_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1460,8 +1576,10 @@ public func hddSingleTrianglePropagate(value: [Double], stdDev: [Double], corr: 
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_hdd_single_triangle_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_hdd_single_triangle_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1476,8 +1594,10 @@ public func hddSingleTrianglePropagate(value: [Float], stdDev: [Float], corr: [F
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_hdd_single_triangle_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_hdd_single_triangle_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1510,8 +1630,10 @@ public func hddDoubleTrianglePropagate(value: [Double], stdDev: [Double], corr: 
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_hdd_double_triangle_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_hdd_double_triangle_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1526,8 +1648,10 @@ public func hddDoubleTrianglePropagate(value: [Float], stdDev: [Float], corr: [F
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_hdd_double_triangle_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_hdd_double_triangle_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1560,8 +1684,10 @@ public func cddSingleTrianglePropagate(value: [Double], stdDev: [Double], corr: 
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_cdd_single_triangle_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_cdd_single_triangle_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1576,8 +1702,10 @@ public func cddSingleTrianglePropagate(value: [Float], stdDev: [Float], corr: [F
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_cdd_single_triangle_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_cdd_single_triangle_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1610,8 +1738,10 @@ public func cddDoubleTrianglePropagate(value: [Double], stdDev: [Double], corr: 
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_cdd_double_triangle_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_cdd_double_triangle_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1626,8 +1756,10 @@ public func cddDoubleTrianglePropagate(value: [Float], stdDev: [Float], corr: [F
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_cdd_double_triangle_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_cdd_double_triangle_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1660,8 +1792,10 @@ public func achFromDecayPropagate(value: [Double], stdDev: [Double], corr: [Doub
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_ach_from_decay_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_ach_from_decay_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1676,8 +1810,10 @@ public func achFromDecayPropagate(value: [Float], stdDev: [Float], corr: [Float]
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_ach_from_decay_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_ach_from_decay_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1710,8 +1846,10 @@ public func achFromConstantInjectionPropagate(value: [Double], stdDev: [Double],
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_ach_from_constant_injection_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_ach_from_constant_injection_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1726,8 +1864,10 @@ public func achFromConstantInjectionPropagate(value: [Float], stdDev: [Float], c
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_ach_from_constant_injection_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_ach_from_constant_injection_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1760,8 +1900,10 @@ public func hddMonthlyHitchinPropagate(value: [Double], stdDev: [Double], corr: 
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_hdd_monthly_hitchin_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_hdd_monthly_hitchin_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1776,8 +1918,10 @@ public func hddMonthlyHitchinPropagate(value: [Float], stdDev: [Float], corr: [F
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_hdd_monthly_hitchin_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_hdd_monthly_hitchin_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1810,8 +1954,10 @@ public func cddMonthlyHitchinPropagate(value: [Double], stdDev: [Double], corr: 
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_cdd_monthly_hitchin_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_cdd_monthly_hitchin_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1826,8 +1972,10 @@ public func cddMonthlyHitchinPropagate(value: [Float], stdDev: [Float], corr: [F
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_cdd_monthly_hitchin_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_cdd_monthly_hitchin_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1860,8 +2008,10 @@ public func windSpeedPowerLawPropagate(value: [Double], stdDev: [Double], corr: 
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_wind_speed_power_law_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_wind_speed_power_law_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1876,8 +2026,10 @@ public func windSpeedPowerLawPropagate(value: [Float], stdDev: [Float], corr: [F
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_wind_speed_power_law_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_wind_speed_power_law_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1910,8 +2062,10 @@ public func windSpeedLogLawPropagate(value: [Double], stdDev: [Double], corr: [D
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_wind_speed_log_law_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_wind_speed_log_law_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1926,8 +2080,10 @@ public func windSpeedLogLawPropagate(value: [Float], stdDev: [Float], corr: [Flo
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_wind_speed_log_law_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_wind_speed_log_law_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1960,8 +2116,10 @@ public func windSpeedSitePropagate(value: [Double], stdDev: [Double], corr: [Dou
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_wind_speed_site_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_wind_speed_site_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -1976,8 +2134,10 @@ public func windSpeedSitePropagate(value: [Float], stdDev: [Float], corr: [Float
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_wind_speed_site_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_wind_speed_site_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -2010,8 +2170,10 @@ public func windPressureAtHeightPropagate(value: [Double], stdDev: [Double], cor
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_wind_pressure_at_height_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_wind_pressure_at_height_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -2026,8 +2188,10 @@ public func windPressureAtHeightPropagate(value: [Float], stdDev: [Float], corr:
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_wind_pressure_at_height_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_wind_pressure_at_height_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -2060,8 +2224,10 @@ public func iso13790GainSplitPropagate(value: [Double], stdDev: [Double], corr: 
     var outStdDev = [Double](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Double](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_iso13790_gain_split_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_iso13790_gain_split_propagate(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Double>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
@@ -2076,8 +2242,10 @@ public func iso13790GainSplitPropagate(value: [Float], stdDev: [Float], corr: [F
     var outStdDev = [Float](repeating: 0, count: outputs)
     var outNote = [Int32](repeating: 0, count: outputs)
     var grad = [Float](repeating: 0, count: gradient ? outputs * value.count : 0)
-    let status = rm_energybasic_iso13790_gain_split_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
-        gradient ? &grad : nil, &detail)
+    let status = grad.withUnsafeMutableBufferPointer { g in
+        rm_energybasic_iso13790_gain_split_propagate_f32(value, stdDev, corr, &out, &outStdDev, &outNote,
+            gradient ? g.baseAddress : nil, &detail)
+    }
     try checkStatus(status, detail)
     return Propagated<Float>(values: out, stdDevs: outStdDev, notes: outNote,
         gradient: gradient ? grad : nil)
