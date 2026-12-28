@@ -155,8 +155,10 @@ def heating_energy_year_f32(
 
     Calls rm_energybasic_heating_energy_year_f32.
     """
-    args = (mean_temperatures, daily_sigmas, leap_year, t_set, gains, ua, efficiency)
-    return _year(args, single=True)
+    return _year(
+        (mean_temperatures, daily_sigmas, leap_year, t_set, gains, ua, efficiency),
+        single=True,
+    )
 
 
 def heating_energy_from_degree_days(
