@@ -34,5 +34,5 @@ fi
 
 # The example: its output must equal the output block of the page.
 swift build --package-path swift --scratch-path "$PWD/target/swift" "${WARN[@]}" "${LINK[@]}" --product RiceMathEnergyBasicExample
-python3 -I tools/swift_example_check.py
+python3 -I swift/check_example.py
 echo "Swift: $count tests, the example matches the page"
