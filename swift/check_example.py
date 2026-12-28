@@ -22,7 +22,7 @@ def main() -> int:
         return 1
     env = dict(os.environ, LD_LIBRARY_PATH=str(ROOT / "target/release"))
     run = subprocess.run(
-        [str(ROOT / "target/swift/debug/RiceMathEnergyBasicExample")],
+        [str(ROOT / "target/swift/release/RiceMathEnergyBasicExample")],
         capture_output=True, text=True, env=env, check=False,
     )
     if run.stdout != found.group(2):

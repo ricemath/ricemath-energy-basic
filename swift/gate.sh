@@ -18,9 +18,9 @@ test -s target/swift/reference.tsv
 LINK=(-Xlinker -L -Xlinker "$LIB" -Xlinker -rpath -Xlinker "$LIB")
 WARN=(-Xswiftc -warnings-as-errors)
 
-swift build --package-path swift --scratch-path "$PWD/target/swift" "${WARN[@]}" "${LINK[@]}"
+swift build -c release --package-path swift --scratch-path "$PWD/target/swift" "${WARN[@]}" "${LINK[@]}"
 RICEMATH_REPLAY_DATA="$PWD/target/swift/reference.tsv" \
-  swift test --package-path swift --scratch-path "$PWD/target/swift" "${WARN[@]}" "${LINK[@]}" 2>&1 \
+  swift test -c release --package-path swift --scratch-path "$PWD/target/swift" "${WARN[@]}" "${LINK[@]}" 2>&1 \
   | tee target/swift/test.log
 count=$(sed -n 's/.*Executed \([0-9][0-9]*\) tests\?, with 0 failures.*/\1/p' target/swift/test.log | tail -1)
 if [ -z "$count" ] || [ "$count" -eq 0 ]; then
@@ -33,6 +33,6 @@ if grep -q "skipped" target/swift/test.log; then
 fi
 
 # The example: its output must equal the output block of the page.
-swift build --package-path swift --scratch-path "$PWD/target/swift" "${WARN[@]}" "${LINK[@]}" --product RiceMathEnergyBasicExample
+swift build -c release --package-path swift --scratch-path "$PWD/target/swift" "${WARN[@]}" "${LINK[@]}" --product RiceMathEnergyBasicExample
 python3 -I swift/check_example.py
 echo "Swift: $count tests, the example matches the page"
