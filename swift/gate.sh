@@ -1,7 +1,9 @@
 #!/usr/bin/env bash
 # Build, test and run the Swift package over the C library. Skipped only when swift is missing.
 set -euo pipefail
-cd "$(dirname "${BASH_SOURCE[0]}")/.."
+here="${BASH_SOURCE[0]}"
+case "$here" in */*) here="${here%/*}" ;; *) here=. ;; esac
+cd "$here/.."
 
 command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
 
