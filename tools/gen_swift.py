@@ -344,24 +344,26 @@ def swift_struct(cname: str, fields: list[tuple[str, str, int]]) -> str:
     lines.append("    }")
     scalar = [m for m in members if not m[3]]
     if len(scalar) == len(members):
-        lines.append("    /// Make the value from numbers in field order.")
-        lines.append("    public init(_ a: [Double]) {")
+        lines.extend((
+            "    /// Make the value from numbers in field order.",
+            "    public init(_ a: [Double]) {",
+        ))
         lines.append("        self.init(" + ", ".join(
             f"{m[0]}: {m[4]}(a[{i}])" for i, m in enumerate(members)) + ")")
-        lines.append("    }")
-        lines.append(f"    var asC: {cname} {{")
-        lines.append(f"        {cname}(" + ", ".join(f"{m[1]}: {m[0]}" for m in members) + ")")
-        lines.append("    }")
+        lines.extend(("    }", f"    var asC: {cname} {{"))
+        args = ", ".join(f"{m[1]}: {m[0]}" for m in members)
+        lines.extend((f"        {cname}({args})", "    }"))
     lines.append(f"    init(_ raw: {cname}) {{")
     for m in members:
         if m[3]:
-            lines.append(f"        {m[0]} = withUnsafeBytes(of: raw.{m[1]}) {{")
-            lines.append(f"            Array($0.bindMemory(to: {m[4]}.self))")
+            lines.extend((
+                f"        {m[0]} = withUnsafeBytes(of: raw.{m[1]}) {{",
+                f"            Array($0.bindMemory(to: {m[4]}.self))",
+            ))
             lines.append("        }")
         else:
             lines.append(f"        {m[0]} = raw.{m[1]}")
-    lines.append("    }")
-    lines.append("}\n")
+    lines.extend(("    }", "}\n"))
     return "\n".join(lines) + "\n"
 
 
@@ -508,8 +510,7 @@ def replay_entry(func: Func) -> str | None:
     invoke = f"try {swift_func_name(func)}({', '.join(call)})"
     lines.append(f"            let r = {invoke}" if outs else f"            {invoke}")
     tail = [f"{label}.replayFlat" for kind, label, _ in items if kind == "buffer"]
-    lines.append("            return " + " + ".join([*flats, *tail] or ["[]"]))
-    lines.append("        },")
+    lines.extend(("            return " + " + ".join([*flats, *tail] or ["[]"]), "        },"))
     return "\n".join(lines) + "\n"
 
 

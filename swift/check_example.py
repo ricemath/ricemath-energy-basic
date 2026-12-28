@@ -25,7 +25,7 @@ def main() -> int:
         sys.stderr.write("Swift: the example of the page differs from main.swift\n")
         return 1
     os.chdir(ROOT)
-    env = dict(os.environ, LD_LIBRARY_PATH="target/release")
+    env = os.environ | {"LD_LIBRARY_PATH": "target/release"}
     run = subprocess.run(
         ["target/swift/release/RiceMathEnergyBasicExample"],
         capture_output=True, text=True, env=env, check=False,
