@@ -8,8 +8,9 @@ import dataclasses
 import math
 from pathlib import Path
 
-import pyrmathenergybasic as rm
 import pytest
+
+import pyrmathenergybasic as rm
 
 DATA = Path(__file__).resolve().parents[2] / "tests/data/whole_task.tsv"
 BOILER = {
