@@ -4,7 +4,10 @@ import XCTest
 
 final class ReplayTests: XCTestCase {
     private func bits(_ values: [Double]) -> String {
-        values.map { String(format: "%016llx", $0.bitPattern) }.joined(separator: ",")
+        values.map {
+            let digits = String($0.bitPattern, radix: 16)
+            return String(repeating: "0", count: 16 - digits.count) + digits
+        }.joined(separator: ",")
     }
 
     private func replay(_ line: String) throws -> String? {
@@ -58,7 +61,9 @@ final class ReplayTests: XCTestCase {
 
     func testReplayRejectsAlteredExpectations() throws {
         let path = try XCTUnwrap(ProcessInfo.processInfo.environment["RICEMATH_REPLAY_DATA"])
-        let text = try String(contentsOfFile: path, encoding: .utf8)
+        let handle = try XCTUnwrap(FileHandle(forReadingAtPath: path))
+        let head = try XCTUnwrap(handle.read(upToCount: 1 << 16))
+        let text = String(decoding: head, as: UTF8.self)
         let first = try XCTUnwrap(text.split(separator: "\n").first { $0.hasPrefix("R\t") })
         var row = first.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
         row[5] = String((Int(row[5]) ?? 0) + 256)

@@ -71,18 +71,20 @@ public func achFromDecaySeries(times: [Float], conc: [Float], cOut: Float) throw
 /// Reads n pairs [mean temperature, days]; writes their Hitchin degree-day sum.
 /// Calls `rm_energybasic_degree_days_hitchin_months`.
 public func degreeDaysHitchinMonths(months: [Double], base: Double, k: Double, kind: Int32) throws -> Double {
+    try requireMultiple(months, 2, "months")
     var detail = rm_energybasic_error_detail()
     var out: Double = 0
-    let status = rm_energybasic_degree_days_hitchin_months(months, months.count, base, k, kind, &out, &detail)
+    let status = rm_energybasic_degree_days_hitchin_months(months, months.count / 2, base, k, kind, &out, &detail)
     try checkStatus(status, detail)
     return out
 }
 
 /// Calls `rm_energybasic_degree_days_hitchin_months_f32`.
 public func degreeDaysHitchinMonths(months: [Float], base: Float, k: Float, kind: Int32) throws -> Float {
+    try requireMultiple(months, 2, "months")
     var detail = rm_energybasic_error_detail()
     var out: Float = 0
-    let status = rm_energybasic_degree_days_hitchin_months_f32(months, months.count, base, k, kind, &out, &detail)
+    let status = rm_energybasic_degree_days_hitchin_months_f32(months, months.count / 2, base, k, kind, &out, &detail)
     try checkStatus(status, detail)
     return out
 }
@@ -206,18 +208,20 @@ public func cddHourly(temps: [Float], base: Float) throws -> Float {
 /// Reads n daily pairs `[t_min, t_max]`; writes one degree-day sum selected by kind and method.
 /// Calls `rm_energybasic_degree_day_sum`.
 public func degreeDaySum(days: [Double], base: Double, kind: Int32, method: Int32) throws -> Double {
+    try requireMultiple(days, 2, "days")
     var detail = rm_energybasic_error_detail()
     var out: Double = 0
-    let status = rm_energybasic_degree_day_sum(days, days.count, base, kind, method, &out, &detail)
+    let status = rm_energybasic_degree_day_sum(days, days.count / 2, base, kind, method, &out, &detail)
     try checkStatus(status, detail)
     return out
 }
 
 /// Calls `rm_energybasic_degree_day_sum_f32`.
 public func degreeDaySum(days: [Float], base: Float, kind: Int32, method: Int32) throws -> Float {
+    try requireMultiple(days, 2, "days")
     var detail = rm_energybasic_error_detail()
     var out: Float = 0
-    let status = rm_energybasic_degree_day_sum_f32(days, days.count, base, kind, method, &out, &detail)
+    let status = rm_energybasic_degree_day_sum_f32(days, days.count / 2, base, kind, method, &out, &detail)
     try checkStatus(status, detail)
     return out
 }
@@ -1228,18 +1232,20 @@ public func windPressureAtHeight(rho: Float, cp: Float, speedRef: Float, zRef: F
 /// Returns the core `neutral_level` result; lengths count records.
 /// Calls `rm_energybasic_neutral_level`.
 public func neutralLevel(leaks: [Double], rhoOut: Double, g: Double, tIn: Double, tOut: Double) throws -> Double {
+    try requireMultiple(leaks, 3, "leaks")
     var detail = rm_energybasic_error_detail()
     var out: Double = 0
-    let status = rm_energybasic_neutral_level(leaks, leaks.count, rhoOut, g, tIn, tOut, &out, &detail)
+    let status = rm_energybasic_neutral_level(leaks, leaks.count / 3, rhoOut, g, tIn, tOut, &out, &detail)
     try checkStatus(status, detail)
     return out
 }
 
 /// Calls `rm_energybasic_neutral_level_f32`.
 public func neutralLevel(leaks: [Float], rhoOut: Float, g: Float, tIn: Float, tOut: Float) throws -> Float {
+    try requireMultiple(leaks, 3, "leaks")
     var detail = rm_energybasic_error_detail()
     var out: Float = 0
-    let status = rm_energybasic_neutral_level_f32(leaks, leaks.count, rhoOut, g, tIn, tOut, &out, &detail)
+    let status = rm_energybasic_neutral_level_f32(leaks, leaks.count / 3, rhoOut, g, tIn, tOut, &out, &detail)
     try checkStatus(status, detail)
     return out
 }
@@ -1330,18 +1336,20 @@ public func temperatureBins(temps: [Float], lowest: Float, width: Float, out: in
 /// Calls core `stack_flows`; output buffers follow core write semantics; lengths count records.
 /// Calls `rm_energybasic_stack_flows`.
 public func stackFlows(leaks: [Double], rhoOut: Double, g: Double, tIn: Double, tOut: Double, out: inout [Double]) throws -> Double {
+    try requireMultiple(leaks, 3, "leaks")
     var detail = rm_energybasic_error_detail()
     var inflow: Double = 0
-    let status = rm_energybasic_stack_flows(leaks, leaks.count, rhoOut, g, tIn, tOut, &out, out.count, &inflow, &detail)
+    let status = rm_energybasic_stack_flows(leaks, leaks.count / 3, rhoOut, g, tIn, tOut, &out, out.count, &inflow, &detail)
     try checkStatus(status, detail)
     return inflow
 }
 
 /// Calls `rm_energybasic_stack_flows_f32`.
 public func stackFlows(leaks: [Float], rhoOut: Float, g: Float, tIn: Float, tOut: Float, out: inout [Float]) throws -> Float {
+    try requireMultiple(leaks, 3, "leaks")
     var detail = rm_energybasic_error_detail()
     var inflow: Float = 0
-    let status = rm_energybasic_stack_flows_f32(leaks, leaks.count, rhoOut, g, tIn, tOut, &out, out.count, &inflow, &detail)
+    let status = rm_energybasic_stack_flows_f32(leaks, leaks.count / 3, rhoOut, g, tIn, tOut, &out, out.count, &inflow, &detail)
     try checkStatus(status, detail)
     return inflow
 }

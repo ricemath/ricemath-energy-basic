@@ -56,6 +56,12 @@ func requireCount<T>(_ array: [T], _ count: Int, _ name: String) throws {
     }
 }
 
+func requireMultiple<T>(_ array: [T], _ factor: Int, _ name: String) throws {
+    if array.count % factor != 0 {
+        throw EnergyBasicError(code: 1, field: name, reason: "length is not a multiple of \(factor)")
+    }
+}
+
 /// The version text of the C library.
 public func libraryVersion() -> String {
     String(cString: rm_energybasic_version())
