@@ -1,7 +1,7 @@
 """Heating energy of a building for a year in one call, over the C library."""
 
 import ctypes as ct
-from collections.abc import Callable, Sequence
+from collections.abc import Sequence
 from dataclasses import dataclass
 
 from ._general import _array, _call
@@ -131,45 +131,43 @@ def _degree_days(
     return HeatingDegreeDays(out.heat_kwh, out.energy_kwh)
 
 
-def _make_year(*, single: bool) -> Callable[..., HeatingYear]:
-    """Build either precision with the same public argument binding and shared input packing."""
+def heating_energy_year(
+    mean_temperatures: Sequence[float],
+    daily_sigmas: Sequence[float],
+    leap_year: bool,
+    t_set: float,
+    gains: float,
+    ua: float,
+    efficiency: float,
+) -> HeatingYear:
+    """Tell the heating energy of a building for a year from 12 monthly mean temperatures.
 
-    def heating_energy_year(
-        mean_temperatures: Sequence[float],
-        daily_sigmas: Sequence[float],
-        leap_year: bool,
-        t_set: float,
-        gains: float,
-        ua: float,
-        efficiency: float,
-    ) -> HeatingYear:
-        """Tell the heating energy of a building for a year from 12 monthly mean temperatures.
+    Inputs: monthly means in degC (January first), the 12 sigmas of the daily means in K,
+    `leap_year`, wanted indoor `t_set` in degC, `gains` in W, `ua` in W/K, `efficiency` as a
+    fraction. Plain numbers only: a caller with measured inputs uses `degree_day_energy_u`,
+    `balance_point_u` and `hdd_monthly_erbs_u`. Raises InvalidInputError that names
+    the argument.
+    Calls rm_energybasic_heating_energy_year.
+    """
+    inputs = _YearInputs(mean_temperatures, daily_sigmas, leap_year, t_set, gains, ua, efficiency)
+    return _year(inputs, single=False)
 
-        Inputs: monthly means in degC (January first), the 12 sigmas of the daily means in K,
-        `leap_year`, wanted indoor `t_set` in degC, `gains` in W, `ua` in W/K, `efficiency` as a
-        fraction. Plain numbers only: a caller with measured inputs uses `degree_day_energy_u`,
-        `balance_point_u` and `hdd_monthly_erbs_u`. Raises InvalidInputError that names
-        the argument.
-        Calls rm_energybasic_heating_energy_year.
-        """
-        inputs = _YearInputs(
-            mean_temperatures, daily_sigmas, leap_year, t_set, gains, ua, efficiency
-        )
-        return _year(inputs, single=single)
 
-    heating_energy_year.__name__ = heating_energy_year.__qualname__ = "heating_energy_year" + (
-        "_f32" if single else ""
-    )
-    if single:
-        heating_energy_year.__doc__ = """Single-precision form of `heating_energy_year`.
+def heating_energy_year_f32(
+    mean_temperatures: Sequence[float],
+    daily_sigmas: Sequence[float],
+    leap_year: bool,
+    t_set: float,
+    gains: float,
+    ua: float,
+    efficiency: float,
+) -> HeatingYear:
+    """Single-precision form of `heating_energy_year`.
 
     Calls rm_energybasic_heating_energy_year_f32.
     """
-    return heating_energy_year
-
-
-heating_energy_year = _make_year(single=False)
-heating_energy_year_f32 = _make_year(single=True)
+    inputs = _YearInputs(mean_temperatures, daily_sigmas, leap_year, t_set, gains, ua, efficiency)
+    return _year(inputs, single=True)
 
 
 def heating_energy_from_degree_days(
