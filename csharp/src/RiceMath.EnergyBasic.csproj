@@ -7,7 +7,7 @@
     <NoWarn>$(NoWarn);CS1591</NoWarn>
     <PackageId>RiceMath.EnergyBasic</PackageId>
     <Description>Degree days, air leakage and building heat models: a .NET binding that carries the ricemath-energy-basic C library for each platform. It has no package dependency.</Description>
-    <Authors>Rice Math</Authors>
+    <Authors>Kevin J. Rice</Authors>
     <Copyright>Copyright the authors of ricemath-energy-basic</Copyright>
     <PackageProjectUrl>https://ricemath.com</PackageProjectUrl>
     <PackageLicenseExpression>MIT OR Apache-2.0</PackageLicenseExpression>
@@ -22,5 +22,9 @@
   <!-- NativeStage: a folder with runtimes/RID/native/library-file, made by the workflow or the gate. -->
   <ItemGroup Condition="'$(NativeStage)' != ''">
     <None Include="$(NativeStage)/runtimes/**" Pack="true" PackagePath="runtimes/%(RecursiveDir)" />
+  </ItemGroup>
+  <!-- NativeDir: a folder with RID/native/library-file for each platform, packed as runtimes/RID/native/file. -->
+  <ItemGroup Condition="'$(NativeDir)' != ''">
+    <None Include="$(NativeDir)/*/native/*" Pack="true" PackagePath="runtimes/%(RecursiveDir)%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>
