@@ -59,7 +59,7 @@ class Out(NamedTuple):
     value: str
 
 
-def camel(name: str, upper: bool = False) -> str:
+def camel(name: str, *, upper: bool = False) -> str:
     """Return a snake case name in camel case."""
     parts = name.split("_")
     head = parts[0].capitalize() if upper else parts[0]
@@ -130,7 +130,7 @@ def base_name(func: Func) -> tuple[str, str]:
     kind = "plain"
     if name.endswith("_u"):
         name, kind = name[:-2], "u"
-    elif name.endswith("_propagate") or name.endswith("_propagate_f32"):
+    elif name.endswith(("_propagate", "_propagate_f32")):
         kind = "propagate"
     name = name.removesuffix("_f32").removesuffix("_propagate")
     return name, kind
@@ -175,7 +175,7 @@ def factor_for(func: Func, name: str) -> int:
     return FACTOR.get(name, 0)
 
 
-def guards(func: Func, real: str) -> tuple[list[str], list[Param]]:
+def guards(func: Func) -> tuple[list[str], list[Param]]:
     """Return guard lines and the parameters that are arrays of length n."""
     lines: list[str] = []
     sized: list[Param] = []
@@ -186,16 +186,23 @@ def guards(func: Func, real: str) -> tuple[list[str], list[Param]]:
             factor = f"{first}.count * {first}.count" if p.name == "g" else f"{first}.count"
             lines.append(f'    try requireCount({camel(p.name)}, {factor}, "{p.name}")')
             sized.append(p)
-    for i, p in enumerate(func.params):
+    for i in range(len(func.params)):
         before = func.params[i - 1].name
         if length_of(func, i) and factor_for(func, before):
             lines.append(
                 f'    try requireMultiple({camel(before)}, {factor_for(func, before)}, "{before}")')
-    for p in func.params:
-        if p.arr and p.const:
-            lines.append(f'    try requireCount({camel(p.name)}, {p.arr}, "{p.name}")')
-    del real
+    lines += [f'    try requireCount({camel(p.name)}, {p.arr}, "{p.name}")'
+              for p in func.params if p.arr and p.const]
     return lines, sized
+
+
+def scalar_arg(p: Param, swift_name: str) -> str:
+    """Return the call argument of a by-value parameter."""
+    if p.name == "leap_year":
+        return f"{swift_name} ? 1 : 0"
+    if p.ctype.startswith("rm_measured"):
+        return f"{swift_name}.asC"
+    return swift_name
 
 
 def emit_plain(func: Func, real: str) -> str:
@@ -237,24 +244,19 @@ def emit_plain(func: Func, real: str) -> str:
                 args.append(f"&{swift_name}")
                 items.append(("buffer", swift_name, real))
                 continue
-            outs.append(make_out(p, has_lead, real))
+            outs.append(make_out(p, real, has_lead=has_lead))
             args.append(outs[-1].arg)
             continue
         kind = "Bool" if p.name == "leap_year" else wrap_type(p.ctype, real)
         sig.append(f"{swift_name}: {kind}")
         items.append(("scalar", swift_name, kind))
-        if p.name == "leap_year":
-            args.append(f"{swift_name} ? 1 : 0")
-        elif p.ctype.startswith("rm_measured"):
-            args.append(f"{swift_name}.asC")
-        else:
-            args.append(swift_name)
-    lines, _ = guards(func, real)
+        args.append(scalar_arg(p, swift_name))
+    lines, _ = guards(func)
     META[func.cname] = (items, outs)
-    return render(func, real, (sig, args, outs), (lines, has_lead))
+    return render(func, (sig, args, outs), (lines, has_lead))
 
 
-def make_out(p: Param, has_lead: bool, real: str) -> Out:
+def make_out(p: Param, real: str, *, has_lead: bool) -> Out:
     """Return the result piece of an output pointer or output array."""
     label = camel(p.name)
     if p.arr:
@@ -273,7 +275,7 @@ def make_out(p: Param, has_lead: bool, real: str) -> Out:
     return Out(label, swift, decl, "&" + label, f"{swift}({label})")
 
 
-def render(func: Func, real: str, parts: tuple, extra: tuple) -> str:
+def render(func: Func, parts: tuple, extra: tuple) -> str:
     """Return the text of one wrapper from its parts."""
     sig, args, outs = parts
     lines, has_lead = extra
@@ -323,11 +325,6 @@ def emit_propagate(func: Func, real: str) -> str:
     text += f"    return {result}(values: out, stdDevs: outStdDev, notes: outNote,\n"
     text += "        gradient: gradient ? grad : nil)\n}\n\n"
     return text
-
-
-def emit_measured(func: Func, real: str) -> str:
-    """Return the Swift source of one measured wrapper."""
-    return emit_plain(func, real)
 
 
 def swift_struct(cname: str, fields: list[tuple[str, str, int]]) -> str:
@@ -391,8 +388,6 @@ def functions_source(funcs: list[Func]) -> dict[str, str]:
             uncertain += emit_propagate(func, real)
         elif kind == "u":
             uncertain += emit_plain(func, real)
-        elif func.cname.endswith("_u"):
-            uncertain += emit_plain(func, real)
         else:
             plain += emit_plain(func, real)
     return {"Functions.generated.swift": plain, "Uncertain.generated.swift": uncertain}
@@ -433,16 +428,56 @@ def custom_args(name: str, items: list[tuple[str, str, str]]) -> tuple[str, list
             rest = ["v[5]", "Array(v[6..<8])", "v[8]", "v[9]", "v[10]"]
         return "", ["Array(v[0..<5])", *rest]
     if name == "power_law_fit":
-        return ("let dp = Int(v[0]), q = Int(v[1])\n"
-                "guard v.count == 2 + dp + q else { throw ReplayShape.bad }\n",
-                ["Array(v[2..<2 + dp])", "Array(v[(2 + dp)...])"])
+        setup = "let dp = Int(v[0]), q = Int(v[1])\n"
+        setup += "guard v.count == 2 + dp + q else { throw ReplayShape.bad }\n"
+        return setup, ["Array(v[2..<2 + dp])", "Array(v[(2 + dp)...])"]
     if name in ("hdd_hourly", "cdd_hourly"):
         return "", ["Array(v[1...])", "v[0]"]
     if name == "degree_day_sum":
         return "", ["Array(v[3...])", "v[0]", "v[1]", "v[2]"]
     if name.startswith("iso13790_5r1c_"):
-        rest = ["v[6]", "v[7]", "Array(v[8..<13])"] + (["v[13]"] if name.endswith("demand_cn") else [])
+        rest = ["v[6]", "v[7]", "Array(v[8..<13])"]
+        rest += ["v[13]"] if name.endswith("demand_cn") else []
         return "", ["Array(v[0..<6])", *rest]
+    return None
+
+
+def network_layout(name: str) -> tuple[str, list[str]]:
+    """Return the setup text and stream expressions of an RC network function."""
+    pre = "let n = Int(v[0]); var at = 1\n"
+    pre += "func take(_ w: Int) -> [Double] {\n"
+    pre += "    defer { at += w }\n    return Array(v[at..<at + w])\n}\n"
+    exprs = ["take(n)", "take(n)", "take(n * n)"]
+    if "step" in name:
+        exprs += ["v[at]; at += 1", "take(n)"]
+    if not name.endswith("time_constants"):
+        exprs += ["v[at]; at += 1", "take(n)"]
+    pre += "\n".join(f"let a{i} = {e}" for i, e in enumerate(exprs)) + "\n"
+    return pre, [f"a{i}" for i in range(len(exprs))]
+
+
+def shaped_layout(name: str) -> tuple[str, list[str]]:
+    """Return the setup text and stream expressions of a function with length prefixes."""
+    lead, widths, order = SHAPED[name]
+    pre = f"let s = try shaped(v, lead: {lead}, widths: {widths})\n"
+    if name == "two_node_simulate":
+        return pre, ["Array(s.scalars[0..<5])", "s.scalars[5]", "Array(s.scalars[6..<8])",
+                     "s.arrays[0]", "s.arrays[1]", "s.arrays[2]", "s.arrays[3]"]
+    return pre, [f"s.scalars[{o - 1}]" if o <= lead else f"s.arrays[{o - lead - 1}]"
+                 for o in order]
+
+
+def layout(name: str, items: list[tuple[str, str, str]]) -> tuple[str, list[str]] | None:
+    """Return the setup text and stream expressions of one function, or None."""
+    if name.startswith("rc_network_"):
+        return network_layout(name)
+    if name in SHAPED:
+        return shaped_layout(name)
+    found = custom_args(name, items)
+    if found is not None:
+        return found
+    if {k for k, _, _ in items} == {"scalar"}:
+        return "", [f"v[{i}]" for i in range(len(items))]
     return None
 
 
@@ -450,42 +485,13 @@ def replay_entry(func: Func) -> str | None:
     """Return one replay table line for a plain function, or None when it has no layout."""
     name = base_name(func)[0]
     items, outs = META[func.cname]
-    real = "Float" if is_single(func) else "Double"
-    kinds = {k for k, _, _ in items}
-    labels = [camel(n) for _, n, _ in items]
-    pre = ""
-    if name.startswith("rc_network_"):
-        pre = "let n = Int(v[0]); var at = 1\n"
-        pre += "func take(_ w: Int) -> [Double] { defer { at += w }; return Array(v[at..<at + w]) }\n"
-        exprs = ["take(n)", "take(n)", "take(n * n)"]
-        if "step" in name:
-            exprs += ["v[at]; at += 1", "take(n)"]
-        if not name.endswith("time_constants"):
-            exprs += ["v[at]; at += 1", "take(n)"]
-        # scalars first read then arrays: build sequential lets
-        lets = [f"let a{i} = {e}" for i, e in enumerate(exprs)]
-        pre += "\n".join(lets) + "\n"
-        exprs = [f"a{i}" for i in range(len(exprs))]
-    elif name in SHAPED:
-        lead, widths, order = SHAPED[name]
-        pre = f"let s = try shaped(v, lead: {lead}, widths: {widths})\n"
-        if name == "two_node_simulate":
-            exprs = ["Array(s.scalars[0..<5])", "s.scalars[5]", "Array(s.scalars[6..<8])",
-                     "s.arrays[0]", "s.arrays[1]", "s.arrays[2]", "s.arrays[3]"]
-        else:
-            exprs = [f"s.scalars[{o - 1}]" if o <= lead else f"s.arrays[{o - lead - 1}]"
-                     for o in order]
-    else:
-        found = custom_args(name, items)
-        if found is not None:
-            pre, exprs = found
-        elif kinds == {"scalar"}:
-            exprs = [f"v[{i}]" for i in range(len(items))]
-        else:
-            return None
+    found = layout(name, items)
+    if found is None:
+        return None
+    pre, exprs = found
     if len(exprs) != len(items):
         return None
-    lines = ["        \"" + name + "\": { v in", *["            " + x for x in pre.splitlines()]]
+    lines = ['        "' + name + '": { v in', *["            " + x for x in pre.splitlines()]]
     call = []
     for (kind, label, element), expr in zip(items, exprs, strict=True):
         arg = convert("array" if kind == "buffer" else kind, element, expr)
@@ -504,7 +510,6 @@ def replay_entry(func: Func) -> str | None:
     tail = [f"{label}.replayFlat" for kind, label, _ in items if kind == "buffer"]
     lines.append("            return " + " + ".join([*flats, *tail] or ["[]"]))
     lines.append("        },")
-    del labels, real
     return "\n".join(lines) + "\n"
 
 
