@@ -87,10 +87,10 @@ for _single in (False, True):
         _declare(_name, single=_single)
 
 
-def _year(
+def _year(  # noqa: PLR0913, PLR0917 -- private helper; mirrors the public positional order
     mean_temperatures: Sequence[float],
     daily_sigmas: Sequence[float],
-    leap_year: bool,
+    leap_year: bool,  # noqa: FBT001 -- public positional signature stays unchanged
     t_set: float,
     gains: float,
     ua: float,
@@ -130,10 +130,10 @@ def _degree_days(
     return HeatingDegreeDays(out.heat_kwh, out.energy_kwh)
 
 
-def heating_energy_year(
+def heating_energy_year(  # noqa: PLR0913, PLR0917 -- public signature stays unchanged
     mean_temperatures: Sequence[float],
     daily_sigmas: Sequence[float],
-    leap_year: bool,
+    leap_year: bool,  # noqa: FBT001 -- public positional signature stays unchanged
     t_set: float,
     gains: float,
     ua: float,
@@ -152,10 +152,10 @@ def heating_energy_year(
     )
 
 
-def heating_energy_year_f32(
+def heating_energy_year_f32(  # noqa: PLR0913, PLR0917 -- public signature stays unchanged
     mean_temperatures: Sequence[float],
     daily_sigmas: Sequence[float],
-    leap_year: bool,
+    leap_year: bool,  # noqa: FBT001 -- public positional signature stays unchanged
     t_set: float,
     gains: float,
     ua: float,

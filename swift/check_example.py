@@ -26,7 +26,7 @@ def main() -> int:
         return 1
     os.chdir(ROOT)
     env = os.environ | {"LD_LIBRARY_PATH": "target/release"}
-    run = subprocess.run(
+    run = subprocess.run(  # noqa: S603 -- fixed path of the built example, no user input
         [str(ROOT / "target/swift/release/RiceMathEnergyBasicExample")],
         capture_output=True, text=True, env=env, check=False,
     )
