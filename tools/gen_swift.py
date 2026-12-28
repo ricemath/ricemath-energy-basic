@@ -44,6 +44,9 @@ class Func(NamedTuple):
     doc: str
 
 
+META: dict[str, tuple] = {}
+
+
 class Out(NamedTuple):
     """One Swift result piece: label, type, declaration, call argument, value expression."""
 
@@ -159,7 +162,8 @@ def length_of(func: Func, index: int) -> bool:
     param = func.params[index]
     if param.ctype != "size_t" or param.ptr or index == 0:
         return False
-    return func.params[index - 1].ptr and func.params[index - 1].ctype != "size_t"
+    before = func.params[index - 1]
+    return (before.ptr or before.arr > 0) and before.ctype != "size_t"
 
 
 def guards(func: Func, real: str) -> tuple[list[str], list[Param]]:
@@ -186,10 +190,9 @@ def emit_plain(func: Func, real: str) -> str:
     args: list[str] = []
     sig: list[str] = []
     outs: list[Out] = []
-    inout_names: list[str] = []
+    items: list[tuple[str, str, str]] = []
     skip_len = {i for i in range(len(params)) if length_of(func, i)}
     has_lead = lead_n(func)
-    count_expr = ""
     for i, p in enumerate(params):
         swift_name = camel(p.name)
         if i in skip_len:
@@ -204,22 +207,25 @@ def emit_plain(func: Func, real: str) -> str:
                 is_struct = p.ctype not in SCALARS and p.ptr and not p.arr
                 if is_struct:
                     sig.append(f"{swift_name}: {element}")
+                    items.append(("struct", swift_name, element))
                     args.append(f"{swift_name}.c")
                 else:
                     sig.append(f"{swift_name}: [{element}]")
+                    items.append(("array", swift_name, element))
                     args.append(swift_name)
-                    count_expr = count_expr or f"{swift_name}.count"
                 continue
             buffer_len = i + 1 in skip_len
             if buffer_len:
                 sig.append(f"{swift_name}: inout [{wrap_type(p.ctype, real)}]")
                 args.append(f"&{swift_name}")
-                inout_names.append(swift_name)
+                items.append(("buffer", swift_name, real))
                 continue
             outs.append(make_out(p, has_lead, real))
             args.append(outs[-1].arg)
             continue
-        sig.append(f"{swift_name}: {'Bool' if p.name == 'leap_year' else wrap_type(p.ctype, real)}")
+        kind = "bool" if p.name == "leap_year" else wrap_type(p.ctype, real)
+        sig.append(f"{swift_name}: {kind}")
+        items.append(("scalar", swift_name, kind))
         if p.name == "leap_year":
             args.append(f"{swift_name} ? 1 : 0")
         elif p.ctype.startswith("rm_measured"):
@@ -227,6 +233,7 @@ def emit_plain(func: Func, real: str) -> str:
         else:
             args.append(swift_name)
     lines, _ = guards(func, real)
+    META[func.cname] = (items, outs)
     return render(func, real, (sig, args, outs), (lines, has_lead))
 
 
@@ -276,3 +283,361 @@ def render(func: Func, real: str, parts: tuple, extra: tuple) -> str:
     body += f"    let status = {func.cname}({', '.join([*args, '&detail'])})\n"
     body += "    try checkStatus(status, detail)\n" + result + "}\n\n"
     return body
+
+
+def emit_propagate(func: Func, real: str) -> str:
+    """Return the Swift source of one propagation wrapper."""
+    name = swift_func_name(func)
+    outputs = GAIN_OUTPUTS.get(base_name(func)[0], 1)
+    result = f"Propagated<{real}>"
+    text = f"/// Calls `{func.cname}`: values, standard deviations, notes and optional gradient.\n"
+    text += f"public func {name}(value: [{real}], stdDev: [{real}], corr: [{real}]? = nil,\n"
+    text += f"        outputs: Int = {outputs}, gradient: Bool = false) throws -> {result} {{\n"
+    text += '    try requireCount(stdDev, value.count, "std_dev")\n'
+    text += "    var detail = rm_energybasic_error_detail()\n"
+    text += f"    var out = [{real}](repeating: 0, count: outputs)\n"
+    text += f"    var outStdDev = [{real}](repeating: 0, count: outputs)\n"
+    text += "    var outNote = [Int32](repeating: 0, count: outputs)\n"
+    text += f"    var grad = [{real}](repeating: 0, count: gradient ? outputs * value.count : 0)\n"
+    text += f"    let status = {func.cname}(value, stdDev, corr, &out, &outStdDev, &outNote,\n"
+    text += "        gradient ? &grad : nil, &detail)\n"
+    text += "    try checkStatus(status, detail)\n"
+    text += f"    return {result}(values: out, stdDevs: outStdDev, notes: outNote,\n"
+    text += "        gradient: gradient ? grad : nil)\n}\n\n"
+    return text
+
+
+def emit_measured(func: Func, real: str) -> str:
+    """Return the Swift source of one measured wrapper."""
+    return emit_plain(func, real)
+
+
+def swift_struct(cname: str, fields: list[tuple[str, str, int]]) -> str:
+    """Return the Swift struct of one C struct."""
+    single = cname.endswith("_f32")
+    real = "Float" if single else "Double"
+    name = struct_name(cname)
+    lines = [f"public struct {name}: Sendable {{"]
+    members = []
+    for ctype, fname, arr in fields:
+        kind = real if ctype in ("double", "float") else "Int32"
+        members.append((camel(fname), fname, f"[{kind}]" if arr else kind, arr, kind))
+    lines += [f"    public var {m[0]}: {m[2]}" for m in members]
+    inits = ", ".join(f"{m[0]}: {m[2]}" for m in members)
+    lines.append(f"    public init({inits}) {{")
+    lines += [f"        self.{m[0]} = {m[0]}" for m in members]
+    lines.append("    }")
+    scalar = [m for m in members if not m[3]]
+    if len(scalar) == len(members):
+        lines.append("    /// Make the value from numbers in field order.")
+        lines.append("    public init(_ a: [Double]) {")
+        lines.append("        self.init(" + ", ".join(
+            f"{m[0]}: {m[4]}(a[{i}])" for i, m in enumerate(members)) + ")")
+        lines.append("    }")
+        lines.append(f"    var c: {cname} {{")
+        lines.append(f"        {cname}(" + ", ".join(f"{m[1]}: {m[0]}" for m in members) + ")")
+        lines.append("    }")
+    lines.append(f"    init(_ c: {cname}) {{")
+    for m in members:
+        if m[3]:
+            lines.append(f"        {m[0]} = withUnsafeBytes(of: c.{m[1]}) {{")
+            lines.append(f"            Array($0.bindMemory(to: {m[4]}.self))")
+            lines.append("        }")
+        else:
+            lines.append(f"        {m[0]} = c.{m[1]}")
+    lines.append("    }")
+    lines.append("}\n")
+    return "\n".join(lines) + "\n"
+
+
+def types_source() -> str:
+    """Return the generated Swift source of all structs."""
+    out = BANNER + "import CRiceMathEnergyBasic\n\n"
+    for cname, fields in parse_structs():
+        out += swift_struct(cname, fields)
+    return out
+
+
+def functions_source(funcs: list[Func]) -> dict[str, str]:
+    """Return the generated Swift files of the wrappers, keyed by file name."""
+    plain = BANNER + "import CRiceMathEnergyBasic\n\n"
+    uncertain = BANNER + "import CRiceMathEnergyBasic\n\n"
+    for func in funcs:
+        short = func.cname.removeprefix(PREFIX)
+        if short in HAND_NAMED:
+            continue
+        real = "Float" if is_single(func) else "Double"
+        name, kind = base_name(func)
+        del name
+        if kind == "propagate":
+            uncertain += emit_propagate(func, real)
+        elif kind == "u":
+            uncertain += emit_plain(func, real)
+        elif func.cname.endswith("_u"):
+            uncertain += emit_plain(func, real)
+        else:
+            plain += emit_plain(func, real)
+    return {"Functions.generated.swift": plain, "Uncertain.generated.swift": uncertain}
+
+
+SHAPED = {
+    "degree_days_hitchin_months": (3, [2], [4, 1, 2, 3]),
+    "ach_from_decay_series": (1, [1, 1], [2, 3, 1]),
+    "degree_day_regression": (2, [1, 1], [3, 4, 1, 2]),
+    "variable_base_fit": (4, [1, 1], [5, 6, 1, 2, 3, 4]),
+    "neutral_level": (4, [3], [5, 1, 2, 3, 4]),
+    "stack_flows": (4, [3, 1], [5, 1, 2, 3, 4, 6]),
+    "rc1_simulate": (4, [1, 1, 1], [1, 2, 3, 4, 5, 6, 7]),
+    "rc1_heat_for_setpoints": (4, [1, 1, 1], [1, 2, 3, 4, 5, 6, 7]),
+    "temperature_bins": (2, [1, 1], [3, 1, 2, 4]),
+    "degree_days_from_bins": (2, [1, 1], [3, 4, 1, 2]),
+    "bin_energy": (3, [1, 1], [4, 5, 1, 2, 3]),
+    "two_node_simulate": (8, [1, 1, 1, 2], [0]),
+}
+
+
+def convert(kind: str, element: str, expr: str) -> str:
+    """Return the Swift text that turns stream numbers into one argument."""
+    if kind == "scalar":
+        if element == "Bool":
+            return f"{expr} != 0"
+        return f"{element}({expr})"
+    if kind == "struct":
+        return f"{element}({expr})"
+    return f"{expr}.map {{ {element}($0) }}"
+
+
+def custom_args(name: str, items: list[tuple[str, str, str]]) -> tuple[str, list[str]] | None:
+    """Return the setup text and stream expressions of a function with its own layout."""
+    if name.startswith("two_node_") and name != "two_node_simulate":
+        rest = [f"v[{5 + i}]" for i in range(len(items) - 1)]
+        if name == "two_node_step":
+            rest = ["v[5]", "Array(v[6..<8])", "v[8]", "v[9]", "v[10]"]
+        return "", ["Array(v[0..<5])", *rest]
+    if name == "power_law_fit":
+        return ("let dp = Int(v[0]), q = Int(v[1])\n"
+                "guard v.count == 2 + dp + q else { throw ReplayShape.bad }\n",
+                ["Array(v[2..<2 + dp])", "Array(v[(2 + dp)...])"])
+    if name in ("hdd_hourly", "cdd_hourly"):
+        return "", ["Array(v[1...])", "v[0]"]
+    if name == "degree_day_sum":
+        return "", ["Array(v[3...])", "v[0]", "v[1]", "v[2]"]
+    if name.startswith("iso13790_5r1c_"):
+        rest = ["v[6]", "v[7]", "Array(v[8..<13])"] + (["v[13]"] if name.endswith("demand_cn") else [])
+        return "", ["Array(v[0..<6])", *rest]
+    return None
+
+
+def replay_entry(func: Func) -> str | None:
+    """Return one replay table line for a plain function, or None when it has no layout."""
+    name = base_name(func)[0]
+    items, outs = META[func.cname]
+    real = "Float" if is_single(func) else "Double"
+    kinds = {k for k, _, _ in items}
+    labels = [camel(n) for _, n, _ in items]
+    pre = ""
+    if name.startswith("rc_network_"):
+        pre = "let n = Int(v[0]); var at = 1\n"
+        pre += "func take(_ w: Int) -> [Double] { defer { at += w }; return Array(v[at..<at + w]) }\n"
+        exprs = ["take(n)", "take(n)", "take(n * n)"]
+        if "step" in name:
+            exprs += ["v[at]; at += 1", "take(n)"]
+        if not name.endswith("time_constants"):
+            exprs += ["v[at]; at += 1", "take(n)"]
+        # scalars first read then arrays: build sequential lets
+        lets = [f"let a{i} = {e}" for i, e in enumerate(exprs)]
+        pre += "\n".join(lets) + "\n"
+        exprs = [f"a{i}" for i in range(len(exprs))]
+    elif name in SHAPED:
+        lead, widths, order = SHAPED[name]
+        pre = f"let s = try shaped(v, lead: {lead}, widths: {widths})\n"
+        if name == "two_node_simulate":
+            exprs = ["Array(s.scalars[0..<5])", "s.scalars[5]", "Array(s.scalars[6..<8])",
+                     "s.arrays[0]", "s.arrays[1]", "s.arrays[2]", "s.arrays[3]"]
+        else:
+            exprs = [f"s.scalars[{o - 1}]" if o <= lead else f"s.arrays[{o - lead - 1}]"
+                     for o in order]
+    else:
+        found = custom_args(name, items)
+        if found is not None:
+            pre, exprs = found
+        elif kinds == {"scalar"}:
+            exprs = [f"v[{i}]" for i in range(len(items))]
+        else:
+            return None
+    if len(exprs) != len(items):
+        return None
+    lines = ["        \"" + name + "\": { v in", *["            " + x for x in pre.splitlines()]]
+    call = []
+    for (kind, label, element), expr in zip(items, exprs, strict=True):
+        arg = convert("array" if kind == "buffer" else kind, element, expr)
+        if kind == "buffer":
+            lines.append(f"            var {label} = {arg}")
+            call.append(f"{label}: &{label}")
+        else:
+            call.append(f"{label}: {arg}")
+    flats = [f"{o.label}.replayFlat" for o in outs]
+    if len(outs) == 1:
+        flats = ["r.replayFlat"]
+    elif outs:
+        flats = [f"r.{o.label}.replayFlat" for o in outs]
+    invoke = f"try {swift_func_name(func)}({', '.join(call)})"
+    lines.append(f"            let r = {invoke}" if outs else f"            {invoke}")
+    tail = [f"{label}.replayFlat" for kind, label, _ in items if kind == "buffer"]
+    lines.append("            return " + " + ".join([*flats, *tail] or ["[]"]))
+    lines.append("        },")
+    del labels, real
+    return "\n".join(lines) + "\n"
+
+
+def replay_source(funcs: list[Func]) -> str:
+    """Return the generated Swift replay table."""
+    out = BANNER + "@testable import RiceMathEnergyBasic\n\n"
+    out += "typealias ReplayFunction = ([Double]) throws -> [Double]\n\n"
+    out += "enum ReplayTable {\n"
+    names: dict[str, list[str]] = {"f64": [], "f32": []}
+    for key in ("f64", "f32"):
+        out += f"    static let {key}: [String: ReplayFunction] = [\n"
+        for func in funcs:
+            if base_name(func)[1] != "plain" or is_single(func) != (key == "f32"):
+                continue
+            if func.cname.removeprefix(PREFIX) in HAND_NAMED:
+                continue
+            entry = replay_entry(func)
+            if entry is None:
+                names[key].append(base_name(func)[0])
+            else:
+                out += entry
+        out += "    ]\n"
+    out += "    /// Functions of the headers that the replay stream cannot call.\n"
+    out += "    static let noReplayData: [String] = ["
+    out += ", ".join(f'"{n}"' for n in sorted(set(names["f64"]) | set(names["f32"]))) + "]\n}\n\n"
+    for cname, _ in parse_structs():
+        out += f"extension {struct_name(cname)}: ReplayFlat {{\n"
+        out += "    var replayFlat: [Double] { replayFlatten(self) }\n}\n"
+    return out
+
+
+def md_blocks() -> dict[str, list[str]]:
+    """Return the lines under each `###` header of functions.md, keyed by normal name."""
+    blocks: dict[str, list[str]] = {}
+    text = FUNCTIONS_MD.read_text(encoding="utf-8")
+    for block in re.split(r"^### ", text, flags=re.MULTILINE)[1:]:
+        head, _, rest = block.partition("\n")
+        lines = []
+        for line in rest.split("\n"):
+            if line.startswith("## "):
+                break
+            lines.append(line)
+        blocks[head.strip().replace("_", "").lower()] = lines
+    return blocks
+
+
+def md_field(lines: list[str], field: str) -> str:
+    """Return the text of a bold field of a functions.md block, or an empty text."""
+    for line in lines:
+        if line.startswith(f"**{field}:**"):
+            return line.split(":**", 1)[1].strip()
+    return ""
+
+
+def public_names() -> list[str]:
+    """Return the function names that the crate root re-exports."""
+    text = (ROOT / "src/lib.rs").read_text(encoding="utf-8")
+    names: set[str] = set()
+    for group in re.findall(r"^pub use \w+::\{?([^;]*?)\}?;", text, re.MULTILINE):
+        names |= {n.strip() for n in group.split(",") if re.fullmatch(r"[a-z]\w*", n.strip())}
+    return sorted(names)
+
+
+def signature(func: Func) -> str:
+    """Return the Swift call text of a wrapper."""
+    items, outs = META[func.cname]
+    parts = []
+    for kind, label, element in items:
+        text = {"array": f"[{element}]", "buffer": f"inout [{element}]"}.get(kind, element)
+        parts.append(f"{label}: {text}")
+    ret = ""
+    if len(outs) == 1:
+        ret = f" -> {outs[0].swift}"
+    elif outs:
+        ret = " -> (" + ", ".join(f"{o.label}: {o.swift}" for o in outs) + ")"
+    return f"{swift_func_name(func)}({', '.join(parts)}) throws{ret}"
+
+
+def page_block(funcs: list[Func]) -> str:
+    """Return the text between the markers of the page: table and function sections."""
+    blocks = md_blocks()
+    plain = {base_name(f)[0]: f for f in funcs
+             if base_name(f)[1] == "plain" and not is_single(f)
+             and f.cname.removeprefix(PREFIX) not in HAND_NAMED}
+    forms: dict[str, set[str]] = {}
+    for f in funcs:
+        name, kind = base_name(f)
+        forms.setdefault(name, set()).add(kind)
+    rows = ["| Function | Inputs, with units | Result, with unit | Forms |",
+            "| --- | --- | --- | --- |"]
+    for name, func in plain.items():
+        lines = blocks.get(name.replace("_", "").lower(), [])
+        inputs = md_field(lines, "Inputs") or "See the call."
+        result = md_field(lines, "Result") or "See the call."
+        found = ["Double", "Float"] + (["measured"] if "u" in forms[name] else [])
+        found += ["propagate"] if "propagate" in forms[name] else []
+        cells = [f"`{signature(func)}`", inputs, result, ", ".join(found)]
+        rows.append("| " + " | ".join(c.replace("|", "/") for c in cells) + " |")
+    text = "\n".join(rows) + "\n\n## Functions\n\n"
+    absent = []
+    for name in public_names():
+        key = name.replace("_", "").lower()
+        key = key.replace("fiveronec", "5r1c")
+        match = next((n for n in plain if n.replace("_", "").lower() == key), None)
+        if match is None or key not in blocks:
+            absent.append(name)
+            continue
+        lines = blocks[key]
+        text += f"### {camel(match)}\n\n`{signature(plain[match])}`\n\n"
+        for field in ("In plain words", "Inputs", "Result", "It fails when", "Method"):
+            value = md_field(lines, field)
+            if value:
+                text += f"**{field}:** {value}\n"
+        text += "\n"
+    text += "Not in this language: " + ", ".join(absent) + "\n"
+    return text
+
+
+def page_source(funcs: list[Func]) -> str:
+    """Return the page text with the generated block."""
+    text = PAGE.read_text(encoding="utf-8")
+    start = text.index(BEGIN) + len(BEGIN)
+    stop = text.index(END)
+    return text[:start] + "\n" + page_block(funcs) + text[stop:]
+
+
+def outputs() -> dict[Path, str]:
+    """Return every generated file and its text."""
+    funcs = parse_headers()
+    META.clear()
+    files = {SRC / k: v for k, v in functions_source(funcs).items()}
+    files[SRC / "Types.generated.swift"] = types_source()
+    files[TESTS / "ReplayTable.generated.swift"] = replay_source(funcs)
+    files[PAGE] = page_source(funcs)
+    return files
+
+
+def main() -> int:
+    """Write the generated files, or with `--check` compare them."""
+    check = "--check" in sys.argv[1:]
+    bad = 0
+    for path, text in outputs().items():
+        if check:
+            if not path.is_file() or path.read_text(encoding="utf-8") != text:
+                sys.stderr.write(f"gen_swift: {path.relative_to(ROOT)} differs\n")
+                bad = 1
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(text, encoding="utf-8")
+    return bad
+
+
+if __name__ == "__main__":
+    sys.exit(main())
