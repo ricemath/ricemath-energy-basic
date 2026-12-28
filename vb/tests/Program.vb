@@ -4,7 +4,7 @@ Imports System.Linq
 Imports System.Reflection
 Imports System.Text.RegularExpressions
 Imports RiceMath.EnergyBasic
-Imports Lib = RiceMath.EnergyBasic.EnergyBasic
+Imports Energy = RiceMath.EnergyBasic.EnergyBasic
 
 ' Calls the assembly from Visual Basic: one function of each form, compared with the data that the C# tests replay.
 Module Program
@@ -23,7 +23,7 @@ Module Program
             If Not line.StartsWith("R" & vbTab, StringComparison.Ordinal) Then
                 Continue For
             End If
-            Dim f As String() = line.Split(vbTab(0))
+            Dim f As String() = line.Split(ControlChars.Tab)
             If f.Length = 8 AndAlso f(1) = type AndAlso f(2) = name AndAlso (f(5) <> "0") = wantError Then
                 Return f
             End If
@@ -51,13 +51,13 @@ Module Program
         ' Numbers only.
         Dim r As String() = FindRow(lines, "f64", "balance_point", False)
         Dim a As Double() = Args(r)
-        Same(Lib.BalancePoint(a(0), a(1), a(2)), Want(r)(0), "numbers only")
+        Same(Energy.BalancePoint(a(0), a(1), a(2)), Want(r)(0), "numbers only")
 
         ' Single.
         r = FindRow(lines, "f32", "balance_point", False)
         a = Args(r)
-        Dim single As Single = Lib.BalancePoint(CSng(a(0)), CSng(a(1)), CSng(a(2)))
-        Same(CDbl(single), Want(r)(0), "single")
+        Dim narrow As Single = Energy.BalancePoint(CSng(a(0)), CSng(a(1)), CSng(a(2)))
+        Same(CDbl(narrow), Want(r)(0), "single")
 
         ' Array.
         r = FindRow(lines, "f64", "degree_days_hitchin_months", False)
@@ -65,13 +65,13 @@ Module Program
         Check(a.Length = 6 AndAlso a(3) = 1.0, "months shape")
         Dim months As Double() = {a(4), a(5)}
         Dim kind As DegreeDayKind = CType(CInt(a(2)), DegreeDayKind)
-        Same(Lib.DegreeDaysHitchinMonths(months, a(0), a(1), kind), Want(r)(0), "array")
+        Same(Energy.DegreeDaysHitchinMonths(months, a(0), a(1), kind), Want(r)(0), "array")
 
         ' Structure (a record).
         r = FindRow(lines, "f64", "two_node_steady", False)
         a = Args(r)
         Dim net As New TwoNode(a(0), a(1), a(2), a(3), a(4))
-        Dim steady As Double() = Lib.TwoNodeSteady(net, a(5), a(6), a(7))
+        Dim steady As Double() = Energy.TwoNodeSteady(net, a(5), a(6), a(7))
         Dim expected As Double() = Want(r)
         Check(steady.Length = expected.Length, "structure: length")
         For i As Integer = 0 To Math.Min(steady.Length, expected.Length) - 1
@@ -83,7 +83,7 @@ Module Program
         a = Args(r)
         Dim caught As Boolean = False
         Try
-            Lib.HddMean(a(0), a(1), a(2))
+            Energy.HddMean(a(0), a(1), a(2))
         Catch e As EnergyBasicException
             caught = True
             Check(e.Kind = EnergyBasicErrorKind.InvalidInput, "error kind " & e.Kind.ToString())
@@ -104,22 +104,22 @@ Module Program
     ' A measured number: the value has the bits of the plain call, the standard deviation is the reference.
     Private Sub Measure(path As String)
         For Each line As String In File.ReadAllLines(path)
-            Dim f As String() = line.Split(vbTab(0))
+            Dim f As String() = line.Split(ControlChars.Tab)
             If f.Length < 5 OrElse f(0) <> "balance_point" Then
                 Continue For
             End If
             Dim v As Double() = Numbers(f(1))
             Dim s As Double() = Numbers(f(2))
             Dim g As Double() = Numbers(f(3))
-            Dim result As MeasuredResult = Lib.BalancePoint(New Measured(v(0), s(0)), New Measured(v(1), s(1)), New Measured(v(2), s(2)))
+            Dim result As MeasuredResult = Energy.BalancePoint(New Measured(v(0), s(0)), New Measured(v(1), s(1)), New Measured(v(2), s(2)))
             Check(result.IsAvailable, "measured result is available")
-            Same(result.Value, Lib.BalancePoint(v(0), v(1), v(2)), "measured value has the plain bits")
+            Same(result.Value, Energy.BalancePoint(v(0), v(1), v(2)), "measured value has the plain bits")
             Check(Near(result.StdDev, Double.Parse(f(4), CultureInfo.InvariantCulture)), "measured std_dev " & result.StdDev.ToString("R", CultureInfo.InvariantCulture))
             For i As Integer = 0 To g.Length - 1
                 Check(Near(result.Gradient(i), g(i)), "measured gradient " & i.ToString(CultureInfo.InvariantCulture))
             Next
             Try
-                Lib.BalancePoint(New Measured(v(0), -1.0), New Measured(v(1), s(1)), New Measured(v(2), s(2)))
+                Energy.BalancePoint(New Measured(v(0), -1.0), New Measured(v(1), s(1)), New Measured(v(2), s(2)))
                 Check(False, "a negative standard deviation throws")
             Catch e As EnergyBasicException
                 Check(e.Kind = EnergyBasicErrorKind.InvalidStdDev AndAlso e.Field = "std_dev", "std_dev error " & e.Message)
@@ -131,7 +131,7 @@ Module Program
 
     ' Each function name on the page exists in the assembly.
     Private Sub PageNames(page As String)
-        Dim names As New HashSet(Of String)(GetType(Lib).GetMethods(BindingFlags.Public Or BindingFlags.Static).Select(Function(m) m.Name))
+        Dim names As New HashSet(Of String)(GetType(Energy).GetMethods(BindingFlags.Public Or BindingFlags.Static).Select(Function(m) m.Name))
         Dim text As String = File.ReadAllText(page)
         Dim found As Integer = 0
         For Each m As Match In Regex.Matches(text, "^### (\w+)\s*$", RegexOptions.Multiline)
