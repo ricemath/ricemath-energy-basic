@@ -1,5 +1,5 @@
 // DO NOT EDIT: written by tools/gen_swift.py from the C headers.
-@testable import RiceMathEnergyBasic
+import RiceMathEnergyBasic
 
 typealias ReplayFunction = ([Double]) throws -> [Double]
 

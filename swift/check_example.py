@@ -1,0 +1,35 @@
+"""Run the example of the Swift page and compare its output with the page."""
+
+import os
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def main() -> int:
+    """Return 0 when the example of the page runs and prints the output of the page."""
+    page = (ROOT / "swift/README.md").read_text(encoding="utf-8")
+    found = re.search(r"## Complete example\n.*?```swift\n(.*?)```\n.*?```text\n(.*?)```", page, re.S)
+    if found is None:
+        sys.stderr.write("Swift: the page has no complete example with its output\n")
+        return 1
+    source = (ROOT / "swift/Sources/RiceMathEnergyBasicExample/main.swift").read_text("utf-8")
+    if source != found.group(1):
+        sys.stderr.write("Swift: the example of the page differs from main.swift\n")
+        return 1
+    env = dict(os.environ, LD_LIBRARY_PATH=str(ROOT / "target/release"))
+    run = subprocess.run(
+        [str(ROOT / "target/swift/debug/RiceMathEnergyBasicExample")],
+        capture_output=True, text=True, env=env, check=False,
+    )
+    if run.stdout != found.group(2):
+        sys.stderr.write("Swift: the example output differs from the page:\n" + run.stdout)
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

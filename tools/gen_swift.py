@@ -493,7 +493,7 @@ def replay_entry(func: Func) -> str | None:
 
 def replay_source(funcs: list[Func]) -> str:
     """Return the generated Swift replay table."""
-    out = BANNER + "@testable import RiceMathEnergyBasic\n\n"
+    out = BANNER + "import RiceMathEnergyBasic\n\n"
     out += "typealias ReplayFunction = ([Double]) throws -> [Double]\n\n"
     out += "enum ReplayTable {\n"
     names: dict[str, list[str]] = {"f64": [], "f32": []}
