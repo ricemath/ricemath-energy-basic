@@ -87,27 +87,28 @@ for _single in (False, True):
         _declare(_name, single=_single)
 
 
-def _year(
-    mean_temperatures: Sequence[float],
-    daily_sigmas: Sequence[float],
-    leap_year: bool,
-    t_set: float,
-    gains: float,
-    ua: float,
-    efficiency: float,
-    *,
-    single: bool,
-) -> HeatingYear:
+@dataclass(frozen=True)
+class _YearInputs:
+    mean_temperatures: Sequence[float]
+    daily_sigmas: Sequence[float]
+    leap_year: bool
+    t_set: float
+    gains: float
+    ua: float
+    efficiency: float
+
+
+def _year(inputs: _YearInputs, *, single: bool) -> HeatingYear:
     real = ct.c_float if single else ct.c_double
-    means, sigmas = list(mean_temperatures), list(daily_sigmas)
+    means, sigmas = list(inputs.mean_temperatures), list(inputs.daily_sigmas)
     out = _TYPES[single][0]()
 
     def build(_real: type, _suffix: str) -> list:
         return [
             _array(real, means), ct.c_size_t(len(means)),
             _array(real, sigmas), ct.c_size_t(len(sigmas)),
-            ct.c_int32(1 if leap_year else 0), real(t_set), real(gains), real(ua),
-            real(efficiency),
+            ct.c_int32(1 if inputs.leap_year else 0), real(inputs.t_set), real(inputs.gains),
+            real(inputs.ua), real(inputs.efficiency),
         ]  # fmt: skip
 
     _call("heating_energy_year", build, out, single=single)
@@ -147,9 +148,8 @@ def heating_energy_year(
     `balance_point_u` and `hdd_monthly_erbs_u`. Raises InvalidInputError that names the argument.
     Calls rm_energybasic_heating_energy_year.
     """
-    return _year(
-        mean_temperatures, daily_sigmas, leap_year, t_set, gains, ua, efficiency, single=False
-    )
+    inputs = _YearInputs(mean_temperatures, daily_sigmas, leap_year, t_set, gains, ua, efficiency)
+    return _year(inputs, single=False)
 
 
 def heating_energy_year_f32(
@@ -165,8 +165,8 @@ def heating_energy_year_f32(
 
     Calls rm_energybasic_heating_energy_year_f32.
     """
-    args = (mean_temperatures, daily_sigmas, leap_year, t_set, gains, ua, efficiency)
-    return _year(*args, single=True)
+    inputs = _YearInputs(mean_temperatures, daily_sigmas, leap_year, t_set, gains, ua, efficiency)
+    return _year(inputs, single=True)
 
 
 def heating_energy_from_degree_days(
