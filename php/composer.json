@@ -1,0 +1,13 @@
+{
+    "name": "ricemath/energy-basic",
+    "description": "Degree days, air leakage and heat models for buildings, over the ricemath-energy-basic C library with FFI.",
+    "type": "library",
+    "license": "MIT OR Apache-2.0",
+    "require": {
+        "php": ">=8.2",
+        "ext-ffi": "*"
+    },
+    "autoload": {
+        "classmap": ["src/"]
+    }
+}
