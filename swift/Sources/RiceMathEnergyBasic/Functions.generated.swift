@@ -1357,17 +1357,19 @@ public func stackFlows(leaks: [Float], rhoOut: Float, g: Float, tIn: Float, tOut
 /// Calls core `two_node_simulate`; output buffers follow core write semantics; lengths count records.
 /// Calls `rm_energybasic_two_node_simulate`.
 public func twoNodeSimulate(net: TwoNode, dt: Double, state: [Double], tOut: [Double], qAir: [Double], qMass: [Double], out: inout [Double]) throws {
+    try requireMultiple(out, 2, "out")
     try requireCount(state, 2, "state")
     var detail = rm_energybasic_error_detail()
-    let status = rm_energybasic_two_node_simulate([net.asC], dt, state, tOut, tOut.count, qAir, qAir.count, qMass, qMass.count, &out, out.count, &detail)
+    let status = rm_energybasic_two_node_simulate([net.asC], dt, state, tOut, tOut.count, qAir, qAir.count, qMass, qMass.count, &out, out.count / 2, &detail)
     try checkStatus(status, detail)
 }
 
 /// Calls `rm_energybasic_two_node_simulate_f32`.
 public func twoNodeSimulate(net: TwoNodeF32, dt: Float, state: [Float], tOut: [Float], qAir: [Float], qMass: [Float], out: inout [Float]) throws {
+    try requireMultiple(out, 2, "out")
     try requireCount(state, 2, "state")
     var detail = rm_energybasic_error_detail()
-    let status = rm_energybasic_two_node_simulate_f32([net.asC], dt, state, tOut, tOut.count, qAir, qAir.count, qMass, qMass.count, &out, out.count, &detail)
+    let status = rm_energybasic_two_node_simulate_f32([net.asC], dt, state, tOut, tOut.count, qAir, qAir.count, qMass, qMass.count, &out, out.count / 2, &detail)
     try checkStatus(status, detail)
 }
 

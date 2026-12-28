@@ -22,6 +22,7 @@ BANNER = "// DO NOT EDIT: written by tools/gen_swift.py from the C headers.\n"
 HAND_NAMED = {"error_kind", "error_kind_name", "version", "note_text"}
 SCALARS = {"double": "T", "float": "T", "int32_t": "Int32", "size_t": "Int"}
 FACTOR = {"months": 2, "days": 2, "leaks": 3}
+OUT_RECORD = {"two_node_simulate": 2}
 GAIN_OUTPUTS = {"iso13790_gain_split": 3}
 PROTO = re.compile(r"^(?:int32_t|const char \*)\s*(rm_energybasic_\w+)\((.*)\);$")
 PARAM = re.compile(r"^(const )?([\w ]+?)\s*(\*)?\s*(\w+)(?:\[(\d+)\])?$")
@@ -167,6 +168,13 @@ def length_of(func: Func, index: int) -> bool:
     return (before.ptr or before.arr > 0) and before.ctype != "size_t"
 
 
+def factor_for(func: Func, name: str) -> int:
+    """Return how many values one record of an array holds (0 when it is a plain count)."""
+    if name == "out":
+        return OUT_RECORD.get(base_name(func)[0], 0)
+    return FACTOR.get(name, 0)
+
+
 def guards(func: Func, real: str) -> tuple[list[str], list[Param]]:
     """Return guard lines and the parameters that are arrays of length n."""
     lines: list[str] = []
@@ -179,10 +187,10 @@ def guards(func: Func, real: str) -> tuple[list[str], list[Param]]:
             lines.append(f'    try requireCount({camel(p.name)}, {factor}, "{p.name}")')
             sized.append(p)
     for i, p in enumerate(func.params):
-        if length_of(func, i) and func.params[i - 1].name in FACTOR:
-            before = func.params[i - 1].name
+        before = func.params[i - 1].name
+        if length_of(func, i) and factor_for(func, before):
             lines.append(
-                f'    try requireMultiple({camel(before)}, {FACTOR[before]}, "{before}")')
+                f'    try requireMultiple({camel(before)}, {factor_for(func, before)}, "{before}")')
     for p in func.params:
         if p.arr and p.const:
             lines.append(f'    try requireCount({camel(p.name)}, {p.arr}, "{p.name}")')
@@ -203,7 +211,7 @@ def emit_plain(func: Func, real: str) -> str:
         swift_name = camel(p.name)
         if i in skip_len:
             before = params[i - 1].name
-            factor = FACTOR.get(before)
+            factor = factor_for(func, before)
             divide = f" / {factor}" if factor else ""
             args.append(f"{camel(before)}.count{divide}")
             continue
