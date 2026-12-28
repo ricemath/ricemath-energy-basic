@@ -1,0 +1,6 @@
+module CRiceMathEnergyBasic [system] {
+    header "../../../capi/include/ricemath_energybasic.h"
+    header "../../../capi/include/ricemath_energybasic_uncertain.h"
+    link "ricemath_energy_basic_capi"
+    export *
+}
