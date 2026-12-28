@@ -1,7 +1,7 @@
 // DO NOT EDIT: written by tools/gen_swift.py from the C headers.
 import RiceMathEnergyBasic
 
-typealias ReplayFunction = ([Double]) throws -> [Double]
+typealias ReplayFunction = @Sendable ([Double]) throws -> [Double]
 
 enum ReplayTable {
     static let f64: [String: ReplayFunction] = [
