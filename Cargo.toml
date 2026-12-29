@@ -24,7 +24,7 @@ include = [
     "!/tests/release_ci_capi_jobs.rs",
     "!/tests/uncertainty_scope_doc.rs", "!/tests/validation_report_coverage.rs",
     "!/tests/tool_present/**", "!/tests/bibliography/**", "!/tests/features/**",
-    "!/tests/sverif/**", "!/tests/test_bdd_*.py",
+    "!/tests/notebook.mjs", "!/tests/sverif/**", "!/tests/test_bdd_*.py",
 ]
 
 [lib]
