@@ -10,6 +10,7 @@ import contextlib
 import hashlib
 import io
 import json
+import os
 import types
 from pathlib import Path
 
@@ -30,7 +31,12 @@ def cells_from_markdown(text: str) -> list[dict]:
             return
         kind = "code" if code else "markdown"
         digest = hashlib.sha256((kind + source).encode()).hexdigest()[:12]
-        cell = {"cell_type": kind, "id": digest, "metadata": {}, "source": source.splitlines(keepends=True)}
+        cell = {
+            "cell_type": kind,
+            "id": digest,
+            "metadata": {},
+            "source": source.splitlines(keepends=True),
+        }
         if code:
             cell.update(execution_count=None, outputs=[])
         cells.append(cell)
@@ -51,13 +57,17 @@ def cells_from_markdown(text: str) -> list[dict]:
 
 def run_cell(cell: dict, namespace: dict, count: int) -> list[dict]:
     """Run one trusted local cell, capturing print text and its final expression."""
+    # Interactive readers can show a plot; script replay must never wait for a GUI.
+    os.environ["MPLBACKEND"] = "Agg"
     source = "".join(line for line in cell["source"] if not line.lstrip().startswith("%"))
     tree = ast.parse(source, filename=f"cell {cell['id']}")
     expression = tree.body.pop() if tree.body and isinstance(tree.body[-1], ast.Expr) else None
     if expression:
-        tree.body.append(ast.Assign(
-            targets=[ast.Name(id="_notebook_result", ctx=ast.Store())], value=expression.value
-        ))
+        tree.body.append(
+            ast.Assign(
+                targets=[ast.Name(id="_notebook_result", ctx=ast.Store())], value=expression.value
+            )
+        )
         ast.fix_missing_locations(tree)
     stream = io.StringIO()
     with contextlib.redirect_stdout(stream):
@@ -66,7 +76,11 @@ def run_cell(cell: dict, namespace: dict, count: int) -> list[dict]:
     outputs = []
     if stream.getvalue():
         outputs.append(
-            {"output_type": "stream", "name": "stdout", "text": stream.getvalue().splitlines(keepends=True)}
+            {
+                "output_type": "stream",
+                "name": "stdout",
+                "text": stream.getvalue().splitlines(keepends=True),
+            }
         )
     if result is not None:
         outputs.append(

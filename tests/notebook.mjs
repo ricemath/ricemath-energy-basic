@@ -45,6 +45,7 @@ original = builtins.__import__
 plot = types.ModuleType('matplotlib.pyplot')
 plot.subplots = lambda: (None, types.SimpleNamespace(plot=lambda *a, **k: None))
 plot.close = lambda *a: None
+plot.show = lambda: None
 module = types.ModuleType('matplotlib')
 module.pyplot = plot
 if ${present ? 'True' : 'False'}:
@@ -60,5 +61,35 @@ sys.argv = ['tools/gen_notebook.py', '--check']
 runpy.run_path(sys.argv[0], run_name='__main__')
 `);
     good(result);
+  }
+});
+
+test('Given numeric text, when compared, then tolerance is relative and prose is exact', () => {
+  good(run('-c', `
+import importlib.util
+spec = importlib.util.spec_from_file_location('checker', 'tools/check_notebook.py')
+checker = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(checker)
+assert checker.text_agrees('value: 1.0000000000005', 'value: 1.0')
+assert checker.text_agrees('value: 1e-30', 'value: 1.0000000000005e-30')
+assert not checker.text_agrees('value: 1.000000000002', 'value: 1.0')
+assert not checker.text_agrees('value: 0.0000000000001', 'value: 0.0')
+assert not checker.text_agrees('value: 1', 'other: 1')
+assert not checker.text_agrees('value: 1e999', 'value: 1e999')
+`));
+});
+
+test('Given a changed expression result or missing output, when checked, then it fails', () => {
+  for (const missing of [true, false]) {
+    const notebook = JSON.parse(readFileSync('notebooks/first_steps.ipynb', 'utf8'));
+    const cell = notebook.cells.find((item) => item.outputs?.some((o) => o.output_type === 'execute_result'));
+    assert.ok(cell);
+    if (missing) cell.outputs = [];
+    else cell.outputs[0].data['text/plain'] = ['999'];
+    const path = join(folder, `expression-${missing}.ipynb`);
+    writeFileSync(path, JSON.stringify(notebook));
+    const result = run('tools/check_notebook.py', '--notebook', path);
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.ok(result.stderr.includes(cell.id), result.stderr);
   }
 });

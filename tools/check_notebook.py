@@ -50,8 +50,10 @@ def compare_outputs(actual: list[dict], expected: list[dict], cell_id: str) -> N
             data = stored.get("data", {})
             right = data.get("text/plain", [])
             same = set(data) == {"text/plain"}
-        if stored.get("output_type") != kind or not same or not text_agrees(
-            "".join(left), "".join(right)
+        if (
+            stored.get("output_type") != kind
+            or not same
+            or not text_agrees("".join(left), "".join(right))
         ):
             message = f"cell {cell_id}: stored text differs from replay"
             raise ValueError(message)

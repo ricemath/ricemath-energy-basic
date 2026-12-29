@@ -160,5 +160,6 @@ else:
     temperatures = [energy.rc1_step(r, c, t, initial, outside, heat) for t in seconds]
     figure, axes = plt.subplots()
     axes.plot(seconds, temperatures)
+    plt.show()
     plt.close(figure)
 ```
