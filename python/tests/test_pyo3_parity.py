@@ -16,6 +16,8 @@ from test_whole_task import BOILER, PUMP
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "pyo3" / "tests"))
 from test_package_layout import built
 
+# isort: split
+
 import pyrmathenergybasic as ctypes_layer
 from pyrmathenergybasic import _scalar
 

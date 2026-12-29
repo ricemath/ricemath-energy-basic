@@ -8,6 +8,8 @@ from pathlib import Path
 
 import pytest
 
+# isort: split
+
 import pyrmathenergybasic as energy
 
 PACKAGE = Path(__file__).resolve().parents[1]
