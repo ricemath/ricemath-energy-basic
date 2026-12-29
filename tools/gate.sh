@@ -595,6 +595,11 @@ cargo run --offline --locked $J --quiet -p ricemath-energy-basic-wasm --example 
 cargo run --offline --locked $J --quiet -p ricemath-energy-basic-wasm --example fixture_results -- --x24 > target/python/x24_results.tsv
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ENERGY_BASIC_LIB="$PWD/target/release/libricemath_energy_basic_capi.so" RICEMATH_ENERGY_BASIC_RESULTS="$PWD/target/python/fixture_results.tsv" RICEMATH_ENERGY_BASIC_X24_RESULTS="$PWD/target/python/x24_results.tsv" python3 -m pytest -q -p no:cacheprovider python/tests
 
+step "Notebook: deterministic generation, stored output replay and regression tests"
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ENERGY_BASIC_LIB="$PWD/target/release/libricemath_energy_basic_capi.so" python3 tools/gen_notebook.py --check
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ENERGY_BASIC_LIB="$PWD/target/release/libricemath_energy_basic_capi.so" python3 tools/check_notebook.py
+PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ENERGY_BASIC_LIB="$PWD/target/release/libricemath_energy_basic_capi.so" node --test tests/notebook.mjs
+
 step "Python: maturin wheel build, install and replay through pyo3"
 if command -v maturin >/dev/null 2>&1; then
   rm -rf target/wheels target/wheel-venv target/wheel-run

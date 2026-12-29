@@ -91,6 +91,8 @@ class Measurement:
     def __mul__(self, number):
         return Measurement(self.nominal * number, self.std_dev * abs(number))
 
+    __rmul__ = __mul__
+
     def __radd__(self, number):
         return Measurement(number + self.nominal, self.std_dev)
 
