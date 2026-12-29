@@ -5,12 +5,12 @@ and has a frozen record.
 """
 
 import dataclasses
+import inspect
 import math
 from pathlib import Path
 
-import pytest
-
 import pyrmathenergybasic as rm
+import pytest
 
 DATA = Path(__file__).resolve().parents[2] / "tests/data/whole_task.tsv"
 BOILER = {
@@ -83,3 +83,31 @@ def test_bad_input_names_the_argument(change: dict, name: str) -> None:
     with pytest.raises(rm.InvalidInputError) as again:
         rm.heating_energy_from_degree_days(math.nan, 1.0, 1.0)
     assert again.value.name == "degree_days_year"
+
+
+@pytest.mark.parametrize("suffix", ["", "_f32"], ids=["f64", "f32"])
+def test_year_public_signature_and_call_styles(suffix: str) -> None:
+    """Given either precision, calls keep the public signature and argument binding."""
+    function = getattr(rm, "heating_energy_year" + suffix)
+    signature = inspect.signature(function)
+    assert list(signature.parameters) == list(BOILER)
+    assert signature.return_annotation is rm.HeatingYear
+    for name, parameter in signature.parameters.items():
+        assert parameter.kind is inspect.Parameter.POSITIONAL_OR_KEYWORD
+        assert parameter.default is inspect.Parameter.empty
+        assert parameter.annotation == function.__annotations__[name]
+    assert function.__annotations__["leap_year"] is bool
+    assert function.__name__ == function.__qualname__ == "heating_energy_year" + suffix
+    assert function.__doc__
+    values = tuple(BOILER.values())
+    expected = function(**BOILER)
+    assert function(*values) == expected
+    assert function(*values[:3], **dict(list(BOILER.items())[3:])) == expected
+    for args, kwargs in (
+        (values[:-1], {}),
+        ((*values, 1.0), {}),
+        (values, {"ua": 200.0}),
+        ((), BOILER | {"unknown": 1.0}),
+    ):
+        with pytest.raises(TypeError):
+            function(*args, **kwargs)
