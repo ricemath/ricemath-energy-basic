@@ -9,8 +9,11 @@ import inspect
 import math
 from pathlib import Path
 
-import pyrmathenergybasic as rm
 import pytest
+
+# isort: split
+
+import pyrmathenergybasic as rm
 
 DATA = Path(__file__).resolve().parents[2] / "tests/data/whole_task.tsv"
 BOILER = {
