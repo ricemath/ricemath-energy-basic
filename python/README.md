@@ -29,7 +29,7 @@ More help:
 - The [Python notes](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/python-notes.md) have more details.
 - The [package page](https://github.com/ricemath/ricemath-energy-basic/blob/main/docs/python.md) has the details for people who build the package from a checkout.
 
-Try it in a notebook: https://colab.research.google.com/github/ricemath/ricemath-energy-basic/blob/main/notebooks/first_steps.ipynb
+Try it in a notebook: <https://colab.research.google.com/github/ricemath/ricemath-energy-basic/blob/main/notebooks/first_steps.ipynb>
 
 ## Quick start
 

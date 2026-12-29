@@ -93,3 +93,20 @@ test('Given a changed expression result or missing output, when checked, then it
     assert.ok(result.stderr.includes(cell.id), result.stderr);
   }
 });
+
+test('Given the generated notebook, when inspected, then its format and outputs are portable', () => {
+  const notebook = JSON.parse(readFileSync('notebooks/first_steps.ipynb', 'utf8'));
+  assert.equal(notebook.nbformat, 4);
+  assert.equal(notebook.nbformat_minor, 5);
+  assert.equal(notebook.metadata.kernelspec.name, 'python3');
+  assert.ok(notebook.cells.length >= 12 && notebook.cells.length <= 20);
+  assert.equal(new Set(notebook.cells.map((cell) => cell.id)).size, notebook.cells.length);
+  assert.ok(notebook.cells.some((cell) => cell.source.join('').includes('%pip install -q pyrmathenergybasic==0.1.2')));
+  for (const cell of notebook.cells) {
+    assert.match(cell.id, /^[a-zA-Z0-9_-]{1,64}$/);
+    for (const output of cell.outputs ?? []) {
+      assert.ok(['stream', 'execute_result'].includes(output.output_type));
+      if (output.data) assert.deepEqual(Object.keys(output.data), ['text/plain']);
+    }
+  }
+});
