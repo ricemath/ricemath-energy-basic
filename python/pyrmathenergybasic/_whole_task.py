@@ -163,7 +163,8 @@ def _make_year(*, single: bool) -> Callable[..., HeatingYear]:
     """
     )
     call.__annotations__ = {**_YearInputs.__annotations__, "return": HeatingYear}
-    call.__signature__ = signature
+    # inspect.signature reads this metadata to expose the public parameters.
+    vars(call)["__signature__"] = signature
     return call
 
 
