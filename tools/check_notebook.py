@@ -11,14 +11,18 @@ import json
 import math
 import re
 from pathlib import Path
+from types import ModuleType
 
 ROOT = Path(__file__).resolve().parent.parent
 NUMBER = re.compile(r"(?<![\w.])[+-]?(?:\d+\.?\d*|\.\d+)(?:[eE][+-]?\d+)?(?![\w.])")
 
 
-def generator() -> object:
+def generator() -> ModuleType:
     """Load the local runner even when Python uses isolated mode."""
     spec = importlib.util.spec_from_file_location("notebook_runner", ROOT / "tools/gen_notebook.py")
+    if spec is None or spec.loader is None:
+        message = "cannot load the local notebook runner"
+        raise ValueError(message)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module

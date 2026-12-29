@@ -61,8 +61,9 @@ def run_cell(cell: dict, namespace: dict, count: int) -> list[dict]:
     os.environ["MPLBACKEND"] = "Agg"
     source = "".join(line for line in cell["source"] if not line.lstrip().startswith("%"))
     tree = ast.parse(source, filename=f"cell {cell['id']}")
-    expression = tree.body.pop() if tree.body and isinstance(tree.body[-1], ast.Expr) else None
-    if expression:
+    expression = tree.body[-1] if tree.body else None
+    if isinstance(expression, ast.Expr):
+        tree.body.pop()
         tree.body.append(
             ast.Assign(
                 targets=[ast.Name(id="_notebook_result", ctx=ast.Store())], value=expression.value
