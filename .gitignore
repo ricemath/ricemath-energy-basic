@@ -36,3 +36,5 @@ vb/**/obj/
 /docs/bibliography/works.bib
 /docs/pages/bibliography.md
 octave-workspace
+# Left-over output of builds and gate runs
+/target-ci/
