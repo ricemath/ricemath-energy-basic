@@ -218,6 +218,21 @@ fn plain_calls_are_unchanged() -> Result<(), String> {
     Ok(())
 }
 
+/// The version of libm is exact, so that each ricemath library uses the same one.
+#[test]
+fn libm_version_is_exact() {
+    let text = std::fs::read_to_string(Path::new(ROOT).join("Cargo.toml")).unwrap_or_default();
+    if text.is_empty() {
+        return;
+    }
+    let line = text.lines().find(|l| l.trim_start().starts_with("libm")).unwrap_or("");
+    assert!(
+        line.replace(' ', "").starts_with("libm=\"=0.2.16\""),
+        "Cargo.toml: libm is not exactly =0.2.16: {line}"
+    );
+    assert!(!text.contains("force-soft-floats"), "Cargo.toml has force-soft-floats");
+}
+
 #[test]
 fn scalar_results_are_normal_numbers() {
     let lines = result_lines();

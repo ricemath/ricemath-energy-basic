@@ -1,0 +1,1 @@
+- Libm: the version is exact (`=0.2.16`) in `Cargo.toml`, and a test reads it. New tests: `tests/edge_inputs.rs` (special numbers and wrong lengths in each plain function; no panic and no NaN result found), `tests/properties.rs` (laws with a fixed seed), `tests/api_names.rs` (each plain function is in the pins and in the edge test). No result changed.
