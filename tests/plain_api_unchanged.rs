@@ -1,11 +1,11 @@
 //! The plain calls stay as they are: a pinned list of public Rust signatures, of the functions
 //! of the C header, and of the result bits (f64 and f32) of the scalar functions at normal points.
 //!
-//! not here: version: gives a text, no result bits to pin
-//! not here: error_kind: C-header helper for the error code, no number result
-//! not here: error_kind_name: C-header helper that gives a text
-//! not here: note_text: C-header helper that gives a text
-//! not here: batch_kernel: names the kernel of the batch functions, no number result
+// not here: version: gives a text, no result bits to pin
+// not here: error_kind: C-header helper for the error code, no number result
+// not here: error_kind_name: C-header helper that gives a text
+// not here: note_text: C-header helper that gives a text
+// not here: batch_kernel: names the kernel of the batch functions, no number result
 //! The whole-task functions `heating_energy_year` and `heating_energy_from_degree_days` are pinned by
 //! their replayed fixtures in `tests/whole_task.rs`.
 //!
@@ -225,12 +225,18 @@ fn libm_version_is_exact() {
     if text.is_empty() {
         return;
     }
-    let line = text.lines().find(|l| l.trim_start().starts_with("libm")).unwrap_or("");
+    let line = text
+        .lines()
+        .find(|l| l.trim_start().starts_with("libm"))
+        .unwrap_or("");
     assert!(
         line.replace(' ', "").starts_with("libm=\"=0.2.16\""),
         "Cargo.toml: libm is not exactly =0.2.16: {line}"
     );
-    assert!(!text.contains("force-soft-floats"), "Cargo.toml has force-soft-floats");
+    assert!(
+        !text.contains("force-soft-floats"),
+        "Cargo.toml has force-soft-floats"
+    );
 }
 
 #[test]

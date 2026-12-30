@@ -1,11 +1,11 @@
 //! Edge inputs: NaN, infinity, -0.0, the smallest and the largest numbers in each argument of each plain function,
 //! and wrong lengths. The result is an error or a value without NaN, never a panic. The message names the function.
 //!
-//! not here: version: gives a text, no number argument
-//! not here: error_kind: C-header helper that maps an error to a code, no number argument
-//! not here: error_kind_name: C-header helper that gives a text, no number argument
-//! not here: note_text: C-header helper that gives a text, no number argument
-//! not here: batch_kernel: names the kernel that the batch functions use, no number argument
+// not here: version: gives a text, no number argument
+// not here: error_kind: C-header helper that maps an error to a code, no number argument
+// not here: error_kind_name: C-header helper that gives a text, no number argument
+// not here: note_text: C-header helper that gives a text, no number argument
+// not here: batch_kernel: names the kernel that the batch functions use, no number argument
 
 use core::fmt::Debug;
 use core::panic::AssertUnwindSafe;
@@ -286,36 +286,121 @@ fn empty_lists_and_wrong_lengths_do_not_panic() {
     run(name, &[], || power_law_fit::<f64>(&[], &[]));
     run(name, &[], || power_law_fit(&[1.0, 2.0], &[1.0]));
     run(name, &[], || power_law_fit(&[1.0], &[1.0, 2.0]));
-    run(name, &[], || fit::degree_day_regression(&[], &[], 15.0, DegreeDayKind::Heating));
-    run(name, &[], || fit::degree_day_regression(&[1.0, 2.0, 3.0], &[1.0], 15.0, DegreeDayKind::Heating));
-    run(name, &[], || fit::variable_base_fit(&[], &[], DegreeDayKind::Heating, 10.0, 20.0, 4));
-    run(name, &[], || fit::variable_base_fit(&[1.0, 2.0, 3.0], &[1.0], DegreeDayKind::Heating, 10.0, 20.0, 4));
-    run(name, &[], || fit::variable_base_fit(&[1.0, 2.0, 3.0], &[1.0, 2.0, 3.0], DegreeDayKind::Heating, 10.0, 20.0, 0));
-    run(name, &[], || infiltration::ach_from_decay_series(&[], &[], 400.0));
-    run(name, &[], || infiltration::ach_from_decay_series(&[0.0, 1.0], &[1.0], 400.0));
-    run(name, &[], || monthly::degree_days_hitchin_months(&[], 15.0, 1.0, DegreeDayKind::Heating));
-    run(name, &[], || power_law::neutral_level(&[], 1.2, 9.81, 293.0, 273.0));
+    run(name, &[], || {
+        fit::degree_day_regression(&[], &[], 15.0, DegreeDayKind::Heating)
+    });
+    run(name, &[], || {
+        fit::degree_day_regression(&[1.0, 2.0, 3.0], &[1.0], 15.0, DegreeDayKind::Heating)
+    });
+    run(name, &[], || {
+        fit::variable_base_fit(&[], &[], DegreeDayKind::Heating, 10.0, 20.0, 4)
+    });
+    run(name, &[], || {
+        fit::variable_base_fit(
+            &[1.0, 2.0, 3.0],
+            &[1.0],
+            DegreeDayKind::Heating,
+            10.0,
+            20.0,
+            4,
+        )
+    });
+    run(name, &[], || {
+        fit::variable_base_fit(
+            &[1.0, 2.0, 3.0],
+            &[1.0, 2.0, 3.0],
+            DegreeDayKind::Heating,
+            10.0,
+            20.0,
+            0,
+        )
+    });
+    run(name, &[], || {
+        infiltration::ach_from_decay_series(&[], &[], 400.0)
+    });
+    run(name, &[], || {
+        infiltration::ach_from_decay_series(&[0.0, 1.0], &[1.0], 400.0)
+    });
+    run(name, &[], || {
+        monthly::degree_days_hitchin_months(&[], 15.0, 1.0, DegreeDayKind::Heating)
+    });
+    run(name, &[], || {
+        power_law::neutral_level(&[], 1.2, 9.81, 293.0, 273.0)
+    });
     let mut none: [f64; 0] = [];
-    run(name, &[], || power_law::stack_flows(&[], 1.2, 9.81, 293.0, 273.0, &mut none));
+    run(name, &[], || {
+        power_law::stack_flows(&[], 1.2, 9.81, 293.0, 273.0, &mut none)
+    });
     let mut one = [0.0];
-    run(name, &[], || power_law::stack_flows(&[[0.0, 0.02, 0.5], [4.0, 0.02, 0.5]], 1.2, 9.81, 293.0, 273.0, &mut one));
-    run(name, &[], || rc1::rc1_simulate(0.01, 1.0e7, 3600.0, 18.0, &[], &[], &mut none));
-    run(name, &[], || rc1::rc1_simulate(0.01, 1.0e7, 3600.0, 18.0, &[1.0, 2.0], &[1.0], &mut one));
-    run(name, &[], || rc1::rc1_simulate(0.01, 1.0e7, 3600.0, 18.0, &[1.0, 2.0], &[1.0, 2.0], &mut one));
-    run(name, &[], || rc1::rc1_heat_for_setpoints(0.01, 1.0e7, 3600.0, 18.0, &[], &[], &mut none));
-    run(name, &[], || rc1::rc1_heat_for_setpoints(0.01, 1.0e7, 3600.0, 18.0, &[1.0, 2.0], &[1.0], &mut one));
+    run(name, &[], || {
+        power_law::stack_flows(
+            &[[0.0, 0.02, 0.5], [4.0, 0.02, 0.5]],
+            1.2,
+            9.81,
+            293.0,
+            273.0,
+            &mut one,
+        )
+    });
+    run(name, &[], || {
+        rc1::rc1_simulate(0.01, 1.0e7, 3600.0, 18.0, &[], &[], &mut none)
+    });
+    run(name, &[], || {
+        rc1::rc1_simulate(0.01, 1.0e7, 3600.0, 18.0, &[1.0, 2.0], &[1.0], &mut one)
+    });
+    run(name, &[], || {
+        rc1::rc1_simulate(
+            0.01,
+            1.0e7,
+            3600.0,
+            18.0,
+            &[1.0, 2.0],
+            &[1.0, 2.0],
+            &mut one,
+        )
+    });
+    run(name, &[], || {
+        rc1::rc1_heat_for_setpoints(0.01, 1.0e7, 3600.0, 18.0, &[], &[], &mut none)
+    });
+    run(name, &[], || {
+        rc1::rc1_heat_for_setpoints(0.01, 1.0e7, 3600.0, 18.0, &[1.0, 2.0], &[1.0], &mut one)
+    });
     let mut no_pairs: [[f64; 2]; 0] = [];
     let mut one_pair = [[0.0; 2]];
-    let node = two_node([1.0e6, 1.0e7, 100.0, 500.0, 20.0]);
-    run(name, &[], || rc2::two_node_simulate(&node, 3600.0, [18.0; 2], &[], &[], &[], &mut no_pairs));
-    run(name, &[], || rc2::two_node_simulate(&node, 3600.0, [18.0; 2], &[1.0, 2.0], &[1.0], &[1.0, 2.0], &mut one_pair));
+    let pair = two_node([1.0e6, 1.0e7, 100.0, 500.0, 20.0]);
+    run(name, &[], || {
+        rc2::two_node_simulate(&pair, 3600.0, [18.0; 2], &[], &[], &[], &mut no_pairs)
+    });
+    run(name, &[], || {
+        rc2::two_node_simulate(
+            &pair,
+            3600.0,
+            [18.0; 2],
+            &[1.0, 2.0],
+            &[1.0],
+            &[1.0, 2.0],
+            &mut one_pair,
+        )
+    });
     run(name, &[], || hdd_hourly(&[], 15.0));
     run(name, &[], || cdd_hourly(&[], 15.0));
-    run(name, &[], || degree_day_sum(&[], 15.0, DegreeDayKind::Heating, DailyMethod::Mean));
-    run(name, &[], || series::temperature_bins(&[], 0.0, 1.0, &mut none));
-    run(name, &[], || series::temperature_bins(&[1.0], 0.0, 1.0, &mut none));
-    run(name, &[], || series::degree_days_from_bins(&[], &[], 15.0, DegreeDayKind::Heating));
-    run(name, &[], || series::degree_days_from_bins(&[1.0, 2.0], &[1.0], 15.0, DegreeDayKind::Heating));
+    run(name, &[], || {
+        degree_day_sum(&[], 15.0, DegreeDayKind::Heating, DailyMethod::Mean)
+    });
+    run(name, &[], || {
+        series::temperature_bins(&[], 0.0, 1.0, &mut none)
+    });
+    run(name, &[], || {
+        series::temperature_bins(&[1.0], 0.0, 1.0, &mut none)
+    });
+    run(name, &[], || {
+        series::degree_days_from_bins(&[], &[], 15.0, DegreeDayKind::Heating)
+    });
+    run(name, &[], || {
+        series::degree_days_from_bins(&[1.0, 2.0], &[1.0], 15.0, DegreeDayKind::Heating)
+    });
     run(name, &[], || series::bin_energy(&[], &[], 1.0, 15.0, 0.9));
-    run(name, &[], || series::bin_energy(&[1.0, 2.0], &[1.0], 1.0, 15.0, 0.9));
+    run(name, &[], || {
+        series::bin_energy(&[1.0, 2.0], &[1.0], 1.0, 15.0, 0.9)
+    });
 }
