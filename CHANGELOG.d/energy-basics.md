@@ -1,0 +1,1 @@
+- Repository: one check tool for files, versions, links, workflows and words (`tools/check_basics.py`); a parts list (SBOM) and a build proof for the crate file and the C archives; a pkg-config file for the C archives; a probe of the GIL state on import.
