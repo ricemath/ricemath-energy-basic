@@ -174,8 +174,8 @@ fn infiltration_and_power_law() {
 fn fits_and_series() {
     sweeps! {
         power_law_fit(a = 2.0, b = 4.0, c = 8.0, d = 0.1, e = 0.2, f = 0.4) => power_law_fit(&[a, b, c], &[d, e, f]);
-        degree_day_regression(a = 2.0, b = 8.0, c = 14.0, d = 20.0, e = 15.0) => {
-            KINDS.iter().map(|k| fit::degree_day_regression(&[a, b, 14.0, 5.0], &[d, 12.0, 4.0, 16.0], e, *k)).collect::<Result<Vec<_>, _>>()
+        degree_day_regression(a = 2.0, b = 8.0, c = 20.0, d = 12.0, e = 10.0) => {
+            KINDS.iter().map(|k| fit::degree_day_regression(&[a, b, 14.0, 18.0], &[c, d, 3.0, 6.0], e, *k)).collect::<Result<Vec<_>, _>>()
         };
         variable_base_fit(a = 2.0, b = 8.0, c = 20.0, d = 12.0, e = 10.0, f = 18.0) => {
             KINDS.iter().map(|k| fit::variable_base_fit(&[a, b, 14.0, 5.0, 11.0], &[c, d, 4.0, 16.0, 9.0], *k, e, f, 4)).collect::<Result<Vec<_>, _>>()
@@ -274,7 +274,7 @@ fn iso13790() {
         iso13790_5r1c_demand_cn(a = 50.0, b = 200.0, c = 20.0, d = 80.0, e = 100.0, f = 1.0e7, g = 3600.0, h = 2.0e7, i = 5.0, j = 20.0) => {
             iso13790::iso13790_5r1c_demand_cn(&five_r_one_c([a, b, c, d, e, f]), g, h, &input(i, i, 100.0, 100.0, 0.0), j)
         };
-        iso13790_gain_split(a = 100.0, b = 200.0, c = 0.5, d = 3.0, e = 2.0, f = 1.0, g = 9.0) => {
+        iso13790_gain_split(a = 100.0, b = 200.0, c = 0.5, d = 2.0, e = 3.0, f = 1.0, g = 9.0) => {
             iso13790::iso13790_gain_split(a, b, c, d, e, f, g)
         };
     }
