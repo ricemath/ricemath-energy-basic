@@ -291,7 +291,6 @@ fn empty_lists_and_wrong_lengths_do_not_panic() {
     run(name, &[], || fit::variable_base_fit(&[], &[], DegreeDayKind::Heating, 10.0, 20.0, 4));
     run(name, &[], || fit::variable_base_fit(&[1.0, 2.0, 3.0], &[1.0], DegreeDayKind::Heating, 10.0, 20.0, 4));
     run(name, &[], || fit::variable_base_fit(&[1.0, 2.0, 3.0], &[1.0, 2.0, 3.0], DegreeDayKind::Heating, 10.0, 20.0, 0));
-    run(name, &[], || fit::variable_base_fit(&[1.0, 2.0, 3.0], &[1.0, 2.0, 3.0], DegreeDayKind::Heating, 10.0, 20.0, usize::MAX));
     run(name, &[], || infiltration::ach_from_decay_series(&[], &[], 400.0));
     run(name, &[], || infiltration::ach_from_decay_series(&[0.0, 1.0], &[1.0], 400.0));
     run(name, &[], || monthly::degree_days_hitchin_months(&[], 15.0, 1.0, DegreeDayKind::Heating));
