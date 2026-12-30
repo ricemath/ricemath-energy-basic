@@ -16,6 +16,7 @@ from typing import Any
 Table = dict[str, Any]
 ROOT = Path(__file__).resolve().parent.parent
 BIB = "docs/bibliography"
+NOT_IN_GIT = (f"{BIB}/works.bib", "docs/pages/bibliography.md")
 KINDS = ("published", "textbook", "derived", "definition", "algorithm", "constants", "same-as")
 WORK_KINDS = ("paper", "book", "standard", "report", "dataset", "web", "code")
 READS = ("direct", "via", "none")
@@ -265,7 +266,12 @@ def faults_of(root: Path) -> list[str]:
         return errors
     for rel, text in generated(root, works, funcs, src, gaps).items():
         path = root / rel
-        if not path.exists() or path.read_text(encoding="utf-8") != text:
+        old = path.read_text(encoding="utf-8") if path.exists() else None
+        if rel in NOT_IN_GIT:
+            if old != text:
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_text(text, encoding="utf-8")
+        elif old != text:
             errors.append(
                 f"{rel}: differs from the register; run python3 -I tools/bibliography.py --write"
             )
