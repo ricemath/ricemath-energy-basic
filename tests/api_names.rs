@@ -74,7 +74,10 @@ fn missing(text: &str) -> Vec<String> {
 #[test]
 fn each_function_has_a_pin_and_an_edge_test() {
     for (what, text) in [
-        ("tests/plain_api_unchanged.rs", read("tests/plain_api_unchanged.rs")),
+        (
+            "tests/plain_api_unchanged.rs and its data",
+            read("tests/plain_api_unchanged.rs") + &read("tests/data/plain_api.txt"),
+        ),
         ("tests/edge_inputs.rs", read("tests/edge_inputs.rs")),
     ] {
         let lost = missing(&text);
