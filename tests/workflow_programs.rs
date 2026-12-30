@@ -16,7 +16,13 @@ fn workflows() -> Option<Vec<(String, String)>> {
         let path = entry.expect("entry").path();
         if path.extension().is_some_and(|e| e == "yml") {
             let text = fs::read_to_string(&path).expect("read workflow");
-            out.push((path.file_name().expect("name").to_string_lossy().into_owned(), text));
+            out.push((
+                path.file_name()
+                    .expect("name")
+                    .to_string_lossy()
+                    .into_owned(),
+                text,
+            ));
         }
     }
     out.sort();
@@ -35,7 +41,8 @@ fn jobs(text: &str) -> Vec<(String, String)> {
         if !in_jobs {
             continue;
         }
-        let is_key = line.starts_with("  ") && !line.starts_with("   ") && line.trim_end().ends_with(':');
+        let is_key =
+            line.starts_with("  ") && !line.starts_with("   ") && line.trim_end().ends_with(':');
         if is_key {
             out.push((line.trim().trim_end_matches(':').to_string(), String::new()));
         } else if let Some(last) = out.last_mut() {
@@ -68,7 +75,9 @@ fn lib_names(text: &str) -> Vec<String> {
             && (i == 0 || !(b[i - 1].is_ascii_alphanumeric() || b[i - 1] == b'_'))
         {
             let mut j = i + 4;
-            while j < b.len() && (b[j].is_ascii_uppercase() || b[j].is_ascii_digit() || b[j] == b'_') {
+            while j < b.len()
+                && (b[j].is_ascii_uppercase() || b[j].is_ascii_digit() || b[j] == b'_')
+            {
                 j += 1;
             }
             out.push(text[i..j].to_string());
@@ -94,10 +103,12 @@ fn undefined_lib_names(text: &str) -> Vec<String> {
 fn job_faults(job: &str) -> Vec<String> {
     let mut faults = Vec::new();
     let lines = code_lines(job);
-    let uses = |w: &str| lines.iter().any(|l| !l.starts_with("- uses:") && has_word(l, w));
-    let installs = |w: &str, pat: &str| {
-        lines.iter().any(|l| has_word(l, w) && (l.contains(pat)))
+    let uses = |w: &str| {
+        lines
+            .iter()
+            .any(|l| !l.starts_with("- uses:") && has_word(l, w))
     };
+    let installs = |w: &str, pat: &str| lines.iter().any(|l| has_word(l, w) && (l.contains(pat)));
     if uses("javac") || uses("java") || uses("mvn") {
         if !job.contains("actions/setup-java@") {
             faults.push("javac, java or mvn without the setup-java step".to_string());
@@ -110,7 +121,9 @@ fn job_faults(job: &str) -> Vec<String> {
         faults.push("pytest without a pip install of it".to_string());
     }
     if lines.iter().any(|l| has_word(l, "cpanm")) {
-        let apt = lines.iter().any(|l| l.contains("install") && has_word(l, "cpanminus"));
+        let apt = lines
+            .iter()
+            .any(|l| l.contains("install") && has_word(l, "cpanminus"));
         if !apt {
             faults.push("cpanm is not installed in the job".to_string());
         }
@@ -146,7 +159,9 @@ fn every_job_installs_its_programs() {
 
 #[test]
 fn an_undefined_lib_name_is_named() {
-    let bad = undefined_lib_names("env:\n  LIB_A: x\njobs:\n  j:\n    run: echo \"$LIB_A $LIB_MISSING\"\n");
+    let bad = undefined_lib_names(
+        "env:\n  LIB_A: x\njobs:\n  j:\n    run: echo \"$LIB_A $LIB_MISSING\"\n",
+    );
     assert_eq!(bad, vec!["LIB_MISSING".to_string()]);
 }
 
