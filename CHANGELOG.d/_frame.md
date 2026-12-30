@@ -4,6 +4,7 @@ Each release below is in a package registry. The date is the day of the release.
 
 ## Unreleased
 
+<!-- parts -->
 - Pages: Kotlin, PHP, Swift and Visual Basic have their own pages (package in preparation), and the Languages line links to them.
 - C library: the shared library names itself by its short name (SONAME on Linux, install name `@rpath/...` on macOS), so a program linked with it starts on another machine and does not look for the build folder. The release workflow checks the name and runs the staged library from a new folder.
 - CI: the native and Alpine jobs of `release-ci.yml` run all tests of the C package (`cargo test -p` with no `--test` list), so the tests added after the old list (`whole_task`, `measured`, `uncertain_header`, `page_examples`, `c_release_workflow`, `release_ci_unpacked`) now run there. The emulated job runs the crate package only; the exception list in the workflow is empty. `tests/release_ci_capi_jobs.rs` fails for a test file of `capi/tests/` that is in neither place. The CI runs were not started here (offline).

@@ -11,6 +11,7 @@ Sources an agent may read for this repository. Add a row here first, after a lic
 | P. Michalak, Energies 15(11):4175 (2022), https://doi.org/10.3390/en15114175 , Eqs. 9 to 11 | as published | CC BY 4.0 | text | split of the gains of the room model |
 | NIST Technical Note 1297, Eq. (A-3) | as published | US government publication | text | uncertain forms (`_u`, `_propagate`) |
 | The papers and method descriptions in `spec/*.yaml` | as published | papers, guides, handbooks, standards (cite, no text or table copied) | text | the sources of the methods; not read for the seed (`read: none`) |
+<!-- parts -->
 
 The Rust code is written new from the mathematics of the methods: the closed form of the
 integral of a daily sine, the exact solution of a linear ODE with constant inputs, the matrix
