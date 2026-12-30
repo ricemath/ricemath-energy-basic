@@ -121,8 +121,16 @@ class Sample(unittest.TestCase):
 
     def test_written_file_must_match(self) -> None:
         """Test written file must match."""
+        self.put("src/lib.rs", SRC)
+        assert "src/lib.rs: differs" in self.faults()
+
+    def test_check_writes_the_files_not_in_git(self) -> None:
+        """Test check writes works.bib and the page, and does not compare them."""
         self.put("docs/bibliography/works.bib", "hand edit\n")
-        assert "works.bib: differs" in self.faults()
+        (self.root / "docs/pages/bibliography.md").unlink()
+        assert "differs" not in self.faults()
+        assert "hand edit" not in (self.root / "docs/bibliography/works.bib").read_text()
+        assert (self.root / "docs/pages/bibliography.md").is_file()
 
     def test_spec_read_may_not_exceed_register(self) -> None:
         """Test spec read may not exceed register."""
