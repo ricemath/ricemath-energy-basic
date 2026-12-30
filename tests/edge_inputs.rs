@@ -144,11 +144,11 @@ fn infiltration_and_power_law() {
         sherman_grimsrud_flow(a = 0.05, b = 10.0, c = 3.0, d = 0.0001, e = 0.0001) => sherman_grimsrud_flow(a, b, c, d, e);
         enhanced_flow(a = 0.02, b = 0.65, c = 10.0, d = 3.0, e = 0.0001, f = 0.0001, g = 1.0) => enhanced_flow(a, b, c, d, e, f, g);
         air_changes_per_hour(a = 0.05, b = 300.0) => air_changes_per_hour(a, b);
-        ach_from_decay(a = 1000.0, b = 800.0, c = 400.0, d = 1.0) => ach_from_decay(a, b, c, d);
+        ach_from_decay(a = 1000.0, b = 800.0, c = 400.0, d = 1.0) => infiltration::ach_from_decay(a, b, c, d);
         ach_from_decay_series(a = 0.0, b = 1.0, c = 1000.0, d = 800.0, e = 400.0) => {
             infiltration::ach_from_decay_series(&[a, b, 2.0], &[c, d, 650.0], e)
         };
-        ach_from_constant_injection(a = 1.0, b = 1000.0, c = 400.0, d = 300.0) => ach_from_constant_injection(a, b, c, d);
+        ach_from_constant_injection(a = 1.0, b = 1000.0, c = 400.0, d = 300.0) => infiltration::ach_from_constant_injection(a, b, c, d);
         stack_pressure(a = 1.2, b = 9.81, c = 5.0, d = 293.0, e = 273.0) => stack_pressure(a, b, c, d, e);
         wind_pressure(a = 1.2, b = 0.6, c = 5.0) => wind_pressure(a, b, c);
         wind_speed_power_law(a = 5.0, b = 10.0, c = 20.0, d = 0.25) => power_law::wind_speed_power_law(a, b, c, d);
@@ -283,7 +283,7 @@ fn iso13790() {
 #[test]
 fn empty_lists_and_wrong_lengths_do_not_panic() {
     let name = "lists";
-    run(name, &[], || power_law_fit(&[], &[]));
+    run(name, &[], || power_law_fit::<f64>(&[], &[]));
     run(name, &[], || power_law_fit(&[1.0, 2.0], &[1.0]));
     run(name, &[], || power_law_fit(&[1.0], &[1.0, 2.0]));
     run(name, &[], || fit::degree_day_regression(&[], &[], 15.0, DegreeDayKind::Heating));
