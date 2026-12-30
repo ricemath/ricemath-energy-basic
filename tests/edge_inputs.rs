@@ -327,6 +327,11 @@ fn empty_lists_and_wrong_lengths_do_not_panic() {
     run(name, &[], || {
         power_law::neutral_level(&[], 1.2, 9.81, 293.0, 273.0)
     });
+}
+
+#[test]
+fn wrong_lengths_in_flows_and_one_node_do_not_panic() {
+    let name = "lists";
     let mut none: [f64; 0] = [];
     run(name, &[], || {
         power_law::stack_flows(&[], 1.2, 9.81, 293.0, 273.0, &mut none)
@@ -365,6 +370,12 @@ fn empty_lists_and_wrong_lengths_do_not_panic() {
     run(name, &[], || {
         rc1::rc1_heat_for_setpoints(0.01, 1.0e7, 3600.0, 18.0, &[1.0, 2.0], &[1.0], &mut one)
     });
+}
+
+#[test]
+fn wrong_lengths_in_two_node_and_series_do_not_panic() {
+    let name = "lists";
+    let mut none: [f64; 0] = [];
     let mut no_pairs: [[f64; 2]; 0] = [];
     let mut one_pair = [[0.0; 2]];
     let pair = two_node([1.0e6, 1.0e7, 100.0, 500.0, 20.0]);
