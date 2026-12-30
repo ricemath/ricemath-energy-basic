@@ -96,18 +96,22 @@ fn air_changes_scale_with_the_flow() {
 }
 
 #[test]
-fn gain_split_keeps_the_total() {
+fn gain_split_keeps_the_total_less_the_part_that_goes_to_no_node() {
     law(7, [(0.0, 500.0), (0.0, 500.0), (0.0, 1.0), (0.1, 3.0), (3.0, 8.0), (0.0, 2.0), (1.0, 9.0)], |[i, s, f, a_m, a_t, h_w, h_s]| {
         let split = iso13790::iso13790_gain_split(i, s, f, a_m, a_t, h_w, h_s).unwrap();
-        near("total", split.iter().sum::<f64>(), i + s, 1e-12, i + s);
+        // The documented part `h_w / (h_surface * a_t)` of the rest goes to no node.
+        let lost = h_w / (h_s * a_t) * ((1.0 - f) * i + s);
+        near("total", split.iter().sum::<f64>(), i + s - lost, 1e-12, i + s);
     });
 }
 
 #[test]
-fn monthly_degree_days_scale_with_the_days() {
+fn monthly_degree_days_scale_with_the_temperature_unit() {
     law(8, [(-5.0, 10.0), (0.5, 5.0), (12.0, 20.0), (15.0, 31.0), (1.5, 4.0)], |[mean, sigma, base, days, k]| {
+        // A change of the temperature unit scales the three temperatures and the result alike.
         let one = hdd_monthly_erbs(mean, sigma, base, days).unwrap();
-        close("days", hdd_monthly_erbs(mean, sigma, base, k * days).unwrap(), k * one, 1e-12);
+        let scaled = hdd_monthly_erbs(k * mean, k * sigma, k * base, days).unwrap();
+        close("unit", scaled, k * one, 1e-12);
         let up = hdd_monthly_erbs(mean, sigma, base + 1.0, days).unwrap();
         assert!(one <= up + 1e-12, "order: {one} > {up}");
     });
