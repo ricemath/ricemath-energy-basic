@@ -14,7 +14,7 @@ fn gate_scope_self_test_passes() {
         return;
     }
     let python = Command::new("python3").arg("--version").output();
-    if python.map(|out| !out.status.success()).unwrap_or(true) {
+    if python.map_or(true, |out| !out.status.success()) {
         println!("gate_scope self-test skipped: python3 is not installed");
         return;
     }
