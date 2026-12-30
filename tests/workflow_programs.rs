@@ -1,5 +1,5 @@
 //! Given the workflow files, when they are read, then each `$LIB_` name that is used is defined,
-//! each job with `cpanm` or `pytest` installs it earlier (`cpanm` with PERL5LIB in GITHUB_ENV),
+//! each job with `cpanm` or `pytest` installs it earlier (`cpanm` with `PERL5LIB` in `GITHUB_ENV`),
 //! and each job with `javac`, `java` or `mvn` has the setup-java step.
 //! The folder `.github/workflows` is absent from the unpacked crate: then the test passes.
 use std::fs;
