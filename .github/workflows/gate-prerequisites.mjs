@@ -301,7 +301,7 @@ function releaseWorkflowAsserts(workflow) {
   assert.match(publish, /^    needs: check$/m);
   assert.match(publish, /^    if: startsWith\(github\.ref, 'refs\/tags\/v'\)$/m);
   assert.match(publish, /^    environment: crates-io$/m);
-  assert.match(publish, /^    permissions:\n      contents: read\n      id-token: write\n    steps:$/m);
+  assert.match(publish, /^    permissions:\n      contents: read\n      id-token: write\n      attestations: write\n    steps:$/m);
   assert.match(publish, /run: cargo publish --locked\n        if: steps\.exists\.outputs\.found == 'false'\n        env:\n          CARGO_REGISTRY_TOKEN: \$\{\{ steps\.auth\.outputs\.token \}\}\n?$/);
   return { check, publish };
 }
