@@ -3,6 +3,7 @@
 Run it in a fresh process: `python gil_probe.py`. The import must not turn the lock on.
 """
 
+import importlib
 import json
 import sys
 
@@ -23,7 +24,7 @@ def agree(pair: tuple[bool, bool], build: str) -> bool:
 def main() -> None:
     """Read the state, import the package, read the state again, print both."""
     before = enabled()
-    import pyrmathenergybasic  # noqa: F401, PLC0415
+    importlib.import_module("pyrmathenergybasic")
 
     print(json.dumps([before, enabled()]))
 

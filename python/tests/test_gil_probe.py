@@ -14,9 +14,8 @@ BUILD = "free" if sysconfig.get_config_var("Py_GIL_DISABLED") else "locked"
 
 def test_import_keeps_the_gil_state() -> None:
     """Given a fresh process, when the package is imported, then the GIL state is right."""
-    done = subprocess.run(  # noqa: S603
-        [sys.executable, str(PROBE)], capture_output=True, text=True, check=True
-    )
+    command = [sys.executable, str(PROBE)]
+    done = subprocess.run(command, capture_output=True, text=True, check=True)
     before, after = json.loads(done.stdout)
     assert agree((before, after), BUILD)
 
