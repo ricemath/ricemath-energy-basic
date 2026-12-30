@@ -1,6 +1,14 @@
 //! The plain calls stay as they are: a pinned list of public Rust signatures, of the functions
 //! of the C header, and of the result bits (f64 and f32) of the scalar functions at normal points.
 //!
+//! not here: version: gives a text, no result bits to pin
+//! not here: error_kind: C-header helper for the error code, no number result
+//! not here: error_kind_name: C-header helper that gives a text
+//! not here: note_text: C-header helper that gives a text
+//! not here: batch_kernel: names the kernel of the batch functions, no number result
+//! The whole-task functions `heating_energy_year` and `heating_energy_from_degree_days` are pinned by
+//! their replayed fixtures in `tests/whole_task.rs`.
+//!
 //! The data is `tests/data/plain_api.txt`. The test reads it and never writes it. A pinned line
 //! that is missing or changed fails the test and names the function. A new function is allowed.
 //! To write the data again after a change that the owner approved, run from the repository root:

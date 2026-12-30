@@ -76,7 +76,9 @@ fn each_function_has_a_pin_and_an_edge_test() {
     for (what, text) in [
         (
             "tests/plain_api_unchanged.rs and its data",
-            read("tests/plain_api_unchanged.rs") + &read("tests/data/plain_api.txt"),
+            read("tests/plain_api_unchanged.rs")
+                + &read("tests/data/plain_api.txt")
+                + &read("tests/whole_task.rs"),
         ),
         ("tests/edge_inputs.rs", read("tests/edge_inputs.rs")),
     ] {
