@@ -40,3 +40,30 @@ assert not same(dict(a=1.), dict(b=1.))
 assert not any(name.endswith('_f32') for name in public(p))
 `));
 });
+
+test('Given the catalogue, when its metadata is read, then forms and question groups are complete', () => {
+  good(run('-c', `
+import inspect, json
+from pathlib import Path
+import pyrmathenergybasic as p
+from tools.check_assistant import public
+text = Path('docs/assistant/functions.json').read_text()
+data = json.loads(text)
+entries = data['functions']
+assert data['library'] == 'pyrmathenergybasic'
+assert [e['function'] for e in entries] == sorted(public(p))
+assert len({g['id'] for g in data['groups']}) == len(data['groups'])
+questions = [line.split('\\t') for line in Path('docs/assistant/questions.tsv').read_text().splitlines()]
+assert {name for question, name in questions} == set(public(p))
+assert {e['group'] for e in entries} == {g['id'] for g in data['groups']}
+for entry in entries:
+    name = entry['function']
+    assert entry['forms'] == [name + suffix for suffix in ('_f32', '_u', '_propagate', '_exact') if hasattr(p, name + suffix)]
+    assert all(isinstance(alias, str) and alias for alias in entry['other_names'])
+    assert any(alias.startswith('ENERGYBASIC.') for alias in entry['other_names'])
+    assert entry['source']
+    assert entry['notice'] in Path('README.md').read_text()
+    assert all(part['unit'] and part['meaning'] for part in entry['inputs'] + entry['outputs'])
+    assert set(entry['example']['arguments']) == set(inspect.signature(getattr(p, name)).parameters)
+`));
+});
