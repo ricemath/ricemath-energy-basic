@@ -1,4 +1,5 @@
 --  Whole-building heating from balance and monthly calls.
+
 generic
    type Real is digits <>;
 package Ricemath_Energy_Basic.Whole_Task with
@@ -9,7 +10,7 @@ is
    type Heating_Year is record
       Base_Temperature  : Real := 0.0;
       Degree_Days       : Months := [others => 0.0];
-      Degree_Days_Year   : Real := 0.0;
+      Degree_Days_Year  : Real := 0.0;
       Energy_Kwh_Months : Months := [others => 0.0];
       Energy_Kwh_Year   : Real := 0.0;
       Heat_Kwh_Year     : Real := 0.0;
@@ -33,8 +34,9 @@ is
    --  nonnegative, Ua and Efficiency positive, in this order.
    --  No_Value on overflow. Output values are zero on error.
    function Heating_Energy_Year
-     (Mean_Temperatures, Daily_Sigmas : Months; Leap_Year : Boolean;
-      T_Set, Gains, Ua, Efficiency : Real) return Year_Result;
+     (Mean_Temperatures, Daily_Sigmas : Months;
+      Leap_Year                       : Boolean;
+      T_Set, Gains, Ua, Efficiency    : Real) return Year_Result;
 
    --  Degree days in K d, Ua in W/K, both nonnegative; efficiency positive.
    --  Checks Ua, Degree_Days_Year, then Efficiency. Returns heat and

@@ -1,29 +1,28 @@
 with Ricemath_Energy_Basic.Generic_Balance;
 with Ricemath_Energy_Basic.Generic_Monthly;
 
-package body Ricemath_Energy_Basic.Whole_Task with
-    SPARK_Mode => Off  --  Float arithmetic is outside SPARK.
+package body Ricemath_Energy_Basic.Whole_Task
+  with SPARK_Mode => Off  --  Float arithmetic is outside SPARK.
 is
    package B is new Generic_Balance (Real);
    package M is new Generic_Monthly (Real);
    package H is new Generic_Float_Helpers (Real);
 
-   Days : constant Months :=
-     [31.0, 28.0, 31.0, 30.0, 31.0, 30.0,
-      31.0, 31.0, 30.0, 31.0, 30.0, 31.0];
-   Means_Name : aliased constant String := "mean_temperatures";
-   Sigmas_Name : aliased constant String := "daily_sigmas";
-   Gains_Name : aliased constant String := "gains";
-   Ua_Name : aliased constant String := "ua";
-   Efficiency_Name : aliased constant String := "efficiency";
-   Degree_Days_Name : aliased constant String := "degree_days_year";
-   Positive_Reason : aliased constant String :=
+   Days               : constant Months :=
+     [31.0, 28.0, 31.0, 30.0, 31.0, 30.0, 31.0, 31.0, 30.0, 31.0, 30.0, 31.0];
+   Means_Name         : aliased constant String := "mean_temperatures";
+   Sigmas_Name        : aliased constant String := "daily_sigmas";
+   Gains_Name         : aliased constant String := "gains";
+   Ua_Name            : aliased constant String := "ua";
+   Efficiency_Name    : aliased constant String := "efficiency";
+   Degree_Days_Name   : aliased constant String := "degree_days_year";
+   Positive_Reason    : aliased constant String :=
      "must be finite and greater than 0";
    Nonnegative_Reason : aliased constant String :=
      "must be finite and at least 0";
-   Power_Reason : aliased constant String := "mean power is not finite";
+   Power_Reason       : aliased constant String := "mean power is not finite";
    type Reasons is array (1 .. 12) of Text;
-   Finite_Reasons : constant Reasons :=
+   Finite_Reasons     : constant Reasons :=
      [new String'("month 1 must be finite"),
       new String'("month 2 must be finite"),
       new String'("month 3 must be finite"),
@@ -36,7 +35,7 @@ is
       new String'("month 10 must be finite"),
       new String'("month 11 must be finite"),
       new String'("month 12 must be finite")];
-   Positive_Reasons : constant Reasons :=
+   Positive_Reasons   : constant Reasons :=
      [new String'("month 1 must be finite and greater than 0"),
       new String'("month 2 must be finite and greater than 0"),
       new String'("month 3 must be finite and greater than 0"),
@@ -63,7 +62,7 @@ is
    function Heating_Energy_From_Degree_Days
      (Degree_Days_Year, Ua, Efficiency : Real) return Energy_Result
    is
-      Heat : constant B.Result :=
+      Heat   : constant B.Result :=
         B.Degree_Day_Energy (Ua, Degree_Days_Year, 1.0);
       Energy : B.Result;
    begin
@@ -78,30 +77,34 @@ is
    end Heating_Energy_From_Degree_Days;
 
    function Heating_Energy_Year
-     (Mean_Temperatures, Daily_Sigmas : Months; Leap_Year : Boolean;
-      T_Set, Gains, Ua, Efficiency : Real) return Year_Result
+     (Mean_Temperatures, Daily_Sigmas : Months;
+      Leap_Year                       : Boolean;
+      T_Set, Gains, Ua, Efficiency    : Real) return Year_Result
    is
-      Y : Heating_Year;
-      E : Error := (Kind => Ok);
-      Base : B.Result;
-      Dd : M.Result;
+      Y      : Heating_Year;
+      E      : Error := (Kind => Ok);
+      Base   : B.Result;
+      Dd     : M.Result;
       Energy : B.Result;
       Totals : Energy_Result;
-      Count : Real := 0.0;
-      D : Real;
+      Count  : Real := 0.0;
+      D      : Real;
    begin
       for I in Months'Range loop
          if not H.Is_Finite (Mean_Temperatures (I)) then
-            return (Value => <>, Error =>
-              (Invalid_Input, Means_Name'Access, Finite_Reasons (I)));
+            return
+              (Value => <>,
+               Error =>
+                 (Invalid_Input, Means_Name'Access, Finite_Reasons (I)));
          end if;
       end loop;
       for I in Months'Range loop
-         if not H.Is_Finite (Daily_Sigmas (I))
-           or else Daily_Sigmas (I) <= 0.0
+         if not H.Is_Finite (Daily_Sigmas (I)) or else Daily_Sigmas (I) <= 0.0
          then
-            return (Value => <>, Error =>
-              (Invalid_Input, Sigmas_Name'Access, Positive_Reasons (I)));
+            return
+              (Value => <>,
+               Error =>
+                 (Invalid_Input, Sigmas_Name'Access, Positive_Reasons (I)));
          end if;
       end loop;
       --  Balance_Point validates T_Set before the remaining scalar inputs.
@@ -126,8 +129,9 @@ is
       for I in Months'Range loop
          D := (if Leap_Year and I = 2 then 29.0 else Days (I));
          Count := Count + D;
-         Dd := M.Hdd_Monthly_Erbs
-           (Mean_Temperatures (I), Daily_Sigmas (I), Base.Value, D);
+         Dd :=
+           M.Hdd_Monthly_Erbs
+             (Mean_Temperatures (I), Daily_Sigmas (I), Base.Value, D);
          if Dd.Error.Kind /= Ok then
             return (Value => <>, Error => Dd.Error);
          end if;
@@ -144,8 +148,8 @@ is
       if Energy.Error.Kind /= Ok then
          return (Value => <>, Error => Energy.Error);
       end if;
-      Totals := Heating_Energy_From_Degree_Days
-        (Y.Degree_Days_Year, Ua, Efficiency);
+      Totals :=
+        Heating_Energy_From_Degree_Days (Y.Degree_Days_Year, Ua, Efficiency);
       if Totals.Error.Kind /= Ok then
          return (Value => <>, Error => Totals.Error);
       end if;
@@ -153,8 +157,7 @@ is
       Y.Heat_Kwh_Year := Totals.Heat_Kwh;
       Y.Mean_Power_W := Y.Heat_Kwh_Year * 1000.0 / (Count * 24.0);
       if not H.Is_Finite (Y.Mean_Power_W) then
-         return (Value => <>, Error =>
-           (No_Value, Power_Reason'Access));
+         return (Value => <>, Error => (No_Value, Power_Reason'Access));
       end if;
       return (Y, (Kind => Ok));
    end Heating_Energy_Year;
