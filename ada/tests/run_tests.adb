@@ -13,6 +13,7 @@ with Infil_Monthly_Tests;
 with Power_Law_Tests;
 with Neutral_Level_Tests;
 with Rc_Tests;
+with Heating_Tests;
 with Sine_Series_Tests;
 with Uncertain_Tests;
 with Ada.Strings.Fixed;
@@ -235,6 +236,7 @@ procedure Run_Tests is
    procedure Test_Rc (F : in out Fixture) is
       pragma Unreferenced (F);
    begin
+      Heating_Tests.Replay;
       Rc_Tests.Replay;
       Rc_Tests.Properties;
    end Test_Rc;
