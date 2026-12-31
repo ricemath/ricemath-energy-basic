@@ -2,3 +2,4 @@ Continue the existing lint-script implementation at the assigned head.
 Inspect project instructions and retained lint and gate regression failures.
 Correct only task-scoped sources and checks; preserve existing lint strength.
 Run focused regression tests, all-language lint, and packaged test checks; leave the whole gate to the factory.
+Focused Node checks passed (98 tests); retained Excel command and six skip guards verified. Corrected the reviewed perltidy spacing in perl/t/21-dist.t; all-language lint is running.
