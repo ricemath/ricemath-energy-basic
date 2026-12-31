@@ -37,7 +37,7 @@ def functions() -> list[dict]:
     for match in DIRECT.finditer(lib):
         _, _, module, name, args = match.groups()
         row = rows.get(name)
-        if row is None or row[5] == "-" or row[6] == "-":
+        if row is None or "-" in (row[5], row[6]):
             continue
         params = [a.split(":")[0].strip() for a in args.split(",")]
         found.append({"name": name, "module": module, "params": params, "kind": row[5]})
