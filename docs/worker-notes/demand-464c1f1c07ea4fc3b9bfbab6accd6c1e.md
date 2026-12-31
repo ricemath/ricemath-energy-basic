@@ -5,3 +5,4 @@ Added a regression for aggregate missing-tool reports; it fails on the original 
 Implemented aggregate preflight, enabled repository-test enforcement before Rust tests, and changed language-script missing commands to errors. Updating isolated tests for the new diagnostics next.
 The prerequisite suite is running with isolated command stubs. The gate now checks Ada tooling, maturin executable, language compilers and modules up front; optional maturin/build Python modules remain optional.
 Added isolated missing-tool tests for each called language gate and QEMU alternatives. Running the prerequisite and lint selection suites; checking formatting and Rust gate-scope enforcement next.
+165 focused Node tests passed. The packed-crate test is building in a temporary folder; lint and gate-scope self-tests are in progress. No full gate was run.

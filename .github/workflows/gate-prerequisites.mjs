@@ -48,13 +48,13 @@ function fixture({
     } else if (name === 'Rscript' && missingModule === 'testthat') {
       body = 'exit 1';
     } else if (name === 'python3' && ['pytest', 'pip', 'venv'].includes(missingModule)) {
-      body = `case \"$*\" in *'import ${missingModule}'*) exit 1;; esac`;
+      body = `case "$*" in *'import ${missingModule}'*) exit 1;; esac`;
     } else if (name === 'gprls' && missingModule === 'AUnit') {
       body = 'exit 1';
     } else if (name === 'php' && missingModule === 'PHP ffi') {
       body = 'exit 1';
     } else if (name === 'dirname') {
-      body = 'exec /usr/bin/dirname \"$@\"';
+      body = 'exec /usr/bin/dirname "$@"';
     }
     const path = join(bin, name);
     writeFileSync(path, `#!/bin/bash\n${body}\n`);
