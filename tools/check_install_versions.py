@@ -57,7 +57,10 @@ def main() -> int:
         assert violations("page", "The package is not on NuGet yet") == [
             "page:1: registry absence claim"
         ]
-        assert violations("page", "The package is not in Maven Central")
+        for registry in (
+            "NuGet", "Maven Central", "npm", "CPAN", "PyPI", "crates.io"
+        ):
+            assert violations("page", f"The package is not in {registry}")
         assert not violations("page", "Install with dotnet add package Demo")
         assert violations("page", "The package is not on a package index")
         return 0
