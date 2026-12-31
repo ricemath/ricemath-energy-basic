@@ -72,4 +72,11 @@ mod tests {
         let big = degree_day_regression_ratio(&[9_007_199_254_740_993_i64, 10_i64, 20_i64], &[23_i64, 13_i64, 3_i64], 15_i64, DegreeDayKind::Heating, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("t_mean")));
     }
+
+    #[test]
+    fn variable_base_fit_forms() {
+        assert_eq!(variable_base_fit_ratio(&[5_i64, 10_i64, 20_i64], &[23_i64, 13_i64, 3_i64], DegreeDayKind::Heating, 12_i64, 18_i64, 6, &mut [0.0; 64]), super::super::variable_base_fit(&[5.0, 10.0, 20.0], &[23.0, 13.0, 3.0], DegreeDayKind::Heating, 12.0, 18.0, 6));
+        let big = variable_base_fit_ratio(&[9_007_199_254_740_993_i64, 10_i64, 20_i64], &[23_i64, 13_i64, 3_i64], DegreeDayKind::Heating, 12_i64, 18_i64, 6, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("t_mean")));
+    }
 }

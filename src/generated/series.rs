@@ -115,6 +115,21 @@ mod tests {
     }
 
     #[test]
+    fn degree_day_sum_forms() {
+        assert_eq!(degree_day_sum_ratio(&[[4.0, 16.0], [5.0, 15.0]], 18_i64, DegreeDayKind::Heating, DailyMethod::Mean), super::super::degree_day_sum(&[[4.0, 16.0], [5.0, 15.0]], 18.0, DegreeDayKind::Heating, DailyMethod::Mean));
+        let big = degree_day_sum_ratio(&[[4.0, 16.0], [5.0, 15.0]], 9_007_199_254_740_993_i64, DegreeDayKind::Heating, DailyMethod::Mean);
+        assert_eq!(big.err(), Some(number::refused("base")));
+    }
+
+    #[test]
+    fn temperature_bins_forms() {
+        let (mut hours_f64, mut hours_f32) = ([0.0; 3], [0.0; 3]);
+        assert_eq!(temperature_bins_ratio(&[10_i64, 15_i64, 20_i64], 0_i64, 10_i64, &mut hours_f64, &mut [0.0; 64]), super::super::temperature_bins(&[10.0, 15.0, 20.0], 0.0, 10.0, &mut hours_f64));
+        let big = temperature_bins_ratio(&[9_007_199_254_740_993_i64, 15_i64, 20_i64], 0_i64, 10_i64, &mut hours_f64, &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("temps")));
+    }
+
+    #[test]
     fn degree_days_from_bins_forms() {
         assert_eq!(degree_days_from_bins_ratio(&[10_i64], &[24_i64], 18_i64, DegreeDayKind::Heating, &mut [0.0; 64]), super::super::degree_days_from_bins(&[10.0], &[24.0], 18.0, DegreeDayKind::Heating));
         let big = degree_days_from_bins_ratio(&[9_007_199_254_740_993_i64], &[24_i64], 18_i64, DegreeDayKind::Heating, &mut [0.0; 64]);

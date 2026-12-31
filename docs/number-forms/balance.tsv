@@ -1,4 +1,4 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-balance_point	yes	native	yes	rounded	yes		21.0_f64, 600.0, 200.0	
-degree_day_energy	yes	native	yes	rounded	yes		200.0_f64, 2000.0, 0.8	
-ua_from_energy	yes	native	yes	rounded	yes		12.0e6_f64, 2000.0, 0.8	
+balance_point	yes	native	yes	exact	yes	t_set - gains / ua	21.0_f64, 600.0, 200.0	
+degree_day_energy	yes	native	yes	exact	yes	24 * ua * degree_days / efficiency	200.0_f64, 2000.0, 0.8	
+ua_from_energy	yes	native	yes	exact	yes	energy * efficiency / (24 * degree_days)	12.0e6_f64, 2000.0, 0.8	

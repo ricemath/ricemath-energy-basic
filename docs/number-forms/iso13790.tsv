@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-iso13790_5r1c_step_cn	yes	native	-	rounded	yes		?	?
-iso13790_5r1c_step_exact	yes	native	-	rounded	yes		?	?
-iso13790_5r1c_demand_cn	yes	native	-	rounded	yes		?	?
+iso13790_5r1c_step_cn	yes	native	-	rounded	yes		&FiveRoneC { h_ve: 10.0, h_is: 20.0, h_w: 5.0, h_ms: 30.0, h_em: 10.0, c_m: 10000.0 }, 60.0, 20.0, &FiveRoneCInput { t_sup: 0.0, t_ext: 0.0, phi_air: 100.0, phi_surface: 0.0, phi_mass: 0.0 }	uncertain: to do
+iso13790_5r1c_step_exact	yes	native	-	rounded	yes		&FiveRoneC { h_ve: 10.0, h_is: 20.0, h_w: 5.0, h_ms: 30.0, h_em: 10.0, c_m: 10000.0 }, 60.0, 20.0, &FiveRoneCInput { t_sup: 0.0, t_ext: 0.0, phi_air: 100.0, phi_surface: 0.0, phi_mass: 0.0 }	uncertain: to do
+iso13790_5r1c_demand_cn	yes	native	-	rounded	yes		&FiveRoneC { h_ve: 10.0, h_is: 20.0, h_w: 5.0, h_ms: 30.0, h_em: 10.0, c_m: 10000.0 }, 60.0, 20.0, &FiveRoneCInput { t_sup: 0.0, t_ext: 0.0, phi_air: 100.0, phi_surface: 0.0, phi_mass: 0.0 }, 21.0	uncertain: to do
 iso13790_gain_split	yes	native	yes	rounded	yes		100.0_f64, 0.0, 0.5, 1.0, 4.0, 0.0, 8.0	

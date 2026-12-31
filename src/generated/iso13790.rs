@@ -65,6 +65,27 @@ mod tests {
     use super::*;
 
     #[test]
+    fn iso13790_5r1c_step_cn_forms() {
+        assert_eq!(iso13790_5r1c_step_cn_ratio(&FiveRoneC { h_ve: 10.0, h_is: 20.0, h_w: 5.0, h_ms: 30.0, h_em: 10.0, c_m: 10000.0 }, 60_i64, 20_i64, &FiveRoneCInput { t_sup: 0.0, t_ext: 0.0, phi_air: 100.0, phi_surface: 0.0, phi_mass: 0.0 }), super::super::iso13790_5r1c_step_cn(&FiveRoneC { h_ve: 10.0, h_is: 20.0, h_w: 5.0, h_ms: 30.0, h_em: 10.0, c_m: 10000.0 }, 60.0, 20.0, &FiveRoneCInput { t_sup: 0.0, t_ext: 0.0, phi_air: 100.0, phi_surface: 0.0, phi_mass: 0.0 }));
+        let big = iso13790_5r1c_step_cn_ratio(&FiveRoneC { h_ve: 10.0, h_is: 20.0, h_w: 5.0, h_ms: 30.0, h_em: 10.0, c_m: 10000.0 }, 9_007_199_254_740_993_i64, 20_i64, &FiveRoneCInput { t_sup: 0.0, t_ext: 0.0, phi_air: 100.0, phi_surface: 0.0, phi_mass: 0.0 });
+        assert_eq!(big.err(), Some(number::refused("dt")));
+    }
+
+    #[test]
+    fn iso13790_5r1c_step_exact_forms() {
+        assert_eq!(iso13790_5r1c_step_exact_ratio(&FiveRoneC { h_ve: 10.0, h_is: 20.0, h_w: 5.0, h_ms: 30.0, h_em: 10.0, c_m: 10000.0 }, 60_i64, 20_i64, &FiveRoneCInput { t_sup: 0.0, t_ext: 0.0, phi_air: 100.0, phi_surface: 0.0, phi_mass: 0.0 }), super::super::iso13790_5r1c_step_exact(&FiveRoneC { h_ve: 10.0, h_is: 20.0, h_w: 5.0, h_ms: 30.0, h_em: 10.0, c_m: 10000.0 }, 60.0, 20.0, &FiveRoneCInput { t_sup: 0.0, t_ext: 0.0, phi_air: 100.0, phi_surface: 0.0, phi_mass: 0.0 }));
+        let big = iso13790_5r1c_step_exact_ratio(&FiveRoneC { h_ve: 10.0, h_is: 20.0, h_w: 5.0, h_ms: 30.0, h_em: 10.0, c_m: 10000.0 }, 9_007_199_254_740_993_i64, 20_i64, &FiveRoneCInput { t_sup: 0.0, t_ext: 0.0, phi_air: 100.0, phi_surface: 0.0, phi_mass: 0.0 });
+        assert_eq!(big.err(), Some(number::refused("dt")));
+    }
+
+    #[test]
+    fn iso13790_5r1c_demand_cn_forms() {
+        assert_eq!(iso13790_5r1c_demand_cn_ratio(&FiveRoneC { h_ve: 10.0, h_is: 20.0, h_w: 5.0, h_ms: 30.0, h_em: 10.0, c_m: 10000.0 }, 60_i64, 20_i64, &FiveRoneCInput { t_sup: 0.0, t_ext: 0.0, phi_air: 100.0, phi_surface: 0.0, phi_mass: 0.0 }, 21_i64), super::super::iso13790_5r1c_demand_cn(&FiveRoneC { h_ve: 10.0, h_is: 20.0, h_w: 5.0, h_ms: 30.0, h_em: 10.0, c_m: 10000.0 }, 60.0, 20.0, &FiveRoneCInput { t_sup: 0.0, t_ext: 0.0, phi_air: 100.0, phi_surface: 0.0, phi_mass: 0.0 }, 21.0));
+        let big = iso13790_5r1c_demand_cn_ratio(&FiveRoneC { h_ve: 10.0, h_is: 20.0, h_w: 5.0, h_ms: 30.0, h_em: 10.0, c_m: 10000.0 }, 9_007_199_254_740_993_i64, 20_i64, &FiveRoneCInput { t_sup: 0.0, t_ext: 0.0, phi_air: 100.0, phi_surface: 0.0, phi_mass: 0.0 }, 21_i64);
+        assert_eq!(big.err(), Some(number::refused("dt")));
+    }
+
+    #[test]
     fn iso13790_gain_split_forms() {
         assert_eq!(iso13790_gain_split_ratio(100_i64, 0_i64, (1, 2), 1_i64, 4_i64, 0_i64, 8_i64), super::super::iso13790_gain_split(100.0, 0.0, 0.5, 1.0, 4.0, 0.0, 8.0));
         let big = iso13790_gain_split_ratio(9_007_199_254_740_993_i64, 0_i64, (1, 2), 1_i64, 4_i64, 0_i64, 8_i64);

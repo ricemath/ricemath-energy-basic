@@ -57,4 +57,24 @@ pub fn two_node_simulate_ratio(
 mod tests {
     use super::*;
 
+    #[test]
+    fn two_node_steady_forms() {
+        assert_eq!(two_node_steady_ratio(&TwoNode { c_air: 1000.0, c_mass: 2000.0, g_air_out: 10.0, g_air_mass: 5.0, g_mass_out: 1.0 }, 0_i64, 100_i64, 0_i64), super::super::two_node_steady(&TwoNode { c_air: 1000.0, c_mass: 2000.0, g_air_out: 10.0, g_air_mass: 5.0, g_mass_out: 1.0 }, 0.0, 100.0, 0.0));
+        let big = two_node_steady_ratio(&TwoNode { c_air: 1000.0, c_mass: 2000.0, g_air_out: 10.0, g_air_mass: 5.0, g_mass_out: 1.0 }, 9_007_199_254_740_993_i64, 100_i64, 0_i64);
+        assert_eq!(big.err(), Some(number::refused("t_out")));
+    }
+
+    #[test]
+    fn two_node_step_forms() {
+        assert_eq!(two_node_step_ratio(&TwoNode { c_air: 1000.0, c_mass: 2000.0, g_air_out: 10.0, g_air_mass: 5.0, g_mass_out: 1.0 }, 60_i64, [20.0, 20.0], 0_i64, 100_i64, 0_i64), super::super::two_node_step(&TwoNode { c_air: 1000.0, c_mass: 2000.0, g_air_out: 10.0, g_air_mass: 5.0, g_mass_out: 1.0 }, 60.0, [20.0, 20.0], 0.0, 100.0, 0.0));
+        let big = two_node_step_ratio(&TwoNode { c_air: 1000.0, c_mass: 2000.0, g_air_out: 10.0, g_air_mass: 5.0, g_mass_out: 1.0 }, 9_007_199_254_740_993_i64, [20.0, 20.0], 0_i64, 100_i64, 0_i64);
+        assert_eq!(big.err(), Some(number::refused("dt")));
+    }
+
+    #[test]
+    fn two_node_simulate_forms() {
+        assert_eq!(two_node_simulate_ratio(&TwoNode { c_air: 1000.0, c_mass: 2000.0, g_air_out: 10.0, g_air_mass: 5.0, g_mass_out: 1.0 }, 60_i64, [20.0, 20.0], &[0_i64, 5_i64], &[100_i64, 200_i64], &[0_i64, 0_i64], &mut [[0.0; 2]; 2], &mut [0.0; 64]), super::super::two_node_simulate(&TwoNode { c_air: 1000.0, c_mass: 2000.0, g_air_out: 10.0, g_air_mass: 5.0, g_mass_out: 1.0 }, 60.0, [20.0, 20.0], &[0.0, 5.0], &[100.0, 200.0], &[0.0, 0.0], &mut [[0.0; 2]; 2]));
+        let big = two_node_simulate_ratio(&TwoNode { c_air: 1000.0, c_mass: 2000.0, g_air_out: 10.0, g_air_mass: 5.0, g_mass_out: 1.0 }, 9_007_199_254_740_993_i64, [20.0, 20.0], &[0_i64, 5_i64], &[100_i64, 200_i64], &[0_i64, 0_i64], &mut [[0.0; 2]; 2], &mut [0.0; 64]);
+        assert_eq!(big.err(), Some(number::refused("dt")));
+    }
 }
