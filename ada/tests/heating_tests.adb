@@ -9,6 +9,7 @@ package body Heating_Tests with SPARK_Mode => Off is
    use AUnit.Assertions;
    use Ricemath_Energy_Basic;
    package W is new Whole_Task (Long_Float);
+   package S is new Whole_Task (Float);
 
    procedure Replay is
       Mean : constant W.Months :=
@@ -23,6 +24,8 @@ package body Heating_Tests with SPARK_Mode => Off is
         W.Heating_Energy_From_Degree_Days (2000.0, 200.0, 0.8);
       File : Ada.Text_IO.File_Type;
       Seen : Natural := 0;
+      Inf : Long_Float := Long_Float'Last;
+      Bad_Means : W.Months := Mean;
 
       function Field (Line : String; N : Positive) return String is
          use Ada.Strings.Fixed;
@@ -62,7 +65,9 @@ package body Heating_Tests with SPARK_Mode => Off is
          declare
             Line : constant String := Ada.Text_IO.Get_Line (File);
          begin
-            if Line'Length > 0 and then Line (Line'First) /= '#' then
+            if Line'Length > 0 and then Line (Line'First) /= '#'
+              and then Field (Line, 1) /= "heating_energy_from_degree_days_u"
+            then
                declare
                   Name : constant String := Field (Line, 3);
                   Want : constant Long_Float := Long_Float'Value (Field (Line, 4));
@@ -80,6 +85,28 @@ package body Heating_Tests with SPARK_Mode => Off is
       end loop;
       Ada.Text_IO.Close (File);
       Assert (Seen = 60, "all generated heating fields replayed");
+      Inf := Inf * Inf;
+      Bad_Means (12) := Inf;
+      declare
+         Bad : constant W.Year_Result := W.Heating_Energy_Year
+           (Bad_Means, [others => 0.0], False, 20.0, -1.0, 0.0, 0.0);
+         Single : constant S.Year_Result := S.Heating_Energy_Year
+           ([others => 5.0], [others => 2.0], True, 20.0, 0.0, 150.0, 3.0);
+      begin
+         Assert (Bad.Error.Kind = Invalid_Input
+                 and then Bad.Error.Name.all = "mean_temperatures"
+                 and then Bad.Error.Reason.all = "month 12 must be finite",
+                 "array validation precedes scalar validation");
+         Assert (Bad.Value.Energy_Kwh_Year = 0.0, "zero output on error");
+         Assert (Single.Error.Kind = Ok and then
+                 abs (Long_Float (Single.Value.Energy_Kwh_Year)
+                 - Pump.Value.Energy_Kwh_Year) <= 64.0 * Long_Float (Float'Model_Epsilon)
+                 * Pump.Value.Energy_Kwh_Year, "Float generic instance");
+      end;
+      Assert (W.Heating_Energy_From_Degree_Days (Inf, -1.0, 0.0)
+              .Error.Name.all = "ua", "ua checked first");
+      Assert (W.Heating_Energy_From_Degree_Days (Long_Float'Last, 2.0, 1.0)
+              .Error.Kind = No_Value, "heat overflow");
       Assert (W.Heating_Energy_Year (Mean, [others => 0.0], False,
               20.0, 0.0, 200.0, 1.0).Error.Name.all = "daily_sigmas", "sigma");
       Assert (W.Heating_Energy_Year (Mean, [others => 3.0], False,

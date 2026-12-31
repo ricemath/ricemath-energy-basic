@@ -21,33 +21,69 @@ is
    Nonnegative_Reason : aliased constant String :=
      "must be finite and at least 0";
    Power_Reason       : aliased constant String := "mean power is not finite";
+   Finite_1           : aliased constant String := "month 1 must be finite";
+   Finite_2           : aliased constant String := "month 2 must be finite";
+   Finite_3           : aliased constant String := "month 3 must be finite";
+   Finite_4           : aliased constant String := "month 4 must be finite";
+   Finite_5           : aliased constant String := "month 5 must be finite";
+   Finite_6           : aliased constant String := "month 6 must be finite";
+   Finite_7           : aliased constant String := "month 7 must be finite";
+   Finite_8           : aliased constant String := "month 8 must be finite";
+   Finite_9           : aliased constant String := "month 9 must be finite";
+   Finite_10          : aliased constant String := "month 10 must be finite";
+   Finite_11          : aliased constant String := "month 11 must be finite";
+   Finite_12          : aliased constant String := "month 12 must be finite";
+   Positive_1         : aliased constant String :=
+     "month 1 must be finite and greater than 0";
+   Positive_2         : aliased constant String :=
+     "month 2 must be finite and greater than 0";
+   Positive_3         : aliased constant String :=
+     "month 3 must be finite and greater than 0";
+   Positive_4         : aliased constant String :=
+     "month 4 must be finite and greater than 0";
+   Positive_5         : aliased constant String :=
+     "month 5 must be finite and greater than 0";
+   Positive_6         : aliased constant String :=
+     "month 6 must be finite and greater than 0";
+   Positive_7         : aliased constant String :=
+     "month 7 must be finite and greater than 0";
+   Positive_8         : aliased constant String :=
+     "month 8 must be finite and greater than 0";
+   Positive_9         : aliased constant String :=
+     "month 9 must be finite and greater than 0";
+   Positive_10        : aliased constant String :=
+     "month 10 must be finite and greater than 0";
+   Positive_11        : aliased constant String :=
+     "month 11 must be finite and greater than 0";
+   Positive_12        : aliased constant String :=
+     "month 12 must be finite and greater than 0";
    type Reasons is array (1 .. 12) of Text;
    Finite_Reasons     : constant Reasons :=
-     [new String'("month 1 must be finite"),
-      new String'("month 2 must be finite"),
-      new String'("month 3 must be finite"),
-      new String'("month 4 must be finite"),
-      new String'("month 5 must be finite"),
-      new String'("month 6 must be finite"),
-      new String'("month 7 must be finite"),
-      new String'("month 8 must be finite"),
-      new String'("month 9 must be finite"),
-      new String'("month 10 must be finite"),
-      new String'("month 11 must be finite"),
-      new String'("month 12 must be finite")];
+     [Finite_1'Access,
+      Finite_2'Access,
+      Finite_3'Access,
+      Finite_4'Access,
+      Finite_5'Access,
+      Finite_6'Access,
+      Finite_7'Access,
+      Finite_8'Access,
+      Finite_9'Access,
+      Finite_10'Access,
+      Finite_11'Access,
+      Finite_12'Access];
    Positive_Reasons   : constant Reasons :=
-     [new String'("month 1 must be finite and greater than 0"),
-      new String'("month 2 must be finite and greater than 0"),
-      new String'("month 3 must be finite and greater than 0"),
-      new String'("month 4 must be finite and greater than 0"),
-      new String'("month 5 must be finite and greater than 0"),
-      new String'("month 6 must be finite and greater than 0"),
-      new String'("month 7 must be finite and greater than 0"),
-      new String'("month 8 must be finite and greater than 0"),
-      new String'("month 9 must be finite and greater than 0"),
-      new String'("month 10 must be finite and greater than 0"),
-      new String'("month 11 must be finite and greater than 0"),
-      new String'("month 12 must be finite and greater than 0")];
+     [Positive_1'Access,
+      Positive_2'Access,
+      Positive_3'Access,
+      Positive_4'Access,
+      Positive_5'Access,
+      Positive_6'Access,
+      Positive_7'Access,
+      Positive_8'Access,
+      Positive_9'Access,
+      Positive_10'Access,
+      Positive_11'Access,
+      Positive_12'Access];
 
    function Rename (E : Error) return Error;
 
