@@ -21,6 +21,8 @@
 //! The crate is `no_std` without the default feature `std`. It allocates nothing. All
 //! transcendental math goes through `libm`, so results are the same bits on every platform.
 //!
+//! The `_f32` forms take `f32`. The `_ratio` forms take integers and exact ratios ([`ExactNumber`]).
+//!
 //! ```
 //! use ricemath_energy_basic::{hdd_met_office, rc1_step};
 //! // A day from 5 to 20 degrees against a base of 15.5: 4.125 degree days.
@@ -50,6 +52,7 @@ mod batch;
 mod error;
 mod float;
 mod kinds;
+mod number;
 mod propagate;
 
 pub mod balance;
@@ -73,6 +76,8 @@ pub use batch::{air_changes_per_hour_batch, balance_point_batch, degree_day_ener
 pub use error::Error;
 pub use float::Float;
 pub use kinds::{DailyMethod, DegreeDayKind, PowerLawFit, TwoNode};
+pub use number::ExactNumber;
+pub use uncertain::Fraction;
 
 // Root-level re-exports of the functions of every function module. All modules are written.
 pub use balance::{balance_point, degree_day_energy, ua_from_energy};
