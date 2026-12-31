@@ -1,3 +1,3 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
-heating_energy_year	yes	native	-	rounded	yes		&[5.0_f64; 12], &[2.0; 12], true, 20.0, 0.0, 150.0, 3.0	uncertain: to do
+heating_energy_year	yes	native	yes	rounded	yes		&[5.0_f64; 12], &[2.0; 12], true, 20.0, 0.0, 150.0, 3.0	
 heating_energy_from_degree_days	yes	native	yes	rounded	yes		2000.0_f64, 200.0, 0.8	
