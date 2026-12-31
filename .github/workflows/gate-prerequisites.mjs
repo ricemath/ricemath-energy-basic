@@ -121,10 +121,11 @@ test('all prerequisites present allows the first build check', () => {
 });
 test('only repository-file guards may skip a check', () => {
   const skips = gate.split('\n').filter((line) => line.includes('SKIPPED:'));
+  // Ada format and rule checks moved to tools/lint.sh and fail on missing tools.
   // The Ada build and AUnit tests fail when their tool is missing; they never skip.
-  assert.equal(skips.length, 8);
+  assert.equal(skips.length, 6);
   for (const line of skips) {
-    assert.match(line, /SKIPPED: (?:no C files|excel\/(?:tools\/addin\.mjs|manifest\.xml) is missing|setuptools or wheel is not installed|(?:gnatformat|gnatcheck|gnatprove) is missing; Ada [a-z ]+)/);
+    assert.match(line, /SKIPPED: (?:no C files|excel\/(?:tools\/addin\.mjs|manifest\.xml) is missing|setuptools or wheel is not installed|gnatprove is missing; Ada [a-z ]+)/);
   }
   assert.doesNotMatch(gate, /\bhave(?:_go)?\b|\bxll_ready\b/);
 });
