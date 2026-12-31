@@ -1,7 +1,0 @@
-- Plan: write tools/gen_number_forms.py from task text (spaces indent, same logic).
-- Then run --check (no list needed).
-- Then add gate step, AGENTS.md section, CHANGELOG entry (or part via join if AGENTS says).
-- Run focused checks only; no whole gate.
-- tool file written; next: --check, gate step, AGENTS section, CHANGELOG part.
-- gate part, AGENTS section, CHANGELOG part written; next: ruff + check.
-- Done: tool, gate part, AGENTS section, CHANGELOG part; --check exit 0; ruff check ok; sha matches. Committing.
