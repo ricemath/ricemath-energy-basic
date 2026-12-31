@@ -1,3 +1,4 @@
 I will inspect the gate and called scripts for missing-tool paths.
 I will add early dependency validation and focused regression tests without changing the task plan.
 I will run focused tests and lint checks; the factory runs the full gate because this session forbids it.
+Added a regression for aggregate missing-tool reports; it fails on the original gate as expected. Next I will replace early-exit and skip branches.

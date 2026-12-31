@@ -403,3 +403,13 @@ test('wheel workflow check refuses a build step without licence staging', () => 
   const changed = workflow.replace('bash tools/python/stage_licences.sh', 'bash tools/python/other-step.sh');
   assert.throws(() => wheelLicenceWorkflowAsserts(changed), /must stage licence files first/);
 });
+
+// Given several absent commands, the preflight names every one before any build starts.
+test('preflight reports all missing tools together', () => {
+  const { root, env } = fixture({ missingTool: 'cc', missingJs: 'eslint' });
+  const result = spawnSync('/bin/bash', ['tools/gate.sh'], { cwd: root, env, encoding: 'utf8', timeout: 2000 });
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /MISSING TOOL: cc\n/);
+  assert.match(result.stderr, /MISSING TOOL: eslint\n/);
+  assert.doesNotMatch(result.stdout + result.stderr, /unexpected cargo invocation|GATE GREEN/);
+});
