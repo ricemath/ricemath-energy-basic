@@ -14,6 +14,7 @@ use FindBin    qw($Bin);
 use Archive::Tar;
 
 my $make = $Config{make};
+
 my ($make_path) = grep { -f $_ && -x _ }
     map { File::Spec->catfile( $_, $make ) } File::Spec->path;
 plan skip_all => 'make is not available; distribution targets require make' if !$make_path;
