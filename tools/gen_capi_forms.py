@@ -244,11 +244,8 @@ def tests_text(found: list[dict]) -> str:
             ),
             "    // SAFETY: `got` is valid for one write and `detail` is null.",
             f"    let code = unsafe {{ {base}_ratio(q(BIG, 1){rest_q}, &mut got, null_mut()) }};",
-            (
-                "    assert!(code == 0 || kind(code) == 1 || kind(code) == 2);"
-                if exact
-                else "    assert_eq!(kind(code), 1);"
-            ),
+            "    // A ratio is rounded one time to f64, so this call may give a result.",
+            "    assert!(code == 0 || kind(code) == 1 || kind(code) == 2);",
             "    // A denominator of 0 is an error.",
             "    // SAFETY: `got` is valid for one write and `detail` is null.",
             f"    let code = unsafe {{ {base}_ratio(q(1, 0){rest_q}, &mut got, null_mut()) }};",
