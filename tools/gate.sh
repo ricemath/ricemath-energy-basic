@@ -820,6 +820,30 @@ step "Excel XLL: every uncertainty form of the C header has a _U function"
 python3 -I tools/check_xll_uncertain.py
 python3 -I tools/check_xll_uncertain.py --selftest
 
+step "Excel: tsc --strict --noEmit"
+tsc -p excel/tsconfig.json --noEmit
+tsc --strict --noEmit --target ES2022 --module NodeNext --erasableSyntaxOnly --rewriteRelativeImportExtensions --verbatimModuleSyntax --noUncheckedIndexedAccess --types node --typeRoots "$JS_TOOLS/node_modules/@types" excel/tests/*.test.ts
+
+step "Excel: eslint (typescript-eslint strict) and prettier --check"
+# Check lint exception reasons.
+python3 -I - <<'PYEXCEL'
+import pathlib
+import re
+import sys
+valid = re.compile(r"// eslint-disable-next-line [@\w/.-]+(?:,\s*[@\w/.-]+)* -- \S.*$")
+bad = False
+for path in sorted(pathlib.Path("excel").rglob("*")):
+    if path.suffix not in {".ts", ".js", ".mjs"}:
+        continue
+    for number, line in enumerate(path.read_text().splitlines(), 1):
+        if "eslint-disable" in line and not valid.fullmatch(line.strip()):
+            print(f"{path}:{number}: lint exception needs a named rule and ' -- ' reason")
+            bad = True
+sys.exit(1 if bad else 0)
+PYEXCEL
+eslint --config excel/eslint.config.mjs --max-warnings 0 excel/src excel/tests
+prettier --config excel/package.json --check excel
+
 step "Excel: manifest check"
 if [ -f excel/manifest.xml ]; then
   node excel/tools/addin.mjs check-manifest
