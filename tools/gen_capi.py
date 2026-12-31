@@ -298,7 +298,8 @@ def forms_block() -> list[str]:
     """Return the header lines of the `_ratio` and `_i64` forms (tools/gen_capi_forms.py)."""
     path = ROOT / "tools/gen_capi_forms.py"
     spec = importlib.util.spec_from_file_location("gen_capi_forms", path)
-    assert spec is not None and spec.loader is not None
+    assert spec is not None
+    assert spec.loader is not None
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module.header_block()

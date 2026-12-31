@@ -283,7 +283,10 @@ def tests_text(found: list[dict]) -> str:
             f'    assert!(code == 0 && near(f64::from(small), want, 1e-3), "{name}_f32");',
             "    // A value above the range of f32 is an error, and 2^53 + 1 is not rounded.",
             "    // SAFETY: `small` is valid for one write and `detail` is null.",
-            f"    let code = unsafe {{ {base}_f32(too_big(){rest32}, &raw mut small, null_mut()) }};",
+            (
+                f"    let code = unsafe {{ {base}_f32(too_big(){rest32}, "
+                f"&raw mut small, null_mut()) }};"
+            ),
             "    assert_ne!(code, 0);",
             f"    let mut got: {got_type} = {init};",
             "    // SAFETY: `got` is valid for one write and `detail` is null.",
@@ -294,7 +297,10 @@ def tests_text(found: list[dict]) -> str:
                 else "    assert_eq!(kind(code), 1);"
             ),
             "    // SAFETY: `got` is valid for one write and `detail` is null.",
-            f"    let code = unsafe {{ {base}_ratio(q(BIG, 1){rest_q}, &raw mut got, null_mut()) }};",
+            (
+                f"    let code = unsafe {{ {base}_ratio(q(BIG, 1){rest_q}, "
+                f"&raw mut got, null_mut()) }};"
+            ),
             "    // A ratio is rounded one time to f64, so this call may give a result.",
             "    assert!(code == 0 || kind(code) == 1 || kind(code) == 2);",
             "    // A denominator of 0 is an error.",
