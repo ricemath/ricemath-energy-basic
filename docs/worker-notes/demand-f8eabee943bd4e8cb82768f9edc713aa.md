@@ -10,3 +10,4 @@ Extra Excel dispatch run failed before lint assertions because RICEMATH_ENERGY_B
 Perl distribution test passed again with the gate PERL5LIB (35 assertions). Excel dispatch requires an unbuilt wasm artifact and is left to factory; standalone Excel lint passed.
 All-language lint has also passed excel-xll; waiting for the remaining Kotlin, PHP, Swift, and VB checks. No source or linter exception was weakened.
 Final focused Node rerun and whitespace/parts consistency checks executed after the Perl correction. Remaining whole-gate and wasm-backed Excel validation belong to the factory.
+Completed: all 17 language lint checks exited 0; 98 focused Node regressions passed; Perl distribution test passed 35 assertions; empty-HOME lint checks passed eight tests; diff and joined-parts checks passed. Whole gate and wasm-backed Excel suite remain for factory as required.
