@@ -94,3 +94,14 @@ test("list names present languages without invoking linters", (t) => {
   assert.equal(result.status, 0, result.stderr);
   assert.equal(result.stdout, "capi\nwasm\n");
 });
+
+// A new source must be checked as well as selecting its language.
+test("untracked source reaches the linter", (t) => {
+  const repo = repository(t, 'case "$2" in */new.js) echo new-source-finding; exit 1;; esac');
+  if (!repo) return;
+  writeFileSync(join(repo.folder, "wasm/new.js"), "invalid syntax\n");
+  const result = repo.run();
+  assert.equal(result.status, 1);
+  assert.match(result.stdout, /new-source-finding/);
+  assert.match(result.stdout, /lint: wasm has findings/);
+});

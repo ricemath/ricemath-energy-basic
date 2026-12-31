@@ -8,7 +8,7 @@ for place in "$HOME/.local/bin" "$HOME/.local/opt/gnatcheck/gate-bin" "$HOME/.lo
     PATH="$PATH:$place"
 done
 JS=${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modules
-PATH="$PATH:$JS/.bin:$HOME/.local/go/bin:$HOME/go/bin"
+PATH="$JS/.bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin"
 export PATH LC_ALL=C.UTF-8
 OUT=$(mktemp -d) || exit 1
 trap 'rm -rf "$OUT"' EXIT

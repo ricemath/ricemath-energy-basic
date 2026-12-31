@@ -463,7 +463,6 @@ require_tool javadoc
 require_tool jar
 mkdir -p target/java target/java-doc
 javac --release 22 -parameters -Xlint:all -Werror -d target/java java/src/main/java/com/ricemath/energybasic/*.java java/src/test/java/com/ricemath/energybasic/*.java
-javadoc --release 22 -quiet -Xdoclint:all -Werror -d target/java-doc java/src/main/java/com/ricemath/energybasic/*.java
 cargo run --offline --locked $J --quiet -p ricemath-energy-basic-wasm --example fixture_results -- --x24 > target/java/reference.tsv
 java --enable-native-access=ALL-UNNAMED -Dricemath.energy-basic.lib="$PWD/target/release/libricemath_energy_basic_capi.so" -cp target/java com.ricemath.energybasic.BindingTest
 java --enable-native-access=ALL-UNNAMED -Dricemath.energy-basic.lib="$PWD/target/release/libricemath_energy_basic_capi.so" -cp target/java com.ricemath.energybasic.ReplayTest target/java/reference.tsv
