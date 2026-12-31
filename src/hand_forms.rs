@@ -325,6 +325,30 @@ pub fn iso13790_5r1c_step_cn_u<T: Float>(
 /// # Usage
 /// As [`iso13790_5r1c_step_cn_u`], for the exact step.
 ///
+/// # Examples
+/// ```
+/// use ricemath_energy_basic::iso13790::{FiveRoneC, FiveRoneCInput, iso13790_5r1c_step_exact_u};
+/// use ricemath_energy_basic::uncertain::Measured;
+/// let m = |v: f64| Measured::new(v, 0.0).unwrap();
+/// let building = FiveRoneC {
+///     h_ve: m(20.0),
+///     h_is: m(450.0),
+///     h_w: m(30.0),
+///     h_ms: m(900.0),
+///     h_em: m(50.0),
+///     c_m: m(2.0e7),
+/// };
+/// let input = FiveRoneCInput {
+///     t_sup: m(3.0),
+///     t_ext: Measured::new(-2.0, 0.5).unwrap(),
+///     phi_air: m(500.0),
+///     phi_surface: m(100.0),
+///     phi_mass: m(50.0),
+/// };
+/// let state = iso13790_5r1c_step_exact_u(&building, m(3600.0), m(20.0), &input).unwrap();
+/// assert!(state.air.std_dev > 0.0);
+/// ```
+///
 /// # Errors
 /// The errors of the plain function, and `Unavailable` when a result has no single finite slope.
 ///
@@ -354,6 +378,30 @@ pub fn iso13790_5r1c_step_exact_u<T: Float>(
 /// # Usage
 /// Give the inputs of the plain call as `Measured` numbers. The value is the plain result, bit
 /// for bit. The standard deviation is first order for independent inputs.
+///
+/// # Examples
+/// ```
+/// use ricemath_energy_basic::iso13790::{FiveRoneC, FiveRoneCInput, iso13790_5r1c_demand_cn_u};
+/// use ricemath_energy_basic::uncertain::Measured;
+/// let m = |v: f64| Measured::new(v, 0.0).unwrap();
+/// let building = FiveRoneC {
+///     h_ve: m(20.0),
+///     h_is: m(450.0),
+///     h_w: m(30.0),
+///     h_ms: m(900.0),
+///     h_em: m(50.0),
+///     c_m: m(2.0e7),
+/// };
+/// let input = FiveRoneCInput {
+///     t_sup: m(3.0),
+///     t_ext: Measured::new(-2.0, 0.5).unwrap(),
+///     phi_air: m(500.0),
+///     phi_surface: m(100.0),
+///     phi_mass: m(50.0),
+/// };
+/// let need = iso13790_5r1c_demand_cn_u(&building, m(3600.0), m(20.0), &input, m(21.0)).unwrap();
+/// assert!(need.std_dev > 0.0);
+/// ```
 ///
 /// # Errors
 /// The errors of the plain function, and `Unavailable` when the result has no single finite slope.
