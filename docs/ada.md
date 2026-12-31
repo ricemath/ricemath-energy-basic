@@ -10,7 +10,9 @@ An error is a value, not an exception. Each function returns a record with a `Va
 
 ## Install
 
-The package is not in the Alire index yet. Use a copy of this repository:
+Use `alr with ricemath_energy_basic --use=<path of the copy>/ada` when your configured Alire index has version 0.1.2.
+
+If the registry does not have this version, build it from a copy of this repository:
 
 ```sh
 git clone https://github.com/ricemath/ricemath-energy-basic

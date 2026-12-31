@@ -19,8 +19,8 @@ pip install pyrmathenergybasic
 | Platform | Package | State |
 | --- | --- | --- |
 | Linux, macOS and Windows | wheel | on PyPI |
-| Other platforms with Rust (for example FreeBSD, riscv64 or ppc64le) | source package | not on PyPI yet |
-| Free-threaded Python 3.14t | wheel | built by the release workflow, not on PyPI yet |
+| Other platforms with Rust (for example FreeBSD, riscv64 or ppc64le) | source package | use the source install steps in the install guide when this platform has no wheel |
+| Free-threaded Python 3.14t | wheel | use the source install steps in the install guide if the wheel is unavailable |
 
 More help:
 

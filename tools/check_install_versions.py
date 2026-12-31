@@ -23,7 +23,6 @@ PAGES = (
     *sorted(Path("wasm").rglob("*.md")),
     *sorted(Path("python").rglob("*.md")),
     *sorted(Path("excel").rglob("*.md")),
-    Path("python/README.md"),
     Path("wasm/js/README.md"),
     Path("go/README.md"),
     Path("perl/README.md"),

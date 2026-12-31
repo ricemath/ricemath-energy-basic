@@ -424,7 +424,7 @@ Visual Basic: `EnergyBasic.TwoNodeStep`. It has the same arguments and result as
 
 ## Release notes
 
-No release yet. The package is not on a package index.
+Install version 0.1.2 with `dotnet add package RiceMath.EnergyBasic` when your configured NuGet source has it. If the registry does not have this version, use the source steps in the Install section above.
 
 Source and issues: https://github.com/ricemath/ricemath-energy-basic/tree/main/vb
 
