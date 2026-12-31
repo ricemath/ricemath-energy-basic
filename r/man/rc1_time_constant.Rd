@@ -21,5 +21,7 @@ Result: A time, in seconds when you use the units above.
 
 It fails when: \code{r} or \code{c} is not finite or not greater than 0. It also fails when the product is too large to hold.
 
+Example: For \code{r} 0.005 K/W and \code{c} 2e6 J/K, the result is 10 000 s. A large resistance or a large capacity gives a slow node.
+
 Sources: definition (no outside source is named). Method: \code{docs/methods/rc1.md#rc1_time_constant}.
 }

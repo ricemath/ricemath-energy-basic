@@ -21,5 +21,7 @@ Result: Degree days, in the unit of the inputs. It is the sum of the hourly shor
 
 It fails when: The list is empty, or a temperature or the base is not finite. It also fails when the sum is too large to hold.
 
+Example: For 24 hours at 10 degrees against a base of 18, the result is 8. A list of 12 hours gives the value of half a day, so the list does not need to hold whole days.
+
 Sources: definition (no outside source is named). Method: \code{docs/methods/series.md#hdd_hourly}.
 }

@@ -1,1 +1,2 @@
 - Mark the function reference as a checked user page, make its examples explicit, and document inputs, units, results and errors for its uncertainty forms. Check every function section for these fields and reject a missing page mark.
+- Regenerate the R README and function manuals from the checked function reference so their examples match and the R generator check passes.

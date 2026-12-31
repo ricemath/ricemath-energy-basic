@@ -112,6 +112,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 
 **It fails when:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is too large to hold.
 
+**Example:** For a day from 4 to 16 degrees against a base of 18, the mean is 10 and the result is 8 degree days. The method ignores the path of the temperature inside the day. A cold night with a warm afternoon can give 0. The result is never below 0.
+
 **Sources:** definition (no outside source is named). Method: `docs/methods/daily.md#hdd_mean`.
 
 ### cdd_mean
@@ -123,6 +125,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 **Result:** Degree days, in the unit of the inputs. It is 0 when the day is colder than the base.
 
 **It fails when:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is too large to hold.
+
+**Example:** For a day from 20 to 30 degrees against a base of 18, the mean is 25 and the result is 7 degree days. The method ignores the path of the temperature inside the day. The result is never below 0.
 
 **Sources:** definition (no outside source is named). Method: `docs/methods/daily.md#cdd_mean`.
 
@@ -136,6 +140,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 
 **It fails when:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is too large to hold.
 
+**Example:** For `t_min` 5, `t_max` 20 and base 15.5, the result is 4.125.
+
 **Sources:** algorithm (no outside source is named). Open gap: no source was read for this method. Method: `docs/methods/daily.md#hdd_met_office`.
 
 ### cdd_met_office
@@ -147,6 +153,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 **Result:** Degree days, in the unit of the inputs. It is 0 when the whole day is at or below the base.
 
 **It fails when:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is too large to hold.
+
+**Example:** For every day, heating minus cooling equals the base minus the mean.
 
 **Sources:** algorithm (no outside source is named). Open gap: no source was read for this method. Method: `docs/methods/daily.md#cdd_met_office`.
 
@@ -160,6 +168,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 
 **It fails when:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is not finite.
 
+**Example:** For a day from 4 to 16 degrees against a base of 18, the result is 8.
+
 **Sources:** Rapid Estimation of Heat Accumulation from Maximum and Minimum Temperatures (not read; the formula is not yet traced to this work). Method: `docs/methods/sine.md#hdd_single_sine`.
 
 ### cdd_single_sine
@@ -171,6 +181,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 **Result:** Degree days, in the unit of the inputs. It is 0 when the base is at or above `t_max`.
 
 **It fails when:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is not finite.
+
+**Example:** For a day from 20 to 30 degrees against a base of 18, the result is 7.
 
 **Sources:** Rapid Estimation of Heat Accumulation from Maximum and Minimum Temperatures (not read; the formula is not yet traced to this work). Method: `docs/methods/sine.md#cdd_single_sine`.
 
@@ -184,6 +196,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 
 **It fails when:** An input is not finite, `t_max` is below `t_min`, or `t_min_next` is above `t_max`. It also fails when the result is not finite.
 
+**Example:** For a day from 4 to 16 degrees, a next minimum of 8 and a base of 18, the two values are 8 and 6, and the result is 7. Both minimums must not be above `t_max`.
+
 **Sources:** A Modified Sine Wave Method for Calculating Degree Days 1 (not read; the formula is not yet traced to this work). Method: `docs/methods/sine.md#hdd_double_sine`.
 
 ### cdd_double_sine
@@ -195,6 +209,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 **Result:** Degree days, in the unit of the inputs.
 
 **It fails when:** An input is not finite, `t_max` is below `t_min`, or `t_min_next` is above `t_max`. It also fails when the result is not finite.
+
+**Example:** For a day from 20 to 30 degrees, a next minimum of 22 and a base of 18, the two values are 7 and 8, and the result is 7.5. Both minimums must not be above `t_max`.
 
 **Sources:** A Modified Sine Wave Method for Calculating Degree Days 1 (not read; the formula is not yet traced to this work). Method: `docs/methods/sine.md#cdd_double_sine`.
 
@@ -208,6 +224,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 
 **It fails when:** The list is empty, or a temperature or the base is not finite. It also fails when the sum is too large to hold.
 
+**Example:** For 24 hours at 10 degrees against a base of 18, the result is 8. A list of 12 hours gives the value of half a day, so the list does not need to hold whole days.
+
 **Sources:** definition (no outside source is named). Method: `docs/methods/series.md#hdd_hourly`.
 
 ### cdd_hourly
@@ -219,6 +237,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 **Result:** Degree days, in the unit of the inputs. It is the sum of the hourly excesses divided by 24.
 
 **It fails when:** The list is empty, or a temperature or the base is not finite. It also fails when the sum is too large to hold.
+
+**Example:** For 12 hours at 22 degrees against a base of 18, the result is 12 × 4 / 24 = 2. The list does not need to hold whole days.
 
 **Sources:** definition (no outside source is named). Method: `docs/methods/series.md#cdd_hourly`.
 
@@ -232,6 +252,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 
 **It fails when:** The list is empty. It also fails with the error of the daily function for the first day that is not valid. It fails when a sum is too large to hold.
 
+**Example:** For the two days `[0, 10]` and `[10, 20]` against a base of 15, with heating and the mean method, the daily means are 5 and 15. The results are 10 and 0, and the sum is 10. If one day is not valid, the error of that day comes back.
+
 **Sources:** definition (no outside source is named). Method: `docs/methods/series.md#degree_day_sum`.
 
 ### hdd_monthly_erbs
@@ -243,6 +265,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 **Result:** Degree days for the whole month, in the unit of the temperatures.
 
 **It fails when:** `sigma` or `days` is not finite or not greater than 0, or `t_mean` or `base` is not finite. It also fails when the result is too large to hold.
+
+**Example:** For a mean of -12 degrees, `sigma` 1, a base of 18 and 30 days, the result is 900 within 1e-8 relative.
 
 **Sources:** Estimation of degree-days and ambient temperature bin data from monthly-average temperatures (not read; the formula is not yet traced to this work). Open gap: the named work was not read; the formula is not traced to it. Method: `docs/methods/monthly.md#hdd_monthly_erbs`.
 
@@ -256,6 +280,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 
 **It fails when:** `sigma` or `days` is not finite or not greater than 0, or `t_mean` or `base` is not finite. It also fails when the result is too large to hold.
 
+**Example:** For a mean of 42 degrees, `sigma` 1, a base of 12 and 30 days, the result is 900 within 1e-8 relative.
+
 **Sources:** Estimation of degree-days and ambient temperature bin data from monthly-average temperatures (not read; the formula is not yet traced to this work). Open gap: the named work was not read; the formula is not traced to it. Method: `docs/methods/monthly.md#cdd_monthly_erbs`.
 
 ### balance_point
@@ -267,6 +293,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 **Result:** The balance point, in the temperature unit of `t_set`.
 
 **It fails when:** `t_set` or `gains` is not finite, or `ua` is not finite or not greater than 0. It also fails when the result is not finite.
+
+**Example:** With a wanted 21 degrees, 600 W of free heat and a heat loss coefficient of 200 W/K, the result is 18 degrees. Give `gains` and `ua` in matching units, for example W and W/K.
 
 **Sources:** derived (no outside source is named). Method: `docs/methods/balance.md#balance_point`.
 
@@ -280,6 +308,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 
 **It fails when:** An input is not finite, `ua` or `degree_days` is below 0, or `efficiency` is not greater than 0. It also fails when the result is too large to hold.
 
+**Example:** For `ua` 200 W/K, 2000 kelvin days and an efficiency of 0.8, the result is 12 000 000 Wh, which is 12 MWh.
+
 **Sources:** derived (no outside source is named). Method: `docs/methods/balance.md#degree_day_energy`.
 
 ### ua_from_energy
@@ -291,6 +321,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 **Result:** The heat loss coefficient. Wh and kelvin days give W/K.
 
 **It fails when:** An input is not finite, `energy` is below 0, or `degree_days` or `efficiency` is not greater than 0. It also fails when the result is not finite.
+
+**Example:** For 12 MWh, 2000 kelvin days and an efficiency of 0.8, the result is 200 W/K. Use energy and degree days of the same period, and the same base temperature for the degree days.
 
 **Sources:** derived (no outside source is named). Method: `docs/methods/balance.md#ua_from_energy`.
 
@@ -304,6 +336,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 
 **It fails when:** An input is not finite or outside its range. The error names the argument; for the arrays it names the month number. Common mistakes: efficiency 90 for 0.9, and `ua` in kW/K.
 
+**Example:** The [whole-year example](../../tests/whole_task.rs) calls `heating_energy_year(&MEAN, &SIGMA, false, 20.0, 500.0, 200.0, 0.9)` for a house with a boiler. It returns monthly and yearly energy in kWh; the test checks each result against the generated reference.
+
 **Sources:** derived (no outside source is named). Method: `docs/methods/whole_task.md#heating_energy_year`.
 
 ### heating_energy_from_degree_days
@@ -315,6 +349,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 **Result:** `(heat_kwh, energy_kwh)`.
 
 **It fails when:** An input is not finite or outside its range, or the result is not finite.
+
+**Example:** For 2000 K d, 200 W/K and an efficiency of 0.8 the result is 9600 kWh of heat and 12000 kWh of energy. `heating_energy_from_degree_days_u` takes a measured value for each input.
 
 **Sources:** derived (no outside source is named). Method: `docs/methods/whole_task.md#heating_energy_from_degree_days`.
 
@@ -328,6 +364,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 
 **It fails when:** An input is not finite, or `rho_out`, `g`, `t_in` or `t_out` is not greater than 0. It also fails when the result is too large to hold.
 
+**Example:** For air of 1.2 kg/m^3, a height of 2.5 m, 293.15 K inside and 273.15 K outside, the result is about 2.008 Pa. Use kelvin, not degrees Celsius.
+
 **Sources:** derived (no outside source is named). Method: `docs/methods/power_law.md#stack_pressure`.
 
 ### wind_pressure
@@ -339,6 +377,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 **Result:** A pressure difference, in pascals when you use the units above.
 
 **It fails when:** An input is not finite, `rho` is not greater than 0, or `speed` is below 0. It also fails when the result is too large to hold.
+
+**Example:** For air of 1.2 kg/m^3, `cp` 0.5 and 4 m/s, the result is 4.8 Pa.
 
 **Sources:** definition (no outside source is named). Method: `docs/methods/power_law.md#wind_pressure`.
 
@@ -352,6 +392,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 
 **It fails when:** An input is not finite, `c` is below 0, or `n` is not in the range 0 to 1 (0 excluded). It also fails when the flow is too large to hold.
 
+**Example:** For `c` 0.02, `n` 0.5 and `dp` -25, the result is -0.1.
+
 **Sources:** definition (no outside source is named). Method: `docs/methods/power_law.md#power_law_flow`.
 
 ### leakage_area
@@ -363,6 +405,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 **Result:** An area, in square metres when flows are in m^3/s, pressures in Pa and density in kg/m^3.
 
 **It fails when:** An input is not finite, `c` is below 0, `n` is not in the range 0 to 1 (0 excluded), or `dp_ref`, `rho` or `cd` is not greater than 0. It also fails when the area is too large to hold.
+
+**Example:** For `c` 0.01, `n` 0.5, `dp_ref` 4 Pa, `rho` 1.2 kg/m^3 and `cd` 1, the result is about 0.0077 m^2.
 
 **Sources:** derived (no outside source is named). Method: `docs/methods/power_law.md#leakage_area`.
 
@@ -376,6 +420,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 
 **It fails when:** An input is not finite, a flow is below 0, or `n` is not in the range 0 to 1 (0 excluded). It also fails when the sum inside the power is negative or the result is too large to hold.
 
+**Example:** For `n` 0.5, `b` 0 and flows of 0.03 and 0.04, the result is 0.05. A negative sum inside the power gives an error.
+
 **Sources:** Field Validation of Algebraic Equations for Stack and Wind Driven Air Infiltration Calculations (not read; the formula is not yet traced to this work). Open gap: the named work was not read; the formula is not traced to it. Method: `docs/methods/power_law.md#superpose_flows`.
 
 ### sherman_grimsrud_flow
@@ -387,6 +433,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 **Result:** An air flow, in the flow unit of your coefficients.
 
 **It fails when:** An input is not finite, or `ela`, `wind`, `c_stack` or `c_wind` is below 0. It also fails when the result is not finite.
+
+**Example:** For `ela` 100, `dt` -16, wind 3 and both coefficients 1, the result is 500.
 
 **Sources:** Infiltration-pressurization correlation: simplified physical modeling (not read; the formula is not yet traced to this work). Open gap: the named work was not read; the formula is not traced to it. Method: `docs/methods/infiltration.md#sherman_grimsrud_flow`.
 
@@ -400,6 +448,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 
 **It fails when:** An input is not finite, `n` is not in the range 0 to 1 (0 excluded), or `c`, `wind`, `c_stack`, `c_wind` or `shelter` is below 0. It also fails when the result is not finite.
 
+**Example:** For `c` 0.05, `n` 0.5, `dt` 16, wind 3 and the other three inputs 1, `qs` is 0.2, `qw` is 0.15 and the result is 0.25.
+
 **Sources:** published (no outside source is named). Open gap: no source was read for this method. Method: `docs/methods/infiltration.md#enhanced_flow`.
 
 ### air_changes_per_hour
@@ -411,6 +461,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 **Result:** Air changes per hour.
 
 **It fails when:** `flow` or `volume` is not finite, `flow` is below 0, or `volume` is not greater than 0. It also fails when the result is not finite.
+
+**Example:** For a flow of 0.05 m^3/s in a house of 360 m^3, the result is 0.5 air changes per hour. Because the volume is in the divisor, you can compare leaks of buildings of different size.
 
 **Sources:** definition (no outside source is named). Method: `docs/methods/infiltration.md#air_changes_per_hour`.
 
@@ -424,6 +476,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 
 **It fails when:** There are fewer than 2 points, the lists differ in length, a value is not finite or not greater than 0, or all pressures are equal. It also fails when a result is not finite.
 
+**Example:** For the points (4, 4), (16, 8) and (64, 16), the fit gives `c` 2, `n` 0.5 and `r_squared` 1. The fitted `n` is not limited to 0 to 1, so check it before you call `power_law_flow`.
+
 **Sources:** Reducing wind sensitivity for blower door testing (read directly); 40 CFR 1065.602 (read directly). Method: `docs/methods/fit.md#power_law_fit`.
 
 ### rc1_time_constant
@@ -435,6 +489,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 **Result:** A time, in seconds when you use the units above.
 
 **It fails when:** `r` or `c` is not finite or not greater than 0. It also fails when the product is too large to hold.
+
+**Example:** For `r` 0.005 K/W and `c` 2e6 J/K, the result is 10 000 s. A large resistance or a large capacity gives a slow node.
 
 **Sources:** definition (no outside source is named). Method: `docs/methods/rc1.md#rc1_time_constant`.
 
@@ -448,6 +504,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 
 **It fails when:** `r` is not finite or not greater than 0, or `t_out` or `q` is not finite. It also fails when the result is too large to hold.
 
+**Example:** For `r` 0.005 K/W, `t_out` -5 degrees and `q` 2000 W, the result is 5 degrees. The capacity `c` does not change the final value. It only changes the time to get there.
+
 **Sources:** derived (no outside source is named). Method: `docs/methods/rc1.md#rc1_steady`.
 
 ### rc1_step
@@ -459,6 +517,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 **Result:** The temperature at the end of the step, in the unit of `t0`.
 
 **It fails when:** An input is not finite, `r` or `c` is not greater than 0, or `dt` is below 0. It also fails when the result is not finite.
+
+**Example:** After one time constant (`dt = r × c`), a node of 20 degrees next to 0 degrees reaches 20 × exp(-1), about 7.36 degrees.
 
 **Sources:** derived (no outside source is named). Method: `docs/methods/rc1.md#rc1_step`.
 
@@ -472,6 +532,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 
 **It fails when:** An input is not finite, or `r`, `c` or `dt` is not greater than 0. It also fails when the heat is too large to hold, for example when `dt` is very small.
 
+**Example:** For `r` 0.01 K/W, `c` 1e6 J/K, `dt` 600 s, `t0` 15 degrees, `t_out` 0 and `t_set` 20, a step with the result as `q` ends at 20 degrees.
+
 **Sources:** derived (no outside source is named). Method: `docs/methods/rc1.md#rc1_heat_for_setpoint`.
 
 ### two_node_steady
@@ -483,6 +545,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 **Result:** A pair `[air, mass]` of temperatures, in the unit of `t_out`.
 
 **It fails when:** An input is not finite, a capacity is not greater than 0, or a conductance is below 0. It also fails when a node has no path to the outside, or a result is not finite.
+
+**Example:** With `g_air_out` 100 W/K, `g_air_mass` 500 W/K, `t_out` -5 degrees and 1000 W into the air, both temperatures are 5 degrees.
 
 **Sources:** derived (no outside source is named). Method: `docs/methods/rc2.md#two_node_steady`.
 
@@ -496,6 +560,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 
 **It fails when:** A field is not finite, a capacity is not greater than 0, or a conductance is below 0. It also fails when a node has no path to the outside, or a result is not finite.
 
+**Example:** For two nodes that do not touch (`g_air_mass` 0) with 1e6 J/K and 100 W/K each, both times are 10 000 s. A heavy [thermal mass](https://en.wikipedia.org/wiki/Thermal_mass) gives a long time.
+
 **Sources:** derived (no outside source is named). Method: `docs/methods/rc2.md#two_node_time_constants`.
 
 ### two_node_step
@@ -507,6 +573,8 @@ R itself also stops you, with a plain error, when an input is not a number.
 **Result:** A pair `[air, mass]` of temperatures at the end of the step.
 
 **It fails when:** An input is not finite, a capacity is not greater than 0, a conductance is below 0, or `dt` is below 0. It also fails when a node has no path to the outside, or a result is not finite.
+
+**Example:** At equilibrium a step keeps the temperatures: in the example of the repository, `[5, 5]` stays `[5, 5]`. Each node must have a path to the outside, also when `dt` is 0.
 
 **Sources:** derived (no outside source is named). Method: `docs/methods/rc2.md#two_node_step`.
 

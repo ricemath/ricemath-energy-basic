@@ -20,5 +20,7 @@ Result: A pair \code{[long, short]} of times, in seconds when you use J/K and W/
 
 It fails when: A field is not finite, a capacity is not greater than 0, or a conductance is below 0. It also fails when a node has no path to the outside, or a result is not finite.
 
+Example: For two nodes that do not touch (\code{g_air_mass} 0) with 1e6 J/K and 100 W/K each, both times are 10 000 s. A heavy [thermal mass](https://en.wikipedia.org/wiki/Thermal_mass) gives a long time.
+
 Sources: derived (no outside source is named). Method: \code{docs/methods/rc2.md#two_node_time_constants}.
 }

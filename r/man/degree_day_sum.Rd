@@ -23,5 +23,7 @@ Result: The sum of the degree days of all days, in the unit of the inputs.
 
 It fails when: The list is empty. It also fails with the error of the daily function for the first day that is not valid. It fails when a sum is too large to hold.
 
+Example: For the two days \code{[0, 10]} and \code{[10, 20]} against a base of 15, with heating and the mean method, the daily means are 5 and 15. The results are 10 and 0, and the sum is 10. If one day is not valid, the error of that day comes back.
+
 Sources: definition (no outside source is named). Method: \code{docs/methods/series.md#degree_day_sum}.
 }

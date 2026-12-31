@@ -25,5 +25,7 @@ Result: A constant heat input, for example in W. A negative value means cooling.
 
 It fails when: An input is not finite, or \code{r}, \code{c} or \code{dt} is not greater than 0. It also fails when the heat is too large to hold, for example when \code{dt} is very small.
 
+Example: For \code{r} 0.01 K/W, \code{c} 1e6 J/K, \code{dt} 600 s, \code{t0} 15 degrees, \code{t_out} 0 and \code{t_set} 20, a step with the result as \code{q} ends at 20 degrees.
+
 Sources: derived (no outside source is named). Method: \code{docs/methods/rc1.md#rc1_heat_for_setpoint}.
 }

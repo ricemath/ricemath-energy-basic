@@ -22,5 +22,7 @@ Result: A temperature, in the unit of \code{t_out}.
 
 It fails when: \code{r} is not finite or not greater than 0, or \code{t_out} or \code{q} is not finite. It also fails when the result is too large to hold.
 
+Example: For \code{r} 0.005 K/W, \code{t_out} -5 degrees and \code{q} 2000 W, the result is 5 degrees. The capacity \code{c} does not change the final value. It only changes the time to get there.
+
 Sources: derived (no outside source is named). Method: \code{docs/methods/rc1.md#rc1_steady}.
 }
