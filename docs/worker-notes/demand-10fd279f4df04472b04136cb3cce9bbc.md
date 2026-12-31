@@ -2,3 +2,5 @@
 - Then run --check (no list needed).
 - Then add gate step, AGENTS.md section, CHANGELOG entry (or part via join if AGENTS says).
 - Run focused checks only; no whole gate.
+- tool file written; next: --check, gate step, AGENTS section, CHANGELOG part.
+- gate part, AGENTS section, CHANGELOG part written; next: ruff + check.
