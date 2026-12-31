@@ -17,4 +17,8 @@ from pathlib import Path
 import sys
 assert files("pyrmathenergybasic").joinpath("assistant.json").read_bytes() == Path(sys.argv[1]).read_bytes()
 ' "$ROOT_DIR/docs/assistant/functions.json")
+    env -u PYTHONPATH -u RICEMATH_ENERGY_BASIC_LIB \
+        "$ROOT_DIR/target/wheel-venv/bin/python" tools/check_assistant.py pyrmathenergybasic --self-test
+    env -u PYTHONPATH -u RICEMATH_ENERGY_BASIC_LIB \
+        "$ROOT_DIR/target/wheel-venv/bin/python" tools/check_assistant.py pyrmathenergybasic
 fi
