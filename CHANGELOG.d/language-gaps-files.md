@@ -1,0 +1,1 @@
+- Gate: the list of functions a language does not have yet is one file for each language, tools/language_gaps/LANGUAGE.txt.
