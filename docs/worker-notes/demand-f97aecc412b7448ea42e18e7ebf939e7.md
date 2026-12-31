@@ -2,3 +2,4 @@ Check the function reference against the audit rule and the existing page checke
 Add the missing audit mark and regression coverage if the rule is not already enforced.
 Keep generated content changes in its generator and changelog changes in a dedicated part.
 Run focused page checks, affected Rust tests, formatting and clippy; leave the full gate to review.
+The reference has function sections but lacks the user-page mark; the page checker currently checks only plain words. Added a Rust regression test before the fix.
