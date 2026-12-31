@@ -164,12 +164,15 @@ a later task for the same module uses the last part of its own task name. A part
 | a function with no source | `docs/missing-citations.d/WRITER.txt` (`name<TAB>reason`; `-name` removes a line of another file) |
 | lint exceptions | `tools/lint/baseline.d/WRITER.txt` (`PATH COUNT`; `-PATH` removes a line) |
 | a gate step | `tools/gate.d/NN-WRITER.sh` |
+| the functions a language does not have yet | `tools/language_gaps/LANGUAGE.txt`: change only the file of your language, with `python3 -I tools/check_language_functions.py --write` |
 | the rules of a language folder | `AGENTS.md` in that folder |
 
 A function cites only works of its own WRITER, of `seed` or of the frame. When another module has the source already, write your
 own file with the same KEY; the join keeps one. src/lib.rs, Cargo.toml, Cargo.lock, README.md, the pages in docs/ and this file have no part: only a
 task whose text names the file changes it, and two such tasks never run at the same time. A task for a new module needs a task
 before it that adds the empty module to src/lib.rs.
+After a merge conflict in tools/language_gaps.txt or in tools/language_gaps/: take the version of the base (when the base does not have
+the file, `git rm` it), then run the same command. Never join both sides: this brings back lines of finished functions.
 After a merge of the base that stops in a joined file or in a `_frame` file: take the side of the base (a joined file is not in
 git), and put the lines that your branch added into your own part. In src/MODULE.rs of your module take the side of your branch.
 
