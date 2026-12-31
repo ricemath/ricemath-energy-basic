@@ -74,46 +74,6 @@ pub fn rc1_heat_for_setpoint_ratio(
     super::rc1_heat_for_setpoint(number::real(r, "r")?, number::real(c, "c")?, number::real(dt, "dt")?, number::real(t0, "t0")?, number::real(t_out, "t_out")?, number::real(t_set, "t_set")?)
 }
 
-/// [`rc1_simulate`](super::rc1_simulate) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn rc1_simulate_ratio(
-    r: impl ExactNumber,
-    c: impl ExactNumber,
-    dt: impl ExactNumber,
-    t0: impl ExactNumber,
-    t_out: &[impl ExactNumber],
-    q: &[impl ExactNumber],
-    out: &mut [f64],
-    work: &mut [f64],
-) -> Result<(), Error> {
-    let (t_out_f64, work) = number::fill(t_out, work, "t_out")?;
-    let (q_f64, _work) = number::fill(q, work, "q")?;
-    super::rc1_simulate(number::real(r, "r")?, number::real(c, "c")?, number::real(dt, "dt")?, number::real(t0, "t0")?, t_out_f64, q_f64, out)
-}
-
-/// [`rc1_heat_for_setpoints`](super::rc1_heat_for_setpoints) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn rc1_heat_for_setpoints_ratio(
-    r: impl ExactNumber,
-    c: impl ExactNumber,
-    dt: impl ExactNumber,
-    t0: impl ExactNumber,
-    t_out: &[impl ExactNumber],
-    t_set: &[impl ExactNumber],
-    out: &mut [f64],
-    work: &mut [f64],
-) -> Result<(), Error> {
-    let (t_out_f64, work) = number::fill(t_out, work, "t_out")?;
-    let (t_set_f64, _work) = number::fill(t_set, work, "t_set")?;
-    super::rc1_heat_for_setpoints(number::real(r, "r")?, number::real(c, "c")?, number::real(dt, "dt")?, number::real(t0, "t0")?, t_out_f64, t_set_f64, out)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -139,22 +99,6 @@ mod tests {
     fn rc1_heat_for_setpoint_forms() {
         assert_eq!(rc1_heat_for_setpoint_ratio((1, 100), 1_000_000_i64, 600_i64, 15_i64, 0_i64, 20_i64), super::super::rc1_heat_for_setpoint(0.01, 1_000_000.0, 600.0, 15.0, 0.0, 20.0));
         let big = rc1_heat_for_setpoint_ratio(9_007_199_254_740_993_i64, 1_000_000_i64, 600_i64, 15_i64, 0_i64, 20_i64);
-        assert_eq!(big.err(), Some(number::refused("r")));
-    }
-
-    #[test]
-    fn rc1_simulate_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
-        assert_eq!(rc1_simulate_ratio((1, 100), 10_000_i64, 60_i64, 20_i64, &[0_i64, 5_i64], &[100_i64, 200_i64], &mut out_f64, &mut [0.0; 64]), super::super::rc1_simulate(0.01, 10_000.0, 60.0, 20.0, &[0.0, 5.0], &[100.0, 200.0], &mut out_f64));
-        let big = rc1_simulate_ratio(9_007_199_254_740_993_i64, 10_000_i64, 60_i64, 20_i64, &[0_i64, 5_i64], &[100_i64, 200_i64], &mut out_f64, &mut [0.0; 64]);
-        assert_eq!(big.err(), Some(number::refused("r")));
-    }
-
-    #[test]
-    fn rc1_heat_for_setpoints_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
-        assert_eq!(rc1_heat_for_setpoints_ratio((1, 100), 10_000_i64, 60_i64, 20_i64, &[0_i64, 5_i64], &[20_i64, 21_i64], &mut out_f64, &mut [0.0; 64]), super::super::rc1_heat_for_setpoints(0.01, 10_000.0, 60.0, 20.0, &[0.0, 5.0], &[20.0, 21.0], &mut out_f64));
-        let big = rc1_heat_for_setpoints_ratio(9_007_199_254_740_993_i64, 10_000_i64, 60_i64, 20_i64, &[0_i64, 5_i64], &[20_i64, 21_i64], &mut out_f64, &mut [0.0; 64]);
         assert_eq!(big.err(), Some(number::refused("r")));
     }
 }

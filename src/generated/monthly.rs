@@ -102,8 +102,8 @@ mod tests {
 
     #[test]
     fn degree_days_hitchin_months_forms() {
-        assert_eq!(degree_days_hitchin_months_ratio(&[[18.0_f64, 30.0]], 18_i64, (1, 2), DegreeDayKind::Heating), super::super::degree_days_hitchin_months(&[[18.0_f64, 30.0]], 18.0, 0.5, DegreeDayKind::Heating));
-        let big = degree_days_hitchin_months_ratio(&[[18.0_f64, 30.0]], 9_007_199_254_740_993_i64, (1, 2), DegreeDayKind::Heating);
+        assert_eq!(degree_days_hitchin_months_ratio(&[[18.0_f64, 30.0]], 18_i64, (1, 2), crate::DegreeDayKind::Heating), super::super::degree_days_hitchin_months(&[[18.0_f64, 30.0]], 18.0, 0.5, crate::DegreeDayKind::Heating));
+        let big = degree_days_hitchin_months_ratio(&[[18.0_f64, 30.0]], 9_007_199_254_740_993_i64, (1, 2), crate::DegreeDayKind::Heating);
         assert_eq!(big.err(), Some(number::refused("base")));
     }
 }

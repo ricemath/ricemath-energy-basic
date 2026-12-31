@@ -93,15 +93,24 @@ pub use sine::{cdd_double_sine, cdd_single_sine, hdd_double_sine, hdd_single_sin
 
 // Number forms of the functions exported above.
 pub use balance::{balance_point_ratio, degree_day_energy_ratio, ua_from_energy_ratio};
-pub use daily::{hdd_mean_ratio, cdd_mean_ratio, hdd_met_office_ratio, cdd_met_office_ratio};
-pub use fit::{power_law_fit_ratio};
-pub use infiltration::{sherman_grimsrud_flow_ratio, enhanced_flow_ratio, air_changes_per_hour_ratio};
-pub use monthly::{hdd_monthly_erbs_ratio, cdd_monthly_erbs_ratio};
-pub use power_law::{stack_pressure_ratio, wind_pressure_ratio, power_law_flow_ratio, leakage_area_ratio, superpose_flows_ratio};
-pub use rc1::{rc1_time_constant_ratio, rc1_steady_ratio, rc1_step_ratio, rc1_heat_for_setpoint_ratio};
+pub use daily::{cdd_mean_ratio, cdd_met_office_ratio, hdd_mean_ratio, hdd_met_office_ratio};
+pub use fit::power_law_fit_ratio;
+pub use infiltration::{
+    air_changes_per_hour_ratio, enhanced_flow_ratio, sherman_grimsrud_flow_ratio,
+};
+pub use monthly::{cdd_monthly_erbs_ratio, hdd_monthly_erbs_ratio};
+pub use power_law::{
+    leakage_area_ratio, power_law_flow_ratio, stack_pressure_ratio, superpose_flows_ratio,
+    wind_pressure_ratio,
+};
+pub use rc1::{
+    rc1_heat_for_setpoint_ratio, rc1_steady_ratio, rc1_step_ratio, rc1_time_constant_ratio,
+};
 pub use rc2::{two_node_steady_ratio, two_node_step_ratio};
-pub use series::{hdd_hourly_ratio, cdd_hourly_ratio, degree_day_sum_ratio};
-pub use sine::{hdd_single_sine_ratio, cdd_single_sine_ratio, hdd_double_sine_ratio, cdd_double_sine_ratio};
+pub use series::{cdd_hourly_ratio, degree_day_sum_ratio, hdd_hourly_ratio};
+pub use sine::{
+    cdd_double_sine_ratio, cdd_single_sine_ratio, hdd_double_sine_ratio, hdd_single_sine_ratio,
+};
 
 /// The crate version, from `Cargo.toml`.
 pub const VERSION: &str = env!("CARGO_PKG_VERSION");

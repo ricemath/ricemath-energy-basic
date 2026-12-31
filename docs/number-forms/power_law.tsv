@@ -9,4 +9,4 @@ power_law_flow	yes	native	yes	rounded	yes		0.02_f64, 0.5, -25.0
 leakage_area	yes	native	yes	rounded	yes		0.01_f64, 0.5, 4.0, 1.2, 1.0	
 superpose_flows	yes	native	yes	rounded	yes		0.03_f64, 0.04, 0.5, 0.0	
 neutral_level	yes	native	-	rounded	yes		&[[0.0, 1.0, 0.5], [3.0, 1.0, 0.5]], 1.2, 9.81, 293.15, 273.15	uncertain: to do
-stack_flows	yes	native	-	rounded	yes		&[[0.0, 1.0, 0.5], [3.0, 1.0, 0.5]], 1.2, 9.81, 293.15, 273.15, &mut [0.0; 2]	uncertain: to do
+stack_flows	yes	native	-	-	-		&[[0.0, 1.0, 0.5], [3.0, 1.0, 0.5]], 1.2, 9.81, 293.15, 273.15, &mut [0.0; 2]	uncertain: to do; ratio and integer: generated tests for mutable scalar outputs leave unused variables

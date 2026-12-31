@@ -45,22 +45,6 @@ pub fn degree_day_sum_ratio(
     super::degree_day_sum(days, number::real(base, "base")?, kind, method)
 }
 
-/// [`temperature_bins`](super::temperature_bins) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-/// `work` has a place for each number of the lists.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn temperature_bins_ratio(
-    temps: &[impl ExactNumber],
-    lowest: impl ExactNumber,
-    width: impl ExactNumber,
-    hours: &mut [f64],
-    work: &mut [f64],
-) -> Result<(), Error> {
-    let (temps_f64, _work) = number::fill(temps, work, "temps")?;
-    super::temperature_bins(temps_f64, number::real(lowest, "lowest")?, number::real(width, "width")?, hours)
-}
-
 /// [`degree_days_from_bins`](super::degree_days_from_bins) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
 /// `work` has a place for each number of the lists.
 ///
@@ -119,14 +103,6 @@ mod tests {
         assert_eq!(degree_day_sum_ratio(&[[4.0, 16.0], [5.0, 15.0]], 18_i64, DegreeDayKind::Heating, DailyMethod::Mean), super::super::degree_day_sum(&[[4.0, 16.0], [5.0, 15.0]], 18.0, DegreeDayKind::Heating, DailyMethod::Mean));
         let big = degree_day_sum_ratio(&[[4.0, 16.0], [5.0, 15.0]], 9_007_199_254_740_993_i64, DegreeDayKind::Heating, DailyMethod::Mean);
         assert_eq!(big.err(), Some(number::refused("base")));
-    }
-
-    #[test]
-    fn temperature_bins_forms() {
-        let (mut hours_f64, mut hours_f32) = ([0.0; 3], [0.0; 3]);
-        assert_eq!(temperature_bins_ratio(&[10_i64, 15_i64, 20_i64], 0_i64, 10_i64, &mut hours_f64, &mut [0.0; 64]), super::super::temperature_bins(&[10.0, 15.0, 20.0], 0.0, 10.0, &mut hours_f64));
-        let big = temperature_bins_ratio(&[9_007_199_254_740_993_i64, 15_i64, 20_i64], 0_i64, 10_i64, &mut hours_f64, &mut [0.0; 64]);
-        assert_eq!(big.err(), Some(number::refused("temps")));
     }
 
     #[test]

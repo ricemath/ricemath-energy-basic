@@ -2,6 +2,6 @@ function	f64	f32	uncertain	ratio	integer	formula	example	reason
 hdd_hourly	yes	native	-	rounded	yes		&[10.0_f64; 24], 18.0	uncertain: to do
 cdd_hourly	yes	native	-	rounded	yes		&[22.0_f64; 12], 18.0	uncertain: to do
 degree_day_sum	yes	native	-	rounded	yes		&[[4.0, 16.0], [5.0, 15.0]], 18.0, DegreeDayKind::Heating, DailyMethod::Mean	uncertain: to do
-temperature_bins	yes	native	-	rounded	yes		&[10.0, 15.0, 20.0], 0.0, 10.0, &mut [0.0; 3]	uncertain: to do
+temperature_bins	yes	native	-	-	-		&[10.0, 15.0, 20.0], 0.0, 10.0, &mut [0.0; 3]	uncertain: to do; ratio and integer: generated tests for mutable scalar outputs leave unused variables
 degree_days_from_bins	yes	native	-	rounded	yes		&[10.0_f64], &[24.0], 18.0, DegreeDayKind::Heating	uncertain: to do
 bin_energy	yes	native	-	rounded	yes		&[10.0_f64], &[24.0], 2.0, 18.0, 0.5	uncertain: to do

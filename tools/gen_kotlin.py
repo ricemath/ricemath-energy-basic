@@ -251,7 +251,13 @@ def public_names() -> list[str]:
     names: set[str] = set()
     for group in re.findall(r"^pub use \w+::\{?([^;]*?)\}?;", text, re.MULTILINE):
         names |= {n.strip() for n in group.split(",") if re.fullmatch(r"[a-z]\w*", n.strip())}
-    return sorted(names)
+    # Number forms inherit their plain function's language documentation.
+    generated = {
+        name
+        for path in (ROOT / "src/generated").glob("*.rs")
+        for name in re.findall(r"^pub fn (\w+)\(", path.read_text(encoding="utf-8"), re.MULTILINE)
+    }
+    return sorted(names - generated)
 
 
 def signature(method: Method) -> str:

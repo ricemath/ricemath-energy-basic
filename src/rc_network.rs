@@ -443,4 +443,3 @@ pub fn rc_network_step_cn<T: Float, const N: usize>(
     }
     finite_all(out)
 }
-

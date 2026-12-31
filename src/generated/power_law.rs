@@ -167,21 +167,6 @@ pub fn neutral_level_ratio(
     super::neutral_level(leaks, number::real(rho_out, "rho_out")?, number::real(g, "g")?, number::real(t_in, "t_in")?, number::real(t_out, "t_out")?)
 }
 
-/// [`stack_flows`](super::stack_flows) with exact numbers: integers and ratios. It rounds each ratio one time to `f64` and gives the result of the plain form.
-///
-/// # Errors
-/// As the plain form, `Invalid` for a ratio with the denominator 0, and `Invalid` for an integer that `f64` cannot hold (it is not rounded).
-pub fn stack_flows_ratio(
-    leaks: &[[f64; 3]],
-    rho_out: impl ExactNumber,
-    g: impl ExactNumber,
-    t_in: impl ExactNumber,
-    t_out: impl ExactNumber,
-    out: &mut [f64],
-) -> Result<f64, Error> {
-    super::stack_flows(leaks, number::real(rho_out, "rho_out")?, number::real(g, "g")?, number::real(t_in, "t_in")?, number::real(t_out, "t_out")?, out)
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -249,14 +234,6 @@ mod tests {
     fn neutral_level_forms() {
         assert_eq!(neutral_level_ratio(&[[0.0, 1.0, 0.5], [3.0, 1.0, 0.5]], (6, 5), (981, 100), (5_863, 20), (5_463, 20)), super::super::neutral_level(&[[0.0, 1.0, 0.5], [3.0, 1.0, 0.5]], 1.2, 9.81, 293.15, 273.15));
         let big = neutral_level_ratio(&[[0.0, 1.0, 0.5], [3.0, 1.0, 0.5]], 9_007_199_254_740_993_i64, (981, 100), (5_863, 20), (5_463, 20));
-        assert_eq!(big.err(), Some(number::refused("rho_out")));
-    }
-
-    #[test]
-    fn stack_flows_forms() {
-        let (mut out_f64, mut out_f32) = ([0.0; 2], [0.0; 2]);
-        assert_eq!(stack_flows_ratio(&[[0.0, 1.0, 0.5], [3.0, 1.0, 0.5]], (6, 5), (981, 100), (5_863, 20), (5_463, 20), &mut out_f64), super::super::stack_flows(&[[0.0, 1.0, 0.5], [3.0, 1.0, 0.5]], 1.2, 9.81, 293.15, 273.15, &mut out_f64));
-        let big = stack_flows_ratio(&[[0.0, 1.0, 0.5], [3.0, 1.0, 0.5]], 9_007_199_254_740_993_i64, (981, 100), (5_863, 20), (5_463, 20), &mut out_f64);
         assert_eq!(big.err(), Some(number::refused("rho_out")));
     }
 }
