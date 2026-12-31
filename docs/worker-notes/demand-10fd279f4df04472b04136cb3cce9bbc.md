@@ -1,0 +1,4 @@
+- Plan: write tools/gen_number_forms.py from task text (spaces indent, same logic).
+- Then run --check (no list needed).
+- Then add gate step, AGENTS.md section, CHANGELOG entry (or part via join if AGENTS says).
+- Run focused checks only; no whole gate.
