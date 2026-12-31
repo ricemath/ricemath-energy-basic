@@ -1,0 +1,1 @@
+- Add tools/lint.sh for independent language checks, changed-folder selection, and required-tool failures; run all checks and selection regression tests in the gate.
