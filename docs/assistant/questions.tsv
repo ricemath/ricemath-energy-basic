@@ -1,0 +1,46 @@
+How many heating degree days did a day with a low of four and high of sixteen contribute?	hdd_mean
+How many cooling degree days come from the average daily temperature?	cdd_mean
+How cold was a day that crossed the heating base using the four case weather rule?	hdd_met_office
+How much cooling is needed on a day crossing the base using the four case rule?	cdd_met_office
+What are the heating degree days if daily temperature follows a smooth wave?	hdd_single_sine
+How much heat accumulates above the base with a smooth daily temperature wave?	cdd_single_sine
+Can I use tomorrow's low to improve the heating degree days?	hdd_double_sine
+Can I count cooling degree days using tomorrow's minimum too?	cdd_double_sine
+How much heat accumulates if the daily wave is capped at an upper temperature?	cdd_single_sine_horizontal
+How much heat accumulates if I ignore hours above the upper temperature?	cdd_single_sine_vertical
+What are cooling degree days from two daily waves capped at an upper temperature?	cdd_double_sine_horizontal
+What are cooling degree days from two daily waves excluding extreme heat hours?	cdd_double_sine_vertical
+How many heating degree days are in my hourly thermometer readings?	hdd_hourly
+How many cooling degree days are in hourly weather data?	cdd_hourly
+What is the season total from daily low and high temperatures?	degree_day_sum
+How many heating degree days are in a month with a known mean and daily spread?	hdd_monthly_erbs
+How many cooling degree days are in a month with a known mean and daily spread?	cdd_monthly_erbs
+At what outside temperature does my house start needing heating?	balance_point
+How much heating energy does this season need from its degree days and efficiency?	degree_day_energy
+What is my building heat loss coefficient from the energy meter and degree days?	ua_from_energy
+What is my yearly heating bill from twelve monthly mean temperatures?	heating_energy_year
+What are annual useful heat and purchased fuel in kWh from known degree days?	heating_energy_from_degree_days
+What pressure comes from warm air rising up the building?	stack_pressure
+What pressure does wind put on a wall?	wind_pressure
+How much air leaks through cracks at a known pressure difference?	power_law_flow
+What equivalent hole area represents all the leaks in my house?	leakage_area
+What is the combined flow when wind and rising warm air act together?	superpose_flows
+What air infiltration comes from effective leakage area and wind?	sherman_grimsrud_flow
+How much infiltration comes from a fitted leakage coefficient with wind shelter?	enhanced_flow
+How many times is the air in my building replaced per hour?	air_changes_per_hour
+Can I fit a leakage curve to my blower door pressure and flow readings?	power_law_fit
+How quickly does a room respond given its thermal resistance and heat capacity?	rc1_time_constant
+What final temperature does the room reach with constant heating?	rc1_steady
+How cold will the room be after the heater has been off for an hour?	rc1_step
+How much heater power brings the room to my wanted temperature in an hour?	rc1_heat_for_setpoint
+What are the final air and wall temperatures with constant heat inputs?	two_node_steady
+What are the slow and fast settling times for air and walls?	two_node_time_constants
+How do the air and wall temperatures change over the next hour?	two_node_step
+What are the final temperatures of several linked heat stores?	rc_network_steady
+What are the response times of a network of several heat stores?	rc_network_time_constants
+Can I advance multiple node temperatures exactly for constant weather?	rc_network_step_exact
+Can I advance multiple node temperatures with a stable approximate step?	rc_network_step_cn
+What are building air surface and mass temperatures after an exact time step?	iso13790_5r1c_step_exact
+What are building temperatures after a stable approximate time step?	iso13790_5r1c_step_cn
+What power keeps building air at the wanted temperature over a time step?	iso13790_5r1c_demand_cn
+How are solar and internal heat gains shared between air surfaces and mass?	iso13790_gain_split

@@ -1,0 +1,1 @@
+- Add assistant descriptions, units, executable examples and search names for every plain Python function, with 46 plain-language search questions and an installed package resource check.
