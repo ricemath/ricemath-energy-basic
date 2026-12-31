@@ -16,7 +16,7 @@ function repository(t, linter = "exit 0") {
   for (const name of ["tools", "wasm", "capi", "bin", "home"]) mkdirSync(join(folder, name));
   copyFileSync(join(root, "tools/lint.sh"), join(folder, "tools/lint.sh"));
   const git = (...args) => {
-    const result = spawnSync("git", args, { cwd: folder, encoding: "utf8", env: { ...process.env, GIT_CONFIG_NOSYSTEM: "1", HOME: join(folder, "home") } });
+    const result = spawnSync("/usr/bin/git", args, { cwd: folder, encoding: "utf8", env: { ...process.env, GIT_CONFIG_NOSYSTEM: "1", HOME: join(folder, "home") } });
     assert.equal(result.status, 0, result.stderr);
   };
   git("init", "-q");
@@ -28,9 +28,9 @@ function repository(t, linter = "exit 0") {
   git("commit", "-qm", "Initial files");
   git("update-ref", "refs/remotes/origin/main", "HEAD");
   for (const name of ["git", "dirname", "mktemp", "sort", "cut", "grep", "cat", "touch", "rm"]) {
-    const found = spawnSync("/bin/sh", ["-c", `command -v ${name}`], { encoding: "utf8" });
-    assert.equal(found.status, 0);
-    symlinkSync(found.stdout.trim(), join(folder, "bin", name));
+    const program = `/usr/bin/${name}`;
+    assert.ok(existsSync(program), program);
+    symlinkSync(program, join(folder, "bin", name));
   }
   writeFileSync(join(folder, "bin/node"), `#!/bin/sh\n${linter}\n`, { mode: 0o755 });
   return { folder, git, run: (...args) => spawnSync("/bin/sh", ["tools/lint.sh", ...args], {
