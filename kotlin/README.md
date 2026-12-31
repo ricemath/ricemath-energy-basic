@@ -470,12 +470,18 @@ Each line of the table is one function. The `float` form and the `Measured` form
 This form takes `Measured` inputs and returns a `MeasuredResult`.
 
 **In plain words:** Carries input uncertainties through `balance_point`.
+**Inputs:** Each input of `balance_point` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### balancePointPropagate
 
 `balancePointPropagate(value: DoubleArray, stdDev: DoubleArray, corr: Array<DoubleArray>? = null)` returns `Array<MeasuredResult>`.
 
 **In plain words:** Carries input uncertainties through `balance_point` and returns the complete gradient.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### degreeDayEnergyU
 
@@ -484,12 +490,18 @@ This form takes `Measured` inputs and returns a `MeasuredResult`.
 This form takes `Measured` inputs and returns a `MeasuredResult`.
 
 **In plain words:** Carries input uncertainties through `degree_day_energy`.
+**Inputs:** Each input of `degree_day_energy` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### degreeDayEnergyPropagate
 
 `degreeDayEnergyPropagate(value: DoubleArray, stdDev: DoubleArray, corr: Array<DoubleArray>? = null)` returns `Array<MeasuredResult>`.
 
 **In plain words:** Carries input uncertainties through `degree_day_energy` and returns the complete gradient.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### uaFromEnergyU
 
@@ -498,12 +510,18 @@ This form takes `Measured` inputs and returns a `MeasuredResult`.
 This form takes `Measured` inputs and returns a `MeasuredResult`.
 
 **In plain words:** Carries input uncertainties through `ua_from_energy`.
+**Inputs:** Each input of `ua_from_energy` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### uaFromEnergyPropagate
 
 `uaFromEnergyPropagate(value: DoubleArray, stdDev: DoubleArray, corr: Array<DoubleArray>? = null)` returns `Array<MeasuredResult>`.
 
 **In plain words:** Carries input uncertainties through `ua_from_energy` and returns the complete gradient.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### hddSingleTriangleU
 
@@ -512,12 +530,18 @@ This form takes `Measured` inputs and returns a `MeasuredResult`.
 This form takes `Measured` inputs and returns a `MeasuredResult`.
 
 **In plain words:** Carries input uncertainties through `hdd_single_triangle`.
+**Inputs:** Each input of `hdd_single_triangle` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### hddSingleTrianglePropagate
 
 `hddSingleTrianglePropagate(value: DoubleArray, stdDev: DoubleArray, corr: Array<DoubleArray>? = null)` returns `Array<MeasuredResult>`.
 
 **In plain words:** Carries input uncertainties through `hdd_single_triangle` and returns the complete gradient.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### cddSingleTriangleU
 
@@ -526,12 +550,18 @@ This form takes `Measured` inputs and returns a `MeasuredResult`.
 This form takes `Measured` inputs and returns a `MeasuredResult`.
 
 **In plain words:** Carries input uncertainties through `cdd_single_triangle`.
+**Inputs:** Each input of `cdd_single_triangle` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### cddSingleTrianglePropagate
 
 `cddSingleTrianglePropagate(value: DoubleArray, stdDev: DoubleArray, corr: Array<DoubleArray>? = null)` returns `Array<MeasuredResult>`.
 
 **In plain words:** Carries input uncertainties through `cdd_single_triangle` and returns the complete gradient.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### hddDoubleTriangleU
 
@@ -540,12 +570,18 @@ This form takes `Measured` inputs and returns a `MeasuredResult`.
 This form takes `Measured` inputs and returns a `MeasuredResult`.
 
 **In plain words:** Carries input uncertainties through `hdd_double_triangle`.
+**Inputs:** Each input of `hdd_double_triangle` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### hddDoubleTrianglePropagate
 
 `hddDoubleTrianglePropagate(value: DoubleArray, stdDev: DoubleArray, corr: Array<DoubleArray>? = null)` returns `Array<MeasuredResult>`.
 
 **In plain words:** Carries input uncertainties through `hdd_double_triangle` and returns the complete gradient.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### cddDoubleTriangleU
 
@@ -554,12 +590,18 @@ This form takes `Measured` inputs and returns a `MeasuredResult`.
 This form takes `Measured` inputs and returns a `MeasuredResult`.
 
 **In plain words:** Carries input uncertainties through `cdd_double_triangle`.
+**Inputs:** Each input of `cdd_double_triangle` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### cddDoubleTrianglePropagate
 
 `cddDoubleTrianglePropagate(value: DoubleArray, stdDev: DoubleArray, corr: Array<DoubleArray>? = null)` returns `Array<MeasuredResult>`.
 
 **In plain words:** Carries input uncertainties through `cdd_double_triangle` and returns the complete gradient.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### hddMeanU
 
@@ -568,12 +610,18 @@ This form takes `Measured` inputs and returns a `MeasuredResult`.
 This form takes `Measured` inputs and returns a `MeasuredResult`.
 
 **In plain words:** Carries input uncertainties through `hdd_mean`.
+**Inputs:** Each input of `hdd_mean` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### hddMeanPropagate
 
 `hddMeanPropagate(value: DoubleArray, stdDev: DoubleArray, corr: Array<DoubleArray>? = null)` returns `Array<MeasuredResult>`.
 
 **In plain words:** Carries input uncertainties through `hdd_mean` and returns the complete gradient.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### cddMeanU
 
@@ -582,12 +630,18 @@ This form takes `Measured` inputs and returns a `MeasuredResult`.
 This form takes `Measured` inputs and returns a `MeasuredResult`.
 
 **In plain words:** Carries input uncertainties through `cdd_mean`.
+**Inputs:** Each input of `cdd_mean` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### cddMeanPropagate
 
 `cddMeanPropagate(value: DoubleArray, stdDev: DoubleArray, corr: Array<DoubleArray>? = null)` returns `Array<MeasuredResult>`.
 
 **In plain words:** Carries input uncertainties through `cdd_mean` and returns the complete gradient.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### hddMetOfficeU
 
@@ -596,12 +650,18 @@ This form takes `Measured` inputs and returns a `MeasuredResult`.
 This form takes `Measured` inputs and returns a `MeasuredResult`.
 
 **In plain words:** Carries input uncertainties through `hdd_met_office`.
+**Inputs:** Each input of `hdd_met_office` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### hddMetOfficePropagate
 
 `hddMetOfficePropagate(value: DoubleArray, stdDev: DoubleArray, corr: Array<DoubleArray>? = null)` returns `Array<MeasuredResult>`.
 
 **In plain words:** Carries input uncertainties through `hdd_met_office` and returns the complete gradient.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### cddMetOfficeU
 
@@ -610,12 +670,18 @@ This form takes `Measured` inputs and returns a `MeasuredResult`.
 This form takes `Measured` inputs and returns a `MeasuredResult`.
 
 **In plain words:** Carries input uncertainties through `cdd_met_office`.
+**Inputs:** Each input of `cdd_met_office` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### cddMetOfficePropagate
 
 `cddMetOfficePropagate(value: DoubleArray, stdDev: DoubleArray, corr: Array<DoubleArray>? = null)` returns `Array<MeasuredResult>`.
 
 **In plain words:** Carries input uncertainties through `cdd_met_office` and returns the complete gradient.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### shermanGrimsrudFlowU
 
@@ -624,12 +690,18 @@ This form takes `Measured` inputs and returns a `MeasuredResult`.
 This form takes `Measured` inputs and returns a `MeasuredResult`.
 
 **In plain words:** Carries input uncertainties through `sherman_grimsrud_flow`.
+**Inputs:** Each input of `sherman_grimsrud_flow` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### shermanGrimsrudFlowPropagate
 
 `shermanGrimsrudFlowPropagate(value: DoubleArray, stdDev: DoubleArray, corr: Array<DoubleArray>? = null)` returns `Array<MeasuredResult>`.
 
 **In plain words:** Carries input uncertainties through `sherman_grimsrud_flow` and returns the complete gradient.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### enhancedFlowU
 
@@ -638,12 +710,18 @@ This form takes `Measured` inputs and returns a `MeasuredResult`.
 This form takes `Measured` inputs and returns a `MeasuredResult`.
 
 **In plain words:** Carries input uncertainties through `enhanced_flow`.
+**Inputs:** Each input of `enhanced_flow` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### enhancedFlowPropagate
 
 `enhancedFlowPropagate(value: DoubleArray, stdDev: DoubleArray, corr: Array<DoubleArray>? = null)` returns `Array<MeasuredResult>`.
 
 **In plain words:** Carries input uncertainties through `enhanced_flow` and returns the complete gradient.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### airChangesPerHourU
 
@@ -652,12 +730,18 @@ This form takes `Measured` inputs and returns a `MeasuredResult`.
 This form takes `Measured` inputs and returns a `MeasuredResult`.
 
 **In plain words:** Carries input uncertainties through `air_changes_per_hour`.
+**Inputs:** Each input of `air_changes_per_hour` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### airChangesPerHourPropagate
 
 `airChangesPerHourPropagate(value: DoubleArray, stdDev: DoubleArray, corr: Array<DoubleArray>? = null)` returns `Array<MeasuredResult>`.
 
 **In plain words:** Carries input uncertainties through `air_changes_per_hour` and returns the complete gradient.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### achFromDecayU
 
@@ -666,12 +750,18 @@ This form takes `Measured` inputs and returns a `MeasuredResult`.
 This form takes `Measured` inputs and returns a `MeasuredResult`.
 
 **In plain words:** Carries input uncertainties through `ach_from_decay`.
+**Inputs:** Each input of `ach_from_decay` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### achFromDecayPropagate
 
 `achFromDecayPropagate(value: DoubleArray, stdDev: DoubleArray, corr: Array<DoubleArray>? = null)` returns `Array<MeasuredResult>`.
 
 **In plain words:** Carries input uncertainties through `ach_from_decay` and returns the complete gradient.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### achFromConstantInjectionU
 
@@ -680,12 +770,18 @@ This form takes `Measured` inputs and returns a `MeasuredResult`.
 This form takes `Measured` inputs and returns a `MeasuredResult`.
 
 **In plain words:** Carries input uncertainties through `ach_from_constant_injection`.
+**Inputs:** Each input of `ach_from_constant_injection` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### achFromConstantInjectionPropagate
 
 `achFromConstantInjectionPropagate(value: DoubleArray, stdDev: DoubleArray, corr: Array<DoubleArray>? = null)` returns `Array<MeasuredResult>`.
 
 **In plain words:** Carries input uncertainties through `ach_from_constant_injection` and returns the complete gradient.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### rcNetworkSteady
 

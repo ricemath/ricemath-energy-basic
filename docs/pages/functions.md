@@ -535,162 +535,353 @@ within 2 standard deviations of it, `_u` gives the near_limit warning that names
 **In plain words:** Carries input uncertainties through `balance_point`.
 
 Positive denominators and nonnegative energy inputs warn when two standard deviations reach zero. There are no formula seams or jumps.
+
+**Formula:** The result value is the plain result of `balance_point`. Its standard deviation is the square root of the sum of (slope times input standard deviation) squared, with first-order slopes.
+**Inputs:** Each input of `balance_point` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**Example:** `balance_point_u(Measured::exact(a), Measured::new(b, 0.5)?, ...)`: an exact input adds no spread, so only the input with a standard deviation of 0.5 does.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 ### balance_point_propagate
 
 **In plain words:** Carries input uncertainties through `balance_point` and returns the complete gradient.
 
 Positive denominators and nonnegative energy inputs warn when two standard deviations reach zero. There are no formula seams or jumps.
+
+**Formula:** The result value is the plain result of `balance_point`. Its variance is the gradient times the covariance of the inputs times the gradient; with no correlation matrix the inputs are independent.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**Example:** `balance_point_propagate(values, std_dev, None)` gives the gradient for independent inputs; pass a symmetric matrix with 1 on the diagonal to describe a correlation.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 ### degree_day_energy_u
 
 **In plain words:** Carries input uncertainties through `degree_day_energy`.
 
 Positive denominators and nonnegative energy inputs warn when two standard deviations reach zero. There are no formula seams or jumps.
+
+**Formula:** The result value is the plain result of `degree_day_energy`. Its standard deviation is the square root of the sum of (slope times input standard deviation) squared, with first-order slopes.
+**Inputs:** Each input of `degree_day_energy` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**Example:** `degree_day_energy_u(Measured::exact(a), Measured::new(b, 0.5)?, ...)`: an exact input adds no spread, so only the input with a standard deviation of 0.5 does.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 ### degree_day_energy_propagate
 
 **In plain words:** Carries input uncertainties through `degree_day_energy` and returns the complete gradient.
 
 Positive denominators and nonnegative energy inputs warn when two standard deviations reach zero. There are no formula seams or jumps.
+
+**Formula:** The result value is the plain result of `degree_day_energy`. Its variance is the gradient times the covariance of the inputs times the gradient; with no correlation matrix the inputs are independent.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**Example:** `degree_day_energy_propagate(values, std_dev, None)` gives the gradient for independent inputs; pass a symmetric matrix with 1 on the diagonal to describe a correlation.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 ### ua_from_energy_u
 
 **In plain words:** Carries input uncertainties through `ua_from_energy`.
 
 Positive denominators and nonnegative energy inputs warn when two standard deviations reach zero. There are no formula seams or jumps.
+
+**Formula:** The result value is the plain result of `ua_from_energy`. Its standard deviation is the square root of the sum of (slope times input standard deviation) squared, with first-order slopes.
+**Inputs:** Each input of `ua_from_energy` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**Example:** `ua_from_energy_u(Measured::exact(a), Measured::new(b, 0.5)?, ...)`: an exact input adds no spread, so only the input with a standard deviation of 0.5 does.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 ### ua_from_energy_propagate
 
 **In plain words:** Carries input uncertainties through `ua_from_energy` and returns the complete gradient.
 
 Positive denominators and nonnegative energy inputs warn when two standard deviations reach zero. There are no formula seams or jumps.
+
+**Formula:** The result value is the plain result of `ua_from_energy`. Its variance is the gradient times the covariance of the inputs times the gradient; with no correlation matrix the inputs are independent.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**Example:** `ua_from_energy_propagate(values, std_dev, None)` gives the gradient for independent inputs; pass a symmetric matrix with 1 on the diagonal to describe a correlation.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 ### hdd_single_triangle_u
 
 **In plain words:** Carries input uncertainties through `hdd_single_triangle`.
 
 The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
+
+**Formula:** The result value is the plain result of `hdd_single_triangle`. Its standard deviation is the square root of the sum of (slope times input standard deviation) squared, with first-order slopes.
+**Inputs:** Each input of `hdd_single_triangle` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**Example:** `hdd_single_triangle_u(Measured::exact(a), Measured::new(b, 0.5)?, ...)`: an exact input adds no spread, so only the input with a standard deviation of 0.5 does.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 ### hdd_single_triangle_propagate
 
 **In plain words:** Carries input uncertainties through `hdd_single_triangle` and returns the complete gradient.
 
 The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
+
+**Formula:** The result value is the plain result of `hdd_single_triangle`. Its variance is the gradient times the covariance of the inputs times the gradient; with no correlation matrix the inputs are independent.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**Example:** `hdd_single_triangle_propagate(values, std_dev, None)` gives the gradient for independent inputs; pass a symmetric matrix with 1 on the diagonal to describe a correlation.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 ### cdd_single_triangle_u
 
 **In plain words:** Carries input uncertainties through `cdd_single_triangle`.
 
 The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
+
+**Formula:** The result value is the plain result of `cdd_single_triangle`. Its standard deviation is the square root of the sum of (slope times input standard deviation) squared, with first-order slopes.
+**Inputs:** Each input of `cdd_single_triangle` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**Example:** `cdd_single_triangle_u(Measured::exact(a), Measured::new(b, 0.5)?, ...)`: an exact input adds no spread, so only the input with a standard deviation of 0.5 does.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 ### cdd_single_triangle_propagate
 
 **In plain words:** Carries input uncertainties through `cdd_single_triangle` and returns the complete gradient.
 
 The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
+
+**Formula:** The result value is the plain result of `cdd_single_triangle`. Its variance is the gradient times the covariance of the inputs times the gradient; with no correlation matrix the inputs are independent.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**Example:** `cdd_single_triangle_propagate(values, std_dev, None)` gives the gradient for independent inputs; pass a symmetric matrix with 1 on the diagonal to describe a correlation.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 ### hdd_double_triangle_u
 
 **In plain words:** Carries input uncertainties through `hdd_double_triangle`.
 
 The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
+
+**Formula:** The result value is the plain result of `hdd_double_triangle`. Its standard deviation is the square root of the sum of (slope times input standard deviation) squared, with first-order slopes.
+**Inputs:** Each input of `hdd_double_triangle` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**Example:** `hdd_double_triangle_u(Measured::exact(a), Measured::new(b, 0.5)?, ...)`: an exact input adds no spread, so only the input with a standard deviation of 0.5 does.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 ### hdd_double_triangle_propagate
 
 **In plain words:** Carries input uncertainties through `hdd_double_triangle` and returns the complete gradient.
 
 The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
+
+**Formula:** The result value is the plain result of `hdd_double_triangle`. Its variance is the gradient times the covariance of the inputs times the gradient; with no correlation matrix the inputs are independent.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**Example:** `hdd_double_triangle_propagate(values, std_dev, None)` gives the gradient for independent inputs; pass a symmetric matrix with 1 on the diagonal to describe a correlation.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 ### cdd_double_triangle_u
 
 **In plain words:** Carries input uncertainties through `cdd_double_triangle`.
 
 The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
+
+**Formula:** The result value is the plain result of `cdd_double_triangle`. Its standard deviation is the square root of the sum of (slope times input standard deviation) squared, with first-order slopes.
+**Inputs:** Each input of `cdd_double_triangle` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**Example:** `cdd_double_triangle_u(Measured::exact(a), Measured::new(b, 0.5)?, ...)`: an exact input adds no spread, so only the input with a standard deviation of 0.5 does.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 ### cdd_double_triangle_propagate
 
 **In plain words:** Carries input uncertainties through `cdd_double_triangle` and returns the complete gradient.
 
 The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
+
+**Formula:** The result value is the plain result of `cdd_double_triangle`. Its variance is the gradient times the covariance of the inputs times the gradient; with no correlation matrix the inputs are independent.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**Example:** `cdd_double_triangle_propagate(values, std_dev, None)` gives the gradient for independent inputs; pass a symmetric matrix with 1 on the diagonal to describe a correlation.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 ### hdd_mean_u
 
 **In plain words:** Carries input uncertainties through `hdd_mean`.
 
 The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
+
+**Formula:** The result value is the plain result of `hdd_mean`. Its standard deviation is the square root of the sum of (slope times input standard deviation) squared, with first-order slopes.
+**Inputs:** Each input of `hdd_mean` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**Example:** `hdd_mean_u(Measured::exact(a), Measured::new(b, 0.5)?, ...)`: an exact input adds no spread, so only the input with a standard deviation of 0.5 does.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 ### hdd_mean_propagate
 
 **In plain words:** Carries input uncertainties through `hdd_mean` and returns the complete gradient.
 
 The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
+
+**Formula:** The result value is the plain result of `hdd_mean`. Its variance is the gradient times the covariance of the inputs times the gradient; with no correlation matrix the inputs are independent.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**Example:** `hdd_mean_propagate(values, std_dev, None)` gives the gradient for independent inputs; pass a symmetric matrix with 1 on the diagonal to describe a correlation.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 ### cdd_mean_u
 
 **In plain words:** Carries input uncertainties through `cdd_mean`.
 
 The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
+
+**Formula:** The result value is the plain result of `cdd_mean`. Its standard deviation is the square root of the sum of (slope times input standard deviation) squared, with first-order slopes.
+**Inputs:** Each input of `cdd_mean` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**Example:** `cdd_mean_u(Measured::exact(a), Measured::new(b, 0.5)?, ...)`: an exact input adds no spread, so only the input with a standard deviation of 0.5 does.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 ### cdd_mean_propagate
 
 **In plain words:** Carries input uncertainties through `cdd_mean` and returns the complete gradient.
 
 The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
+
+**Formula:** The result value is the plain result of `cdd_mean`. Its variance is the gradient times the covariance of the inputs times the gradient; with no correlation matrix the inputs are independent.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**Example:** `cdd_mean_propagate(values, std_dev, None)` gives the gradient for independent inputs; pass a symmetric matrix with 1 on the diagonal to describe a correlation.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 ### hdd_met_office_u
 
 **In plain words:** Carries input uncertainties through `hdd_met_office`.
 
 The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
+
+**Formula:** The result value is the plain result of `hdd_met_office`. Its standard deviation is the square root of the sum of (slope times input standard deviation) squared, with first-order slopes.
+**Inputs:** Each input of `hdd_met_office` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**Example:** `hdd_met_office_u(Measured::exact(a), Measured::new(b, 0.5)?, ...)`: an exact input adds no spread, so only the input with a standard deviation of 0.5 does.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 ### hdd_met_office_propagate
 
 **In plain words:** Carries input uncertainties through `hdd_met_office` and returns the complete gradient.
 
 The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
+
+**Formula:** The result value is the plain result of `hdd_met_office`. Its variance is the gradient times the covariance of the inputs times the gradient; with no correlation matrix the inputs are independent.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**Example:** `hdd_met_office_propagate(values, std_dev, None)` gives the gradient for independent inputs; pass a symmetric matrix with 1 on the diagonal to describe a correlation.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 ### cdd_met_office_u
 
 **In plain words:** Carries input uncertainties through `cdd_met_office`.
 
 The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
+
+**Formula:** The result value is the plain result of `cdd_met_office`. Its standard deviation is the square root of the sum of (slope times input standard deviation) squared, with first-order slopes.
+**Inputs:** Each input of `cdd_met_office` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**Example:** `cdd_met_office_u(Measured::exact(a), Measured::new(b, 0.5)?, ...)`: an exact input adds no spread, so only the input with a standard deviation of 0.5 does.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 ### cdd_met_office_propagate
 
 **In plain words:** Carries input uncertainties through `cdd_met_office` and returns the complete gradient.
 
 The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
+
+**Formula:** The result value is the plain result of `cdd_met_office`. Its variance is the gradient times the covariance of the inputs times the gradient; with no correlation matrix the inputs are independent.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**Example:** `cdd_met_office_propagate(values, std_dev, None)` gives the gradient for independent inputs; pass a symmetric matrix with 1 on the diagonal to describe a correlation.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 ### sherman_grimsrud_flow_u
 
 **In plain words:** Carries input uncertainties through `sherman_grimsrud_flow`.
 
 Nonnegative inputs and positive denominators warn at zero; concentration differences warn at zero and the enhanced exponent also warns at one. Flow formulas have a seam at zero temperature difference, and unavailable infinite or direction-dependent slopes at zero driving flow. There are no jumps.
+
+**Formula:** The result value is the plain result of `sherman_grimsrud_flow`. Its standard deviation is the square root of the sum of (slope times input standard deviation) squared, with first-order slopes.
+**Inputs:** Each input of `sherman_grimsrud_flow` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**Example:** `sherman_grimsrud_flow_u(Measured::exact(a), Measured::new(b, 0.5)?, ...)`: an exact input adds no spread, so only the input with a standard deviation of 0.5 does.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 ### sherman_grimsrud_flow_propagate
 
 **In plain words:** Carries input uncertainties through `sherman_grimsrud_flow` and returns the complete gradient.
 
 Nonnegative inputs and positive denominators warn at zero; concentration differences warn at zero and the enhanced exponent also warns at one. Flow formulas have a seam at zero temperature difference, and unavailable infinite or direction-dependent slopes at zero driving flow. There are no jumps.
+
+**Formula:** The result value is the plain result of `sherman_grimsrud_flow`. Its variance is the gradient times the covariance of the inputs times the gradient; with no correlation matrix the inputs are independent.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**Example:** `sherman_grimsrud_flow_propagate(values, std_dev, None)` gives the gradient for independent inputs; pass a symmetric matrix with 1 on the diagonal to describe a correlation.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 ### enhanced_flow_u
 
 **In plain words:** Carries input uncertainties through `enhanced_flow`.
 
 Nonnegative inputs and positive denominators warn at zero; concentration differences warn at zero and the enhanced exponent also warns at one. Flow formulas have a seam at zero temperature difference, and unavailable infinite or direction-dependent slopes at zero driving flow. There are no jumps.
+
+**Formula:** The result value is the plain result of `enhanced_flow`. Its standard deviation is the square root of the sum of (slope times input standard deviation) squared, with first-order slopes.
+**Inputs:** Each input of `enhanced_flow` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**Example:** `enhanced_flow_u(Measured::exact(a), Measured::new(b, 0.5)?, ...)`: an exact input adds no spread, so only the input with a standard deviation of 0.5 does.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 ### enhanced_flow_propagate
 
 **In plain words:** Carries input uncertainties through `enhanced_flow` and returns the complete gradient.
 
 Nonnegative inputs and positive denominators warn at zero; concentration differences warn at zero and the enhanced exponent also warns at one. Flow formulas have a seam at zero temperature difference, and unavailable infinite or direction-dependent slopes at zero driving flow. There are no jumps.
+
+**Formula:** The result value is the plain result of `enhanced_flow`. Its variance is the gradient times the covariance of the inputs times the gradient; with no correlation matrix the inputs are independent.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**Example:** `enhanced_flow_propagate(values, std_dev, None)` gives the gradient for independent inputs; pass a symmetric matrix with 1 on the diagonal to describe a correlation.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 ### air_changes_per_hour_u
 
 **In plain words:** Carries input uncertainties through `air_changes_per_hour`.
 
 Nonnegative inputs and positive denominators warn at zero; concentration differences warn at zero and the enhanced exponent also warns at one. Flow formulas have a seam at zero temperature difference, and unavailable infinite or direction-dependent slopes at zero driving flow. There are no jumps.
+
+**Formula:** The result value is the plain result of `air_changes_per_hour`. Its standard deviation is the square root of the sum of (slope times input standard deviation) squared, with first-order slopes.
+**Inputs:** Each input of `air_changes_per_hour` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**Example:** `air_changes_per_hour_u(Measured::exact(a), Measured::new(b, 0.5)?, ...)`: an exact input adds no spread, so only the input with a standard deviation of 0.5 does.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 ### air_changes_per_hour_propagate
 
 **In plain words:** Carries input uncertainties through `air_changes_per_hour` and returns the complete gradient.
 
 Nonnegative inputs and positive denominators warn at zero; concentration differences warn at zero and the enhanced exponent also warns at one. Flow formulas have a seam at zero temperature difference, and unavailable infinite or direction-dependent slopes at zero driving flow. There are no jumps.
+
+**Formula:** The result value is the plain result of `air_changes_per_hour`. Its variance is the gradient times the covariance of the inputs times the gradient; with no correlation matrix the inputs are independent.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**Example:** `air_changes_per_hour_propagate(values, std_dev, None)` gives the gradient for independent inputs; pass a symmetric matrix with 1 on the diagonal to describe a correlation.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 ### ach_from_decay_u
 
 **In plain words:** Carries input uncertainties through `ach_from_decay`.
 
 Nonnegative inputs and positive denominators warn at zero; concentration differences warn at zero and the enhanced exponent also warns at one. Flow formulas have a seam at zero temperature difference, and unavailable infinite or direction-dependent slopes at zero driving flow. There are no jumps.
+
+**Formula:** The result value is the plain result of `ach_from_decay`. Its standard deviation is the square root of the sum of (slope times input standard deviation) squared, with first-order slopes.
+**Inputs:** Each input of `ach_from_decay` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**Example:** `ach_from_decay_u(Measured::exact(a), Measured::new(b, 0.5)?, ...)`: an exact input adds no spread, so only the input with a standard deviation of 0.5 does.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 ### ach_from_decay_propagate
 
 **In plain words:** Carries input uncertainties through `ach_from_decay` and returns the complete gradient.
 
 Nonnegative inputs and positive denominators warn at zero; concentration differences warn at zero and the enhanced exponent also warns at one. Flow formulas have a seam at zero temperature difference, and unavailable infinite or direction-dependent slopes at zero driving flow. There are no jumps.
+
+**Formula:** The result value is the plain result of `ach_from_decay`. Its variance is the gradient times the covariance of the inputs times the gradient; with no correlation matrix the inputs are independent.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**Example:** `ach_from_decay_propagate(values, std_dev, None)` gives the gradient for independent inputs; pass a symmetric matrix with 1 on the diagonal to describe a correlation.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 ### ach_from_constant_injection_u
 
 **In plain words:** Carries input uncertainties through `ach_from_constant_injection`.
 
 Nonnegative inputs and positive denominators warn at zero; concentration differences warn at zero and the enhanced exponent also warns at one. Flow formulas have a seam at zero temperature difference, and unavailable infinite or direction-dependent slopes at zero driving flow. There are no jumps.
+
+**Formula:** The result value is the plain result of `ach_from_constant_injection`. Its standard deviation is the square root of the sum of (slope times input standard deviation) squared, with first-order slopes.
+**Inputs:** Each input of `ach_from_constant_injection` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**Example:** `ach_from_constant_injection_u(Measured::exact(a), Measured::new(b, 0.5)?, ...)`: an exact input adds no spread, so only the input with a standard deviation of 0.5 does.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 ### ach_from_constant_injection_propagate
 
 **In plain words:** Carries input uncertainties through `ach_from_constant_injection` and returns the complete gradient.
 
 Nonnegative inputs and positive denominators warn at zero; concentration differences warn at zero and the enhanced exponent also warns at one. Flow formulas have a seam at zero temperature difference, and unavailable infinite or direction-dependent slopes at zero driving flow. There are no jumps.
 
+**Formula:** The result value is the plain result of `ach_from_constant_injection`. Its variance is the gradient times the covariance of the inputs times the gradient; with no correlation matrix the inputs are independent.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**Example:** `ach_from_constant_injection_propagate(values, std_dev, None)` gives the gradient for independent inputs; pass a symmetric matrix with 1 on the diagonal to describe a correlation.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 ### rc_network_steady
 **In plain words:** Gives the steady temperature of each node in a network of up to 8 nodes, each with a heat store, joined by heat conductances, when heat flows have stayed constant for a long time.
 **Inputs:** `n` (number of nodes, 1 to 8), `capacitance` (J/K, one per node), `g_out` (W/K, node to outside, one per node), `g` (W/K, an n by n table in row order, symmetric, zero on the diagonal), `t_out` (outdoor temperature, deg C) and `heat` (W, one per node).
