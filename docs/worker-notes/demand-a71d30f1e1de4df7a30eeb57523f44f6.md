@@ -8,3 +8,4 @@ Initial Rust regression tests failed on missing catalogue data as expected. The 
 All 46 search questions now rank their intended function in the top three; example generation and checker self-test pass. Next I will validate compiled-backend records and installed wheel data.
 Reviewed every generated example result against its documented quantities and formulas, including Wh versus kWh, absolute stack temperatures, tuple order and record fields. Node regression tests and Ruff pass.
 Focused tests through mw-test passed (4 tests in 1 second); sh tools/lint.sh passed. The native backend built successfully; I am checking the full package wheel next.
+The primary package wheel built and installed offline, explicitly including assistant.json and the C library. The basics check first needed the generated bibliography page; regenerating it is a normal gate prerequisite.
