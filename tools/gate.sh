@@ -5,9 +5,90 @@
 set -euo pipefail
 JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export RICEMATH_JS_TOOLS="$JS_TOOLS"
-export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
+export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$HOME/.local/opt/gnatcheck/gate-bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
 cd "$(dirname "$0")/.."
+export CARGO_NET_OFFLINE=true
+export RICEMATH_REPO_TESTS=1
+# Select the repository compiler before checking its components and targets.
+unset RUSTUP_TOOLCHAIN
+J="-j 2"
+
+step() { printf '\n== %s\n' "$*"; }
+fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
+require_tool() {
+  command -v "$1" >/dev/null 2>&1 || { printf 'MISSING TOOL: %s\n' "$1" >&2; return 1; }
+}
+require_target() {
+  local installed
+  installed=$(rustup target list --installed) || { printf 'MISSING TOOL: Rust target list\n' >&2; return 1; }
+  case $'\n'"$installed"$'\n' in
+    *$'\n'"$1"$'\n'*) return ;;
+  esac
+  printf 'MISSING TOOL: %s\n' "$1" >&2
+  return 1
+}
+
+# AUnit is a project dependency, found through the same search path as the build.
+for gpr_dir in /usr/share/gpr /usr/local/share/gpr "$HOME/.local/share/gpr"; do
+  case ":${GPR_PROJECT_PATH:-}:" in
+    *":$gpr_dir:"*) ;;
+    *) GPR_PROJECT_PATH="${GPR_PROJECT_PATH:+$GPR_PROJECT_PATH:}$gpr_dir" ;;
+  esac
+done
+export GPR_PROJECT_PATH
+
+# Report every absent prerequisite in one pass, before generating files or building.
+check_gate_tools() {
+  local tool target package missing=0
+  for tool in "$@"; do
+    require_tool "$tool" || missing=1
+  done
+  if command -v rustup >/dev/null 2>&1; then
+    for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu aarch64-unknown-linux-gnu; do
+      require_target "$target" || missing=1
+    done
+  fi
+  if command -v perl >/dev/null 2>&1; then
+    for package in FFI::Platypus Test2::V0; do
+      perl -M"$package" -e1 >/dev/null 2>&1 || { printf 'MISSING TOOL: %s\n' "$package" >&2; missing=1; }
+    done
+  fi
+  if command -v Rscript >/dev/null 2>&1; then
+    Rscript -e 'library(testthat)' >/dev/null 2>&1 || { printf 'MISSING TOOL: testthat\n' >&2; missing=1; }
+  fi
+  if command -v python3 >/dev/null 2>&1; then
+    for package in pytest pip venv; do
+      python3 -c "import $package" >/dev/null 2>&1 || { printf 'MISSING TOOL: %s\n' "$package" >&2; missing=1; }
+    done
+  fi
+  for package in @types/node typescript-eslint; do
+    [ -d "$JS_TOOLS/node_modules/$package" ] || { printf 'MISSING TOOL: %s\n' "$package" >&2; missing=1; }
+  done
+  if command -v cargo >/dev/null 2>&1; then
+    cargo fmt --version >/dev/null 2>&1 || { printf 'MISSING TOOL: rustfmt\n' >&2; missing=1; }
+    cargo clippy --version >/dev/null 2>&1 || { printf 'MISSING TOOL: clippy\n' >&2; missing=1; }
+  fi
+  if command -v gprls >/dev/null 2>&1; then
+    gprls -P aunit >/dev/null 2>&1 || { printf 'MISSING TOOL: AUnit\n' >&2; missing=1; }
+  fi
+  if command -v php >/dev/null 2>&1; then
+    php -r 'exit(extension_loaded("ffi") ? 0 : 1);' || { printf 'MISSING TOOL: PHP ffi\n' >&2; missing=1; }
+  fi
+  [ "$missing" -eq 0 ]
+}
+
+QEMU_AARCH64=qemu-aarch64
+if ! command -v "$QEMU_AARCH64" >/dev/null 2>&1; then
+  QEMU_AARCH64=qemu-aarch64-static
+fi
+check_gate_tools c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofmt gofumpt goimports golangci-lint \
+  mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy podchecker prove R Rscript \
+  python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier "$QEMU_AARCH64" aarch64-linux-gnu-gcc \
+  javac java javadoc jar dotnet gfortran maturin gprbuild gprls gnatformat gnatcheck gnatprove \
+  kotlinc php swift swiftc pkg-config make bash sh git dirname readlink find sort grep sed awk head tail \
+  cat cut cp mv rm mkdir mktemp tar gzip diff wc tee touch uname env nice rustc ld as ar
+
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
 if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
@@ -19,54 +100,6 @@ if [ "$#" -eq 0 ] && [ -n "${SKYBUILD_REVIEW_BASE:-}" ]; then
   fi
   unset SKYBUILD_REVIEW_BASE
 fi
-export CARGO_NET_OFFLINE=true
-# The repository toolchain file selects the compiler. An inherited toolchain name must not replace it.
-unset RUSTUP_TOOLCHAIN
-J="-j 2"
-
-step() { printf '\n== %s\n' "$*"; }
-
-fail() { printf 'gate: ERROR: %s\n' "$*" >&2; exit 1; }
-require_tool() {
-  command -v "$1" >/dev/null 2>&1 || fail "required tool $1 is not installed"
-}
-require_target() {
-  local installed
-  installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
-  case $'\n'"$installed"$'\n' in
-    *$'\n'"$1"$'\n'*) return ;;
-  esac
-  # The active compiler may not list a target that this machine can install without a new tool.
-  rustup target add "$1" >/dev/null 2>&1 || true
-  installed=$(rustup target list --installed) || fail "cannot list installed Rust targets"
-  case $'\n'"$installed"$'\n' in
-    *$'\n'"$1"$'\n'*) ;;
-    *) fail "required Rust target $1 is not installed (rustup target add $1)" ;;
-  esac
-}
-
-QEMU_AARCH64=qemu-aarch64
-if ! command -v "$QEMU_AARCH64" >/dev/null 2>&1; then
-  QEMU_AARCH64=qemu-aarch64-static
-fi
-for tool in c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports golangci-lint \
-  mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove R Rscript \
-  python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier "$QEMU_AARCH64" aarch64-linux-gnu-gcc; do
-  require_tool "$tool"
-done
-for target in thumbv7em-none-eabihf wasm32-unknown-unknown x86_64-pc-windows-gnu aarch64-unknown-linux-gnu; do
-  require_target "$target"
-done
-perl -MFFI::Platypus -e1 >/dev/null 2>&1 || fail "required Perl module FFI::Platypus is missing"
-perl -MTest2::V0 -e1 >/dev/null 2>&1 || fail "required Perl module Test2::V0 is missing"
-Rscript -e 'library(testthat)' >/dev/null 2>&1 || fail "required R package testthat is missing"
-python3 -c 'import pytest' >/dev/null 2>&1 || fail "required Python module pytest is missing"
-for package in @types/node typescript-eslint; do
-  [ -d "$JS_TOOLS/node_modules/$package" ] || fail "required Office.js package $package is missing"
-done
-cargo fmt --version >/dev/null 2>&1 || fail "required Rust component rustfmt is not installed"
-cargo clippy --version >/dev/null 2>&1 || fail "required Rust component clippy is not installed"
-
 python3 -I tools/parts.py --write
 python3 -I tools/parts.py --check
 python3 -I tools/bibliography.py --write
@@ -337,6 +370,7 @@ try:
         script.write_text(f"#!/bin/sh\necho '{tool}: not available in the package test' >&2\nexit 127\n")
         script.chmod(0o755)
     env = dict(os.environ, PATH=str(bin_dir), CARGO_TARGET_DIR=str(target))
+    env.pop("RICEMATH_REPO_TESTS", None)
     # The files of a new unpack carry old mtimes and the same package id, so cargo could reuse a test
     # binary of an earlier unpack (with its folder baked in). Clean the artifacts of this crate first.
     subprocess.run(
@@ -393,7 +427,7 @@ python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
 step "C: sanitizer smoke test"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
-if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
+if [ -z "$C_FILES" ]; then echo "no C files; sanitizer check has no input"
 else
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
   if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
@@ -546,11 +580,8 @@ target/capi/propagate
 
 step "Fortran: generated files current, build with warnings as errors, measured generics tests"
 python3 -I tools/gen_fortran_uncertain.py --check
-if command -v gfortran >/dev/null 2>&1; then
-  bash fortran/test/run.sh target/fortran
-else
-  echo "gfortran is missing: the Fortran build is skipped"
-fi
+require_tool gfortran
+bash fortran/test/run.sh target/fortran
 
 step "C library: example of docs/c-api.md, static and shared library, output as in the document"
 cc -std=c99 -Wall -Wextra -Werror -pedantic -I capi/include capi/examples/example.c target/release/libricemath_energy_basic_capi.a -ldl -lpthread -lm -o target/capi/example
@@ -608,7 +639,8 @@ PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ENERGY_BASIC_LIB="$PWD/targ
 PYTHONPATH=python PYTHONDONTWRITEBYTECODE=1 RICEMATH_ENERGY_BASIC_LIB="$PWD/target/release/libricemath_energy_basic_capi.so" node --test tests/notebook.mjs
 
 step "Python: maturin wheel build, install and replay through pyo3"
-if command -v maturin >/dev/null 2>&1; then
+require_tool maturin
+{
   rm -rf target/wheels target/wheel-venv target/wheel-run
   mkdir -p python/pyrmathenergybasic/_lib target/wheels
   cp target/release/libricemath_energy_basic_capi.so python/pyrmathenergybasic/_lib/
@@ -630,9 +662,7 @@ if command -v maturin >/dev/null 2>&1; then
     RICEMATH_WHEEL_INSTALLED=1 \
     "$ROOT_DIR/target/wheel-venv/bin/python" -m pytest -q -p no:cacheprovider \
       "$ROOT_DIR/python/tests/test_backend_select.py" "$ROOT_DIR/python/tests/test_replay.py")
-else
-  echo "SKIPPED: setuptools or wheel is not installed"
-fi
+}
 
 step "Python: source package holds the Rust sources and no built library; install with no C library"
 python3 -I tools/gen_keep.py --check
@@ -670,7 +700,6 @@ cargo clippy --offline --locked --quiet --all-targets --manifest-path python/pyo
 python3 -m pytest -q -p no:cacheprovider python/pyo3/tests
 
 export GOTOOLCHAIN=local GOPROXY=off GOWORK=off GOFLAGS=-trimpath
-export RICEMATH_REPO_TESTS=1
 mkdir -p target/go-cache target/xdg-cache
 export GOCACHE="$PWD/target/go-cache"
 export XDG_CACHE_HOME="$PWD/target/xdg-cache"
@@ -726,15 +755,12 @@ fi
 ada_have() { command -v "$1" >/dev/null 2>&1; }
 
 step "Ada: build with warnings as errors (ada/)"
-ada_have gprbuild || fail "required tool gprbuild is missing; Ada build cannot run"
+require_tool gprbuild
 gprbuild -p -q -P ada/ricemath_energy_basic.gpr
 
 step "Ada: gnatprove level 2 on the SPARK units"
-if ada_have gnatprove; then
-  gnatprove -P ada/ricemath_energy_basic.gpr --level=2 --warnings=error -q
-else
-  echo "SKIPPED: gnatprove is missing; Ada proof"
-fi
+require_tool gnatprove
+gnatprove -P ada/ricemath_energy_basic.gpr --level=2 --warnings=error -q
 
 step "Ada: AUnit tests for Float and Long_Float"
 # AUnit is found through GPR_PROJECT_PATH. Keep the value that is set and add the usual folders.
@@ -745,9 +771,9 @@ for gpr_dir in /usr/share/gpr /usr/local/share/gpr "$HOME/.local/share/gpr"; do
   esac
 done
 export GPR_PROJECT_PATH
-ada_require() { ada_have "$1" || fail "required tool $1 is missing; Ada tests cannot run"; }
-ada_require gprbuild
-gprls -P aunit >/dev/null 2>&1 || fail "AUnit is missing: no aunit.gpr on GPR_PROJECT_PATH=$GPR_PROJECT_PATH"
+require_tool gprbuild
+require_tool gprls
+gprls -P aunit >/dev/null 2>&1 || { printf "MISSING TOOL: AUnit\n" >&2; exit 1; }
 # A clean build folder: gprbuild does not rebuild when only a compiler switch changes.
 rm -rf "$RICEMATH_ADA_OBJ"
 gprbuild -p -q -P ada/tests/ricemath_energy_basic_tests.gpr || fail "Ada test build failed"
@@ -813,7 +839,7 @@ if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs functions-json --check
   python3 -I tools/gen_excel_uncertain.py --check
 else
-  echo "SKIPPED: excel/tools/addin.mjs is missing; functions.json"
+  echo "no input: excel/tools/addin.mjs is missing; functions.json"
 fi
 
 step "Excel XLL: every uncertainty form of the C header has a _U function"
@@ -848,7 +874,7 @@ step "Excel: manifest check"
 if [ -f excel/manifest.xml ]; then
   node excel/tools/addin.mjs check-manifest
 else
-  echo "SKIPPED: excel/manifest.xml is missing; manifest check"
+  echo "no input: excel/manifest.xml is missing; manifest check"
 fi
 
 step "Excel: custom functions under Node over the wasm module"
@@ -858,7 +884,7 @@ step "Excel: add-in build"
 if [ -f excel/tools/addin.mjs ]; then
   node excel/tools/addin.mjs build target/excel/dist
 else
-  echo "SKIPPED: excel/tools/addin.mjs is missing; add-in build"
+  echo "no input: excel/tools/addin.mjs is missing; add-in build"
 fi
 
 XLL_CC=x86_64-w64-mingw32-gcc
