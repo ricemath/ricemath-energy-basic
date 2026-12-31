@@ -10,6 +10,8 @@ use ricemath_energy_basic::{
 };
 use ricemath_energy_basic::{Error, balance, daily, infiltration, monthly, rc1, sine, whole_task};
 
+mod forms;
+pub use forms::*;
 mod propagate;
 pub use propagate::*;
 
