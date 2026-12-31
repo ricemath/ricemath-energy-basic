@@ -3,3 +3,4 @@ I will add early dependency validation and focused regression tests without chan
 I will run focused tests and lint checks; the factory runs the full gate because this session forbids it.
 Added a regression for aggregate missing-tool reports; it fails on the original gate as expected. Next I will replace early-exit and skip branches.
 Implemented aggregate preflight, enabled repository-test enforcement before Rust tests, and changed language-script missing commands to errors. Updating isolated tests for the new diagnostics next.
+The prerequisite suite is running with isolated command stubs. The gate now checks Ada tooling, maturin executable, language compilers and modules up front; optional maturin/build Python modules remain optional.
