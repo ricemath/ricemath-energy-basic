@@ -305,6 +305,8 @@ pub fn heating_energy_from_degree_days_u<T: Float>(
     Ok((scale(heat), scale(energy)))
 }
 
+pub use crate::hand_forms::{HeatingYearU, heating_energy_year_u};
+
 #[rustfmt::skip]
 #[path = "generated/whole_task.rs"]
 mod forms;

@@ -254,3 +254,50 @@ fn iso13790_demand_u_matches_the_difference_quotient() {
     assert_eq!(got.value.to_bits(), run(&x).to_bits());
     close(got.std_dev, expected(&run, &x));
 }
+
+#[test]
+fn heating_energy_year_u_matches_the_difference_quotient() {
+    use ricemath_energy_basic::whole_task::{heating_energy_year, heating_energy_year_u};
+    let means = [
+        0.0, 1.0, 4.0, 8.0, 12.0, 15.0, 17.0, 17.0, 14.0, 9.0, 4.0, 1.0,
+    ];
+    let sigmas = [3.0; 12];
+    let mut x = means.to_vec();
+    x.extend([20.0, 500.0, 200.0, 0.9]);
+    let mean_m: [Measured<f64>; 12] = means.map(noisy);
+    let got = heating_energy_year_u(
+        &mean_m,
+        &sigmas,
+        false,
+        noisy(20.0),
+        noisy(500.0),
+        noisy(200.0),
+        noisy(0.9),
+    )
+    .unwrap();
+    let run = |v: &[f64]| {
+        let t: [f64; 12] = v[..12].try_into().unwrap();
+        heating_energy_year(&t, &sigmas, false, v[12], v[13], v[14], v[15]).unwrap()
+    };
+    let plain = run(&x);
+    assert_eq!(
+        got.energy_kwh_year.value.to_bits(),
+        plain.energy_kwh_year.to_bits()
+    );
+    assert_eq!(
+        got.degree_days[3].value.to_bits(),
+        plain.degree_days[3].to_bits()
+    );
+    close(
+        got.energy_kwh_year.std_dev,
+        expected(&|v| run(v).energy_kwh_year, &x),
+    );
+    close(
+        got.base_temperature.std_dev,
+        expected(&|v| run(v).base_temperature, &x),
+    );
+    close(
+        got.energy_kwh_months[5].std_dev,
+        expected(&|v| run(v).energy_kwh_months[5], &x),
+    );
+}
