@@ -10,6 +10,7 @@ use ricemath_energy_basic::{
 };
 use ricemath_energy_basic::{Error, balance, daily, infiltration, monthly, rc1, sine, whole_task};
 
+#[rustfmt::skip]
 mod forms;
 pub use forms::*;
 mod propagate;

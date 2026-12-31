@@ -141,6 +141,7 @@ def literal(text: str) -> Fraction:
 
 
 HELPERS = """//! The `_ratio`, `_i64` and `_f32` forms against the plain functions.
+#![cfg_attr(rustfmt, rustfmt::skip)]
 
 use core::ptr::null_mut;
 use ricemath_energy_basic_capi::*;
