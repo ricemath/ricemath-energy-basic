@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+balance_point_batch	yes	native	-	rounded	yes		&[21.0], &[600.0], &[200.0], &mut out	?
+degree_day_energy_batch	yes	native	-	rounded	yes		&[200.0], &[2000.0], &[0.8], &mut out	?
+ua_from_energy_batch	yes	native	-	rounded	yes		&[12.0e6], &[2000.0], &[0.8], &mut out	?
+air_changes_per_hour_batch	yes	native	-	rounded	yes		&[0.05], &[180.0], &mut out	?

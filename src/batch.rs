@@ -265,3 +265,8 @@ pub fn air_changes_per_hour_batch<T: Float>(
         out,
     )
 }
+
+#[rustfmt::skip]
+#[path = "generated/batch.rs"]
+mod forms;
+pub use forms::*;
