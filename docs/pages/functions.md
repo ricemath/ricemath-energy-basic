@@ -254,6 +254,8 @@ Every function works in one consistent set of units. The library does not conver
 These functions give a complete answer in one record. They are in Rust now; the other languages do not have them yet.
 
 ### heating_energy_year
+
+**Ada call:** `Whole_Task.Heating_Energy_Year`; see [Ada heating energy](../../ada/README.md#heating-energy).
 **In plain words:** Tells you the heating energy of a building for a whole year, when you know the mean outside temperature of each month. Use it to get the complete answer in one call.
 **More detail:** The function finds the base temperature with [balance_point](#balance_point), the degree days of each month with [hdd_monthly_erbs](#hdd_monthly_erbs) and the energy with [degree_day_energy](#degree_day_energy). The record has the base temperature, the degree days and the energy of each month and of the year, the heat that the building needs and the mean heat power. The Erbs formula estimates degree days from monthly means; hourly data with [hdd_hourly](#hdd_hourly) is better. Hot water is not included.
 **How it fits:** Use [heating_energy_from_degree_days](#heating_energy_from_degree_days) when you have the degree days already. For a measured `ua` or efficiency, give the yearly degree days of the record to `degree_day_energy_u`.
@@ -264,6 +266,8 @@ These functions give a complete answer in one record. They are in Rust now; the 
 **Sources:** derived (no outside source is named). Method: `docs/methods/whole_task.md#heating_energy_year`.
 
 ### heating_energy_from_degree_days
+
+**Ada call:** `Whole_Task.Heating_Energy_From_Degree_Days`; see [Ada heating energy](../../ada/README.md#heating-energy).
 **In plain words:** Tells you the heat and the energy of a year, when you know its degree days already.
 **More detail:** For 2000 K d, 200 W/K and an efficiency of 0.8 the result is 9600 kWh of heat and 12000 kWh of energy. `heating_energy_from_degree_days_u` takes a measured value for each input.
 **How it fits:** [heating_energy_year](#heating_energy_year) makes the degree days from monthly temperatures.

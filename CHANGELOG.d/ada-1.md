@@ -1,0 +1,1 @@
+- Added native Ada yearly and degree-day heating energy calls with generated-data replay tests; documented package-qualified RC and ISO coverage names.
