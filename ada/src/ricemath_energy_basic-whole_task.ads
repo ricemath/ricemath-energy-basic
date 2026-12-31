@@ -1,4 +1,4 @@
---  Whole-building heating calculations composed from balance and monthly calls.
+--  Whole-building heating from balance and monthly calls.
 generic
    type Real is digits <>;
 package Ricemath_Energy_Basic.Whole_Task with

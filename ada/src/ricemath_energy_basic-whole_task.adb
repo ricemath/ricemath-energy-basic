@@ -50,6 +50,8 @@ is
       new String'("month 11 must be finite and greater than 0"),
       new String'("month 12 must be finite and greater than 0")];
 
+   function Rename (E : Error) return Error;
+
    function Rename (E : Error) return Error is
    begin
       if E.Kind = Invalid_Input and then E.Name.all = "degree_days" then

@@ -48,10 +48,10 @@ package body Heating_Tests with SPARK_Mode => Off is
             return Y.Value.Heat_Kwh_Year;
          elsif Name = "mean_power_w" then
             return Y.Value.Mean_Power_W;
-         elsif Name'Length > 18 and then Name (1 .. 18) = "energy_kwh_months_" then
-            return Y.Value.Energy_Kwh_Months (Integer'Value (Name (19 .. Name'Last)));
+         elsif Name'Length > 18 and then Name (Name'First .. Name'First + 17) = "energy_kwh_months_" then
+            return Y.Value.Energy_Kwh_Months (Integer'Value (Name (Name'First + 18 .. Name'Last)));
          else
-            return Y.Value.Degree_Days (Integer'Value (Name (13 .. Name'Last)));
+            return Y.Value.Degree_Days (Integer'Value (Name (Name'First + 12 .. Name'Last)));
          end if;
       end Value;
    begin
