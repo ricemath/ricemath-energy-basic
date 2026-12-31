@@ -28,8 +28,12 @@ assert files('pyrmathenergybasic').joinpath('assistant.json').read_bytes() == Pa
 test('Given typed records and nested results, when converted, then fields remain JSON objects', () => {
   good(run('-c', `
 from tools.check_assistant import build, simple, same, public
+from collections import namedtuple
 from collections.abc import Sequence
 import pyrmathenergybasic as p
+Record = namedtuple('Record', 'value nested')
+assert simple(Record(1., Record(2., [3.]))) == dict(value=1., nested=dict(value=2., nested=[3.]))
+assert simple((1., [2., 3.])) == [1., [2., 3.]]
 net = dict(c_air=1., c_mass=2., g_air_out=3., g_air_mass=4., g_mass_out=5.)
 assert simple(build(p.TwoNode, net)) == net
 assert build(Sequence[p.TwoNode], [net])[0] == p.TwoNode(**net)

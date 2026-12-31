@@ -97,8 +97,9 @@ def simple(value: object) -> object:
         return {f.name: simple(getattr(value, f.name)) for f in dataclasses.fields(value)}
     if type(value).__name__ in RECORDS:
         return {n: simple(getattr(value, n)) for n in RECORDS[type(value).__name__]}
-    if hasattr(value, "_asdict"):
-        return {k: simple(v) for k, v in value._asdict().items()}
+    asdict = getattr(value, "_asdict", None)
+    if asdict is not None:
+        return {k: simple(v) for k, v in asdict().items()}
     if isinstance(value, list | tuple):
         return [simple(x) for x in value]
     return value if isinstance(value, bool | int | float | str | None) else str(value)
