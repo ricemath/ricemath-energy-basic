@@ -1,1 +1,2 @@
 - Add tools/lint.sh for independent language checks, changed-folder selection, and required-tool failures; run all checks and selection regression tests in the gate.
+- Match the gate prerequisite skip checks to the six remaining sites after moving Ada format and rule checks to the language lint script.
