@@ -861,7 +861,7 @@ Not in this language: balance_point_batch, degree_day_energy_batch, ua_from_ener
 
 ## Release notes
 
-No release yet.
+Build the package from this source folder with the steps above.
 
 ---
 **[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.

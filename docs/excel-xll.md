@@ -4,7 +4,7 @@ This page keeps the install and technical text of the XLL. The main page, with e
 
 ## Install
 
-The XLL supports **64-bit Excel for Windows desktop only**. It is not published.
+The XLL supports **64-bit Excel for Windows desktop only**. Build it from this source with the steps below.
 It is not signed and is never code-signed.
 The build has no signing step or certificate placeholder.
 

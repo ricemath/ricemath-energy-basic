@@ -1165,7 +1165,7 @@ These notes are for the people who maintain the binding.
 
 ### Status
 
-The `ricemath.energybasic` functions are not published. This checkout builds a platform-specific Octave package; there is no File Exchange upload. The functions call the stateless C library through one MEX gateway. No MATLAB licence is needed for the Octave build or gate. MATLAB compilation and
+This checkout builds a platform-specific Octave package. Follow the source build steps below. The functions call the stateless C library through one MEX gateway. No MATLAB licence is needed for the Octave build or gate. MATLAB compilation and
 `checkcode` are owner steps (owner decision D54), and are not run by the gate.
 
 ### Archive builder
