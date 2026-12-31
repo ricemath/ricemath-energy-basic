@@ -207,6 +207,18 @@ def self_test() -> int:
     }
     strict_ok = ok.replace("beta_fn", "beta_fn, gamma_fn")
     bad = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "src/generated").mkdir(parents=True)
+        (root / "src/lib.rs").write_text(
+            "pub use m::{alpha_fn, alpha_fn_ratio, alpha_fn_f32, beta_fn_ratio};\n", "utf-8"
+        )
+        (root / "src/generated/sample.rs").write_text(
+            "pub fn alpha_fn_ratio() {}\npub fn alpha_fn_f32() {}\n", "utf-8"
+        )
+        passed = public_functions(root) == ["alpha_fn", "beta_fn_ratio"]
+        print(("ok   " if passed else "FAIL ") + "only generated forms inherit pages")
+        bad += not passed
     strict = {
         "strict page leaves out a function that is not exported": (ok, "gamma_fn"),
         "strict page lists every function": (strict_ok, ""),

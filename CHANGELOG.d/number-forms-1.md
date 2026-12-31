@@ -1,0 +1,1 @@
+- Add number-form inventories and generated ratio APIs for the balance, daily, fit, infiltration, ISO 13790, monthly, power-law, RC, series, sine and whole-task modules; retain native f32 support and document unsupported generated forms.
