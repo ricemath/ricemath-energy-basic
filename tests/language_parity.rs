@@ -42,7 +42,11 @@ fn run(script: &Path, root: &Path, arg: &str) -> Output {
 }
 
 fn text(out: &Output) -> String {
-    format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr))
+    format!(
+        "{}{}",
+        String::from_utf8_lossy(&out.stdout),
+        String::from_utf8_lossy(&out.stderr)
+    )
 }
 
 fn gaps(root: &Path, language: &str) -> String {
@@ -80,7 +84,11 @@ fn a_present_function_is_reported_and_write_changes_one_file() {
     fs::write(root.join("go/b.go"), "beta\n").unwrap();
     let out = run(&s, &root, "--none");
     assert!(!out.status.success());
-    assert!(text(&out).contains("go: beta is there: run --write"), "{}", text(&out));
+    assert!(
+        text(&out).contains("go: beta is there: run --write"),
+        "{}",
+        text(&out)
+    );
     let java = gaps(&root, "java");
     let out = run(&s, &root, "--write");
     assert!(out.status.success(), "{}", text(&out));
@@ -98,7 +106,11 @@ fn write_adds_no_line() {
     let Some(s) = script() else { return };
     let root = tree("add");
     seed(&root);
-    fs::write(root.join("tools/language_gaps/go.txt"), format!("{HEAD}gamma\n")).unwrap();
+    fs::write(
+        root.join("tools/language_gaps/go.txt"),
+        format!("{HEAD}gamma\n"),
+    )
+    .unwrap();
     let out = run(&s, &root, "--write");
     assert!(text(&out).contains("go: beta is absent"), "{}", text(&out));
     assert_eq!(gaps(&root, "go"), format!("{HEAD}gamma\n"));
@@ -112,12 +124,20 @@ fn a_wrong_file_name_and_the_old_list_are_errors() {
     seed(&root);
     fs::write(root.join("tools/language_gaps/klingon.txt"), HEAD).unwrap();
     let out = run(&s, &root, "--none");
-    assert!(!out.status.success() && text(&out).contains("klingon.txt"), "{}", text(&out));
+    assert!(
+        !out.status.success() && text(&out).contains("klingon.txt"),
+        "{}",
+        text(&out)
+    );
     fs::remove_file(root.join("tools/language_gaps/klingon.txt")).unwrap();
     fs::write(root.join("tools/language_gaps.txt"), "beta: go\n").unwrap();
     let out = run(&s, &root, "--none");
     assert!(!out.status.success());
-    assert!(text(&out).contains("tools/language_gaps.txt must not exist"), "{}", text(&out));
+    assert!(
+        text(&out).contains("tools/language_gaps.txt must not exist"),
+        "{}",
+        text(&out)
+    );
     assert!(text(&out).contains("--write"));
     let _ = fs::remove_dir_all(&root);
 }
