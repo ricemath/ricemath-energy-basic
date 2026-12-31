@@ -11,7 +11,9 @@ VBA in Office (Excel macros) is not covered by this page. Use the page [Excel](h
 
 ## Install
 
-The package is not on NuGet. Build it from the source. Work in a copy of this repository:
+Install version 0.1.2 with `dotnet add package RiceMath.EnergyBasic` when your configured NuGet source has it.
+
+If the registry does not have this version, build it from the source. Work in a copy of this repository:
 
 1. Build the C library: `cargo build --release -p ricemath-energy-basic-capi`.
    The file is `target/release/libricemath_energy_basic_capi.so` (on macOS `.dylib`, on Windows `ricemath_energy_basic_capi.dll`).
@@ -422,7 +424,7 @@ Visual Basic: `EnergyBasic.TwoNodeStep`. It has the same arguments and result as
 
 ## Release notes
 
-No release yet. The package is not on a package index.
+Install version 0.1.2 with `dotnet add package RiceMath.EnergyBasic` when your configured NuGet source has it. If the registry does not have this version, use the source steps in the Install section above.
 
 Source and issues: https://github.com/ricemath/ricemath-energy-basic/tree/main/vb
 
