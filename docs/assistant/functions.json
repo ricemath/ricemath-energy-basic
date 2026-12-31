@@ -1,0 +1,2922 @@
+{
+ "library": "pyrmathenergybasic",
+ "groups": [
+  {
+   "id": "daily",
+   "title": "Degree days of one day"
+  },
+  {
+   "id": "series",
+   "title": "Degree days of many days or hours"
+  },
+  {
+   "id": "monthly",
+   "title": "Monthly degree days"
+  },
+  {
+   "id": "energy",
+   "title": "Balance point and energy"
+  },
+  {
+   "id": "whole",
+   "title": "Whole tasks in one call"
+  },
+  {
+   "id": "pressure",
+   "title": "Pressure and air flow"
+  },
+  {
+   "id": "infiltration",
+   "title": "Air infiltration"
+  },
+  {
+   "id": "fit",
+   "title": "Blower-door fit"
+  },
+  {
+   "id": "rc1",
+   "title": "One-node thermal model"
+  },
+  {
+   "id": "rc2",
+   "title": "Two-node thermal model"
+  },
+  {
+   "id": "network",
+   "title": "Thermal networks of up to eight nodes"
+  },
+  {
+   "id": "building",
+   "title": "Building air, surface and mass model"
+  }
+ ],
+ "functions": [
+  {
+   "function": "air_changes_per_hour",
+   "summary": "Air replacements per hour from the flow and building volume",
+   "other_names": [
+    "ACH",
+    "air change rate",
+    "ventilation rate",
+    "ENERGYBASIC.AIR_CHANGES_PER_HOUR"
+   ],
+   "group": "infiltration",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "flow",
+     "unit": "m^3/s",
+     "meaning": "Volume flow per second"
+    },
+    {
+     "name": "volume",
+     "unit": "m^3",
+     "meaning": "Building air volume"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "air_changes",
+     "unit": "h^-1",
+     "meaning": "Air replacements per hour"
+    }
+   ],
+   "forms": [
+    "air_changes_per_hour_f32"
+   ],
+   "example": {
+    "arguments": {
+     "flow": 0.05,
+     "volume": 360
+    },
+    "result": 0.5
+   },
+   "source": "definition",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "balance_point",
+   "summary": "Outside temperature below which a building needs heating",
+   "other_names": [
+    "balance temperature",
+    "heating base temperature",
+    "thermal balance",
+    "ENERGYBASIC.BALANCE_POINT"
+   ],
+   "group": "energy",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "t_set",
+     "unit": "degC",
+     "meaning": "Wanted indoor temperature"
+    },
+    {
+     "name": "gains",
+     "unit": "W",
+     "meaning": "Free heat from people, equipment and sun"
+    },
+    {
+     "name": "ua",
+     "unit": "W/K",
+     "meaning": "Building heat loss coefficient"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "base_temperature",
+     "unit": "degC",
+     "meaning": "Outside temperature at which free gains equal heat losses"
+    }
+   ],
+   "forms": [
+    "balance_point_f32"
+   ],
+   "example": {
+    "arguments": {
+     "t_set": 21,
+     "gains": 600,
+     "ua": 200
+    },
+    "result": 18.0
+   },
+   "source": "derivation",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "cdd_double_sine",
+   "summary": "Cooling degree days from two daily temperature waves and the next low",
+   "other_names": [
+    "cooling degree days",
+    "cooling double sine",
+    "ENERGYBASIC.CDD_DOUBLE_SINE"
+   ],
+   "group": "daily",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "t_min",
+     "unit": "temperature unit",
+     "meaning": "Lowest daily temperature"
+    },
+    {
+     "name": "t_max",
+     "unit": "temperature unit",
+     "meaning": "Highest daily temperature"
+    },
+    {
+     "name": "t_min_next",
+     "unit": "temperature unit",
+     "meaning": "Lowest temperature of the next day"
+    },
+    {
+     "name": "base",
+     "unit": "temperature unit",
+     "meaning": "Heating or cooling base temperature"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "degree_days",
+     "unit": "temperature unit d",
+     "meaning": "Heating or cooling degree days for the supplied period"
+    }
+   ],
+   "forms": [
+    "cdd_double_sine_f32"
+   ],
+   "example": {
+    "arguments": {
+     "t_min": 20,
+     "t_max": 32,
+     "t_min_next": 22,
+     "base": 18
+    },
+    "result": 8.5
+   },
+   "source": "derivation",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "cdd_double_sine_horizontal",
+   "summary": "Cooling degree days from two daily waves capped at an upper temperature",
+   "other_names": [
+    "cooling degree days",
+    "cooling double sine horizontal",
+    "ENERGYBASIC.CDD_DOUBLE_SINE_HORIZONTAL",
+    "capped heat accumulation",
+    "horizontal upper cutoff"
+   ],
+   "group": "daily",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "t_min",
+     "unit": "temperature unit",
+     "meaning": "Lowest daily temperature"
+    },
+    {
+     "name": "t_max",
+     "unit": "temperature unit",
+     "meaning": "Highest daily temperature"
+    },
+    {
+     "name": "t_min_next",
+     "unit": "temperature unit",
+     "meaning": "Lowest temperature of the next day"
+    },
+    {
+     "name": "base",
+     "unit": "temperature unit",
+     "meaning": "Heating or cooling base temperature"
+    },
+    {
+     "name": "upper",
+     "unit": "temperature unit",
+     "meaning": "Upper cutoff temperature, greater than base"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "degree_days",
+     "unit": "temperature unit d",
+     "meaning": "Heating or cooling degree days for the supplied period"
+    }
+   ],
+   "forms": [
+    "cdd_double_sine_horizontal_f32"
+   ],
+   "example": {
+    "arguments": {
+     "t_min": 20,
+     "t_max": 32,
+     "t_min_next": 22,
+     "base": 18,
+     "upper": 28
+    },
+    "result": 7.429766326215337
+   },
+   "source": "derivation",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "cdd_double_sine_vertical",
+   "summary": "Cooling degree days from two daily waves excluding hours above an upper temperature",
+   "other_names": [
+    "cooling degree days",
+    "cooling double sine vertical",
+    "ENERGYBASIC.CDD_DOUBLE_SINE_VERTICAL",
+    "heat accumulation ignoring extreme heat",
+    "vertical upper cutoff"
+   ],
+   "group": "daily",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "t_min",
+     "unit": "temperature unit",
+     "meaning": "Lowest daily temperature"
+    },
+    {
+     "name": "t_max",
+     "unit": "temperature unit",
+     "meaning": "Highest daily temperature"
+    },
+    {
+     "name": "t_min_next",
+     "unit": "temperature unit",
+     "meaning": "Lowest temperature of the next day"
+    },
+    {
+     "name": "base",
+     "unit": "temperature unit",
+     "meaning": "Heating or cooling base temperature"
+    },
+    {
+     "name": "upper",
+     "unit": "temperature unit",
+     "meaning": "Upper cutoff temperature, greater than base"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "degree_days",
+     "unit": "temperature unit d",
+     "meaning": "Heating or cooling degree days for the supplied period"
+    }
+   ],
+   "forms": [
+    "cdd_double_sine_vertical_f32"
+   ],
+   "example": {
+    "arguments": {
+     "t_min": 20,
+     "t_max": 32,
+     "t_min_next": 22,
+     "base": 18,
+     "upper": 28
+    },
+    "result": 3.291104650307176
+   },
+   "source": "derivation",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "cdd_hourly",
+   "summary": "Cooling degree days from hourly temperature readings",
+   "other_names": [
+    "cooling degree days",
+    "cooling hourly",
+    "ENERGYBASIC.CDD_HOURLY"
+   ],
+   "group": "series",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "temps",
+     "unit": "temperature unit",
+     "meaning": "Hourly outside temperature readings in order"
+    },
+    {
+     "name": "base",
+     "unit": "temperature unit",
+     "meaning": "Heating or cooling base temperature"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "degree_days",
+     "unit": "temperature unit d",
+     "meaning": "Heating or cooling degree days for the supplied period"
+    }
+   ],
+   "forms": [
+    "cdd_hourly_f32"
+   ],
+   "example": {
+    "arguments": {
+     "temps": [
+      4,
+      16,
+      10,
+      18
+     ],
+     "base": 18
+    },
+    "result": 0.0
+   },
+   "source": "definition",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "cdd_mean",
+   "summary": "Cooling degree days from the daily mean of low and high temperatures",
+   "other_names": [
+    "cooling degree days",
+    "cooling mean",
+    "ENERGYBASIC.CDD_MEAN",
+    "daily average temperature excess"
+   ],
+   "group": "daily",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "t_min",
+     "unit": "temperature unit",
+     "meaning": "Lowest daily temperature"
+    },
+    {
+     "name": "t_max",
+     "unit": "temperature unit",
+     "meaning": "Highest daily temperature"
+    },
+    {
+     "name": "base",
+     "unit": "temperature unit",
+     "meaning": "Heating or cooling base temperature"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "degree_days",
+     "unit": "temperature unit d",
+     "meaning": "Heating or cooling degree days for the supplied period"
+    }
+   ],
+   "forms": [
+    "cdd_mean_f32"
+   ],
+   "example": {
+    "arguments": {
+     "t_min": 20,
+     "t_max": 32,
+     "base": 18
+    },
+    "result": 8.0
+   },
+   "source": "definition",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "cdd_met_office",
+   "summary": "Cooling degree days from daily lows and highs using four temperature cases",
+   "other_names": [
+    "cooling degree days",
+    "cooling met office",
+    "ENERGYBASIC.CDD_MET_OFFICE"
+   ],
+   "group": "daily",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "t_min",
+     "unit": "temperature unit",
+     "meaning": "Lowest daily temperature"
+    },
+    {
+     "name": "t_max",
+     "unit": "temperature unit",
+     "meaning": "Highest daily temperature"
+    },
+    {
+     "name": "base",
+     "unit": "temperature unit",
+     "meaning": "Heating or cooling base temperature"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "degree_days",
+     "unit": "temperature unit d",
+     "meaning": "Heating or cooling degree days for the supplied period"
+    }
+   ],
+   "forms": [
+    "cdd_met_office_f32"
+   ],
+   "example": {
+    "arguments": {
+     "t_min": 20,
+     "t_max": 32,
+     "base": 18
+    },
+    "result": 8.0
+   },
+   "source": "derivation",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "cdd_monthly_erbs",
+   "summary": "Cooling degree days for a month from its mean temperature and daily spread",
+   "other_names": [
+    "cooling degree days",
+    "cooling monthly erbs",
+    "ENERGYBASIC.CDD_MONTHLY_ERBS",
+    "monthly weather cooling",
+    "temperature standard deviation"
+   ],
+   "group": "monthly",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "t_mean",
+     "unit": "temperature unit",
+     "meaning": "Monthly mean outside temperature"
+    },
+    {
+     "name": "sigma",
+     "unit": "temperature unit",
+     "meaning": "Standard deviation of daily mean temperatures"
+    },
+    {
+     "name": "base",
+     "unit": "temperature unit",
+     "meaning": "Heating or cooling base temperature"
+    },
+    {
+     "name": "days",
+     "unit": "d",
+     "meaning": "Number of days in the month"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "degree_days",
+     "unit": "temperature unit d",
+     "meaning": "Heating or cooling degree days for the supplied period"
+    }
+   ],
+   "forms": [
+    "cdd_monthly_erbs_f32"
+   ],
+   "example": {
+    "arguments": {
+     "t_mean": 10,
+     "sigma": 3,
+     "base": 18,
+     "days": 30
+    },
+    "result": 25.421017483323443
+   },
+   "source": "erbs1983",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "cdd_single_sine",
+   "summary": "Cooling degree days from a smooth daily temperature wave",
+   "other_names": [
+    "cooling degree days",
+    "cooling single sine",
+    "ENERGYBASIC.CDD_SINGLE_SINE"
+   ],
+   "group": "daily",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "t_min",
+     "unit": "temperature unit",
+     "meaning": "Lowest daily temperature"
+    },
+    {
+     "name": "t_max",
+     "unit": "temperature unit",
+     "meaning": "Highest daily temperature"
+    },
+    {
+     "name": "base",
+     "unit": "temperature unit",
+     "meaning": "Heating or cooling base temperature"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "degree_days",
+     "unit": "temperature unit d",
+     "meaning": "Heating or cooling degree days for the supplied period"
+    }
+   ],
+   "forms": [
+    "cdd_single_sine_f32"
+   ],
+   "example": {
+    "arguments": {
+     "t_min": 20,
+     "t_max": 32,
+     "base": 18
+    },
+    "result": 8.0
+   },
+   "source": "derivation",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "cdd_single_sine_horizontal",
+   "summary": "Cooling degree days from a daily wave capped at an upper temperature",
+   "other_names": [
+    "cooling degree days",
+    "cooling single sine horizontal",
+    "ENERGYBASIC.CDD_SINGLE_SINE_HORIZONTAL",
+    "capped heat accumulation",
+    "horizontal upper cutoff"
+   ],
+   "group": "daily",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "t_min",
+     "unit": "temperature unit",
+     "meaning": "Lowest daily temperature"
+    },
+    {
+     "name": "t_max",
+     "unit": "temperature unit",
+     "meaning": "Highest daily temperature"
+    },
+    {
+     "name": "base",
+     "unit": "temperature unit",
+     "meaning": "Heating or cooling base temperature"
+    },
+    {
+     "name": "upper",
+     "unit": "temperature unit",
+     "meaning": "Upper cutoff temperature, greater than base"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "degree_days",
+     "unit": "temperature unit d",
+     "meaning": "Heating or cooling degree days for the supplied period"
+    }
+   ],
+   "forms": [
+    "cdd_single_sine_horizontal_f32"
+   ],
+   "example": {
+    "arguments": {
+     "t_min": 20,
+     "t_max": 32,
+     "base": 18,
+     "upper": 28
+    },
+    "result": 6.983020471747002
+   },
+   "source": "derivation",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "cdd_single_sine_vertical",
+   "summary": "Cooling degree days from a daily wave excluding hours above an upper temperature",
+   "other_names": [
+    "cooling degree days",
+    "cooling single sine vertical",
+    "ENERGYBASIC.CDD_SINGLE_SINE_VERTICAL",
+    "heat accumulation ignoring extreme heat",
+    "vertical upper cutoff"
+   ],
+   "group": "daily",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "t_min",
+     "unit": "temperature unit",
+     "meaning": "Lowest daily temperature"
+    },
+    {
+     "name": "t_max",
+     "unit": "temperature unit",
+     "meaning": "Highest daily temperature"
+    },
+    {
+     "name": "base",
+     "unit": "temperature unit",
+     "meaning": "Heating or cooling base temperature"
+    },
+    {
+     "name": "upper",
+     "unit": "temperature unit",
+     "meaning": "Upper cutoff temperature, greater than base"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "degree_days",
+     "unit": "temperature unit d",
+     "meaning": "Heating or cooling degree days for the supplied period"
+    }
+   ],
+   "forms": [
+    "cdd_single_sine_vertical_f32"
+   ],
+   "example": {
+    "arguments": {
+     "t_min": 20,
+     "t_max": 32,
+     "base": 18,
+     "upper": 28
+    },
+    "result": 3.0647549514409294
+   },
+   "source": "derivation",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "degree_day_energy",
+   "summary": "Heating energy from degree days, heat loss and heating efficiency",
+   "other_names": [
+    "weather based energy",
+    "degree day heating consumption",
+    "ENERGYBASIC.DEGREE_DAY_ENERGY"
+   ],
+   "group": "energy",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "ua",
+     "unit": "W/K",
+     "meaning": "Building heat loss coefficient"
+    },
+    {
+     "name": "degree_days",
+     "unit": "K d",
+     "meaning": "Degree days over the period"
+    },
+    {
+     "name": "efficiency",
+     "unit": "1",
+     "meaning": "Useful heat divided by input energy; may exceed one for a heat pump"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "energy",
+     "unit": "Wh",
+     "meaning": "Input heating energy when UA is W/K and degree days are K d"
+    }
+   ],
+   "forms": [
+    "degree_day_energy_f32"
+   ],
+   "example": {
+    "arguments": {
+     "ua": 200,
+     "degree_days": 2000,
+     "efficiency": 0.8
+    },
+    "result": 12000000.0
+   },
+   "source": "derivation",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "degree_day_sum",
+   "summary": "Total heating or cooling degree days from daily low and high temperatures",
+   "other_names": [
+    "daily weather total",
+    "season degree days",
+    "sum daily temperature pairs"
+   ],
+   "group": "series",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "days",
+     "unit": "temperature unit",
+     "meaning": "Daily pairs of low and high temperatures"
+    },
+    {
+     "name": "base",
+     "unit": "temperature unit",
+     "meaning": "Heating or cooling base temperature"
+    },
+    {
+     "name": "kind",
+     "unit": "1",
+     "meaning": "Heating = 0, cooling = 1"
+    },
+    {
+     "name": "method",
+     "unit": "1",
+     "meaning": "Mean = 0, Met Office = 1, single sine = 2"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "degree_days",
+     "unit": "temperature unit d",
+     "meaning": "Heating or cooling degree days for the supplied period"
+    }
+   ],
+   "forms": [
+    "degree_day_sum_f32"
+   ],
+   "example": {
+    "arguments": {
+     "days": [
+      [
+       4,
+       16
+      ],
+      [
+       6,
+       18
+      ]
+     ],
+     "base": 18,
+     "kind": 0,
+     "method": 0
+    },
+    "result": 14.0
+   },
+   "source": "definition",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "enhanced_flow",
+   "summary": "Air infiltration from a leakage coefficient, temperature difference, wind and shelter",
+   "other_names": [
+    "enhanced infiltration model",
+    "sheltered wind leakage",
+    "stack wind coefficient flow"
+   ],
+   "group": "infiltration",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "c",
+     "unit": "flow coefficient unit",
+     "meaning": "Leakage coefficient, consistent with the pressure or model coefficients"
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Leakage pressure exponent, greater than zero and at most one"
+    },
+    {
+     "name": "dt",
+     "unit": "temperature difference unit",
+     "meaning": "Indoor minus outdoor temperature"
+    },
+    {
+     "name": "wind",
+     "unit": "speed unit",
+     "meaning": "Wind speed, consistent with the supplied coefficients"
+    },
+    {
+     "name": "c_stack",
+     "unit": "caller coefficient unit",
+     "meaning": "Stack coefficient consistent with temperature and flow units"
+    },
+    {
+     "name": "c_wind",
+     "unit": "caller coefficient unit",
+     "meaning": "Wind coefficient consistent with speed and flow units"
+    },
+    {
+     "name": "shelter",
+     "unit": "1",
+     "meaning": "Wind shelter multiplier chosen by the caller"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "flow",
+     "unit": "flow unit",
+     "meaning": "Combined infiltration flow in the units set by the supplied coefficients"
+    }
+   ],
+   "forms": [
+    "enhanced_flow_f32"
+   ],
+   "example": {
+    "arguments": {
+     "c": 0.01,
+     "n": 0.65,
+     "dt": 20,
+     "wind": 3,
+     "c_stack": 0.1,
+     "c_wind": 0.2,
+     "shelter": 0.7
+    },
+    "result": 0.00875560614936666
+   },
+   "source": "derivation",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "hdd_double_sine",
+   "summary": "Heating degree days from two daily temperature waves and the next low",
+   "other_names": [
+    "heating degree days",
+    "heating double sine",
+    "ENERGYBASIC.HDD_DOUBLE_SINE"
+   ],
+   "group": "daily",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "t_min",
+     "unit": "temperature unit",
+     "meaning": "Lowest daily temperature"
+    },
+    {
+     "name": "t_max",
+     "unit": "temperature unit",
+     "meaning": "Highest daily temperature"
+    },
+    {
+     "name": "t_min_next",
+     "unit": "temperature unit",
+     "meaning": "Lowest temperature of the next day"
+    },
+    {
+     "name": "base",
+     "unit": "temperature unit",
+     "meaning": "Heating or cooling base temperature"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "degree_days",
+     "unit": "temperature unit d",
+     "meaning": "Heating or cooling degree days for the supplied period"
+    }
+   ],
+   "forms": [
+    "hdd_double_sine_f32"
+   ],
+   "example": {
+    "arguments": {
+     "t_min": 4,
+     "t_max": 16,
+     "t_min_next": 6,
+     "base": 18
+    },
+    "result": 7.5
+   },
+   "source": "derivation",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "hdd_hourly",
+   "summary": "Heating degree days from hourly temperature readings",
+   "other_names": [
+    "heating degree days",
+    "heating hourly",
+    "ENERGYBASIC.HDD_HOURLY"
+   ],
+   "group": "series",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "temps",
+     "unit": "temperature unit",
+     "meaning": "Hourly outside temperature readings in order"
+    },
+    {
+     "name": "base",
+     "unit": "temperature unit",
+     "meaning": "Heating or cooling base temperature"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "degree_days",
+     "unit": "temperature unit d",
+     "meaning": "Heating or cooling degree days for the supplied period"
+    }
+   ],
+   "forms": [
+    "hdd_hourly_f32"
+   ],
+   "example": {
+    "arguments": {
+     "temps": [
+      4,
+      16,
+      10,
+      18
+     ],
+     "base": 18
+    },
+    "result": 1.0
+   },
+   "source": "definition",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "hdd_mean",
+   "summary": "Heating degree days from the daily mean of low and high temperatures",
+   "other_names": [
+    "heating degree days",
+    "heating mean",
+    "ENERGYBASIC.HDD_MEAN",
+    "daily average temperature deficit"
+   ],
+   "group": "daily",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "t_min",
+     "unit": "temperature unit",
+     "meaning": "Lowest daily temperature"
+    },
+    {
+     "name": "t_max",
+     "unit": "temperature unit",
+     "meaning": "Highest daily temperature"
+    },
+    {
+     "name": "base",
+     "unit": "temperature unit",
+     "meaning": "Heating or cooling base temperature"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "degree_days",
+     "unit": "temperature unit d",
+     "meaning": "Heating or cooling degree days for the supplied period"
+    }
+   ],
+   "forms": [
+    "hdd_mean_f32"
+   ],
+   "example": {
+    "arguments": {
+     "t_min": 4,
+     "t_max": 16,
+     "base": 18
+    },
+    "result": 8.0
+   },
+   "source": "definition",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "hdd_met_office",
+   "summary": "Heating degree days from daily lows and highs using four temperature cases",
+   "other_names": [
+    "heating degree days",
+    "heating met office",
+    "ENERGYBASIC.HDD_MET_OFFICE"
+   ],
+   "group": "daily",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "t_min",
+     "unit": "temperature unit",
+     "meaning": "Lowest daily temperature"
+    },
+    {
+     "name": "t_max",
+     "unit": "temperature unit",
+     "meaning": "Highest daily temperature"
+    },
+    {
+     "name": "base",
+     "unit": "temperature unit",
+     "meaning": "Heating or cooling base temperature"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "degree_days",
+     "unit": "temperature unit d",
+     "meaning": "Heating or cooling degree days for the supplied period"
+    }
+   ],
+   "forms": [
+    "hdd_met_office_f32"
+   ],
+   "example": {
+    "arguments": {
+     "t_min": 4,
+     "t_max": 16,
+     "base": 18
+    },
+    "result": 8.0
+   },
+   "source": "derivation",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "hdd_monthly_erbs",
+   "summary": "Heating degree days for a month from its mean temperature and daily spread",
+   "other_names": [
+    "heating degree days",
+    "heating monthly erbs",
+    "ENERGYBASIC.HDD_MONTHLY_ERBS",
+    "monthly weather heating",
+    "temperature standard deviation"
+   ],
+   "group": "monthly",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "t_mean",
+     "unit": "temperature unit",
+     "meaning": "Monthly mean outside temperature"
+    },
+    {
+     "name": "sigma",
+     "unit": "temperature unit",
+     "meaning": "Standard deviation of daily mean temperatures"
+    },
+    {
+     "name": "base",
+     "unit": "temperature unit",
+     "meaning": "Heating or cooling base temperature"
+    },
+    {
+     "name": "days",
+     "unit": "d",
+     "meaning": "Number of days in the month"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "degree_days",
+     "unit": "temperature unit d",
+     "meaning": "Heating or cooling degree days for the supplied period"
+    }
+   ],
+   "forms": [
+    "hdd_monthly_erbs_f32"
+   ],
+   "example": {
+    "arguments": {
+     "t_mean": 10,
+     "sigma": 3,
+     "base": 18,
+     "days": 30
+    },
+    "result": 265.42101748332345
+   },
+   "source": "erbs1983",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "hdd_single_sine",
+   "summary": "Heating degree days from a smooth daily temperature wave",
+   "other_names": [
+    "heating degree days",
+    "heating single sine",
+    "ENERGYBASIC.HDD_SINGLE_SINE"
+   ],
+   "group": "daily",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "t_min",
+     "unit": "temperature unit",
+     "meaning": "Lowest daily temperature"
+    },
+    {
+     "name": "t_max",
+     "unit": "temperature unit",
+     "meaning": "Highest daily temperature"
+    },
+    {
+     "name": "base",
+     "unit": "temperature unit",
+     "meaning": "Heating or cooling base temperature"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "degree_days",
+     "unit": "temperature unit d",
+     "meaning": "Heating or cooling degree days for the supplied period"
+    }
+   ],
+   "forms": [
+    "hdd_single_sine_f32"
+   ],
+   "example": {
+    "arguments": {
+     "t_min": 4,
+     "t_max": 16,
+     "base": 18
+    },
+    "result": 8.0
+   },
+   "source": "derivation",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "heating_energy_from_degree_days",
+   "summary": "Yearly useful heat and purchased heating energy from known degree days",
+   "other_names": [
+    "annual heat and fuel",
+    "seasonal heat demand in kWh",
+    "yearly degree day energy"
+   ],
+   "group": "whole",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "degree_days_year",
+     "unit": "K d",
+     "meaning": "Heating degree days over the year"
+    },
+    {
+     "name": "ua",
+     "unit": "W/K",
+     "meaning": "Building heat loss coefficient"
+    },
+    {
+     "name": "efficiency",
+     "unit": "1",
+     "meaning": "Useful heat divided by input energy; may exceed one for a heat pump"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "heat_kwh",
+     "unit": "kWh",
+     "meaning": "Useful heat delivered over the year"
+    },
+    {
+     "name": "energy_kwh",
+     "unit": "kWh",
+     "meaning": "Input energy used by the heating system"
+    }
+   ],
+   "forms": [
+    "heating_energy_from_degree_days_f32"
+   ],
+   "example": {
+    "arguments": {
+     "degree_days_year": 2000,
+     "ua": 200,
+     "efficiency": 0.8
+    },
+    "result": {
+     "heat_kwh": 9600.0,
+     "energy_kwh": 12000.0
+    }
+   },
+   "source": "derivation",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "heating_energy_year",
+   "summary": "Annual heating energy, monthly totals and average power from monthly weather",
+   "other_names": [
+    "yearly heating bill",
+    "annual heat pump consumption",
+    "whole year building heat",
+    "monthly weather energy"
+   ],
+   "group": "whole",
+   "whole_task": true,
+   "inputs": [
+    {
+     "name": "mean_temperatures",
+     "unit": "degC",
+     "meaning": "Monthly mean temperatures, January first"
+    },
+    {
+     "name": "daily_sigmas",
+     "unit": "K",
+     "meaning": "Monthly standard deviations of daily means, January first"
+    },
+    {
+     "name": "leap_year",
+     "unit": "1",
+     "meaning": "Whether February has 29 days"
+    },
+    {
+     "name": "t_set",
+     "unit": "degC",
+     "meaning": "Wanted indoor temperature"
+    },
+    {
+     "name": "gains",
+     "unit": "W",
+     "meaning": "Free heat from people, equipment and sun"
+    },
+    {
+     "name": "ua",
+     "unit": "W/K",
+     "meaning": "Building heat loss coefficient"
+    },
+    {
+     "name": "efficiency",
+     "unit": "1",
+     "meaning": "Useful heat divided by input energy; may exceed one for a heat pump"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "base_temperature",
+     "unit": "degC",
+     "meaning": "Heating balance temperature"
+    },
+    {
+     "name": "degree_days",
+     "unit": "K d",
+     "meaning": "Twelve monthly heating degree days, January first"
+    },
+    {
+     "name": "degree_days_year",
+     "unit": "K d",
+     "meaning": "Total yearly heating degree days"
+    },
+    {
+     "name": "energy_kwh_months",
+     "unit": "kWh",
+     "meaning": "Twelve monthly input heating energies"
+    },
+    {
+     "name": "energy_kwh_year",
+     "unit": "kWh",
+     "meaning": "Total yearly input heating energy"
+    },
+    {
+     "name": "heat_kwh_year",
+     "unit": "kWh",
+     "meaning": "Total yearly useful heat"
+    },
+    {
+     "name": "mean_power_w",
+     "unit": "W",
+     "meaning": "Mean useful heating power over the calendar year"
+    }
+   ],
+   "forms": [
+    "heating_energy_year_f32"
+   ],
+   "example": {
+    "arguments": {
+     "mean_temperatures": [
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5,
+      5
+     ],
+     "daily_sigmas": [
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2,
+      2
+     ],
+     "leap_year": false,
+     "t_set": 21,
+     "gains": 600,
+     "ua": 200,
+     "efficiency": 0.8
+    },
+    "result": {
+     "base_temperature": 18.0,
+     "degree_days": [
+      404.9107746031678,
+      365.33588914355596,
+      404.9107746031678,
+      391.70468716813775,
+      404.9107746031678,
+      391.70468716813775,
+      404.9107746031678,
+      404.9107746031678,
+      391.70468716813775,
+      404.9107746031678,
+      391.70468716813775,
+      404.9107746031678
+     ],
+     "degree_days_year": 4766.530060038282,
+     "energy_kwh_months": [
+      2429.464647619007,
+      2192.0153348613358,
+      2429.464647619007,
+      2350.228123008826,
+      2429.464647619007,
+      2350.228123008826,
+      2429.464647619007,
+      2429.464647619007,
+      2350.228123008826,
+      2429.464647619007,
+      2350.228123008826,
+      2429.464647619007
+     ],
+     "energy_kwh_year": 28599.18036022969,
+     "heat_kwh_year": 22879.34428818375,
+     "mean_power_w": 2611.7972931716613
+    }
+   },
+   "source": "derivation",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "iso13790_5r1c_demand_cn",
+   "summary": "Heating or cooling power to keep building air at a wanted temperature over a step",
+   "other_names": [
+    "5R1C heating demand",
+    "building air setpoint power",
+    "ISO 13790 heat demand"
+   ],
+   "group": "building",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "building",
+     "unit": "W/K; J/K",
+     "meaning": "Building record: h_ve, h_is, h_w, h_ms, h_em in W/K; c_m in J/K"
+    },
+    {
+     "name": "dt",
+     "unit": "s",
+     "meaning": "Length of the time step"
+    },
+    {
+     "name": "mass",
+     "unit": "degC",
+     "meaning": "Initial building mass temperature"
+    },
+    {
+     "name": "inputs",
+     "unit": "degC; W",
+     "meaning": "Step record: supply and outside temperatures in degC; air, surface and mass gains in W"
+    },
+    {
+     "name": "set_air",
+     "unit": "degC",
+     "meaning": "Wanted building air temperature"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "power",
+     "unit": "W",
+     "meaning": "Constant heating power; negative means cooling"
+    }
+   ],
+   "forms": [
+    "iso13790_5r1c_demand_cn_f32"
+   ],
+   "example": {
+    "arguments": {
+     "building": {
+      "h_ve": 60,
+      "h_is": 600,
+      "h_w": 25,
+      "h_ms": 1100,
+      "h_em": 90,
+      "c_m": 16500000
+     },
+     "dt": 3600,
+     "mass": 20,
+     "inputs": {
+      "t_sup": -5,
+      "t_ext": -5,
+      "phi_air": 200,
+      "phi_surface": 300,
+      "phi_mass": 250
+     },
+     "set_air": 21
+    },
+    "result": 1936.653007310008
+   },
+   "source": "michalak2022a",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "iso13790_5r1c_step_cn",
+   "summary": "Building air, surface and mass temperatures after a stable approximate time step",
+   "other_names": [
+    "Crank Nicolson building step",
+    "5R1C approximate temperatures",
+    "ISO 13790 CN step"
+   ],
+   "group": "building",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "building",
+     "unit": "W/K; J/K",
+     "meaning": "Building record: h_ve, h_is, h_w, h_ms, h_em in W/K; c_m in J/K"
+    },
+    {
+     "name": "dt",
+     "unit": "s",
+     "meaning": "Length of the time step"
+    },
+    {
+     "name": "mass",
+     "unit": "degC",
+     "meaning": "Initial building mass temperature"
+    },
+    {
+     "name": "inputs",
+     "unit": "degC; W",
+     "meaning": "Step record: supply and outside temperatures in degC; air, surface and mass gains in W"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "mass_end",
+     "unit": "degC",
+     "meaning": "Mass temperature at the end"
+    },
+    {
+     "name": "mass_mean",
+     "unit": "degC",
+     "meaning": "Mean mass temperature during the step"
+    },
+    {
+     "name": "surface",
+     "unit": "degC",
+     "meaning": "Surface temperature"
+    },
+    {
+     "name": "air",
+     "unit": "degC",
+     "meaning": "Air temperature"
+    }
+   ],
+   "forms": [
+    "iso13790_5r1c_step_cn_f32"
+   ],
+   "example": {
+    "arguments": {
+     "building": {
+      "h_ve": 60,
+      "h_is": 600,
+      "h_w": 25,
+      "h_ms": 1100,
+      "h_em": 90,
+      "c_m": 16500000
+     },
+     "dt": 3600,
+     "mass": 20,
+     "inputs": {
+      "t_sup": -5,
+      "t_ext": -5,
+      "phi_air": 200,
+      "phi_surface": 300,
+      "phi_mass": 250
+     }
+    },
+    "result": {
+     "mass_end": 19.270119416607642,
+     "mass_mean": 19.63505970830382,
+     "surface": 18.38221367787871,
+     "air": 16.559588192010946
+    }
+   },
+   "source": "michalak2022a",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "iso13790_5r1c_step_exact",
+   "summary": "Building air, surface and mass temperatures after a step, exact for constant inputs",
+   "other_names": [
+    "exact five resistance building step",
+    "5R1C exact temperatures",
+    "ISO 13790 exact step"
+   ],
+   "group": "building",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "building",
+     "unit": "W/K; J/K",
+     "meaning": "Building record: h_ve, h_is, h_w, h_ms, h_em in W/K; c_m in J/K"
+    },
+    {
+     "name": "dt",
+     "unit": "s",
+     "meaning": "Length of the time step"
+    },
+    {
+     "name": "mass",
+     "unit": "degC",
+     "meaning": "Initial building mass temperature"
+    },
+    {
+     "name": "inputs",
+     "unit": "degC; W",
+     "meaning": "Step record: supply and outside temperatures in degC; air, surface and mass gains in W"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "mass_end",
+     "unit": "degC",
+     "meaning": "Mass temperature at the end"
+    },
+    {
+     "name": "mass_mean",
+     "unit": "degC",
+     "meaning": "Mean mass temperature during the step"
+    },
+    {
+     "name": "surface",
+     "unit": "degC",
+     "meaning": "Surface temperature"
+    },
+    {
+     "name": "air",
+     "unit": "degC",
+     "meaning": "Air temperature"
+    }
+   ],
+   "forms": [
+    "iso13790_5r1c_step_exact_f32"
+   ],
+   "example": {
+    "arguments": {
+     "building": {
+      "h_ve": 60,
+      "h_is": 600,
+      "h_w": 25,
+      "h_ms": 1100,
+      "h_em": 90,
+      "c_m": 16500000
+     },
+     "dt": 3600,
+     "mass": 20,
+     "inputs": {
+      "t_sup": -5,
+      "t_ext": -5,
+      "phi_air": 200,
+      "phi_surface": 300,
+      "phi_mass": 250
+     }
+    },
+    "result": {
+     "mass_end": 19.270196080262554,
+     "mass_mean": 19.632919540845563,
+     "surface": 18.38021783770569,
+     "air": 16.557773791853656
+    }
+   },
+   "source": "michalak2022a",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "iso13790_gain_split",
+   "summary": "Internal and solar heat gains shared between building air, surfaces and mass",
+   "other_names": [
+    "solar internal gain allocation",
+    "5R1C gain distribution",
+    "ISO 13790 heat split"
+   ],
+   "group": "building",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "phi_int",
+     "unit": "W",
+     "meaning": "Internal heat gains"
+    },
+    {
+     "name": "phi_sol",
+     "unit": "W",
+     "meaning": "Solar heat gains"
+    },
+    {
+     "name": "air_fraction",
+     "unit": "1",
+     "meaning": "Fraction of internal gains assigned directly to air"
+    },
+    {
+     "name": "a_m",
+     "unit": "m^2",
+     "meaning": "Effective mass area"
+    },
+    {
+     "name": "a_t",
+     "unit": "m^2",
+     "meaning": "Total surface area"
+    },
+    {
+     "name": "h_w",
+     "unit": "W/K",
+     "meaning": "Window heat conductance"
+    },
+    {
+     "name": "h_surface",
+     "unit": "W/(m^2 K)",
+     "meaning": "Surface coefficient used for gain allocation"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "gains",
+     "unit": "W",
+     "meaning": "Tuple of air, surface and mass gains, in that order"
+    }
+   ],
+   "forms": [
+    "iso13790_gain_split_f32"
+   ],
+   "example": {
+    "arguments": {
+     "phi_int": 1000,
+     "phi_sol": 0,
+     "air_fraction": 0.25,
+     "a_m": 100,
+     "a_t": 500,
+     "h_w": 0,
+     "h_surface": 8
+    },
+    "result": [
+     250.0,
+     600.0,
+     150.0
+    ]
+   },
+   "source": "michalak2022b",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "leakage_area",
+   "summary": "Equivalent hole area for the leaks of a building at a reference pressure",
+   "other_names": [
+    "effective leakage area",
+    "ELA",
+    "equivalent leakage opening",
+    "ENERGYBASIC.LEAKAGE_AREA"
+   ],
+   "group": "pressure",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "c",
+     "unit": "m^3/(s Pa^n)",
+     "meaning": "Leakage coefficient, consistent with the pressure or model coefficients"
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Leakage pressure exponent, greater than zero and at most one"
+    },
+    {
+     "name": "dp_ref",
+     "unit": "Pa",
+     "meaning": "Positive reference pressure difference"
+    },
+    {
+     "name": "rho",
+     "unit": "kg/m^3",
+     "meaning": "Air density"
+    },
+    {
+     "name": "cd",
+     "unit": "1",
+     "meaning": "Discharge coefficient of the equivalent hole"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "area",
+     "unit": "m^2",
+     "meaning": "Equivalent hole area for the stated SI inputs"
+    }
+   ],
+   "forms": [
+    "leakage_area_f32"
+   ],
+   "example": {
+    "arguments": {
+     "c": 0.01,
+     "n": 0.65,
+     "dp_ref": 4,
+     "rho": 1.2,
+     "cd": 1
+    },
+    "result": 0.009536403619322323
+   },
+   "source": "derivation",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "power_law_fit",
+   "summary": "Leakage coefficient, exponent and fit quality from blower-door pressure and flow readings",
+   "other_names": [
+    "blower door regression",
+    "airtightness test fit",
+    "log log least squares",
+    "ENERGYBASIC.POWER_LAW_FIT"
+   ],
+   "group": "fit",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "dp",
+     "unit": "Pa",
+     "meaning": "Positive blower-door pressure readings"
+    },
+    {
+     "name": "q",
+     "unit": "m^3/s",
+     "meaning": "Positive measured flows paired with the pressures"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "c",
+     "unit": "m^3/(s Pa^n)",
+     "meaning": "Fitted flow coefficient for pressures in Pa and flows in m^3/s"
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Fitted leakage exponent"
+    },
+    {
+     "name": "r_squared",
+     "unit": "1",
+     "meaning": "Coefficient of determination in log space"
+    }
+   ],
+   "forms": [
+    "power_law_fit_f32"
+   ],
+   "example": {
+    "arguments": {
+     "dp": [
+      10,
+      25,
+      50
+     ],
+     "q": [
+      0.02,
+      0.04,
+      0.07
+     ]
+    },
+    "result": {
+     "c": 0.0033212575135572187,
+     "n": 0.777239521291114,
+     "r_squared": 0.9996609068247058
+    }
+   },
+   "source": "kolsch2021",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "power_law_flow",
+   "summary": "Air leakage flow at a pressure difference from a fitted leakage curve",
+   "other_names": [
+    "crack flow",
+    "blower door flow prediction",
+    "signed leakage flow",
+    "ENERGYBASIC.POWER_LAW_FLOW"
+   ],
+   "group": "pressure",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "c",
+     "unit": "m^3/(s Pa^n)",
+     "meaning": "Leakage coefficient, consistent with the pressure or model coefficients"
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Leakage pressure exponent, greater than zero and at most one"
+    },
+    {
+     "name": "dp",
+     "unit": "Pa",
+     "meaning": "Signed pressure difference"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "flow",
+     "unit": "m^3/s",
+     "meaning": "Signed air flow for the stated SI coefficient"
+    }
+   ],
+   "forms": [
+    "power_law_flow_f32"
+   ],
+   "example": {
+    "arguments": {
+     "c": 0.01,
+     "n": 0.65,
+     "dp": 50
+    },
+    "result": 0.12715413939166095
+   },
+   "source": "definition",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "rc1_heat_for_setpoint",
+   "summary": "Heater power to reach a wanted room temperature after a time interval",
+   "other_names": [
+    "heater sizing",
+    "room setpoint power",
+    "heating recovery power"
+   ],
+   "group": "rc1",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "r",
+     "unit": "K/W",
+     "meaning": "Thermal resistance to outside"
+    },
+    {
+     "name": "c",
+     "unit": "J/K",
+     "meaning": "Heat capacity"
+    },
+    {
+     "name": "dt",
+     "unit": "s",
+     "meaning": "Length of the time step"
+    },
+    {
+     "name": "t0",
+     "unit": "degC",
+     "meaning": "Initial room temperature"
+    },
+    {
+     "name": "t_out",
+     "unit": "degC",
+     "meaning": "Outside temperature"
+    },
+    {
+     "name": "t_set",
+     "unit": "degC",
+     "meaning": "Wanted indoor temperature"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "power",
+     "unit": "W",
+     "meaning": "Constant heating power; negative means cooling"
+    }
+   ],
+   "forms": [
+    "rc1_heat_for_setpoint_f32"
+   ],
+   "example": {
+    "arguments": {
+     "r": 0.005,
+     "c": 1000000,
+     "dt": 3600,
+     "t0": 20,
+     "t_out": -5,
+     "t_set": 21
+    },
+    "result": 5389.675361114499
+   },
+   "source": "derivation",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "rc1_steady",
+   "summary": "Final room temperature under constant outside temperature and heating",
+   "other_names": [
+    "steady room temperature",
+    "equilibrium indoor temperature",
+    "one node heat balance"
+   ],
+   "group": "rc1",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "r",
+     "unit": "K/W",
+     "meaning": "Thermal resistance to outside"
+    },
+    {
+     "name": "t_out",
+     "unit": "degC",
+     "meaning": "Outside temperature"
+    },
+    {
+     "name": "q",
+     "unit": "W",
+     "meaning": "Heat input; negative means cooling"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "temperature",
+     "unit": "degC",
+     "meaning": "Room temperature"
+    }
+   ],
+   "forms": [
+    "rc1_steady_f32"
+   ],
+   "example": {
+    "arguments": {
+     "r": 0.005,
+     "t_out": -5,
+     "q": 1000
+    },
+    "result": 0.0
+   },
+   "source": "derivation",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "rc1_step",
+   "summary": "Room temperature after a time interval with constant weather and heating",
+   "other_names": [
+    "room warm up",
+    "room cooling after heater off",
+    "one node temperature step"
+   ],
+   "group": "rc1",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "r",
+     "unit": "K/W",
+     "meaning": "Thermal resistance to outside"
+    },
+    {
+     "name": "c",
+     "unit": "J/K",
+     "meaning": "Heat capacity"
+    },
+    {
+     "name": "dt",
+     "unit": "s",
+     "meaning": "Length of the time step"
+    },
+    {
+     "name": "t0",
+     "unit": "degC",
+     "meaning": "Initial room temperature"
+    },
+    {
+     "name": "t_out",
+     "unit": "degC",
+     "meaning": "Outside temperature"
+    },
+    {
+     "name": "q",
+     "unit": "W",
+     "meaning": "Heat input; negative means cooling"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "temperature",
+     "unit": "degC",
+     "meaning": "Room temperature"
+    }
+   ],
+   "forms": [
+    "rc1_step_f32"
+   ],
+   "example": {
+    "arguments": {
+     "r": 0.005,
+     "c": 1000000,
+     "dt": 3600,
+     "t0": 20,
+     "t_out": -5,
+     "q": 1000
+    },
+    "result": 9.735045119199432
+   },
+   "source": "derivation",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "rc1_time_constant",
+   "summary": "Room response time from thermal resistance and heat capacity",
+   "other_names": [
+    "thermal time constant",
+    "room cooling timescale",
+    "RC time",
+    "ENERGYBASIC.RC1_TIME_CONSTANT"
+   ],
+   "group": "rc1",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "r",
+     "unit": "K/W",
+     "meaning": "Thermal resistance to outside"
+    },
+    {
+     "name": "c",
+     "unit": "J/K",
+     "meaning": "Heat capacity"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "time_constant",
+     "unit": "s",
+     "meaning": "Thermal response time for resistance in K/W and capacity in J/K"
+    }
+   ],
+   "forms": [
+    "rc1_time_constant_f32"
+   ],
+   "example": {
+    "arguments": {
+     "r": 0.005,
+     "c": 1000000
+    },
+    "result": 5000.0
+   },
+   "source": "definition",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "rc_network_steady",
+   "summary": "Final temperatures of up to eight linked heat stores with constant heat inputs",
+   "other_names": [
+    "thermal network equilibrium",
+    "multiple node steady temperatures",
+    "multi room steady heat"
+   ],
+   "group": "network",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "net",
+     "unit": "J/K; W/K",
+     "meaning": "Network record: capacitance in J/K; g_out and symmetric g with zero diagonal in W/K"
+    },
+    {
+     "name": "t_out",
+     "unit": "degC",
+     "meaning": "Outside temperature"
+    },
+    {
+     "name": "heat",
+     "unit": "W",
+     "meaning": "Heat input to each network node"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "temperatures",
+     "unit": "degC",
+     "meaning": "Temperatures in node order"
+    }
+   ],
+   "forms": [
+    "rc_network_steady_f32"
+   ],
+   "example": {
+    "arguments": {
+     "net": {
+      "capacitance": [
+       100000,
+       1000000,
+       10000000
+      ],
+      "g_out": [
+       30,
+       20,
+       10
+      ],
+      "g": [
+       [
+        0,
+        10,
+        5
+       ],
+       [
+        10,
+        0,
+        3
+       ],
+       [
+        5,
+        3,
+        0
+       ]
+      ]
+     },
+     "t_out": -5,
+     "heat": [
+      500,
+      0,
+      100
+     ]
+    },
+    "result": [
+     8.333333333333334,
+     -0.04273504273504347,
+     5.085470085470085
+    ]
+   },
+   "source": "derivation",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "rc_network_step_cn",
+   "summary": "Temperatures of linked heat stores after a time interval using a stable approximate step",
+   "other_names": [
+    "Crank Nicolson thermal network",
+    "approximate network temperature step",
+    "stable multiple node step"
+   ],
+   "group": "network",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "net",
+     "unit": "J/K; W/K",
+     "meaning": "Network record: capacitance in J/K; g_out and symmetric g with zero diagonal in W/K"
+    },
+    {
+     "name": "dt",
+     "unit": "s",
+     "meaning": "Length of the time step"
+    },
+    {
+     "name": "state",
+     "unit": "degC",
+     "meaning": "Initial temperatures, one per network node"
+    },
+    {
+     "name": "t_out",
+     "unit": "degC",
+     "meaning": "Outside temperature"
+    },
+    {
+     "name": "heat",
+     "unit": "W",
+     "meaning": "Heat input to each network node"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "temperatures",
+     "unit": "degC",
+     "meaning": "Temperatures in node order"
+    }
+   ],
+   "forms": [
+    "rc_network_step_cn_f32"
+   ],
+   "example": {
+    "arguments": {
+     "net": {
+      "capacitance": [
+       100000,
+       1000000,
+       10000000
+      ],
+      "g_out": [
+       30,
+       20,
+       10
+      ],
+      "g": [
+       [
+        0,
+        10,
+        5
+       ],
+       [
+        10,
+        0,
+        3
+       ],
+       [
+        5,
+        3,
+        0
+       ]
+      ]
+     },
+     "dt": 3600,
+     "state": [
+      20,
+      15,
+      10
+     ],
+     "t_out": -5,
+     "heat": [
+      500,
+      0,
+      100
+     ]
+    },
+    "result": [
+     12.903249314929198,
+     13.639087425967142,
+     9.998283592752939
+    ]
+   },
+   "source": "derivation",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "rc_network_step_exact",
+   "summary": "Temperatures of linked heat stores after a time interval, exact for constant inputs",
+   "other_names": [
+    "exact thermal network step",
+    "multiple node temperature evolution",
+    "network matrix exponential"
+   ],
+   "group": "network",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "net",
+     "unit": "J/K; W/K",
+     "meaning": "Network record: capacitance in J/K; g_out and symmetric g with zero diagonal in W/K"
+    },
+    {
+     "name": "dt",
+     "unit": "s",
+     "meaning": "Length of the time step"
+    },
+    {
+     "name": "state",
+     "unit": "degC",
+     "meaning": "Initial temperatures, one per network node"
+    },
+    {
+     "name": "t_out",
+     "unit": "degC",
+     "meaning": "Outside temperature"
+    },
+    {
+     "name": "heat",
+     "unit": "W",
+     "meaning": "Heat input to each network node"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "temperatures",
+     "unit": "degC",
+     "meaning": "Temperatures in node order"
+    }
+   ],
+   "forms": [
+    "rc_network_step_exact_f32"
+   ],
+   "example": {
+    "arguments": {
+     "net": {
+      "capacitance": [
+       100000,
+       1000000,
+       10000000
+      ],
+      "g_out": [
+       30,
+       20,
+       10
+      ],
+      "g": [
+       [
+        0,
+        10,
+        5
+       ],
+       [
+        10,
+        0,
+        3
+       ],
+       [
+        5,
+        3,
+        0
+       ]
+      ]
+     },
+     "dt": 3600,
+     "state": [
+      20,
+      15,
+      10
+     ],
+     "t_out": -5,
+     "heat": [
+      500,
+      0,
+      100
+     ]
+    },
+    "result": [
+     13.607658977128288,
+     13.623766392184564,
+     9.997492529098082
+    ]
+   },
+   "source": "derivation",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "rc_network_time_constants",
+   "summary": "Response times of up to eight linked heat stores, slowest first",
+   "other_names": [
+    "thermal network settling times",
+    "multiple node time constants",
+    "network thermal modes"
+   ],
+   "group": "network",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "net",
+     "unit": "J/K; W/K",
+     "meaning": "Network record: capacitance in J/K; g_out and symmetric g with zero diagonal in W/K"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "time_constants",
+     "unit": "s",
+     "meaning": "Response times, largest first; SI heat capacities and conductances"
+    }
+   ],
+   "forms": [
+    "rc_network_time_constants_f32"
+   ],
+   "example": {
+    "arguments": {
+     "net": {
+      "capacitance": [
+       100000,
+       1000000,
+       10000000
+      ],
+      "g_out": [
+       30,
+       20,
+       10
+      ],
+      "g": [
+       [
+        0,
+        10,
+        5
+       ],
+       [
+        10,
+        0,
+        3
+       ],
+       [
+        5,
+        3,
+        0
+       ]
+      ]
+     }
+    },
+    "result": [
+     593118.2777262328,
+     32598.82532251823,
+     2210.2473785995458
+    ]
+   },
+   "source": "derivation",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "sherman_grimsrud_flow",
+   "summary": "Air infiltration from leakage area, temperature difference and wind",
+   "other_names": [
+    "basic infiltration model",
+    "LBL air leakage",
+    "effective leakage area wind flow"
+   ],
+   "group": "infiltration",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "ela",
+     "unit": "area unit",
+     "meaning": "Effective leakage area, consistent with the supplied coefficients"
+    },
+    {
+     "name": "dt",
+     "unit": "temperature difference unit",
+     "meaning": "Indoor minus outdoor temperature"
+    },
+    {
+     "name": "wind",
+     "unit": "speed unit",
+     "meaning": "Wind speed, consistent with the supplied coefficients"
+    },
+    {
+     "name": "c_stack",
+     "unit": "caller coefficient unit",
+     "meaning": "Stack coefficient consistent with temperature and flow units"
+    },
+    {
+     "name": "c_wind",
+     "unit": "caller coefficient unit",
+     "meaning": "Wind coefficient consistent with speed and flow units"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "flow",
+     "unit": "flow unit",
+     "meaning": "Combined infiltration flow in the units set by the supplied coefficients"
+    }
+   ],
+   "forms": [
+    "sherman_grimsrud_flow_f32"
+   ],
+   "example": {
+    "arguments": {
+     "ela": 0.01,
+     "dt": 20,
+     "wind": 3,
+     "c_stack": 0.1,
+     "c_wind": 0.2
+    },
+    "result": 0.019493588689617928
+   },
+   "source": "sherman1980",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "stack_pressure",
+   "summary": "Pressure from warm air rising through a building",
+   "other_names": [
+    "stack effect pressure",
+    "buoyancy pressure",
+    "chimney pressure",
+    "ENERGYBASIC.STACK_PRESSURE"
+   ],
+   "group": "pressure",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "rho_out",
+     "unit": "kg/m^3",
+     "meaning": "Outside air density"
+    },
+    {
+     "name": "g",
+     "unit": "m/s^2",
+     "meaning": "Gravitational acceleration"
+    },
+    {
+     "name": "height",
+     "unit": "m",
+     "meaning": "Height above the neutral pressure level"
+    },
+    {
+     "name": "t_in",
+     "unit": "K",
+     "meaning": "Absolute indoor temperature"
+    },
+    {
+     "name": "t_out",
+     "unit": "K",
+     "meaning": "Absolute outdoor temperature"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "pressure",
+     "unit": "Pa",
+     "meaning": "Signed pressure difference for the stated SI inputs"
+    }
+   ],
+   "forms": [
+    "stack_pressure_f32"
+   ],
+   "example": {
+    "arguments": {
+     "rho_out": 1.2,
+     "g": 9.81,
+     "height": 3,
+     "t_in": 293.15,
+     "t_out": 273.15
+    },
+    "result": 2.409414975268634
+   },
+   "source": "derivation",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "superpose_flows",
+   "summary": "Combined air flow when wind and rising warm air act together",
+   "other_names": [
+    "combined stack wind flow",
+    "flow superposition",
+    "infiltration interaction",
+    "ENERGYBASIC.SUPERPOSE_FLOWS"
+   ],
+   "group": "pressure",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "q_stack",
+     "unit": "flow unit",
+     "meaning": "Nonnegative flow from the stack effect alone"
+    },
+    {
+     "name": "q_wind",
+     "unit": "flow unit",
+     "meaning": "Nonnegative flow from wind alone"
+    },
+    {
+     "name": "n",
+     "unit": "1",
+     "meaning": "Leakage pressure exponent, greater than zero and at most one"
+    },
+    {
+     "name": "b",
+     "unit": "1",
+     "meaning": "Flow interaction factor chosen by the caller"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "flow",
+     "unit": "flow unit",
+     "meaning": "Combined infiltration flow in the units set by the supplied coefficients"
+    }
+   ],
+   "forms": [
+    "superpose_flows_f32"
+   ],
+   "example": {
+    "arguments": {
+     "q_stack": 0.03,
+     "q_wind": 0.04,
+     "n": 0.65,
+     "b": 0
+    },
+    "result": 0.055222552445532695
+   },
+   "source": "walker1998",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "two_node_steady",
+   "summary": "Final air and wall temperatures under constant weather and heat inputs",
+   "other_names": [
+    "air mass equilibrium",
+    "two node steady temperatures",
+    "wall air heat balance"
+   ],
+   "group": "rc2",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "net",
+     "unit": "J/K; W/K",
+     "meaning": "Two-node record: air and mass heat capacities in J/K; outside and coupling conductances in W/K"
+    },
+    {
+     "name": "t_out",
+     "unit": "degC",
+     "meaning": "Outside temperature"
+    },
+    {
+     "name": "q_air",
+     "unit": "W",
+     "meaning": "Heat input to the air node"
+    },
+    {
+     "name": "q_mass",
+     "unit": "W",
+     "meaning": "Heat input to the mass node"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "temperatures",
+     "unit": "degC",
+     "meaning": "Air then mass temperatures"
+    }
+   ],
+   "forms": [
+    "two_node_steady_f32"
+   ],
+   "example": {
+    "arguments": {
+     "net": {
+      "c_air": 100000,
+      "c_mass": 10000000,
+      "g_air_out": 100,
+      "g_air_mass": 200,
+      "g_mass_out": 50
+     },
+     "t_out": -5,
+     "q_air": 500,
+     "q_mass": 100
+    },
+    "result": [
+     -0.8571428571428568,
+     -1.2857142857142856
+    ]
+   },
+   "source": "derivation",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "two_node_step",
+   "summary": "Air and wall temperatures after a time interval with constant weather and heating",
+   "other_names": [
+    "two node temperature step",
+    "air mass warm up",
+    "room wall cooling"
+   ],
+   "group": "rc2",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "net",
+     "unit": "J/K; W/K",
+     "meaning": "Two-node record: air and mass heat capacities in J/K; outside and coupling conductances in W/K"
+    },
+    {
+     "name": "dt",
+     "unit": "s",
+     "meaning": "Length of the time step"
+    },
+    {
+     "name": "state",
+     "unit": "degC",
+     "meaning": "Initial node temperatures in node order"
+    },
+    {
+     "name": "t_out",
+     "unit": "degC",
+     "meaning": "Outside temperature"
+    },
+    {
+     "name": "q_air",
+     "unit": "W",
+     "meaning": "Heat input to the air node"
+    },
+    {
+     "name": "q_mass",
+     "unit": "W",
+     "meaning": "Heat input to the mass node"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "temperatures",
+     "unit": "degC",
+     "meaning": "Air then mass temperatures"
+    }
+   ],
+   "forms": [
+    "two_node_step_f32"
+   ],
+   "example": {
+    "arguments": {
+     "net": {
+      "c_air": 100000,
+      "c_mass": 10000000,
+      "g_air_out": 100,
+      "g_air_mass": 200,
+      "g_mass_out": 50
+     },
+     "dt": 3600,
+     "state": [
+      20,
+      15
+     ],
+     "t_out": -5,
+     "q_air": 500,
+     "q_mass": 100
+    },
+    "result": [
+     9.638632766699391,
+     14.39670650639934
+    ]
+   },
+   "source": "derivation",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "two_node_time_constants",
+   "summary": "Slow and fast response times of room air and thermal mass",
+   "other_names": [
+    "two node settling times",
+    "air wall time constants",
+    "building fast slow modes"
+   ],
+   "group": "rc2",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "net",
+     "unit": "J/K; W/K",
+     "meaning": "Two-node record: air and mass heat capacities in J/K; outside and coupling conductances in W/K"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "time_constants",
+     "unit": "s",
+     "meaning": "Response times, largest first; SI heat capacities and conductances"
+    }
+   ],
+   "forms": [
+    "two_node_time_constants_f32"
+   ],
+   "example": {
+    "arguments": {
+     "net": {
+      "c_air": 100000,
+      "c_mass": 10000000,
+      "g_air_out": 100,
+      "g_air_mass": 200,
+      "g_mass_out": 50
+     }
+    },
+    "result": [
+     86096.71872856896,
+     331.8527000024669
+    ]
+   },
+   "source": "derivation",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "ua_from_energy",
+   "summary": "Building heat loss per degree from metered energy and degree days",
+   "other_names": [
+    "heat loss coefficient",
+    "building UA",
+    "meter based heat loss",
+    "ENERGYBASIC.UA_FROM_ENERGY"
+   ],
+   "group": "energy",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "energy",
+     "unit": "Wh",
+     "meaning": "Energy used over the degree-day period"
+    },
+    {
+     "name": "degree_days",
+     "unit": "K d",
+     "meaning": "Degree days over the period"
+    },
+    {
+     "name": "efficiency",
+     "unit": "1",
+     "meaning": "Useful heat divided by input energy; may exceed one for a heat pump"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "ua",
+     "unit": "W/K",
+     "meaning": "Heat loss coefficient when energy is Wh and degree days are K d"
+    }
+   ],
+   "forms": [
+    "ua_from_energy_f32"
+   ],
+   "example": {
+    "arguments": {
+     "energy": 12000000,
+     "degree_days": 2000,
+     "efficiency": 0.8
+    },
+    "result": 200.0
+   },
+   "source": "derivation",
+   "notice": "The authors did not read the source texts of the methods."
+  },
+  {
+   "function": "wind_pressure",
+   "summary": "Pressure that wind puts on a building wall",
+   "other_names": [
+    "wall wind load",
+    "dynamic air pressure",
+    "wind driven pressure",
+    "ENERGYBASIC.WIND_PRESSURE"
+   ],
+   "group": "pressure",
+   "whole_task": false,
+   "inputs": [
+    {
+     "name": "rho",
+     "unit": "kg/m^3",
+     "meaning": "Air density"
+    },
+    {
+     "name": "cp",
+     "unit": "1",
+     "meaning": "Wind pressure coefficient chosen by the caller"
+    },
+    {
+     "name": "speed",
+     "unit": "m/s",
+     "meaning": "Wind speed"
+    }
+   ],
+   "outputs": [
+    {
+     "name": "pressure",
+     "unit": "Pa",
+     "meaning": "Signed pressure difference for the stated SI inputs"
+    }
+   ],
+   "forms": [
+    "wind_pressure_f32"
+   ],
+   "example": {
+    "arguments": {
+     "rho": 1.2,
+     "cp": 0.6,
+     "speed": 5
+    },
+    "result": 9.0
+   },
+   "source": "definition",
+   "notice": "The authors did not read the source texts of the methods."
+  }
+ ]
+}
