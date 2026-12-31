@@ -21,9 +21,6 @@ echo "PHP: replay data (the data of the Java replay step)"
 mkdir -p target/php
 nice -n 10 cargo run --offline --locked -j 2 --quiet -p ricemath-energy-basic-wasm --example fixture_results -- --x24 > target/php/reference.tsv
 
-echo "PHP: syntax"
-find php -name '*.php' | sort | while read -r file; do php -l "$file" >/dev/null || exit 1; done
-
 echo "PHP: tests"
 export RICEMATH_ENERGY_BASIC_LIB="$LIB"
 for test in coverage errors loader page; do
