@@ -10,7 +10,7 @@ from pathlib import Path
 INSTALL = re.compile(r"\b(?:pip\s+install|npm\s+install)\b", re.IGNORECASE)
 VERSION = re.compile(r"(?<![\w])v?\d+\.\d+\.\d+(?![\w])")
 ABSENT = re.compile(
-    r"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:NuGet|Maven\s+Central|npm|CPAN|PyPI|crates\.io)\b",
+    r"\bnot\s+(?:yet\s+)?(?:on|in)\s+(?:NuGet|Maven\s+Central|npm|CPAN|PyPI|crates\.io|a\s+package\s+index)\b",
     re.IGNORECASE,
 )
 PAGES = (
@@ -60,6 +60,7 @@ def main() -> int:
         ]
         assert violations("page", "The package is not in Maven Central")
         assert not violations("page", "Install with dotnet add package Demo")
+        assert violations("page", "The package is not on a package index")
         return 0
     if sys.argv[1:]:
         print("usage: check_install_versions.py [--self-test]", file=sys.stderr)

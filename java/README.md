@@ -8,7 +8,25 @@ Java 22 or newer is required. No third-party Java package is needed.
 
 ## Install
 
-The package is not on Maven Central yet. Until then, build it from the source. Work in a copy of this repository:
+Add version 0.1.2 with Maven or Gradle when your configured repository has it.
+
+Maven:
+
+```xml
+<dependency>
+  <groupId>com.ricemath</groupId>
+  <artifactId>ricemath-energy-basic</artifactId>
+  <version>0.1.2</version>
+</dependency>
+```
+
+Gradle:
+
+```groovy
+implementation 'com.ricemath:ricemath-energy-basic:0.1.2'
+```
+
+If the registry does not have this version, build it from the source. Work in a copy of this repository:
 
 1. Build the C library: `cargo build --release -p ricemath-energy-basic-capi`.
    The file is `target/release/libricemath_energy_basic_capi.so` (on macOS `.dylib`, on Windows `ricemath_energy_basic_capi.dll`).
@@ -28,23 +46,7 @@ The os is `linux`, `macos` or `windows`; the arch is `x86_64` or `aarch64`.
 An explicit file that cannot load gives an error. It does not silently select another library.
 The jar made above has Java classes only; the C library is a separate file.
 
-When the package is on Maven Central, one dependency adds it. The jar will hold the C library for each platform, so you install nothing else.
-
-Maven:
-
-```xml
-<dependency>
-  <groupId>com.ricemath</groupId>
-  <artifactId>ricemath-energy-basic</artifactId>
-  <version>0.1.2</version>
-</dependency>
-```
-
-Gradle:
-
-```groovy
-implementation 'com.ricemath:ricemath-energy-basic:0.1.2'
-```
+The jar holds the C library for each supported platform, so you install nothing else.
 
 Platforms in the jar (`native/<os>-<arch>/`): `linux-x86_64`, `linux-aarch64`, `macos-x86_64`,
 `macos-aarch64` and `windows-x86_64`. On another platform the loader error names the platform and the
