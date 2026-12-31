@@ -412,6 +412,8 @@ pub fn two_node_simulate<T: Float>(
     Ok(())
 }
 
+pub use crate::hand_forms::{two_node_steady_u, two_node_step_u};
+
 #[rustfmt::skip]
 #[path = "generated/rc2.rs"]
 mod forms;
