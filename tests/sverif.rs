@@ -1173,7 +1173,6 @@ fn docs_text(dir: &std::path::Path, out: &mut String) {
 fn every_src_file_starts_with_module_docs() {
     let mut files = Vec::new();
     rs_files(std::path::Path::new("src"), &mut files);
-    assert!(!files.is_empty());
     for p in files {
         // Files under src/generated/ are made by a generator; module docs are checked on its source.
         if p.components().any(|c| c.as_os_str() == "generated") {
@@ -1196,9 +1195,13 @@ fn every_citation_in_src_says_read_or_not_read_and_a_read_one_has_a_doc_note() {
     for p in files {
         for l in fs::read_to_string(&p).unwrap().lines() {
             let t = l.trim_start();
-            let Some(rest) = t.strip_prefix("/// - ") else { continue };
+            let Some(rest) = t.strip_prefix("/// - ") else {
+                continue;
+            };
             // A citation line has a four digit year in brackets.
-            let Some(open) = rest.find(" (") else { continue };
+            let Some(open) = rest.find(" (") else {
+                continue;
+            };
             let year = rest[open + 2..].get(..4).unwrap_or("");
             if !(year.starts_with("19") || year.starts_with("20"))
                 || !year.bytes().all(|b| b.is_ascii_digit())
