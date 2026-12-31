@@ -2,7 +2,7 @@
 
 usage, always with `python3 -I tools/gen_capi_forms.py [--check]`.
 Reads docs/number-forms.tsv (a form with `-` does not exist) and the `direct!` lines of
-capi/src/lib.rs. Writes capi/src/forms.rs and capi/tests/forms_table.rs. The header block comes
+capi/src/lib.rs. Writes capi/src/forms.rs and capi/tests/forms.rs. The header block comes
 from `header_block()`, which tools/gen_capi.py puts in capi/include/ricemath_energybasic.h.
 """
 
@@ -10,11 +10,12 @@ from __future__ import annotations
 
 import re
 import sys
+from fractions import Fraction
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FORMS_RS = ROOT / "capi/src/forms.rs"
-TABLE_RS = ROOT / "capi/tests/forms_table.rs"
+TESTS_RS = ROOT / "capi/tests/forms.rs"
 DIRECT = re.compile(
     r'^direct! \{ "[^"\n]*", (\w+), (\w+), (\w+)::(\w+), \(([^)]*)\) -> real \}$',
     re.MULTILINE,
@@ -134,19 +135,134 @@ def rust_text(found: list[dict]) -> str:
     return "\n".join(out)
 
 
-def table_text(found: list[dict]) -> str:
-    """Return the list of names for the tests."""
-    rows = [FIRST, "/// Name, number of parameters and result kind of each function with the forms."]
-    rows.append("pub const FORMS: &[(&str, usize, &str)] = &[")
-    rows += [f'    ("{f["name"]}", {len(f["params"])}, "{f["kind"]}"),' for f in found]
-    rows.append("];")
-    return "\n".join(rows) + "\n"
+def literal(text: str) -> Fraction:
+    """Read one real literal of an example, such as `12.0e6_f64`."""
+    return Fraction(text.strip().replace("_f64", "").replace("_", ""))
+
+
+HELPERS = """//! The `_ratio`, `_i64` and `_f32` forms against the plain functions.
+#![allow(missing_docs)]
+
+use core::ptr::null_mut;
+use ricemath_energy_basic_capi::*;
+
+const BIG: i64 = 9_007_199_254_740_993;
+
+const fn q(num: i64, den: i64) -> RmRatio {
+    RmRatio { num, den }
+}
+
+const fn kind(code: i32) -> i32 {
+    code & 255
+}
+
+fn near(a: f64, b: f64, tol: f64) -> bool {
+    (a - b).abs() <= tol * a.abs().max(b.abs()).max(1.0)
+}
+
+fn as_f64(r: RmRatio) -> f64 {
+    r.num.to_string().parse::<f64>().unwrap() / r.den.to_string().parse::<f64>().unwrap()
+}
+
+fn plain(call: impl FnOnce(*mut f64) -> i32) -> (i32, f64) {
+    let mut out = 0.0;
+    (call(&mut out), out)
+}
+
+fn too_big() -> f32 {
+    "1e39".parse::<f32>().unwrap()
+}
+"""
+
+
+def tests_text(found: list[dict]) -> str:
+    """Return capi/tests/forms.rs: one test for each function with the forms."""
+    rows = {}
+    for line in (ROOT / "docs/number-forms.tsv").read_text(encoding="utf-8").splitlines()[1:]:
+        cells = line.split("\t")
+        rows[cells[1]] = cells
+    out = [FIRST.replace("//", "//", 1), HELPERS]
+    for fn in found:
+        name, params, exact = fn["name"], fn["params"], fn["kind"] == "exact"
+        values = [literal(v) for v in rows[name][8].split(",")]
+        if len(values) != len(params):
+            message = f"example of {name} does not match its parameters"
+            raise SystemExit(message)
+        base = f"rm_energybasic_{name}"
+        ratios = ", ".join(f"q({v.numerator}, {v.denominator})" for v in values)
+        reals = ", ".join(repr(float(v)) for v in values)
+        whole = [round(v) for v in values]
+        ints = ", ".join(str(w) for w in whole)
+        wreals = ", ".join(repr(float(w)) for w in whole)
+        reals32 = ", ".join(f"{float(v)!r}_f32" for v in values)
+        rest = ", ".join(str(round(v)) for v in values[1:])
+        rest = ", " + rest if rest else ""
+        rest_q = "".join(f", q({round(v)}, 1)" for v in values[1:])
+        rest32 = "".join(f", {float(v)!r}_f32" for v in values[1:])
+        got_type = "RmRatio" if exact else "f64"
+        init = "q(0, 1)" if exact else "0.0"
+        conv = "as_f64(got)" if exact else "got"
+        out += [
+            "#[test]",
+            f"fn {name}_forms() {{",
+            "    // SAFETY: `out` is a valid f64 and `detail` is null.",
+            f"    let (code, want) = plain(|out| unsafe {{ {base}({reals}, out, null_mut()) }});",
+            "    assert_eq!(code, 0);",
+            f"    let mut got: {got_type} = {init};",
+            "    // SAFETY: `got` is valid for one write and `detail` is null.",
+            f"    let code = unsafe {{ {base}_ratio({ratios}, &mut got, null_mut()) }};",
+            f"    assert!(code == 0 && near({conv}, want, 1e-12), \"{name}_ratio\");",
+            "    // The integer form rounds nothing: it takes the whole numbers of the example.",
+            "    // SAFETY: `out` is a valid f64 and `detail` is null.",
+            f"    let (code, want) = plain(|out| unsafe {{ {base}({wreals}, out, null_mut()) }});",
+            f"    let mut got: {got_type} = {init};",
+            "    // SAFETY: `got` is valid for one write and `detail` is null.",
+            f"    let status = unsafe {{ {base}_i64({ints}, &mut got, null_mut()) }};",
+            "    if code == 0 {",
+            f"        assert!(status == 0 && near({conv}, want, 1e-12), \"{name}_i64\");",
+            "    } else {",
+            "        assert_ne!(status, 0);",
+            "    }",
+            "    // The f32 form against the plain form.",
+            "    // SAFETY: `out` is a valid f64 and `detail` is null.",
+            f"    let (_, want) = plain(|out| unsafe {{ {base}({reals}, out, null_mut()) }});",
+            "    let mut small = 0.0_f32;",
+            "    // SAFETY: `small` is valid for one write and `detail` is null.",
+            f"    let code = unsafe {{ {base}_f32({reals32}, &mut small, null_mut()) }};",
+            f"    assert!(code == 0 && near(f64::from(small), want, 1e-3), \"{name}_f32\");",
+            "    // A value above the range of f32 is an error, and 2^53 + 1 is not rounded.",
+            "    // SAFETY: `small` is valid for one write and `detail` is null.",
+            f"    let code = unsafe {{ {base}_f32(too_big(){rest32}, &mut small, null_mut()) }};",
+            "    assert_ne!(code, 0);",
+            f"    let mut got: {got_type} = {init};",
+            "    // SAFETY: `got` is valid for one write and `detail` is null.",
+            f"    let code = unsafe {{ {base}_i64(BIG{rest}, &mut got, null_mut()) }};",
+            + (
+                "    assert!(code == 0 || kind(code) == 1 || kind(code) == 2);"
+                if exact
+                else "    assert_eq!(kind(code), 1);"
+            ),
+            "    // SAFETY: `got` is valid for one write and `detail` is null.",
+            f"    let code = unsafe {{ {base}_ratio(q(BIG, 1){rest_q}, &mut got, null_mut()) }};",
+            + (
+                "    assert!(code == 0 || kind(code) == 1 || kind(code) == 2);"
+                if exact
+                else "    assert_eq!(kind(code), 1);"
+            ),
+            "    // A denominator of 0 is an error.",
+            "    // SAFETY: `got` is valid for one write and `detail` is null.",
+            f"    let code = unsafe {{ {base}_ratio(q(1, 0){rest_q}, &mut got, null_mut()) }};",
+            "    assert_eq!(kind(code), 1);",
+            "}",
+            "",
+        ]
+    return "\n".join(out)
 
 
 def main() -> None:
     """Write the files, or with --check report a stale file."""
     found = functions()
-    files = {FORMS_RS: rust_text(found), TABLE_RS: table_text(found)}
+    files = {FORMS_RS: rust_text(found), TESTS_RS: tests_text(found)}
     for path, text in files.items():
         if "--check" in sys.argv:
             if not path.exists() or path.read_text(encoding="utf-8") != text:
