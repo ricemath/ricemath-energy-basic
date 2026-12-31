@@ -196,6 +196,9 @@ def parse_headers() -> tuple[list[str], dict[str, Struct], list[Func]]:
         text = strip_header(header.read_text(encoding="utf-8"))
         for match in STATEMENT.finditer(text):
             statement = " ".join(match[0].split())
+            # The forms of this language come with its own task.
+            if re.search(r"\brm_energybasic_\w+_(ratio|i64)\(|\} rm_ratio;", statement):
+                continue
             if statement in statements:
                 continue
             statements.append(statement)
