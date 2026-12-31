@@ -779,3 +779,27 @@ note = "degree_day_energy in kWh, with efficiency 1 and with the given efficienc
 ["heating_energy_from_degree_days_u"]
 kind = "same-as"
 of = "heating_energy_from_degree_days"
+
+["two_node_steady_u"]
+kind = "same-as"
+of = "two_node_steady"
+
+["two_node_step_u"]
+kind = "same-as"
+of = "two_node_step"
+
+["iso13790_5r1c_step_cn_u"]
+kind = "same-as"
+of = "iso13790_5r1c_step_cn"
+
+["iso13790_5r1c_step_exact_u"]
+kind = "same-as"
+of = "iso13790_5r1c_step_exact"
+
+["iso13790_5r1c_demand_cn_u"]
+kind = "same-as"
+of = "iso13790_5r1c_demand_cn"
+
+["heating_energy_year_u"]
+kind = "same-as"
+of = "heating_energy_year"

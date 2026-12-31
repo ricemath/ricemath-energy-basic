@@ -1,0 +1,1 @@
+- Forms with a standard deviation (`_u`) for `two_node_steady`, `two_node_step`, `iso13790_5r1c_step_cn`, `iso13790_5r1c_step_exact`, `iso13790_5r1c_demand_cn` and `heating_energy_year`; the slopes are central differences (`numeric_slope`). The functions with a list or matrix input have a reason in `docs/number-forms/`.

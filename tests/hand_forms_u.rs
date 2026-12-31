@@ -12,6 +12,25 @@ use ricemath_energy_basic::rc2::{
 };
 use ricemath_energy_basic::uncertain::Measured;
 
+type U = fn(
+    &FiveRoneC<Measured<f64>>,
+    Measured<f64>,
+    Measured<f64>,
+    &FiveRoneCInput<Measured<f64>>,
+) -> Result<
+    ricemath_energy_basic::iso13790::FiveRoneCStateU<f64>,
+    ricemath_energy_basic::uncertain::UncertainError,
+>;
+type P = fn(
+    &FiveRoneC<f64>,
+    f64,
+    f64,
+    &FiveRoneCInput<f64>,
+) -> Result<
+    ricemath_energy_basic::iso13790::FiveRoneCState<f64>,
+    ricemath_energy_basic::Error,
+>;
+
 const SIGMA: f64 = 0.02;
 
 fn exact(v: f64) -> Measured<f64> {
@@ -177,24 +196,6 @@ fn iso13790_step_forms_match_the_difference_quotient() {
     let mut x: Vec<f64> = BUILDING.to_vec();
     x.extend([3600.0, 20.0]);
     x.extend(INPUT);
-    type U = fn(
-        &FiveRoneC<Measured<f64>>,
-        Measured<f64>,
-        Measured<f64>,
-        &FiveRoneCInput<Measured<f64>>,
-    ) -> Result<
-        ricemath_energy_basic::iso13790::FiveRoneCStateU<f64>,
-        ricemath_energy_basic::uncertain::UncertainError,
-    >;
-    type P = fn(
-        &FiveRoneC<f64>,
-        f64,
-        f64,
-        &FiveRoneCInput<f64>,
-    ) -> Result<
-        ricemath_energy_basic::iso13790::FiveRoneCState<f64>,
-        ricemath_energy_basic::Error,
-    >;
     let pairs: [(U, P); 2] = [
         (iso13790_5r1c_step_cn_u, iso13790_5r1c_step_cn),
         (iso13790_5r1c_step_exact_u, iso13790_5r1c_step_exact),
