@@ -4,6 +4,8 @@
 
 This library does the small sums that a building energy study needs. You give it temperatures, wind speeds, air flows or heat flows. It gives back one number, such as the heat a house needs in a cold month. People who study energy use in buildings use it. So do the people who write software for them. An example: you know the outside temperature each hour for one month. You want to know how cold that month was for a heating system. The library turns the hourly temperatures into one number, called degree days. You can then compare one month with another, or one town with another. Each function checks its inputs. It tells you when an input is not valid.
 
+Worked examples from daily work: [docs/pages/examples.md](docs/pages/examples.md).
+
 The crate is unit-neutral: use one consistent set of units in each call.
 - `no_std`: disable the default feature `std`.
 - No allocation.

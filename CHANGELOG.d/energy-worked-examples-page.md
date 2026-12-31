@@ -1,0 +1,1 @@
+- Docs: worked examples page (`docs/pages/examples.md`) with Rust and Python examples, checked by `tests/examples_page.rs`.

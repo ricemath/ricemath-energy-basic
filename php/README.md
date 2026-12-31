@@ -572,192 +572,288 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::balancePointU(Measured $tSet, Measured $gains, Measured $ua): MeasuredOut`
 
 **In plain words:** Carries input uncertainties through `balance_point`.
+**Inputs:** Each input of `balance_point` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### balancePointPropagate
 
 `EnergyBasic::balancePointPropagate(array $value, array $stdDev, ?array $corr = null): Propagated`
 
 **In plain words:** Carries input uncertainties through `balance_point` and returns the complete gradient.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### degreeDayEnergyU
 
 `EnergyBasic::degreeDayEnergyU(Measured $ua, Measured $degreeDays, Measured $efficiency): MeasuredOut`
 
 **In plain words:** Carries input uncertainties through `degree_day_energy`.
+**Inputs:** Each input of `degree_day_energy` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### degreeDayEnergyPropagate
 
 `EnergyBasic::degreeDayEnergyPropagate(array $value, array $stdDev, ?array $corr = null): Propagated`
 
 **In plain words:** Carries input uncertainties through `degree_day_energy` and returns the complete gradient.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### uaFromEnergyU
 
 `EnergyBasic::uaFromEnergyU(Measured $energy, Measured $degreeDays, Measured $efficiency): MeasuredOut`
 
 **In plain words:** Carries input uncertainties through `ua_from_energy`.
+**Inputs:** Each input of `ua_from_energy` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### uaFromEnergyPropagate
 
 `EnergyBasic::uaFromEnergyPropagate(array $value, array $stdDev, ?array $corr = null): Propagated`
 
 **In plain words:** Carries input uncertainties through `ua_from_energy` and returns the complete gradient.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### hddSingleTriangleU
 
 `EnergyBasic::hddSingleTriangleU(Measured $tMin, Measured $tMax, Measured $base): MeasuredOut`
 
 **In plain words:** Carries input uncertainties through `hdd_single_triangle`.
+**Inputs:** Each input of `hdd_single_triangle` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### hddSingleTrianglePropagate
 
 `EnergyBasic::hddSingleTrianglePropagate(array $value, array $stdDev, ?array $corr = null): Propagated`
 
 **In plain words:** Carries input uncertainties through `hdd_single_triangle` and returns the complete gradient.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### cddSingleTriangleU
 
 `EnergyBasic::cddSingleTriangleU(Measured $tMin, Measured $tMax, Measured $base): MeasuredOut`
 
 **In plain words:** Carries input uncertainties through `cdd_single_triangle`.
+**Inputs:** Each input of `cdd_single_triangle` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### cddSingleTrianglePropagate
 
 `EnergyBasic::cddSingleTrianglePropagate(array $value, array $stdDev, ?array $corr = null): Propagated`
 
 **In plain words:** Carries input uncertainties through `cdd_single_triangle` and returns the complete gradient.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### hddDoubleTriangleU
 
 `EnergyBasic::hddDoubleTriangleU(Measured $tMin, Measured $tMax, Measured $tMinNext, Measured $base): MeasuredOut`
 
 **In plain words:** Carries input uncertainties through `hdd_double_triangle`.
+**Inputs:** Each input of `hdd_double_triangle` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### hddDoubleTrianglePropagate
 
 `EnergyBasic::hddDoubleTrianglePropagate(array $value, array $stdDev, ?array $corr = null): Propagated`
 
 **In plain words:** Carries input uncertainties through `hdd_double_triangle` and returns the complete gradient.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### cddDoubleTriangleU
 
 `EnergyBasic::cddDoubleTriangleU(Measured $tMin, Measured $tMax, Measured $tMinNext, Measured $base): MeasuredOut`
 
 **In plain words:** Carries input uncertainties through `cdd_double_triangle`.
+**Inputs:** Each input of `cdd_double_triangle` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### cddDoubleTrianglePropagate
 
 `EnergyBasic::cddDoubleTrianglePropagate(array $value, array $stdDev, ?array $corr = null): Propagated`
 
 **In plain words:** Carries input uncertainties through `cdd_double_triangle` and returns the complete gradient.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### hddMeanU
 
 `EnergyBasic::hddMeanU(Measured $tMin, Measured $tMax, Measured $base): MeasuredOut`
 
 **In plain words:** Carries input uncertainties through `hdd_mean`.
+**Inputs:** Each input of `hdd_mean` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### hddMeanPropagate
 
 `EnergyBasic::hddMeanPropagate(array $value, array $stdDev, ?array $corr = null): Propagated`
 
 **In plain words:** Carries input uncertainties through `hdd_mean` and returns the complete gradient.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### cddMeanU
 
 `EnergyBasic::cddMeanU(Measured $tMin, Measured $tMax, Measured $base): MeasuredOut`
 
 **In plain words:** Carries input uncertainties through `cdd_mean`.
+**Inputs:** Each input of `cdd_mean` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### cddMeanPropagate
 
 `EnergyBasic::cddMeanPropagate(array $value, array $stdDev, ?array $corr = null): Propagated`
 
 **In plain words:** Carries input uncertainties through `cdd_mean` and returns the complete gradient.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### hddMetOfficeU
 
 `EnergyBasic::hddMetOfficeU(Measured $tMin, Measured $tMax, Measured $base): MeasuredOut`
 
 **In plain words:** Carries input uncertainties through `hdd_met_office`.
+**Inputs:** Each input of `hdd_met_office` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### hddMetOfficePropagate
 
 `EnergyBasic::hddMetOfficePropagate(array $value, array $stdDev, ?array $corr = null): Propagated`
 
 **In plain words:** Carries input uncertainties through `hdd_met_office` and returns the complete gradient.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### cddMetOfficeU
 
 `EnergyBasic::cddMetOfficeU(Measured $tMin, Measured $tMax, Measured $base): MeasuredOut`
 
 **In plain words:** Carries input uncertainties through `cdd_met_office`.
+**Inputs:** Each input of `cdd_met_office` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### cddMetOfficePropagate
 
 `EnergyBasic::cddMetOfficePropagate(array $value, array $stdDev, ?array $corr = null): Propagated`
 
 **In plain words:** Carries input uncertainties through `cdd_met_office` and returns the complete gradient.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### shermanGrimsrudFlowU
 
 `EnergyBasic::shermanGrimsrudFlowU(Measured $ela, Measured $dt, Measured $wind, Measured $cStack, Measured $cWind): MeasuredOut`
 
 **In plain words:** Carries input uncertainties through `sherman_grimsrud_flow`.
+**Inputs:** Each input of `sherman_grimsrud_flow` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### shermanGrimsrudFlowPropagate
 
 `EnergyBasic::shermanGrimsrudFlowPropagate(array $value, array $stdDev, ?array $corr = null): Propagated`
 
 **In plain words:** Carries input uncertainties through `sherman_grimsrud_flow` and returns the complete gradient.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### enhancedFlowU
 
 `EnergyBasic::enhancedFlowU(Measured $c, Measured $n, Measured $dt, Measured $wind, Measured $cStack, Measured $cWind, Measured $shelter): MeasuredOut`
 
 **In plain words:** Carries input uncertainties through `enhanced_flow`.
+**Inputs:** Each input of `enhanced_flow` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### enhancedFlowPropagate
 
 `EnergyBasic::enhancedFlowPropagate(array $value, array $stdDev, ?array $corr = null): Propagated`
 
 **In plain words:** Carries input uncertainties through `enhanced_flow` and returns the complete gradient.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### airChangesPerHourU
 
 `EnergyBasic::airChangesPerHourU(Measured $flow, Measured $volume): MeasuredOut`
 
 **In plain words:** Carries input uncertainties through `air_changes_per_hour`.
+**Inputs:** Each input of `air_changes_per_hour` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### airChangesPerHourPropagate
 
 `EnergyBasic::airChangesPerHourPropagate(array $value, array $stdDev, ?array $corr = null): Propagated`
 
 **In plain words:** Carries input uncertainties through `air_changes_per_hour` and returns the complete gradient.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### achFromDecayU
 
 `EnergyBasic::achFromDecayU(Measured $c0, Measured $c1, Measured $cOut, Measured $dt): MeasuredOut`
 
 **In plain words:** Carries input uncertainties through `ach_from_decay`.
+**Inputs:** Each input of `ach_from_decay` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### achFromDecayPropagate
 
 `EnergyBasic::achFromDecayPropagate(array $value, array $stdDev, ?array $corr = null): Propagated`
 
 **In plain words:** Carries input uncertainties through `ach_from_decay` and returns the complete gradient.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### achFromConstantInjectionU
 
 `EnergyBasic::achFromConstantInjectionU(Measured $rate, Measured $conc, Measured $cOut, Measured $volume): MeasuredOut`
 
 **In plain words:** Carries input uncertainties through `ach_from_constant_injection`.
+**Inputs:** Each input of `ach_from_constant_injection` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
+**Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### achFromConstantInjectionPropagate
 
 `EnergyBasic::achFromConstantInjectionPropagate(array $value, array $stdDev, ?array $corr = null): Propagated`
 
 **In plain words:** Carries input uncertainties through `ach_from_constant_injection` and returns the complete gradient.
+**Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
+**Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
+**It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
 
 ### rcNetworkSteady
 

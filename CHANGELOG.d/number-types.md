@@ -1,0 +1,1 @@
+- Rust API: export `ExactNumber` and `Fraction` for integer and exact-ratio inputs, with explicit rejection of integers that `f64` cannot represent exactly.
