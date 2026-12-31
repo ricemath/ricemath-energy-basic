@@ -36,7 +36,7 @@ This library does the small sums of a building energy study. You give it tempera
 
 **A small example.** A house is kept at 21 degrees. People, lights and sun give 600 W on average, and the house loses 200 W for each kelvin of temperature difference. `balance_point(21.0, 600.0, 200.0)` returns 18.0, so 18 degrees is a good <abbr title="the outside temperature above which a building needs no heating">base temperature</abbr>. A day from 4 to 16 degrees against this base gives `hdd_mean(4.0, 16.0, 18.0)` = 8.0 degree days. Over a season with 2000 kelvin days, a heating [efficiency](https://en.wikipedia.org/wiki/Energy_conversion_efficiency) of 0.8 and 200 W/K, `degree_day_energy(200.0, 2000.0, 0.8)` returns 12 000 000 Wh, which is 12 MWh.
 
-Every function works in one consistent set of units. The library does not convert units. Use `f64` or `f32` numbers. Each function returns a result or an error, and it tells you which input is not valid.
+Every function works in one consistent set of units. The library does not convert units. Each plain `name` takes `f64`; `name_f32` takes `f32` and rounds once; `name_u` takes measured numbers; and `name_ratio` takes integers and exact ratios. For example, `balance_point(21.0, 600.0, 200.0)` returns `18.0`, while `balance_point_ratio(21_i64, 600_i64, 200_i64)` returns the exact ratio `18/1`. A ratio result is exact when the function has exact arithmetic and the calculation fits its fraction representation. A 64-bit integer that `f64` cannot hold exactly is an error. The full list is in `docs/number-forms.tsv`.
 
 ## Words to know
 
