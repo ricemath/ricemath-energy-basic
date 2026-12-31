@@ -141,7 +141,6 @@ def literal(text: str) -> Fraction:
 
 
 HELPERS = """//! The `_ratio`, `_i64` and `_f32` forms against the plain functions.
-#![allow(missing_docs)]
 
 use core::ptr::null_mut;
 use ricemath_energy_basic_capi::*;
@@ -171,6 +170,33 @@ fn plain(call: impl FnOnce(*mut f64) -> i32) -> (i32, f64) {
 
 fn too_big() -> f32 {
     "1e39".parse::<f32>().unwrap()
+}
+"""
+
+
+COVERAGE = """#[test]
+fn each_form_of_the_list_is_here_or_the_page_says_why_not() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("..");
+    let read = |path: &str| std::fs::read_to_string(root.join(path)).unwrap();
+    let header = read("capi/include/ricemath_energybasic.h");
+    let page = read("docs/c-api.md");
+    let section = page.split("## Number types").nth(1).expect("the page has no Number types section");
+    let section = section.split("\\n## ").next().unwrap();
+    let mut missing = Vec::new();
+    for line in read("docs/number-forms.tsv").lines().skip(1) {
+        let cells: Vec<&str> = line.split('\\t').collect();
+        let name = cells[1];
+        if !header.contains(&format!("rm_energybasic_{name}(")) {
+            continue;
+        }
+        for (column, suffix) in [(3, "_f32"), (5, "_ratio"), (6, "_i64")] {
+            let here = header.contains(&format!("rm_energybasic_{name}{suffix}("));
+            if cells[column] != "-" && !here && !section.contains(&format!("{name}{suffix}")) {
+                missing.push(format!("{name}{suffix}"));
+            }
+        }
+    }
+    assert!(missing.is_empty(), "no form and no reason on the page: {missing:?}");
 }
 """
 
@@ -253,6 +279,7 @@ def tests_text(found: list[dict]) -> str:
             "}",
             "",
         ]
+    out.append(COVERAGE)
     return "\n".join(out)
 
 
