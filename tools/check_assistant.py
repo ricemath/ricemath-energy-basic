@@ -44,6 +44,25 @@ SUMMARY, FIRST, WORD_START, PHRASE = 100, 3, 4, 20.0
 OTHER_NAMES, QUESTION_COUNT = range(2, 9), range(20, 51)
 Entry = dict[str, typing.Any]
 Function = Callable[..., object]
+# The compiled backend exposes records through read-only properties, without annotations.
+RECORDS = {
+    "TwoNode": ("c_air", "c_mass", "g_air_out", "g_air_mass", "g_mass_out"),
+    "RcNetwork": ("capacitance", "g_out", "g"),
+    "FiveRoneC": ("h_ve", "h_is", "h_w", "h_ms", "h_em", "c_m"),
+    "FiveRoneCInput": ("t_sup", "t_ext", "phi_air", "phi_surface", "phi_mass"),
+    "FiveRoneCState": ("mass_end", "mass_mean", "surface", "air"),
+    "PowerLawFit": ("c", "n", "r_squared"),
+    "HeatingDegreeDays": ("heat_kwh", "energy_kwh"),
+    "HeatingYear": (
+        "base_temperature",
+        "degree_days",
+        "degree_days_year",
+        "energy_kwh_months",
+        "energy_kwh_year",
+        "heat_kwh_year",
+        "mean_power_w",
+    ),
+}
 
 
 def words(value: object) -> list[str]:
@@ -55,7 +74,8 @@ def words(value: object) -> list[str]:
 def public(package: ModuleType) -> dict[str, Function]:
     """Return the plain public functions of the Python package."""
     every = {
-        n: f for n, f in vars(package).items()
+        n: f
+        for n, f in vars(package).items()
         if (inspect.isfunction(f) or inspect.isbuiltin(f)) and n[0] != "_"
     }
     bases = {n: next((n.removesuffix(e) for e in FORMS if n.endswith(e)), "") for n in every}
@@ -75,6 +95,8 @@ def simple(value: object) -> object:
     """Return a result as JSON data: a record is an object of names."""
     if dataclasses.is_dataclass(value) and not isinstance(value, type):
         return {f.name: simple(getattr(value, f.name)) for f in dataclasses.fields(value)}
+    if type(value).__name__ in RECORDS:
+        return {n: simple(getattr(value, n)) for n in RECORDS[type(value).__name__]}
     if hasattr(value, "_asdict"):
         return {k: simple(v) for k, v in value._asdict().items()}
     if isinstance(value, list | tuple):
@@ -99,6 +121,14 @@ def run(function: Function, entry: Entry) -> object:
     kinds = {n: p.annotation for n, p in inspect.signature(function).parameters.items()}
     kinds.update(typing.get_type_hints(function))
     arguments = entry["example"]["arguments"]
+    module = importlib.import_module(function.__module__)
+    for key, value in arguments.items():
+        if isinstance(value, dict) and kinds.get(key) is inspect.Parameter.empty:
+            kinds[key] = next(
+                getattr(module, name)
+                for name, fields in RECORDS.items()
+                if set(fields) == value.keys()
+            )
     return simple(function(**{k: build(kinds.get(k), v) for k, v in arguments.items()}))
 
 
@@ -199,7 +229,11 @@ def main() -> None:
         for entry in data["functions"]:
             entry["example"]["result"] = run(functions[entry["function"]], entry)
         # Compact entries keep the catalogue and its installed copy easy to compare.
-        text = json.dumps(data, indent=1, ensure_ascii=False) + "\n"
+        text = '{\n "library": ' + json.dumps(data["library"]) + ',\n "groups": [\n'
+        text += ",\n".join("  " + json.dumps(g, ensure_ascii=False) for g in data["groups"])
+        text += '\n ],\n "functions": [\n'
+        text += ",\n".join("  " + json.dumps(e, ensure_ascii=False) for e in data["functions"])
+        text += "\n ]\n}\n"
         source.write_text(text, encoding="utf-8")
         target.write_text(text, encoding="utf-8")
     errors = (self_test if mode == "--self-test" else check)(data, questions, functions)
