@@ -27,8 +27,8 @@ fn pair<T: Float, const M: usize>(
 /// Splits measured inputs into their values and standard deviations in `f64`.
 fn split<T: Float, const N: usize>(m: [Measured<T>; N]) -> ([f64; N], [f64; N]) {
     (
-        m.map(|v| v.value().to_f64()),
-        m.map(|v| v.std_dev().to_f64()),
+        m.each_ref().map(|v| v.value().to_f64()),
+        m.each_ref().map(|v| v.std_dev().to_f64()),
     )
 }
 
@@ -50,7 +50,7 @@ fn net_of<T>([c_air, c_mass, g_air_out, g_air_mass, g_mass_out]: [T; 5]) -> TwoN
 
 /// The values of a [`TwoNode`] of measured numbers.
 fn net_values<T: Float>(n: &TwoNode<Measured<T>>) -> TwoNode<T> {
-    net_of(net_array(n).map(Measured::value))
+    net_of(net_array(n).each_ref().map(Measured::value))
 }
 
 const NET_NAMES: [&str; 5] = ["c_air", "c_mass", "g_air_out", "g_air_mass", "g_mass_out"];
@@ -94,7 +94,7 @@ pub fn two_node_steady_u<T: Float>(
     q_air: Measured<T>,
     q_mass: Measured<T>,
 ) -> Result<[Uncertain<T>; 2], UncertainError> {
-    let [a, b, c] = [t_out, q_air, q_mass].map(Measured::value);
+    let [a, b, c] = [t_out, q_air, q_mass].each_ref().map(Measured::value);
     let value = rc2::two_node_steady(&net_values(net), a, b, c)?;
     let [c0, c1, c2, c3, c4] = net_array(net);
     let (x, u) = split([c0, c1, c2, c3, c4, t_out, q_air, q_mass]);
@@ -151,7 +151,7 @@ pub fn two_node_step_u<T: Float>(
     q_mass: Measured<T>,
 ) -> Result<[Uncertain<T>; 2], UncertainError> {
     let [s0, s1] = state;
-    let [d, a, b, c] = [dt, t_out, q_air, q_mass].map(Measured::value);
+    let [d, a, b, c] = [dt, t_out, q_air, q_mass].each_ref().map(Measured::value);
     let value = rc2::two_node_step(&net_values(net), d, [s0.value(), s1.value()], a, b, c)?;
     let [c0, c1, c2, c3, c4] = net_array(net);
     let (x, u) = split([c0, c1, c2, c3, c4, dt, s0, s1, t_out, q_air, q_mass]);
@@ -190,14 +190,15 @@ fn building_array<T: Copy>(b: &FiveRoneC<T>) -> [T; 6] {
 }
 
 /// The building of six numbers in the order of the struct.
-fn building_of<T>([h_ve, h_is, h_w, h_ms, h_em, c_m]: [T; 6]) -> FiveRoneC<T> {
+fn building_of<T>(v: [T; 6]) -> FiveRoneC<T> {
+    let [a, b, c, d, e, f] = v;
     FiveRoneC {
-        h_ve,
-        h_is,
-        h_w,
-        h_ms,
-        h_em,
-        c_m,
+        h_ve: a,
+        h_is: b,
+        h_w: c,
+        h_ms: d,
+        h_em: e,
+        c_m: f,
     }
 }
 
@@ -235,8 +236,8 @@ fn run_state<T: Float>(
     mass: Measured<T>,
     input: &FiveRoneCInput<Measured<T>>,
 ) -> Result<FiveRoneCStateU<T>, UncertainError> {
-    let b = building_of(building_array(building).map(Measured::value));
-    let i = input_of(input_array(input).map(Measured::value));
+    let b = building_of(building_array(building).each_ref().map(Measured::value));
+    let i = input_of(input_array(input).each_ref().map(Measured::value));
     let value = state_array(&plain(&b, dt.value(), mass.value(), &i)?);
     let [b0, b1, b2, b3, b4, b5] = building_array(building);
     let [i0, i1, i2, i3, i4] = input_array(input);
@@ -369,8 +370,8 @@ pub fn iso13790_5r1c_demand_cn_u<T: Float>(
     input: &FiveRoneCInput<Measured<T>>,
     set_air: Measured<T>,
 ) -> Result<Uncertain<T>, UncertainError> {
-    let b = building_of(building_array(building).map(Measured::value));
-    let i = input_of(input_array(input).map(Measured::value));
+    let b = building_of(building_array(building).each_ref().map(Measured::value));
+    let i = input_of(input_array(input).each_ref().map(Measured::value));
     let value =
         iso13790::iso13790_5r1c_demand_cn(&b, dt.value(), mass.value(), &i, set_air.value())?;
     let [b0, b1, b2, b3, b4, b5] = building_array(building);
