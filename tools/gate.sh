@@ -391,11 +391,10 @@ cargo clippy --offline --locked $J --workspace --all-targets -- -D warnings
 step "lint standard v1"
 python3 -I tools/lint/check_lints.py
 python3 -I tools/lint/check_lints.py --self-test
-step "C lint v1"
+step "C: sanitizer smoke test"
 C_INC="-I capi/include"; C_HEADERS="capi/include/*.h"; C_FILES=$(find capi -name '*.c' 2>/dev/null | sort || true)
 if [ -z "$C_FILES" ]; then echo "SKIPPED: no C files"
 else
-  W="-Wall -Wextra -Wpedantic -Werror"
   cargo build --offline --locked $J --release --manifest-path capi/Cargo.toml
   if [ -f capi/tests/smoke.c ]; then gcc -std=c99 -g -fsanitize=address,undefined -fno-sanitize-recover=all $C_INC capi/tests/smoke.c target/release/lib*_capi.a -ldl -lpthread -lm -o target/release/lint-asan; target/release/lint-asan > /dev/null; fi
 fi
@@ -719,7 +718,7 @@ cp -R go "$tmp/go"
 rm -rf "$tmp"
 
 export RICEMATH_ADA_OBJ="$PWD/target/ada"
-# The gnatcheck tool may be in a folder that is not on the default PATH. When it is not found, the step keeps its SKIPPED line.
+# Include the local Ada tool folder for the build and proof steps.
 if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
   PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
   export PATH
@@ -765,7 +764,7 @@ rm -f "$ada_log"
 
 perl_files() { find perl -type f \( -name '*.pm' -o -name '*.t' -o -name '*.pl' -o -name Makefile.PL \) | sort; }
 
-step "Perl: perl -c and podchecker (perl/)"
+step "Perl: perl -c (perl/)"
 for f in $(perl_files); do
   perl -Iperl/lib -c "$f"
 done

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, symlinkSync, rmSync, existsSync } from "node:fs";
+import { mkdtempSync, mkdirSync, copyFileSync, writeFileSync, symlinkSync, rmSync, existsSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { resolve, join, dirname } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -104,4 +104,13 @@ test("untracked source reaches the linter", (t) => {
   assert.equal(result.status, 1);
   assert.match(result.stdout, /new-source-finding/);
   assert.match(result.stdout, /lint: wasm has findings/);
+});
+
+test("missing selection utility fails instead of selecting nothing", (t) => {
+  const repo = repository(t);
+  if (!repo) return;
+  unlinkSync(join(repo.folder, "bin/git"));
+  const result = repo.run();
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /required tool git is missing/);
 });

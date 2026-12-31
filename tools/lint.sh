@@ -10,6 +10,9 @@ done
 JS=${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}/node_modules
 PATH="$JS/.bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin"
 export PATH LC_ALL=C.UTF-8
+for tool in git mktemp sort cut grep cat touch rm; do
+    command -v "$tool" >/dev/null 2>&1 || { echo "lint: required tool $tool is missing" >&2; exit 1; }
+done
 OUT=$(mktemp -d) || exit 1
 trap 'rm -rf "$OUT"' EXIT
 COBOL_FORM=-fixed
