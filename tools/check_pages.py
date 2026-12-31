@@ -94,7 +94,7 @@ def plain_words(text: str) -> dict[str, str]:
 
 
 def check_functions(root: Path, errors: list[str]) -> dict[str, str]:
-    """Check functions.md against the crate root. Return its plain words."""
+    """Check the reference mark, required fields and crate-root coverage; return its plain words."""
     path = root / "docs/pages/functions.md"
     if not path.is_file():
         errors.append("docs/pages/functions.md: missing")
@@ -106,11 +106,13 @@ def check_functions(root: Path, errors: list[str]) -> dict[str, str]:
     for block in re.split(r"^### ", text, flags=MULTI)[1:]:
         name, _, body = block.partition("\n")
         body = re.split(r"^## ", body, maxsplit=1, flags=MULTI)[0]
-        for field in FUNCTION_FIELDS:
+        errors.extend(
+            f"docs/pages/functions.md: missing or empty {field} for {name}"
+            for field in FUNCTION_FIELDS
             if not any(
                 line.startswith(field) and line[len(field):].strip() for line in body.splitlines()
-            ):
-                errors.append(f"docs/pages/functions.md: missing or empty {field} for {name}")
+            )
+        )
     for name in public_functions(root):
         if norm(name) not in words:
             errors.append(f"docs/pages/functions.md: no ### header for {name}")

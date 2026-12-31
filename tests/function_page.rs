@@ -20,6 +20,7 @@ fn function_reference_has_mark_and_complete_sections() {
     let mut count = 0;
     for section in text.split("\n### ").skip(1) {
         let (name, body) = section.split_once('\n').expect("function section body");
+        let body = body.split("\n## ").next().expect("function body");
         for field in [
             "**In plain words:**",
             "**Inputs:**",
