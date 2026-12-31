@@ -135,6 +135,16 @@ def rust_text(found: list[dict]) -> str:
     return "\n".join(out)
 
 
+def digits(text: str) -> str:
+    """Put `_` between the groups of three digits of a long whole part."""
+    match = re.fullmatch(r"(-?)(\d+)(\.\d+)?", text)
+    if match is None:
+        return text
+    sign, whole, rest = match.group(1), match.group(2), match.group(3) or ""
+    groups = f"{int(whole):,}".replace(",", "_")
+    return sign + groups + rest
+
+
 def literal(text: str) -> Fraction:
     """Read one real literal of an example, such as `12.0e6_f64`."""
     return Fraction(text.strip().replace("_f64", "").replace("_", ""))
@@ -161,16 +171,17 @@ fn near(a: f64, b: f64, tol: f64) -> bool {
 }
 
 fn as_f64(r: RmRatio) -> f64 {
-    r.num.to_string().parse::<f64>().unwrap() / r.den.to_string().parse::<f64>().unwrap()
+    r.num.to_string().parse::<f64>().unwrap_or(f64::NAN)
+        / r.den.to_string().parse::<f64>().unwrap_or(f64::NAN)
 }
 
 fn plain(call: impl FnOnce(*mut f64) -> i32) -> (i32, f64) {
     let mut out = 0.0;
-    (call(&mut out), out)
+    (call(&raw mut out), out)
 }
 
 fn too_big() -> f32 {
-    "1e39".parse::<f32>().unwrap()
+    "1e39".parse::<f32>().unwrap_or(f32::INFINITY)
 }
 """
 
@@ -216,16 +227,18 @@ def tests_text(found: list[dict]) -> str:
             message = f"example of {name} does not match its parameters"
             raise SystemExit(message)
         base = f"rm_energybasic_{name}"
-        ratios = ", ".join(f"q({v.numerator}, {v.denominator})" for v in values)
-        reals = ", ".join(repr(float(v)) for v in values)
+        ratios = ", ".join(
+            f"q({digits(str(v.numerator))}, {digits(str(v.denominator))})" for v in values
+        )
+        reals = ", ".join(digits(repr(float(v))) for v in values)
         whole = [round(v) for v in values]
-        ints = ", ".join(str(w) for w in whole)
-        wreals = ", ".join(repr(float(w)) for w in whole)
-        reals32 = ", ".join(f"{float(v)!r}_f32" for v in values)
-        rest = ", ".join(str(round(v)) for v in values[1:])
+        ints = ", ".join(digits(str(w)) for w in whole)
+        wreals = ", ".join(digits(repr(float(w))) for w in whole)
+        reals32 = ", ".join(f"{digits(repr(float(v)))}_f32" for v in values)
+        rest = ", ".join(digits(str(round(v))) for v in values[1:])
         rest = ", " + rest if rest else ""
-        rest_q = "".join(f", q({round(v)}, 1)" for v in values[1:])
-        rest32 = "".join(f", {float(v)!r}_f32" for v in values[1:])
+        rest_q = "".join(f", q({digits(str(round(v)))}, 1)" for v in values[1:])
+        rest32 = "".join(f", {digits(repr(float(v)))}_f32" for v in values[1:])
         got_type = "RmRatio" if exact else "f64"
         init = "q(0, 1)" if exact else "0.0"
         conv = "as_f64(got)" if exact else "got"

@@ -20,16 +20,17 @@ fn near(a: f64, b: f64, tol: f64) -> bool {
 }
 
 fn as_f64(r: RmRatio) -> f64 {
-    r.num.to_string().parse::<f64>().unwrap() / r.den.to_string().parse::<f64>().unwrap()
+    r.num.to_string().parse::<f64>().unwrap_or(f64::NAN)
+        / r.den.to_string().parse::<f64>().unwrap_or(f64::NAN)
 }
 
 fn plain(call: impl FnOnce(*mut f64) -> i32) -> (i32, f64) {
     let mut out = 0.0;
-    (call(&mut out), out)
+    (call(&raw mut out), out)
 }
 
 fn too_big() -> f32 {
-    "1e39".parse::<f32>().unwrap()
+    "1e39".parse::<f32>().unwrap_or(f32::INFINITY)
 }
 
 #[test]
@@ -710,18 +711,18 @@ fn balance_point_forms() {
 #[test]
 fn degree_day_energy_forms() {
     // SAFETY: `out` is a valid f64 and `detail` is null.
-    let (code, want) = plain(|out| unsafe { rm_energybasic_degree_day_energy(200.0, 2000.0, 0.8, out, null_mut()) });
+    let (code, want) = plain(|out| unsafe { rm_energybasic_degree_day_energy(200.0, 2_000.0, 0.8, out, null_mut()) });
     assert_eq!(code, 0);
     let mut got: RmRatio = q(0, 1);
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_degree_day_energy_ratio(q(200, 1), q(2000, 1), q(4, 5), &raw mut got, null_mut()) };
+    let code = unsafe { rm_energybasic_degree_day_energy_ratio(q(200, 1), q(2_000, 1), q(4, 5), &raw mut got, null_mut()) };
     assert!(code == 0 && near(as_f64(got), want, 1e-12), "degree_day_energy_ratio");
     // The integer form rounds nothing: it takes the whole numbers of the example.
     // SAFETY: `out` is a valid f64 and `detail` is null.
-    let (code, want) = plain(|out| unsafe { rm_energybasic_degree_day_energy(200.0, 2000.0, 1.0, out, null_mut()) });
+    let (code, want) = plain(|out| unsafe { rm_energybasic_degree_day_energy(200.0, 2_000.0, 1.0, out, null_mut()) });
     let mut got: RmRatio = q(0, 1);
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let status = unsafe { rm_energybasic_degree_day_energy_i64(200, 2000, 1, &raw mut got, null_mut()) };
+    let status = unsafe { rm_energybasic_degree_day_energy_i64(200, 2_000, 1, &raw mut got, null_mut()) };
     if code == 0 {
         assert!(status == 0 && near(as_f64(got), want, 1e-12), "degree_day_energy_i64");
     } else {
@@ -729,44 +730,44 @@ fn degree_day_energy_forms() {
     }
     // The f32 form against the plain form.
     // SAFETY: `out` is a valid f64 and `detail` is null.
-    let (_, want) = plain(|out| unsafe { rm_energybasic_degree_day_energy(200.0, 2000.0, 0.8, out, null_mut()) });
+    let (_, want) = plain(|out| unsafe { rm_energybasic_degree_day_energy(200.0, 2_000.0, 0.8, out, null_mut()) });
     let mut small = 0.0_f32;
     // SAFETY: `small` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_degree_day_energy_f32(200.0_f32, 2000.0_f32, 0.8_f32, &raw mut small, null_mut()) };
+    let code = unsafe { rm_energybasic_degree_day_energy_f32(200.0_f32, 2_000.0_f32, 0.8_f32, &raw mut small, null_mut()) };
     assert!(code == 0 && near(f64::from(small), want, 1e-3), "degree_day_energy_f32");
     // A value above the range of f32 is an error, and 2^53 + 1 is not rounded.
     // SAFETY: `small` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_degree_day_energy_f32(too_big(), 2000.0_f32, 0.8_f32, &raw mut small, null_mut()) };
+    let code = unsafe { rm_energybasic_degree_day_energy_f32(too_big(), 2_000.0_f32, 0.8_f32, &raw mut small, null_mut()) };
     assert_ne!(code, 0);
     let mut got: RmRatio = q(0, 1);
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_degree_day_energy_i64(BIG, 2000, 1, &raw mut got, null_mut()) };
+    let code = unsafe { rm_energybasic_degree_day_energy_i64(BIG, 2_000, 1, &raw mut got, null_mut()) };
     assert!(code == 0 || kind(code) == 1 || kind(code) == 2);
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_degree_day_energy_ratio(q(BIG, 1), q(2000, 1), q(1, 1), &raw mut got, null_mut()) };
+    let code = unsafe { rm_energybasic_degree_day_energy_ratio(q(BIG, 1), q(2_000, 1), q(1, 1), &raw mut got, null_mut()) };
     // A ratio is rounded one time to f64, so this call may give a result.
     assert!(code == 0 || kind(code) == 1 || kind(code) == 2);
     // A denominator of 0 is an error.
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_degree_day_energy_ratio(q(1, 0), q(2000, 1), q(1, 1), &raw mut got, null_mut()) };
+    let code = unsafe { rm_energybasic_degree_day_energy_ratio(q(1, 0), q(2_000, 1), q(1, 1), &raw mut got, null_mut()) };
     assert_eq!(kind(code), 1);
 }
 
 #[test]
 fn ua_from_energy_forms() {
     // SAFETY: `out` is a valid f64 and `detail` is null.
-    let (code, want) = plain(|out| unsafe { rm_energybasic_ua_from_energy(12000000.0, 2000.0, 0.8, out, null_mut()) });
+    let (code, want) = plain(|out| unsafe { rm_energybasic_ua_from_energy(12_000_000.0, 2_000.0, 0.8, out, null_mut()) });
     assert_eq!(code, 0);
     let mut got: RmRatio = q(0, 1);
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_ua_from_energy_ratio(q(12000000, 1), q(2000, 1), q(4, 5), &raw mut got, null_mut()) };
+    let code = unsafe { rm_energybasic_ua_from_energy_ratio(q(12_000_000, 1), q(2_000, 1), q(4, 5), &raw mut got, null_mut()) };
     assert!(code == 0 && near(as_f64(got), want, 1e-12), "ua_from_energy_ratio");
     // The integer form rounds nothing: it takes the whole numbers of the example.
     // SAFETY: `out` is a valid f64 and `detail` is null.
-    let (code, want) = plain(|out| unsafe { rm_energybasic_ua_from_energy(12000000.0, 2000.0, 1.0, out, null_mut()) });
+    let (code, want) = plain(|out| unsafe { rm_energybasic_ua_from_energy(12_000_000.0, 2_000.0, 1.0, out, null_mut()) });
     let mut got: RmRatio = q(0, 1);
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let status = unsafe { rm_energybasic_ua_from_energy_i64(12000000, 2000, 1, &raw mut got, null_mut()) };
+    let status = unsafe { rm_energybasic_ua_from_energy_i64(12_000_000, 2_000, 1, &raw mut got, null_mut()) };
     if code == 0 {
         assert!(status == 0 && near(as_f64(got), want, 1e-12), "ua_from_energy_i64");
     } else {
@@ -774,44 +775,44 @@ fn ua_from_energy_forms() {
     }
     // The f32 form against the plain form.
     // SAFETY: `out` is a valid f64 and `detail` is null.
-    let (_, want) = plain(|out| unsafe { rm_energybasic_ua_from_energy(12000000.0, 2000.0, 0.8, out, null_mut()) });
+    let (_, want) = plain(|out| unsafe { rm_energybasic_ua_from_energy(12_000_000.0, 2_000.0, 0.8, out, null_mut()) });
     let mut small = 0.0_f32;
     // SAFETY: `small` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_ua_from_energy_f32(12000000.0_f32, 2000.0_f32, 0.8_f32, &raw mut small, null_mut()) };
+    let code = unsafe { rm_energybasic_ua_from_energy_f32(12_000_000.0_f32, 2_000.0_f32, 0.8_f32, &raw mut small, null_mut()) };
     assert!(code == 0 && near(f64::from(small), want, 1e-3), "ua_from_energy_f32");
     // A value above the range of f32 is an error, and 2^53 + 1 is not rounded.
     // SAFETY: `small` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_ua_from_energy_f32(too_big(), 2000.0_f32, 0.8_f32, &raw mut small, null_mut()) };
+    let code = unsafe { rm_energybasic_ua_from_energy_f32(too_big(), 2_000.0_f32, 0.8_f32, &raw mut small, null_mut()) };
     assert_ne!(code, 0);
     let mut got: RmRatio = q(0, 1);
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_ua_from_energy_i64(BIG, 2000, 1, &raw mut got, null_mut()) };
+    let code = unsafe { rm_energybasic_ua_from_energy_i64(BIG, 2_000, 1, &raw mut got, null_mut()) };
     assert!(code == 0 || kind(code) == 1 || kind(code) == 2);
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_ua_from_energy_ratio(q(BIG, 1), q(2000, 1), q(1, 1), &raw mut got, null_mut()) };
+    let code = unsafe { rm_energybasic_ua_from_energy_ratio(q(BIG, 1), q(2_000, 1), q(1, 1), &raw mut got, null_mut()) };
     // A ratio is rounded one time to f64, so this call may give a result.
     assert!(code == 0 || kind(code) == 1 || kind(code) == 2);
     // A denominator of 0 is an error.
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_ua_from_energy_ratio(q(1, 0), q(2000, 1), q(1, 1), &raw mut got, null_mut()) };
+    let code = unsafe { rm_energybasic_ua_from_energy_ratio(q(1, 0), q(2_000, 1), q(1, 1), &raw mut got, null_mut()) };
     assert_eq!(kind(code), 1);
 }
 
 #[test]
 fn rc1_time_constant_forms() {
     // SAFETY: `out` is a valid f64 and `detail` is null.
-    let (code, want) = plain(|out| unsafe { rm_energybasic_rc1_time_constant(0.005, 2000000.0, out, null_mut()) });
+    let (code, want) = plain(|out| unsafe { rm_energybasic_rc1_time_constant(0.005, 2_000_000.0, out, null_mut()) });
     assert_eq!(code, 0);
     let mut got: RmRatio = q(0, 1);
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_rc1_time_constant_ratio(q(1, 200), q(2000000, 1), &raw mut got, null_mut()) };
+    let code = unsafe { rm_energybasic_rc1_time_constant_ratio(q(1, 200), q(2_000_000, 1), &raw mut got, null_mut()) };
     assert!(code == 0 && near(as_f64(got), want, 1e-12), "rc1_time_constant_ratio");
     // The integer form rounds nothing: it takes the whole numbers of the example.
     // SAFETY: `out` is a valid f64 and `detail` is null.
-    let (code, want) = plain(|out| unsafe { rm_energybasic_rc1_time_constant(0.0, 2000000.0, out, null_mut()) });
+    let (code, want) = plain(|out| unsafe { rm_energybasic_rc1_time_constant(0.0, 2_000_000.0, out, null_mut()) });
     let mut got: RmRatio = q(0, 1);
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let status = unsafe { rm_energybasic_rc1_time_constant_i64(0, 2000000, &raw mut got, null_mut()) };
+    let status = unsafe { rm_energybasic_rc1_time_constant_i64(0, 2_000_000, &raw mut got, null_mut()) };
     if code == 0 {
         assert!(status == 0 && near(as_f64(got), want, 1e-12), "rc1_time_constant_i64");
     } else {
@@ -819,44 +820,44 @@ fn rc1_time_constant_forms() {
     }
     // The f32 form against the plain form.
     // SAFETY: `out` is a valid f64 and `detail` is null.
-    let (_, want) = plain(|out| unsafe { rm_energybasic_rc1_time_constant(0.005, 2000000.0, out, null_mut()) });
+    let (_, want) = plain(|out| unsafe { rm_energybasic_rc1_time_constant(0.005, 2_000_000.0, out, null_mut()) });
     let mut small = 0.0_f32;
     // SAFETY: `small` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_rc1_time_constant_f32(0.005_f32, 2000000.0_f32, &raw mut small, null_mut()) };
+    let code = unsafe { rm_energybasic_rc1_time_constant_f32(0.005_f32, 2_000_000.0_f32, &raw mut small, null_mut()) };
     assert!(code == 0 && near(f64::from(small), want, 1e-3), "rc1_time_constant_f32");
     // A value above the range of f32 is an error, and 2^53 + 1 is not rounded.
     // SAFETY: `small` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_rc1_time_constant_f32(too_big(), 2000000.0_f32, &raw mut small, null_mut()) };
+    let code = unsafe { rm_energybasic_rc1_time_constant_f32(too_big(), 2_000_000.0_f32, &raw mut small, null_mut()) };
     assert_ne!(code, 0);
     let mut got: RmRatio = q(0, 1);
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_rc1_time_constant_i64(BIG, 2000000, &raw mut got, null_mut()) };
+    let code = unsafe { rm_energybasic_rc1_time_constant_i64(BIG, 2_000_000, &raw mut got, null_mut()) };
     assert!(code == 0 || kind(code) == 1 || kind(code) == 2);
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_rc1_time_constant_ratio(q(BIG, 1), q(2000000, 1), &raw mut got, null_mut()) };
+    let code = unsafe { rm_energybasic_rc1_time_constant_ratio(q(BIG, 1), q(2_000_000, 1), &raw mut got, null_mut()) };
     // A ratio is rounded one time to f64, so this call may give a result.
     assert!(code == 0 || kind(code) == 1 || kind(code) == 2);
     // A denominator of 0 is an error.
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_rc1_time_constant_ratio(q(1, 0), q(2000000, 1), &raw mut got, null_mut()) };
+    let code = unsafe { rm_energybasic_rc1_time_constant_ratio(q(1, 0), q(2_000_000, 1), &raw mut got, null_mut()) };
     assert_eq!(kind(code), 1);
 }
 
 #[test]
 fn rc1_steady_forms() {
     // SAFETY: `out` is a valid f64 and `detail` is null.
-    let (code, want) = plain(|out| unsafe { rm_energybasic_rc1_steady(0.005, -5.0, 2000.0, out, null_mut()) });
+    let (code, want) = plain(|out| unsafe { rm_energybasic_rc1_steady(0.005, -5.0, 2_000.0, out, null_mut()) });
     assert_eq!(code, 0);
     let mut got: RmRatio = q(0, 1);
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_rc1_steady_ratio(q(1, 200), q(-5, 1), q(2000, 1), &raw mut got, null_mut()) };
+    let code = unsafe { rm_energybasic_rc1_steady_ratio(q(1, 200), q(-5, 1), q(2_000, 1), &raw mut got, null_mut()) };
     assert!(code == 0 && near(as_f64(got), want, 1e-12), "rc1_steady_ratio");
     // The integer form rounds nothing: it takes the whole numbers of the example.
     // SAFETY: `out` is a valid f64 and `detail` is null.
-    let (code, want) = plain(|out| unsafe { rm_energybasic_rc1_steady(0.0, -5.0, 2000.0, out, null_mut()) });
+    let (code, want) = plain(|out| unsafe { rm_energybasic_rc1_steady(0.0, -5.0, 2_000.0, out, null_mut()) });
     let mut got: RmRatio = q(0, 1);
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let status = unsafe { rm_energybasic_rc1_steady_i64(0, -5, 2000, &raw mut got, null_mut()) };
+    let status = unsafe { rm_energybasic_rc1_steady_i64(0, -5, 2_000, &raw mut got, null_mut()) };
     if code == 0 {
         assert!(status == 0 && near(as_f64(got), want, 1e-12), "rc1_steady_i64");
     } else {
@@ -864,44 +865,44 @@ fn rc1_steady_forms() {
     }
     // The f32 form against the plain form.
     // SAFETY: `out` is a valid f64 and `detail` is null.
-    let (_, want) = plain(|out| unsafe { rm_energybasic_rc1_steady(0.005, -5.0, 2000.0, out, null_mut()) });
+    let (_, want) = plain(|out| unsafe { rm_energybasic_rc1_steady(0.005, -5.0, 2_000.0, out, null_mut()) });
     let mut small = 0.0_f32;
     // SAFETY: `small` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_rc1_steady_f32(0.005_f32, -5.0_f32, 2000.0_f32, &raw mut small, null_mut()) };
+    let code = unsafe { rm_energybasic_rc1_steady_f32(0.005_f32, -5.0_f32, 2_000.0_f32, &raw mut small, null_mut()) };
     assert!(code == 0 && near(f64::from(small), want, 1e-3), "rc1_steady_f32");
     // A value above the range of f32 is an error, and 2^53 + 1 is not rounded.
     // SAFETY: `small` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_rc1_steady_f32(too_big(), -5.0_f32, 2000.0_f32, &raw mut small, null_mut()) };
+    let code = unsafe { rm_energybasic_rc1_steady_f32(too_big(), -5.0_f32, 2_000.0_f32, &raw mut small, null_mut()) };
     assert_ne!(code, 0);
     let mut got: RmRatio = q(0, 1);
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_rc1_steady_i64(BIG, -5, 2000, &raw mut got, null_mut()) };
+    let code = unsafe { rm_energybasic_rc1_steady_i64(BIG, -5, 2_000, &raw mut got, null_mut()) };
     assert!(code == 0 || kind(code) == 1 || kind(code) == 2);
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_rc1_steady_ratio(q(BIG, 1), q(-5, 1), q(2000, 1), &raw mut got, null_mut()) };
+    let code = unsafe { rm_energybasic_rc1_steady_ratio(q(BIG, 1), q(-5, 1), q(2_000, 1), &raw mut got, null_mut()) };
     // A ratio is rounded one time to f64, so this call may give a result.
     assert!(code == 0 || kind(code) == 1 || kind(code) == 2);
     // A denominator of 0 is an error.
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_rc1_steady_ratio(q(1, 0), q(-5, 1), q(2000, 1), &raw mut got, null_mut()) };
+    let code = unsafe { rm_energybasic_rc1_steady_ratio(q(1, 0), q(-5, 1), q(2_000, 1), &raw mut got, null_mut()) };
     assert_eq!(kind(code), 1);
 }
 
 #[test]
 fn rc1_step_forms() {
     // SAFETY: `out` is a valid f64 and `detail` is null.
-    let (code, want) = plain(|out| unsafe { rm_energybasic_rc1_step(1.0, 3600.0, 3600.0, 20.0, 0.0, 0.0, out, null_mut()) });
+    let (code, want) = plain(|out| unsafe { rm_energybasic_rc1_step(1.0, 3_600.0, 3_600.0, 20.0, 0.0, 0.0, out, null_mut()) });
     assert_eq!(code, 0);
     let mut got: f64 = 0.0;
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_rc1_step_ratio(q(1, 1), q(3600, 1), q(3600, 1), q(20, 1), q(0, 1), q(0, 1), &raw mut got, null_mut()) };
+    let code = unsafe { rm_energybasic_rc1_step_ratio(q(1, 1), q(3_600, 1), q(3_600, 1), q(20, 1), q(0, 1), q(0, 1), &raw mut got, null_mut()) };
     assert!(code == 0 && near(got, want, 1e-12), "rc1_step_ratio");
     // The integer form rounds nothing: it takes the whole numbers of the example.
     // SAFETY: `out` is a valid f64 and `detail` is null.
-    let (code, want) = plain(|out| unsafe { rm_energybasic_rc1_step(1.0, 3600.0, 3600.0, 20.0, 0.0, 0.0, out, null_mut()) });
+    let (code, want) = plain(|out| unsafe { rm_energybasic_rc1_step(1.0, 3_600.0, 3_600.0, 20.0, 0.0, 0.0, out, null_mut()) });
     let mut got: f64 = 0.0;
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let status = unsafe { rm_energybasic_rc1_step_i64(1, 3600, 3600, 20, 0, 0, &raw mut got, null_mut()) };
+    let status = unsafe { rm_energybasic_rc1_step_i64(1, 3_600, 3_600, 20, 0, 0, &raw mut got, null_mut()) };
     if code == 0 {
         assert!(status == 0 && near(got, want, 1e-12), "rc1_step_i64");
     } else {
@@ -909,44 +910,44 @@ fn rc1_step_forms() {
     }
     // The f32 form against the plain form.
     // SAFETY: `out` is a valid f64 and `detail` is null.
-    let (_, want) = plain(|out| unsafe { rm_energybasic_rc1_step(1.0, 3600.0, 3600.0, 20.0, 0.0, 0.0, out, null_mut()) });
+    let (_, want) = plain(|out| unsafe { rm_energybasic_rc1_step(1.0, 3_600.0, 3_600.0, 20.0, 0.0, 0.0, out, null_mut()) });
     let mut small = 0.0_f32;
     // SAFETY: `small` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_rc1_step_f32(1.0_f32, 3600.0_f32, 3600.0_f32, 20.0_f32, 0.0_f32, 0.0_f32, &raw mut small, null_mut()) };
+    let code = unsafe { rm_energybasic_rc1_step_f32(1.0_f32, 3_600.0_f32, 3_600.0_f32, 20.0_f32, 0.0_f32, 0.0_f32, &raw mut small, null_mut()) };
     assert!(code == 0 && near(f64::from(small), want, 1e-3), "rc1_step_f32");
     // A value above the range of f32 is an error, and 2^53 + 1 is not rounded.
     // SAFETY: `small` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_rc1_step_f32(too_big(), 3600.0_f32, 3600.0_f32, 20.0_f32, 0.0_f32, 0.0_f32, &raw mut small, null_mut()) };
+    let code = unsafe { rm_energybasic_rc1_step_f32(too_big(), 3_600.0_f32, 3_600.0_f32, 20.0_f32, 0.0_f32, 0.0_f32, &raw mut small, null_mut()) };
     assert_ne!(code, 0);
     let mut got: f64 = 0.0;
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_rc1_step_i64(BIG, 3600, 3600, 20, 0, 0, &raw mut got, null_mut()) };
+    let code = unsafe { rm_energybasic_rc1_step_i64(BIG, 3_600, 3_600, 20, 0, 0, &raw mut got, null_mut()) };
     assert_eq!(kind(code), 1);
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_rc1_step_ratio(q(BIG, 1), q(3600, 1), q(3600, 1), q(20, 1), q(0, 1), q(0, 1), &raw mut got, null_mut()) };
+    let code = unsafe { rm_energybasic_rc1_step_ratio(q(BIG, 1), q(3_600, 1), q(3_600, 1), q(20, 1), q(0, 1), q(0, 1), &raw mut got, null_mut()) };
     // A ratio is rounded one time to f64, so this call may give a result.
     assert!(code == 0 || kind(code) == 1 || kind(code) == 2);
     // A denominator of 0 is an error.
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_rc1_step_ratio(q(1, 0), q(3600, 1), q(3600, 1), q(20, 1), q(0, 1), q(0, 1), &raw mut got, null_mut()) };
+    let code = unsafe { rm_energybasic_rc1_step_ratio(q(1, 0), q(3_600, 1), q(3_600, 1), q(20, 1), q(0, 1), q(0, 1), &raw mut got, null_mut()) };
     assert_eq!(kind(code), 1);
 }
 
 #[test]
 fn rc1_heat_for_setpoint_forms() {
     // SAFETY: `out` is a valid f64 and `detail` is null.
-    let (code, want) = plain(|out| unsafe { rm_energybasic_rc1_heat_for_setpoint(0.01, 1000000.0, 600.0, 15.0, 0.0, 20.0, out, null_mut()) });
+    let (code, want) = plain(|out| unsafe { rm_energybasic_rc1_heat_for_setpoint(0.01, 1_000_000.0, 600.0, 15.0, 0.0, 20.0, out, null_mut()) });
     assert_eq!(code, 0);
     let mut got: f64 = 0.0;
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_rc1_heat_for_setpoint_ratio(q(1, 100), q(1000000, 1), q(600, 1), q(15, 1), q(0, 1), q(20, 1), &raw mut got, null_mut()) };
+    let code = unsafe { rm_energybasic_rc1_heat_for_setpoint_ratio(q(1, 100), q(1_000_000, 1), q(600, 1), q(15, 1), q(0, 1), q(20, 1), &raw mut got, null_mut()) };
     assert!(code == 0 && near(got, want, 1e-12), "rc1_heat_for_setpoint_ratio");
     // The integer form rounds nothing: it takes the whole numbers of the example.
     // SAFETY: `out` is a valid f64 and `detail` is null.
-    let (code, want) = plain(|out| unsafe { rm_energybasic_rc1_heat_for_setpoint(0.0, 1000000.0, 600.0, 15.0, 0.0, 20.0, out, null_mut()) });
+    let (code, want) = plain(|out| unsafe { rm_energybasic_rc1_heat_for_setpoint(0.0, 1_000_000.0, 600.0, 15.0, 0.0, 20.0, out, null_mut()) });
     let mut got: f64 = 0.0;
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let status = unsafe { rm_energybasic_rc1_heat_for_setpoint_i64(0, 1000000, 600, 15, 0, 20, &raw mut got, null_mut()) };
+    let status = unsafe { rm_energybasic_rc1_heat_for_setpoint_i64(0, 1_000_000, 600, 15, 0, 20, &raw mut got, null_mut()) };
     if code == 0 {
         assert!(status == 0 && near(got, want, 1e-12), "rc1_heat_for_setpoint_i64");
     } else {
@@ -954,26 +955,26 @@ fn rc1_heat_for_setpoint_forms() {
     }
     // The f32 form against the plain form.
     // SAFETY: `out` is a valid f64 and `detail` is null.
-    let (_, want) = plain(|out| unsafe { rm_energybasic_rc1_heat_for_setpoint(0.01, 1000000.0, 600.0, 15.0, 0.0, 20.0, out, null_mut()) });
+    let (_, want) = plain(|out| unsafe { rm_energybasic_rc1_heat_for_setpoint(0.01, 1_000_000.0, 600.0, 15.0, 0.0, 20.0, out, null_mut()) });
     let mut small = 0.0_f32;
     // SAFETY: `small` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_rc1_heat_for_setpoint_f32(0.01_f32, 1000000.0_f32, 600.0_f32, 15.0_f32, 0.0_f32, 20.0_f32, &raw mut small, null_mut()) };
+    let code = unsafe { rm_energybasic_rc1_heat_for_setpoint_f32(0.01_f32, 1_000_000.0_f32, 600.0_f32, 15.0_f32, 0.0_f32, 20.0_f32, &raw mut small, null_mut()) };
     assert!(code == 0 && near(f64::from(small), want, 1e-3), "rc1_heat_for_setpoint_f32");
     // A value above the range of f32 is an error, and 2^53 + 1 is not rounded.
     // SAFETY: `small` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_rc1_heat_for_setpoint_f32(too_big(), 1000000.0_f32, 600.0_f32, 15.0_f32, 0.0_f32, 20.0_f32, &raw mut small, null_mut()) };
+    let code = unsafe { rm_energybasic_rc1_heat_for_setpoint_f32(too_big(), 1_000_000.0_f32, 600.0_f32, 15.0_f32, 0.0_f32, 20.0_f32, &raw mut small, null_mut()) };
     assert_ne!(code, 0);
     let mut got: f64 = 0.0;
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_rc1_heat_for_setpoint_i64(BIG, 1000000, 600, 15, 0, 20, &raw mut got, null_mut()) };
+    let code = unsafe { rm_energybasic_rc1_heat_for_setpoint_i64(BIG, 1_000_000, 600, 15, 0, 20, &raw mut got, null_mut()) };
     assert_eq!(kind(code), 1);
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_rc1_heat_for_setpoint_ratio(q(BIG, 1), q(1000000, 1), q(600, 1), q(15, 1), q(0, 1), q(20, 1), &raw mut got, null_mut()) };
+    let code = unsafe { rm_energybasic_rc1_heat_for_setpoint_ratio(q(BIG, 1), q(1_000_000, 1), q(600, 1), q(15, 1), q(0, 1), q(20, 1), &raw mut got, null_mut()) };
     // A ratio is rounded one time to f64, so this call may give a result.
     assert!(code == 0 || kind(code) == 1 || kind(code) == 2);
     // A denominator of 0 is an error.
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_rc1_heat_for_setpoint_ratio(q(1, 0), q(1000000, 1), q(600, 1), q(15, 1), q(0, 1), q(20, 1), &raw mut got, null_mut()) };
+    let code = unsafe { rm_energybasic_rc1_heat_for_setpoint_ratio(q(1, 0), q(1_000_000, 1), q(600, 1), q(15, 1), q(0, 1), q(20, 1), &raw mut got, null_mut()) };
     assert_eq!(kind(code), 1);
 }
 
@@ -1119,7 +1120,7 @@ fn stack_pressure_forms() {
     assert_eq!(code, 0);
     let mut got: RmRatio = q(0, 1);
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_stack_pressure_ratio(q(6, 5), q(981, 100), q(5, 2), q(5863, 20), q(5463, 20), &raw mut got, null_mut()) };
+    let code = unsafe { rm_energybasic_stack_pressure_ratio(q(6, 5), q(981, 100), q(5, 2), q(5_863, 20), q(5_463, 20), &raw mut got, null_mut()) };
     assert!(code == 0 && near(as_f64(got), want, 1e-12), "stack_pressure_ratio");
     // The integer form rounds nothing: it takes the whole numbers of the example.
     // SAFETY: `out` is a valid f64 and `detail` is null.
@@ -1520,18 +1521,18 @@ fn cdd_double_triangle_forms() {
 #[test]
 fn ach_from_decay_forms() {
     // SAFETY: `out` is a valid f64 and `detail` is null.
-    let (code, want) = plain(|out| unsafe { rm_energybasic_ach_from_decay(1000.0, 500.0, 0.0, 2.0, out, null_mut()) });
+    let (code, want) = plain(|out| unsafe { rm_energybasic_ach_from_decay(1_000.0, 500.0, 0.0, 2.0, out, null_mut()) });
     assert_eq!(code, 0);
     let mut got: f64 = 0.0;
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_ach_from_decay_ratio(q(1000, 1), q(500, 1), q(0, 1), q(2, 1), &raw mut got, null_mut()) };
+    let code = unsafe { rm_energybasic_ach_from_decay_ratio(q(1_000, 1), q(500, 1), q(0, 1), q(2, 1), &raw mut got, null_mut()) };
     assert!(code == 0 && near(got, want, 1e-12), "ach_from_decay_ratio");
     // The integer form rounds nothing: it takes the whole numbers of the example.
     // SAFETY: `out` is a valid f64 and `detail` is null.
-    let (code, want) = plain(|out| unsafe { rm_energybasic_ach_from_decay(1000.0, 500.0, 0.0, 2.0, out, null_mut()) });
+    let (code, want) = plain(|out| unsafe { rm_energybasic_ach_from_decay(1_000.0, 500.0, 0.0, 2.0, out, null_mut()) });
     let mut got: f64 = 0.0;
     // SAFETY: `got` is valid for one write and `detail` is null.
-    let status = unsafe { rm_energybasic_ach_from_decay_i64(1000, 500, 0, 2, &raw mut got, null_mut()) };
+    let status = unsafe { rm_energybasic_ach_from_decay_i64(1_000, 500, 0, 2, &raw mut got, null_mut()) };
     if code == 0 {
         assert!(status == 0 && near(got, want, 1e-12), "ach_from_decay_i64");
     } else {
@@ -1539,10 +1540,10 @@ fn ach_from_decay_forms() {
     }
     // The f32 form against the plain form.
     // SAFETY: `out` is a valid f64 and `detail` is null.
-    let (_, want) = plain(|out| unsafe { rm_energybasic_ach_from_decay(1000.0, 500.0, 0.0, 2.0, out, null_mut()) });
+    let (_, want) = plain(|out| unsafe { rm_energybasic_ach_from_decay(1_000.0, 500.0, 0.0, 2.0, out, null_mut()) });
     let mut small = 0.0_f32;
     // SAFETY: `small` is valid for one write and `detail` is null.
-    let code = unsafe { rm_energybasic_ach_from_decay_f32(1000.0_f32, 500.0_f32, 0.0_f32, 2.0_f32, &raw mut small, null_mut()) };
+    let code = unsafe { rm_energybasic_ach_from_decay_f32(1_000.0_f32, 500.0_f32, 0.0_f32, 2.0_f32, &raw mut small, null_mut()) };
     assert!(code == 0 && near(f64::from(small), want, 1e-3), "ach_from_decay_f32");
     // A value above the range of f32 is an error, and 2^53 + 1 is not rounded.
     // SAFETY: `small` is valid for one write and `detail` is null.
