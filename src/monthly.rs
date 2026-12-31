@@ -260,3 +260,8 @@ pub use uncertainty::{
     cdd_monthly_hitchin_u, hdd_monthly_erbs_propagate, hdd_monthly_erbs_u,
     hdd_monthly_hitchin_propagate, hdd_monthly_hitchin_u,
 };
+
+#[rustfmt::skip]
+#[path = "generated/monthly.rs"]
+mod forms;
+pub use forms::*;

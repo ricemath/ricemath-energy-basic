@@ -388,6 +388,11 @@ pub fn cdd_met_office<T: Float>(t_min: T, t_max: T, base: T) -> Result<T, Error>
     finite(dd, "overflow")
 }
 
+#[rustfmt::skip]
+#[path = "generated/daily.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{cdd_mean, cdd_met_office, hdd_mean, hdd_met_office};

@@ -1,0 +1,7 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+hdd_hourly	yes	native	-	rounded	yes		&[10.0_f64; 24], 18.0	?
+cdd_hourly	yes	native	-	rounded	yes		&[22.0_f64; 12], 18.0	?
+degree_day_sum	yes	native	-	rounded	yes		?	?
+temperature_bins	yes	native	-	rounded	yes		?	?
+degree_days_from_bins	yes	native	-	rounded	yes		&[10.0_f64], &[24.0], 18.0, DegreeDayKind::Heating	?
+bin_energy	yes	native	-	rounded	yes		&[10.0_f64], &[24.0], 2.0, 18.0, 0.5	?

@@ -1,0 +1,5 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+two_node_steady	yes	native	-	rounded	yes		?	?
+two_node_time_constants	yes	native	-	-	-			?
+two_node_step	yes	native	-	rounded	yes		?	?
+two_node_simulate	yes	native	-	rounded	yes		?	?
