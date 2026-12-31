@@ -37,7 +37,7 @@ lint_capi() {
 
 lint_wasm() {
     for f in $(files wasm '*.js' '*.mjs'); do node --check "$f" || return 1; done
-    # A temporary test repository need not carry the project's TypeScript configuration.
+    # TypeScript checking applies when the project configuration exists.
     if [ -f tools/lint/tsconfig.lint.json ]; then tsc -p tools/lint/tsconfig.lint.json; fi
 }
 
