@@ -1146,3 +1146,89 @@ fn each_binding_surface_matches_the_header_arity() {
         assert_eq!(a, b, "{f}: f64 and f32 arity differ");
     }
 }
+
+fn rs_files(dir: &std::path::Path, out: &mut Vec<std::path::PathBuf>) {
+    for e in fs::read_dir(dir).unwrap() {
+        let p = e.unwrap().path();
+        if p.is_dir() {
+            rs_files(&p, out);
+        } else if p.extension().is_some_and(|x| x == "rs") {
+            out.push(p);
+        }
+    }
+}
+
+fn docs_text(dir: &std::path::Path, out: &mut String) {
+    for e in fs::read_dir(dir).unwrap() {
+        let p = e.unwrap().path();
+        if p.is_dir() {
+            docs_text(&p, out);
+        } else if let Ok(t) = fs::read_to_string(&p) {
+            out.push_str(&t);
+        }
+    }
+}
+
+#[test]
+fn every_src_file_starts_with_module_docs() {
+    let mut files = Vec::new();
+    rs_files(std::path::Path::new("src"), &mut files);
+    assert!(!files.is_empty());
+    for p in files {
+        // Files under src/generated/ are made by a generator; module docs are checked on its source.
+        if p.components().any(|c| c.as_os_str() == "generated") {
+            continue;
+        }
+        let t = fs::read_to_string(&p).unwrap();
+        let first = t.lines().find(|l| !l.trim().is_empty()).unwrap_or("");
+        assert!(first.starts_with("//!"), "{}: no module docs", p.display());
+    }
+}
+
+#[test]
+fn every_citation_in_src_says_read_or_not_read_and_a_read_one_has_a_doc_note() {
+    let mut files = Vec::new();
+    rs_files(std::path::Path::new("src"), &mut files);
+    let mut docs = String::new();
+    docs_text(std::path::Path::new("docs"), &mut docs);
+    docs.push_str(&fs::read_to_string("PROVENANCE.md").unwrap_or_default());
+    let mut seen = 0;
+    for p in files {
+        for l in fs::read_to_string(&p).unwrap().lines() {
+            let t = l.trim_start();
+            let Some(rest) = t.strip_prefix("/// - ") else { continue };
+            // A citation line has a four digit year in brackets.
+            let Some(open) = rest.find(" (") else { continue };
+            let year = rest[open + 2..].get(..4).unwrap_or("");
+            if !(year.starts_with("19") || year.starts_with("20"))
+                || !year.bytes().all(|b| b.is_ascii_digit())
+            {
+                continue;
+            }
+            seen += 1;
+            let unread = l.contains("(not read");
+            assert!(
+                unread || l.contains("(read"),
+                "{}: citation not marked read or not read: {l}",
+                p.display()
+            );
+            if !unread {
+                let name = rest[..open].split([',', ';']).next().unwrap().trim();
+                assert!(
+                    docs.contains(name),
+                    "{}: citation {name} has no source note in docs/",
+                    p.display()
+                );
+            }
+        }
+    }
+    assert!(seen > 0, "no citation line found");
+}
+
+#[test]
+fn f32_forms_exist_for_the_float_trait_only() {
+    let t = fs::read_to_string("src/float.rs").unwrap();
+    assert!(t.contains("impl Float for f32"));
+    assert!(t.contains("impl Float for f64"));
+    assert!(t.contains("Sealed"));
+}
