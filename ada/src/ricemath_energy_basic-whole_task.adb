@@ -112,13 +112,33 @@ is
       return (Heat.Value / 1000.0, Energy.Value / 1000.0, (Kind => Ok));
    end Heating_Energy_From_Degree_Days;
 
+   function Check_Scalars (T_Set, Gains, Ua, Efficiency : Real) return Error;
+
+   function Check_Scalars (T_Set, Gains, Ua, Efficiency : Real) return Error is
+      Base : constant B.Result := B.Balance_Point (T_Set, 0.0, 1.0);
+   begin
+      --  Balance_Point validates T_Set before the remaining scalar inputs.
+
+      if Base.Error.Kind /= Ok then
+         return Base.Error;
+      elsif not H.Is_Finite (Gains) or else Gains < 0.0 then
+         return (Invalid_Input, Gains_Name'Access, Nonnegative_Reason'Access);
+      elsif not H.Is_Finite (Ua) or else Ua <= 0.0 then
+         return (Invalid_Input, Ua_Name'Access, Positive_Reason'Access);
+      elsif not H.Is_Finite (Efficiency) or else Efficiency <= 0.0 then
+         return
+           (Invalid_Input, Efficiency_Name'Access, Positive_Reason'Access);
+      end if;
+      return (Kind => Ok);
+   end Check_Scalars;
+
    function Heating_Energy_Year
      (Mean_Temperatures, Daily_Sigmas : Months;
       Leap_Year                       : Boolean;
       T_Set, Gains, Ua, Efficiency    : Real) return Year_Result
    is
       Y      : Heating_Year;
-      E      : Error := (Kind => Ok);
+      E      : Error;
       Base   : B.Result;
       Dd     : M.Result;
       Energy : B.Result;
@@ -143,17 +163,7 @@ is
                  (Invalid_Input, Sigmas_Name'Access, Positive_Reasons (I)));
          end if;
       end loop;
-      --  Balance_Point validates T_Set before the remaining scalar inputs.
-      Base := B.Balance_Point (T_Set, 0.0, 1.0);
-      if Base.Error.Kind /= Ok then
-         E := Base.Error;
-      elsif not H.Is_Finite (Gains) or else Gains < 0.0 then
-         E := (Invalid_Input, Gains_Name'Access, Nonnegative_Reason'Access);
-      elsif not H.Is_Finite (Ua) or else Ua <= 0.0 then
-         E := (Invalid_Input, Ua_Name'Access, Positive_Reason'Access);
-      elsif not H.Is_Finite (Efficiency) or else Efficiency <= 0.0 then
-         E := (Invalid_Input, Efficiency_Name'Access, Positive_Reason'Access);
-      end if;
+      E := Check_Scalars (T_Set, Gains, Ua, Efficiency);
       if E.Kind /= Ok then
          return (Value => <>, Error => E);
       end if;
