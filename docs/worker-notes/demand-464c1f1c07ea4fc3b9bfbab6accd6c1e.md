@@ -6,3 +6,4 @@ Implemented aggregate preflight, enabled repository-test enforcement before Rust
 The prerequisite suite is running with isolated command stubs. The gate now checks Ada tooling, maturin executable, language compilers and modules up front; optional maturin/build Python modules remain optional.
 Added isolated missing-tool tests for each called language gate and QEMU alternatives. Running the prerequisite and lint selection suites; checking formatting and Rust gate-scope enforcement next.
 165 focused Node tests passed. The packed-crate test is building in a temporary folder; lint and gate-scope self-tests are in progress. No full gate was run.
+Packaged gate-scope test passed; gate-scope and lint self-tests passed. Focused Rust suites passed (16 tests). Standalone language lint found a missing Perl search path; I will rerun with the same PERL5LIB that the gate exports.
