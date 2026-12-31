@@ -237,14 +237,14 @@ def tests_text(found: list[dict]) -> str:
             f"    let mut got: {got_type} = {init};",
             "    // SAFETY: `got` is valid for one write and `detail` is null.",
             f"    let code = unsafe {{ {base}_i64(BIG{rest}, &mut got, null_mut()) }};",
-            + (
+            (
                 "    assert!(code == 0 || kind(code) == 1 || kind(code) == 2);"
                 if exact
                 else "    assert_eq!(kind(code), 1);"
             ),
             "    // SAFETY: `got` is valid for one write and `detail` is null.",
             f"    let code = unsafe {{ {base}_ratio(q(BIG, 1){rest_q}, &mut got, null_mut()) }};",
-            + (
+            (
                 "    assert!(code == 0 || kind(code) == 1 || kind(code) == 2);"
                 if exact
                 else "    assert_eq!(kind(code), 1);"
