@@ -1,0 +1,76 @@
+module	function	f64	f32	uncertain	ratio	integer	formula	example	reason
+balance	balance_point	yes	native	yes	exact	yes	t_set - gains / ua	21.0_f64, 600.0, 200.0	
+balance	degree_day_energy	yes	native	yes	exact	yes	24 * ua * degree_days / efficiency	200.0_f64, 2000.0, 0.8	
+balance	ua_from_energy	yes	native	yes	exact	yes	energy * efficiency / (24 * degree_days)	12.0e6_f64, 2000.0, 0.8	
+batch/kernel	batch_kernel	-	-	-	-	-			no real number
+batch	balance_point_batch	yes	native	-	rounded	yes		&[21.0], &[600.0], &[200.0], &mut out	uncertain: batch lanes do not carry uncertainty
+batch	degree_day_energy_batch	yes	native	-	rounded	yes		&[200.0], &[2000.0], &[0.8], &mut out	uncertain: batch lanes do not carry uncertainty
+batch	ua_from_energy_batch	yes	native	-	rounded	yes		&[12.0e6], &[2000.0], &[0.8], &mut out	uncertain: batch lanes do not carry uncertainty
+batch	air_changes_per_hour_batch	yes	native	-	rounded	yes		&[0.05], &[180.0], &mut out	uncertain: batch lanes do not carry uncertainty
+daily	hdd_single_triangle	yes	native	yes	rounded	yes		0.0_f64, 20.0, 10.0	
+daily	cdd_single_triangle	yes	native	yes	rounded	yes		0.0_f64, 20.0, 10.0	
+daily	hdd_double_triangle	yes	native	yes	rounded	yes		0.0_f64, 20.0, 0.0, 10.0	
+daily	cdd_double_triangle	yes	native	yes	rounded	yes		0.0_f64, 20.0, 0.0, 10.0	
+daily	hdd_mean	yes	native	yes	rounded	yes		4.0_f64, 16.0, 18.0	
+daily	cdd_mean	yes	native	yes	rounded	yes		20.0_f64, 30.0, 18.0	
+daily	hdd_met_office	yes	native	yes	rounded	yes		5.0_f64, 20.0, 15.5	
+daily	cdd_met_office	yes	native	yes	rounded	yes		6.0_f64, 26.0, 18.0	
+fit	power_law_fit	yes	native	-	rounded	yes		&[4.0_f64, 16.0, 64.0], &[4.0, 8.0, 16.0]	uncertain: to do
+fit	degree_day_regression	yes	native	-	rounded	yes		&[5.0_f64, 10.0, 20.0], &[23.0, 13.0, 3.0], 15.0, DegreeDayKind::Heating	uncertain: to do
+fit	variable_base_fit	yes	native	-	rounded	yes		&[5.0, 10.0, 20.0], &[23.0, 13.0, 3.0], DegreeDayKind::Heating, 12.0, 18.0, 6	uncertain: to do
+infiltration	sherman_grimsrud_flow	yes	native	yes	rounded	yes		100.0_f64, -16.0, 3.0, 1.0, 1.0	
+infiltration	enhanced_flow	yes	native	yes	rounded	yes		0.05_f64, 0.5, 16.0, 3.0, 1.0, 1.0, 1.0	
+infiltration	air_changes_per_hour	yes	native	yes	exact	yes	3600 * flow / volume	0.05_f64, 360.0	
+infiltration	ach_from_decay	yes	native	yes	rounded	yes		1000.0_f64, 500.0, 0.0, 2.0	
+infiltration	ach_from_decay_series	yes	native	-	rounded	yes		&[0.0_f64, 1.0, 2.0], &[8.0, 4.0, 2.0], 0.0	uncertain: to do
+infiltration	ach_from_constant_injection	yes	native	yes	exact	yes	rate / ((conc - c_out) * volume)	2.0_f64, 5.0, 1.0, 100.0	
+iso13790	iso13790_5r1c_step_cn	yes	native	-	rounded	yes		&FiveRoneC { h_ve: 10.0, h_is: 20.0, h_w: 5.0, h_ms: 30.0, h_em: 10.0, c_m: 10000.0 }, 60.0, 20.0, &FiveRoneCInput { t_sup: 0.0, t_ext: 0.0, phi_air: 100.0, phi_surface: 0.0, phi_mass: 0.0 }	uncertain: to do
+iso13790	iso13790_5r1c_step_exact	yes	native	-	rounded	yes		&FiveRoneC { h_ve: 10.0, h_is: 20.0, h_w: 5.0, h_ms: 30.0, h_em: 10.0, c_m: 10000.0 }, 60.0, 20.0, &FiveRoneCInput { t_sup: 0.0, t_ext: 0.0, phi_air: 100.0, phi_surface: 0.0, phi_mass: 0.0 }	uncertain: to do
+iso13790	iso13790_5r1c_demand_cn	yes	native	-	rounded	yes		&FiveRoneC { h_ve: 10.0, h_is: 20.0, h_w: 5.0, h_ms: 30.0, h_em: 10.0, c_m: 10000.0 }, 60.0, 20.0, &FiveRoneCInput { t_sup: 0.0, t_ext: 0.0, phi_air: 100.0, phi_surface: 0.0, phi_mass: 0.0 }, 21.0	uncertain: to do
+iso13790	iso13790_gain_split	yes	native	yes	rounded	yes		100.0_f64, 0.0, 0.5, 1.0, 4.0, 0.0, 8.0	
+monthly	hdd_monthly_erbs	yes	native	yes	rounded	yes		-12.0_f64, 1.0, 18.0, 30.0	
+monthly	cdd_monthly_erbs	yes	native	yes	rounded	yes		42.0_f64, 1.0, 12.0, 30.0	
+monthly	hdd_monthly_hitchin	yes	native	yes	rounded	yes		18.0_f64, 18.0, 0.5, 30.0	
+monthly	cdd_monthly_hitchin	yes	native	yes	rounded	yes		18.0_f64, 18.0, 0.5, 30.0	
+monthly	degree_days_hitchin_months	yes	native	-	rounded	yes		&[[18.0_f64, 30.0]], 18.0, 0.5, crate::DegreeDayKind::Heating	uncertain: to do
+power_law	stack_pressure	yes	native	yes	exact	yes	rho_out * g * height * ((t_in - t_out) / t_in)	1.2_f64, 9.81, 2.5, 293.15, 273.15	
+power_law	wind_pressure	yes	native	yes	exact	yes	rho * cp * speed**2 / 2	1.2_f64, 0.5, 4.0	
+power_law	wind_speed_power_law	yes	native	yes	rounded	yes		4.0_f64, 10.0, 10.0, 0.2	
+power_law	wind_speed_log_law	yes	native	yes	rounded	yes		3.0_f64, 10.0, 10.0, 0.1	
+power_law	wind_speed_site	yes	native	yes	rounded	yes		5.0_f64, 10.0, 0.2, 2.0, 10.0, 0.2, 2.0	
+power_law	wind_pressure_at_height	yes	native	yes	rounded	yes		1.0_f64, 0.5, 4.0, 10.0, 10.0, 0.2	
+power_law	power_law_flow	yes	native	yes	rounded	yes		0.02_f64, 0.5, -25.0	
+power_law	leakage_area	yes	native	yes	rounded	yes		0.01_f64, 0.5, 4.0, 1.2, 1.0	
+power_law	superpose_flows	yes	native	yes	rounded	yes		0.03_f64, 0.04, 0.5, 0.0	
+power_law	neutral_level	yes	native	-	rounded	yes		&[[0.0, 1.0, 0.5], [3.0, 1.0, 0.5]], 1.2, 9.81, 293.15, 273.15	uncertain: to do
+power_law	stack_flows	yes	native	-	-	-		&[[0.0, 1.0, 0.5], [3.0, 1.0, 0.5]], 1.2, 9.81, 293.15, 273.15, &mut [0.0; 2]	uncertain: to do; ratio and integer: generated tests for mutable scalar outputs leave unused variables
+rc1	rc1_time_constant	yes	native	yes	exact	yes	r * c	0.005_f64, 2e6	
+rc1	rc1_steady	yes	native	yes	exact	yes	t_out + r * q	0.005_f64, -5.0, 2000.0	
+rc1	rc1_step	yes	native	yes	rounded	yes		1.0_f64, 3600.0, 3600.0, 20.0, 0.0, 0.0	
+rc1	rc1_heat_for_setpoint	yes	native	yes	rounded	yes		0.01_f64, 1e6, 600.0, 15.0, 0.0, 20.0	
+rc1	rc1_simulate	yes	native	-	-	-		0.01, 10000.0, 60.0, 20.0, &[0.0, 5.0], &[100.0, 200.0], &mut [0.0; 2]	uncertain: to do; ratio and integer: generated tests for mutable scalar outputs leave unused variables
+rc1	rc1_heat_for_setpoints	yes	native	-	-	-		0.01, 10000.0, 60.0, 20.0, &[0.0, 5.0], &[20.0, 21.0], &mut [0.0; 2]	uncertain: to do; ratio and integer: generated tests for mutable scalar outputs leave unused variables
+rc2	two_node_steady	yes	native	-	rounded	yes		&TwoNode { c_air: 1000.0, c_mass: 2000.0, g_air_out: 10.0, g_air_mass: 5.0, g_mass_out: 1.0 }, 0.0, 100.0, 0.0	uncertain: to do
+rc2	two_node_time_constants	yes	native	-	-	-			uncertain: to do; ratio and integer: structured network has no scalar real parameter
+rc2	two_node_step	yes	native	-	rounded	yes		&TwoNode { c_air: 1000.0, c_mass: 2000.0, g_air_out: 10.0, g_air_mass: 5.0, g_mass_out: 1.0 }, 60.0, [20.0, 20.0], 0.0, 100.0, 0.0	uncertain: to do
+rc2	two_node_simulate	yes	native	-	rounded	yes		&TwoNode { c_air: 1000.0, c_mass: 2000.0, g_air_out: 10.0, g_air_mass: 5.0, g_mass_out: 1.0 }, 60.0, [20.0, 20.0], &[0.0, 5.0], &[100.0, 200.0], &[0.0, 0.0], &mut [[0.0; 2]; 2]	uncertain: to do
+rc_network	rc_network_steady	yes	native	-	-	-			uncertain: to do; ratio and integer: generator does not retain the const generic network size
+rc_network	rc_network_time_constants	yes	native	-	-	-			uncertain: to do; ratio and integer: structured network has no scalar real parameter
+rc_network	rc_network_step_exact	yes	native	-	-	-			uncertain: to do; ratio and integer: generator does not retain the const generic network size
+rc_network	rc_network_step_cn	yes	native	-	-	-			uncertain: to do; ratio and integer: generator does not retain the const generic network size
+series	hdd_hourly	yes	native	-	rounded	yes		&[10.0_f64; 24], 18.0	uncertain: to do
+series	cdd_hourly	yes	native	-	rounded	yes		&[22.0_f64; 12], 18.0	uncertain: to do
+series	degree_day_sum	yes	native	-	rounded	yes		&[[4.0, 16.0], [5.0, 15.0]], 18.0, DegreeDayKind::Heating, DailyMethod::Mean	uncertain: to do
+series	temperature_bins	yes	native	-	-	-		&[10.0, 15.0, 20.0], 0.0, 10.0, &mut [0.0; 3]	uncertain: to do; ratio and integer: generated tests for mutable scalar outputs leave unused variables
+series	degree_days_from_bins	yes	native	-	rounded	yes		&[10.0_f64], &[24.0], 18.0, DegreeDayKind::Heating	uncertain: to do
+series	bin_energy	yes	native	-	rounded	yes		&[10.0_f64], &[24.0], 2.0, 18.0, 0.5	uncertain: to do
+sine	hdd_single_sine	yes	native	yes	rounded	yes		4.0_f64, 16.0, 18.0	
+sine	cdd_single_sine	yes	native	yes	rounded	yes		20.0_f64, 30.0, 18.0	
+sine	hdd_double_sine	yes	native	yes	rounded	yes		4.0_f64, 16.0, 8.0, 18.0	
+sine	cdd_double_sine	yes	native	yes	rounded	yes		20.0_f64, 30.0, 22.0, 18.0	
+sine	cdd_single_sine_horizontal	yes	native	yes	rounded	yes		10.0_f64, 20.0, 0.0, 5.0	
+sine	cdd_single_sine_vertical	yes	native	yes	rounded	yes		10.0_f64, 20.0, 0.0, 5.0	
+sine	cdd_double_sine_horizontal	yes	native	yes	rounded	yes		10.0_f64, 20.0, 12.0, 0.0, 5.0	
+sine	cdd_double_sine_vertical	yes	native	yes	rounded	yes		10.0_f64, 20.0, 12.0, 0.0, 5.0	
+whole_task	heating_energy_year	yes	native	-	rounded	yes		&[5.0_f64; 12], &[2.0; 12], true, 20.0, 0.0, 150.0, 3.0	uncertain: to do
+whole_task	heating_energy_from_degree_days	yes	native	yes	rounded	yes		2000.0_f64, 200.0, 0.8	
