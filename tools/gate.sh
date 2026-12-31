@@ -86,7 +86,7 @@ check_gate_tools c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofmt gofumpt 
   mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy podchecker prove R Rscript \
   python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier "$QEMU_AARCH64" aarch64-linux-gnu-gcc \
   javac java javadoc jar dotnet gfortran maturin gprbuild gprls gnatformat gnatcheck gnatprove \
-  kotlinc php swift swiftc pkg-config make bash sh git dirname readlink find sort grep sed awk head tail \
+  kotlinc php swift swiftc pkg-config make bash sh git dirname basename readlink find sort grep sed awk head tail \
   cat cut cp mv rm mkdir mktemp tar gzip diff wc tee touch uname env nice rustc ld as ar
 
 # A review names the base commit of the change: the steps of the languages that the change does not
@@ -752,7 +752,6 @@ if [ -d "$HOME/.local/opt/gnatcheck/gate-bin" ]; then
   PATH="$HOME/.local/opt/gnatcheck/gate-bin:$PATH"
   export PATH
 fi
-ada_have() { command -v "$1" >/dev/null 2>&1; }
 
 step "Ada: build with warnings as errors (ada/)"
 require_tool gprbuild

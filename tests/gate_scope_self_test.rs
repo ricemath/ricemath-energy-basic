@@ -10,13 +10,21 @@ fn gate_scope_self_test_passes() {
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let script = root.join("tools/gate_scope.py");
     if !script.is_file() {
-        assert_ne!(std::env::var("RICEMATH_REPO_TESTS").as_deref(), Ok("1"), "gate_scope.py must exist in the gate");
+        assert_ne!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref(),
+            Ok("1"),
+            "gate_scope.py must exist in the gate"
+        );
         println!("gate_scope self-test skipped: tools/gate_scope.py is not in this package");
         return;
     }
     let python = Command::new("python3").arg("--version").output();
     if python.map_or(true, |out| !out.status.success()) {
-        assert_ne!(std::env::var("RICEMATH_REPO_TESTS").as_deref(), Ok("1"), "MISSING TOOL: python3");
+        assert_ne!(
+            std::env::var("RICEMATH_REPO_TESTS").as_deref(),
+            Ok("1"),
+            "MISSING TOOL: python3"
+        );
         println!("gate_scope self-test skipped: python3 is not installed");
         return;
     }

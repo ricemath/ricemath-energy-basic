@@ -11,7 +11,7 @@ const tools = (
   'mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy podchecker prove R Rscript ' +
   'python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier qemu-aarch64-static aarch64-linux-gnu-gcc ' +
   'javac java javadoc jar dotnet gfortran maturin gprbuild gprls gnatformat gnatcheck gnatprove ' +
-  'kotlinc php swift swiftc pkg-config make bash sh git dirname readlink find sort grep sed awk head tail ' +
+  'kotlinc php swift swiftc pkg-config make bash sh git dirname basename readlink find sort grep sed awk head tail ' +
   'cat cut cp mv rm mkdir mktemp tar gzip diff wc tee touch uname env nice rustc ld as ar'
 ).split(' ');
 const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
@@ -415,4 +415,38 @@ test('preflight reports all missing tools together', () => {
   assert.match(result.stderr, /MISSING TOOL: cc\n/);
   assert.match(result.stderr, /MISSING TOOL: eslint\n/);
   assert.doesNotMatch(result.stdout + result.stderr, /unexpected cargo invocation|GATE GREEN/);
+});
+
+for (const [folder, tool] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', 'swift'], ['vb', 'dotnet'], ['csharp', 'dotnet']]) {
+  test(`${folder} script fails when ${tool} is missing`, () => {
+    const root = mkdtempSync(join(tmpdir(), 'gate-language-'));
+    temporaryRoots.push(root);
+    const bin = join(root, 'bin');
+    mkdirSync(bin);
+    mkdirSync(join(root, folder));
+    const name = folder === 'csharp' ? 'pack.sh' : 'gate.sh';
+    const script = join(root, folder, name);
+    writeFileSync(script, readFileSync(new URL(`../../${folder}/${name}`, import.meta.url)));
+    for (const command of ['dirname', 'readlink']) symlinkSync(`/usr/bin/${command}`, join(bin, command));
+    const result = spawnSync('/bin/bash', [script], {
+      cwd: root, env: { PATH: bin, HOME: root }, encoding: 'utf8', timeout: 2000,
+    });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, new RegExp(`MISSING TOOL: ${tool}`));
+    assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED/);
+  });
+}
+
+test('called gate scripts have no missing-tool skip', () => {
+  for (const path of ['tools/lint.sh', 'kotlin/gate.sh', 'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh', 'csharp/pack.sh']) {
+    assert.doesNotMatch(readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8'), /SKIPPED/);
+  }
+});
+
+test('QEMU accepts the non-static executable as an alternative', () => {
+  const { root, env } = fixture({ missingTool: 'qemu-aarch64-static' });
+  writeFileSync(join(env.PATH, 'qemu-aarch64'), '#!/bin/bash\nexit 0\n', { mode: 0o755 });
+  const result = spawnSync('/bin/bash', ['tools/gate.sh'], { cwd: root, env, encoding: 'utf8', timeout: 2000 });
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+  assert.doesNotMatch(result.stderr, /MISSING TOOL/);
 });
