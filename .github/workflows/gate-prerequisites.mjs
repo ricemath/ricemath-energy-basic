@@ -12,7 +12,7 @@ const tools = (
   'python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier qemu-aarch64-static aarch64-linux-gnu-gcc ' +
   'javac java javadoc jar dotnet gfortran maturin gprbuild gprls gnatformat gnatcheck gnatprove ' +
   'kotlinc php swift swiftc pkg-config make bash sh git dirname basename readlink find sort grep sed awk head tail ' +
-  'cat cut cp mv rm mkdir mktemp tar gzip diff wc tee touch uname env nice rustc ld as ar'
+  'cat cut cp mv rm mkdir mktemp tar gzip diff cmp wc tee touch uname env nice rustc ld as ar'
 ).split(' ');
 const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 

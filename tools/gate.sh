@@ -7,7 +7,9 @@ JS_TOOLS="${RICEMATH_JS_TOOLS:-$HOME/.local/share/ricemath-js-tools}"
 export RICEMATH_JS_TOOLS="$JS_TOOLS"
 export PATH="$JS_TOOLS/node_modules/.bin:$HOME/.cargo/bin:$HOME/.local/bin:$HOME/.local/opt/gnatcheck/gate-bin:$PATH:$HOME/.local/go/bin:$HOME/go/bin:$HOME/perl5/bin:$HOME/.local/rlang/bin"
 export PERL5LIB="$HOME/perl5/lib/perl5${PERL5LIB:+:$PERL5LIB}"
-cd "$(dirname "$0")/.."
+gate_folder=${BASH_SOURCE[0]%/*}
+[ "$gate_folder" != "${BASH_SOURCE[0]}" ] || gate_folder=.
+cd "$gate_folder/.."
 export CARGO_NET_OFFLINE=true
 export RICEMATH_REPO_TESTS=1
 # Select the repository compiler before checking its components and targets.
@@ -87,7 +89,7 @@ check_gate_tools c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofmt gofumpt 
   python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier "$QEMU_AARCH64" aarch64-linux-gnu-gcc \
   javac java javadoc jar dotnet gfortran maturin gprbuild gprls gnatformat gnatcheck gnatprove \
   kotlinc php swift swiftc pkg-config make bash sh git dirname basename readlink find sort grep sed awk head tail \
-  cat cut cp mv rm mkdir mktemp tar gzip diff wc tee touch uname env nice rustc ld as ar
+  cat cut cp mv rm mkdir mktemp tar gzip diff cmp wc tee touch uname env nice rustc ld as ar
 
 # A review names the base commit of the change: the steps of the languages that the change does not
 # touch are left out first. When a step of this shorter gate fails, the whole gate decides.
