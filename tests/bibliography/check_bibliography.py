@@ -62,6 +62,14 @@ class Sample(unittest.TestCase):
         """Test sample is clean."""
         assert self.faults() == ""
 
+    def test_generated_forms_inherit_citations_but_handwritten_forms_need_entries(self) -> None:
+        """Given generated and handwritten forms, only generated forms inherit citations."""
+        self.put("src/generated/sample.rs", "pub fn alpha_ratio() {}\npub fn alpha_f32() {}\n")
+        assert self.faults() == ""
+        self.put("src/handwritten.rs", "pub fn beta_ratio() {}\n")
+        assert "beta_ratio" in self.faults()
+        assert "no entry" in self.faults()
+
     def test_new_function_without_entry_is_named(self) -> None:
         """Test new function without entry is named."""
         self.put("src/lib.rs", SRC + "/// Gamma.\npub fn gamma(x: f64) -> f64 { x }\n")

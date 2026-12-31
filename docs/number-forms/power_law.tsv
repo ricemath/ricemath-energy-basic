@@ -1,0 +1,12 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+stack_pressure	yes	native	yes	exact	yes	rho_out * g * height * ((t_in - t_out) / t_in)	1.2_f64, 9.81, 2.5, 293.15, 273.15	
+wind_pressure	yes	native	yes	exact	yes	rho * cp * speed**2 / 2	1.2_f64, 0.5, 4.0	
+wind_speed_power_law	yes	native	yes	rounded	yes		4.0_f64, 10.0, 10.0, 0.2	
+wind_speed_log_law	yes	native	yes	rounded	yes		3.0_f64, 10.0, 10.0, 0.1	
+wind_speed_site	yes	native	yes	rounded	yes		5.0_f64, 10.0, 0.2, 2.0, 10.0, 0.2, 2.0	
+wind_pressure_at_height	yes	native	yes	rounded	yes		1.0_f64, 0.5, 4.0, 10.0, 10.0, 0.2	
+power_law_flow	yes	native	yes	rounded	yes		0.02_f64, 0.5, -25.0	
+leakage_area	yes	native	yes	rounded	yes		0.01_f64, 0.5, 4.0, 1.2, 1.0	
+superpose_flows	yes	native	yes	rounded	yes		0.03_f64, 0.04, 0.5, 0.0	
+neutral_level	yes	native	-	rounded	yes		&[[0.0, 1.0, 0.5], [3.0, 1.0, 0.5]], 1.2, 9.81, 293.15, 273.15	uncertain: to do
+stack_flows	yes	native	-	-	-		&[[0.0, 1.0, 0.5], [3.0, 1.0, 0.5]], 1.2, 9.81, 293.15, 273.15, &mut [0.0; 2]	uncertain: to do; ratio and integer: generated tests for mutable scalar outputs leave unused variables

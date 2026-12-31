@@ -10,8 +10,11 @@ import re
 import sys
 from dataclasses import dataclass
 from pathlib import Path
+from runpy import run_path
 
 ROOT = Path(__file__).resolve().parent.parent
+# Reuse the Rust export reader under isolated Python without running the Swift generator.
+public_names = run_path(str(ROOT / "tools/gen_swift.py"))["public_names"]
 HEADERS = (
     ROOT / "capi/include/ricemath_energybasic.h",
     ROOT / "capi/include/ricemath_energybasic_uncertain.h",
@@ -546,15 +549,6 @@ def doc_blocks() -> dict[str, list[str]]:
         head, _, rest = block.partition("\n")
         found[head.strip()] = [x for x in rest.split("\n") if x.startswith(keys)]
     return found
-
-
-def public_names() -> list[str]:
-    """Return the function names that the crate root re-exports."""
-    text = (ROOT / "src/lib.rs").read_text(encoding="utf-8")
-    names: set[str] = set()
-    for group in re.findall(r"^pub use \w+::\{?([^;]*?)\}?;", text, re.MULTILINE):
-        names |= {n.strip() for n in group.split(",") if re.fullmatch(r"[a-z]\w*", n.strip())}
-    return sorted(names)
 
 
 def unit_of(func: Func, param: Param) -> str:
