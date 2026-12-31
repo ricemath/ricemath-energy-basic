@@ -70,7 +70,13 @@ def public_functions(root: Path) -> list[str]:
     names: set[str] = set()
     for group in re.findall(r"^pub use \w+::\{?([^;]*?)\}?;", text, MULTI):
         names |= {n.strip() for n in group.split(",") if re.fullmatch(r"[a-z]\w*", n.strip())}
-    return sorted(names)
+    # Generated number forms share the page of their plain function.
+    generated = {
+        name
+        for path in (root / "src/generated").glob("*.rs")
+        for name in re.findall(r"^pub fn (\w+)\(", path.read_text(encoding="utf-8"), MULTI)
+    }
+    return sorted(names - generated)
 
 
 def documented_names(root: Path) -> list[str]:

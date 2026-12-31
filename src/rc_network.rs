@@ -444,7 +444,3 @@ pub fn rc_network_step_cn<T: Float, const N: usize>(
     finite_all(out)
 }
 
-#[rustfmt::skip]
-#[path = "generated/rc_network.rs"]
-mod forms;
-pub use forms::*;
