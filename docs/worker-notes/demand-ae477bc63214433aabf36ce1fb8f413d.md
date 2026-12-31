@@ -1,0 +1,4 @@
+Continue the existing implementation and resolve the retained generated-document findings.
+Read the repository plan and rules, then compare Kotlin and PHP generated documentation.
+Regenerate through the owning tools and run the affected gate steps within the session limit.
+The full gate is reserved for the factory because its duration exceeds this session budget.
