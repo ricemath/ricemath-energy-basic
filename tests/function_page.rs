@@ -4,6 +4,35 @@ use std::fs;
 use std::path::Path;
 
 #[test]
+fn page_checker_accepts_reference_and_rejects_incomplete_sections() {
+    // Given the checker, when it checks the reference and fault cases, then both runs pass.
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    if !root.join("tools").is_dir() {
+        let _ = std::io::Write::write_all(
+            &mut std::io::stderr(),
+            b"SKIP: tools is absent from the unpacked crate\n",
+        );
+        return;
+    }
+    for args in [
+        vec!["-I", "tools/check_pages.py"],
+        vec!["-I", "tools/check_pages.py", "--self-test"],
+    ] {
+        let output = std::process::Command::new("python3")
+            .args(args)
+            .current_dir(root)
+            .output()
+            .expect("the repository page checker must run");
+        assert!(
+            output.status.success(),
+            "page check failed: {}{}",
+            String::from_utf8_lossy(&output.stdout),
+            String::from_utf8_lossy(&output.stderr)
+        );
+    }
+}
+
+#[test]
 fn function_reference_has_mark_and_complete_sections() {
     // Given the reference, when its sections are read, then every function has the required fields.
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
