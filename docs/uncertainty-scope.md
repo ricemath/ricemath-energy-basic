@@ -32,6 +32,7 @@ Rust-only forms with uncertainty are listed with an explicit binding exclusion r
 | `degree_day_regression` | fit | no | takes arrays |
 | `variable_base_fit` | fit | no | takes arrays |
 | `two_node_steady_u` | hand_forms | no | Rust form with uncertainty; not exported, the C form comes with its own task |
+| `two_node_time_constants_u` | hand_forms | no | Rust form with uncertainty; not exported, the C form comes with its own task |
 | `two_node_step_u` | hand_forms | no | Rust form with uncertainty; not exported, the C form comes with its own task |
 | `iso13790_5r1c_step_cn_u` | hand_forms | no | Rust form with uncertainty; not exported, the C form comes with its own task |
 | `iso13790_5r1c_step_exact_u` | hand_forms | no | Rust form with uncertainty; not exported, the C form comes with its own task |

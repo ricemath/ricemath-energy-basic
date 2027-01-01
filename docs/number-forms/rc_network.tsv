@@ -1,5 +1,5 @@
 function	f64	f32	uncertain	ratio	integer	formula	example	reason
 rc_network_steady	yes	native	-	-	-			uncertain: matrix input, one number for each element without the correlations is misleading; ratio and integer: generator does not retain the const generic network size
-rc_network_time_constants	yes	native	-	-	-			uncertain: to do; ratio and integer: structured network has no scalar real parameter
+rc_network_time_constants	yes	native	-	-	-			uncertain: matrix input, one number for each element without the correlations is misleading; ratio and integer: structured network has no scalar real parameter
 rc_network_step_exact	yes	native	-	-	-			uncertain: matrix input, one number for each element without the correlations is misleading; ratio and integer: generator does not retain the const generic network size
 rc_network_step_cn	yes	native	-	-	-			uncertain: matrix input, one number for each element without the correlations is misleading; ratio and integer: generator does not retain the const generic network size
