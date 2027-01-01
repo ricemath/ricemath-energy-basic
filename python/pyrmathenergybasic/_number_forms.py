@@ -2,10 +2,11 @@
 
 import ctypes as ct
 import sys
-from collections.abc import Callable
+from collections.abc import Callable, Iterator, Sequence
+from dataclasses import fields, is_dataclass
 from fractions import Fraction
 from functools import wraps
-from inspect import Parameter, Signature
+from inspect import Parameter, Signature, signature as inspect_signature
 
 from . import _native
 from ._forms_generated import FORMS
@@ -92,7 +93,59 @@ def _wrap(name: str, namespace: dict) -> Callable:
     return call
 
 
+def _leaves(value: object) -> Iterator[object]:
+    """Visit numeric fields and elements of the structures the binding already accepts."""
+    if is_dataclass(value) and not isinstance(value, type):
+        for field in fields(value):
+            yield from _leaves(getattr(value, field.name))
+    elif isinstance(value, Sequence) and not isinstance(value, (str, bytes)):
+        for item in value:
+            yield from _leaves(item)
+    elif type(value).__name__ in _RECORD_FIELDS:
+        for name in _RECORD_FIELDS[type(value).__name__]:
+            yield from _leaves(getattr(value, name))
+    elif isinstance(value, memoryview):
+        yield from value
+    else:
+        yield value
+
+
+_RECORD_FIELDS = {
+    "TwoNode": "c_air c_mass g_air_out g_air_mass g_mass_out".split(),
+    "FiveRoneC": "h_ve h_is h_w h_ms h_em c_m".split(),
+    "FiveRoneCInput": "t_sup t_ext phi_air phi_surface phi_mass".split(),
+    "RcNetwork": "capacitance g_out g".split(),
+}
+
+
+def _guard(name: str, namespace: dict) -> Callable:
+    """Validate other existing forms and select f32 for structured real inputs."""
+    plain = namespace[name]
+    signature = inspect_signature(plain)
+    single = namespace.get(name + "_f32")
+
+    @wraps(plain)
+    def call(*args: object, **kwargs: object) -> object:
+        bound = signature.bind(*args, **kwargs)
+        values = tuple(
+            leaf
+            for key, value in bound.arguments.items()
+            if key not in ("kind", "method")
+            for leaf in _leaves(value)
+        )
+        for value in values:
+            if isinstance(value, bool):
+                message = "bool is not a real-number input"
+                raise TypeError(message)
+            _checked_float(value)
+        target = single if single is not None and values and all(map(_float32, values)) else plain
+        return target(*args, **kwargs)
+
+    return call
+
+
 def _install(namespace: dict) -> None:
     """Install catalog-generated forms while retaining existing public exports."""
-    for name in FORMS:
-        namespace[name] = _wrap(name, namespace)
+    for name in namespace["__all__"]:
+        if callable(namespace[name]) and (name.endswith("_f32") or name + "_f32" in namespace):
+            namespace[name] = _wrap(name, namespace) if name in FORMS else _guard(name, namespace)
