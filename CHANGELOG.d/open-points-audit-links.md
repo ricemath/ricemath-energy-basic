@@ -1,0 +1,1 @@
+- Give the whole-year example a repository URL in the shared function reference so its link also works in generated port pages. Regenerate the R page and manual from that reference.

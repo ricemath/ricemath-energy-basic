@@ -336,7 +336,7 @@ R itself also stops you, with a plain error, when an input is not a number.
 
 **It fails when:** An input is not finite or outside its range. The error names the argument; for the arrays it names the month number. Common mistakes: efficiency 90 for 0.9, and `ua` in kW/K.
 
-**Example:** The [whole-year example](../../tests/whole_task.rs) calls `heating_energy_year(&MEAN, &SIGMA, false, 20.0, 500.0, 200.0, 0.9)` for a house with a boiler. It returns monthly and yearly energy in kWh; the test checks each result against the generated reference.
+**Example:** The [whole-year example](https://github.com/ricemath/ricemath-energy-basic/blob/main/tests/whole_task.rs) calls `heating_energy_year(&MEAN, &SIGMA, false, 20.0, 500.0, 200.0, 0.9)` for a house with a boiler. It returns monthly and yearly energy in kWh; the test checks each result against the generated reference.
 
 **Sources:** derived (no outside source is named). Method: `docs/methods/whole_task.md#heating_energy_year`.
 
