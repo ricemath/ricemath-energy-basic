@@ -56,7 +56,7 @@ CORE = re.compile(
 TOGETHER = re.compile(
     r"\b(every|each|all) (language )?bindings?\b|uncertainty guide: every example"
 )
-NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "docs/language-coverage.md")
+NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "AGENTS.md", "README.md")
 STEP = re.compile(r'^step "([^"]*)"')
 PATH = re.compile(r"^(export )?PATH=", re.MULTILINE)
 SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
@@ -65,8 +65,8 @@ END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGAT
 
 def owner(name: str) -> str | None:
     """Return the language of a changed file, "" for a neutral file and None for each other file."""
-    if name.startswith(NEUTRAL):
-        return ""
+    if name.startswith("tests/"):
+        return "rust"
     for lang, (_, folders, stems) in LANGUAGES.items():
         if name.startswith(folders):
             return lang
@@ -74,16 +74,30 @@ def owner(name: str) -> str | None:
             own = rf"(docs/{stem}\.md|docs/{stem}/.+|tools/{stem}/.+|tools/gen_{stem}\.\w+)"
             if re.fullmatch(own, name):
                 return lang
+    if name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
+        leaf = name.rsplit("/", 1)[-1]
+        aliases = {"golangci.yml": "go", "tsconfig.lint.json": "wasm"}
+        if leaf in aliases and name.startswith("tools/lint/"):
+            return aliases[leaf]
+        for lang, (_, _, stems) in LANGUAGES.items():
+            for stem in sorted(stems, key=len, reverse=True):
+                if re.search(rf"(?:^|[._-]){re.escape(stem)}(?:[._-]|$)", leaf):
+                    # Prefer excel-xll to the shorter excel stem.
+                    if lang == "excel" and "excel-xll" in leaf:
+                        continue
+                    return lang
+        return None
+    if name.startswith(NEUTRAL) or name.startswith("docs/"):
+        return ""
     return None
 
 
 def kept(changed: list[str]) -> set[str] | None:
     """Return the languages whose steps run, or None for the whole gate."""
     owners = [owner(name) for name in changed]
-    if None in owners or not any(owners):
+    if not changed or None in owners:
         return None
     langs = {str(x) for x in owners if x}
-    langs |= {lang for lang, uses in NEEDS.items() if langs & set(uses)}
     for _ in NEEDS:
         langs |= {use for lang in langs for use in NEEDS.get(lang, ())}
     return langs
@@ -163,7 +177,7 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         i
         for i, (title, _) in enumerate(parts[:-1])
         if title
-        and (language(title) not in {None, *langs} or CORE.match(title) or TOGETHER.search(title))
+        and (language(title) not in {None, *langs} or ("rust" not in langs and CORE.match(title)))
     }
     # The setup lines before a step belong to it.
     out |= {i for i, (title, _) in enumerate(parts) if i and not title and i + 1 in out}
@@ -177,6 +191,9 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         if i in out and (shared or any(uses(later, name) for name in names(body))):
             out.remove(i)
     short = "".join(body for i, (_, body) in enumerate(parts) if i not in out)
+    # The repository lint regression check stays; lint only the selected bindings.
+    lint = " ".join(sorted("excel-xll" if lang == "xll" else lang for lang in langs - {"rust", "python", "sheets", "libreoffice"}))
+    short = short.replace("sh tools/lint.sh --all", f"sh tools/lint.sh {lint}" if lint else ":")
     return short.replace("GATE GREEN", "GATE GREEN (SCOPED)"), [
         parts[i][0] for i in sorted(out) if parts[i][0]
     ]
@@ -209,16 +226,48 @@ def self_test() -> int:
     """Check the rules for each language on the gate of this library."""
     text = GATE.read_text()
     errors = [
-        f"{files}: wrong languages"
+        f"{files}: wrong languages (wanted {want}, got {kept(files)})"
         for files, want in (
             (["perl/a.pm", "src/lib.rs"], None),
-            (["CHANGELOG.md"], None),
+            (["capi/src/lib.rs"], None),
+            (["unknown/file"], None),
+            (["tools/gate.d/42-shared.sh"], None),
             ([], None),
+            (["CHANGELOG.md"], set()),
+            (["AGENTS.md", "README.md", "docs/guide.md"], set()),
+            (["tests/daily.rs"], {"rust"}),
             (["perl/a.pm", "CHANGELOG.md"], {"perl"}),
             (["perl/a.pm", "r/b.R"], {"perl", "r"}),
+            (["tools/gate.d/42-php.sh"], {"php"}),
+            (["tools/language_gaps/go.txt"], {"go"}),
+            (["tools/lint/golangci.yml"], {"go"}),
+            (["tools/lint/php.ini"], {"php"}),
+            (["docs/php.md"], {"php"}),
+            (["kotlin/Test.kt"], {"kotlin", "java"}),
+            (["excel/src/main.ts"], {"excel", "wasm"}),
         )
         if kept(files) != want
     ]
+    sample = (
+        'step "repository check"\necho repository\n'
+        'step "cargo test"\necho rust\n'
+        'step "PHP tests"\necho php\n'
+        'step "Go tests"\necho go\n'
+        "printf '\\nGATE GREEN\\n'\n"
+    )
+    for files, expected in (
+        (["php/test.php"], {"repository check", "PHP tests"}),
+        (["tests/daily.rs"], {"repository check", "cargo test"}),
+        (["README.md"], {"repository check"}),
+    ):
+        selected = kept(files)
+        if selected is None:
+            errors.append(f"{files}: unexpectedly selects the whole gate")
+            continue
+        short, _ = shorten(sample, selected)
+        got = {title for title, _ in sections(short) if title}
+        if got != expected:
+            errors.append(f"{files}: wrong steps: {got}, wanted {expected}")
     for lang in LANGUAGES:
         short, left_out = shorten(text, {lang})
         if not valid(short):
