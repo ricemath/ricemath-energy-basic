@@ -29,8 +29,7 @@ write it. The tool `tools/check_language_functions.py` checks both lists in the 
 | perl | *_i64 | the forms of this language come with its own task |
 | r | *_ratio | the forms of this language come with its own task |
 | r | *_i64 | the forms of this language come with its own task |
-| wasm | *_ratio | the forms of this language come with its own task |
-| wasm | *_i64 | the forms of this language come with its own task |
+| wasm | *_i64 | Integer bigint inputs use the corresponding Ratio member; no separate integer entry is needed. |
 | ada | iso13790_5r1c_demand_cn | the name is F64_Iso13790.Model.Demand_Cn |
 | ada | iso13790_5r1c_step_cn | the name is F64_Iso13790.Model.Step_Cn |
 | ada | iso13790_5r1c_step_exact | the name is F64_Iso13790.Model.Step_Exact |

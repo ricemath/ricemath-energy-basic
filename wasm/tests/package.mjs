@@ -92,7 +92,7 @@ test('package.json is publishable and matches the crate version', () => {
   assert.equal(Object.hasOwn(pkg, 'private'), false);
   assert.equal(pkg.name, '@ricemath/energy-basic');
   assert.equal(pkg.version, versionOf(readFileSync(join(root, 'Cargo.toml'), 'utf8')));
-  assert.deepEqual([...pkg.files].sort(), ['energy-basic.js', 'energy-basic.d.ts', 'README.md', ...built].sort());
+  assert.deepEqual([...pkg.files].sort(), ['energy-basic.js', 'energy-basic.d.ts', 'number-forms.js', 'number-runtime.js', 'README.md', ...built].sort());
   assert.deepEqual(pkg.publishConfig, { access: 'public' });
   assert.equal(pkg.repository.directory, 'wasm/js');
 });

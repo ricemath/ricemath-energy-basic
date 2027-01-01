@@ -11,7 +11,7 @@
   "main": "./energy-basic.js",
   "types": "./energy-basic.d.ts",
   "exports": { ".": { "types": "./energy-basic.d.ts", "default": "./energy-basic.js" } },
-  "files": ["energy-basic.js", "energy-basic.d.ts", "energy-basic.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
+  "files": ["number-forms.js", "number-runtime.js", "energy-basic.js", "energy-basic.d.ts", "energy-basic.wasm", "README.md", "LICENSE-MIT", "LICENSE-APACHE", "NOTICE"],
   "engines": { "node": ">=22" },
   "publishConfig": { "access": "public" }
 }
