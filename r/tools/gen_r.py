@@ -28,12 +28,11 @@ PAIR_NAMES = {
 }
 # X24 functions have no propagate path in R: the propagator takes one scalar result.
 NOT_BOUND = ("iso13790_", "rc_network_")
-# The whole-task heating functions give a record of several results; the single functions that
-# they join are in R.
-UNBOUND_RECORDS = ("heating_energy_",)
+# Single precision heating records are outside this row.
+UNBOUND_RECORDS = ("heating_energy_year_f32", "heating_energy_from_degree_days_f32")
 NETWORK_VECTORS = ("capacitance", "g_out", "heat", "state")
 STATE_NAMES = ("mass_end", "mass_mean", "surface", "air")
-INTS = ("kind", "method", "steps")
+INTS = ("kind", "method", "steps", "leap_year")
 DEFAULTS = {
     "rc1_simulate": "numeric(length(t_out))",
     "rc1_heat_for_setpoints": "numeric(length(t_out))",
@@ -99,6 +98,8 @@ def parse_params(text: str) -> list[Param]:
 
 
 STRUCT_ROLES = (
+    ("heating_year", "hyear"),
+    ("heating_degree_days", "hdegree"),
     ("two_node", "net"),
     ("five_r_one_c_state", "bstate"),
     ("five_r_one_c_input", "binput"),
@@ -228,6 +229,8 @@ def _result_lines(p: Param, real: str, lines: list[str], call: list[str], output
         lines.append(f"    {real} {n}[{p.width}] = {{0}};")
         call.append(n)
         outputs.append((str(p.width), f"{n}[i]"))
+    elif p.role in ("hyear", "hdegree"):
+        _heating_lines(p, lines, call, outputs)
     elif p.role == "bstate":
         lines.append(f"    {p.ctype} {n} = {{0, 0, 0, 0}};")
         call.append(f"&{n}")
@@ -240,6 +243,22 @@ def _result_lines(p: Param, real: str, lines: list[str], call: list[str], output
         lines.append(f"    {p.ctype} {n} = {{0, 0, 0}};")
         call.append(f"&{n}")
         outputs += [("1", f"{n}.{f}") for f in ("c", "n", "r_squared")]
+
+
+def _heating_lines(p: Param, lines: list[str], call: list[str], outputs: Outputs) -> None:
+    """Copy the fields of a whole-task heating record in declaration order."""
+    n = p.name
+    lines.append(f"    {p.ctype} {n} = {{0}};")
+    call.append(f"&{n}")
+    if p.role == "hdegree":
+        outputs += [("1", f"{n}.{f}") for f in ("heat_kwh", "energy_kwh")]
+    else:
+        outputs += [
+            ("1", f"{n}.base_temperature"), ("12", f"{n}.degree_days[i]"),
+            ("1", f"{n}.degree_days_year"), ("12", f"{n}.energy_kwh_months[i]"),
+            ("1", f"{n}.energy_kwh_year"), ("1", f"{n}.heat_kwh_year"),
+            ("1", f"{n}.mean_power_w"),
+        ]
 
 
 def _tail_lines(lines: list[str], outputs: Outputs) -> None:
@@ -448,6 +467,8 @@ def r_argument(p: Param) -> str:
     wrapper = ROLE_WRAPPERS.get(p.role)
     if wrapper:
         return f"{wrapper}({p.name})"
+    if p.name == "leap_year":
+        return "if (is.logical(leap_year)) as.integer(leap_year) else leap_year"
     if p.name == "kind":
         return 'code_of(kind, c("heating", "cooling"))'
     if p.name == "method":
@@ -462,6 +483,14 @@ def r_result(function: Function) -> list[str]:
     roles = [p.role for p in function.params]
     scalars = [p.name.removesuffix("_out") for p in function.params if p.role == "out"]
     named: list[str] | None = None
+    if "hyear" in roles:
+        return [
+            "  list(base_temperature = value[1], degree_days = value[2:13],",
+            "    degree_days_year = value[14], energy_kwh_months = value[15:26],",
+            "    energy_kwh_year = value[27], heat_kwh_year = value[28], mean_power_w = value[29])",
+        ]
+    if "hdegree" in roles:
+        return [_set_names(["heat_kwh", "energy_kwh"])]
     if "fit" in roles:
         named = ["c", "n", "r_squared"]
     elif "bstate" in roles:
@@ -556,7 +585,9 @@ def outputs() -> dict[Path, str]:
     }
     for f in items:
         if f.name == f.base:
-            usage = f"{f.name}({r_signature(f)})\n{f.name}_f32({r_signature(f)})"
+            usage = f"{f.name}({r_signature(f)})"
+            if any(item.name == f"{f.name}_f32" for item in items):
+                usage += f"\n{f.name}_f32({r_signature(f)})"
             found[package / f"man/{f.name}.Rd"] = readme.rd(ROOT, f.name, usage, f.inputs)
     return found
 

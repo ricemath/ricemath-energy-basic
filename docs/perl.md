@@ -4,6 +4,22 @@
 
 This library does the small sums that a building energy study needs. You give it temperatures, wind speeds, air flows or heat flows. It gives back one number, such as the heat a house needs in a cold month. People who study energy use in buildings use it. So do the people who write software for them. An example: you know the outside temperature each hour for one month. You want to know how cold that month was for a heating system. The library turns the hourly temperatures into one number, called degree days. You can then compare one month with another, or one town with another. Each function checks its inputs. It tells you when an input is not valid.
 
+## Yearly heating
+
+The plain functions are `heating_energy_year` and `heating_energy_from_degree_days`.
+
+`heating_energy_year(mean_temperatures, daily_sigmas, leap_year, t_set, gains, ua, efficiency)`
+takes two array references with twelve monthly values, January first. Means and the setpoint are
+in degC; daily sigmas are positive K; gains are nonnegative W; `ua` is positive W/K;
+efficiency is positive. Set `leap_year` to 0 or 1. The result is a hash with `base_temperature`,
+`degree_days` (twelve K d), `degree_days_year`, `energy_kwh_months` (twelve kWh),
+`energy_kwh_year`, `heat_kwh_year` and `mean_power_w`.
+
+`heating_energy_from_degree_days(degree_days_year, ua, efficiency)` returns a hash with
+`heat_kwh` and `energy_kwh`. Degree days (K d) and `ua` (W/K) must be nonnegative;
+efficiency must be positive. Both functions accept plain numbers and throw the standard errors
+with the input name. See `docs/methods/whole_task.md` for the derived methods.
+
 ## Install
 
 `Math::RiceMath::EnergyBasic` is in the `perl/` folder of this repository. The CPAN release is published from a release tag. Install it with `cpanm` as shown below, or build it from a checkout.
