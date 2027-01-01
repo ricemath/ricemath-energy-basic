@@ -40,7 +40,7 @@ import pyrmathenergybasic as energy
 
 hdd = energy.hdd_met_office(5, 20, 15.5)
 print("heating degree days:", hdd)
-print("balance point:", energy.balance_point(20, 500, 250))
+print("balance point:", energy.balance_point(20.0, 500, 250))
 ```
 
 Output:
@@ -774,7 +774,7 @@ Output:
 ```python
 import pyrmathenergybasic as energy
 
-print(energy.balance_point(20, 500, 250))
+print(energy.balance_point(20.0, 500, 250))
 ```
 
 Output:
@@ -807,7 +807,7 @@ Output:
 ```python
 import pyrmathenergybasic as energy
 
-print(energy.degree_day_energy(250, 1200, 0.9))
+print(energy.degree_day_energy(250.0, 1200, 0.9))
 ```
 
 Output:
@@ -1772,7 +1772,7 @@ Each `EnergyBasicError` has these attributes:
 import pyrmathenergybasic as energy
 
 try:
-    energy.rc1_time_constant(0, 1e7)
+    energy.rc1_time_constant(0.0, 1e7)
 except energy.InvalidInputError as error:
     print(error.name, "|", error.reason, "|", error.position)
 try:
@@ -1790,33 +1790,49 @@ InvalidInputError 513 1
 
 ## Number types
 
-- Python `float` is the type of every number in and out. It is a 64-bit number.
-- A function with no suffix does its sums in 64-bit numbers (`f64`).
-- A function with the suffix `_f32` does its sums in 32-bit numbers (`f32`). It is less exact.
-- A list of numbers is any sequence of `float`, for example a `list` or a `tuple`.
-- An integer is also valid where a `float` is expected.
+The plain name chooses a number form from its real arguments. Python `float` inputs use the
+same 64-bit calculation as before. All `int` or `fractions.Fraction` inputs use the ratio form.
+An exact result is a `Fraction`; a rounded ratio result is a `float`. When a `float` is mixed
+with exact inputs, the plain form runs. Each integer must fit a float exactly: `2**53 + 1`
+is refused in a rounded or mixed call. Fractions in a mixed call are rounded to a float.
+`bool` is refused as a real input. Ratio numerators and denominators must fit signed 64-bit
+integers, and a denominator of zero is an error.
 
-Example with the 64-bit and the 32-bit form:
+All `numpy.float32` scalar inputs select the 32-bit form. The package never imports numpy:
+it recognizes this type only after your program imports it. The existing `_f32` names still
+select the 32-bit form explicitly and return Python floats. Inputs or results outside its
+range raise an error.
 
 ```python
+from fractions import Fraction
 import pyrmathenergybasic as energy
 
-print("hdd_met_office", energy.hdd_met_office(5, 20, 15.5))
-print("balance_point", energy.balance_point(20, 500, 250))
-net = energy.TwoNode(1e6, 2e7, 100, 500, 20)
-air, mass = energy.two_node_step(net, 3600, (20, 19), 5, 1000, 200)
-print("two_node_step", air, mass)
-print("hdd_single_sine_f32", energy.hdd_single_sine_f32(5, 20, 15.5))
+print(energy.balance_point(21.0, 600.0, 200.0))
+print(repr(energy.balance_point(21, 600, 200)))
+print(repr(energy.balance_point(Fraction(21), Fraction(1, 3), Fraction(2))))
+print(energy.balance_point_f32(21.0, 600.0, 200.0))
 ```
 
 Output:
 
 ```text
-hdd_met_office 4.125
-balance_point 18.0
-two_node_step 18.52556503634016 18.986967529512924
-hdd_single_sine_f32 4.080987930297852
+18.0
+Fraction(18, 1)
+Fraction(125, 6)
+18.0
 ```
+
+For example, after `import numpy as np`, `energy.balance_point(np.float32(21),
+np.float32(600), np.float32(200))` returns `18.0` through the 32-bit backend.
+
+The following bindings retain their plain and explicit `_f32` forms. They have no ratio or
+integer form because the C ratio ABI has no representation for their list, structure, array,
+or multi-value output. Their integer inputs continue to be converted for the plain form:
+`two_node_steady`, `two_node_time_constants`, `two_node_step`, `power_law_fit`, `hdd_hourly`,
+`cdd_hourly`, `degree_day_sum`, `iso13790_5r1c_step_cn`, `iso13790_5r1c_step_exact`,
+`iso13790_5r1c_demand_cn`, `iso13790_gain_split`, `rc_network_steady`,
+`rc_network_time_constants`, `rc_network_step_exact`, `rc_network_step_cn`,
+`heating_energy_from_degree_days`, `heating_energy_year`.
 
 ## Accuracy
 

@@ -2,6 +2,7 @@
 
 from . import _building, _general, _scalar
 from ._native import LIB, LibraryNotFoundError
+from ._number_forms import _install
 from ._uncertain import NearLimitWarning
 
 try:
@@ -96,6 +97,5 @@ else:
         if _name not in globals():
             globals()[_name] = getattr(_backend, _name)
 
-from ._number_forms import _install
 
 _install(globals())

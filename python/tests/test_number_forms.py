@@ -19,3 +19,92 @@ def test_large_rounded_integer() -> None:
     """Given 2**53+1, when a rounded form runs, then it refuses lost bits."""
     with pytest.raises((ValueError, OverflowError)):
         energy.hdd_mean(0, 2**53 + 1, 18)
+
+
+def test_catalog_coverage() -> None:
+    """Given the catalog, every bound scalar form has metadata or a documented reason."""
+    import csv
+    from pathlib import Path
+
+    from pyrmathenergybasic import _forms_generated, _scalar
+
+    root = Path(__file__).resolve().parents[2]
+    with (root / "docs/number-forms.tsv").open() as stream:
+        rows = {r["function"]: r for r in csv.DictReader(stream, delimiter="\t")}
+    page = (root / "python/README.md").read_text()
+    for name, _ in _scalar.SCALARS:
+        row = rows[name]
+        assert hasattr(energy, name)
+        if row["f32"] != "-":
+            assert hasattr(energy, name + "_f32")
+        if row["ratio"] != "-":
+            assert name in _forms_generated.FORMS
+            assert _forms_generated.FORMS[name][1] == row["ratio"]
+    for name in energy.__all__:
+        if name in rows and name not in _forms_generated.FORMS:
+            assert f"`{name}`" in page.split("## Number types")[1].split("## Accuracy")[0]
+    assert not any(n.endswith(("_ratio", "_i64")) for n in energy.__all__)
+
+
+from pyrmathenergybasic._forms_generated import FORMS
+
+
+@pytest.mark.parametrize("name", sorted(FORMS))
+def test_catalog_examples(name: str) -> None:
+    """Given each catalog example, its plain, integer, fraction and f32 forms agree."""
+    import struct
+
+    _, kind, texts = FORMS[name]
+    exact = tuple(Fraction(t) for t in texts)
+    floats = tuple(map(float, exact))
+    plain = getattr(energy, name)
+    result = plain(*exact)
+    assert isinstance(result, Fraction if kind == "exact" else float)
+    assert float(result) == pytest.approx(plain(*floats), rel=1e-14)
+    whole = tuple(round(x) for x in exact)
+    try:
+        expected = plain(*map(float, whole))
+    except energy.EnergyBasicError as expected_error:
+        with pytest.raises(type(expected_error)):
+            plain(*whole)
+    else:
+        assert float(plain(*whole)) == pytest.approx(expected, rel=1e-14)
+    single = getattr(energy, name + "_f32")
+    rounded = tuple(struct.unpack("f", struct.pack("f", v))[0] for v in floats)
+    assert single(*rounded) == single(*floats)
+
+
+@pytest.mark.parametrize("name", sorted(FORMS))
+def test_numpy_float32_dispatch(name: str) -> None:
+    """Given all numpy float32 inputs, the existing single-precision backend runs."""
+    numpy = pytest.importorskip("numpy")
+    values = tuple(numpy.float32(t) for t in FORMS[name][2])
+    assert getattr(energy, name)(*values) == getattr(energy, name + "_f32")(*values)
+
+
+@pytest.mark.parametrize("name", sorted(FORMS))
+def test_rounded_large_integer_and_mixed_float(name: str) -> None:
+    """Given an unrepresentable integer, rounded and mixed forms refuse it."""
+    values = [Fraction(t) for t in FORMS[name][2]]
+    values[0] = 2**53 + 1
+    if FORMS[name][1] != "exact":
+        with pytest.raises(ValueError):
+            getattr(energy, name)(*values)
+    values[-1] = float(values[-1])
+    with pytest.raises(ValueError):
+        getattr(energy, name)(*values)
+
+
+def test_edges_and_keyword_calls() -> None:
+    """Given invalid numeric inputs or keywords, dispatch retains input checks."""
+    with pytest.raises(TypeError):
+        energy.balance_point(True, 600, 200)
+    with pytest.raises(ZeroDivisionError):
+        energy.balance_point(Fraction(1, 0), 600, 200)
+    assert energy.balance_point(2**53 + 1, 0, 1) == Fraction(2**53 + 1)
+    assert energy.balance_point(t_set=21, gains=600, ua=200) == Fraction(18)
+    assert energy.balance_point(21.0, Fraction(1, 3), 2) == 21.0 - float(Fraction(1, 3)) / 2
+    with pytest.raises(energy.EnergyBasicError):
+        energy.rc1_time_constant_f32(1e40, 1.0)
+    with pytest.raises(OverflowError):
+        energy.balance_point(2**64, 0, 1)

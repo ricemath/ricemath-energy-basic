@@ -2,10 +2,10 @@
 
 import importlib
 import os
-import subprocess
 import struct
-import sysconfig
+import subprocess
 import sys
+import sysconfig
 from pathlib import Path
 
 import pytest
