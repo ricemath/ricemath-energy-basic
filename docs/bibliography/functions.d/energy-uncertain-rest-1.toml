@@ -2,6 +2,10 @@
 kind = "same-as"
 of = "two_node_steady"
 
+["two_node_time_constants_u"]
+kind = "same-as"
+of = "two_node_time_constants"
+
 ["two_node_step_u"]
 kind = "same-as"
 of = "two_node_step"

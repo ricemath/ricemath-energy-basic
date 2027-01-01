@@ -15,14 +15,14 @@ daily	hdd_mean	yes	native	yes	rounded	yes		4.0_f64, 16.0, 18.0
 daily	cdd_mean	yes	native	yes	rounded	yes		20.0_f64, 30.0, 18.0	
 daily	hdd_met_office	yes	native	yes	rounded	yes		5.0_f64, 20.0, 15.5	
 daily	cdd_met_office	yes	native	yes	rounded	yes		6.0_f64, 26.0, 18.0	
-fit	power_law_fit	yes	native	-	rounded	yes		&[4.0_f64, 16.0, 64.0], &[4.0, 8.0, 16.0]	uncertain: to do
+fit	power_law_fit	yes	native	-	rounded	yes		&[4.0_f64, 16.0, 64.0], &[4.0, 8.0, 16.0]	uncertain: list input, use Monte Carlo of the caller
 fit	degree_day_regression	yes	native	-	rounded	yes		&[5.0_f64, 10.0, 20.0], &[23.0, 13.0, 3.0], 15.0, DegreeDayKind::Heating	uncertain: list input, use Monte Carlo of the caller
 fit	variable_base_fit	yes	native	-	rounded	yes		&[5.0, 10.0, 20.0], &[23.0, 13.0, 3.0], DegreeDayKind::Heating, 12.0, 18.0, 6	uncertain: list input, use Monte Carlo of the caller
 infiltration	sherman_grimsrud_flow	yes	native	yes	rounded	yes		100.0_f64, -16.0, 3.0, 1.0, 1.0	
 infiltration	enhanced_flow	yes	native	yes	rounded	yes		0.05_f64, 0.5, 16.0, 3.0, 1.0, 1.0, 1.0	
 infiltration	air_changes_per_hour	yes	native	yes	exact	yes	3600 * flow / volume	0.05_f64, 360.0	
 infiltration	ach_from_decay	yes	native	yes	rounded	yes		1000.0_f64, 500.0, 0.0, 2.0	
-infiltration	ach_from_decay_series	yes	native	-	rounded	yes		&[0.0_f64, 1.0, 2.0], &[8.0, 4.0, 2.0], 0.0	uncertain: to do
+infiltration	ach_from_decay_series	yes	native	-	rounded	yes		&[0.0_f64, 1.0, 2.0], &[8.0, 4.0, 2.0], 0.0	uncertain: list input, use Monte Carlo of the caller
 infiltration	ach_from_constant_injection	yes	native	yes	exact	yes	rate / ((conc - c_out) * volume)	2.0_f64, 5.0, 1.0, 100.0	
 iso13790	iso13790_5r1c_step_cn	yes	native	yes	rounded	yes		&FiveRoneC { h_ve: 10.0, h_is: 20.0, h_w: 5.0, h_ms: 30.0, h_em: 10.0, c_m: 10000.0 }, 60.0, 20.0, &FiveRoneCInput { t_sup: 0.0, t_ext: 0.0, phi_air: 100.0, phi_surface: 0.0, phi_mass: 0.0 }	
 iso13790	iso13790_5r1c_step_exact	yes	native	yes	rounded	yes		&FiveRoneC { h_ve: 10.0, h_is: 20.0, h_w: 5.0, h_ms: 30.0, h_em: 10.0, c_m: 10000.0 }, 60.0, 20.0, &FiveRoneCInput { t_sup: 0.0, t_ext: 0.0, phi_air: 100.0, phi_surface: 0.0, phi_mass: 0.0 }	
@@ -48,20 +48,20 @@ rc1	rc1_time_constant	yes	native	yes	exact	yes	r * c	0.005_f64, 2e6
 rc1	rc1_steady	yes	native	yes	exact	yes	t_out + r * q	0.005_f64, -5.0, 2000.0	
 rc1	rc1_step	yes	native	yes	rounded	yes		1.0_f64, 3600.0, 3600.0, 20.0, 0.0, 0.0	
 rc1	rc1_heat_for_setpoint	yes	native	yes	rounded	yes		0.01_f64, 1e6, 600.0, 15.0, 0.0, 20.0	
-rc1	rc1_simulate	yes	native	-	-	-		0.01, 10000.0, 60.0, 20.0, &[0.0, 5.0], &[100.0, 200.0], &mut [0.0; 2]	uncertain: to do; ratio and integer: generated tests for mutable scalar outputs leave unused variables
-rc1	rc1_heat_for_setpoints	yes	native	-	-	-		0.01, 10000.0, 60.0, 20.0, &[0.0, 5.0], &[20.0, 21.0], &mut [0.0; 2]	uncertain: to do; ratio and integer: generated tests for mutable scalar outputs leave unused variables
+rc1	rc1_simulate	yes	native	-	-	-		0.01, 10000.0, 60.0, 20.0, &[0.0, 5.0], &[100.0, 200.0], &mut [0.0; 2]	uncertain: list input, use Monte Carlo of the caller; ratio and integer: generated tests for mutable scalar outputs leave unused variables
+rc1	rc1_heat_for_setpoints	yes	native	-	-	-		0.01, 10000.0, 60.0, 20.0, &[0.0, 5.0], &[20.0, 21.0], &mut [0.0; 2]	uncertain: list input, use Monte Carlo of the caller; ratio and integer: generated tests for mutable scalar outputs leave unused variables
 rc2	two_node_steady	yes	native	yes	rounded	yes		&TwoNode { c_air: 1000.0, c_mass: 2000.0, g_air_out: 10.0, g_air_mass: 5.0, g_mass_out: 1.0 }, 0.0, 100.0, 0.0	
-rc2	two_node_time_constants	yes	native	-	-	-			uncertain: to do; ratio and integer: structured network has no scalar real parameter
+rc2	two_node_time_constants	yes	native	yes	-	-			ratio and integer: structured network has no scalar real parameter
 rc2	two_node_step	yes	native	yes	rounded	yes		&TwoNode { c_air: 1000.0, c_mass: 2000.0, g_air_out: 10.0, g_air_mass: 5.0, g_mass_out: 1.0 }, 60.0, [20.0, 20.0], 0.0, 100.0, 0.0	
-rc2	two_node_simulate	yes	native	-	rounded	yes		&TwoNode { c_air: 1000.0, c_mass: 2000.0, g_air_out: 10.0, g_air_mass: 5.0, g_mass_out: 1.0 }, 60.0, [20.0, 20.0], &[0.0, 5.0], &[100.0, 200.0], &[0.0, 0.0], &mut [[0.0; 2]; 2]	uncertain: to do
+rc2	two_node_simulate	yes	native	-	rounded	yes		&TwoNode { c_air: 1000.0, c_mass: 2000.0, g_air_out: 10.0, g_air_mass: 5.0, g_mass_out: 1.0 }, 60.0, [20.0, 20.0], &[0.0, 5.0], &[100.0, 200.0], &[0.0, 0.0], &mut [[0.0; 2]; 2]	uncertain: list input, use Monte Carlo of the caller
 rc_network	rc_network_steady	yes	native	-	-	-			uncertain: matrix input, one number for each element without the correlations is misleading; ratio and integer: generator does not retain the const generic network size
-rc_network	rc_network_time_constants	yes	native	-	-	-			uncertain: to do; ratio and integer: structured network has no scalar real parameter
+rc_network	rc_network_time_constants	yes	native	-	-	-			uncertain: matrix input, one number for each element without the correlations is misleading; ratio and integer: structured network has no scalar real parameter
 rc_network	rc_network_step_exact	yes	native	-	-	-			uncertain: matrix input, one number for each element without the correlations is misleading; ratio and integer: generator does not retain the const generic network size
 rc_network	rc_network_step_cn	yes	native	-	-	-			uncertain: matrix input, one number for each element without the correlations is misleading; ratio and integer: generator does not retain the const generic network size
 series	hdd_hourly	yes	native	-	rounded	yes		&[10.0_f64; 24], 18.0	uncertain: list input, use Monte Carlo of the caller
 series	cdd_hourly	yes	native	-	rounded	yes		&[22.0_f64; 12], 18.0	uncertain: list input, use Monte Carlo of the caller
 series	degree_day_sum	yes	native	-	rounded	yes		&[[4.0, 16.0], [5.0, 15.0]], 18.0, DegreeDayKind::Heating, DailyMethod::Mean	uncertain: list input, use Monte Carlo of the caller
-series	temperature_bins	yes	native	-	-	-		&[10.0, 15.0, 20.0], 0.0, 10.0, &mut [0.0; 3]	uncertain: to do; ratio and integer: generated tests for mutable scalar outputs leave unused variables
+series	temperature_bins	yes	native	-	-	-		&[10.0, 15.0, 20.0], 0.0, 10.0, &mut [0.0; 3]	uncertain: list input, use Monte Carlo of the caller; ratio and integer: generated tests for mutable scalar outputs leave unused variables
 series	degree_days_from_bins	yes	native	-	rounded	yes		&[10.0_f64], &[24.0], 18.0, DegreeDayKind::Heating	uncertain: list input, use Monte Carlo of the caller
 series	bin_energy	yes	native	-	rounded	yes		&[10.0_f64], &[24.0], 2.0, 18.0, 0.5	uncertain: list input, use Monte Carlo of the caller
 sine	hdd_single_sine	yes	native	yes	rounded	yes		4.0_f64, 16.0, 18.0	

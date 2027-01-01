@@ -109,6 +109,50 @@ pub fn two_node_steady_u<T: Float>(
     Ok(pair(value, s, w))
 }
 
+/// [`rc2::two_node_time_constants`] with a standard deviation for each input.
+///
+/// # Usage
+/// Give the five fields of the network as `Measured` numbers. The two results are the long and
+/// the short time constant. The value is the plain result, bit for bit. The standard deviation
+/// is first order for independent inputs.
+///
+/// # Examples
+/// ```
+/// use ricemath_energy_basic::TwoNode;
+/// use ricemath_energy_basic::rc2::two_node_time_constants_u;
+/// use ricemath_energy_basic::uncertain::Measured;
+/// let m = |v: f64| Measured::new(v, 0.01 * v).unwrap();
+/// let net = TwoNode {
+///     c_air: m(1000.0),
+///     c_mass: m(2000.0),
+///     g_air_out: m(10.0),
+///     g_air_mass: m(5.0),
+///     g_mass_out: m(1.0),
+/// };
+/// let [long, _short] = two_node_time_constants_u(&net).unwrap();
+/// assert!(long.std_dev > 0.0);
+/// ```
+///
+/// # Errors
+/// The errors of the plain function, and `Unavailable` when a result has no single finite slope.
+///
+/// # See also
+/// [`rc2::two_node_time_constants`].
+///
+/// # References
+///
+/// - Same method as `two_node_time_constants`.
+pub fn two_node_time_constants_u<T: Float>(
+    net: &TwoNode<Measured<T>>,
+) -> Result<[Uncertain<T>; 2], UncertainError> {
+    let value = rc2::two_node_time_constants(&net_values(net))?;
+    let [c0, c1, c2, c3, c4] = net_array(net);
+    let (x, u) = split([c0, c1, c2, c3, c4]);
+    let f = |x: &[f64; 5]| rc2::two_node_time_constants(&net_of(*x)).ok();
+    let (s, w) = std_devs(f, &NET_NAMES, &x, &u)?;
+    Ok(pair(value, s, w))
+}
+
 /// [`rc2::two_node_step`] with a standard deviation for each input.
 ///
 /// # Usage
