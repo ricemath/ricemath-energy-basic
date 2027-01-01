@@ -188,16 +188,48 @@ fn last_functions_have_names_or_reasons_and_no_gap() {
     };
     let root = Path::new(env!("CARGO_MANIFEST_DIR"));
     let targets: &[(&str, &[&str])] = &[
-        ("csharp", &["heating_energy_from_degree_days", "heating_energy_year"]),
-        ("excel", &["iso13790_5r1c_demand_cn", "iso13790_5r1c_step_cn", "iso13790_5r1c_step_exact"]),
-        ("excel-xll", &["heating_energy_from_degree_days", "heating_energy_year", "version"]),
-        ("fortran", &["heating_energy_from_degree_days", "heating_energy_year"]),
-        ("go", &["heating_energy_from_degree_days", "heating_energy_year", "iso13790_5r1c_demand_cn", "iso13790_5r1c_step_cn", "iso13790_5r1c_step_exact"]),
+        (
+            "csharp",
+            &["heating_energy_from_degree_days", "heating_energy_year"],
+        ),
+        (
+            "excel",
+            &[
+                "iso13790_5r1c_demand_cn",
+                "iso13790_5r1c_step_cn",
+                "iso13790_5r1c_step_exact",
+            ],
+        ),
+        (
+            "excel-xll",
+            &[
+                "heating_energy_from_degree_days",
+                "heating_energy_year",
+                "version",
+            ],
+        ),
+        (
+            "fortran",
+            &["heating_energy_from_degree_days", "heating_energy_year"],
+        ),
+        (
+            "go",
+            &[
+                "heating_energy_from_degree_days",
+                "heating_energy_year",
+                "iso13790_5r1c_demand_cn",
+                "iso13790_5r1c_step_cn",
+                "iso13790_5r1c_step_exact",
+            ],
+        ),
     ];
     for (language, functions) in targets {
         let list = gaps(root, language);
         for function in *functions {
-            assert!(!list.lines().any(|line| line == *function), "{language}: {function} remains in the gap list");
+            assert!(
+                !list.lines().any(|line| line == *function),
+                "{language}: {function} remains in the gap list"
+            );
         }
     }
     let out = run(&s, root, "--none");
