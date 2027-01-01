@@ -48,73 +48,127 @@ def example(text: str, *, exact: bool = False) -> str:
         return "[" + ", ".join(example(x, exact=exact) for x in CORE["split_top"](inside)) + "]"
     if "{" in text:
         fields = text.split("{", 1)[1].rsplit("}", 1)[0]
-        return "{" + ", ".join(
-            camel(k.strip()) + ": " + example(v, exact=exact)
-            for k, v in (x.split(":", 1) for x in CORE["split_top"](fields))
-        ) + "}"
+        return (
+            "{"
+            + ", ".join(
+                camel(k.strip()) + ": " + example(v, exact=exact)
+                for k, v in (x.split(":", 1) for x in CORE["split_top"](fields))
+            )
+            + "}"
+        )
     if "::" in text:
-        return json.dumps(text.rsplit("::", 1)[1].lower().replace("single_sine", "single_sine"))
+        text = json.dumps(text.rsplit("::", 1)[1].lower())
+        return text
     if text in ("true", "false"):
         return text
     value = Fraction(text.replace("_f64", "").replace("_", ""))
     if exact:
-        return f"{value.numerator}n" if value.denominator == 1 else f"{{num: {value.numerator}n, den: {value.denominator}n}}"
+        return (
+            f"{value.numerator}n"
+            if value.denominator == 1
+            else f"{{num: {value.numerator}n, den: {value.denominator}n}}"
+        )
     return repr(float(value))
+
+
+def append_types_examples(row, functions, args, result, member, mask, supported, types, examples):
+    """Append declaration signatures and executable table examples."""
+    if supported:
+        real_args = re.sub(r"\bnumber\b", "ExactInput", args)
+        for selector in ("kind", "method", "steps"):
+            real_args = re.sub(rf"\b{selector}: ExactInput", f"{selector}: number", real_args)
+        for struct in (
+            "TwoNode",
+            "FiveRoneCInput",
+            "FiveRoneC",
+            "HeatingYearInput",
+            "HeatingDegreeDaysInput",
+        ):
+            real_args = re.sub(rf"\b{struct}\b", f"ExactFields<{struct}>", real_args)
+        types.append(
+            f"  {member}Ratio({real_args}): {'Ratio' if row['ratio'] == 'exact' else result};"
+        )
+    name = row["function"]
+    if row["example"] and name not in (
+        "two_node_simulate",
+        "heating_energy_year",
+        "heating_energy_from_degree_days",
+    ):
+        values = CORE["split_top"](row["example"])
+        plain = [example(x) for x in values]
+        exact = [example(x, exact=not mask[i]) for i, x in enumerate(values)] if supported else []
+        # These ABI selectors use numeric discriminants rather than enum text.
+        for i, p in enumerate(functions[name].params):
+            if p.name == "kind" and name != "degree_day_sum":
+                plain[i] = "0"
+                if supported:
+                    exact[i] = "0"
+        examples.append(f"  [{json.dumps(member)}, [{', '.join(plain)}], [{', '.join(exact)}]],")
 
 
 def outputs() -> dict[Path, str]:
     """Return all generated artifacts, including the declarations embedded in the public interface."""
     declarations = (ROOT / "wasm/js/energy-basic.d.ts").read_text(encoding="utf-8")
-    declarations = re.sub(r"// BEGIN NUMBER FORMS.*?// END NUMBER FORMS\n", "", declarations, flags=re.S)
+    declarations = re.sub(
+        r"// BEGIN NUMBER FORMS.*?// END NUMBER FORMS\n", "", declarations, flags=re.DOTALL
+    )
     signatures = {}
-    for name, args, result in re.findall(r"^  (\w+)\((.*)\): (.*);$", declarations, re.M):
+    for name, args, result in re.findall(r"^  (\w+)\((.*)\): (.*);$", declarations, re.MULTILINE):
         if "Measure" not in args and name != "call":
             signatures.setdefault(name, (args, result))
-    table = list(csv.DictReader((ROOT / "docs/number-forms.tsv").open(encoding="utf-8"), delimiter="\t"))
-    functions = {f.name: f for module in {r["module"] for r in table} for f in CORE["read_module"](module)}
+    table = list(
+        csv.DictReader((ROOT / "docs/number-forms.tsv").open(encoding="utf-8"), delimiter="\t")
+    )
+    functions = {
+        f.name: f for module in {r["module"] for r in table} for f in CORE["read_module"](module)
+    }
     rows, types, examples, missing = [], [], [], []
     for row in table:
         name, member = row["function"], camel(row["function"])
         if member not in signatures:
-            missing.append(f"- `{name}`: the present JavaScript ABI has no plain entry; its forms need that entry.")
+            missing.append(
+                f"- `{name}`: the present JavaScript ABI has no plain entry; its forms need that entry."
+            )
             continue
         args, result = signatures[member]
         if row["f32"] != "-":
             types.append(f"  {member}F32({args}): {result};")
-        supported = row["ratio"] != "-" and name != "two_node_simulate"
-        if row["ratio"] != "-" and not supported:
-            missing.append(f"- `{member}Ratio`: its caller-owned output array contains numbers and cannot hold exact input records through the same mutable argument.")
+        supported = row["ratio"] != "-"
         params = [p.name for p in functions[name].params]
-        formula = expression(ast.parse(row["formula"], mode="eval").body, params) if supported and row["formula"] else "null"
-        mask = [p.name in ("kind", "method", "steps", "leap_year") or p.kind == "out" for p in functions[name].params]
-        rows.append(f"  [{json.dumps(member)}, {json.dumps(row['f32'] != '-')}, {json.dumps(supported)}, {json.dumps(mask)}, " + (f"(q) => {formula}" if formula != "null" else "null") + "],")
-        if supported:
-            real_args = re.sub(r"\bnumber\b", "ExactInput", args)
-            for selector in ("kind", "method", "steps"):
-                real_args = re.sub(rf"\b{selector}: ExactInput", f"{selector}: number", real_args)
-            for struct in ("TwoNode", "FiveRoneCInput", "FiveRoneC", "HeatingYearInput", "HeatingDegreeDaysInput"):
-                real_args = re.sub(rf"\b{struct}\b", f"ExactFields<{struct}>", real_args)
-            types.append(f"  {member}Ratio({real_args}): {'Ratio' if row['ratio'] == 'exact' else result};")
-        if row["example"] and name not in ("two_node_simulate", "heating_energy_year", "heating_energy_from_degree_days"):
-            values = CORE["split_top"](row["example"])
-            plain = [example(x) for x in values]
-            exact = [example(x, exact=not mask[i]) for i, x in enumerate(values)] if supported else []
-            # These ABI selectors use numeric discriminants rather than enum text.
-            for i, p in enumerate(functions[name].params):
-                if p.name == "kind" and name != "degree_day_sum":
-                    plain[i] = "0"
-                    if supported:
-                        exact[i] = "0"
-            examples.append(f"  [{json.dumps(member)}, [{', '.join(plain)}], [{', '.join(exact)}]],")
+        formula = (
+            expression(ast.parse(row["formula"], mode="eval").body, params)
+            if supported and row["formula"]
+            else "null"
+        )
+        mask = [
+            p.name in ("kind", "method", "steps", "leap_year") or p.kind == "out"
+            for p in functions[name].params
+        ]
+        rows.append(
+            f"  [{json.dumps(member)}, {json.dumps(row['f32'] != '-')}, {json.dumps(supported)}, {json.dumps(mask)}, "
+            + (f"(q) => {formula}" if formula != "null" else "null")
+            + "],"
+        )
+        append_types_examples(
+            row, functions, args, result, member, mask, supported, types, examples
+        )
     js = FIRST + 'import { add, sub, mul, div, ratio, install } from "./number-runtime.js";\n'
-    js += "/** @type {import('./number-runtime.js').Form[]} */\nconst forms = [\n" + "\n".join(rows) + "\n];\n"
+    js += (
+        "/** @type {import('./number-runtime.js').Form[]} */\nconst forms = [\n"
+        + "\n".join(rows)
+        + "\n];\n"
+    )
     js += "/** @param {Record<string, (...args: any[]) => any>} wide @param {Record<string, (...args: any[]) => any>} single @param {any} ErrorType */\nexport function installNumberForms(wide, single, ErrorType) { install(wide, single, forms, ErrorType); }\n"
     head = "// BEGIN NUMBER FORMS\n/** An exact signed 64-bit input, or a ratio of signed 64-bit integers. */\nexport interface Ratio { num: bigint; den: bigint; }\nexport type ExactInput = bigint | Ratio;\nexport type ExactFields<T> = { [K in keyof T]: T[K] extends number ? ExactInput : T[K] extends number[] ? ExactInput[] : T[K] };\nexport interface Functions {\n"
     declarations += head + "\n".join(types) + "\n}\n// END NUMBER FORMS\n"
     data = FIRST + "export const examples = [\n" + "\n".join(examples) + "\n];\n"
     page = "<!-- @generated by tools/gen_wasm_forms.py. -->\n" + "\n".join(missing) + "\n"
-    return {ROOT / "wasm/js/number-forms.js": js, ROOT / "wasm/js/energy-basic.d.ts": declarations,
-            ROOT / "wasm/tests/number-examples.mjs": data, ROOT / "docs/wasm-number-exceptions.md": page}
+    return {
+        ROOT / "wasm/js/number-forms.js": js,
+        ROOT / "wasm/js/energy-basic.d.ts": declarations,
+        ROOT / "wasm/tests/number-examples.mjs": data,
+        ROOT / "docs/wasm-number-exceptions.md": page,
+    }
 
 
 def main() -> None:
