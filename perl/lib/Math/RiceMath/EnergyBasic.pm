@@ -110,17 +110,20 @@ for my $row (@table) {
 
 # Functions with hash records or node lists; each has a binder in the FFI module.
 my %binder = (
-    iso13790_5r1c_step_cn     => sub { Math::RiceMath::EnergyBasic::FFI::make_five_r_one_c(@_) },
-    iso13790_5r1c_step_exact  => sub { Math::RiceMath::EnergyBasic::FFI::make_five_r_one_c(@_) },
-    iso13790_5r1c_demand_cn   => sub { Math::RiceMath::EnergyBasic::FFI::make_five_r_one_c(@_) },
-    iso13790_gain_split       => sub { Math::RiceMath::EnergyBasic::FFI::make_gain_split( $_[1] ) },
-    rc_network_steady         => sub { Math::RiceMath::EnergyBasic::FFI::make_network(@_) },
-    rc_network_time_constants => sub { Math::RiceMath::EnergyBasic::FFI::make_network(@_) },
-    rc_network_step_exact     => sub { Math::RiceMath::EnergyBasic::FFI::make_network(@_) },
-    rc_network_step_cn        => sub { Math::RiceMath::EnergyBasic::FFI::make_network(@_) },
+    iso13790_5r1c_step_cn    => sub { Math::RiceMath::EnergyBasic::FFI::make_five_r_one_c(@_) },
+    iso13790_5r1c_step_exact => sub { Math::RiceMath::EnergyBasic::FFI::make_five_r_one_c(@_) },
+    iso13790_5r1c_demand_cn  => sub { Math::RiceMath::EnergyBasic::FFI::make_five_r_one_c(@_) },
+    iso13790_gain_split      => sub { Math::RiceMath::EnergyBasic::FFI::make_gain_split( $_[1] ) },
+    heating_energy_year      => sub { Math::RiceMath::EnergyBasic::FFI::make_heating(@_) },
+    heating_energy_from_degree_days => sub { Math::RiceMath::EnergyBasic::FFI::make_heating(@_) },
+    rc_network_steady               => sub { Math::RiceMath::EnergyBasic::FFI::make_network(@_) },
+    rc_network_time_constants       => sub { Math::RiceMath::EnergyBasic::FFI::make_network(@_) },
+    rc_network_step_exact           => sub { Math::RiceMath::EnergyBasic::FFI::make_network(@_) },
+    rc_network_step_cn              => sub { Math::RiceMath::EnergyBasic::FFI::make_network(@_) },
 );
 for my $name ( sort keys %binder ) {
     for my $single ( 0, 1 ) {
+        next if $single && $name =~ m{\Aheating_energy_}xms;
         my $public = $name . ( $single ? '_f32' : q{} );
         push @EXPORT_OK, $public;
         my $bound;
@@ -184,6 +187,25 @@ Examples assume that you imported the named function. Network examples use:
 
     my $net = { c_air => 200000, c_mass => 5000000,
         g_air_out => 50, g_air_mass => 200, g_mass_out => 20 };
+
+=head2 heating_energy_year
+
+C<heating_energy_year($mean_temperatures, $daily_sigmas, $leap_year, $t_set, $gains, $ua, $efficiency)>.
+The two array references hold twelve monthly means (degC) and positive daily sigmas (K), January first.
+C<leap_year> is 0 or 1, C<t_set> is finite, C<gains> is nonnegative W, C<ua> is positive W/K,
+and C<efficiency> is positive. Returns a hash with C<base_temperature>, C<degree_days> (twelve K d),
+C<degree_days_year>, C<energy_kwh_months> (twelve kWh), C<energy_kwh_year>, C<heat_kwh_year>
+and C<mean_power_w>. Invalid inputs throw the common errors above with the input field.
+Example: C<my $year = heating_energy_year([(5) x 12], [(2) x 12], 1, 20, 0, 150, 3);>.
+Method: C<docs/methods/whole_task.md#heating_energy_year> (derived).
+
+=head2 heating_energy_from_degree_days
+
+C<heating_energy_from_degree_days($degree_days_year, $ua, $efficiency)>.
+Degree days (K d) and C<ua> (W/K) must be nonnegative; efficiency must be positive.
+Returns a hash with C<heat_kwh> and C<energy_kwh>. The common errors above apply.
+Example: C<my $energy = heating_energy_from_degree_days(2000, 200, 0.8);>.
+Method: C<docs/methods/whole_task.md#heating_energy_from_degree_days> (derived).
 
 =head2 balance_point / balance_point_f32
 

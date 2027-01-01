@@ -91,7 +91,7 @@ test_that("whole-task heating records agree with whole_task.tsv", {
   path <- file.path("..", "..", "..", "tests", "data", "whole_task.tsv")
   rows <- utils::read.delim(path, comment.char = "#", header = FALSE,
     col.names = c("function_name", "case", "field", "value"))
-  for (single in c(FALSE, TRUE)) {
+  for (single in FALSE) {
     suffix <- if (single) "_f32" else ""
     tol <- if (single) 2e-5 else 1e-12
     fn <- function(name) get(paste0(name, suffix), asNamespace("ricemath.energybasic"))

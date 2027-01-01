@@ -954,6 +954,18 @@ iso13790_5r1c_demand_cn_f32 <- function(building, dt, mass, input, set_air) {
   value
 }
 
+heating_energy_year <- function(mean_temperatures, daily_sigmas, leap_year, t_set, gains, ua, efficiency) {
+  value <- checked(.Call(R_heating_energy_year, mean_temperatures, daily_sigmas, leap_year, t_set, gains, ua, efficiency))
+  list(base_temperature = value[1], degree_days = value[2:13],
+    degree_days_year = value[14], energy_kwh_months = value[15:26],
+    energy_kwh_year = value[27], heat_kwh_year = value[28], mean_power_w = value[29])
+}
+
+heating_energy_from_degree_days <- function(degree_days_year, ua, efficiency) {
+  value <- checked(.Call(R_heating_energy_from_degree_days, degree_days_year, ua, efficiency))
+  as.list(stats::setNames(value, c("heat_kwh", "energy_kwh")))
+}
+
 iso13790_gain_split <- function(phi_int, phi_sol, air_fraction, a_m, a_t, h_w, h_surface) {
   value <- checked(.Call(R_iso13790_gain_split, phi_int, phi_sol, air_fraction, a_m, a_t, h_w, h_surface))
   stats::setNames(value, c("air", "surface", "mass"))
