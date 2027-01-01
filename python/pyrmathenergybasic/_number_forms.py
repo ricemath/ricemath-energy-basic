@@ -8,7 +8,7 @@ from fractions import Fraction
 from functools import wraps
 from inspect import Parameter, Signature
 from inspect import signature as inspect_signature
-from typing import Protocol, cast
+from operator import attrgetter
 
 from . import _native
 from ._forms_generated import FORMS
@@ -16,10 +16,6 @@ from ._forms_generated import FORMS
 
 class _Ratio(ct.Structure):
     _fields_ = [("num", ct.c_int64), ("den", ct.c_int64)]
-
-
-class _Array(Protocol):
-    flat: Iterator[object]
 
 
 def _float32(value: object) -> bool:
@@ -116,7 +112,7 @@ def _leaves(value: object) -> Iterator[object]:
         for name in _RECORD_FIELDS[type(value).__name__]:
             yield from _leaves(getattr(value, name))
     elif isinstance(value, getattr(sys.modules.get("numpy"), "ndarray", ())):
-        yield from cast("_Array", value).flat
+        yield from attrgetter("flat")(value)
     elif isinstance(value, memoryview):
         yield from value
     else:
