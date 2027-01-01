@@ -86,15 +86,14 @@ test_that("bad input to the new functions is an error that R can catch", {
   expect_error(rc_network_time_constants(c(1, -1), c(1, 1), g), class = "energybasic_error")
 })
 
-# Given whole-task oracle rows, when both precisions run, then all record fields agree.
+# Given whole-task oracle rows, when the heating functions run, then all record fields agree.
 test_that("whole-task heating records agree with whole_task.tsv", {
   path <- file.path("..", "..", "..", "tests", "data", "whole_task.tsv")
   rows <- utils::read.delim(path, comment.char = "#", header = FALSE,
     col.names = c("function_name", "case", "field", "value"))
-  for (single in FALSE) {
-    suffix <- if (single) "_f32" else ""
-    tol <- if (single) 2e-5 else 1e-12
-    fn <- function(name) get(paste0(name, suffix), asNamespace("ricemath.energybasic"))
+  {
+    tol <- 1e-12
+    fn <- function(name) get(name, asNamespace("ricemath.energybasic"))
     for (case in c("house_boiler", "heat_pump_leap")) {
       pump <- case == "heat_pump_leap"
       means <- if (pump) rep(5, 12) else c(0.5, 1.5, 5, 9, 14, 17, 19, 18.5, 14.5, 9.5, 4.5, 1.5)
@@ -122,6 +121,6 @@ test_that("whole-task heating records agree with whole_task.tsv", {
     expect_identical(problem$field, "degree_days_year")
     problem <- expect_error(fn("heating_energy_year")(numeric(0), rep(2, 12), 0, 20, 0, 150, 3),
       class = "energybasic_error")
-    expect_identical(problem$field, "mean_temperatures")
+    expect_identical(problem$field, "mean_temperatures_len")
   }
 })

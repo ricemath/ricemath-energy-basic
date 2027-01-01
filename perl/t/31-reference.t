@@ -137,20 +137,20 @@ like(
 $bad = dies { rc_network_time_constants( [ 1, -1 ], [ 1, 1 ], [ [ 0, 5 ], [ 5, 0 ] ] ) };
 isa_ok( $bad, ['Math::RiceMath::EnergyBasic::Error::InvalidInput'], 'negative capacitance' );
 
-# Given whole-task oracle rows, when both precisions run, then every record field agrees.
+# Given whole-task oracle rows, when the heating functions run, then every record field agrees.
 my %whole;
 my $whole_path = "$Bin/../../tests/data/whole_task.tsv";
 open my $whole_in, '<', $whole_path or croak "cannot open $whole_path: $!";
 while ( my $line = <$whole_in> ) {
-    next if $line =~ m{\A#}xms;
+    next if $line =~ m{\A[#]}xms;
     chomp $line;
     my ( $name, $case, $field, $value ) = split /\t/xms, $line;
     $whole{$name}{$case}{$field} = $value + 0;
 }
 close $whole_in or croak 'cannot close whole-task data';
-for my $single (0) {
-    my $suffix = $single ? '_f32' : q{};
-    my $tol    = $single ? 2e-5   : 1e-12;
+{
+    my $suffix = q{};
+    my $tol    = 1e-12;
     for my $case (qw(house_boiler heat_pump_leap)) {
         my $pump = $case eq 'heat_pump_leap';
         my @means
@@ -185,7 +185,7 @@ for my $single (0) {
     is( $error->field, 'degree_days_year', 'negative degree days name the input' );
     $error = dies { $fn->("heating_energy_year$suffix")->( [], [ (2) x 12 ], 0, 20, 0, 150, 3 ); };
     isa_ok( $error, ['Math::RiceMath::EnergyBasic::Error::InvalidInput'] );
-    is( $error->field, 'mean_temperatures', 'wrong year length names the input' );
+    is( $error->field, 'mean_temperatures_len', 'wrong year length names the input' );
 }
 
 done_testing;
