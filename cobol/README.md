@@ -1144,8 +1144,7 @@ These functions are checked against the reference files in `tests/data/` by `bas
 
 ### cdd_double_sine_horizontal
 
-Cooling degree days with an upper cutoff. Give the daily minimum, maximum, next minimum for the double sine form, base and upper cutoff in the C argument order below. Temperatures use one unit; base must not exceed upper, and minimums must not exceed the maximum. Inputs must be finite.
-
+Cooling degree days with an upper cutoff. Give the daily minimum, maximum, next minimum for the double sine form, base and upper cutoff in the C argument order below. Temperatures use one unit; upper must be greater than base, and minimums must not exceed the maximum. Inputs must be finite.
 
 **COBOL call:** `CALL STATIC "rm_energybasic_cdd_double_sine_horizontal"`. C arguments: `double t_min, double t_max, double t_min_next, double base, double upper, double *out, rm_energybasic_error_detail *detail`.
 
@@ -1165,12 +1164,11 @@ Cooling degree days with an upper cutoff. Give the daily minimum, maximum, next 
 
 **In plain words:** Carries input uncertainties through `cdd_double_sine_horizontal`.
 
-Use `COPY RMEBUDAT` and `COPY RMEBUNC`. Move the input values to `UNC-V` and their standard deviations to `UNC-S`, in the order of the plain call. Then `PERFORM CDD-DOUBLE-SINE-HORIZONTAL-U`. This existing paragraph calls `rm_energybasic_cdd_double_sine_horizontal_propagate`; it gives the measured result in `UNC-O(1)`, `UNC-OS(1)` and `UNC-ON(1)`, and its gradient in `UNC-G`. See [Measured inputs and notes](#measured-inputs-and-notes) for correlation and status handling.
+Use `COPY RMEBUDAT` and `COPY RMEBUNC`. Move the input values to `UNC-V` and their standard deviations to `UNC-S`, in the order of the plain call. Then `PERFORM CDD-DOUBLE-SINE-HORIZONTAL-U`. This paragraph calls `rm_energybasic_cdd_double_sine_horizontal_propagate`; it gives the measured result in `UNC-O(1)`, `UNC-OS(1)` and `UNC-ON(1)`, and its gradient in `UNC-G`. See [Measured inputs and notes](#measured-inputs-and-notes) for correlation and status handling.
 
 ### cdd_double_sine_vertical
 
-Cooling degree days with an upper cutoff. Give the daily minimum, maximum, next minimum for the double sine form, base and upper cutoff in the C argument order below. Temperatures use one unit; base must not exceed upper, and minimums must not exceed the maximum. Inputs must be finite.
-
+Cooling degree days with an upper cutoff. Give the daily minimum, maximum, next minimum for the double sine form, base and upper cutoff in the C argument order below. Temperatures use one unit; upper must be greater than base, and minimums must not exceed the maximum. Inputs must be finite.
 
 **COBOL call:** `CALL STATIC "rm_energybasic_cdd_double_sine_vertical"`. C arguments: `double t_min, double t_max, double t_min_next, double base, double upper, double *out, rm_energybasic_error_detail *detail`.
 
@@ -1190,12 +1188,11 @@ Cooling degree days with an upper cutoff. Give the daily minimum, maximum, next 
 
 **In plain words:** Carries input uncertainties through `cdd_double_sine_vertical`.
 
-Use `COPY RMEBUDAT` and `COPY RMEBUNC`. Move the input values to `UNC-V` and their standard deviations to `UNC-S`, in the order of the plain call. Then `PERFORM CDD-DOUBLE-SINE-VERTICAL-U`. This existing paragraph calls `rm_energybasic_cdd_double_sine_vertical_propagate`; it gives the measured result in `UNC-O(1)`, `UNC-OS(1)` and `UNC-ON(1)`, and its gradient in `UNC-G`. See [Measured inputs and notes](#measured-inputs-and-notes) for correlation and status handling.
+Use `COPY RMEBUDAT` and `COPY RMEBUNC`. Move the input values to `UNC-V` and their standard deviations to `UNC-S`, in the order of the plain call. Then `PERFORM CDD-DOUBLE-SINE-VERTICAL-U`. This paragraph calls `rm_energybasic_cdd_double_sine_vertical_propagate`; it gives the measured result in `UNC-O(1)`, `UNC-OS(1)` and `UNC-ON(1)`, and its gradient in `UNC-G`. See [Measured inputs and notes](#measured-inputs-and-notes) for correlation and status handling.
 
 ### cdd_monthly_hitchin
 
-Monthly degree days from the mean temperature, base, positive Hitchin coefficient `k` and nonnegative number of days. Inputs must be finite; temperatures use one unit. The result is in degree days.
-
+Monthly degree days from the mean temperature, base, positive Hitchin coefficient `k` and positive number of days. Inputs must be finite; temperatures use one unit. The result is in degree days.
 
 **COBOL call:** `CALL STATIC "rm_energybasic_cdd_monthly_hitchin"`. C arguments: `double t_mean, double base, double k, double days, double *out, rm_energybasic_error_detail *detail`.
 
@@ -1214,12 +1211,11 @@ Monthly degree days from the mean temperature, base, positive Hitchin coefficien
 
 **In plain words:** Carries input uncertainties through `cdd_monthly_hitchin`.
 
-Use `COPY RMEBUDAT` and `COPY RMEBUNC`. Move the input values to `UNC-V` and their standard deviations to `UNC-S`, in the order of the plain call. Then `PERFORM CDD-MONTHLY-HITCHIN-U`. This existing paragraph calls `rm_energybasic_cdd_monthly_hitchin_propagate`; it gives the measured result in `UNC-O(1)`, `UNC-OS(1)` and `UNC-ON(1)`, and its gradient in `UNC-G`. See [Measured inputs and notes](#measured-inputs-and-notes) for correlation and status handling.
+Use `COPY RMEBUDAT` and `COPY RMEBUNC`. Move the input values to `UNC-V` and their standard deviations to `UNC-S`, in the order of the plain call. Then `PERFORM CDD-MONTHLY-HITCHIN-U`. This paragraph calls `rm_energybasic_cdd_monthly_hitchin_propagate`; it gives the measured result in `UNC-O(1)`, `UNC-OS(1)` and `UNC-ON(1)`, and its gradient in `UNC-G`. See [Measured inputs and notes](#measured-inputs-and-notes) for correlation and status handling.
 
 ### cdd_single_sine_horizontal
 
-Cooling degree days with an upper cutoff. Give the daily minimum, maximum, next minimum for the double sine form, base and upper cutoff in the C argument order below. Temperatures use one unit; base must not exceed upper, and minimums must not exceed the maximum. Inputs must be finite.
-
+Cooling degree days with an upper cutoff. Give the daily minimum, maximum, next minimum for the double sine form, base and upper cutoff in the C argument order below. Temperatures use one unit; upper must be greater than base, and minimums must not exceed the maximum. Inputs must be finite.
 
 **COBOL call:** `CALL STATIC "rm_energybasic_cdd_single_sine_horizontal"`. C arguments: `double t_min, double t_max, double base, double upper, double *out, rm_energybasic_error_detail *detail`.
 
@@ -1238,12 +1234,11 @@ Cooling degree days with an upper cutoff. Give the daily minimum, maximum, next 
 
 **In plain words:** Carries input uncertainties through `cdd_single_sine_horizontal`.
 
-Use `COPY RMEBUDAT` and `COPY RMEBUNC`. Move the input values to `UNC-V` and their standard deviations to `UNC-S`, in the order of the plain call. Then `PERFORM CDD-SINGLE-SINE-HORIZONTAL-U`. This existing paragraph calls `rm_energybasic_cdd_single_sine_horizontal_propagate`; it gives the measured result in `UNC-O(1)`, `UNC-OS(1)` and `UNC-ON(1)`, and its gradient in `UNC-G`. See [Measured inputs and notes](#measured-inputs-and-notes) for correlation and status handling.
+Use `COPY RMEBUDAT` and `COPY RMEBUNC`. Move the input values to `UNC-V` and their standard deviations to `UNC-S`, in the order of the plain call. Then `PERFORM CDD-SINGLE-SINE-HORIZONTAL-U`. This paragraph calls `rm_energybasic_cdd_single_sine_horizontal_propagate`; it gives the measured result in `UNC-O(1)`, `UNC-OS(1)` and `UNC-ON(1)`, and its gradient in `UNC-G`. See [Measured inputs and notes](#measured-inputs-and-notes) for correlation and status handling.
 
 ### cdd_single_sine_vertical
 
-Cooling degree days with an upper cutoff. Give the daily minimum, maximum, next minimum for the double sine form, base and upper cutoff in the C argument order below. Temperatures use one unit; base must not exceed upper, and minimums must not exceed the maximum. Inputs must be finite.
-
+Cooling degree days with an upper cutoff. Give the daily minimum, maximum, next minimum for the double sine form, base and upper cutoff in the C argument order below. Temperatures use one unit; upper must be greater than base, and minimums must not exceed the maximum. Inputs must be finite.
 
 **COBOL call:** `CALL STATIC "rm_energybasic_cdd_single_sine_vertical"`. C arguments: `double t_min, double t_max, double base, double upper, double *out, rm_energybasic_error_detail *detail`.
 
@@ -1262,12 +1257,11 @@ Cooling degree days with an upper cutoff. Give the daily minimum, maximum, next 
 
 **In plain words:** Carries input uncertainties through `cdd_single_sine_vertical`.
 
-Use `COPY RMEBUDAT` and `COPY RMEBUNC`. Move the input values to `UNC-V` and their standard deviations to `UNC-S`, in the order of the plain call. Then `PERFORM CDD-SINGLE-SINE-VERTICAL-U`. This existing paragraph calls `rm_energybasic_cdd_single_sine_vertical_propagate`; it gives the measured result in `UNC-O(1)`, `UNC-OS(1)` and `UNC-ON(1)`, and its gradient in `UNC-G`. See [Measured inputs and notes](#measured-inputs-and-notes) for correlation and status handling.
+Use `COPY RMEBUDAT` and `COPY RMEBUNC`. Move the input values to `UNC-V` and their standard deviations to `UNC-S`, in the order of the plain call. Then `PERFORM CDD-SINGLE-SINE-VERTICAL-U`. This paragraph calls `rm_energybasic_cdd_single_sine_vertical_propagate`; it gives the measured result in `UNC-O(1)`, `UNC-OS(1)` and `UNC-ON(1)`, and its gradient in `UNC-G`. See [Measured inputs and notes](#measured-inputs-and-notes) for correlation and status handling.
 
 ### hdd_monthly_hitchin
 
-Monthly degree days from the mean temperature, base, positive Hitchin coefficient `k` and nonnegative number of days. Inputs must be finite; temperatures use one unit. The result is in degree days.
-
+Monthly degree days from the mean temperature, base, positive Hitchin coefficient `k` and positive number of days. Inputs must be finite; temperatures use one unit. The result is in degree days.
 
 **COBOL call:** `CALL STATIC "rm_energybasic_hdd_monthly_hitchin"`. C arguments: `double t_mean, double base, double k, double days, double *out, rm_energybasic_error_detail *detail`.
 
@@ -1286,7 +1280,7 @@ Monthly degree days from the mean temperature, base, positive Hitchin coefficien
 
 **In plain words:** Carries input uncertainties through `hdd_monthly_hitchin`.
 
-Use `COPY RMEBUDAT` and `COPY RMEBUNC`. Move the input values to `UNC-V` and their standard deviations to `UNC-S`, in the order of the plain call. Then `PERFORM HDD-MONTHLY-HITCHIN-U`. This existing paragraph calls `rm_energybasic_hdd_monthly_hitchin_propagate`; it gives the measured result in `UNC-O(1)`, `UNC-OS(1)` and `UNC-ON(1)`, and its gradient in `UNC-G`. See [Measured inputs and notes](#measured-inputs-and-notes) for correlation and status handling.
+Use `COPY RMEBUDAT` and `COPY RMEBUNC`. Move the input values to `UNC-V` and their standard deviations to `UNC-S`, in the order of the plain call. Then `PERFORM HDD-MONTHLY-HITCHIN-U`. This paragraph calls `rm_energybasic_hdd_monthly_hitchin_propagate`; it gives the measured result in `UNC-O(1)`, `UNC-OS(1)` and `UNC-ON(1)`, and its gradient in `UNC-G`. See [Measured inputs and notes](#measured-inputs-and-notes) for correlation and status handling.
 
 ### heating_energy_from_degree_days
 
@@ -1298,7 +1292,8 @@ Use `COPY RMEBUDAT` and `COPY RMEBUNC`. Move the input values to `UNC-V` and the
 **COBOL call:** `CALL STATIC "rm_energybasic_heating_energy_from_degree_days"`. C arguments: `double degree_days_year, double ua, double efficiency, rm_energybasic_heating_degree_days *out, rm_energybasic_error_detail *detail`.
 
 ```cobol
-           CALL STATIC "rm_energybasic_heating_energy_from_degree_days" USING
+           CALL STATIC
+               "rm_energybasic_heating_energy_from_degree_days" USING
                BY VALUE DEGREE-DAYS-YEAR
                BY VALUE UA
                BY VALUE EFFICIENCY
@@ -1346,8 +1341,7 @@ Returns a pointer to the library's static, NUL-terminated version text. Declare 
 
 ### wind_pressure_at_height
 
-Wind speed or pressure at a target height, from the reference conditions in the C argument order below. Inputs must be finite. Keep height and roughness units consistent; use positive reference heights and nonnegative speeds. See the C contract for the ranges of each argument.
-
+Wind pressure at the target height after scaling the reference speed with the power law. `rho` is positive air density; `cp` is a finite pressure coefficient and may be negative. The reference speed and exponent are nonnegative; both heights are positive. All inputs must be finite. With kg/m^3 and m/s the result is in Pa.
 
 **COBOL call:** `CALL STATIC "rm_energybasic_wind_pressure_at_height"`. C arguments: `double rho, double cp, double speed_ref, double z_ref, double z, double alpha, double *out, rm_energybasic_error_detail *detail`.
 
@@ -1368,12 +1362,11 @@ Wind speed or pressure at a target height, from the reference conditions in the 
 
 **In plain words:** Carries input uncertainties through `wind_pressure_at_height`.
 
-Use `COPY RMEBUDAT` and `COPY RMEBUNC`. Move the input values to `UNC-V` and their standard deviations to `UNC-S`, in the order of the plain call. Then `PERFORM WIND-PRESSURE-AT-HEIGHT-U`. This existing paragraph calls `rm_energybasic_wind_pressure_at_height_propagate`; it gives the measured result in `UNC-O(1)`, `UNC-OS(1)` and `UNC-ON(1)`, and its gradient in `UNC-G`. See [Measured inputs and notes](#measured-inputs-and-notes) for correlation and status handling.
+Use `COPY RMEBUDAT` and `COPY RMEBUNC`. Move the input values to `UNC-V` and their standard deviations to `UNC-S`, in the order of the plain call. Then `PERFORM WIND-PRESSURE-AT-HEIGHT-U`. This paragraph calls `rm_energybasic_wind_pressure_at_height_propagate`; it gives the measured result in `UNC-O(1)`, `UNC-OS(1)` and `UNC-ON(1)`, and its gradient in `UNC-G`. See [Measured inputs and notes](#measured-inputs-and-notes) for correlation and status handling.
 
 ### wind_speed_log_law
 
-Wind speed or pressure at a target height, from the reference conditions in the C argument order below. Inputs must be finite. Keep height and roughness units consistent; use positive reference heights and nonnegative speeds. See the C contract for the ranges of each argument.
-
+Wind speed at the target height using the logarithmic profile. Give a nonnegative reference speed and positive heights. The roughness length `z0` must be positive and below both heights. All inputs must be finite; all lengths use one unit. The result has the speed unit of the reference.
 
 **COBOL call:** `CALL STATIC "rm_energybasic_wind_speed_log_law"`. C arguments: `double speed_ref, double z_ref, double z, double z0, double *out, rm_energybasic_error_detail *detail`.
 
@@ -1392,12 +1385,11 @@ Wind speed or pressure at a target height, from the reference conditions in the 
 
 **In plain words:** Carries input uncertainties through `wind_speed_log_law`.
 
-Use `COPY RMEBUDAT` and `COPY RMEBUNC`. Move the input values to `UNC-V` and their standard deviations to `UNC-S`, in the order of the plain call. Then `PERFORM WIND-SPEED-LOG-LAW-U`. This existing paragraph calls `rm_energybasic_wind_speed_log_law_propagate`; it gives the measured result in `UNC-O(1)`, `UNC-OS(1)` and `UNC-ON(1)`, and its gradient in `UNC-G`. See [Measured inputs and notes](#measured-inputs-and-notes) for correlation and status handling.
+Use `COPY RMEBUDAT` and `COPY RMEBUNC`. Move the input values to `UNC-V` and their standard deviations to `UNC-S`, in the order of the plain call. Then `PERFORM WIND-SPEED-LOG-LAW-U`. This paragraph calls `rm_energybasic_wind_speed_log_law_propagate`; it gives the measured result in `UNC-O(1)`, `UNC-OS(1)` and `UNC-ON(1)`, and its gradient in `UNC-G`. See [Measured inputs and notes](#measured-inputs-and-notes) for correlation and status handling.
 
 ### wind_speed_power_law
 
-Wind speed or pressure at a target height, from the reference conditions in the C argument order below. Inputs must be finite. Keep height and roughness units consistent; use positive reference heights and nonnegative speeds. See the C contract for the ranges of each argument.
-
+Wind speed at the target height using a power law. Give a nonnegative reference speed, positive reference and target heights, and a nonnegative exponent `alpha`. All inputs must be finite; both heights use one unit. The result has the speed unit of the reference.
 
 **COBOL call:** `CALL STATIC "rm_energybasic_wind_speed_power_law"`. C arguments: `double speed_ref, double z_ref, double z, double alpha, double *out, rm_energybasic_error_detail *detail`.
 
@@ -1416,12 +1408,11 @@ Wind speed or pressure at a target height, from the reference conditions in the 
 
 **In plain words:** Carries input uncertainties through `wind_speed_power_law`.
 
-Use `COPY RMEBUDAT` and `COPY RMEBUNC`. Move the input values to `UNC-V` and their standard deviations to `UNC-S`, in the order of the plain call. Then `PERFORM WIND-SPEED-POWER-LAW-U`. This existing paragraph calls `rm_energybasic_wind_speed_power_law_propagate`; it gives the measured result in `UNC-O(1)`, `UNC-OS(1)` and `UNC-ON(1)`, and its gradient in `UNC-G`. See [Measured inputs and notes](#measured-inputs-and-notes) for correlation and status handling.
+Use `COPY RMEBUDAT` and `COPY RMEBUNC`. Move the input values to `UNC-V` and their standard deviations to `UNC-S`, in the order of the plain call. Then `PERFORM WIND-SPEED-POWER-LAW-U`. This paragraph calls `rm_energybasic_wind_speed_power_law_propagate`; it gives the measured result in `UNC-O(1)`, `UNC-OS(1)` and `UNC-ON(1)`, and its gradient in `UNC-G`. See [Measured inputs and notes](#measured-inputs-and-notes) for correlation and status handling.
 
 ### wind_speed_site
 
-Wind speed or pressure at a target height, from the reference conditions in the C argument order below. Inputs must be finite. Keep height and roughness units consistent; use positive reference heights and nonnegative speeds. See the C contract for the ranges of each argument.
-
+Transfers a weather-station speed to a site and height. Give the nonnegative station speed, positive station height and boundary-layer height, nonnegative station exponent, positive site height, nonnegative site exponent and positive site boundary-layer height. All inputs must be finite; all heights use one unit. The result has the speed unit of the station.
 
 **COBOL call:** `CALL STATIC "rm_energybasic_wind_speed_site"`. C arguments: `double speed_met, double z_met, double alpha_met, double delta_met, double z, double alpha, double delta, double *out, rm_energybasic_error_detail *detail`.
 
@@ -1443,7 +1434,7 @@ Wind speed or pressure at a target height, from the reference conditions in the 
 
 **In plain words:** Carries input uncertainties through `wind_speed_site`.
 
-Use `COPY RMEBUDAT` and `COPY RMEBUNC`. Move the input values to `UNC-V` and their standard deviations to `UNC-S`, in the order of the plain call. Then `PERFORM WIND-SPEED-SITE-U`. This existing paragraph calls `rm_energybasic_wind_speed_site_propagate`; it gives the measured result in `UNC-O(1)`, `UNC-OS(1)` and `UNC-ON(1)`, and its gradient in `UNC-G`. See [Measured inputs and notes](#measured-inputs-and-notes) for correlation and status handling.
+Use `COPY RMEBUDAT` and `COPY RMEBUNC`. Move the input values to `UNC-V` and their standard deviations to `UNC-S`, in the order of the plain call. Then `PERFORM WIND-SPEED-SITE-U`. This paragraph calls `rm_energybasic_wind_speed_site_propagate`; it gives the measured result in `UNC-O(1)`, `UNC-OS(1)` and `UNC-ON(1)`, and its gradient in `UNC-G`. See [Measured inputs and notes](#measured-inputs-and-notes) for correlation and status handling.
 
 ## Release notes
 
