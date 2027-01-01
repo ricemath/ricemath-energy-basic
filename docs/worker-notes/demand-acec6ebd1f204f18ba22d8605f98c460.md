@@ -8,3 +8,4 @@ The native C library build passed. The mw-test wrapper selected Perl paths but c
 Perl whole-task replay now passes all 231 assertions. Corrected a test parser regex and matched the C length-error field; R package installation passed, and R replay plus language lint are running.
 R reference tests passed 257 assertions with no warnings or skips. Both gap lists lost only the two requested plain names; running the remaining language replay, documentation and lint checks before final review.
 The focused lint found the expanded Perl test main block exceeded its complexity limit. Moved whole-task assertions into a named test helper without adding a lint exception; rechecking lint and language parity.
+Perl and R lint now pass without exceptions. All five Rust language-parity tests pass; native fixture replay data is being prepared for the complete language suites.
