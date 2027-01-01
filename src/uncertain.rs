@@ -214,3 +214,21 @@ pub(crate) fn finish<T: Float, const N: usize>(
         gradient,
     })
 }
+
+#[cfg(test)]
+mod tests {
+    use super::deviation;
+
+    #[test]
+    fn deviation_never_turns_overflow_into_zero() {
+        let independent = [[1.0, 0.0], [0.0, 1.0]];
+        assert_eq!(deviation([1.0e200, 1.0], [0.0, 1.0], &independent), 1.0);
+
+        // Cholesky factor for a two-input correlation of -0.5.
+        let negative_correlation = [[1.0, 0.0], [-0.5, libm::sqrt(0.75)]];
+        let correlated = deviation([1.0e200, 1.0e200], [1.0, 1.0], &negative_correlation);
+        assert!(correlated.is_finite() && (correlated / 1.0e200 - 1.0).abs() < 1.0e-15);
+
+        assert_eq!(deviation([3.0, 4.0], [1.0, 1.0], &independent), 5.0);
+    }
+}
