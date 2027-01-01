@@ -1,5 +1,6 @@
 """Generate Python scalar number-form metadata from the catalog and the C ABI."""
 
+import ast
 import csv
 import json
 import re
@@ -31,24 +32,67 @@ def generated() -> str:
             continue
         names = re.findall(r"rm_ratio (\w+)\s*,", params)
         example = [
-            re.sub(r"_f64|_f32|(?<=\d)_(?=\d)", "", v.strip()) for v in row["example"].split(",")
+            re.sub(r"_f64|_f32|(?<=\d)_(?=\d)", "", v.strip())
+            for v in row["example"].split(",")
         ]
         entry = [" ".join(names), row["ratio"], example]
-        lines.append(f"    {json.dumps(name)}: {json.dumps(entry)},")
+        lines += [
+            f"    {json.dumps(name)}: (",
+            f"        {json.dumps(entry[0])},",
+            f"        {json.dumps(entry[1])},",
+            "        (",
+        ]
+        lines += [f"            {json.dumps(v)}," for v in example]
+        lines += ["        ),", "    ),"]
     lines += ["}", ""]
     return "\n".join(lines)
 
 
+def typed_stub() -> str:
+    """Add the scalar number types to the existing public stub, idempotently."""
+    path = ROOT / "python/pyrmathenergybasic/__init__.pyi"
+    text = path.read_text(encoding="utf-8")
+    text = (
+        text.replace(
+            "from enum import IntEnum\n",
+            "from enum import IntEnum\nfrom fractions import Fraction\n",
+        )
+        if "from fractions import Fraction" not in text
+        else text
+    )
+    metadata = ast.literal_eval(ast.parse(generated()).body[1].value)
+    lines = text.splitlines(keepends=True)
+    edits = []
+    for node in ast.parse(text).body:
+        if not isinstance(node, ast.FunctionDef) or node.name not in metadata:
+            continue
+        start, end = node.lineno - 1, node.end_lineno
+        segment = "".join(lines[start:end])
+        segment = re.sub(r": float(?=[,\n)])", ": float | int | Fraction", segment)
+        segment = segment.replace(
+            "float | Measurement", "float | int | Fraction | Measurement"
+        )
+        if metadata[node.name][1] == "exact":
+            segment = segment.replace(") -> float:", ") -> float | Fraction:")
+        edits.append((start, end, segment))
+    for start, end, segment in reversed(edits):
+        lines[start:end] = [segment]
+    return "".join(lines)
+
+
 def main() -> None:
     """Write generated metadata, or reject stale output with --check."""
-    content = generated()
-    # The formatter is not a generator dependency; the checked file uses its stable layout.
-    if "--check" in sys.argv:
-        if not OUT.is_file() or OUT.read_text(encoding="utf-8") != content:
-            message = "Python number forms are stale; run tools/gen_python_forms.py"
-            raise SystemExit(message)
-    else:
-        OUT.write_text(content, encoding="utf-8")
+    files = {
+        OUT: generated(),
+        ROOT / "python/pyrmathenergybasic/__init__.pyi": typed_stub(),
+    }
+    for path, content in files.items():
+        if "--check" in sys.argv:
+            if not path.is_file() or path.read_text(encoding="utf-8") != content:
+                message = f"Python number forms are stale: {path.relative_to(ROOT)}"
+                raise SystemExit(message)
+        else:
+            path.write_text(content, encoding="utf-8")
 
 
 if __name__ == "__main__":

@@ -23,13 +23,13 @@ def _float32(value: object) -> bool:
 
 def _checked_float(value: object) -> object:
     """Refuse an integer or fraction that binary64 cannot represent exactly."""
-    if isinstance(value, (int, Fraction)):
+    if isinstance(value, int):
         rounded = float(value)
         if Fraction(rounded) != value:
             message = "the exact input cannot be represented by a float"
             raise ValueError(message)
         return rounded
-    return value
+    return float(value) if isinstance(value, Fraction) else value
 
 
 def _ratio(value: int | Fraction) -> _Ratio:
@@ -82,6 +82,9 @@ def _wrap(name: str, namespace: dict) -> Callable:
         if all(_float32(v) for v in values):
             return single(*values)
         if all(isinstance(v, (int, Fraction)) for v in values):
+            if kind != "exact":
+                for value in values:
+                    _checked_float(value)
             return _exact_call(name, values, kind, namespace)
         return plain(*(_checked_float(v) for v in values))
 

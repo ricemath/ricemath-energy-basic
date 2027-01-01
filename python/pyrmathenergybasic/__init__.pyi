@@ -1,6 +1,7 @@
 from collections.abc import Sequence
 from dataclasses import dataclass
 from enum import IntEnum
+from fractions import Fraction
 from typing import Any, Protocol, TypeAlias, overload
 
 __version__: str
@@ -140,10 +141,14 @@ class InvalidInputError(EnergyBasicError, ValueError): ...
 class NoValueError(EnergyBasicError, ArithmeticError): ...
 
 @overload
-def hdd_mean(t_min: float, t_max: float, base: float) -> float: ...
+def hdd_mean(
+    t_min: float | int | Fraction, t_max: float | int | Fraction, base: float | int | Fraction
+) -> float: ...
 @overload
 def hdd_mean(
-    t_min: float | Measurement, t_max: float | Measurement, base: float | Measurement
+    t_min: float | int | Fraction | Measurement,
+    t_max: float | int | Fraction | Measurement,
+    base: float | int | Fraction | Measurement,
 ) -> Uncertain: ...
 @overload
 def hdd_mean_f32(t_min: float, t_max: float, base: float) -> float: ...
@@ -152,10 +157,14 @@ def hdd_mean_f32(
     t_min: float | Measurement, t_max: float | Measurement, base: float | Measurement
 ) -> Uncertain: ...
 @overload
-def cdd_mean(t_min: float, t_max: float, base: float) -> float: ...
+def cdd_mean(
+    t_min: float | int | Fraction, t_max: float | int | Fraction, base: float | int | Fraction
+) -> float: ...
 @overload
 def cdd_mean(
-    t_min: float | Measurement, t_max: float | Measurement, base: float | Measurement
+    t_min: float | int | Fraction | Measurement,
+    t_max: float | int | Fraction | Measurement,
+    base: float | int | Fraction | Measurement,
 ) -> Uncertain: ...
 @overload
 def cdd_mean_f32(t_min: float, t_max: float, base: float) -> float: ...
@@ -164,10 +173,14 @@ def cdd_mean_f32(
     t_min: float | Measurement, t_max: float | Measurement, base: float | Measurement
 ) -> Uncertain: ...
 @overload
-def hdd_met_office(t_min: float, t_max: float, base: float) -> float: ...
+def hdd_met_office(
+    t_min: float | int | Fraction, t_max: float | int | Fraction, base: float | int | Fraction
+) -> float: ...
 @overload
 def hdd_met_office(
-    t_min: float | Measurement, t_max: float | Measurement, base: float | Measurement
+    t_min: float | int | Fraction | Measurement,
+    t_max: float | int | Fraction | Measurement,
+    base: float | int | Fraction | Measurement,
 ) -> Uncertain: ...
 @overload
 def hdd_met_office_f32(t_min: float, t_max: float, base: float) -> float: ...
@@ -176,10 +189,14 @@ def hdd_met_office_f32(
     t_min: float | Measurement, t_max: float | Measurement, base: float | Measurement
 ) -> Uncertain: ...
 @overload
-def cdd_met_office(t_min: float, t_max: float, base: float) -> float: ...
+def cdd_met_office(
+    t_min: float | int | Fraction, t_max: float | int | Fraction, base: float | int | Fraction
+) -> float: ...
 @overload
 def cdd_met_office(
-    t_min: float | Measurement, t_max: float | Measurement, base: float | Measurement
+    t_min: float | int | Fraction | Measurement,
+    t_max: float | int | Fraction | Measurement,
+    base: float | int | Fraction | Measurement,
 ) -> Uncertain: ...
 @overload
 def cdd_met_office_f32(t_min: float, t_max: float, base: float) -> float: ...
@@ -188,10 +205,14 @@ def cdd_met_office_f32(
     t_min: float | Measurement, t_max: float | Measurement, base: float | Measurement
 ) -> Uncertain: ...
 @overload
-def hdd_single_sine(t_min: float, t_max: float, base: float) -> float: ...
+def hdd_single_sine(
+    t_min: float | int | Fraction, t_max: float | int | Fraction, base: float | int | Fraction
+) -> float: ...
 @overload
 def hdd_single_sine(
-    t_min: float | Measurement, t_max: float | Measurement, base: float | Measurement
+    t_min: float | int | Fraction | Measurement,
+    t_max: float | int | Fraction | Measurement,
+    base: float | int | Fraction | Measurement,
 ) -> Uncertain: ...
 @overload
 def hdd_single_sine_f32(t_min: float, t_max: float, base: float) -> float: ...
@@ -200,10 +221,14 @@ def hdd_single_sine_f32(
     t_min: float | Measurement, t_max: float | Measurement, base: float | Measurement
 ) -> Uncertain: ...
 @overload
-def cdd_single_sine(t_min: float, t_max: float, base: float) -> float: ...
+def cdd_single_sine(
+    t_min: float | int | Fraction, t_max: float | int | Fraction, base: float | int | Fraction
+) -> float: ...
 @overload
 def cdd_single_sine(
-    t_min: float | Measurement, t_max: float | Measurement, base: float | Measurement
+    t_min: float | int | Fraction | Measurement,
+    t_max: float | int | Fraction | Measurement,
+    base: float | int | Fraction | Measurement,
 ) -> Uncertain: ...
 @overload
 def cdd_single_sine_f32(t_min: float, t_max: float, base: float) -> float: ...
@@ -212,13 +237,18 @@ def cdd_single_sine_f32(
     t_min: float | Measurement, t_max: float | Measurement, base: float | Measurement
 ) -> Uncertain: ...
 @overload
-def hdd_double_sine(t_min: float, t_max: float, t_min_next: float, base: float) -> float: ...
+def hdd_double_sine(
+    t_min: float | int | Fraction,
+    t_max: float | int | Fraction,
+    t_min_next: float | int | Fraction,
+    base: float | int | Fraction,
+) -> float: ...
 @overload
 def hdd_double_sine(
-    t_min: float | Measurement,
-    t_max: float | Measurement,
-    t_min_next: float | Measurement,
-    base: float | Measurement,
+    t_min: float | int | Fraction | Measurement,
+    t_max: float | int | Fraction | Measurement,
+    t_min_next: float | int | Fraction | Measurement,
+    base: float | int | Fraction | Measurement,
 ) -> Uncertain: ...
 @overload
 def hdd_double_sine_f32(t_min: float, t_max: float, t_min_next: float, base: float) -> float: ...
@@ -230,13 +260,18 @@ def hdd_double_sine_f32(
     base: float | Measurement,
 ) -> Uncertain: ...
 @overload
-def cdd_double_sine(t_min: float, t_max: float, t_min_next: float, base: float) -> float: ...
+def cdd_double_sine(
+    t_min: float | int | Fraction,
+    t_max: float | int | Fraction,
+    t_min_next: float | int | Fraction,
+    base: float | int | Fraction,
+) -> float: ...
 @overload
 def cdd_double_sine(
-    t_min: float | Measurement,
-    t_max: float | Measurement,
-    t_min_next: float | Measurement,
-    base: float | Measurement,
+    t_min: float | int | Fraction | Measurement,
+    t_max: float | int | Fraction | Measurement,
+    t_min_next: float | int | Fraction | Measurement,
+    base: float | int | Fraction | Measurement,
 ) -> Uncertain: ...
 @overload
 def cdd_double_sine_f32(t_min: float, t_max: float, t_min_next: float, base: float) -> float: ...
@@ -248,13 +283,18 @@ def cdd_double_sine_f32(
     base: float | Measurement,
 ) -> Uncertain: ...
 @overload
-def cdd_single_sine_horizontal(t_min: float, t_max: float, base: float, upper: float) -> float: ...
+def cdd_single_sine_horizontal(
+    t_min: float | int | Fraction,
+    t_max: float | int | Fraction,
+    base: float | int | Fraction,
+    upper: float | int | Fraction,
+) -> float: ...
 @overload
 def cdd_single_sine_horizontal(
-    t_min: float | Measurement,
-    t_max: float | Measurement,
-    base: float | Measurement,
-    upper: float | Measurement,
+    t_min: float | int | Fraction | Measurement,
+    t_max: float | int | Fraction | Measurement,
+    base: float | int | Fraction | Measurement,
+    upper: float | int | Fraction | Measurement,
 ) -> Uncertain: ...
 @overload
 def cdd_single_sine_horizontal_f32(
@@ -267,14 +307,19 @@ def cdd_single_sine_horizontal_f32(
     base: float | Measurement,
     upper: float | Measurement,
 ) -> Uncertain: ...
-@overload
-def cdd_single_sine_vertical(t_min: float, t_max: float, base: float, upper: float) -> float: ...
 @overload
 def cdd_single_sine_vertical(
-    t_min: float | Measurement,
-    t_max: float | Measurement,
-    base: float | Measurement,
-    upper: float | Measurement,
+    t_min: float | int | Fraction,
+    t_max: float | int | Fraction,
+    base: float | int | Fraction,
+    upper: float | int | Fraction,
+) -> float: ...
+@overload
+def cdd_single_sine_vertical(
+    t_min: float | int | Fraction | Measurement,
+    t_max: float | int | Fraction | Measurement,
+    base: float | int | Fraction | Measurement,
+    upper: float | int | Fraction | Measurement,
 ) -> Uncertain: ...
 @overload
 def cdd_single_sine_vertical_f32(
@@ -289,15 +334,19 @@ def cdd_single_sine_vertical_f32(
 ) -> Uncertain: ...
 @overload
 def cdd_double_sine_horizontal(
-    t_min: float, t_max: float, t_min_next: float, base: float, upper: float
+    t_min: float | int | Fraction,
+    t_max: float | int | Fraction,
+    t_min_next: float | int | Fraction,
+    base: float | int | Fraction,
+    upper: float | int | Fraction,
 ) -> float: ...
 @overload
 def cdd_double_sine_horizontal(
-    t_min: float | Measurement,
-    t_max: float | Measurement,
-    t_min_next: float | Measurement,
-    base: float | Measurement,
-    upper: float | Measurement,
+    t_min: float | int | Fraction | Measurement,
+    t_max: float | int | Fraction | Measurement,
+    t_min_next: float | int | Fraction | Measurement,
+    base: float | int | Fraction | Measurement,
+    upper: float | int | Fraction | Measurement,
 ) -> Uncertain: ...
 @overload
 def cdd_double_sine_horizontal_f32(
@@ -313,15 +362,19 @@ def cdd_double_sine_horizontal_f32(
 ) -> Uncertain: ...
 @overload
 def cdd_double_sine_vertical(
-    t_min: float, t_max: float, t_min_next: float, base: float, upper: float
+    t_min: float | int | Fraction,
+    t_max: float | int | Fraction,
+    t_min_next: float | int | Fraction,
+    base: float | int | Fraction,
+    upper: float | int | Fraction,
 ) -> float: ...
 @overload
 def cdd_double_sine_vertical(
-    t_min: float | Measurement,
-    t_max: float | Measurement,
-    t_min_next: float | Measurement,
-    base: float | Measurement,
-    upper: float | Measurement,
+    t_min: float | int | Fraction | Measurement,
+    t_max: float | int | Fraction | Measurement,
+    t_min_next: float | int | Fraction | Measurement,
+    base: float | int | Fraction | Measurement,
+    upper: float | int | Fraction | Measurement,
 ) -> Uncertain: ...
 @overload
 def cdd_double_sine_vertical_f32(
@@ -335,14 +388,19 @@ def cdd_double_sine_vertical_f32(
     base: float | Measurement,
     upper: float | Measurement,
 ) -> Uncertain: ...
-@overload
-def hdd_monthly_erbs(t_mean: float, sigma: float, base: float, days: float) -> float: ...
 @overload
 def hdd_monthly_erbs(
-    t_mean: float | Measurement,
-    sigma: float | Measurement,
-    base: float | Measurement,
-    days: float | Measurement,
+    t_mean: float | int | Fraction,
+    sigma: float | int | Fraction,
+    base: float | int | Fraction,
+    days: float | int | Fraction,
+) -> float: ...
+@overload
+def hdd_monthly_erbs(
+    t_mean: float | int | Fraction | Measurement,
+    sigma: float | int | Fraction | Measurement,
+    base: float | int | Fraction | Measurement,
+    days: float | int | Fraction | Measurement,
 ) -> Uncertain: ...
 @overload
 def hdd_monthly_erbs_f32(t_mean: float, sigma: float, base: float, days: float) -> float: ...
@@ -354,13 +412,18 @@ def hdd_monthly_erbs_f32(
     days: float | Measurement,
 ) -> Uncertain: ...
 @overload
-def cdd_monthly_erbs(t_mean: float, sigma: float, base: float, days: float) -> float: ...
+def cdd_monthly_erbs(
+    t_mean: float | int | Fraction,
+    sigma: float | int | Fraction,
+    base: float | int | Fraction,
+    days: float | int | Fraction,
+) -> float: ...
 @overload
 def cdd_monthly_erbs(
-    t_mean: float | Measurement,
-    sigma: float | Measurement,
-    base: float | Measurement,
-    days: float | Measurement,
+    t_mean: float | int | Fraction | Measurement,
+    sigma: float | int | Fraction | Measurement,
+    base: float | int | Fraction | Measurement,
+    days: float | int | Fraction | Measurement,
 ) -> Uncertain: ...
 @overload
 def cdd_monthly_erbs_f32(t_mean: float, sigma: float, base: float, days: float) -> float: ...
@@ -372,10 +435,14 @@ def cdd_monthly_erbs_f32(
     days: float | Measurement,
 ) -> Uncertain: ...
 @overload
-def balance_point(t_set: float, gains: float, ua: float) -> float: ...
+def balance_point(
+    t_set: float | int | Fraction, gains: float | int | Fraction, ua: float | int | Fraction
+) -> float | Fraction: ...
 @overload
 def balance_point(
-    t_set: float | Measurement, gains: float | Measurement, ua: float | Measurement
+    t_set: float | int | Fraction | Measurement,
+    gains: float | int | Fraction | Measurement,
+    ua: float | int | Fraction | Measurement,
 ) -> Uncertain: ...
 @overload
 def balance_point_f32(t_set: float, gains: float, ua: float) -> float: ...
@@ -384,10 +451,16 @@ def balance_point_f32(
     t_set: float | Measurement, gains: float | Measurement, ua: float | Measurement
 ) -> Uncertain: ...
 @overload
-def degree_day_energy(ua: float, degree_days: float, efficiency: float) -> float: ...
+def degree_day_energy(
+    ua: float | int | Fraction,
+    degree_days: float | int | Fraction,
+    efficiency: float | int | Fraction,
+) -> float | Fraction: ...
 @overload
 def degree_day_energy(
-    ua: float | Measurement, degree_days: float | Measurement, efficiency: float | Measurement
+    ua: float | int | Fraction | Measurement,
+    degree_days: float | int | Fraction | Measurement,
+    efficiency: float | int | Fraction | Measurement,
 ) -> Uncertain: ...
 @overload
 def degree_day_energy_f32(ua: float, degree_days: float, efficiency: float) -> float: ...
@@ -396,10 +469,16 @@ def degree_day_energy_f32(
     ua: float | Measurement, degree_days: float | Measurement, efficiency: float | Measurement
 ) -> Uncertain: ...
 @overload
-def ua_from_energy(energy: float, degree_days: float, efficiency: float) -> float: ...
+def ua_from_energy(
+    energy: float | int | Fraction,
+    degree_days: float | int | Fraction,
+    efficiency: float | int | Fraction,
+) -> float | Fraction: ...
 @overload
 def ua_from_energy(
-    energy: float | Measurement, degree_days: float | Measurement, efficiency: float | Measurement
+    energy: float | int | Fraction | Measurement,
+    degree_days: float | int | Fraction | Measurement,
+    efficiency: float | int | Fraction | Measurement,
 ) -> Uncertain: ...
 @overload
 def ua_from_energy_f32(energy: float, degree_days: float, efficiency: float) -> float: ...
@@ -408,18 +487,24 @@ def ua_from_energy_f32(
     energy: float | Measurement, degree_days: float | Measurement, efficiency: float | Measurement
 ) -> Uncertain: ...
 @overload
-def rc1_time_constant(r: float, c: float) -> float: ...
+def rc1_time_constant(r: float | int | Fraction, c: float | int | Fraction) -> float | Fraction: ...
 @overload
-def rc1_time_constant(r: float | Measurement, c: float | Measurement) -> Uncertain: ...
+def rc1_time_constant(
+    r: float | int | Fraction | Measurement, c: float | int | Fraction | Measurement
+) -> Uncertain: ...
 @overload
 def rc1_time_constant_f32(r: float, c: float) -> float: ...
 @overload
 def rc1_time_constant_f32(r: float | Measurement, c: float | Measurement) -> Uncertain: ...
 @overload
-def rc1_steady(r: float, t_out: float, q: float) -> float: ...
+def rc1_steady(
+    r: float | int | Fraction, t_out: float | int | Fraction, q: float | int | Fraction
+) -> float | Fraction: ...
 @overload
 def rc1_steady(
-    r: float | Measurement, t_out: float | Measurement, q: float | Measurement
+    r: float | int | Fraction | Measurement,
+    t_out: float | int | Fraction | Measurement,
+    q: float | int | Fraction | Measurement,
 ) -> Uncertain: ...
 @overload
 def rc1_steady_f32(r: float, t_out: float, q: float) -> float: ...
@@ -428,15 +513,22 @@ def rc1_steady_f32(
     r: float | Measurement, t_out: float | Measurement, q: float | Measurement
 ) -> Uncertain: ...
 @overload
-def rc1_step(r: float, c: float, dt: float, t0: float, t_out: float, q: float) -> float: ...
+def rc1_step(
+    r: float | int | Fraction,
+    c: float | int | Fraction,
+    dt: float | int | Fraction,
+    t0: float | int | Fraction,
+    t_out: float | int | Fraction,
+    q: float | int | Fraction,
+) -> float: ...
 @overload
 def rc1_step(
-    r: float | Measurement,
-    c: float | Measurement,
-    dt: float | Measurement,
-    t0: float | Measurement,
-    t_out: float | Measurement,
-    q: float | Measurement,
+    r: float | int | Fraction | Measurement,
+    c: float | int | Fraction | Measurement,
+    dt: float | int | Fraction | Measurement,
+    t0: float | int | Fraction | Measurement,
+    t_out: float | int | Fraction | Measurement,
+    q: float | int | Fraction | Measurement,
 ) -> Uncertain: ...
 @overload
 def rc1_step_f32(r: float, c: float, dt: float, t0: float, t_out: float, q: float) -> float: ...
@@ -451,16 +543,21 @@ def rc1_step_f32(
 ) -> Uncertain: ...
 @overload
 def rc1_heat_for_setpoint(
-    r: float, c: float, dt: float, t0: float, t_out: float, t_set: float
+    r: float | int | Fraction,
+    c: float | int | Fraction,
+    dt: float | int | Fraction,
+    t0: float | int | Fraction,
+    t_out: float | int | Fraction,
+    t_set: float | int | Fraction,
 ) -> float: ...
 @overload
 def rc1_heat_for_setpoint(
-    r: float | Measurement,
-    c: float | Measurement,
-    dt: float | Measurement,
-    t0: float | Measurement,
-    t_out: float | Measurement,
-    t_set: float | Measurement,
+    r: float | int | Fraction | Measurement,
+    c: float | int | Fraction | Measurement,
+    dt: float | int | Fraction | Measurement,
+    t0: float | int | Fraction | Measurement,
+    t_out: float | int | Fraction | Measurement,
+    t_set: float | int | Fraction | Measurement,
 ) -> Uncertain: ...
 @overload
 def rc1_heat_for_setpoint_f32(
@@ -477,15 +574,19 @@ def rc1_heat_for_setpoint_f32(
 ) -> Uncertain: ...
 @overload
 def sherman_grimsrud_flow(
-    ela: float, dt: float, wind: float, c_stack: float, c_wind: float
+    ela: float | int | Fraction,
+    dt: float | int | Fraction,
+    wind: float | int | Fraction,
+    c_stack: float | int | Fraction,
+    c_wind: float | int | Fraction,
 ) -> float: ...
 @overload
 def sherman_grimsrud_flow(
-    ela: float | Measurement,
-    dt: float | Measurement,
-    wind: float | Measurement,
-    c_stack: float | Measurement,
-    c_wind: float | Measurement,
+    ela: float | int | Fraction | Measurement,
+    dt: float | int | Fraction | Measurement,
+    wind: float | int | Fraction | Measurement,
+    c_stack: float | int | Fraction | Measurement,
+    c_wind: float | int | Fraction | Measurement,
 ) -> Uncertain: ...
 @overload
 def sherman_grimsrud_flow_f32(
@@ -501,17 +602,23 @@ def sherman_grimsrud_flow_f32(
 ) -> Uncertain: ...
 @overload
 def enhanced_flow(
-    c: float, n: float, dt: float, wind: float, c_stack: float, c_wind: float, shelter: float
+    c: float | int | Fraction,
+    n: float | int | Fraction,
+    dt: float | int | Fraction,
+    wind: float | int | Fraction,
+    c_stack: float | int | Fraction,
+    c_wind: float | int | Fraction,
+    shelter: float | int | Fraction,
 ) -> float: ...
 @overload
 def enhanced_flow(
-    c: float | Measurement,
-    n: float | Measurement,
-    dt: float | Measurement,
-    wind: float | Measurement,
-    c_stack: float | Measurement,
-    c_wind: float | Measurement,
-    shelter: float | Measurement,
+    c: float | int | Fraction | Measurement,
+    n: float | int | Fraction | Measurement,
+    dt: float | int | Fraction | Measurement,
+    wind: float | int | Fraction | Measurement,
+    c_stack: float | int | Fraction | Measurement,
+    c_wind: float | int | Fraction | Measurement,
+    shelter: float | int | Fraction | Measurement,
 ) -> Uncertain: ...
 @overload
 def enhanced_flow_f32(
@@ -528,9 +635,13 @@ def enhanced_flow_f32(
     shelter: float | Measurement,
 ) -> Uncertain: ...
 @overload
-def air_changes_per_hour(flow: float, volume: float) -> float: ...
+def air_changes_per_hour(
+    flow: float | int | Fraction, volume: float | int | Fraction
+) -> float | Fraction: ...
 @overload
-def air_changes_per_hour(flow: float | Measurement, volume: float | Measurement) -> Uncertain: ...
+def air_changes_per_hour(
+    flow: float | int | Fraction | Measurement, volume: float | int | Fraction | Measurement
+) -> Uncertain: ...
 @overload
 def air_changes_per_hour_f32(flow: float, volume: float) -> float: ...
 @overload
@@ -538,14 +649,20 @@ def air_changes_per_hour_f32(
     flow: float | Measurement, volume: float | Measurement
 ) -> Uncertain: ...
 @overload
-def stack_pressure(rho_out: float, g: float, height: float, t_in: float, t_out: float) -> float: ...
+def stack_pressure(
+    rho_out: float | int | Fraction,
+    g: float | int | Fraction,
+    height: float | int | Fraction,
+    t_in: float | int | Fraction,
+    t_out: float | int | Fraction,
+) -> float | Fraction: ...
 @overload
 def stack_pressure(
-    rho_out: float | Measurement,
-    g: float | Measurement,
-    height: float | Measurement,
-    t_in: float | Measurement,
-    t_out: float | Measurement,
+    rho_out: float | int | Fraction | Measurement,
+    g: float | int | Fraction | Measurement,
+    height: float | int | Fraction | Measurement,
+    t_in: float | int | Fraction | Measurement,
+    t_out: float | int | Fraction | Measurement,
 ) -> Uncertain: ...
 @overload
 def stack_pressure_f32(
@@ -560,10 +677,14 @@ def stack_pressure_f32(
     t_out: float | Measurement,
 ) -> Uncertain: ...
 @overload
-def wind_pressure(rho: float, cp: float, speed: float) -> float: ...
+def wind_pressure(
+    rho: float | int | Fraction, cp: float | int | Fraction, speed: float | int | Fraction
+) -> float | Fraction: ...
 @overload
 def wind_pressure(
-    rho: float | Measurement, cp: float | Measurement, speed: float | Measurement
+    rho: float | int | Fraction | Measurement,
+    cp: float | int | Fraction | Measurement,
+    speed: float | int | Fraction | Measurement,
 ) -> Uncertain: ...
 @overload
 def wind_pressure_f32(rho: float, cp: float, speed: float) -> float: ...
@@ -572,10 +693,14 @@ def wind_pressure_f32(
     rho: float | Measurement, cp: float | Measurement, speed: float | Measurement
 ) -> Uncertain: ...
 @overload
-def power_law_flow(c: float, n: float, dp: float) -> float: ...
+def power_law_flow(
+    c: float | int | Fraction, n: float | int | Fraction, dp: float | int | Fraction
+) -> float: ...
 @overload
 def power_law_flow(
-    c: float | Measurement, n: float | Measurement, dp: float | Measurement
+    c: float | int | Fraction | Measurement,
+    n: float | int | Fraction | Measurement,
+    dp: float | int | Fraction | Measurement,
 ) -> Uncertain: ...
 @overload
 def power_law_flow_f32(c: float, n: float, dp: float) -> float: ...
@@ -584,14 +709,20 @@ def power_law_flow_f32(
     c: float | Measurement, n: float | Measurement, dp: float | Measurement
 ) -> Uncertain: ...
 @overload
-def leakage_area(c: float, n: float, dp_ref: float, rho: float, cd: float) -> float: ...
+def leakage_area(
+    c: float | int | Fraction,
+    n: float | int | Fraction,
+    dp_ref: float | int | Fraction,
+    rho: float | int | Fraction,
+    cd: float | int | Fraction,
+) -> float: ...
 @overload
 def leakage_area(
-    c: float | Measurement,
-    n: float | Measurement,
-    dp_ref: float | Measurement,
-    rho: float | Measurement,
-    cd: float | Measurement,
+    c: float | int | Fraction | Measurement,
+    n: float | int | Fraction | Measurement,
+    dp_ref: float | int | Fraction | Measurement,
+    rho: float | int | Fraction | Measurement,
+    cd: float | int | Fraction | Measurement,
 ) -> Uncertain: ...
 @overload
 def leakage_area_f32(c: float, n: float, dp_ref: float, rho: float, cd: float) -> float: ...
@@ -604,13 +735,18 @@ def leakage_area_f32(
     cd: float | Measurement,
 ) -> Uncertain: ...
 @overload
-def superpose_flows(q_stack: float, q_wind: float, n: float, b: float) -> float: ...
+def superpose_flows(
+    q_stack: float | int | Fraction,
+    q_wind: float | int | Fraction,
+    n: float | int | Fraction,
+    b: float | int | Fraction,
+) -> float: ...
 @overload
 def superpose_flows(
-    q_stack: float | Measurement,
-    q_wind: float | Measurement,
-    n: float | Measurement,
-    b: float | Measurement,
+    q_stack: float | int | Fraction | Measurement,
+    q_wind: float | int | Fraction | Measurement,
+    n: float | int | Fraction | Measurement,
+    b: float | int | Fraction | Measurement,
 ) -> Uncertain: ...
 @overload
 def superpose_flows_f32(q_stack: float, q_wind: float, n: float, b: float) -> float: ...

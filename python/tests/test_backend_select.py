@@ -3,6 +3,8 @@
 import importlib
 import os
 import subprocess
+import struct
+import sysconfig
 import sys
 from pathlib import Path
 
@@ -22,7 +24,12 @@ def test_installed_wheel_uses_native_pyo3() -> None:
     _native_pyo3 = importlib.import_module("pyrmathenergybasic._native_pyo3")
 
     assert energy.BACKEND == "pyo3"
-    assert energy.hdd_mean is _native_pyo3.hdd_mean
+    site = Path(sysconfig.get_path("platlib")).resolve()
+    assert Path(_native_pyo3.__file__).resolve().is_relative_to(site)
+    args = (5.0, 15.0, 18.0)
+    assert struct.pack("d", energy.hdd_mean(*args)) == struct.pack(
+        "d", _native_pyo3.hdd_mean(*args)
+    )
     assert energy.TwoNode is _native_pyo3.TwoNode
     assert energy.EnergyBasicError is _native_pyo3.EnergyBasicError
 
