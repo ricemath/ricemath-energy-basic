@@ -6,6 +6,9 @@ A function is in scope when it takes real numbers (f64 or f32) and returns a num
 a small record of numbers. The plain calls do not change:
 `tests/plain_api_unchanged.rs` pins them.
 
+The table marks the plain functions covered by the C propagation bindings as `yes`.
+Rust-only forms with uncertainty are listed with an explicit binding exclusion reason.
+
 ## Functions
 
 | function | module | in scope | reason when not in scope |
