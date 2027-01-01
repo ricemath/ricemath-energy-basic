@@ -412,6 +412,11 @@ pub fn two_node_simulate<T: Float>(
     Ok(())
 }
 
+#[rustfmt::skip]
+#[path = "generated/rc2.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod mutant_tests {
     use super::diff_exp;

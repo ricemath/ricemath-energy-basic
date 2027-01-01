@@ -395,6 +395,11 @@ pub use uncertainty::{
     rc1_step_propagate, rc1_step_u, rc1_time_constant_propagate, rc1_time_constant_u,
 };
 
+#[rustfmt::skip]
+#[path = "generated/rc1.rs"]
+mod forms;
+pub use forms::*;
+
 #[cfg(test)]
 mod tests {
     use super::{rc1_heat_for_setpoint, rc1_steady, rc1_step, rc1_time_constant};

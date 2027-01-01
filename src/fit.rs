@@ -432,3 +432,8 @@ pub fn variable_base_fit<T: Float>(
         finite(r_squared, "overflow")?,
     ])
 }
+
+#[rustfmt::skip]
+#[path = "generated/fit.rs"]
+mod forms;
+pub use forms::*;

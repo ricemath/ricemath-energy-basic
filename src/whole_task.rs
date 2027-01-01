@@ -304,3 +304,8 @@ pub fn heating_energy_from_degree_days_u<T: Float>(
     let energy = degree_day_energy_u(ua, degree_days_year, efficiency)?;
     Ok((scale(heat), scale(energy)))
 }
+
+#[rustfmt::skip]
+#[path = "generated/whole_task.rs"]
+mod forms;
+pub use forms::*;

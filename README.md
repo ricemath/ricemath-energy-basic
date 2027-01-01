@@ -1492,11 +1492,19 @@ Handbook coefficients, shelter factors and discharge coefficients are caller inp
 
 ## Number types
 
-The sealed `Float` trait supports `f32` and `f64`. Choose the type with a suffix such as `5.0_f32`
-or `5.0_f64`; every argument in a call uses that type. There are no unit types or automatic conversions.
-For stack pressure, temperatures must be absolute (e.g. K).
-Disable default features with `ricemath-energy-basic = { version = "0.1.2", default-features = false }`
-for `no_std`. The library allocates nothing and uses `libm` for transcendental math.
+Each plain function `name` takes `f64`; `name_f32` takes `f32` and rounds once. The `name_u`
+form takes measured numbers, and `name_ratio` takes integers and exact ratios. For example,
+`balance_point(21.0, 600.0, 200.0)` returns `18.0`, and
+`balance_point_f32(21.0_f32, 600.0_f32, 200.0_f32)` returns `18.0_f32`.
+`sherman_grimsrud_flow_u` with exact measured inputs `100, 16, 3, 1, 1` has nominal output
+`500.0` and standard deviation `0.0`. `balance_point_ratio(21_i64, 600_i64, 200_i64)` returns
+the exact ratio `18/1`; a ratio result is exact when its function has exact arithmetic and the
+calculation fits the fraction representation. An integer that `f64` cannot hold exactly, such as
+`9_007_199_254_740_993_i64`, is an error. The complete list is in `docs/number-forms.tsv`.
+
+For stack pressure, temperatures must be absolute (e.g. K). Disable default features with
+`ricemath-energy-basic = { version = "0.1.2", default-features = false }` for `no_std`. The
+library allocates nothing and uses `libm` for transcendental math.
 
 ## Accuracy
 

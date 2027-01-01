@@ -203,3 +203,8 @@ pub use uncertainty::{
     balance_point_propagate, balance_point_u, degree_day_energy_propagate, degree_day_energy_u,
     ua_from_energy_propagate, ua_from_energy_u,
 };
+
+#[rustfmt::skip]
+#[path = "generated/balance.rs"]
+mod forms;
+pub use forms::*;

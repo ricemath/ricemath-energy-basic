@@ -595,6 +595,8 @@ def files_of(module: str) -> dict[Path, str]:
     if forms and link not in current:
         before, mark, after = current.partition("#[cfg(test)]")
         current = before.rstrip() + "\n\n" + link + (f"\n{mark}{after}" if mark else "")
+    elif not forms and link in current:
+        current = current.replace("\n\n" + link, "\n")
     here = source.parent / f"generated/{source.name}"
     return {LISTS / f"{module}.tsv": text, here: forms, source: current}
 
@@ -634,9 +636,8 @@ def check(*, complete: bool) -> None:
                 bad += [f"{name}: {c[0]}: replace the `?`" for c in cells]
     lines = JOINED.read_text(encoding="utf-8").splitlines() if JOINED.is_file() else []
     names = {line.split("\t")[0] for line in lines[1:]}
-    if (complete or lines) and lines != joined(
-        [m for m in listed if complete or m in names]
-    ).splitlines():
+    ordered = [m for m in modules() if m in listed and (complete or m in names)]
+    if (complete or lines) and lines != joined(ordered).splitlines():
         bad.append("docs/number-forms.tsv: is old; run tools/gen_number_forms.py --join")
     if bad:
         sys.exit("\n".join(bad))

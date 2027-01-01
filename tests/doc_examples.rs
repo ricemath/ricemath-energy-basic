@@ -19,6 +19,17 @@ fn readme_has_ordered_sections_and_complete_root_function_index() {
         remaining = remaining.split_once(heading).expect("ordered section").1;
     }
     let root = include_str!("../src/lib.rs");
+    // Number forms inherit their plain function's README entry.
+    let generated: String =
+        std::fs::read_dir(std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("src/generated"))
+            .into_iter()
+            .flatten()
+            .filter_map(|entry| std::fs::read_to_string(entry.ok()?.path()).ok())
+            .collect();
+    let generated_names: std::collections::BTreeSet<_> = generated
+        .lines()
+        .filter_map(|line| line.strip_prefix("pub fn ")?.split_once('(').map(|p| p.0))
+        .collect();
     for export in root.split("pub use ").skip(1) {
         let export = export.split_once(';').expect("terminated export").0;
         let Some((module, names)) = export.split_once("::{") else {
@@ -31,7 +42,7 @@ fn readme_has_ordered_sections_and_complete_root_function_index() {
             .trim_end_matches('}')
             .split(',')
             .map(str::trim)
-            .filter(|name| !name.is_empty())
+            .filter(|name| !name.is_empty() && !generated_names.contains(name))
         {
             assert!(
                 readme.contains(&format!("\n- [`{name}`](#{name}): returns ")),

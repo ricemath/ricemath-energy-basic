@@ -71,7 +71,13 @@ def public_functions(root: Path) -> list[str]:
     names: set[str] = set()
     for group in re.findall(r"^pub use \w+::\{?([^;]*?)\}?;", text, MULTI):
         names |= {n.strip() for n in group.split(",") if re.fullmatch(r"[a-z]\w*", n.strip())}
-    return sorted(names)
+    # Generated number forms share the page of their plain function.
+    generated = {
+        name
+        for path in (root / "src/generated").glob("*.rs")
+        for name in re.findall(r"^pub fn (\w+)\(", path.read_text(encoding="utf-8"), MULTI)
+    }
+    return sorted(names - generated)
 
 
 def documented_names(root: Path) -> list[str]:
@@ -221,6 +227,18 @@ def self_test() -> int:
     }
     strict_ok = ok.replace("beta_fn", "beta_fn, gamma_fn")
     bad = 0
+    with tempfile.TemporaryDirectory() as tmp:
+        root = Path(tmp)
+        (root / "src/generated").mkdir(parents=True)
+        (root / "src/lib.rs").write_text(
+            "pub use m::{alpha_fn, alpha_fn_ratio, alpha_fn_f32, beta_fn_ratio};\n", "utf-8"
+        )
+        (root / "src/generated/sample.rs").write_text(
+            "pub fn alpha_fn_ratio() {}\npub fn alpha_fn_f32() {}\n", "utf-8"
+        )
+        passed = public_functions(root) == ["alpha_fn", "beta_fn_ratio"]
+        print(("ok   " if passed else "FAIL ") + "only generated forms inherit pages")
+        bad += not passed
     strict = {
         "strict page leaves out a function that is not exported": (ok, "gamma_fn"),
         "strict page lists every function": (strict_ok, ""),

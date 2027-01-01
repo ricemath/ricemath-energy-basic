@@ -365,3 +365,8 @@ pub fn iso13790_gain_split<T: Float>(
 
 mod uncertainty;
 pub use uncertainty::{iso13790_gain_split_propagate, iso13790_gain_split_u};
+
+#[rustfmt::skip]
+#[path = "generated/iso13790.rs"]
+mod forms;
+pub use forms::*;
