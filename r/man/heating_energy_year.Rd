@@ -24,5 +24,7 @@ Result: A record with \code{base_temperature}, \code{degree_days}, \code{degree_
 
 It fails when: An input is not finite or outside its range. The error names the argument; for the arrays it names the month number. Common mistakes: efficiency 90 for 0.9, and \code{ua} in kW/K.
 
+Example: The [whole-year example](https://github.com/ricemath/ricemath-energy-basic/blob/main/tests/whole_task.rs) calls \code{heating_energy_year(&MEAN, &SIGMA, false, 20.0, 500.0, 200.0, 0.9)} for a house with a boiler. It returns monthly and yearly energy in kWh; the test checks each result against the generated reference.
+
 Sources: derived (no outside source is named). Method: \code{docs/methods/whole_task.md#heating_energy_year}.
 }

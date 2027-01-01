@@ -20,5 +20,7 @@ Result: \code{(heat_kwh, energy_kwh)}.
 
 It fails when: An input is not finite or outside its range, or the result is not finite.
 
+Example: For 2000 K d, 200 W/K and an efficiency of 0.8 the result is 9600 kWh of heat and 12000 kWh of energy. \code{heating_energy_from_degree_days_u} takes a measured value for each input.
+
 Sources: derived (no outside source is named). Method: \code{docs/methods/whole_task.md#heating_energy_from_degree_days}.
 }
