@@ -1156,7 +1156,7 @@ The tests of the repository run the native Rust results through the module, in b
 
 Newest first. Only what a user of JavaScript and TypeScript can see.
 
-- **Unreleased:** no change to this package.
+- **Unreleased:** generated `F32` and `Ratio` forms, with signed 64-bit bigint inputs and exact ratio results where supported.
 - New: the library as a WebAssembly module with a JavaScript wrapper. The results have the same bits as the Rust library.
 
 The full list is in the [CHANGELOG](https://github.com/ricemath/ricemath-energy-basic/blob/main/CHANGELOG.md).
