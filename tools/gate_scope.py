@@ -25,7 +25,7 @@ LANGUAGES = {
     "xll": (r"XLL|Excel XLL", ("excel-xll/", "xll/"), ("excel-xll", "excel_xll", "xll")),
     "sheets": (r"Google Sheets", ("sheets/",), ("sheets",)),
     "libreoffice": (r"LibreOffice", ("libreoffice/",), ("libreoffice",)),
-    "python": (r"Python", ("python/",), ("python",)),
+    "python": (r"Python|Notebook", ("python/", "notebooks/"), ("python", "notebook")),
     "go": (r"Go", ("go/",), ("go",)),
     "ada": (r"Ada", ("ada/",), ("ada",)),
     "r": (r"R|R package", ("r/",), ("r",)),
@@ -63,8 +63,23 @@ SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
 
 
+def support_owner(name: str) -> str | None:
+    """Return the language named by a gate part, a gap list or a lint configuration."""
+    leaf = name.rsplit("/", 1)[-1]
+    aliases = {"golangci.yml": "go", "tsconfig.lint.json": "wasm"}
+    if leaf in aliases and name.startswith("tools/lint/"):
+        return aliases[leaf]
+    candidates = [
+        (len(stem), lang)
+        for lang, (_, _, stems) in LANGUAGES.items()
+        for stem in stems
+        if re.search(rf"(?:^|[._-]){re.escape(stem)}(?:[._-]|$)", leaf)
+    ]
+    return max(candidates)[1] if candidates else None
+
+
 def owner(name: str) -> str | None:
-    """Return the language of a changed file, "" for a neutral file and None for each other file."""
+    """Return the language of a changed file, "" for a neutral file and None otherwise."""
     if name.startswith("tests/"):
         return "rust"
     for lang, (_, folders, stems) in LANGUAGES.items():
@@ -75,18 +90,7 @@ def owner(name: str) -> str | None:
             if re.fullmatch(own, name):
                 return lang
     if name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
-        leaf = name.rsplit("/", 1)[-1]
-        aliases = {"golangci.yml": "go", "tsconfig.lint.json": "wasm"}
-        if leaf in aliases and name.startswith("tools/lint/"):
-            return aliases[leaf]
-        for lang, (_, _, stems) in LANGUAGES.items():
-            for stem in sorted(stems, key=len, reverse=True):
-                if re.search(rf"(?:^|[._-]){re.escape(stem)}(?:[._-]|$)", leaf):
-                    # Prefer excel-xll to the shorter excel stem.
-                    if lang == "excel" and "excel-xll" in leaf:
-                        continue
-                    return lang
-        return None
+        return support_owner(name)
     if name.startswith(NEUTRAL) or name.startswith("docs/"):
         return ""
     return None
@@ -105,6 +109,8 @@ def kept(changed: list[str]) -> set[str] | None:
 
 def language(title: str) -> str | None:
     """Return the language of a step title; a title that names two languages belongs to none."""
+    if title in {"Python: package name prefix is pyrmath", "Python lint v1"}:
+        return None
     found = [
         k for k, (words, _, _) in LANGUAGES.items() if re.match(rf"(?:{words})(?![\w+#])", title)
     ]
@@ -172,10 +178,23 @@ def folders(body: str) -> set[str]:
 
 def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
     """Return the gate without the steps that are not needed, and the titles of these steps."""
+    # Expand task parts only in the review copy, preserving their subshell boundary.
+    loop = re.compile(r"^for part in tools/gate\.d/.*?^done$", re.MULTILINE | re.DOTALL)
+    if loop.search(text):
+        bodies = []
+        for part in sorted((ROOT / "tools/gate.d").glob("[0-9][0-9]-*.sh")):
+            lang = owner(part.relative_to(ROOT).as_posix())
+            if lang is None or lang in langs:
+                body, _ = shorten(part.read_text(), langs)
+                bodies.append(f"(\n{body}\n)\n")
+        # Insert after section selection so each part remains one subshell.
+        text = loop.sub("GATE_SCOPE_PARTS", text)
+    else:
+        bodies = []
     parts = sections(text)
     out = {
         i
-        for i, (title, _) in enumerate(parts[:-1])
+        for i, (title, _) in enumerate(parts)
         if title
         and (language(title) not in {None, *langs} or ("rust" not in langs and CORE.match(title)))
     }
@@ -191,8 +210,14 @@ def shorten(text: str, langs: set[str]) -> tuple[str, list[str]]:
         if i in out and (shared or any(uses(later, name) for name in names(body))):
             out.remove(i)
     short = "".join(body for i, (_, body) in enumerate(parts) if i not in out)
+    short = short.replace("GATE_SCOPE_PARTS", "".join(bodies))
     # The repository lint regression check stays; lint only the selected bindings.
-    lint = " ".join(sorted("excel-xll" if lang == "xll" else lang for lang in langs - {"rust", "python", "sheets", "libreoffice"}))
+    lint = " ".join(
+        sorted(
+            "excel-xll" if lang == "xll" else lang
+            for lang in langs - {"rust", "python", "sheets", "libreoffice"}
+        )
+    )
     short = short.replace("sh tools/lint.sh --all", f"sh tools/lint.sh {lint}" if lint else ":")
     return short.replace("GATE GREEN", "GATE GREEN (SCOPED)"), [
         parts[i][0] for i in sorted(out) if parts[i][0]
