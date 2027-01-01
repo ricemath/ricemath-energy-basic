@@ -75,10 +75,10 @@ fn runs_whole_package(workflow: &str, job: &str) -> bool {
 // True when some job names the test target with --test.
 fn named_by_test_flag(workflow: &str, job: &str, stem: &str) -> bool {
     job_text(workflow, job).lines().any(|line| {
-            let words: Vec<&str> = line.split_whitespace().collect();
-            words
-                .windows(2)
-                .any(|pair| pair[0] == "--test" && pair[1] == stem)
+        let words: Vec<&str> = line.split_whitespace().collect();
+        words
+            .windows(2)
+            .any(|pair| pair[0] == "--test" && pair[1] == stem)
     })
 }
 
@@ -112,9 +112,12 @@ fn capi_test_files() -> Vec<String> {
 
 #[test]
 fn every_capi_test_file_runs_in_a_job_or_is_an_exception() {
-    let workflow_path = Path::new(env!("CARGO_MANIFEST_DIR")).join(".github/workflows/release-ci.yml");
+    let workflow_path =
+        Path::new(env!("CARGO_MANIFEST_DIR")).join(".github/workflows/release-ci.yml");
     if !workflow_path.exists() {
-        eprintln!("release-ci workflow absent in unpacked package; skipping repository workflow check");
+        eprintln!(
+            "release-ci workflow absent in unpacked package; skipping repository workflow check"
+        );
         return;
     }
     let files = capi_test_files();
@@ -122,7 +125,10 @@ fn every_capi_test_file_runs_in_a_job_or_is_an_exception() {
     let workflow = read(".github/workflows/release-ci.yml");
     for job in JOBS {
         let missing = uncovered(&workflow, job, &files);
-        assert!(missing.is_empty(), "job {job} does not run or exempt: {missing:?}");
+        assert!(
+            missing.is_empty(),
+            "job {job} does not run or exempt: {missing:?}"
+        );
     }
 }
 
@@ -130,7 +136,10 @@ fn every_capi_test_file_runs_in_a_job_or_is_an_exception() {
 fn a_new_test_file_in_neither_place_is_a_fault() {
     let workflow = "name: t\n\njobs:\n  native:\n    steps:\n      - run: cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\" --test replay\n  musl:\n    steps:\n      - run: echo\n";
     let files = vec!["replay.rs".to_string(), "new_file.rs".to_string()];
-    assert_eq!(uncovered(workflow, "native", &files), vec!["new_file.rs".to_string()]);
+    assert_eq!(
+        uncovered(workflow, "native", &files),
+        vec!["new_file.rs".to_string()]
+    );
 }
 
 #[test]
@@ -139,7 +148,10 @@ fn an_exception_needs_a_reason() {
         "# capi-test-exceptions:\n#   a.rs: needs the repository files\n#   b.rs:\nname: t\n";
     assert_eq!(exceptions(workflow), vec!["a.rs".to_string()]);
     let files = vec!["a.rs".to_string(), "b.rs".to_string()];
-    assert_eq!(uncovered(workflow, "native", &files), vec!["b.rs".to_string()]);
+    assert_eq!(
+        uncovered(workflow, "native", &files),
+        vec!["b.rs".to_string()]
+    );
 }
 
 #[test]
