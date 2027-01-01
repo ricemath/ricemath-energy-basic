@@ -52,10 +52,6 @@ NEEDS = {
 CORE = re.compile(
     r"(cargo (test|clippy|doc)|SIMD|no_std|ARM64|Microcontroller|(crate|crates\.io) package)\b"
 )
-# Steps that need the packages of all languages together.
-TOGETHER = re.compile(
-    r"\b(every|each|all) (language )?bindings?\b|uncertainty guide: every example"
-)
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "AGENTS.md", "README.md")
 STEP = re.compile(r'^step "([^"]*)"')
 PATH = re.compile(r"^(export )?PATH=", re.MULTILINE)
@@ -293,12 +289,42 @@ def self_test() -> int:
         got = {title for title, _ in sections(short) if title}
         if got != expected:
             errors.append(f"{files}: wrong steps: {got}, wanted {expected}")
-    for lang in LANGUAGES:
-        short, left_out = shorten(text, {lang})
+    for lang, (_, paths, stems) in LANGUAGES.items():
+        for path in (
+            f"{paths[0]}example",
+            f"tools/gate.d/42-{stems[0]}.sh",
+            f"tools/language_gaps/{stems[0]}.txt",
+            f"tools/lint/{stems[0]}.toml",
+        ):
+            if owner(path) != lang:
+                errors.append(f"{path}: wrong owner, wanted {lang}")
+    for lang in [*LANGUAGES, "rust", ""]:
+        selected = kept([f"{LANGUAGES[lang][1][0]}example"]) if lang in LANGUAGES else {lang} - {""}
+        if selected is None:
+            errors.append(f"{lang}: unexpectedly selects the whole gate")
+            continue
+        short, left_out = shorten(text, selected)
         if not valid(short):
             errors.append(f"{lang}: the shell cannot read the shorter gate")
-        if any(language(title) == lang for title in left_out):
-            errors.append(f"{lang}: its own step is left out")
+        if any(language(title) in selected for title in left_out):
+            errors.append(f"{lang}: its own step or prerequisite is left out")
+        for line in short.splitlines():
+            match = STEP.match(line)
+            if match and language(match[1]) not in {None, *selected}:
+                errors.append(f"{lang}: unrelated language step remains: {match[1]}")
+        for title in (
+            "user pages: plain words, Languages line, footer (standard-library check)",
+            "Python: package name prefix is pyrmath",
+            "Python lint v1",
+            "Language parity: the tool tests itself, then checks the languages and the C library",
+            "Language lint: selection and failure regression tests",
+        ):
+            if f'step "{title}"' not in short:
+                errors.append(f"{lang}: repository check is left out: {title}")
+        if lang not in {"wasm", "excel", "sheets"} and "node wasm/tests/number-forms.mjs" in short:
+            errors.append(f"{lang}: unrelated wasm gate part remains")
+        if "sh tools/lint.sh --all" in short:
+            errors.append(f"{lang}: unrelated language linters remain")
         if "GATE GREEN (SCOPED)" not in short:
             errors.append(f"{lang}: it does not print GATE GREEN (SCOPED)")
     print("\n".join(errors) or "gate_scope self-test: ok")

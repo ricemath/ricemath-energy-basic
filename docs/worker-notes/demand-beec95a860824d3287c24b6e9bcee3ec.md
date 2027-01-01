@@ -3,3 +3,4 @@ Keep the merge gate unchanged; change only review selection if needed.
 Run the scope self-test, Rust regression tests, and relevant lint checks.
 Verified checkout path; CodeGraph index is empty, so inspect the named files directly.
 Added regression cases first; they fail on neutral docs, tests, language support files, and excess Excel dependencies. Implemented ownership and Rust-only selection; checking the generated review script next.
+Found two indirect leaks: the notebook step pulled Python fixture tests into every review, and the gate-part loop always ran wasm checks and all language linters. The review copy now selects gate parts, scopes lint, and retains repository-wide checks.
