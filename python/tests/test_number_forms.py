@@ -1,10 +1,15 @@
 """The public name selects the catalog's number form from its real arguments."""
 
+import csv
+import struct
 from fractions import Fraction
+from pathlib import Path
 
 import pytest
 
 import pyrmathenergybasic as energy
+from pyrmathenergybasic import _forms_generated, _scalar
+from pyrmathenergybasic._forms_generated import FORMS
 
 
 def test_exact_integer_and_fraction() -> None:
@@ -23,11 +28,6 @@ def test_large_rounded_integer() -> None:
 
 def test_catalog_coverage() -> None:
     """Given the catalog, every bound scalar form has metadata or a documented reason."""
-    import csv
-    from pathlib import Path
-
-    from pyrmathenergybasic import _forms_generated, _scalar
-
     root = Path(__file__).resolve().parents[2]
     with (root / "docs/number-forms.tsv").open() as stream:
         rows = {r["function"]: r for r in csv.DictReader(stream, delimiter="\t")}
@@ -46,14 +46,9 @@ def test_catalog_coverage() -> None:
     assert not any(n.endswith(("_ratio", "_i64")) for n in energy.__all__)
 
 
-from pyrmathenergybasic._forms_generated import FORMS
-
-
 @pytest.mark.parametrize("name", sorted(FORMS))
 def test_catalog_examples(name: str) -> None:
     """Given each catalog example, its plain, integer, fraction and f32 forms agree."""
-    import struct
-
     _, kind, texts = FORMS[name]
     exact = tuple(Fraction(t) for t in texts)
     floats = tuple(map(float, exact))
@@ -88,17 +83,17 @@ def test_rounded_large_integer_and_mixed_float(name: str) -> None:
     values = [Fraction(t) for t in FORMS[name][2]]
     values[0] = 2**53 + 1
     if FORMS[name][1] != "exact":
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match="cannot be represented"):
             getattr(energy, name)(*values)
     values[-1] = float(values[-1])
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match="cannot be represented"):
         getattr(energy, name)(*values)
 
 
 def test_edges_and_keyword_calls() -> None:
     """Given invalid numeric inputs or keywords, dispatch retains input checks."""
     with pytest.raises(TypeError):
-        energy.balance_point(True, 600, 200)
+        energy.balance_point(t_set=True, gains=600, ua=200)
     with pytest.raises(ZeroDivisionError):
         energy.balance_point(Fraction(1, 0), 600, 200)
     assert energy.balance_point(2**53 + 1, 0, 1) == Fraction(2**53 + 1)

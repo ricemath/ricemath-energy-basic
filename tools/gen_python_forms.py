@@ -68,9 +68,9 @@ def typed_stub() -> str:
             continue
         start, end = node.lineno - 1, node.end_lineno
         segment = "".join(lines[start:end])
-        segment = re.sub(r": float(?=[,\n)])", ": float | int | Fraction", segment)
+        segment = re.sub(r": float(?=[,\n)])", ": float | Fraction", segment)
         segment = segment.replace(
-            "float | Measurement", "float | int | Fraction | Measurement"
+            "float | Measurement", "float | Fraction | Measurement"
         )
         if metadata[node.name][1] == "exact":
             segment = segment.replace(") -> float:", ") -> float | Fraction:")
