@@ -366,6 +366,10 @@ pub fn iso13790_gain_split<T: Float>(
 mod uncertainty;
 pub use uncertainty::{iso13790_gain_split_propagate, iso13790_gain_split_u};
 
+pub use crate::hand_forms::{
+    FiveRoneCStateU, iso13790_5r1c_demand_cn_u, iso13790_5r1c_step_cn_u, iso13790_5r1c_step_exact_u,
+};
+
 #[rustfmt::skip]
 #[path = "generated/iso13790.rs"]
 mod forms;
