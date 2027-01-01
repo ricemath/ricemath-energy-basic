@@ -12,7 +12,7 @@
     __declspec(dllexport) XLOPER12 *xll_##fn(const XLOPER12 *means, const XLOPER12 *sigmas, double leap, double set, double gains, double ua, double efficiency); \
     XLOPER12 *xll_##fn(const XLOPER12 *means, const XLOPER12 *sigmas, double leap, double set, double gains, double ua, double efficiency) { \
         Slice m = {0}; Slice s = {0}; rm_energybasic_heating_year out = {0}; \
-        int32_t status = UNDER_INVALID; double values[30] = {0}; \
+        int32_t status = UNDER_INVALID; double values[29] = {0}; \
         if ((leap == 0 || leap == 1) && slice(means, &m) && slice(sigmas, &s)) { \
             status = rm_energybasic_##fn(m.data, m.length, s.data, s.length, (int32_t)leap, set, gains, ua, efficiency, &out, NULL); \
         } \

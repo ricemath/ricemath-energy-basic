@@ -17,7 +17,8 @@ static void heating_close(double actual, double expected, const char *field) {
     if (scale < 1) { scale = 1; }
     check(difference >= -1e-12 * scale && difference <= 1e-12 * scale, field);
 }
-static void heating_replay(double values[3][29]) {
+static void heating_replay(const double *boiler, const double *pump, const double *dd) {
+    const double *const values[] = {boiler, pump, dd};
     FILE *file = fopen("tests/data/whole_task.tsv", "r");
     check(file != NULL, "whole-task reference file"); if (file == NULL) { return; }
     char line[1024]; unsigned count = 0;
@@ -73,6 +74,6 @@ static void heating_check(HMODULE dll) {
     check(equals(version(), rm_energybasic_version()), "version text equals C library");
     double values[3][29] = {{0}};
     heating_values(year, dd, values);
-    heating_replay(values);
+    heating_replay(values[0], values[1], values[2]);
     heating_invalid(year, dd);
 }
