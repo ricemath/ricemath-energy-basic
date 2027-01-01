@@ -3,3 +3,4 @@ Inspect repository rules and retained cross-language coverage findings before ed
 Fix remaining coverage/documentation gaps and run focused tests and relevant lint steps.
 The factory will run the full gate; this session must not invoke it.
 The retained PHP page check requires each excluded C name on the page; its generator omitted the exclusion list. Added generated names and reasons without changing wrappers.
+Generated the PHP page from its named exclusions. Number-form generator checks and Ruff pass; Rust replay and coverage checks are running. mw-test treats PHP paths as Cargo filters, so PHP tests must run directly.
