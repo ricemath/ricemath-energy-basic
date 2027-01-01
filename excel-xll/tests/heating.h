@@ -1,4 +1,39 @@
 /* Replay every plain whole-task field without copying reference values. */
+static size_t heating_field(const char *fn, const char *case_name, const char *field, size_t *c) {
+    *c = strcmp(fn, "heating_energy_from_degree_days") == 0 ? 2 :
+            (strcmp(case_name, "house_boiler") == 0 ? 0 : 1);
+    unsigned month = 0; size_t index = 0;
+        if (*c == 2) { index = strcmp(field, "heat_kwh") == 0 ? 0 : 1; }
+        else if (strcmp(field, "degree_days_year") == 0) { index = 13; }
+        else if (strcmp(field, "energy_kwh_year") == 0) { index = 26; }
+        else if (strcmp(field, "heat_kwh_year") == 0) { index = 27; }
+        else if (strcmp(field, "mean_power_w") == 0) { index = 28; }
+        else if (sscanf(field, "energy_kwh_months_%u", &month) == 1) { index = 13 + month; }
+        else if (sscanf(field, "degree_days_%u", &month) == 1) { index = month; }
+        check(index < 29, "heating field index");
+    return index;
+}
+static void heating_close(double actual, double expected, const char *field) {
+    double difference = actual - expected;
+    double scale = expected < 0 ? -expected : expected;
+    if (scale < 1) { scale = 1; }
+    check(difference >= -1e-12 * scale && difference <= 1e-12 * scale, field);
+}
+static void heating_replay(const double values[3][29]) {
+    FILE *file = fopen("tests/data/whole_task.tsv", "r");
+    check(file != NULL, "whole-task reference file"); if (file == NULL) { return; }
+    char line[1024]; unsigned count = 0;
+    while (fgets(line, sizeof line, file) != NULL) {
+        if (line[0] == '#') { continue; }
+        char fn[80], case_name[80], field[80]; double expected = 0;
+        if (sscanf(line, "%79s %79s %79s %lf", fn, case_name, field, &expected) != 4) { check(0, "heating reference row"); break; }
+        if (strcmp(fn, "heating_energy_from_degree_days_u") == 0) { continue; }
+        size_t c = 0; size_t index = heating_field(fn, case_name, field, &c);
+        if (index >= 29) { break; }
+        heating_close(values[c][index], expected, field); ++count;
+    }
+    (void)fclose(file); check(count == 60, "all 60 heating reference fields");
+}
 static void heating_check(HMODULE dll) {
     typedef XLOPER12 *(*Year)(const XLOPER12 *, const XLOPER12 *, double, double, double, double, double);
     typedef XLOPER12 *(*Version)(void);
@@ -27,31 +62,7 @@ static void heating_check(HMODULE dll) {
         if (out == NULL || out->xltype != xltypeMulti) { return; }
         for (size_t i = 0; i < count; ++i) { values[c][i] = out->val.array.lparray[i].val.num; }
     }
-    FILE *file = fopen("tests/data/whole_task.tsv", "r");
-    check(file != NULL, "whole-task reference file"); if (file == NULL) { return; }
-    char line[1024]; unsigned count = 0;
-    while (fgets(line, sizeof line, file) != NULL) {
-        if (line[0] == '#') { continue; }
-        char fn[80], case_name[80], field[80]; double expected = 0;
-        if (sscanf(line, "%79s %79s %79s %lf", fn, case_name, field, &expected) != 4) { check(0, "heating reference row"); break; }
-        if (strcmp(fn, "heating_energy_from_degree_days_u") == 0) { continue; }
-        size_t c = strcmp(fn, "heating_energy_from_degree_days") == 0 ? 2 :
-            (strcmp(case_name, "house_boiler") == 0 ? 0 : 1);
-        unsigned month = 0; size_t index = 0;
-        if (c == 2) { index = strcmp(field, "heat_kwh") == 0 ? 0 : 1; }
-        else if (strcmp(field, "degree_days_year") == 0) { index = 13; }
-        else if (strcmp(field, "energy_kwh_year") == 0) { index = 26; }
-        else if (strcmp(field, "heat_kwh_year") == 0) { index = 27; }
-        else if (strcmp(field, "mean_power_w") == 0) { index = 28; }
-        else if (sscanf(field, "energy_kwh_months_%u", &month) == 1) { index = 13 + month; }
-        else if (sscanf(field, "degree_days_%u", &month) == 1) { index = month; }
-        check(index < 29, "heating field index");
-        if (index >= 29) { break; }
-        double difference = values[c][index] - expected;
-        double scale = expected < 0 ? -expected : expected; if (scale < 1) { scale = 1; }
-        check(difference >= -1e-12 * scale && difference <= 1e-12 * scale, field); ++count;
-    }
-    (void)fclose(file); check(count == 60, "all 60 heating reference fields");
+    heating_replay(values);
     const XLOPER12 *bad = dd(-1, 200, 1); check(bad->xltype == xltypeErr && bad->val.err == xlerrNum, "negative degree days");
     bad = year(range(0, means, 11, 1), range(1, sigmas, 12, 1), 0, 20, 0, 200, 1);
     check(bad->xltype == xltypeErr && bad->val.err == xlerrNum, "short monthly range");
