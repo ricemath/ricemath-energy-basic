@@ -1884,7 +1884,7 @@ fn each_form_of_the_list_is_here_or_the_page_says_why_not() {
     let read = |path: &str| std::fs::read_to_string(root.join(path)).unwrap();
     let header = read("capi/include/ricemath_energybasic.h");
     let page = read("docs/c-api.md");
-    let section = page.split("## Number types").nth(1).expect("the page has no Number types section");
+    let section = page.split("## Number types").nth(1).expect("no Number types section");
     let section = section.split("\n## ").next().unwrap();
     let mut missing = Vec::new();
     for line in read("docs/number-forms.tsv").lines().skip(1) {

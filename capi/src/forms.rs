@@ -43,7 +43,7 @@ pub unsafe extern "C" fn rm_energybasic_hdd_mean_ratio(t_min: RmRatio, t_max: Rm
     finish(guard(&["t_min", "t_max", "base", "out"], || {
         not_null(out, "out")?;
         let value = daily::hdd_mean_ratio(t_min.pair(), t_max.pair(), base.pair())?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -60,7 +60,7 @@ pub unsafe extern "C" fn rm_energybasic_hdd_mean_i64(t_min: i64, t_max: i64, bas
     finish(guard(&["t_min", "t_max", "base", "out"], || {
         not_null(out, "out")?;
         let value = daily::hdd_mean_ratio(t_min, t_max, base)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -77,7 +77,7 @@ pub unsafe extern "C" fn rm_energybasic_cdd_mean_ratio(t_min: RmRatio, t_max: Rm
     finish(guard(&["t_min", "t_max", "base", "out"], || {
         not_null(out, "out")?;
         let value = daily::cdd_mean_ratio(t_min.pair(), t_max.pair(), base.pair())?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -94,7 +94,7 @@ pub unsafe extern "C" fn rm_energybasic_cdd_mean_i64(t_min: i64, t_max: i64, bas
     finish(guard(&["t_min", "t_max", "base", "out"], || {
         not_null(out, "out")?;
         let value = daily::cdd_mean_ratio(t_min, t_max, base)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -111,7 +111,7 @@ pub unsafe extern "C" fn rm_energybasic_hdd_met_office_ratio(t_min: RmRatio, t_m
     finish(guard(&["t_min", "t_max", "base", "out"], || {
         not_null(out, "out")?;
         let value = daily::hdd_met_office_ratio(t_min.pair(), t_max.pair(), base.pair())?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -128,7 +128,7 @@ pub unsafe extern "C" fn rm_energybasic_hdd_met_office_i64(t_min: i64, t_max: i6
     finish(guard(&["t_min", "t_max", "base", "out"], || {
         not_null(out, "out")?;
         let value = daily::hdd_met_office_ratio(t_min, t_max, base)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -145,7 +145,7 @@ pub unsafe extern "C" fn rm_energybasic_cdd_met_office_ratio(t_min: RmRatio, t_m
     finish(guard(&["t_min", "t_max", "base", "out"], || {
         not_null(out, "out")?;
         let value = daily::cdd_met_office_ratio(t_min.pair(), t_max.pair(), base.pair())?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -162,7 +162,7 @@ pub unsafe extern "C" fn rm_energybasic_cdd_met_office_i64(t_min: i64, t_max: i6
     finish(guard(&["t_min", "t_max", "base", "out"], || {
         not_null(out, "out")?;
         let value = daily::cdd_met_office_ratio(t_min, t_max, base)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -179,7 +179,7 @@ pub unsafe extern "C" fn rm_energybasic_hdd_single_sine_ratio(t_min: RmRatio, t_
     finish(guard(&["t_min", "t_max", "base", "out"], || {
         not_null(out, "out")?;
         let value = sine::hdd_single_sine_ratio(t_min.pair(), t_max.pair(), base.pair())?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -196,7 +196,7 @@ pub unsafe extern "C" fn rm_energybasic_hdd_single_sine_i64(t_min: i64, t_max: i
     finish(guard(&["t_min", "t_max", "base", "out"], || {
         not_null(out, "out")?;
         let value = sine::hdd_single_sine_ratio(t_min, t_max, base)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -213,7 +213,7 @@ pub unsafe extern "C" fn rm_energybasic_cdd_single_sine_ratio(t_min: RmRatio, t_
     finish(guard(&["t_min", "t_max", "base", "out"], || {
         not_null(out, "out")?;
         let value = sine::cdd_single_sine_ratio(t_min.pair(), t_max.pair(), base.pair())?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -230,7 +230,7 @@ pub unsafe extern "C" fn rm_energybasic_cdd_single_sine_i64(t_min: i64, t_max: i
     finish(guard(&["t_min", "t_max", "base", "out"], || {
         not_null(out, "out")?;
         let value = sine::cdd_single_sine_ratio(t_min, t_max, base)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -247,7 +247,7 @@ pub unsafe extern "C" fn rm_energybasic_hdd_double_sine_ratio(t_min: RmRatio, t_
     finish(guard(&["t_min", "t_max", "t_min_next", "base", "out"], || {
         not_null(out, "out")?;
         let value = sine::hdd_double_sine_ratio(t_min.pair(), t_max.pair(), t_min_next.pair(), base.pair())?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -264,7 +264,7 @@ pub unsafe extern "C" fn rm_energybasic_hdd_double_sine_i64(t_min: i64, t_max: i
     finish(guard(&["t_min", "t_max", "t_min_next", "base", "out"], || {
         not_null(out, "out")?;
         let value = sine::hdd_double_sine_ratio(t_min, t_max, t_min_next, base)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -281,7 +281,7 @@ pub unsafe extern "C" fn rm_energybasic_cdd_double_sine_ratio(t_min: RmRatio, t_
     finish(guard(&["t_min", "t_max", "t_min_next", "base", "out"], || {
         not_null(out, "out")?;
         let value = sine::cdd_double_sine_ratio(t_min.pair(), t_max.pair(), t_min_next.pair(), base.pair())?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -298,7 +298,7 @@ pub unsafe extern "C" fn rm_energybasic_cdd_double_sine_i64(t_min: i64, t_max: i
     finish(guard(&["t_min", "t_max", "t_min_next", "base", "out"], || {
         not_null(out, "out")?;
         let value = sine::cdd_double_sine_ratio(t_min, t_max, t_min_next, base)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -315,7 +315,7 @@ pub unsafe extern "C" fn rm_energybasic_cdd_single_sine_horizontal_ratio(t_min: 
     finish(guard(&["t_min", "t_max", "base", "upper", "out"], || {
         not_null(out, "out")?;
         let value = sine::cdd_single_sine_horizontal_ratio(t_min.pair(), t_max.pair(), base.pair(), upper.pair())?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -332,7 +332,7 @@ pub unsafe extern "C" fn rm_energybasic_cdd_single_sine_horizontal_i64(t_min: i6
     finish(guard(&["t_min", "t_max", "base", "upper", "out"], || {
         not_null(out, "out")?;
         let value = sine::cdd_single_sine_horizontal_ratio(t_min, t_max, base, upper)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -349,7 +349,7 @@ pub unsafe extern "C" fn rm_energybasic_cdd_single_sine_vertical_ratio(t_min: Rm
     finish(guard(&["t_min", "t_max", "base", "upper", "out"], || {
         not_null(out, "out")?;
         let value = sine::cdd_single_sine_vertical_ratio(t_min.pair(), t_max.pair(), base.pair(), upper.pair())?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -366,7 +366,7 @@ pub unsafe extern "C" fn rm_energybasic_cdd_single_sine_vertical_i64(t_min: i64,
     finish(guard(&["t_min", "t_max", "base", "upper", "out"], || {
         not_null(out, "out")?;
         let value = sine::cdd_single_sine_vertical_ratio(t_min, t_max, base, upper)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -383,7 +383,7 @@ pub unsafe extern "C" fn rm_energybasic_cdd_double_sine_horizontal_ratio(t_min: 
     finish(guard(&["t_min", "t_max", "t_min_next", "base", "upper", "out"], || {
         not_null(out, "out")?;
         let value = sine::cdd_double_sine_horizontal_ratio(t_min.pair(), t_max.pair(), t_min_next.pair(), base.pair(), upper.pair())?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -400,7 +400,7 @@ pub unsafe extern "C" fn rm_energybasic_cdd_double_sine_horizontal_i64(t_min: i6
     finish(guard(&["t_min", "t_max", "t_min_next", "base", "upper", "out"], || {
         not_null(out, "out")?;
         let value = sine::cdd_double_sine_horizontal_ratio(t_min, t_max, t_min_next, base, upper)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -417,7 +417,7 @@ pub unsafe extern "C" fn rm_energybasic_cdd_double_sine_vertical_ratio(t_min: Rm
     finish(guard(&["t_min", "t_max", "t_min_next", "base", "upper", "out"], || {
         not_null(out, "out")?;
         let value = sine::cdd_double_sine_vertical_ratio(t_min.pair(), t_max.pair(), t_min_next.pair(), base.pair(), upper.pair())?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -434,7 +434,7 @@ pub unsafe extern "C" fn rm_energybasic_cdd_double_sine_vertical_i64(t_min: i64,
     finish(guard(&["t_min", "t_max", "t_min_next", "base", "upper", "out"], || {
         not_null(out, "out")?;
         let value = sine::cdd_double_sine_vertical_ratio(t_min, t_max, t_min_next, base, upper)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -451,7 +451,7 @@ pub unsafe extern "C" fn rm_energybasic_hdd_monthly_erbs_ratio(t_mean: RmRatio, 
     finish(guard(&["t_mean", "sigma", "base", "days", "out"], || {
         not_null(out, "out")?;
         let value = monthly::hdd_monthly_erbs_ratio(t_mean.pair(), sigma.pair(), base.pair(), days.pair())?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -468,7 +468,7 @@ pub unsafe extern "C" fn rm_energybasic_hdd_monthly_erbs_i64(t_mean: i64, sigma:
     finish(guard(&["t_mean", "sigma", "base", "days", "out"], || {
         not_null(out, "out")?;
         let value = monthly::hdd_monthly_erbs_ratio(t_mean, sigma, base, days)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -485,7 +485,7 @@ pub unsafe extern "C" fn rm_energybasic_cdd_monthly_erbs_ratio(t_mean: RmRatio, 
     finish(guard(&["t_mean", "sigma", "base", "days", "out"], || {
         not_null(out, "out")?;
         let value = monthly::cdd_monthly_erbs_ratio(t_mean.pair(), sigma.pair(), base.pair(), days.pair())?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -502,7 +502,7 @@ pub unsafe extern "C" fn rm_energybasic_cdd_monthly_erbs_i64(t_mean: i64, sigma:
     finish(guard(&["t_mean", "sigma", "base", "days", "out"], || {
         not_null(out, "out")?;
         let value = monthly::cdd_monthly_erbs_ratio(t_mean, sigma, base, days)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -520,7 +520,7 @@ pub unsafe extern "C" fn rm_energybasic_balance_point_ratio(t_set: RmRatio, gain
         not_null(out, "out")?;
         let value = balance::balance_point_ratio(t_set.pair(), gains.pair(), ua.pair())?;
         let value = ratio_of(value)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -538,7 +538,7 @@ pub unsafe extern "C" fn rm_energybasic_balance_point_i64(t_set: i64, gains: i64
         not_null(out, "out")?;
         let value = balance::balance_point_ratio(t_set, gains, ua)?;
         let value = ratio_of(value)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -556,7 +556,7 @@ pub unsafe extern "C" fn rm_energybasic_degree_day_energy_ratio(ua: RmRatio, deg
         not_null(out, "out")?;
         let value = balance::degree_day_energy_ratio(ua.pair(), degree_days.pair(), efficiency.pair())?;
         let value = ratio_of(value)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -574,7 +574,7 @@ pub unsafe extern "C" fn rm_energybasic_degree_day_energy_i64(ua: i64, degree_da
         not_null(out, "out")?;
         let value = balance::degree_day_energy_ratio(ua, degree_days, efficiency)?;
         let value = ratio_of(value)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -592,7 +592,7 @@ pub unsafe extern "C" fn rm_energybasic_ua_from_energy_ratio(energy: RmRatio, de
         not_null(out, "out")?;
         let value = balance::ua_from_energy_ratio(energy.pair(), degree_days.pair(), efficiency.pair())?;
         let value = ratio_of(value)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -610,7 +610,7 @@ pub unsafe extern "C" fn rm_energybasic_ua_from_energy_i64(energy: i64, degree_d
         not_null(out, "out")?;
         let value = balance::ua_from_energy_ratio(energy, degree_days, efficiency)?;
         let value = ratio_of(value)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -628,7 +628,7 @@ pub unsafe extern "C" fn rm_energybasic_rc1_time_constant_ratio(r: RmRatio, c: R
         not_null(out, "out")?;
         let value = rc1::rc1_time_constant_ratio(r.pair(), c.pair())?;
         let value = ratio_of(value)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -646,7 +646,7 @@ pub unsafe extern "C" fn rm_energybasic_rc1_time_constant_i64(r: i64, c: i64, ou
         not_null(out, "out")?;
         let value = rc1::rc1_time_constant_ratio(r, c)?;
         let value = ratio_of(value)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -664,7 +664,7 @@ pub unsafe extern "C" fn rm_energybasic_rc1_steady_ratio(r: RmRatio, t_out: RmRa
         not_null(out, "out")?;
         let value = rc1::rc1_steady_ratio(r.pair(), t_out.pair(), q.pair())?;
         let value = ratio_of(value)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -682,7 +682,7 @@ pub unsafe extern "C" fn rm_energybasic_rc1_steady_i64(r: i64, t_out: i64, q: i6
         not_null(out, "out")?;
         let value = rc1::rc1_steady_ratio(r, t_out, q)?;
         let value = ratio_of(value)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -699,7 +699,7 @@ pub unsafe extern "C" fn rm_energybasic_rc1_step_ratio(r: RmRatio, c: RmRatio, d
     finish(guard(&["r", "c", "dt", "t0", "t_out", "q", "out"], || {
         not_null(out, "out")?;
         let value = rc1::rc1_step_ratio(r.pair(), c.pair(), dt.pair(), t0.pair(), t_out.pair(), q.pair())?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -716,7 +716,7 @@ pub unsafe extern "C" fn rm_energybasic_rc1_step_i64(r: i64, c: i64, dt: i64, t0
     finish(guard(&["r", "c", "dt", "t0", "t_out", "q", "out"], || {
         not_null(out, "out")?;
         let value = rc1::rc1_step_ratio(r, c, dt, t0, t_out, q)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -733,7 +733,7 @@ pub unsafe extern "C" fn rm_energybasic_rc1_heat_for_setpoint_ratio(r: RmRatio, 
     finish(guard(&["r", "c", "dt", "t0", "t_out", "t_set", "out"], || {
         not_null(out, "out")?;
         let value = rc1::rc1_heat_for_setpoint_ratio(r.pair(), c.pair(), dt.pair(), t0.pair(), t_out.pair(), t_set.pair())?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -750,7 +750,7 @@ pub unsafe extern "C" fn rm_energybasic_rc1_heat_for_setpoint_i64(r: i64, c: i64
     finish(guard(&["r", "c", "dt", "t0", "t_out", "t_set", "out"], || {
         not_null(out, "out")?;
         let value = rc1::rc1_heat_for_setpoint_ratio(r, c, dt, t0, t_out, t_set)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -767,7 +767,7 @@ pub unsafe extern "C" fn rm_energybasic_sherman_grimsrud_flow_ratio(ela: RmRatio
     finish(guard(&["ela", "dt", "wind", "c_stack", "c_wind", "out"], || {
         not_null(out, "out")?;
         let value = infiltration::sherman_grimsrud_flow_ratio(ela.pair(), dt.pair(), wind.pair(), c_stack.pair(), c_wind.pair())?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -784,7 +784,7 @@ pub unsafe extern "C" fn rm_energybasic_sherman_grimsrud_flow_i64(ela: i64, dt: 
     finish(guard(&["ela", "dt", "wind", "c_stack", "c_wind", "out"], || {
         not_null(out, "out")?;
         let value = infiltration::sherman_grimsrud_flow_ratio(ela, dt, wind, c_stack, c_wind)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -801,7 +801,7 @@ pub unsafe extern "C" fn rm_energybasic_enhanced_flow_ratio(c: RmRatio, n: RmRat
     finish(guard(&["c", "n", "dt", "wind", "c_stack", "c_wind", "shelter", "out"], || {
         not_null(out, "out")?;
         let value = infiltration::enhanced_flow_ratio(c.pair(), n.pair(), dt.pair(), wind.pair(), c_stack.pair(), c_wind.pair(), shelter.pair())?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -818,7 +818,7 @@ pub unsafe extern "C" fn rm_energybasic_enhanced_flow_i64(c: i64, n: i64, dt: i6
     finish(guard(&["c", "n", "dt", "wind", "c_stack", "c_wind", "shelter", "out"], || {
         not_null(out, "out")?;
         let value = infiltration::enhanced_flow_ratio(c, n, dt, wind, c_stack, c_wind, shelter)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -836,7 +836,7 @@ pub unsafe extern "C" fn rm_energybasic_air_changes_per_hour_ratio(flow: RmRatio
         not_null(out, "out")?;
         let value = infiltration::air_changes_per_hour_ratio(flow.pair(), volume.pair())?;
         let value = ratio_of(value)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -854,7 +854,7 @@ pub unsafe extern "C" fn rm_energybasic_air_changes_per_hour_i64(flow: i64, volu
         not_null(out, "out")?;
         let value = infiltration::air_changes_per_hour_ratio(flow, volume)?;
         let value = ratio_of(value)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -872,7 +872,7 @@ pub unsafe extern "C" fn rm_energybasic_stack_pressure_ratio(rho_out: RmRatio, g
         not_null(out, "out")?;
         let value = power_law::stack_pressure_ratio(rho_out.pair(), g.pair(), height.pair(), t_in.pair(), t_out.pair())?;
         let value = ratio_of(value)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -890,7 +890,7 @@ pub unsafe extern "C" fn rm_energybasic_stack_pressure_i64(rho_out: i64, g: i64,
         not_null(out, "out")?;
         let value = power_law::stack_pressure_ratio(rho_out, g, height, t_in, t_out)?;
         let value = ratio_of(value)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -908,7 +908,7 @@ pub unsafe extern "C" fn rm_energybasic_wind_pressure_ratio(rho: RmRatio, cp: Rm
         not_null(out, "out")?;
         let value = power_law::wind_pressure_ratio(rho.pair(), cp.pair(), speed.pair())?;
         let value = ratio_of(value)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -926,7 +926,7 @@ pub unsafe extern "C" fn rm_energybasic_wind_pressure_i64(rho: i64, cp: i64, spe
         not_null(out, "out")?;
         let value = power_law::wind_pressure_ratio(rho, cp, speed)?;
         let value = ratio_of(value)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -943,7 +943,7 @@ pub unsafe extern "C" fn rm_energybasic_power_law_flow_ratio(c: RmRatio, n: RmRa
     finish(guard(&["c", "n", "dp", "out"], || {
         not_null(out, "out")?;
         let value = power_law::power_law_flow_ratio(c.pair(), n.pair(), dp.pair())?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -960,7 +960,7 @@ pub unsafe extern "C" fn rm_energybasic_power_law_flow_i64(c: i64, n: i64, dp: i
     finish(guard(&["c", "n", "dp", "out"], || {
         not_null(out, "out")?;
         let value = power_law::power_law_flow_ratio(c, n, dp)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -977,7 +977,7 @@ pub unsafe extern "C" fn rm_energybasic_leakage_area_ratio(c: RmRatio, n: RmRati
     finish(guard(&["c", "n", "dp_ref", "rho", "cd", "out"], || {
         not_null(out, "out")?;
         let value = power_law::leakage_area_ratio(c.pair(), n.pair(), dp_ref.pair(), rho.pair(), cd.pair())?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -994,7 +994,7 @@ pub unsafe extern "C" fn rm_energybasic_leakage_area_i64(c: i64, n: i64, dp_ref:
     finish(guard(&["c", "n", "dp_ref", "rho", "cd", "out"], || {
         not_null(out, "out")?;
         let value = power_law::leakage_area_ratio(c, n, dp_ref, rho, cd)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -1011,7 +1011,7 @@ pub unsafe extern "C" fn rm_energybasic_superpose_flows_ratio(q_stack: RmRatio, 
     finish(guard(&["q_stack", "q_wind", "n", "b", "out"], || {
         not_null(out, "out")?;
         let value = power_law::superpose_flows_ratio(q_stack.pair(), q_wind.pair(), n.pair(), b.pair())?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -1028,7 +1028,7 @@ pub unsafe extern "C" fn rm_energybasic_superpose_flows_i64(q_stack: i64, q_wind
     finish(guard(&["q_stack", "q_wind", "n", "b", "out"], || {
         not_null(out, "out")?;
         let value = power_law::superpose_flows_ratio(q_stack, q_wind, n, b)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -1045,7 +1045,7 @@ pub unsafe extern "C" fn rm_energybasic_hdd_single_triangle_ratio(t_min: RmRatio
     finish(guard(&["t_min", "t_max", "base", "out"], || {
         not_null(out, "out")?;
         let value = daily::hdd_single_triangle_ratio(t_min.pair(), t_max.pair(), base.pair())?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -1062,7 +1062,7 @@ pub unsafe extern "C" fn rm_energybasic_hdd_single_triangle_i64(t_min: i64, t_ma
     finish(guard(&["t_min", "t_max", "base", "out"], || {
         not_null(out, "out")?;
         let value = daily::hdd_single_triangle_ratio(t_min, t_max, base)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -1079,7 +1079,7 @@ pub unsafe extern "C" fn rm_energybasic_hdd_double_triangle_ratio(t_min: RmRatio
     finish(guard(&["t_min", "t_max", "t_min_next", "base", "out"], || {
         not_null(out, "out")?;
         let value = daily::hdd_double_triangle_ratio(t_min.pair(), t_max.pair(), t_min_next.pair(), base.pair())?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -1096,7 +1096,7 @@ pub unsafe extern "C" fn rm_energybasic_hdd_double_triangle_i64(t_min: i64, t_ma
     finish(guard(&["t_min", "t_max", "t_min_next", "base", "out"], || {
         not_null(out, "out")?;
         let value = daily::hdd_double_triangle_ratio(t_min, t_max, t_min_next, base)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -1113,7 +1113,7 @@ pub unsafe extern "C" fn rm_energybasic_cdd_single_triangle_ratio(t_min: RmRatio
     finish(guard(&["t_min", "t_max", "base", "out"], || {
         not_null(out, "out")?;
         let value = daily::cdd_single_triangle_ratio(t_min.pair(), t_max.pair(), base.pair())?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -1130,7 +1130,7 @@ pub unsafe extern "C" fn rm_energybasic_cdd_single_triangle_i64(t_min: i64, t_ma
     finish(guard(&["t_min", "t_max", "base", "out"], || {
         not_null(out, "out")?;
         let value = daily::cdd_single_triangle_ratio(t_min, t_max, base)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -1147,7 +1147,7 @@ pub unsafe extern "C" fn rm_energybasic_cdd_double_triangle_ratio(t_min: RmRatio
     finish(guard(&["t_min", "t_max", "t_min_next", "base", "out"], || {
         not_null(out, "out")?;
         let value = daily::cdd_double_triangle_ratio(t_min.pair(), t_max.pair(), t_min_next.pair(), base.pair())?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -1164,7 +1164,7 @@ pub unsafe extern "C" fn rm_energybasic_cdd_double_triangle_i64(t_min: i64, t_ma
     finish(guard(&["t_min", "t_max", "t_min_next", "base", "out"], || {
         not_null(out, "out")?;
         let value = daily::cdd_double_triangle_ratio(t_min, t_max, t_min_next, base)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -1181,7 +1181,7 @@ pub unsafe extern "C" fn rm_energybasic_ach_from_decay_ratio(c0: RmRatio, c1: Rm
     finish(guard(&["c0", "c1", "c_out", "dt", "out"], || {
         not_null(out, "out")?;
         let value = infiltration::ach_from_decay_ratio(c0.pair(), c1.pair(), c_out.pair(), dt.pair())?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -1198,7 +1198,7 @@ pub unsafe extern "C" fn rm_energybasic_ach_from_decay_i64(c0: i64, c1: i64, c_o
     finish(guard(&["c0", "c1", "c_out", "dt", "out"], || {
         not_null(out, "out")?;
         let value = infiltration::ach_from_decay_ratio(c0, c1, c_out, dt)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -1216,7 +1216,7 @@ pub unsafe extern "C" fn rm_energybasic_ach_from_constant_injection_ratio(rate: 
         not_null(out, "out")?;
         let value = infiltration::ach_from_constant_injection_ratio(rate.pair(), conc.pair(), c_out.pair(), volume.pair())?;
         let value = ratio_of(value)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -1234,7 +1234,7 @@ pub unsafe extern "C" fn rm_energybasic_ach_from_constant_injection_i64(rate: i6
         not_null(out, "out")?;
         let value = infiltration::ach_from_constant_injection_ratio(rate, conc, c_out, volume)?;
         let value = ratio_of(value)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -1251,7 +1251,7 @@ pub unsafe extern "C" fn rm_energybasic_hdd_monthly_hitchin_ratio(t_mean: RmRati
     finish(guard(&["t_mean", "base", "k", "days", "out"], || {
         not_null(out, "out")?;
         let value = monthly::hdd_monthly_hitchin_ratio(t_mean.pair(), base.pair(), k.pair(), days.pair())?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -1268,7 +1268,7 @@ pub unsafe extern "C" fn rm_energybasic_hdd_monthly_hitchin_i64(t_mean: i64, bas
     finish(guard(&["t_mean", "base", "k", "days", "out"], || {
         not_null(out, "out")?;
         let value = monthly::hdd_monthly_hitchin_ratio(t_mean, base, k, days)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -1285,7 +1285,7 @@ pub unsafe extern "C" fn rm_energybasic_cdd_monthly_hitchin_ratio(t_mean: RmRati
     finish(guard(&["t_mean", "base", "k", "days", "out"], || {
         not_null(out, "out")?;
         let value = monthly::cdd_monthly_hitchin_ratio(t_mean.pair(), base.pair(), k.pair(), days.pair())?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -1302,7 +1302,7 @@ pub unsafe extern "C" fn rm_energybasic_cdd_monthly_hitchin_i64(t_mean: i64, bas
     finish(guard(&["t_mean", "base", "k", "days", "out"], || {
         not_null(out, "out")?;
         let value = monthly::cdd_monthly_hitchin_ratio(t_mean, base, k, days)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -1319,7 +1319,7 @@ pub unsafe extern "C" fn rm_energybasic_wind_speed_power_law_ratio(speed_ref: Rm
     finish(guard(&["speed_ref", "z_ref", "z", "alpha", "out"], || {
         not_null(out, "out")?;
         let value = power_law::wind_speed_power_law_ratio(speed_ref.pair(), z_ref.pair(), z.pair(), alpha.pair())?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -1336,7 +1336,7 @@ pub unsafe extern "C" fn rm_energybasic_wind_speed_power_law_i64(speed_ref: i64,
     finish(guard(&["speed_ref", "z_ref", "z", "alpha", "out"], || {
         not_null(out, "out")?;
         let value = power_law::wind_speed_power_law_ratio(speed_ref, z_ref, z, alpha)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -1353,7 +1353,7 @@ pub unsafe extern "C" fn rm_energybasic_wind_speed_log_law_ratio(speed_ref: RmRa
     finish(guard(&["speed_ref", "z_ref", "z", "z0", "out"], || {
         not_null(out, "out")?;
         let value = power_law::wind_speed_log_law_ratio(speed_ref.pair(), z_ref.pair(), z.pair(), z0.pair())?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -1370,7 +1370,7 @@ pub unsafe extern "C" fn rm_energybasic_wind_speed_log_law_i64(speed_ref: i64, z
     finish(guard(&["speed_ref", "z_ref", "z", "z0", "out"], || {
         not_null(out, "out")?;
         let value = power_law::wind_speed_log_law_ratio(speed_ref, z_ref, z, z0)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -1387,7 +1387,7 @@ pub unsafe extern "C" fn rm_energybasic_wind_speed_site_ratio(speed_met: RmRatio
     finish(guard(&["speed_met", "z_met", "alpha_met", "delta_met", "z", "alpha", "delta", "out"], || {
         not_null(out, "out")?;
         let value = power_law::wind_speed_site_ratio(speed_met.pair(), z_met.pair(), alpha_met.pair(), delta_met.pair(), z.pair(), alpha.pair(), delta.pair())?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -1404,7 +1404,7 @@ pub unsafe extern "C" fn rm_energybasic_wind_speed_site_i64(speed_met: i64, z_me
     finish(guard(&["speed_met", "z_met", "alpha_met", "delta_met", "z", "alpha", "delta", "out"], || {
         not_null(out, "out")?;
         let value = power_law::wind_speed_site_ratio(speed_met, z_met, alpha_met, delta_met, z, alpha, delta)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -1421,7 +1421,7 @@ pub unsafe extern "C" fn rm_energybasic_wind_pressure_at_height_ratio(rho: RmRat
     finish(guard(&["rho", "cp", "speed_ref", "z_ref", "z", "alpha", "out"], || {
         not_null(out, "out")?;
         let value = power_law::wind_pressure_at_height_ratio(rho.pair(), cp.pair(), speed_ref.pair(), z_ref.pair(), z.pair(), alpha.pair())?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
@@ -1438,7 +1438,7 @@ pub unsafe extern "C" fn rm_energybasic_wind_pressure_at_height_i64(rho: i64, cp
     finish(guard(&["rho", "cp", "speed_ref", "z_ref", "z", "alpha", "out"], || {
         not_null(out, "out")?;
         let value = power_law::wind_pressure_at_height_ratio(rho, cp, speed_ref, z_ref, z, alpha)?;
-        // SAFETY: the caller guarantees a valid output pointer, checked nonnull above.
+        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.
         unsafe { *out = value; }
         Ok(())
     }), detail)
