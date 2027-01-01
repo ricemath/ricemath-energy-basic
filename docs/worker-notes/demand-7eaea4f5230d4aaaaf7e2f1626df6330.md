@@ -1,2 +1,0 @@
-Resolving conflict in tools/gate.d/12-number-forms.sh keeping both sides.
-Removed markers, kept both generator checks. Done.
