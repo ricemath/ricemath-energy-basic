@@ -127,3 +127,25 @@ func TestCapiCoverageNamesAMissingFunction(t *testing.T) {
 	missing, _ := capiMissing(header, have)
 	require(t, len(missing) == 1 && strings.HasPrefix(missing[0], "iso13790_5r1c_demand_cn "), "missing: %v", missing)
 }
+
+func TestCapiCoverageNumberForms(t *testing.T) {
+	for _, suffix := range []string{"_f32", "_ratio", "_i64"} {
+		t.Run(suffix, func(t *testing.T) {
+			plain := "int32_t rm_energybasic_hdd_mean();\n"
+			form := "int32_t rm_energybasic_hdd_mean" + suffix + "();\n"
+			have := map[string]bool{"HddMean": true}
+			missing, count := capiMissing(form+plain, have)
+			require(t, len(missing) == 0 && count == 1, "deferred form: missing %v, count %d", missing, count)
+
+			missing, _ = capiMissing(form, have)
+			require(t, len(missing) == 1 && strings.HasPrefix(missing[0], "hdd_mean"+suffix+" "), "orphan form: %v", missing)
+
+			missing, _ = capiMissing(plain+form, map[string]bool{})
+			require(t, len(missing) == 2, "missing plain Go binding must not exempt a form: %v", missing)
+		})
+	}
+
+	header := "int32_t rm_energybasic_hdd_mean();\nint32_t rm_energybasic_hdd_mean_other();\n"
+	missing, _ := capiMissing(header, map[string]bool{"HddMean": true})
+	require(t, len(missing) == 1 && strings.HasPrefix(missing[0], "hdd_mean_other "), "unknown suffix: %v", missing)
+}
