@@ -2,3 +2,5 @@ Continue the C number forms implementation and resolve the retained Java coverag
 Read the project plan and repository rules before changing source files.
 Check how Java excludes forms reserved for its own task, then run the focused Java gate steps.
 Leave the full gate to the factory, as the session instructions require.
+Java coverage still requires every ratio and i64 name, although docs/language-coverage.md already reserves those forms for the Java task. Reproducing the assertion before fixing this mismatch.
+Reproduced Missing binding: hdd_mean_ratio. Added a narrow ratio/i64 exemption requiring the plain C name, plus checks that orphan, plain and f32 names remain required. Building the C library for Java execution.

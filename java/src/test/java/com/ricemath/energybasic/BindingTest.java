@@ -25,13 +25,32 @@ public final class BindingTest {
         }
         return out.toString();
     }
+    static boolean deferredNumberForm(String name, Set<String> names) {
+        // The forms of this language come with its own task (docs/language-coverage.md).
+        for (String suffix : List.of("_ratio", "_i64")) {
+            if (name.endsWith(suffix) && names.contains(name.substring(0, name.length() - suffix.length()))) {
+                return true;
+            }
+        }
+        return false;
+    }
     static void coverage() throws Exception {
         String header = Files.readString(Path.of("capi/include/ricemath_energybasic.h"));
         var matcher = Pattern.compile("rm_energybasic_(\\w+)\\(([^;]*)\\);").matcher(header);
+        Set<String> names = new HashSet<>();
+        while (matcher.find()) names.add(matcher.group(1));
+        check(deferredNumberForm("hdd_mean_ratio", names), "ratio form exception");
+        check(deferredNumberForm("hdd_mean_i64", names), "integer form exception");
+        check(!deferredNumberForm("hdd_mean_f32", names), "float bindings remain required");
+        check(!deferredNumberForm("hdd_mean", names), "plain bindings remain required");
+        check(!deferredNumberForm("unknown_ratio", names), "orphan ratio binding remains required");
+        check(!deferredNumberForm("unknown_i64", names), "orphan integer binding remains required");
+        matcher.reset();
         Set<String> found = new HashSet<>();
         int count = 0;
         while (matcher.find()) {
             String name = matcher.group(1);
+            if (deferredNumberForm(name, names)) continue;
             boolean single = name.endsWith("_f32");
             String javaName = camel(single ? name.substring(0, name.length() - 4) : name);
             boolean exists = false;
