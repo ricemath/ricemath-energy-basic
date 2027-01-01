@@ -1,0 +1,4 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+power_law_fit	yes	native	-	rounded	yes		&[4.0_f64, 16.0, 64.0], &[4.0, 8.0, 16.0]	uncertain: to do
+degree_day_regression	yes	native	-	rounded	yes		&[5.0_f64, 10.0, 20.0], &[23.0, 13.0, 3.0], 15.0, DegreeDayKind::Heating	uncertain: to do
+variable_base_fit	yes	native	-	rounded	yes		&[5.0, 10.0, 20.0], &[23.0, 13.0, 3.0], DegreeDayKind::Heating, 12.0, 18.0, 6	uncertain: to do

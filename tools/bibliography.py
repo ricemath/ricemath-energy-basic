@@ -47,7 +47,8 @@ def scan(root: Path) -> Table:
     found = {}
     for path in sorted((root / "src").rglob("*.rs")):
         rel = path.relative_to(root).as_posix()
-        if rel.startswith("src/simd/"):
+        # Generated number forms inherit the citation of their plain function.
+        if rel.startswith(("src/simd/", "src/generated/")):
             continue
         owner = None
         for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):

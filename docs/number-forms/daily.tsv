@@ -1,0 +1,9 @@
+function	f64	f32	uncertain	ratio	integer	formula	example	reason
+hdd_single_triangle	yes	native	yes	rounded	yes		0.0_f64, 20.0, 10.0	
+cdd_single_triangle	yes	native	yes	rounded	yes		0.0_f64, 20.0, 10.0	
+hdd_double_triangle	yes	native	yes	rounded	yes		0.0_f64, 20.0, 0.0, 10.0	
+cdd_double_triangle	yes	native	yes	rounded	yes		0.0_f64, 20.0, 0.0, 10.0	
+hdd_mean	yes	native	yes	rounded	yes		4.0_f64, 16.0, 18.0	
+cdd_mean	yes	native	yes	rounded	yes		20.0_f64, 30.0, 18.0	
+hdd_met_office	yes	native	yes	rounded	yes		5.0_f64, 20.0, 15.5	
+cdd_met_office	yes	native	yes	rounded	yes		6.0_f64, 26.0, 18.0	

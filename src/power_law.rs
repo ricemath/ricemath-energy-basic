@@ -637,3 +637,8 @@ pub use uncertainty::{
     wind_speed_power_law_propagate, wind_speed_power_law_u, wind_speed_site_propagate,
     wind_speed_site_u,
 };
+
+#[rustfmt::skip]
+#[path = "generated/power_law.rs"]
+mod forms;
+pub use forms::*;

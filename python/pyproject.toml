@@ -47,5 +47,6 @@ python-source = "."
 features = ["pyo3/extension-module"]
 # The ctypes layer needs the C library: the gate and wheels.yml build it into _lib/ first.
 include = [
+    { path = "pyrmathenergybasic/assistant.json", format = "wheel" },
     { path = "pyrmathenergybasic/_lib/*", format = "wheel" },
 ]

@@ -114,6 +114,9 @@ def main() -> int:
     root = pathlib.Path(__file__).resolve().parents[2]
     faults = []
     for path in sorted((root / "src").rglob("*.rs")):
+        # Number forms receive documentation from their plain function.
+        if path.parent.name == "generated":
+            continue
         faults.extend(check_source(path.read_text(encoding="utf-8"), path.relative_to(root)))
     if faults:
         print("\n".join(faults))

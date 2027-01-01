@@ -339,3 +339,8 @@ pub fn bin_energy<T: Float>(
         });
     finite(sum, "overflow")
 }
+
+#[rustfmt::skip]
+#[path = "generated/series.rs"]
+mod forms;
+pub use forms::*;

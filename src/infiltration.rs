@@ -439,3 +439,8 @@ pub use uncertainty::{
     enhanced_flow_propagate, enhanced_flow_u, sherman_grimsrud_flow_propagate,
     sherman_grimsrud_flow_u,
 };
+
+#[rustfmt::skip]
+#[path = "generated/infiltration.rs"]
+mod forms;
+pub use forms::*;
