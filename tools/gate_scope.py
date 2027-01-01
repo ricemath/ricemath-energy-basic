@@ -12,6 +12,7 @@ the shell reports an error.
 import asyncio
 import os
 import re
+import shlex
 import sys
 from pathlib import Path
 
@@ -55,7 +56,10 @@ CORE = re.compile(
 NEUTRAL = ("CHANGELOG.d/", "PROVENANCE.d/", "CHANGELOG.md", "AGENTS.md", "README.md")
 STEP = re.compile(r'^step "([^"]*)"')
 PATH = re.compile(r"^(export )?PATH=", re.MULTILINE)
-SETUP = re.compile(r"\s*(#.*|(export\s+)?[A-Za-z_]\w*=.*|export( \w+)+)?$")
+SETUP = re.compile(
+    r"\s*(#.*|export( \w+)+|mkdir -p .*|\w+\(\) \{.*\}|"
+    r'if \[ -d "\$HOME/[^"\n]+" \]; then|fi)?$'
+)
 END = re.compile(r"^(# A step of a task|for \w+ in tools/gate\.d/|printf '\\nGATE GREEN)")
 
 
@@ -136,11 +140,24 @@ def sections(text: str) -> list[tuple[str, str]]:
     return [part for title, body in whole for part in split_setup(title, body)]
 
 
+def setup_line(line: str) -> bool:
+    """Recognize setup without treating an environment-prefixed test as an assignment."""
+    if SETUP.fullmatch(line.rstrip()):
+        return True
+    try:
+        words = shlex.split(line, comments=True)
+    except ValueError:
+        return False
+    if words[:1] == ["export"]:
+        words = words[1:]
+    return bool(words) and all(re.match(r"[A-Za-z_]\w*=", word) for word in words)
+
+
 def split_setup(title: str, body: str) -> list[tuple[str, str]]:
     """Return the step and, as a part with no title, the lines at its end that only set names."""
     lines = body.splitlines(keepends=True)
     at = len(lines)
-    while at > 1 and SETUP.match(lines[at - 1]):
+    while at > 1 and setup_line(lines[at - 1]):
         at -= 1
     step, setup = "".join(lines[:at]), "".join(lines[at:])
     if title and setup.strip() and valid(step) and valid(setup):
@@ -321,7 +338,7 @@ def self_test() -> int:
         ):
             if f'step "{title}"' not in short:
                 errors.append(f"{lang}: repository check is left out: {title}")
-        if lang not in {"wasm", "excel", "sheets"} and "node wasm/tests/number-forms.mjs" in short:
+        if "wasm" not in selected and "node wasm/tests/number-forms.mjs" in short:
             errors.append(f"{lang}: unrelated wasm gate part remains")
         if "sh tools/lint.sh --all" in short:
             errors.append(f"{lang}: unrelated language linters remain")
