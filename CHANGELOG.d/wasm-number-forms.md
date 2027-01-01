@@ -1,0 +1,1 @@
+- JavaScript: generate F32 and Ratio members, exact bigint arithmetic, TypeScript signatures and table-wide example checks.
