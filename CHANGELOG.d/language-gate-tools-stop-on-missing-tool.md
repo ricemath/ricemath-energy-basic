@@ -1,0 +1,1 @@
+- Gates: Kotlin, PHP, Swift and Visual Basic fail with a named missing-tool error when their required compiler or runtime is unavailable.
