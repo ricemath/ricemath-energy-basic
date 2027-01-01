@@ -6,3 +6,4 @@ Java coverage still requires every ratio and i64 name, although docs/language-co
 Reproduced Missing binding: hdd_mean_ratio. Added a narrow ratio/i64 exemption requiring the plain C name, plus checks that orphan, plain and f32 names remain required. Building the C library for Java execution.
 Language coverage check passes for 391 C functions across 13 languages. C form generator reports stale output on this base; regenerating to inspect and resolve the drift before final checks.
 Java BindingTest now passes header coverage (143 supported C functions). Generator drift was comment/message text only; aligned its safety comment with the checked output and regenerated its test message. Running Java replay, C forms/replay and required lints.
+Java strict compilation and doclint passed. mw-test with file paths collected zero Rust tests, so retried with the explicit C package and --test forms/--test replay. Global number-forms completeness passes for all 15 modules.
