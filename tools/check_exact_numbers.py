@@ -60,6 +60,8 @@ def line_marks(comment: str, active: set[str]) -> tuple[bool, str]:
     if match is None:
         return bool(active), ""
     kind, action, reason = match.groups()
+    if reason is not None and not reason.strip():
+        return bool(active), f"mark {kind}{action or ''} requires text after the colon"
     if action == "-end":
         active.discard(kind)
         return bool(active), ""
@@ -166,6 +168,16 @@ def self_test() -> None:
         "3f64 + 2_f32 + 1_000.5",
         "#[cfg(test)]\n0.3",
         "fn f<'a>(x: &'a f64) {}",
+        "'a'; b'.'; '\\n'; '\\u{31}'; '\\x31'",
+        'r##"quote " 0.1 // cited: x ""##; br#"0.2"#; c"0.3"',
+        '"escaped \\" 0.1"; b"0.2"',
+        "/* outer /* nested */ 0.1 */ 0.5",
+        "0.25_f64 + 1E3 + 0.000_976_562_5 + 1. + 2u64",
+        "// exact-ok-begin: generated constants\n0.3\n// exact-ok-end\n0.5",
+        "// cited-begin: source\n// exact-ok-begin: formula\n// cited-end\n0.1",
+        "// exact-ok-end\n0.5",
+        "/* #[cfg(test)] */ 0.5",
+        '"#[cfg(test)]"; 0.5',
     )
     failing = (
         "0.3333333333333333",
@@ -181,6 +193,18 @@ def self_test() -> None:
         "// cited-begin:",
         "// cited-begin: x\n0.2\n// cited-end\n0.1",
         "0.1; // note: cited: x",
+        "// exact-ok-begin:",
+        "// cited:   ",
+        "// cited-end:",
+        "// exact-ok-end:",
+        "// exact-ok-begin: x\n0.3\n// exact-ok-end\n0.1",
+        "/* // cited: x */ 0.1",
+        '"// cited: x"; 0.1',
+        'r#"// cited-begin: x"#; 0.1',
+        "/* #[cfg(test)] */ 0.1",
+        '"#[cfg(test)]"; 0.1',
+        "1E-7",
+        "let value_0_1 = 0.1;",
     )
     for source in passing:
         assert not check_text(source, "memory.rs"), f"passing case rejected: {source!r}"
