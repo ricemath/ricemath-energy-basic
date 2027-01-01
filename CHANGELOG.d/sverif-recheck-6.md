@@ -1,0 +1,1 @@
+- SVERIF recheck 6: grade B, F2 open (bindings by value, gate result); see docs/sverif/report.md.
