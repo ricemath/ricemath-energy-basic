@@ -32,7 +32,7 @@ def _examples(document: str) -> list[tuple[str, str, str]]:
         elif result_line is not None:
             expected = result_line.group(1) + "\n"
         else:
-            raise AssertionError(f"{match.group(1)}: missing result text")
+            pytest.fail(f"{match.group(1)}: missing result text")
         examples.append((match.group(1), python.group(1), expected))
     assert examples, "worked examples page has no examples"
     return examples
