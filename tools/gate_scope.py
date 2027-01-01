@@ -319,6 +319,8 @@ def self_test() -> int:
             (["capi/src/lib.rs"], None),
             (["unknown/file"], None),
             (["tools/gate.d/42-shared.sh"], None),
+            (["tools/lint/clang-tidy.yaml"], None),
+            (["php/a.php", "unknown/file"], None),
             ([], None),
             (["CHANGELOG.md"], set()),
             (["AGENTS.md", "README.md", "docs/guide.md"], set()),
@@ -332,6 +334,10 @@ def self_test() -> int:
             (["docs/php.md"], {"php"}),
             (["kotlin/Test.kt"], {"kotlin", "java"}),
             (["excel/src/main.ts"], {"excel", "wasm"}),
+            (["excel-xll/src/xll.c"], {"xll", "excel", "wasm"}),
+            (["vb/Example.vb"], {"vb", "csharp"}),
+            (["notebooks/example.ipynb"], {"python"}),
+            (["php/a.php", "tests/daily.rs"], {"php", "rust"}),
         )
         if kept(files) != want
     ]
