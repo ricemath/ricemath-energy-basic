@@ -6,7 +6,8 @@ from collections.abc import Callable, Iterator, Sequence
 from dataclasses import fields, is_dataclass
 from fractions import Fraction
 from functools import wraps
-from inspect import Parameter, Signature, signature as inspect_signature
+from inspect import Parameter, Signature
+from inspect import signature as inspect_signature
 
 from . import _native
 from ._forms_generated import FORMS
@@ -111,10 +112,10 @@ def _leaves(value: object) -> Iterator[object]:
 
 
 _RECORD_FIELDS = {
-    "TwoNode": "c_air c_mass g_air_out g_air_mass g_mass_out".split(),
-    "FiveRoneC": "h_ve h_is h_w h_ms h_em c_m".split(),
-    "FiveRoneCInput": "t_sup t_ext phi_air phi_surface phi_mass".split(),
-    "RcNetwork": "capacitance g_out g".split(),
+    "TwoNode": ["c_air", "c_mass", "g_air_out", "g_air_mass", "g_mass_out"],
+    "FiveRoneC": ["h_ve", "h_is", "h_w", "h_ms", "h_em", "c_m"],
+    "FiveRoneCInput": ["t_sup", "t_ext", "phi_air", "phi_surface", "phi_mass"],
+    "RcNetwork": ["capacitance", "g_out", "g"],
 }
 
 
