@@ -251,7 +251,7 @@ Every function works in one consistent set of units. The library does not conver
 
 ## Whole tasks in one call
 
-These functions give a complete answer in one record. They are in Rust now; the other languages do not have them yet.
+These functions give a complete answer in one record. Rust and [COBOL](../../cobol/README.md#heating_energy_year) provide these calls.
 
 ### heating_energy_year
 **In plain words:** Tells you the heating energy of a building for a whole year, when you know the mean outside temperature of each month. Use it to get the complete answer in one call.
