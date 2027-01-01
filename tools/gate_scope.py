@@ -91,7 +91,7 @@ def owner(name: str) -> str | None:
                 return lang
     if name.startswith(("tools/gate.d/", "tools/language_gaps/", "tools/lint/")):
         return support_owner(name)
-    if name.startswith(NEUTRAL) or name.startswith("docs/"):
+    if name.startswith((*NEUTRAL, "docs/")):
         return ""
     return None
 
@@ -362,7 +362,7 @@ def self_test() -> int:
         if got != expected:
             errors.append(f"{files}: wrong steps: {got}, wanted {expected}")
     errors.extend(check_owners())
-    for lang in [*LANGUAGES, "rust", ""]:
+    for lang in (*LANGUAGES, "rust", ""):
         selected = kept([f"{LANGUAGES[lang][1][0]}example"]) if lang in LANGUAGES else {lang} - {""}
         if selected is None:
             errors.append(f"{lang}: unexpectedly selects the whole gate")
