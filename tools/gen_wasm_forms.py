@@ -29,7 +29,11 @@ def expression(node: ast.expr, params: list[str]) -> str:
     if isinstance(node, ast.Constant) and isinstance(node.value, int):
         return f"ratio({node.value}n, 1n)"
     if isinstance(node, ast.BinOp):
-        if isinstance(node.op, ast.Pow) and isinstance(node.right, ast.Constant):
+        if (
+            isinstance(node.op, ast.Pow)
+            and isinstance(node.right, ast.Constant)
+            and isinstance(node.right.value, int)
+        ):
             return "mul(" + ", ".join([expression(node.left, params)] * node.right.value) + ")"
         op = {ast.Add: "add", ast.Sub: "sub", ast.Mult: "mul", ast.Div: "div"}[type(node.op)]
         return f"{op}({expression(node.left, params)}, {expression(node.right, params)})"
