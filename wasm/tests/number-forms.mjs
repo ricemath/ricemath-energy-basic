@@ -31,14 +31,20 @@ for (const [name, plain, exact] of examples) {
 const table = await readFile(new URL('../../docs/number-forms.tsv', import.meta.url), 'utf8');
 const page = await readFile(new URL('../js/README.md', import.meta.url), 'utf8');
 const aliases = name => name.replace('iso13790_5r1c_', 'five_r1c_').replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase());
+function coverage(api) {
 for (const line of table.trimEnd().split('\n').slice(1)) {
   const [, raw, , f32, , ratio] = line.split('\t');
   const name = aliases(raw);
   for (const [form, enabled] of [['F32', f32], ['Ratio', ratio]]) {
-    if (enabled === '-') assert.equal(m.f64[`${name}${form}`], undefined, `${name}${form} absent by table`);
-    else assert.ok(typeof m.f64[`${name}${form}`] === 'function' || page.includes(`\`${raw}\``), `${name}${form} coverage`);
+    if (enabled === '-') assert.equal(api[`${name}${form}`], undefined, `${name}${form} absent by table`);
+    else assert.ok(typeof api[`${name}${form}`] === 'function' || page.includes(`\`${raw}\``), `${name}${form} coverage`);
   }
 }
+}
+coverage(m.f64);
+const missing = { ...m.f64 };
+delete missing.hddMeanF32;
+assert.throws(() => coverage(missing), /hddMeanF32 coverage/);
 assert.deepEqual(m.f64.rc1TimeConstantRatio(9007199254740993n, 1n), { num: 9007199254740993n, den: 1n });
 for (const value of [1n << 63n, -(1n << 63n) - 1n, { num: 1n, den: 1n << 63n }, 5, '5', true, null]) {
   assert.throws(() => m.f64.hddMeanRatio(value, 16n, 18n), EnergyBasicError);
@@ -72,3 +78,7 @@ assert.deepEqual(m.f64.balancePointRatio(21n, {num: 600n, den: -1n}, 200n), {num
 // A midpoint ratio rounds ties to even, using all input bits before conversion.
 assert.equal(m.f64.hddMeanRatio({num: 9007199254740993n, den: 9007199254740992n}, 1n, 18n), 17);
 console.log(`number forms: every generated member has an executable example`);
+
+assert.equal(m.f64.rc1TimeConstantF32(1 + 2 ** -24, 1), 1);
+assert.deepEqual(m.f64.rc1TimeConstantRatio((1n << 63n) - 1n, 1n), {num: (1n << 63n) - 1n, den: 1n});
+assert.deepEqual(m.f64.balancePointRatio(-(1n << 63n), 0n, 1n), {num: -(1n << 63n), den: 1n});
