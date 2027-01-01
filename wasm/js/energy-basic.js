@@ -1,3 +1,5 @@
+import { installNumberForms } from "./number-forms.js";
+
 /** Numeric statuses; full error codes may also encode an argument position. */
 export const STATUS = Object.freeze({ OK: 0, INVALID_INPUT: 1, NO_VALUE: 2, NULL_POINTER: 3, PANIC: 4, UNKNOWN_ERROR: 5, BAD_CALL: 100 });
 
@@ -343,9 +345,8 @@ export async function load(source) {
     };
     return { call, ...Object.fromEntries(members.map(([name, bind]) => [name, withRecords(name, bind(call))])) };
   }
-  return {
-    version: text(exports.rm_energybasic_wasm_version()), exports: instance.exports, functionNames,
-    f64: functions(exports.rm_energybasic_wasm_call, exports.rm_energybasic_wasm_propagate),
-    f32: functions(exports.rm_energybasic_wasm_call_f32, exports.rm_energybasic_wasm_propagate_f32),
-  };
+  const f64 = functions(exports.rm_energybasic_wasm_call, exports.rm_energybasic_wasm_propagate);
+  const f32 = functions(exports.rm_energybasic_wasm_call_f32, exports.rm_energybasic_wasm_propagate_f32);
+  installNumberForms(f64, f32, EnergyBasicError);
+  return { version: text(exports.rm_energybasic_wasm_version()), exports: instance.exports, functionNames, f64, f32 };
 }

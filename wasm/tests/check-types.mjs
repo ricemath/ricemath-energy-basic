@@ -18,7 +18,8 @@ const m = await js.load(await readFile(process.argv[2]));
 function members(name) {
   const body = declarations.match(new RegExp(`export interface ${name} \\{([^}]+)\\}`, 's'));
   assert.ok(body, `interface ${name}`);
-  return names(body[1], /^\s*([A-Za-z_$][\w$]*)\s*(?:\(|:)/gm);
+  const text = [...declarations.matchAll(new RegExp(`export interface ${name} \\{([^}]+)\\}`, 'gs'))].map(m => m[1]).join('\n');
+  return names(text, /^\s*([A-Za-z_$][\w$]*)\s*(?:\(|:)/gm);
 }
 const functions = members('Functions');
 assert.deepEqual([...new Set(functions)], Object.keys(m.f64).sort(), 'Functions / f64');

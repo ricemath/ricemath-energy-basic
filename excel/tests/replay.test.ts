@@ -17,7 +17,10 @@ const wrapper = await load(await readFile(wasm));
 const snake = (name: string): string =>
   name.replace(/[A-Z]/g, (letter): string => `_${letter.toLowerCase()}`);
 function members(): string[] {
-  return Object.keys(wrapper.f64).filter((name): boolean => name !== "call");
+  // Excel cells carry numbers; bigint and explicit precision forms remain JavaScript members.
+  return Object.keys(wrapper.f64).filter(
+    (name): boolean => name !== "call" && !/(F32|Ratio)$/.test(name),
+  );
 }
 function coverage(bindings: object): void {
   for (const member of members()) {
