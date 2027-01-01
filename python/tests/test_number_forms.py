@@ -129,6 +129,25 @@ def test_structured_float32_and_bool() -> None:
         energy.balance_point_f32(t_set=True, gains=600, ua=200)
 
 
+def test_float32_records_and_nested_arrays() -> None:
+    """Given float32 record fields or nested arrays, dispatch selects the f32 backend."""
+    numpy = pytest.importorskip("numpy")
+    net = energy.TwoNode(*map(numpy.float32, (1e6, 2e7, 100, 500, 20)))
+    assert energy.two_node_time_constants(net) == energy.two_node_time_constants_f32(net)
+    network = energy.RcNetwork(
+        numpy.array([1e6], dtype=numpy.float32),
+        numpy.array([100], dtype=numpy.float32),
+        [numpy.array([0], dtype=numpy.float32)],
+    )
+    assert energy.rc_network_time_constants(network) == energy.rc_network_time_constants_f32(
+        network
+    )
+    for values in (numpy.array([5, 20], dtype=numpy.float32), memoryview(network.g_out)):
+        assert energy.hdd_hourly(values, numpy.float32(18)) == energy.hdd_hourly_f32(values, 18)
+    with pytest.raises(TypeError, match="bool"):
+        energy.two_node_time_constants(energy.TwoNode(False, 2e7, 100, 500, 20))
+
+
 def _formula(node: ast.expr, inputs: dict[str, Fraction]) -> Fraction:
     """Evaluate the catalog arithmetic independently with Python fractions."""
     operations = {
