@@ -9,3 +9,4 @@ Perl whole-task replay now passes all 231 assertions. Corrected a test parser re
 R reference tests passed 257 assertions with no warnings or skips. Both gap lists lost only the two requested plain names; running the remaining language replay, documentation and lint checks before final review.
 The focused lint found the expanded Perl test main block exceeded its complexity limit. Moved whole-task assertions into a named test helper without adding a lint exception; rechecking lint and language parity.
 Perl and R lint now pass without exceptions. All five Rust language-parity tests pass; native fixture replay data is being prepared for the complete language suites.
+The full Perl suite found export-document spelling and stream-coverage accounting issues; corrected both while keeping new heating replay in the existing reference test. Re-running against the completed native stream; R also accepts logical leap-year inputs.
