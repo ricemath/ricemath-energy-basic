@@ -3,5 +3,5 @@ rc1_time_constant	yes	native	yes	exact	yes	r * c	0.005_f64, 2e6
 rc1_steady	yes	native	yes	exact	yes	t_out + r * q	0.005_f64, -5.0, 2000.0	
 rc1_step	yes	native	yes	rounded	yes		1.0_f64, 3600.0, 3600.0, 20.0, 0.0, 0.0	
 rc1_heat_for_setpoint	yes	native	yes	rounded	yes		0.01_f64, 1e6, 600.0, 15.0, 0.0, 20.0	
-rc1_simulate	yes	native	-	-	-		0.01, 10000.0, 60.0, 20.0, &[0.0, 5.0], &[100.0, 200.0], &mut [0.0; 2]	uncertain: to do; ratio and integer: generated tests for mutable scalar outputs leave unused variables
-rc1_heat_for_setpoints	yes	native	-	-	-		0.01, 10000.0, 60.0, 20.0, &[0.0, 5.0], &[20.0, 21.0], &mut [0.0; 2]	uncertain: to do; ratio and integer: generated tests for mutable scalar outputs leave unused variables
+rc1_simulate	yes	native	-	-	-		0.01, 10000.0, 60.0, 20.0, &[0.0, 5.0], &[100.0, 200.0], &mut [0.0; 2]	uncertain: list input, use Monte Carlo of the caller; ratio and integer: generated tests for mutable scalar outputs leave unused variables
+rc1_heat_for_setpoints	yes	native	-	-	-		0.01, 10000.0, 60.0, 20.0, &[0.0, 5.0], &[20.0, 21.0], &mut [0.0; 2]	uncertain: list input, use Monte Carlo of the caller; ratio and integer: generated tests for mutable scalar outputs leave unused variables

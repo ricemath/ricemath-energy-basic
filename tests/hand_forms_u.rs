@@ -302,3 +302,17 @@ fn heating_energy_year_u_matches_the_difference_quotient() {
         expected(&|v| run(v).energy_kwh_months[5], &x),
     );
 }
+
+#[test]
+fn two_node_time_constants_u_matches_the_difference_quotient() {
+    use ricemath_energy_basic::rc2::{two_node_time_constants, two_node_time_constants_u};
+    let got = two_node_time_constants_u(&net_with(noisy)).unwrap();
+    let plain = two_node_time_constants(&net_of(NET)).unwrap();
+    for k in 0..2 {
+        assert_eq!(got[k].value.to_bits(), plain[k].to_bits());
+        let f = |v: &[f64]| {
+            two_node_time_constants(&net_of([v[0], v[1], v[2], v[3], v[4]])).unwrap()[k]
+        };
+        close(got[k].std_dev, expected(&f, &NET));
+    }
+}
