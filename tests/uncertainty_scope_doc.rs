@@ -11,6 +11,7 @@ fn rust_only_measured_forms_have_a_binding_scope_reason() {
     for name in [
         "two_node_steady_u",
         "two_node_step_u",
+        "two_node_time_constants_u",
         "iso13790_5r1c_step_cn_u",
         "iso13790_5r1c_step_exact_u",
         "iso13790_5r1c_demand_cn_u",
