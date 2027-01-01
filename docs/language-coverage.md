@@ -7,7 +7,6 @@ write it. The tool `tools/check_language_functions.py` checks both lists in the 
 
 | language | function | reason |
 | --- | --- | --- |
-<<<<<<< HEAD
 | ada | *_ratio | the forms of this language come with its own task |
 | ada | *_i64 | the forms of this language come with its own task |
 | cobol | *_ratio | the forms of this language come with its own task |
@@ -32,7 +31,6 @@ write it. The tool `tools/check_language_functions.py` checks both lists in the 
 | r | *_i64 | the forms of this language come with its own task |
 | wasm | *_ratio | the forms of this language come with its own task |
 | wasm | *_i64 | the forms of this language come with its own task |
-=======
 | ada | iso13790_5r1c_demand_cn | the name is F64_Iso13790.Model.Demand_Cn |
 | ada | iso13790_5r1c_step_cn | the name is F64_Iso13790.Model.Step_Cn |
 | ada | iso13790_5r1c_step_exact | the name is F64_Iso13790.Model.Step_Exact |
@@ -68,4 +66,3 @@ write it. The tool `tools/check_language_functions.py` checks both lists in the 
 | go | iso13790_5r1c_demand_cn | the name is Iso13790FiveRoneCDemandCn |
 | go | iso13790_5r1c_step_cn | the name is Iso13790FiveRoneCStepCn |
 | go | iso13790_5r1c_step_exact | the name is Iso13790FiveRoneCStepExact |
->>>>>>> 182ef24dfe219088d92d78ca59f7709224d6bb9b

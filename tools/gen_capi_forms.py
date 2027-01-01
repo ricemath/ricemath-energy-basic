@@ -2,7 +2,7 @@
 
 usage, always with `python3 -I tools/gen_capi_forms.py [--check]`.
 Reads docs/number-forms.tsv (a form with `-` does not exist) and the `direct!` lines of
-capi/src/lib.rs. Writes capi/src/forms.rs and capi/tests/forms.rs. The header block comes
+capi/src/lib.rs. Writes capi/src/forms.rs and capi/tests/replay/forms.rs. The header block comes
 from `header_block()`, which tools/gen_capi.py puts in capi/include/ricemath_energybasic.h.
 """
 
@@ -15,7 +15,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 FORMS_RS = ROOT / "capi/src/forms.rs"
-TESTS_RS = ROOT / "capi/tests/forms.rs"
+TESTS_RS = ROOT / "capi/tests/replay/forms.rs"
 DIRECT = re.compile(
     r'^direct! \{ "[^"\n]*", (\w+), (\w+), (\w+)::(\w+), \(([^)]*)\) -> real \}$',
     re.MULTILINE,
@@ -225,7 +225,7 @@ fn each_form_of_the_list_is_here_or_the_page_says_why_not() {
 
 
 def tests_text(found: list[dict]) -> str:
-    """Return capi/tests/forms.rs: one test for each function with the forms."""
+    """Return capi/tests/replay/forms.rs: one test for each function with the forms."""
     rows = {}
     for line in (
         (ROOT / "docs/number-forms.tsv").read_text(encoding="utf-8").splitlines()[1:]
@@ -327,6 +327,7 @@ def main() -> None:
                 message = f"stale: {path.relative_to(ROOT)}"
                 raise SystemExit(message)
         else:
+            path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(text, encoding="utf-8")
 
 
