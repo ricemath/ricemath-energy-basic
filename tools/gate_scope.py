@@ -271,9 +271,7 @@ def check_owners() -> list[str]:
             f"tools/lint/{stems[0]}.toml",
         )
         errors.extend(
-            f"{path}: wrong owner, wanted {lang}"
-            for path in paths_to_check
-            if owner(path) != lang
+            f"{path}: wrong owner, wanted {lang}" for path in paths_to_check if owner(path) != lang
         )
     return errors
 
