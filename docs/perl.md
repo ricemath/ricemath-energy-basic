@@ -6,6 +6,8 @@ This library does the small sums that a building energy study needs. You give it
 
 ## Yearly heating
 
+The plain functions are `heating_energy_year` and `heating_energy_from_degree_days`.
+
 `heating_energy_year(mean_temperatures, daily_sigmas, leap_year, t_set, gains, ua, efficiency)`
 takes two array references with twelve monthly values, January first. Means and the setpoint are
 in degC; daily sigmas are positive K; gains are nonnegative W; `ua` is positive W/K;

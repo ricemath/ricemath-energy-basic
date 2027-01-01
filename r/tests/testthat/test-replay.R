@@ -107,8 +107,9 @@ test_that("every function agrees with the C library on the fixtures", {
   agree <- vapply(rows, replay, logical(1))
   expect_identical(utils::head(lines[which(!agree)], 5), character(0))
   seen <- unique(vapply(rows, function(r) paste0(r[3], if (r[2] == "f32") "_f32" else ""), ""))
-  # The 5R1C and network functions are replayed from tests/data in test-reference.R.
+  # The 5R1C, network and heating records are replayed from tests/data in test-reference.R.
   exports <- setdiff(getNamespaceExports("ricemath.energybasic"), "energybasic_version")
-  exports <- exports[!grepl("^(iso13790_|rc_network_|heating_energy_)", exports)]
+  exports <- setdiff(exports, c("heating_energy_year", "heating_energy_from_degree_days"))
+  exports <- exports[!grepl("^(iso13790_|rc_network_)", exports)]
   expect_identical(sort(seen), sort(exports))
 })

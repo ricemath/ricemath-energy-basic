@@ -98,7 +98,7 @@ test_that("whole-task heating records agree with whole_task.tsv", {
       pump <- case == "heat_pump_leap"
       means <- if (pump) rep(5, 12) else c(0.5, 1.5, 5, 9, 14, 17, 19, 18.5, 14.5, 9.5, 4.5, 1.5)
       sigmas <- rep(if (pump) 2 else 3, 12)
-      got <- fn("heating_energy_year")(means, sigmas, if (pump) 1 else 0,
+      got <- fn("heating_energy_year")(means, sigmas, pump,
         20, if (pump) 0 else 500, if (pump) 150 else 200, if (pump) 3 else 0.9)
       expect_identical(names(got), c("base_temperature", "degree_days", "degree_days_year",
         "energy_kwh_months", "energy_kwh_year", "heat_kwh_year", "mean_power_w"))

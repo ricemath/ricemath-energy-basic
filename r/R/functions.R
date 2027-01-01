@@ -955,7 +955,7 @@ iso13790_5r1c_demand_cn_f32 <- function(building, dt, mass, input, set_air) {
 }
 
 heating_energy_year <- function(mean_temperatures, daily_sigmas, leap_year, t_set, gains, ua, efficiency) {
-  value <- checked(.Call(R_heating_energy_year, mean_temperatures, daily_sigmas, leap_year, t_set, gains, ua, efficiency))
+  value <- checked(.Call(R_heating_energy_year, mean_temperatures, daily_sigmas, if (is.logical(leap_year)) as.integer(leap_year) else leap_year, t_set, gains, ua, efficiency))
   list(base_temperature = value[1], degree_days = value[2:13],
     degree_days_year = value[14], energy_kwh_months = value[15:26],
     energy_kwh_year = value[27], heat_kwh_year = value[28], mean_power_w = value[29])

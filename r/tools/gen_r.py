@@ -467,6 +467,8 @@ def r_argument(p: Param) -> str:
     wrapper = ROLE_WRAPPERS.get(p.role)
     if wrapper:
         return f"{wrapper}({p.name})"
+    if p.name == "leap_year":
+        return "if (is.logical(leap_year)) as.integer(leap_year) else leap_year"
     if p.name == "kind":
         return 'code_of(kind, c("heating", "cooling"))'
     if p.name == "method":
