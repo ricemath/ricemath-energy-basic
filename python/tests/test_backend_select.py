@@ -1,6 +1,7 @@
 """Backend selection: the compiled pyo3 module when present, else the ctypes layer."""
 
 import importlib
+import json
 import os
 import struct
 import subprocess
@@ -9,6 +10,7 @@ import sysconfig
 from pathlib import Path
 
 import pytest
+from gil_probe import agree
 
 # isort: split
 
@@ -69,3 +71,17 @@ def test_plain_import_does_not_import_numpy() -> None:
         timeout=10,
     )
     assert result.returncode == 0, result.stderr
+
+
+def test_import_keeps_the_gil_state() -> None:
+    """Given a fresh process, importing the package retains the build's GIL state."""
+    probe = PACKAGE / "tests/gil_probe.py"
+    done = subprocess.run(
+        [sys.executable, str(probe)],
+        capture_output=True,
+        text=True,
+        check=True,
+        timeout=30,
+    )
+    build = "free" if sysconfig.get_config_var("Py_GIL_DISABLED") else "locked"
+    assert agree(tuple(json.loads(done.stdout)), build)

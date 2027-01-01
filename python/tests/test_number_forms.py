@@ -1,6 +1,8 @@
 """The public name selects the catalog's number form from its real arguments."""
 
+import ast
 import csv
+import operator
 import struct
 from fractions import Fraction
 from pathlib import Path
@@ -115,3 +117,34 @@ def test_structured_float32_and_bool() -> None:
         energy.hdd_hourly([False], 18.0)
     with pytest.raises(TypeError, match="bool"):
         energy.balance_point_f32(t_set=True, gains=600, ua=200)
+
+
+def _formula(node: ast.expr, inputs: dict[str, Fraction]) -> Fraction:
+    """Evaluate the catalog arithmetic independently with Python fractions."""
+    operations = {
+        ast.Add: operator.add,
+        ast.Sub: operator.sub,
+        ast.Mult: operator.mul,
+        ast.Div: operator.truediv,
+    }
+    if isinstance(node, ast.Name):
+        return inputs[node.id]
+    if isinstance(node, ast.Constant):
+        return Fraction(str(node.value))
+    if isinstance(node, ast.BinOp):
+        return operations[type(node.op)](_formula(node.left, inputs), _formula(node.right, inputs))
+    if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
+        return -_formula(node.operand, inputs)
+    raise AssertionError(ast.dump(node))
+
+
+@pytest.mark.parametrize("name", [n for n in FORMS if FORMS[n][1] == "exact"])
+def test_exact_catalog_formula(name: str) -> None:
+    """Given an exact catalog form, its result equals independent fraction arithmetic."""
+    root = Path(__file__).resolve().parents[2]
+    with (root / "docs/number-forms.tsv").open() as stream:
+        row = next(r for r in csv.DictReader(stream, delimiter="\t") if r["function"] == name)
+    params, _, texts = FORMS[name]
+    inputs = dict(zip(params.split(), map(Fraction, texts), strict=True))
+    expected = _formula(ast.parse(row["formula"], mode="eval").body, inputs)
+    assert getattr(energy, name)(**inputs) == expected
