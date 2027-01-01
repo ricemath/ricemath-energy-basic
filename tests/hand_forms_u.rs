@@ -33,6 +33,73 @@ type P = fn(
 
 const SIGMA: f64 = 0.02;
 
+/// Given the 19 requested functions, when the form index is read, then each has a form or reason.
+#[test]
+fn requested_functions_have_a_measured_form_or_a_reason() {
+    let groups: [(&str, &[&str]); 8] = [
+        (
+            include_str!("../docs/number-forms/fit.tsv"),
+            &["degree_day_regression", "variable_base_fit"],
+        ),
+        (
+            include_str!("../docs/number-forms/iso13790.tsv"),
+            &[
+                "iso13790_5r1c_step_cn",
+                "iso13790_5r1c_step_exact",
+                "iso13790_5r1c_demand_cn",
+            ],
+        ),
+        (
+            include_str!("../docs/number-forms/monthly.tsv"),
+            &["degree_days_hitchin_months"],
+        ),
+        (
+            include_str!("../docs/number-forms/power_law.tsv"),
+            &["neutral_level", "stack_flows"],
+        ),
+        (
+            include_str!("../docs/number-forms/rc2.tsv"),
+            &["two_node_steady", "two_node_step"],
+        ),
+        (
+            include_str!("../docs/number-forms/rc_network.tsv"),
+            &[
+                "rc_network_steady",
+                "rc_network_step_exact",
+                "rc_network_step_cn",
+            ],
+        ),
+        (
+            include_str!("../docs/number-forms/series.tsv"),
+            &[
+                "hdd_hourly",
+                "cdd_hourly",
+                "degree_day_sum",
+                "degree_days_from_bins",
+                "bin_energy",
+            ],
+        ),
+        (
+            include_str!("../docs/number-forms/whole_task.tsv"),
+            &["heating_energy_year"],
+        ),
+    ];
+    for (table, names) in groups {
+        for name in names {
+            let row = table
+                .lines()
+                .find(|line| line.split('\t').next() == Some(name))
+                .unwrap_or_else(|| panic!("missing form index entry: {name}"));
+            let fields: Vec<&str> = row.split('\t').collect();
+            assert!(
+                fields[3] == "yes"
+                    || (fields[8].starts_with("uncertain: ") && !fields[8].contains("to do")),
+                "{name}: needs a measured form or a reason: {row}"
+            );
+        }
+    }
+}
+
 fn exact(v: f64) -> Measured<f64> {
     Measured::exact(v)
 }
