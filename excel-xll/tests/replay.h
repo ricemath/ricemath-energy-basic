@@ -186,6 +186,22 @@ static const XLOPER12 *invoke_rcstep(FARPROC address, const double *a, size_t le
     return function(range(0, a + 1, n, 1), range(1, a + 1 + n, n, 1), range(2, a + 1 + 2 * n, n * n, (int32_t)n), tail[0], range(3, tail + 1, n, 1), tail[1 + n], range(4, tail + 2 + n, n, 1));
 }
 typedef const XLOPER12 *(*Invoker)(FARPROC, const double *, size_t);
+static const XLOPER12 *invoke_heatingdd(FARPROC address, const double *a, size_t length) {
+    typedef XLOPER12 *(*Function)(double, double, double); PICK(Function, address);
+    if (length != 3) { return NULL; }
+    return function(a[0], a[1], a[2]);
+}
+static const XLOPER12 *invoke_heatingyear(FARPROC address, const double *a, size_t length) {
+    typedef XLOPER12 *(*Function)(const XLOPER12 *, const XLOPER12 *, double, double, double, double, double); PICK(Function, address);
+    const double *x = NULL; const double *y = NULL; size_t nx = 0; size_t ny = 0;
+    if (!two_lists(a, length, 5, &x, &nx, &y, &ny)) { return NULL; }
+    return function(range(0, x, nx, 1), range(1, y, ny, 1), a[0], a[1], a[2], a[3], a[4]);
+}
+static const XLOPER12 *invoke_version(FARPROC address, const double *a, size_t length) {
+    typedef XLOPER12 *(*Function)(void); PICK(Function, address);
+    (void)a; if (length != 0) { return NULL; }
+    return function();
+}
 typedef struct { const char *name; const char *symbol; Invoker call; } ReplayRow;
 static const ReplayRow replay_rows[] = {
 #define UDF(fn, id, shape, help) {#fn, "xll_" #fn, invoke_##shape},
