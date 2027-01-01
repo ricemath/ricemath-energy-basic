@@ -1,6 +1,7 @@
 """Generate Python scalar number-form metadata from the catalog and the C ABI."""
 
 import csv
+import json
 import re
 import sys
 from pathlib import Path
@@ -16,14 +17,24 @@ def generated() -> str:
         rows = {row["function"]: row for row in csv.DictReader(stream, delimiter="\t")}
     header = (ROOT / "capi/include/ricemath_energybasic.h").read_text(encoding="utf-8")
     forms = re.findall(r"int32_t rm_energybasic_(\w+)_ratio\(([^;]+)\);", header)
-    lines = [FIRST.rstrip(), '"""Catalog entries supported by the scalar C ratio ABI."""', "", "FORMS = {"]
+    scalar = (ROOT / "python/pyrmathenergybasic/_scalar.py").read_text(encoding="utf-8")
+    available = set(re.findall(r'\("(\w+)", "[^"\n]*"\)', scalar))
+    lines = [
+        FIRST.rstrip(),
+        '"""Catalog entries supported by the scalar C ratio ABI."""',
+        "",
+        "FORMS = {",
+    ]
     for name, params in forms:
         row = rows[name]
-        if row["ratio"] == "-":
+        if row["ratio"] == "-" or name not in available:
             continue
         names = re.findall(r"rm_ratio (\w+)\s*,", params)
-        example = [re.sub(r"_f64|_f32|(?<=\d)_(?=\d)", "", v.strip()) for v in row["example"].split(",")]
-        lines.append(f"    {name!r}: ({' '.join(names)!r}, {row['ratio']!r}, {tuple(example)!r}),")
+        example = [
+            re.sub(r"_f64|_f32|(?<=\d)_(?=\d)", "", v.strip()) for v in row["example"].split(",")
+        ]
+        entry = [" ".join(names), row["ratio"], example]
+        lines.append(f"    {json.dumps(name)}: {json.dumps(entry)},")
     lines += ["}", ""]
     return "\n".join(lines)
 
@@ -34,7 +45,8 @@ def main() -> None:
     # The formatter is not a generator dependency; the checked file uses its stable layout.
     if "--check" in sys.argv:
         if not OUT.is_file() or OUT.read_text(encoding="utf-8") != content:
-            raise SystemExit("Python number forms are stale; run tools/gen_python_forms.py")
+            message = "Python number forms are stale; run tools/gen_python_forms.py"
+            raise SystemExit(message)
     else:
         OUT.write_text(content, encoding="utf-8")
 

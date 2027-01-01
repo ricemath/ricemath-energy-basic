@@ -2,6 +2,7 @@
 
 import ctypes as ct
 import sys
+from collections.abc import Callable
 from fractions import Fraction
 from functools import wraps
 from inspect import Parameter, Signature
@@ -25,7 +26,8 @@ def _checked_float(value: object) -> object:
     if isinstance(value, (int, Fraction)):
         rounded = float(value)
         if Fraction(rounded) != value:
-            raise ValueError("the exact input cannot be represented by a float")
+            message = "the exact input cannot be represented by a float"
+            raise ValueError(message)
         return rounded
     return value
 
@@ -34,7 +36,8 @@ def _ratio(value: int | Fraction) -> _Ratio:
     """Copy a checked fraction into the signed 64-bit C representation."""
     exact = Fraction(value)
     if not (-(2**63) <= exact.numerator < 2**63 and 0 < exact.denominator < 2**63):
-        raise OverflowError("ratio numerator or denominator exceeds the signed 64-bit range")
+        message = "ratio numerator or denominator exceeds the signed 64-bit range"
+        raise OverflowError(message)
     return _Ratio(exact.numerator, exact.denominator)
 
 
@@ -42,7 +45,10 @@ def _exact_call(name: str, values: tuple, kind: str, namespace: dict) -> float |
     """Call the generated C ratio form and translate its error into the active backend."""
     output = _Ratio() if kind == "exact" else ct.c_double()
     function = getattr(_native.LIB, "rm_energybasic_" + name + "_ratio")
-    function.argtypes = [_Ratio] * len(values) + [ct.POINTER(type(output)), ct.POINTER(_native.ErrorDetail)]
+    function.argtypes = [_Ratio] * len(values) + [
+        ct.POINTER(type(output)),
+        ct.POINTER(_native.ErrorDetail),
+    ]
     function.restype = ct.c_int32
     detail = _native.ErrorDetail()
     code = function(*map(_ratio, values), ct.byref(output), ct.byref(detail))
@@ -58,7 +64,7 @@ def _exact_call(name: str, values: tuple, kind: str, namespace: dict) -> float |
     return Fraction(output.num, output.den) if kind == "exact" else output.value
 
 
-def _wrap(name: str, namespace: dict):
+def _wrap(name: str, namespace: dict) -> Callable:
     """Build one wrapper, retaining its public name, signature and plain backend."""
     parameters, kind, _ = FORMS[name]
     plain, single = namespace[name], namespace[name + "_f32"]
@@ -67,10 +73,12 @@ def _wrap(name: str, namespace: dict):
     )
 
     @wraps(plain)
-    def call(*args, **kwargs):
-        values = tuple(signature.bind(*args, **kwargs).arguments[p] for p in parameters.split())
+    def call(*args: object, **kwargs: object) -> object:
+        bound = signature.bind(*args, **kwargs)
+        values = tuple(bound.arguments[p] for p in parameters.split())
         if any(isinstance(v, bool) for v in values):
-            raise TypeError("bool is not a real-number input")
+            message = "bool is not a real-number input"
+            raise TypeError(message)
         if all(_float32(v) for v in values):
             return single(*values)
         if all(isinstance(v, (int, Fraction)) for v in values):
