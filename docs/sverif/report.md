@@ -25,7 +25,7 @@ Evidence: `cargo test --offline --test sverif` (33 tests, 33 pass, 0 ignored, 1.
 | D5.17 | yes | surfaces on the base: capi/, wasm/, go/, go/cgo/, python/ |
 | D6.1 D6.3 | yes | gate doctests pass; public function rustdoc sections checked by the gate |
 | D6.6 | yes | `grep -rnI '/home/\|/data/'` outside target, .git, docs: only relative `tests/data/` paths match, no machine path |
-| D6.2 D6.4 D6.5 | yes | f32_forms_exist_for_the_float_trait_only, every_citation_in_src_says_read_or_not_read_and_a_read_one_has_a_doc_note, every_src_file_starts_with_module_docs (src/generated/ skipped: made by generator) |
+| D6.2 D6.4 D6.5 | yes (rerun in recheck 6) | f32_forms_exist_for_the_float_trait_only, every_citation_in_src_says_read_or_not_read_and_a_read_one_has_a_doc_note, every_src_file_starts_with_module_docs (src/generated/ skipped: made by generator) |
 | D7.1 D7.2 | yes | `tools/check_fixtures.py` -> "5 files match tests/fixtures/MANIFEST"; expected values come from the oracle tsv |
 | D7.4 D7.5 | yes | no `#[ignore` in tests or src; no `#[allow` in src, tests, capi, wasm |
 | D7.3 | yes | no_test_tolerance_is_wider_than_the_largest_fixture_k |
@@ -51,4 +51,7 @@ Recheck 3 fix 2 (this row): tests added in tests/sverif.rs: spec_signatures_are_
 
 Recheck 5 (this row): both fix rows of recheck 3 are in the base. `cargo test --offline --test sverif` gives 33 passed, 0 failed, 0 ignored; no `#[ignore]` exists, so no test is turned on and no finding closes. `python3 -I -c 'import mpmath'` works; the open statements need new tests, not a tool. Still SKIPPED with reason: D5.1-D5.16 D5.18 (binding behaviour by value not tested), D6.2 D6.4 D6.5 (f32 rule, citations, module docs not read by a test), D7.6 (gate result not stored in a file), D7.7 (test names not listed). F2 stays open, grade B. No code was found wrong.
 
-SVERIF: B 2026-12-09 864556ee
+Recheck 6 (this row): base c39b157dcb. `cargo test --offline --test sverif` gives 36 passed, 0 failed, 0 ignored (1.9 s). The repair of D6.2 D6.4 D6.5 D7.7 by the fix row is confirmed by a rerun of `every_src_file_starts_with_module_docs`, `every_citation_in_src_says_read_or_not_read_and_a_read_one_has_a_doc_note` and `f32_forms_exist_for_the_float_trait_only` (all pass); D7.7 is closed by the 36 names in the table. Independent checks: `python3 -I -c 'import mpmath'` works; `tools/check_fixtures.py` -> "5 files match tests/fixtures/MANIFEST"; `grep -rnE 'todo!|unimplemented!|panic!' src/` -> no output; no `#[allow` in src, tests, capi, wasm; no `#[ignore` in the sverif tests (one `#[ignore]` in tests/plain_api_unchanged.rs:255 is a data printer, not a skipped check).
+Still open: D5.1-D5.16 D5.18 (go, maturin and node exist on this box, but the bindings are not built here and no test calls them by value; the fix row did not add one) and D7.6 (the whole gate takes about 37 min and is not run in this session; the factory runs it on the head). F2 stays open, grade B. No code was found wrong.
+
+SVERIF: B 2026-12-31 c39b157dcb

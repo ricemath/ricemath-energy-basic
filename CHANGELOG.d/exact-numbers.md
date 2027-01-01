@@ -1,0 +1,2 @@
+- Add a standard-library exact-number checker with in-memory Rust token tests and a gate step over 30 unchanged hand-written source files.
+- Document the exact arithmetic rule, citation and exception marks, and the three source files with four existing refused literals left outside the initial scope.

@@ -25,8 +25,8 @@ static const Row rows[] = {
 static const char *signature(const char *shape) {
     static const char *const measured[] = {"", "", "QBBBB$", "QBBBBBB$", "QBBBBBBBB$", "QBBBBBBBBBB$", "QBBBBBBBBBBBB$", "QBBBBBBBBBBBBBB$"};
     if (shape[0] == 'u' && shape[1] >= '2' && shape[1] <= '7') { return measured[shape[1] - '0']; }
-    static const char *const names[] = {"scalar2", "scalar3", "scalar4", "scalar5", "scalar6", "scalar7", "fit", "hourly", "days", "netsteady", "nettimes", "netstep", "decayser", "binsen", "bindd", "regress", "vbfit", "months", "neutral", "stackfl", "rcseries", "twosim", "tbins", "fivestep", "fivedemand", "gains", "rcsteady", "rctimes", "rcstep"};
-    static const char *const types[] = {"QBB$", "QBBB$", "QBBBB$", "QBBBBB$", "QBBBBBB$", "QBBBBBBB$", "QQQ$", "QQB$", "QQBBB$", "QQBBB$", "QQ$", "QQBQBBB$", "QQQB$", "QQQBBB$", "QQQBB$", "QQQBB$", "QQQBBBB$", "QQBBB$", "QQBBBB$", "QQBBBB$", "QBBBBQQ$", "QQBQQQQ$", "QQBBQ$", "QQBBQ$", "QQBBQB$", "QBBBBBBB$", "QQQQBQ$", "QQQQ$", "QQQQBQBQ$"};
+    static const char *const names[] = {"heatingdd", "heatingyear", "version", "scalar2", "scalar3", "scalar4", "scalar5", "scalar6", "scalar7", "fit", "hourly", "days", "netsteady", "nettimes", "netstep", "decayser", "binsen", "bindd", "regress", "vbfit", "months", "neutral", "stackfl", "rcseries", "twosim", "tbins", "fivestep", "fivedemand", "gains", "rcsteady", "rctimes", "rcstep"};
+    static const char *const types[] = {"QBBB$", "QQQBBBBB$", "Q$", "QBB$", "QBBB$", "QBBBB$", "QBBBBB$", "QBBBBBB$", "QBBBBBBB$", "QQQ$", "QQB$", "QQBBB$", "QQBBB$", "QQ$", "QQBQBBB$", "QQQB$", "QQQBBB$", "QQQBB$", "QQQBB$", "QQQBBBB$", "QQBBB$", "QQBBBB$", "QQBBBB$", "QBBBBQQ$", "QQBQQQQ$", "QQBBQ$", "QQBBQ$", "QQBBQB$", "QBBBBBBB$", "QQQQBQ$", "QQQQ$", "QQQQBQBQ$"};
     for (size_t idx = 0; idx < sizeof names / sizeof names[0]; ++idx) { if (strcmp(shape, names[idx]) == 0) { return types[idx]; } }
     return "";
 }
@@ -72,6 +72,7 @@ int WINAPI MdCallBack12(int fn, int count, XLOPER12 **args, XLOPER12 *result) {
 #include "docs.h" /* Compiled here so the existing gate runs the documentation checks. */
 #include "uncertain.h" /* Compiled here so the existing gate checks the _U functions. */
 #include "invalid.h" /* Compiled here so the existing gate checks one invalid input per new range function. */
+#include "heating.h" /* Heating replay and boundary checks. */
 int main(int argc, char **argv) {
     WCHAR path[1024];
     if (argc < 2 || MultiByteToWideChar(CP_UTF8, 0, argv[1], -1, path, 1024) == 0) { return 1; }
@@ -89,6 +90,7 @@ int main(int argc, char **argv) {
     check(open_fn != NULL && close_fn != NULL && info != NULL, "lifecycle exports");
     if (open_fn == NULL || close_fn == NULL || info == NULL) { (void)FreeLibrary(dll); return 1; }
     check(open_fn() == 1 && freed == 1, "open and Excel-owned name freed");
+    heating_check(dll);
     for (size_t idx = 0; idx < sizeof rows / sizeof rows[0]; ++idx) {
         check(seen[idx] == 1, "registered exactly once");
         if (idx >= 4) { continue; }
