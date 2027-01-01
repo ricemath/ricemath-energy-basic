@@ -22,5 +22,7 @@ Result: Degree days, in the unit of the inputs. It is 0 when the day is colder t
 
 It fails when: An input is not finite, or \code{t_max} is below \code{t_min}. It also fails when the result is too large to hold.
 
+Example: For a day from 20 to 30 degrees against a base of 18, the mean is 25 and the result is 7 degree days. The method ignores the path of the temperature inside the day. The result is never below 0.
+
 Sources: definition (no outside source is named). Method: \code{docs/methods/daily.md#cdd_mean}.
 }

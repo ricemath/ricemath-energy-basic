@@ -73,9 +73,11 @@ is( \%counts,
     'both precisions replayed'
 );
 
+# Heating records are replayed from tests/data/whole_task.tsv in t/31-reference.t.
+my %whole_task = map { $_ => 1 } qw(heating_energy_year heating_energy_from_degree_days);
 for my $precision (qw(f64 f32)) {
     is( [ sort keys %{ $seen{$precision} } ],
-        [ grep { $x24 || !$x24_only{$_} } Replay::function_names() ],
+        [ grep { !$whole_task{$_} && ( $x24 || !$x24_only{$_} ) } Replay::function_names() ],
         "$precision every fixture function has a line"
     );
 }

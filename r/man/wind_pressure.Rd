@@ -22,5 +22,7 @@ Result: A pressure difference, in pascals when you use the units above.
 
 It fails when: An input is not finite, \code{rho} is not greater than 0, or \code{speed} is below 0. It also fails when the result is too large to hold.
 
+Example: For air of 1.2 kg/m^3, \code{cp} 0.5 and 4 m/s, the result is 4.8 Pa.
+
 Sources: definition (no outside source is named). Method: \code{docs/methods/power_law.md#wind_pressure}.
 }

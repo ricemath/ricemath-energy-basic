@@ -22,5 +22,7 @@ Result: Energy, in the power unit of \code{ua} times hours (watt hours for W/K a
 
 It fails when: An input is not finite, \code{ua} or \code{degree_days} is below 0, or \code{efficiency} is not greater than 0. It also fails when the result is too large to hold.
 
+Example: For \code{ua} 200 W/K, 2000 kelvin days and an efficiency of 0.8, the result is 12 000 000 Wh, which is 12 MWh.
+
 Sources: derived (no outside source is named). Method: \code{docs/methods/balance.md#degree_day_energy}.
 }

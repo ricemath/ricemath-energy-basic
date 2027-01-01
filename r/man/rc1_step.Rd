@@ -25,5 +25,7 @@ Result: The temperature at the end of the step, in the unit of \code{t0}.
 
 It fails when: An input is not finite, \code{r} or \code{c} is not greater than 0, or \code{dt} is below 0. It also fails when the result is not finite.
 
+Example: After one time constant (\code{dt = r × c}), a node of 20 degrees next to 0 degrees reaches 20 × exp(-1), about 7.36 degrees.
+
 Sources: derived (no outside source is named). Method: \code{docs/methods/rc1.md#rc1_step}.
 }

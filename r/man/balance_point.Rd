@@ -22,5 +22,7 @@ Result: The balance point, in the temperature unit of \code{t_set}.
 
 It fails when: \code{t_set} or \code{gains} is not finite, or \code{ua} is not finite or not greater than 0. It also fails when the result is not finite.
 
+Example: With a wanted 21 degrees, 600 W of free heat and a heat loss coefficient of 200 W/K, the result is 18 degrees. Give \code{gains} and \code{ua} in matching units, for example W and W/K.
+
 Sources: derived (no outside source is named). Method: \code{docs/methods/balance.md#balance_point}.
 }

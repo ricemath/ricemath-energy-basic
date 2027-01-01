@@ -22,5 +22,7 @@ Result: The air flow. It has the sign of \code{dp} and it is 0 when \code{dp} is
 
 It fails when: An input is not finite, \code{c} is below 0, or \code{n} is not in the range 0 to 1 (0 excluded). It also fails when the flow is too large to hold.
 
+Example: For \code{c} 0.02, \code{n} 0.5 and \code{dp} -25, the result is -0.1.
+
 Sources: definition (no outside source is named). Method: \code{docs/methods/power_law.md#power_law_flow}.
 }

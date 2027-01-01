@@ -22,5 +22,7 @@ Result: Degree days, in the unit of the inputs. It is 0 when the base is at or b
 
 It fails when: An input is not finite, or \code{t_max} is below \code{t_min}. It also fails when the result is not finite.
 
+Example: For a day from 4 to 16 degrees against a base of 18, the result is 8.
+
 Sources: Rapid Estimation of Heat Accumulation from Maximum and Minimum Temperatures (not read; the formula is not yet traced to this work). Method: \code{docs/methods/sine.md#hdd_single_sine}.
 }

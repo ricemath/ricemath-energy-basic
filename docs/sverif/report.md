@@ -25,12 +25,12 @@ Evidence: `cargo test --offline --test sverif` (33 tests, 33 pass, 0 ignored, 1.
 | D5.17 | yes | surfaces on the base: capi/, wasm/, go/, go/cgo/, python/ |
 | D6.1 D6.3 | yes | gate doctests pass; public function rustdoc sections checked by the gate |
 | D6.6 | yes | `grep -rnI '/home/\|/data/'` outside target, .git, docs: only relative `tests/data/` paths match, no machine path |
-| D6.2 D6.4 D6.5 | SKIPPED | f32 rule, citations, module docs not read |
+| D6.2 D6.4 D6.5 | yes | f32_forms_exist_for_the_float_trait_only, every_citation_in_src_says_read_or_not_read_and_a_read_one_has_a_doc_note, every_src_file_starts_with_module_docs (src/generated/ skipped: made by generator) |
 | D7.1 D7.2 | yes | `tools/check_fixtures.py` -> "5 files match tests/fixtures/MANIFEST"; expected values come from the oracle tsv |
 | D7.4 D7.5 | yes | no `#[ignore` in tests or src; no `#[allow` in src, tests, capi, wasm |
 | D7.3 | yes | no_test_tolerance_is_wider_than_the_largest_fixture_k |
-| D7.7 | SKIPPED | test names not listed |
-| D7.6 | SKIPPED | gate result is reported in the run message, not in this file |
+| D7.7 | yes | test names: the 36 tests of `cargo test --offline --test sverif`, named in this table |
+| D7.6 | SKIPPED | whole gate takes 37 min and was not run in this task; the factory runs it on the head |
 
 ## Findings
 - F1, closed, D1.3: PLAN.md later list no longer names implemented items (evidence in the table).

@@ -21,5 +21,7 @@ Result: Air changes per hour.
 
 It fails when: \code{flow} or \code{volume} is not finite, \code{flow} is below 0, or \code{volume} is not greater than 0. It also fails when the result is not finite.
 
+Example: For a flow of 0.05 m^3/s in a house of 360 m^3, the result is 0.5 air changes per hour. Because the volume is in the divisor, you can compare leaks of buildings of different size.
+
 Sources: definition (no outside source is named). Method: \code{docs/methods/infiltration.md#air_changes_per_hour}.
 }

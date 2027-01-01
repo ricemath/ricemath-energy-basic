@@ -68,3 +68,14 @@
           05 RM-5RSF-MASS-MEAN   COMP-1.
           05 RM-5RSF-SURFACE     COMP-1.
           05 RM-5RSF-AIR         COMP-1.
+       01 RM-HEATING-YEAR.
+          05 RM-HY-BASE          COMP-2.
+          05 RM-HY-DD            COMP-2 OCCURS 12.
+          05 RM-HY-DD-YEAR       COMP-2.
+          05 RM-HY-ENERGY-MONTH  COMP-2 OCCURS 12.
+          05 RM-HY-ENERGY-YEAR   COMP-2.
+          05 RM-HY-HEAT-YEAR     COMP-2.
+          05 RM-HY-MEAN-POWER    COMP-2.
+       01 RM-HEATING-DEGREE-DAYS.
+          05 RM-HD-HEAT          COMP-2.
+          05 RM-HD-ENERGY        COMP-2.

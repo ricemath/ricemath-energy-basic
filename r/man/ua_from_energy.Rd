@@ -22,5 +22,7 @@ Result: The heat loss coefficient. Wh and kelvin days give W/K.
 
 It fails when: An input is not finite, \code{energy} is below 0, or \code{degree_days} or \code{efficiency} is not greater than 0. It also fails when the result is not finite.
 
+Example: For 12 MWh, 2000 kelvin days and an efficiency of 0.8, the result is 200 W/K. Use energy and degree days of the same period, and the same base temperature for the degree days.
+
 Sources: derived (no outside source is named). Method: \code{docs/methods/balance.md#ua_from_energy}.
 }

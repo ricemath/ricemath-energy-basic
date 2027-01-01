@@ -111,9 +111,7 @@ hdd_single_triangle_f32
 hdd_single_triangle_f32_u
 hdd_single_triangle_propagate
 hdd_single_triangle_propagate_f32
-heating_energy_from_degree_days
 heating_energy_from_degree_days_f32
-heating_energy_year
 heating_energy_year_f32
 iso13790_5r1c_demand_cn_f32
 iso13790_5r1c_step_cn_f32
@@ -177,7 +175,6 @@ ua_from_energy_f32_u
 ua_from_energy_propagate
 ua_from_energy_propagate_f32
 variable_base_fit_f32
-version
 wind_pressure_at_height_f32
 wind_pressure_at_height_f32_u
 wind_pressure_at_height_propagate

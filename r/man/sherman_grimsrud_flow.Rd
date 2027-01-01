@@ -24,5 +24,7 @@ Result: An air flow, in the flow unit of your coefficients.
 
 It fails when: An input is not finite, or \code{ela}, \code{wind}, \code{c_stack} or \code{c_wind} is below 0. It also fails when the result is not finite.
 
+Example: For \code{ela} 100, \code{dt} -16, wind 3 and both coefficients 1, the result is 500.
+
 Sources: Infiltration-pressurization correlation: simplified physical modeling (not read; the formula is not yet traced to this work). Open gap: the named work was not read; the formula is not traced to it. Method: \code{docs/methods/infiltration.md#sherman_grimsrud_flow}.
 }
