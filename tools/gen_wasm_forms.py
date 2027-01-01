@@ -127,7 +127,7 @@ def outputs() -> dict[Path, str]:
     signatures = {}
     for name, args, result in re.findall(r"^  (\w+)\((.*)\): (.*);$", declarations, re.MULTILINE):
         if "Measure" not in args and name != "call":
-            signatures.setdefault(name, (args, result))
+            signatures.setdefault(name, []).append((args, result))
     table = list(
         csv.DictReader((ROOT / "docs/number-forms.tsv").open(encoding="utf-8"), delimiter="\t")
     )
@@ -140,9 +140,9 @@ def outputs() -> dict[Path, str]:
         if member not in signatures:
             missing.append(f"- `{name}`: no plain JavaScript ABI entry can carry this input.")
             continue
-        args, result = signatures[member]
+        args, result = signatures[member][0]
         if row["f32"] != "-":
-            types.append(f"  {member}F32({args}): {result};")
+            types.extend(f"  {member}F32({a}): {r};" for a, r in signatures[member])
         supported = row["ratio"] != "-"
         params = [p.name for p in functions[name].params]
         formula = (

@@ -255,6 +255,7 @@ export interface Functions {
   neutralLevelF32(leaks: [number, number, number][], rhoOut: number, g: number, tIn: number, tOut: number): number;
   neutralLevelRatio(leaks: [ExactInput, ExactInput, ExactInput][], rhoOut: ExactInput, g: ExactInput, tIn: ExactInput, tOut: ExactInput): number;
   stackFlowsF32(leaks: [number, number, number][], rhoOut: number, g: number, tIn: number, tOut: number): number[];
+  stackFlowsF32(leaks: [number, number, number][], rhoOut: number, g: number, tIn: number, tOut: number, out: number[]): number;
   rc1TimeConstantF32(r: number, c: number): number;
   rc1TimeConstantRatio(r: ExactInput, c: ExactInput): Ratio;
   rc1SteadyF32(r: number, tOut: number, q: number): number;
