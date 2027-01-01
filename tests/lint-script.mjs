@@ -112,5 +112,5 @@ test("missing selection utility fails instead of selecting nothing", (t) => {
   unlinkSync(join(repo.folder, "bin/git"));
   const result = repo.run();
   assert.equal(result.status, 1);
-  assert.match(result.stderr, /required tool git is missing/);
+  assert.match(result.stderr, /MISSING TOOL: git/);
 });
