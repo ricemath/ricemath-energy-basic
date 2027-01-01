@@ -12,6 +12,8 @@ gfortran "${flags[@]}" -c fortran/test/uncertain_dispatch.f90 -o "$out/uncertain
 gfortran "${flags[@]}" fortran/test/uncertain.f90 "$out/uncertain_dispatch.o" "$out/ricemath_energybasic_uncertain.o" "$out/ricemath_energybasic.o" "$lib" -ldl -lpthread -lm -o "$out/uncertain"
 gfortran "${flags[@]}" fortran/test/check.f90 "$out/ricemath_energybasic.o" "$lib" -ldl -lpthread -lm -o "$out/check"
 gfortran "${flags[@]}" fortran/example/example.f90 "$out/ricemath_energybasic.o" "$lib" -ldl -lpthread -lm -o "$out/example"
+gfortran "${flags[@]}" fortran/test/heating.f90 "$out/ricemath_energybasic.o" "$lib" -ldl -lpthread -lm -o "$out/heating"
+"$out/heating"
 "$out/check" tests/fixtures/values.tsv
 "$out/uncertain" tests/data/uncertain_reference.tsv
 bash fortran/test/page_examples.sh "$out" "$lib"
