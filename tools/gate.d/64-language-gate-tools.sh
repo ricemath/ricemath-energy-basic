@@ -1,4 +1,5 @@
 # Missing language compilers and runtimes must fail their own gate scripts.
+step() { printf '\n== %s\n' "$*"; }
 step "Language gates: missing tools fail clearly"
 bin="$PWD/target/language-gate-tools/bin"
 mkdir -p "$bin"
