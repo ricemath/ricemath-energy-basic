@@ -117,6 +117,8 @@ def classify(sig: str, name: str, ret: str) -> tuple[str, str]:
     """Give the scope (yes or no) and the reason."""
     args = sig.split("->", maxsplit=1)[0]
     reason = "helper"
+    if name.endswith("_u") and "Measured<" in args:
+        return "no", "Rust form with uncertainty; not exported, the C form comes with its own task"
     if name in RECORD_RESULT:
         reason = (
             "not in scope for the C forms: the result is a record; "
@@ -214,6 +216,9 @@ def main() -> None:
         "A function is in scope when it takes real numbers (f64 or f32) and returns a number or",
         "a small record of numbers. The plain calls do not change:",
         "`tests/plain_api_unchanged.rs` pins them.",
+        "",
+        "The table marks the plain functions covered by the C propagation bindings as `yes`.",
+        "Rust-only forms with uncertainty are listed with an explicit binding exclusion reason.",
         "",
         "## Functions",
         "",
