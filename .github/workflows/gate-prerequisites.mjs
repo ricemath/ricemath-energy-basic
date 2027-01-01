@@ -7,9 +7,12 @@ import test, { after } from 'node:test';
 
 const gate = readFileSync(new URL('../../tools/gate.sh', import.meta.url), 'utf8');
 const tools = (
-  'aarch64-linux-gnu-gcc c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofumpt goimports golangci-lint ' +
-  'mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy prove R Rscript ' +
-  'python3 qemu-aarch64-static ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc'
+  'c++ cargo cc clang-tidy cobc cppcheck g++ gcc go gofmt gofumpt goimports golangci-lint ' +
+  'mh_lint mh_metric mh_style mkoctfile nm node octave perl perlcritic perltidy podchecker prove R Rscript ' +
+  'python3 ruff rustup staticcheck tsc wine x86_64-w64-mingw32-gcc eslint prettier qemu-aarch64-static aarch64-linux-gnu-gcc ' +
+  'javac java javadoc jar dotnet gfortran maturin gprbuild gprls gnatformat gnatcheck gnatprove ' +
+  'kotlinc php swift swiftc pkg-config make bash sh git dirname basename readlink find sort grep sed awk head tail ' +
+  'cat cut cp mv rm mkdir mktemp tar gzip diff cmp wc tee touch uname env nice rustc ld as ar'
 ).split(' ');
 const targets = ['aarch64-unknown-linux-gnu', 'thumbv7em-none-eabihf', 'wasm32-unknown-unknown', 'x86_64-pc-windows-gnu'];
 
@@ -19,7 +22,7 @@ after(() => {
 });
 
 function fixture({
-  missingTool, missingTarget, rustupFails, missingModule, missingComponent, missingJs, allowComponents,
+  missingTool, missingTarget, rustupFails, missingModule, missingComponent, missingJs,
 } = {}) {
   const root = mkdtempSync(join(tmpdir(), 'gate-prerequisites-'));
   temporaryRoots.push(root);
@@ -27,16 +30,15 @@ function fixture({
   mkdirSync(bin);
   mkdirSync(join(root, 'tools'));
   writeFileSync(join(root, 'tools/gate.sh'), gate);
-  symlinkSync('/usr/bin/dirname', join(bin, 'dirname'));
   for (const name of [...tools, 'eslint', 'prettier']) {
     if (name === missingTool || name === missingJs) continue;
     let body = 'exit 0';
     if (name === 'cargo') {
-      body = missingComponent || allowComponents ? `case "$*" in
+      body = `case "$*" in
         'fmt --version') ${missingComponent === 'rustfmt' ? 'exit 1' : 'exit 0'};;
         'clippy --version') ${missingComponent === 'clippy' ? 'exit 1' : 'exit 0'};;
         *) echo 'unexpected cargo invocation' >&2; exit 73;;
-      esac` : "echo 'unexpected cargo invocation' >&2; exit 73";
+      esac`;
     } else if (name === 'rustup') {
       body = rustupFails ? 'exit 9' : `printf '%s\\n' ${targets.filter((target) => target !== missingTarget).join(' ')}`;
     } else if (name === 'perl' && missingModule?.startsWith('FFI')) {
@@ -45,8 +47,14 @@ function fixture({
       body = `case "$*" in *Test2::V0*) exit 1;; esac`;
     } else if (name === 'Rscript' && missingModule === 'testthat') {
       body = 'exit 1';
-    } else if (name === 'python3' && missingModule === 'pytest') {
+    } else if (name === 'python3' && ['pytest', 'pip', 'venv'].includes(missingModule)) {
+      body = `case "$*" in *'import ${missingModule}'*) exit 1;; esac`;
+    } else if (name === 'gprls' && missingModule === 'AUnit') {
       body = 'exit 1';
+    } else if (name === 'php' && missingModule === 'PHP ffi') {
+      body = 'exit 1';
+    } else if (name === 'dirname') {
+      body = 'exec /usr/bin/dirname "$@"';
     }
     const path = join(bin, name);
     writeFileSync(path, `#!/bin/bash\n${body}\n`);
@@ -64,28 +72,28 @@ function rejects(options, message) {
   const result = spawnSync('/bin/bash', ['tools/gate.sh'], { cwd: root, env, encoding: 'utf8', timeout: 2000 });
   assert.equal(result.error, undefined);
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.ok(result.stderr.includes(message), result.stderr);
   assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN|unexpected cargo invocation/);
 }
 
 for (const name of tools) {
-  test(`missing tool ${name} fails before builds`, () => rejects({ missingTool: name }, `required tool ${name} is not installed`));
+  test(`missing tool ${name} fails before builds`, () => rejects({ missingTool: name }, `MISSING TOOL: ${name}`));
 }
 for (const name of targets) {
-  test(`missing target ${name} fails before builds`, () => rejects({ missingTarget: name }, `required Rust target ${name} is not installed (rustup target add ${name})`));
+  test(`missing target ${name} fails before builds`, () => rejects({ missingTarget: name }, `MISSING TOOL: ${name}`));
 }
-test('rustup failure is reported', () => rejects({ rustupFails: true }, 'cannot list installed Rust targets'));
-for (const name of ['FFI::Platypus', 'Test2::V0', 'pytest']) {
-  test(`missing module ${name} fails before builds`, () => rejects({ missingModule: name }, `required ${name === 'pytest' ? 'Python' : 'Perl'} module ${name} is missing`));
+test('rustup failure is reported', () => rejects({ rustupFails: true }, 'MISSING TOOL: Rust target list'));
+for (const name of ['FFI::Platypus', 'Test2::V0', 'pytest', 'pip', 'venv', 'AUnit', 'PHP ffi']) {
+  test(`missing module ${name} fails before builds`, () => rejects({ missingModule: name }, `MISSING TOOL: ${name}`));
 }
-test('missing R package testthat fails before builds', () => rejects({ missingModule: 'testthat' }, 'required R package testthat is missing'));
+test('missing R package testthat fails before builds', () => rejects({ missingModule: 'testthat' }, 'MISSING TOOL: testthat'));
 for (const name of ['rustfmt', 'clippy']) {
-  test(`missing component ${name} fails before builds`, () => rejects({ missingComponent: name }, `required Rust component ${name} is not installed`));
+  test(`missing component ${name} fails before builds`, () => rejects({ missingComponent: name }, `MISSING TOOL: ${name}`));
 }
 for (const name of ['eslint', 'prettier', '@types/node', 'typescript-eslint']) {
   const message = name.includes('/') || name === 'typescript-eslint'
-    ? `required Office.js package ${name} is missing`
-    : `required tool ${name} is not installed`;
+    ? `MISSING TOOL: ${name}`
+    : `MISSING TOOL: ${name}`;
   test(`missing Office.js prerequisite ${name} fails before builds`, () => rejects({ missingJs: name }, message));
 }
 
@@ -119,15 +127,10 @@ test('all prerequisites present allows the first build check', () => {
   assert.match(result.stderr, /unexpected cargo invocation/);
   assert.doesNotMatch(result.stderr, /gate: ERROR:/);
 });
-test('only repository-file guards may skip a check', () => {
-  const skips = gate.split('\n').filter((line) => line.includes('SKIPPED:'));
-  // Ada format and rule checks moved to tools/lint.sh and fail on missing tools.
-  // The Ada build and AUnit tests fail when their tool is missing; they never skip.
-  assert.equal(skips.length, 6);
-  for (const line of skips) {
-    assert.match(line, /SKIPPED: (?:no C files|excel\/(?:tools\/addin\.mjs|manifest\.xml) is missing|setuptools or wheel is not installed|gnatprove is missing; Ada [a-z ]+)/);
-  }
-  assert.doesNotMatch(gate, /\bhave(?:_go)?\b|\bxll_ready\b/);
+test('gate has no missing-tool skip or automatic target install', () => {
+  assert.doesNotMatch(gate, /SKIPPED|build is skipped|rustup target add/);
+  assert.doesNotMatch(gate, /import (?:maturin|build)/);
+  assert.ok(gate.indexOf('export RICEMATH_REPO_TESTS=1') < gate.indexOf('step "cargo test"'));
 });
 // The Ada section of the gate runs alone, with PATH limited to a stub folder, so a missing tool is the only cause.
 function adaRejects({ withGprbuild, withGprls }, message) {
@@ -136,13 +139,13 @@ function adaRejects({ withGprbuild, withGprls }, message) {
   const bin = join(root, 'bin');
   mkdirSync(bin);
   mkdirSync(join(root, 'tools'));
-  symlinkSync('/usr/bin/dirname', join(bin, 'dirname'));
   if (withGprbuild) writeFileSync(join(bin, 'gprbuild'), '#!/bin/sh\nexit 0\n');
+  writeFileSync(join(bin, 'gnatprove'), '#!/bin/sh\nexit 0\n', { mode: 0o755 });
   if (withGprls) writeFileSync(join(bin, 'gprls'), '#!/bin/sh\nexit 1\n');
   for (const file of ['gprbuild', 'gprls']) {
     try { chmodSync(join(bin, file), 0o755); } catch { /* the file is absent */ }
   }
-  const header = gate.slice(gate.indexOf('step() {'), gate.indexOf('require_tool() {'));
+  const header = gate.slice(gate.indexOf('step() {'), gate.indexOf('# AUnit is a project dependency'));
   const ada = gate.slice(gate.indexOf('export RICEMATH_ADA_OBJ'), gate.indexOf('perl_files() {'));
   const script = join(root, 'tools/ada-part.sh');
   writeFileSync(script, `set -euo pipefail\n${header}\n${ada}\n`);
@@ -150,11 +153,11 @@ function adaRejects({ withGprbuild, withGprls }, message) {
   const result = spawnSync('/bin/bash', [script], { cwd: root, env, encoding: 'utf8', timeout: 5000 });
   assert.equal(result.error, undefined);
   assert.equal(result.status, 1, result.stdout + result.stderr);
-  assert.ok(result.stderr.includes(`gate: ERROR: ${message}`), result.stderr);
+  assert.ok(result.stderr.includes(message), result.stderr);
   assert.doesNotMatch(result.stdout + result.stderr, /GATE GREEN|Ada tests did not pass/);
 }
-test('missing gprbuild fails the Ada step and names it', () => adaRejects({ withGprbuild: false, withGprls: false }, 'required tool gprbuild is missing; Ada build cannot run'));
-test('missing AUnit fails the Ada test step and names it', () => adaRejects({ withGprbuild: true, withGprls: true }, 'AUnit is missing: no aunit.gpr on GPR_PROJECT_PATH='));
+test('missing gprbuild fails the Ada step and names it', () => adaRejects({ withGprbuild: false, withGprls: false }, 'MISSING TOOL: gprbuild'));
+test('missing AUnit fails the Ada test step and names it', () => adaRejects({ withGprbuild: true, withGprls: true }, 'MISSING TOOL: AUnit'));
 
 test('workflow check accepts a folder without yml files', () => {
   const { root, env } = fixture();
@@ -402,4 +405,48 @@ test('wheel workflow check refuses a build step without licence staging', () => 
   const workflow = readFileSync(new URL('./wheels.yml', import.meta.url), 'utf8');
   const changed = workflow.replace('bash tools/python/stage_licences.sh', 'bash tools/python/other-step.sh');
   assert.throws(() => wheelLicenceWorkflowAsserts(changed), /must stage licence files first/);
+});
+
+// Given several absent commands, the preflight names every one before any build starts.
+test('preflight reports all missing tools together', () => {
+  const { root, env } = fixture({ missingTool: 'cc', missingJs: 'eslint' });
+  const result = spawnSync('/bin/bash', ['tools/gate.sh'], { cwd: root, env, encoding: 'utf8', timeout: 2000 });
+  assert.equal(result.status, 1, result.stdout + result.stderr);
+  assert.match(result.stderr, /MISSING TOOL: cc\n/);
+  assert.match(result.stderr, /MISSING TOOL: eslint\n/);
+  assert.doesNotMatch(result.stdout + result.stderr, /unexpected cargo invocation|GATE GREEN/);
+});
+
+for (const [folder, tool] of [['kotlin', 'kotlinc'], ['php', 'php'], ['swift', 'swift'], ['vb', 'dotnet'], ['csharp', 'dotnet']]) {
+  test(`${folder} script fails when ${tool} is missing`, () => {
+    const root = mkdtempSync(join(tmpdir(), 'gate-language-'));
+    temporaryRoots.push(root);
+    const bin = join(root, 'bin');
+    mkdirSync(bin);
+    mkdirSync(join(root, folder));
+    const name = folder === 'csharp' ? 'pack.sh' : 'gate.sh';
+    const script = join(root, folder, name);
+    writeFileSync(script, readFileSync(new URL(`../../${folder}/${name}`, import.meta.url)));
+    for (const command of ['dirname', 'readlink']) symlinkSync(`/usr/bin/${command}`, join(bin, command));
+    const result = spawnSync('/bin/bash', [script], {
+      cwd: root, env: { PATH: bin, HOME: root }, encoding: 'utf8', timeout: 2000,
+    });
+    assert.equal(result.status, 1, result.stdout + result.stderr);
+    assert.match(result.stderr, new RegExp(`MISSING TOOL: ${tool}`));
+    assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED/);
+  });
+}
+
+test('called gate scripts have no missing-tool skip', () => {
+  for (const path of ['tools/lint.sh', 'kotlin/gate.sh', 'php/gate.sh', 'swift/gate.sh', 'vb/gate.sh', 'csharp/pack.sh']) {
+    assert.doesNotMatch(readFileSync(new URL(`../../${path}`, import.meta.url), 'utf8'), /SKIPPED/);
+  }
+});
+
+test('QEMU accepts the non-static executable as an alternative', () => {
+  const { root, env } = fixture({ missingTool: 'qemu-aarch64-static' });
+  writeFileSync(join(env.PATH, 'qemu-aarch64'), '#!/bin/bash\nexit 0\n', { mode: 0o755 });
+  const result = spawnSync('/bin/bash', ['tools/gate.sh'], { cwd: root, env, encoding: 'utf8', timeout: 2000 });
+  assert.equal(result.status, 73, result.stdout + result.stderr);
+  assert.doesNotMatch(result.stderr, /MISSING TOOL/);
 });

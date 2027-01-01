@@ -1,0 +1,1 @@
+- Test missing Excel gate tools with an empty PATH and the shared gate helper; require the exact missing-tool diagnostic and stop before any later check.

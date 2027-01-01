@@ -382,7 +382,7 @@ def rule_r5(root: pathlib.Path) -> list[str]:
         ]
     ruff = shutil.which("ruff")
     if ruff is None:
-        return []
+        return ["MISSING TOOL: ruff"]
     want = {(f, c) for f, codes in lint.get("extend-per-file-ignores", {}).items() for c in codes}
     py = [
         p.relative_to(root).as_posix()

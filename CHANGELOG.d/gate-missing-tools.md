@@ -1,0 +1,1 @@
+- Check all gate prerequisites before builds and report each absent command, module, component or Rust target as `MISSING TOOL: name`; missing tools now fail language checks instead of skipping them.
