@@ -133,7 +133,8 @@ def rust_text(found: list[dict]) -> str:
             if exact:
                 out.append("        let value = ratio_of(value)?;")
             out += [
-                "        // SAFETY: the caller guarantees a valid `out`, checked nonnull above.",
+                "        // SAFETY: the caller guarantees a valid output pointer, "
+                "checked nonnull above.",
                 "        unsafe { *out = value; }",
                 "        Ok(())",
                 "    }), detail)",
