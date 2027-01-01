@@ -1,0 +1,1 @@
+- Python scalar names select ratio forms for integers and fractions and f32 forms for numpy.float32 inputs, while retaining plain float results and existing f32 names. Generated catalog coverage, type hints, and the Number types examples document the forms and ABI limits.

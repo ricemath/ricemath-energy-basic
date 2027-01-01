@@ -103,3 +103,15 @@ def test_edges_and_keyword_calls() -> None:
         energy.rc1_time_constant_f32(1e40, 1.0)
     with pytest.raises(OverflowError):
         energy.balance_point(2**64, 0, 1)
+
+
+def test_structured_float32_and_bool() -> None:
+    """Given a sequence of float32 values, the scalar real arguments select f32 too."""
+    numpy = pytest.importorskip("numpy")
+    values = [numpy.float32(5), numpy.float32(20)]
+    base = numpy.float32(15.5)
+    assert energy.hdd_hourly(values, base) == energy.hdd_hourly_f32(values, base)
+    with pytest.raises(TypeError, match="bool"):
+        energy.hdd_hourly([False], 18.0)
+    with pytest.raises(TypeError, match="bool"):
+        energy.balance_point_f32(t_set=True, gains=600, ua=200)

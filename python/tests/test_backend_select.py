@@ -54,3 +54,18 @@ def test_falls_back_to_ctypes_without_native() -> None:
         timeout=30,
     )
     assert result.returncode == 0, result.stderr
+
+
+def test_plain_import_does_not_import_numpy() -> None:
+    """Given no numpy import, the numeric dispatcher leaves that optional module unloaded."""
+    code = f"import sys; sys.path.insert(0, {str(PACKAGE)!r}); "
+    code += "import pyrmathenergybasic as e; assert 'numpy' not in sys.modules; "
+    code += "assert e.balance_point(21.0, 600.0, 200.0) == 18.0"
+    result = subprocess.run(
+        [sys.executable, "-I", "-c", code],
+        check=False,
+        capture_output=True,
+        text=True,
+        timeout=10,
+    )
+    assert result.returncode == 0, result.stderr

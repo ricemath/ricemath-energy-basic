@@ -71,7 +71,11 @@ def _wrap(name: str, namespace: dict) -> Callable:
     parameters, kind, _ = FORMS[name]
     plain, single = namespace[name], namespace[name + "_f32"]
     signature = Signature(
-        [Parameter(p, Parameter.POSITIONAL_OR_KEYWORD) for p in parameters.split()],
+        [
+            Parameter(p, Parameter.POSITIONAL_OR_KEYWORD, annotation=float)
+            for p in parameters.split()
+        ],
+        return_annotation=float,
     )
 
     @wraps(plain)
@@ -91,6 +95,7 @@ def _wrap(name: str, namespace: dict) -> Callable:
         return plain(*(_checked_float(v) for v in values))
 
     call.__signature__ = signature
+    call.__annotations__ = dict.fromkeys(parameters.split(), float) | {"return": float}
     return call
 
 
@@ -131,7 +136,7 @@ def _guard(name: str, namespace: dict) -> Callable:
         values = tuple(
             leaf
             for key, value in bound.arguments.items()
-            if key not in ("kind", "method")
+            if key not in ("kind", "method", "leap_year")
             for leaf in _leaves(value)
         )
         for value in values:
@@ -142,6 +147,8 @@ def _guard(name: str, namespace: dict) -> Callable:
         target = single if single is not None and values and all(map(_float32, values)) else plain
         return target(*args, **kwargs)
 
+    call.__annotations__ = {p.name: p.annotation for p in signature.parameters.values()}
+    call.__annotations__["return"] = signature.return_annotation
     return call
 
 
