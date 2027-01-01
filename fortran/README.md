@@ -979,3 +979,18 @@ Ask a question or report a problem on the issues page: https://github.com/ricema
 Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-energy-basic/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-energy-basic/blob/main/LICENSE-APACHE), at your option.
 
 <!-- user-page -->
+
+## Yearly heating summaries
+
+`call heating_energy_from_degree_days(degree_days_year, ua, efficiency, out, status)`
+returns a `type(heating_degree_days)` with `heat_kwh` and `energy_kwh`.
+Degree days are nonnegative K d, `ua` is positive W/K, and efficiency is positive.
+
+`call heating_energy_year(mean_temperatures, daily_sigmas, leap_year, t_set, gains, ua, efficiency, out, status)`
+returns a `type(heating_year)`. Give twelve monthly means and twelve positive daily
+standard deviations in the same temperature unit, a logical leap-year flag, a finite set
+temperature, finite gains in W, positive `ua` in W/K and positive efficiency.
+The result holds `base_temperature`, `degree_days(12)`, `degree_days_year`,
+`energy_kwh_months(12)`, `energy_kwh_year`, `heat_kwh_year` and `mean_power_w`.
+Both calls use `real(c_double)` and return status 0 on success; use `error_kind(status)`
+on failure. The replay in `test/heating.f90` checks the generated whole-task reference data.

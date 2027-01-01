@@ -2267,6 +2267,61 @@ static SEXP R_iso13790_5r1c_demand_cn_f32(SEXP s_building, SEXP s_dt, SEXP s_mas
     return result;
 }
 
+static SEXP R_heating_energy_year(SEXP s_mean_temperatures, SEXP s_daily_sigmas, SEXP s_leap_year, SEXP s_t_set, SEXP s_gains, SEXP s_ua, SEXP s_efficiency)
+{
+    rm_energybasic_error_detail detail = {0};
+    int protected_count = 0;
+    SEXP v_mean_temperatures = PROTECT(numbers(s_mean_temperatures, "mean_temperatures"));
+    protected_count++;
+    const double *mean_temperatures = REAL(v_mean_temperatures);
+    SEXP v_daily_sigmas = PROTECT(numbers(s_daily_sigmas, "daily_sigmas"));
+    protected_count++;
+    const double *daily_sigmas = REAL(v_daily_sigmas);
+    int32_t leap_year = (int32_t)whole(s_leap_year, "leap_year", (double)INT32_MIN, (double)INT32_MAX);
+    double t_set = (double)scalar(s_t_set, "t_set");
+    double gains = (double)scalar(s_gains, "gains");
+    double ua = (double)scalar(s_ua, "ua");
+    double efficiency = (double)scalar(s_efficiency, "efficiency");
+    rm_energybasic_heating_year out = {0};
+    int32_t status = rm_energybasic_heating_energy_year(mean_temperatures, (size_t)XLENGTH(v_mean_temperatures), daily_sigmas, (size_t)XLENGTH(v_daily_sigmas), leap_year, t_set, gains, ua, efficiency, &out, &detail);
+    if (status != 0) {
+        UNPROTECT(protected_count);
+        return failure(status, &detail);
+    }
+    SEXP result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)(1 + 12 + 1 + 12 + 1 + 1 + 1)));
+    double *to = REAL(result);
+    *to++ = (double)out.base_temperature;
+    for (size_t i = 0; i < 12; i++) *to++ = (double)out.degree_days[i];
+    *to++ = (double)out.degree_days_year;
+    for (size_t i = 0; i < 12; i++) *to++ = (double)out.energy_kwh_months[i];
+    *to++ = (double)out.energy_kwh_year;
+    *to++ = (double)out.heat_kwh_year;
+    *to++ = (double)out.mean_power_w;
+    UNPROTECT(protected_count + 1);
+    return result;
+}
+
+static SEXP R_heating_energy_from_degree_days(SEXP s_degree_days_year, SEXP s_ua, SEXP s_efficiency)
+{
+    rm_energybasic_error_detail detail = {0};
+    int protected_count = 0;
+    double degree_days_year = (double)scalar(s_degree_days_year, "degree_days_year");
+    double ua = (double)scalar(s_ua, "ua");
+    double efficiency = (double)scalar(s_efficiency, "efficiency");
+    rm_energybasic_heating_degree_days out = {0};
+    int32_t status = rm_energybasic_heating_energy_from_degree_days(degree_days_year, ua, efficiency, &out, &detail);
+    if (status != 0) {
+        UNPROTECT(protected_count);
+        return failure(status, &detail);
+    }
+    SEXP result = PROTECT(Rf_allocVector(REALSXP, (R_xlen_t)(1 + 1)));
+    double *to = REAL(result);
+    *to++ = (double)out.heat_kwh;
+    *to++ = (double)out.energy_kwh;
+    UNPROTECT(protected_count + 1);
+    return result;
+}
+
 static SEXP R_iso13790_gain_split(SEXP s_phi_int, SEXP s_phi_sol, SEXP s_air_fraction, SEXP s_a_m, SEXP s_a_t, SEXP s_h_w, SEXP s_h_surface)
 {
     rm_energybasic_error_detail detail = {0};
@@ -3392,6 +3447,8 @@ static const R_CallMethodDef calls[] = {
     {"R_iso13790_5r1c_step_exact_f32", (DL_FUNC)&R_iso13790_5r1c_step_exact_f32, 4},
     {"R_iso13790_5r1c_demand_cn", (DL_FUNC)&R_iso13790_5r1c_demand_cn, 5},
     {"R_iso13790_5r1c_demand_cn_f32", (DL_FUNC)&R_iso13790_5r1c_demand_cn_f32, 5},
+    {"R_heating_energy_year", (DL_FUNC)&R_heating_energy_year, 7},
+    {"R_heating_energy_from_degree_days", (DL_FUNC)&R_heating_energy_from_degree_days, 3},
     {"R_iso13790_gain_split", (DL_FUNC)&R_iso13790_gain_split, 7},
     {"R_iso13790_gain_split_f32", (DL_FUNC)&R_iso13790_gain_split_f32, 7},
     {"R_rc_network_steady", (DL_FUNC)&R_rc_network_steady, 5},

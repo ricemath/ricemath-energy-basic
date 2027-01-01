@@ -67,3 +67,6 @@ UDF(rc_network_steady, RC_NETWORK_STEADY, rcsteady, "Steady node temperatures of
 UDF(rc_network_time_constants, RC_NETWORK_TIME_CONSTANTS, rctimes, "Time constants of an RC network of 1 to 8 nodes. Capacities in J/K, outside conductances and square conductance matrix in W/K; returns s.")
 UDF(rc_network_step_cn, RC_NETWORK_STEP_CN, rcstep, "Crank-Nicolson step of an RC network. Capacities in J/K, conductances in W/K, step in s, node temperatures and outside temperature in degrees, heat in W; returns degrees.")
 UDF(rc_network_step_exact, RC_NETWORK_STEP_EXACT, rcstep, "Exact step of an RC network. Capacities in J/K, conductances in W/K, step in s, node temperatures and outside temperature in degrees, heat in W; returns degrees.")
+UDF(heating_energy_from_degree_days, HEATING_ENERGY_FROM_DEGREE_DAYS, heatingdd, "Yearly degree days in K d, ua in W/K, positive efficiency; returns heat and energy in kWh.")
+UDF(heating_energy_year, HEATING_ENERGY_YEAR, heatingyear, "Twelve monthly means and sigmas in degrees, leap year 0 or 1, set temperature, gains in W, ua in W/K, efficiency; returns the yearly heating record as 29 cells.")
+UDF(version, VERSION, version, "Returns the C library version text; no arguments.")

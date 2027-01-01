@@ -407,6 +407,51 @@ sub make_five_r_one_c {
     };
 }
 
+# Heating records contain only consecutive doubles, including the two twelve-month arrays.
+sub make_heating {
+    my ($name) = @_;
+    my $year = $name eq 'heating_energy_year';
+    my @args
+        = $year
+        ? qw(mean_temperatures daily_sigmas leap_year t_set gains ua efficiency)
+        : qw(degree_days_year ua efficiency);
+    my @types
+        = $year
+        ? ( 'double[]', 'size_t', 'double[]', 'size_t', 'sint32', ('double') x 4 )
+        : ('double') x 3;
+    my $count = $year ? 29 : 2;
+    my $function
+        = instance()
+        ->function( "rm_energybasic_$name",
+        [ @types, "double[$count]", 'record(Math::RiceMath::EnergyBasic::FFI::Detail)*' ],
+        'sint32' );
+    return sub {
+        croak 'Wrong argument count' if @_ != @args;
+        my @input;
+        for my $i ( 0 .. $#args ) {
+            my $arg = $args[$i];
+            if ( $year && $i < 2 ) {
+                my $flat = flatten_input( $name, $arg, $_[$i] );
+                push @input, ( @{$flat} ? $flat : [0] ), scalar @{$flat};
+            }
+            else { push @input, scalar_value( $arg, $_[$i] ); }
+        }
+        my @out    = (0) x $count;
+        my $detail = Math::RiceMath::EnergyBasic::FFI::Detail->new;
+        detail_error( $function->call( @input, \@out, $detail ), $detail );
+        return { heat_kwh => $out[0], energy_kwh => $out[1] } if !$year;
+        return {
+            base_temperature  => $out[0],
+            degree_days       => [ @out[ 1 .. 12 ] ],
+            degree_days_year  => $out[13],
+            energy_kwh_months => [ @out[ 14 .. 25 ] ],
+            energy_kwh_year   => $out[26],
+            heat_kwh_year     => $out[27],
+            mean_power_w      => $out[28]
+        };
+    };
+}
+
 sub make_gain_split {
     my ($single) = @_;
     my $real = $single ? 'float' : 'double';
