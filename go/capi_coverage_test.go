@@ -138,7 +138,7 @@ func TestCapiCoverageNamesAMissingFunction(t *testing.T) {
 	require(t, err == nil, "%v", err)
 	delete(have, "Iso13790FiveRoneCDemandCn")
 	missing, _ := capiMissing(header, have)
-	require(t, len(missing) == 1 && strings.HasPrefix(missing[0], "iso13790_5r1c_demand_cn "), "missing: %v", missing)
+	require(t, len(missing) == 2 && strings.HasPrefix(missing[0], "iso13790_5r1c_demand_cn ") && strings.HasPrefix(missing[1], "iso13790_5r1c_demand_cn_f32 "), "missing: %v", missing)
 }
 
 func TestCapiCoverageNumberForms(t *testing.T) {
