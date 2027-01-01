@@ -28,23 +28,33 @@ def test_large_rounded_integer() -> None:
         energy.hdd_mean(0, 2**53 + 1, 18)
 
 
-def test_catalog_coverage() -> None:
-    """Given the catalog, every bound scalar form has metadata or a documented reason."""
+def _catalog() -> dict[str, dict[str, str]]:
+    """Read the shared form definitions for coverage and formula checks."""
     root = Path(__file__).resolve().parents[2]
     with (root / "docs/number-forms.tsv").open() as stream:
-        rows = {r["function"]: r for r in csv.DictReader(stream, delimiter="\t")}
+        return {r["function"]: r for r in csv.DictReader(stream, delimiter="\t")}
+
+
+@pytest.mark.parametrize("name", [name for name, _ in _scalar.SCALARS])
+def test_catalog_coverage(name: str) -> None:
+    """Given each scalar catalog entry, every available form is bound."""
+    row = _catalog()[name]
+    assert hasattr(energy, name)
+    if row["f32"] != "-":
+        assert hasattr(energy, name + "_f32")
+    if row["ratio"] != "-":
+        assert name in _forms_generated.FORMS
+        assert _forms_generated.FORMS[name][1] == row["ratio"]
+
+
+def test_catalog_exceptions() -> None:
+    """Given other public bindings, the page explains their unsupported forms."""
+    root = Path(__file__).resolve().parents[2]
     page = (root / "python/README.md").read_text()
-    for name, _ in _scalar.SCALARS:
-        row = rows[name]
-        assert hasattr(energy, name)
-        if row["f32"] != "-":
-            assert hasattr(energy, name + "_f32")
-        if row["ratio"] != "-":
-            assert name in _forms_generated.FORMS
-            assert _forms_generated.FORMS[name][1] == row["ratio"]
-    for name in energy.__all__:
-        if name in rows and name not in _forms_generated.FORMS:
-            assert f"`{name}`" in page.split("## Number types")[1].split("## Accuracy")[0]
+    section = page.split("## Number types")[1].split("## Accuracy")[0]
+    missing = _catalog().keys() & set(energy.__all__) - _forms_generated.FORMS.keys()
+    for name in missing:
+        assert f"`{name}`" in section
     assert not any(n.endswith(("_ratio", "_i64")) for n in energy.__all__)
 
 
@@ -143,9 +153,7 @@ def _formula(node: ast.expr, inputs: dict[str, Fraction]) -> Fraction:
 @pytest.mark.parametrize("name", [n for n in FORMS if FORMS[n][1] == "exact"])
 def test_exact_catalog_formula(name: str) -> None:
     """Given an exact catalog form, its result equals independent fraction arithmetic."""
-    root = Path(__file__).resolve().parents[2]
-    with (root / "docs/number-forms.tsv").open() as stream:
-        row = next(r for r in csv.DictReader(stream, delimiter="\t") if r["function"] == name)
+    row = _catalog()[name]
     params, _, texts = FORMS[name]
     inputs = dict(zip(params.split(), map(Fraction, texts), strict=True))
     expected = _formula(ast.parse(row["formula"], mode="eval").body, inputs)

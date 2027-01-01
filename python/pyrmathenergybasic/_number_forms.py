@@ -100,23 +100,33 @@ def _wrap(name: str, namespace: dict) -> Callable:
     return call
 
 
-def _leaves(value: object) -> Iterator[object]:
-    """Visit numeric fields and elements of the structures the binding already accepts."""
+def _record_values(value: object) -> Iterator[object]:
+    """Visit the fields of a bound record, or the value itself for other inputs."""
     if is_dataclass(value) and not isinstance(value, type):
         for field in fields(value):
-            yield from _leaves(getattr(value, field.name))
-    elif isinstance(value, Sequence) and not isinstance(value, (str, bytes)):
-        for item in value:
-            yield from _leaves(item)
+            yield getattr(value, field.name)
     elif type(value).__name__ in _RECORD_FIELDS:
         for name in _RECORD_FIELDS[type(value).__name__]:
-            yield from _leaves(getattr(value, name))
-    elif isinstance(value, getattr(sys.modules.get("numpy"), "ndarray", ())):
+            yield getattr(value, name)
+    else:
+        yield value
+
+
+def _leaves(value: object) -> Iterator[object]:
+    """Visit numeric fields and elements of the structures the binding already accepts."""
+    if isinstance(value, getattr(sys.modules.get("numpy"), "ndarray", ())):
         yield from attrgetter("flat")(value)
     elif isinstance(value, memoryview):
         yield from value
     else:
-        yield value
+        for item in _record_values(value):
+            if isinstance(item, Sequence) and not isinstance(item, (str, bytes)):
+                for element in item:
+                    yield from _leaves(element)
+            elif item is value:
+                yield item
+            else:
+                yield from _leaves(item)
 
 
 _RECORD_FIELDS = {
