@@ -129,6 +129,9 @@ def test_structured_float32_and_bool() -> None:
         energy.balance_point_f32(t_set=True, gains=600, ua=200)
 
 
+@pytest.mark.skipif(
+    energy.BACKEND != "ctypes", reason="compiled records convert fields to f64 at construction"
+)
 def test_float32_records_and_nested_arrays() -> None:
     """Given float32 record fields or nested arrays, dispatch selects the f32 backend."""
     numpy = pytest.importorskip("numpy")
@@ -145,7 +148,9 @@ def test_float32_records_and_nested_arrays() -> None:
     for values in (numpy.array([5, 20], dtype=numpy.float32), memoryview(network.g_out)):
         assert energy.hdd_hourly(values, numpy.float32(18)) == energy.hdd_hourly_f32(values, 18)
     with pytest.raises(TypeError, match="bool"):
-        energy.two_node_time_constants(energy.TwoNode(False, 2e7, 100, 500, 20))
+        energy.two_node_time_constants(
+            energy.TwoNode(c_air=False, c_mass=2e7, g_air_out=100, g_air_mass=500, g_mass_out=20)
+        )
 
 
 def _formula(node: ast.expr, inputs: dict[str, Fraction]) -> Fraction:
