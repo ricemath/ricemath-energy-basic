@@ -2,10 +2,10 @@
 # Gate of the Kotlin package: generator check, compile, tests, and the example of the page.
 set -euo pipefail
 cd "$(dirname "$(readlink -f "$0")")/.."
-command -v kotlinc >/dev/null 2>&1 || { echo "SKIPPED: Kotlin: kotlinc is not installed, nothing was tested"; exit 0; }
+command -v kotlinc >/dev/null 2>&1 || { echo "MISSING TOOL: kotlinc" >&2; exit 1; }
 fail() { echo "Kotlin gate: ERROR: $*" >&2; exit 1; }
-command -v javac >/dev/null 2>&1 || fail "javac is not installed"
-command -v java >/dev/null 2>&1 || fail "java is not installed"
+command -v javac >/dev/null 2>&1 || { echo "MISSING TOOL: javac" >&2; exit 1; }
+command -v java >/dev/null 2>&1 || { echo "MISSING TOOL: java" >&2; exit 1; }
 kotlin_home="$(dirname "$(readlink -f "$(command -v kotlinc)")")"
 stdlib="$kotlin_home/../lib/kotlin-stdlib.jar"
 [ -f "$stdlib" ] || fail "kotlin-stdlib.jar is not in $kotlin_home/../lib"

@@ -23,5 +23,7 @@ Result: The combined flow, in the unit of the inputs. With no wind it equals \co
 
 It fails when: An input is not finite, a flow is below 0, or \code{n} is not in the range 0 to 1 (0 excluded). It also fails when the sum inside the power is negative or the result is too large to hold.
 
+Example: For \code{n} 0.5, \code{b} 0 and flows of 0.03 and 0.04, the result is 0.05. A negative sum inside the power gives an error.
+
 Sources: Field Validation of Algebraic Equations for Stack and Wind Driven Air Infiltration Calculations (not read; the formula is not yet traced to this work). Open gap: the named work was not read; the formula is not traced to it. Method: \code{docs/methods/power_law.md#superpose_flows}.
 }

@@ -36,17 +36,7 @@ fn generated_fortran_files_are_current() {
 #[test]
 fn fortran_program_passes() {
     let lib = root().join("target/release/libricemath_energy_basic_capi.a");
-    let gfortran = Command::new("gfortran")
-        .arg("--version")
-        .output()
-        .is_ok_and(|o| o.status.success());
-    // gfortran is optional in the gate (it skips the Fortran build when it is missing).
-    if !gfortran {
-        let _ = std::io::Write::write_fmt(
-            &mut std::io::stderr(),
-            format_args!("{}\n", format_args!("SKIP: gfortran is not installed")),
-        );
-    }
+    let gfortran = tool_present("gfortran", "--version");
     if !gfortran || !tool_present("bash", "--version") || !lib.exists() {
         return;
     }

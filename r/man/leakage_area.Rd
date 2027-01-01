@@ -24,5 +24,7 @@ Result: An area, in square metres when flows are in m^3/s, pressures in Pa and d
 
 It fails when: An input is not finite, \code{c} is below 0, \code{n} is not in the range 0 to 1 (0 excluded), or \code{dp_ref}, \code{rho} or \code{cd} is not greater than 0. It also fails when the area is too large to hold.
 
+Example: For \code{c} 0.01, \code{n} 0.5, \code{dp_ref} 4 Pa, \code{rho} 1.2 kg/m^3 and \code{cd} 1, the result is about 0.0077 m^2.
+
 Sources: derived (no outside source is named). Method: \code{docs/methods/power_law.md#leakage_area}.
 }

@@ -1,11 +1,11 @@
 #!/usr/bin/env bash
-# Build, test and run the Swift package over the C library. Skipped only when swift is missing.
+# Build, test and run the Swift package over the C library. A missing tool is an error.
 set -euo pipefail
 here="${BASH_SOURCE[0]}"
 case "$here" in */*) here="${here%/*}" ;; *) here=. ;; esac
 cd "$here/.."
 
-command -v swift >/dev/null 2>&1 || { echo "SKIPPED: Swift: swift is not installed, nothing was tested"; exit 0; }
+command -v swift >/dev/null 2>&1 || { echo "MISSING TOOL: swift" >&2; exit 1; }
 
 python3 -I tools/gen_swift.py --check
 

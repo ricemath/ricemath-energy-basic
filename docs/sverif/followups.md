@@ -16,3 +16,7 @@ CRITERIA:
 1. Given each src/ module, when its docs are read by the test, then module docs exist.
 2. Given each citation in src/, when the test looks for its source, then a source note exists or the test names the citation.
 3. Given the report, when read, then it lists the sverif test names and the gate result.
+
+FINDING D6.2 D6.4 D6.5 D7.7: repaired. Tests: `cargo test --offline --test sverif every_src_file_starts_with_module_docs every_citation_in_src_says_read_or_not_read_and_a_read_one_has_a_doc_note f32_forms_exist_for_the_float_trait_only`; 36 tests pass.
+FINDING D5.1-D5.16 D5.18: not closed here. The go/cgo, python and wasm behaviour by value needs built binding libraries (cgo needs the C library, python needs a maturin wheel, wasm needs wasm-pack output); none is built in this offline run. Rows R4-1 keeps it.
+FINDING D7.6: not closed here. The whole gate takes about 37 minutes; the factory runs it on the head and the result is not stored in a file.
