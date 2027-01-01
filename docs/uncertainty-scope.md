@@ -28,12 +28,12 @@ a small record of numbers. The plain calls do not change:
 | `power_law_fit` | fit | no | takes arrays |
 | `degree_day_regression` | fit | no | takes arrays |
 | `variable_base_fit` | fit | no | takes arrays |
-| `two_node_steady_u` | hand_forms | yes |  |
-| `two_node_step_u` | hand_forms | yes |  |
-| `iso13790_5r1c_step_cn_u` | hand_forms | yes |  |
-| `iso13790_5r1c_step_exact_u` | hand_forms | yes |  |
-| `iso13790_5r1c_demand_cn_u` | hand_forms | yes |  |
-| `heating_energy_year_u` | hand_forms | yes |  |
+| `two_node_steady_u` | hand_forms | no | Rust form with uncertainty; not exported, the C form comes with its own task |
+| `two_node_step_u` | hand_forms | no | Rust form with uncertainty; not exported, the C form comes with its own task |
+| `iso13790_5r1c_step_cn_u` | hand_forms | no | Rust form with uncertainty; not exported, the C form comes with its own task |
+| `iso13790_5r1c_step_exact_u` | hand_forms | no | Rust form with uncertainty; not exported, the C form comes with its own task |
+| `iso13790_5r1c_demand_cn_u` | hand_forms | no | Rust form with uncertainty; not exported, the C form comes with its own task |
+| `heating_energy_year_u` | hand_forms | no | Rust form with uncertainty; not exported, the C form comes with its own task |
 | `sherman_grimsrud_flow` | infiltration | yes |  |
 | `enhanced_flow` | infiltration | yes |  |
 | `air_changes_per_hour` | infiltration | yes |  |
@@ -90,7 +90,7 @@ a small record of numbers. The plain calls do not change:
 | `cdd_double_sine_vertical` | sine | yes |  |
 | `heating_energy_year` | whole_task | no | not in scope for the C forms: the result is a record; each part has its own form for uncertain numbers |
 | `heating_energy_from_degree_days` | whole_task | no | not in scope for the C forms: the result is a record; each part has its own form for uncertain numbers |
-| `heating_energy_from_degree_days_u` | whole_task | yes |  |
+| `heating_energy_from_degree_days_u` | whole_task | no | Rust form with uncertainty; not exported, the C form comes with its own task |
 
 ## Seams
 
