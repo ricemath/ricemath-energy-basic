@@ -40,7 +40,35 @@ for (const line of table.trimEnd().split('\n').slice(1)) {
   }
 }
 assert.deepEqual(m.f64.rc1TimeConstantRatio(9007199254740993n, 1n), { num: 9007199254740993n, den: 1n });
-for (const value of [1n << 63n, -(1n << 63n) - 1n, { num: 1n, den: 1n << 63n }, 5]) {
+for (const value of [1n << 63n, -(1n << 63n) - 1n, { num: 1n, den: 1n << 63n }, 5, '5', true, null]) {
   assert.throws(() => m.f64.hddMeanRatio(value, 16n, 18n), EnergyBasicError);
 }
 console.log(`number forms: ${examples.length} table examples and full table coverage passed`);
+
+// The table supplies no example for these network-only inputs; use the same network
+// parameters as its twoNodeSteady example, and the equivalent diagonal RC network.
+const two = examples.find(([name]) => name === 'twoNodeSteady')[1][0];
+const net = {capacitance: [1000, 2000], gOut: [10, 1], g: [[0, 5], [5, 0]]};
+const extra = [
+  ['twoNodeTimeConstants', [two]],
+  ['rcNetworkSteady', [net, 0, [100, 0]]],
+  ['rcNetworkTimeConstants', [net]],
+  ['rcNetworkStepExact', [net, 60, [20, 20], 0, [100, 0]]],
+  ['rcNetworkStepCn', [net, 60, [20, 20], 0, [100, 0]]],
+];
+for (const [name, args] of extra) {
+  assert.deepEqual(m.f64[`${name}F32`](...structuredClone(args)), round(m.f32[name](...structuredClone(args))));
+}
+const exercised = new Set([...examples, ...extra].map(([name]) => name));
+for (const name of Object.keys(m.f64)) {
+  if (name.endsWith('F32')) assert.ok(exercised.has(name.slice(0, -3)), `missing example ${name}`);
+  if (name.endsWith('Ratio')) {
+    const row = examples.find(([base]) => base === name.slice(0, -5));
+    assert.ok(row && row[2].length, `missing example ${name}`);
+    assert.equal(m.f32[name], m.f64[name], `${name} uses double precision`);
+  }
+}
+assert.deepEqual(m.f64.balancePointRatio(21n, {num: 600n, den: -1n}, 200n), {num: 24n, den: 1n});
+// A midpoint ratio rounds ties to even, using all input bits before conversion.
+assert.equal(m.f64.hddMeanRatio({num: 9007199254740993n, den: 9007199254740992n}, 1n, 18n), 17);
+console.log(`number forms: every generated member has an executable example`);

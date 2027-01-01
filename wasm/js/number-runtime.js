@@ -51,13 +51,12 @@ function nearest(q) {
 
 /** @param {any} value @param {any} ErrorType @returns {any} */
 function real(value, ErrorType) {
-  if (typeof value === 'string' || typeof value === 'boolean') return value;
   if (Array.isArray(value)) return value.map(x => real(x, ErrorType));
   if (typeof value === 'bigint' || (value && 'num' in Object(value))) {
     const q = input(value, false, ErrorType);
     return nearest(q);
   }
-  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, real(v, ErrorType)]));
+  if (value && typeof value === 'object') return Object.fromEntries(Object.entries(value).map(([k, v]) => [k, k === "leapYear" && typeof v === "boolean" ? v : real(v, ErrorType)]));
   throw new ErrorType(1, 'invalid_input', '', 'real inputs must be bigint or ratio');
 }
 
