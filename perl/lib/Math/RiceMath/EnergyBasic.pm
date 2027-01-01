@@ -177,7 +177,7 @@ Nothing is exported by default. All names below are in C<@EXPORT_OK>. Import onl
 
 =head1 FUNCTIONS
 
-Each heading names the double-precision function and its C<_f32> twin. Both use the same arguments, domains, return types and errors. The twin rounds real inputs and calculates in single precision. Call forms below use positional arguments. Inputs are Perl numbers unless an array or hash is specified. Every real input must be finite. Positive means greater than 0; nonnegative includes 0. Use consistent units. Each entry returns a Perl number unless it states a reference type.
+Except for the two whole-task heating functions, each heading names the double-precision function and its C<_f32> twin. Both use the same arguments, domains, return types and errors. The twin rounds real inputs and calculates in single precision. Call forms below use positional arguments. Inputs are Perl numbers unless an array or hash is specified. Every real input must be finite. Positive means greater than 0; nonnegative includes 0. Use consistent units. Each entry returns a Perl number unless it states a reference type.
 
 Each entry can throw C<Math::RiceMath::EnergyBasic::Error::InvalidInput> for a domain or length violation, and C<Math::RiceMath::EnergyBasic::Error::NoValue> for overflow or no finite solution. Additional causes are given below. Loader and binding failures in C<ERRORS> apply to every function.
 
