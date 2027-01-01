@@ -1,0 +1,1 @@
+- CI: the emulated `release-ci.yml` job runs the C package's Rust tests that do not require host compiler tools; the workflow coverage test checks each platform job.
