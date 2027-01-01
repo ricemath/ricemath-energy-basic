@@ -95,3 +95,7 @@ else:
     for _name in __all__:
         if _name not in globals():
             globals()[_name] = getattr(_backend, _name)
+
+from ._number_forms import _install
+
+_install(globals())
