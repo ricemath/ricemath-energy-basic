@@ -57,7 +57,7 @@ The website shows each text on the page of its function. The formulas, units and
 
 ### wind_speed_log_law
 
-**In plain words:** Gives wind speed at another height using a curved height profile shaped by ground roughness. Use it for building wind estimates when you have a roughness description and both heights are above that roughness length.
+**In plain words:** Gives wind speed at another height using a rule shaped by ground roughness. Use it to adjust wind measurements for building calculations when you have a measure of that roughness.
 
 ### wind_speed_site
 
