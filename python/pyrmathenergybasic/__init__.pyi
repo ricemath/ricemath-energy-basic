@@ -5,6 +5,7 @@ from fractions import Fraction
 from typing import Any, Protocol, SupportsFloat, TypeAlias, overload
 
 __version__: str
+BACKEND: str
 
 class Measurement(Protocol):
     @property
