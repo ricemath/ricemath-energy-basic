@@ -87,7 +87,8 @@ const NET_NAMES: [&str; 5] = ["c_air", "c_mass", "g_air_out", "g_air_mass", "g_m
 /// [`rc2::two_node_steady`].
 ///
 /// # References
-/// Same method as `two_node_steady`.
+///
+/// - Same method as `two_node_steady`.
 pub fn two_node_steady_u<T: Float>(
     net: &TwoNode<Measured<T>>,
     t_out: Measured<T>,
@@ -141,7 +142,8 @@ pub fn two_node_steady_u<T: Float>(
 /// [`rc2::two_node_step`].
 ///
 /// # References
-/// Same method as `two_node_step`.
+///
+/// - Same method as `two_node_step`.
 pub fn two_node_step_u<T: Float>(
     net: &TwoNode<Measured<T>>,
     dt: Measured<T>,
@@ -303,7 +305,8 @@ fn run_state<T: Float>(
 /// [`iso13790::iso13790_5r1c_step_cn`].
 ///
 /// # References
-/// Same method as `iso13790_5r1c_step_cn`.
+///
+/// - Same method as `iso13790_5r1c_step_cn`.
 pub fn iso13790_5r1c_step_cn_u<T: Float>(
     building: &FiveRoneC<Measured<T>>,
     dt: Measured<T>,
@@ -356,7 +359,8 @@ pub fn iso13790_5r1c_step_cn_u<T: Float>(
 /// [`iso13790::iso13790_5r1c_step_exact`].
 ///
 /// # References
-/// Same method as `iso13790_5r1c_step_exact`.
+///
+/// - Same method as `iso13790_5r1c_step_exact`.
 pub fn iso13790_5r1c_step_exact_u<T: Float>(
     building: &FiveRoneC<Measured<T>>,
     dt: Measured<T>,
@@ -410,7 +414,8 @@ pub fn iso13790_5r1c_step_exact_u<T: Float>(
 /// [`iso13790::iso13790_5r1c_demand_cn`].
 ///
 /// # References
-/// Same method as `iso13790_5r1c_demand_cn`.
+///
+/// - Same method as `iso13790_5r1c_demand_cn`.
 pub fn iso13790_5r1c_demand_cn_u<T: Float>(
     building: &FiveRoneC<Measured<T>>,
     dt: Measured<T>,
@@ -535,7 +540,8 @@ fn take<T: Copy + Default, const K: usize>(it: &mut impl Iterator<Item = T>) -> 
 /// [`crate::whole_task::heating_energy_year`].
 ///
 /// # References
-/// Same method as `heating_energy_year`.
+///
+/// - Same method as `heating_energy_year`.
 pub fn heating_energy_year_u<T: Float>(
     mean_temperatures: &[Measured<T>; 12],
     daily_sigmas: &[T; 12],
