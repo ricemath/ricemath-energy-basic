@@ -62,36 +62,35 @@ fn exceptions(workflow: &str) -> Vec<String> {
     names
 }
 
-// True when some job runs the whole C package with no --test list.
-fn runs_whole_package(workflow: &str) -> bool {
-    JOBS.iter().any(|job| {
-        job_text(workflow, job)
-            .lines()
-            .any(|line| line.trim() == FULL_RUN)
+// True when this job runs the whole C package with no --test list.
+fn runs_whole_package(workflow: &str, job: &str) -> bool {
+    job_text(workflow, job).lines().any(|line| {
+        let line = line.trim();
+        line == FULL_RUN
+            || (line.contains("cross test --release --locked -p \"$LIB_CAPI_PACKAGE\"")
+                && !line.split_whitespace().any(|word| word == "--test"))
     })
 }
 
 // True when some job names the test target with --test.
-fn named_by_test_flag(workflow: &str, stem: &str) -> bool {
-    JOBS.iter().any(|job| {
-        job_text(workflow, job).lines().any(|line| {
+fn named_by_test_flag(workflow: &str, job: &str, stem: &str) -> bool {
+    job_text(workflow, job).lines().any(|line| {
             let words: Vec<&str> = line.split_whitespace().collect();
             words
                 .windows(2)
                 .any(|pair| pair[0] == "--test" && pair[1] == stem)
-        })
     })
 }
 
-// The file names that no job runs and the exception list does not name.
-fn uncovered(workflow: &str, files: &[String]) -> Vec<String> {
-    let whole = runs_whole_package(workflow);
+// The file names this job neither runs nor names in the exception list.
+fn uncovered(workflow: &str, job: &str, files: &[String]) -> Vec<String> {
+    let whole = runs_whole_package(workflow, job);
     let listed = exceptions(workflow);
     files
         .iter()
         .filter(|file| {
             let stem = file.trim_end_matches(".rs");
-            !(whole || named_by_test_flag(workflow, stem) || listed.contains(file))
+            !(whole || named_by_test_flag(workflow, job, stem) || listed.contains(file))
         })
         .cloned()
         .collect()
@@ -113,17 +112,25 @@ fn capi_test_files() -> Vec<String> {
 
 #[test]
 fn every_capi_test_file_runs_in_a_job_or_is_an_exception() {
+    let workflow_path = Path::new(env!("CARGO_MANIFEST_DIR")).join(".github/workflows/release-ci.yml");
+    if !workflow_path.exists() {
+        eprintln!("release-ci workflow absent in unpacked package; skipping repository workflow check");
+        return;
+    }
     let files = capi_test_files();
     assert!(!files.is_empty(), "capi/tests has test files");
-    let missing = uncovered(&read(".github/workflows/release-ci.yml"), &files);
-    assert!(missing.is_empty(), "in neither place: {missing:?}");
+    let workflow = read(".github/workflows/release-ci.yml");
+    for job in JOBS {
+        let missing = uncovered(&workflow, job, &files);
+        assert!(missing.is_empty(), "job {job} does not run or exempt: {missing:?}");
+    }
 }
 
 #[test]
 fn a_new_test_file_in_neither_place_is_a_fault() {
     let workflow = "name: t\n\njobs:\n  native:\n    steps:\n      - run: cargo test --release --locked -p \"$LIB_CAPI_PACKAGE\" --test replay\n  musl:\n    steps:\n      - run: echo\n";
     let files = vec!["replay.rs".to_string(), "new_file.rs".to_string()];
-    assert_eq!(uncovered(workflow, &files), vec!["new_file.rs".to_string()]);
+    assert_eq!(uncovered(workflow, "native", &files), vec!["new_file.rs".to_string()]);
 }
 
 #[test]
@@ -132,5 +139,15 @@ fn an_exception_needs_a_reason() {
         "# capi-test-exceptions:\n#   a.rs: needs the repository files\n#   b.rs:\nname: t\n";
     assert_eq!(exceptions(workflow), vec!["a.rs".to_string()]);
     let files = vec!["a.rs".to_string(), "b.rs".to_string()];
-    assert_eq!(uncovered(workflow, &files), vec!["b.rs".to_string()]);
+    assert_eq!(uncovered(workflow, "native", &files), vec!["b.rs".to_string()]);
+}
+
+#[test]
+fn emulated_job_runs_named_tests_and_reports_omissions() {
+    let workflow = "name: t\n\njobs:\n  emulated:\n    steps:\n      - run: cross test --release --locked -p \"$LIB_CAPI_PACKAGE\" --target target --test replay\n";
+    let files = vec!["replay.rs".to_string(), "new_file.rs".to_string()];
+    assert_eq!(
+        uncovered(workflow, "emulated", &files),
+        vec!["new_file.rs".to_string()]
+    );
 }
