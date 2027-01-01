@@ -7,3 +7,4 @@ Added replay tests and confirmed the Perl export is missing on the base. Impleme
 The native C library build passed. The mw-test wrapper selected Perl paths but collected zero Rust tests, so language checks use the project’s prove and R testthat commands directly. Gap regeneration and generated R documentation are being checked.
 Perl whole-task replay now passes all 231 assertions. Corrected a test parser regex and matched the C length-error field; R package installation passed, and R replay plus language lint are running.
 R reference tests passed 257 assertions with no warnings or skips. Both gap lists lost only the two requested plain names; running the remaining language replay, documentation and lint checks before final review.
+The focused lint found the expanded Perl test main block exceeded its complexity limit. Moved whole-task assertions into a named test helper without adding a lint exception; rechecking lint and language parity.
