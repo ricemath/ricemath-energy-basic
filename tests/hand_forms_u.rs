@@ -33,7 +33,6 @@ type P = fn(
 
 const SIGMA: f64 = 0.02;
 
-
 fn exact(v: f64) -> Measured<f64> {
     Measured::exact(v)
 }
