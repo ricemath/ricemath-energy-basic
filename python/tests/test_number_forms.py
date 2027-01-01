@@ -131,6 +131,8 @@ def _formula(node: ast.expr, inputs: dict[str, Fraction]) -> Fraction:
         return inputs[node.id]
     if isinstance(node, ast.Constant):
         return Fraction(str(node.value))
+    if isinstance(node, ast.BinOp) and isinstance(node.op, ast.Pow):
+        return _formula(node.left, inputs) ** int(_formula(node.right, inputs))
     if isinstance(node, ast.BinOp):
         return operations[type(node.op)](_formula(node.left, inputs), _formula(node.right, inputs))
     if isinstance(node, ast.UnaryOp) and isinstance(node.op, ast.USub):
