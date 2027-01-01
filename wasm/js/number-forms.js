@@ -73,5 +73,9 @@ const forms = [
   ["heatingEnergyYear", true, true, [false, false, true, false, false, false, false], null],
   ["heatingEnergyFromDegreeDays", true, true, [false, false, false], null],
 ];
-/** @param {Record<string, (...args: any[]) => any>} wide @param {Record<string, (...args: any[]) => any>} single @param {any} ErrorType */
-export function installNumberForms(wide, single, ErrorType) { install(wide, single, forms, ErrorType); }
+/** @param {Record<string, (...args: any[]) => any>} wide
+ * @param {Record<string, (...args: any[]) => any>} single
+ * @param {any} ErrorType */
+export function installNumberForms(wide, single, ErrorType) {
+  install(wide, single, forms, ErrorType);
+}

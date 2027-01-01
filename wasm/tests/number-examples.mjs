@@ -48,6 +48,7 @@ export const examples = [
   ["rc1HeatForSetpoints", [0.01, 10000.0, 60.0, 20.0, [0.0, 5.0], [20.0, 21.0], [0.0, 0.0]], []],
   ["twoNodeSteady", [{cAir: 1000.0, cMass: 2000.0, gAirOut: 10.0, gAirMass: 5.0, gMassOut: 1.0}, 0.0, 100.0, 0.0], [{cAir: 1000n, cMass: 2000n, gAirOut: 10n, gAirMass: 5n, gMassOut: 1n}, 0n, 100n, 0n]],
   ["twoNodeStep", [{cAir: 1000.0, cMass: 2000.0, gAirOut: 10.0, gAirMass: 5.0, gMassOut: 1.0}, 60.0, [20.0, 20.0], 0.0, 100.0, 0.0], [{cAir: 1000n, cMass: 2000n, gAirOut: 10n, gAirMass: 5n, gMassOut: 1n}, 60n, [20n, 20n], 0n, 100n, 0n]],
+  ["twoNodeSimulate", [{cAir: 1000.0, cMass: 2000.0, gAirOut: 10.0, gAirMass: 5.0, gMassOut: 1.0}, 60.0, [20.0, 20.0], [0.0, 5.0], [100.0, 200.0], [0.0, 0.0], [[0.0, 0.0], [0.0, 0.0]]], [{cAir: 1000n, cMass: 2000n, gAirOut: 10n, gAirMass: 5n, gMassOut: 1n}, 60n, [20n, 20n], [0n, 5n], [100n, 200n], [0n, 0n], [[0n, 0n], [0n, 0n]]]],
   ["hddHourly", [[10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0, 10.0], 18.0], [[10n, 10n, 10n, 10n, 10n, 10n, 10n, 10n, 10n, 10n, 10n, 10n, 10n, 10n, 10n, 10n, 10n, 10n, 10n, 10n, 10n, 10n, 10n, 10n], 18n]],
   ["cddHourly", [[22.0, 22.0, 22.0, 22.0, 22.0, 22.0, 22.0, 22.0, 22.0, 22.0, 22.0, 22.0], 18.0], [[22n, 22n, 22n, 22n, 22n, 22n, 22n, 22n, 22n, 22n, 22n, 22n], 18n]],
   ["degreeDaySum", [[[4.0, 16.0], [5.0, 15.0]], 18.0, "heating", "mean"], [[[4n, 16n], [5n, 15n]], 18n, "heating", "mean"]],
@@ -62,4 +63,6 @@ export const examples = [
   ["cddSingleSineVertical", [10.0, 20.0, 0.0, 5.0], [10n, 20n, 0n, 5n]],
   ["cddDoubleSineHorizontal", [10.0, 20.0, 12.0, 0.0, 5.0], [10n, 20n, 12n, 0n, 5n]],
   ["cddDoubleSineVertical", [10.0, 20.0, 12.0, 0.0, 5.0], [10n, 20n, 12n, 0n, 5n]],
+  ["heatingEnergyYear", [{meanTemperatures: [5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0, 5.0], dailySigmas: [2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0, 2.0], leapYear: true, tSet: 20.0, gains: 0.0, ua: 150.0, efficiency: 3.0}], [{meanTemperatures: [5n, 5n, 5n, 5n, 5n, 5n, 5n, 5n, 5n, 5n, 5n, 5n], dailySigmas: [2n, 2n, 2n, 2n, 2n, 2n, 2n, 2n, 2n, 2n, 2n, 2n], leapYear: true, tSet: 20n, gains: 0n, ua: 150n, efficiency: 3n}]],
+  ["heatingEnergyFromDegreeDays", [{degreeDaysYear: 2000.0, ua: 200.0, efficiency: 0.8}], [{degreeDaysYear: 2000n, ua: 200n, efficiency: {num: 4n, den: 5n}}]],
 ];

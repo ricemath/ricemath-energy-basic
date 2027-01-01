@@ -2,7 +2,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import { load, EnergyBasicError } from '../js/energy-basic.js';
 
-const m = await load(await readFile(process.argv[2]));
+const m = await load(await readFile(process.argv[2] ?? new URL("../../target/wasm32-unknown-unknown/release/ricemath_energy_basic_wasm.wasm", import.meta.url)));
 assert.equal(typeof m.f64.hddMeanF32, 'function');
 assert.equal(m.f64.hddMeanF32(4, 16, 18), 8);
 assert.equal(m.f64.hddMeanRatio(4n, 16n, 18n), 8);
