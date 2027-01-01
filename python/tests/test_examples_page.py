@@ -6,6 +6,8 @@ import re
 import types
 from pathlib import Path
 
+import pytest
+
 ROOT = Path(__file__).resolve().parents[2]
 PAGE = ROOT / "docs/pages/examples.md"
 HEADING = re.compile(r"^## (.+)$", re.MULTILINE)
@@ -22,8 +24,7 @@ def _examples(document: str) -> list[tuple[str, str, str]]:
         end = headings[index + 1].start() if index + 1 < len(headings) else len(document)
         section = document[match.end() : end]
         python = PYTHON_BLOCK.search(section)
-        rust_present = "```rust\n" in section
-        assert python is not None, f"{match.group(1)}: missing Python block (Rust present: {rust_present})"
+        assert python is not None, f"{match.group(1)}: missing Python block"
         result_block = RESULT_BLOCK.search(section)
         result_line = RESULT_LINE.search(section)
         assert result_block or result_line, f"{match.group(1)}: missing result text"
@@ -35,22 +36,14 @@ def _examples(document: str) -> list[tuple[str, str, str]]:
 
 def test_missing_python_block_names_example_heading() -> None:
     """Given an example without Python, when parsed, then its heading is in the failure."""
-    try:
+    with pytest.raises(AssertionError, match="Missing Python"):
         _examples("## Missing Python\n\n```rust\nOk(())\n```\n")
-    except AssertionError as error:
-        assert "Missing Python" in str(error)
-    else:
-        raise AssertionError("example without Python block was accepted")
 
 
 def test_page_without_examples_fails() -> None:
     """Given a page without headings, when parsed, then it fails as an empty examples page."""
-    try:
+    with pytest.raises(AssertionError, match="no examples"):
         _examples("# Worked examples\n")
-    except AssertionError as error:
-        assert "no examples" in str(error)
-    else:
-        raise AssertionError("page without examples was accepted")
 
 
 def test_worked_examples_python_blocks_match_page_results() -> None:
