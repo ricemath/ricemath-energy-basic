@@ -1,4 +1,4 @@
-I will inspect the C test files and existing workflow coverage logic to determine whether emulated can run the full C package.
-Then I will add the requested step and update its focused regression test if needed.
-I will update the changelog through its parts workflow and run the targeted test and file lint checks.
-I will not run the full gate because the packet forbids it in this session.
+I inspected the platform workflow and all top-level Rust integration test files in capi/tests/.
+Three tests invoke host tools (C/C++ compilers or readelf): page_examples.rs, soname.rs, and uncertain_header.rs.
+I will exclude those three from emulated with explicit reasons and list the remaining targets in its cross test command.
+Next I am updating coverage to validate every job independently, then I will run the focused Rust test and lint.
