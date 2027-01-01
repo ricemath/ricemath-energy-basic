@@ -82,7 +82,7 @@ def test_numpy_float32_dispatch(name: str) -> None:
 @pytest.mark.parametrize("name", sorted(FORMS))
 def test_rounded_large_integer_and_mixed_float(name: str) -> None:
     """Given an unrepresentable integer, rounded and mixed forms refuse it."""
-    values = [Fraction(t) for t in FORMS[name][2]]
+    values: list[int | float | Fraction] = [Fraction(t) for t in FORMS[name][2]]
     values[0] = 2**53 + 1
     if FORMS[name][1] != "exact":
         with pytest.raises(ValueError, match="cannot be represented"):

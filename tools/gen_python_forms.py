@@ -61,7 +61,9 @@ def typed_stub() -> str:
     )
     if "SupportsFloat" not in text:
         text = text.replace("TypeAlias, overload", "SupportsFloat, TypeAlias, overload")
-    metadata = ast.literal_eval(ast.parse(generated()).body[1].value)
+    assignment = ast.parse(generated()).body[1]
+    assert isinstance(assignment, ast.Assign)
+    metadata = ast.literal_eval(assignment.value)
     lines = text.splitlines(keepends=True)
     edits = []
     for node in ast.parse(text).body:
