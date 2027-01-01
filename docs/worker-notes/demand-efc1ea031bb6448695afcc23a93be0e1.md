@@ -2,3 +2,4 @@ Continue the existing C number-form implementation and preserve its public contr
 Inspect repository rules and retained cross-language coverage findings before editing.
 Fix remaining coverage/documentation gaps and run focused tests and relevant lint steps.
 The factory will run the full gate; this session must not invoke it.
+The retained PHP page check requires each excluded C name on the page; its generator omitted the exclusion list. Added generated names and reasons without changing wrappers.
