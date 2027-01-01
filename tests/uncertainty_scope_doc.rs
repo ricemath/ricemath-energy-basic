@@ -5,6 +5,26 @@ use std::path::Path;
 
 const DOC: &str = include_str!("../docs/uncertainty-scope.md");
 
+/// Given Rust-only measured forms, when binding scope is read, then each has an explicit reason.
+#[test]
+fn rust_only_measured_forms_have_a_binding_scope_reason() {
+    for name in [
+        "two_node_steady_u",
+        "two_node_step_u",
+        "iso13790_5r1c_step_cn_u",
+        "iso13790_5r1c_step_exact_u",
+        "iso13790_5r1c_demand_cn_u",
+        "heating_energy_year_u",
+    ] {
+        let row = DOC
+            .lines()
+            .find(|line| line.starts_with(&format!("| `{name}` |")))
+            .expect("the Rust form is listed");
+        assert!(row.contains("| no |"), "{row}");
+        assert!(row.contains("the C form comes with its own task"), "{row}");
+    }
+}
+
 /// Names of the public functions at the start of a line in `src/*.rs`.
 fn public_names() -> Result<Vec<String>, String> {
     let dir = Path::new(env!("CARGO_MANIFEST_DIR")).join("src");
