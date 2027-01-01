@@ -22,5 +22,7 @@ Result: Degree days, in the unit of the inputs. It is 0 when the whole day is at
 
 It fails when: An input is not finite, or \code{t_max} is below \code{t_min}. It also fails when the result is too large to hold.
 
+Example: For every day, heating minus cooling equals the base minus the mean.
+
 Sources: algorithm (no outside source is named). Open gap: no source was read for this method. Method: \code{docs/methods/daily.md#cdd_met_office}.
 }

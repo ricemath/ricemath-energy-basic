@@ -17,3 +17,5 @@ cobc -x -Wall -static -I cobol/copy cobol/test/funcs.cob "$lib" -ldl -lpthread -
 "$out/funcs" rc1 tests/data/rc1_series.tsv
 "$out/funcs" rc2 tests/data/rc2_series.tsv
 "$out/funcs" hitchin tests/data/hitchin.tsv
+cobc -x -Wall -static -I cobol/copy cobol/test/whole.cob "$lib" -ldl -lpthread -lm -o "$out/whole"
+"$out/whole" tests/data/whole_task.tsv

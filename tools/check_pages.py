@@ -48,6 +48,7 @@ PAGES = (
 STRICT = ("docs/c-api.md", "fortran/README.md", "go/README.md")  # all functions of functions.md
 PAGE_GLOBS = ("docs/*.md", "docs/pages/*.md")
 PLAIN = "**In plain words:**"
+FUNCTION_FIELDS = (PLAIN, "**Inputs:**", "**Result:**", "**It fails when:**", "**Example:**")
 SPECIAL = ("functions.md", "under-construction.md")
 MULTI = re.MULTILINE
 PREP = "<!-- package: in preparation -->"
@@ -99,12 +100,25 @@ def plain_words(text: str) -> dict[str, str]:
 
 
 def check_functions(root: Path, errors: list[str]) -> dict[str, str]:
-    """Check functions.md against the crate root. Return its plain words."""
+    """Check the reference mark, required fields and crate-root coverage; return its plain words."""
     path = root / "docs/pages/functions.md"
     if not path.is_file():
         errors.append("docs/pages/functions.md: missing")
         return {}
-    words = plain_words(path.read_text(encoding="utf-8"))
+    text = path.read_text(encoding="utf-8")
+    if MARK not in text.splitlines():
+        errors.append(f"docs/pages/functions.md: missing {MARK}")
+    words = plain_words(text)
+    for block in re.split(r"^### ", text, flags=MULTI)[1:]:
+        name, _, body = block.partition("\n")
+        body = re.split(r"^## ", body, maxsplit=1, flags=MULTI)[0]
+        errors.extend(
+            f"docs/pages/functions.md: missing or empty {field} for {name}"
+            for field in FUNCTION_FIELDS
+            if not any(
+                line.startswith(field) and line[len(field):].strip() for line in body.splitlines()
+            )
+        )
     for name in public_functions(root):
         if norm(name) not in words:
             errors.append(f"docs/pages/functions.md: no ### header for {name}")
@@ -169,18 +183,24 @@ def run(root: Path) -> list[str]:
     return errors
 
 
-def one_case(page: str, rel: str = "README.md") -> list[str]:
+def one_case(page: str, rel: str = "README.md", reference: str | None = None) -> list[str]:
     """Run the check on a small repository with one page README.md. Return its faults."""
     with tempfile.TemporaryDirectory() as tmp:
         root = Path(tmp)
         (root / "src").mkdir()
         (root / "docs/pages").mkdir(parents=True)
         (root / "src/lib.rs").write_text("pub use m::{alpha_fn, beta_fn, Thing};\n", "utf-8")
-        both = (
-            f"### alpha_fn\n{PLAIN} Does alpha.\n\n### beta_fn\n{PLAIN} Does beta.\n\n"
-            f"### gamma_fn\n{PLAIN} Does gamma.\n"
+        both = f"# Functions\n\n{LANGUAGES}\n\n"
+        for name, word in (("alpha_fn", "alpha"), ("beta_fn", "beta"), ("gamma_fn", "gamma")):
+            both += (
+                f"### {name}\n{PLAIN} Does {word}.\n"
+                "**Inputs:** Temperature in K.\n**Result:** Temperature in K.\n"
+                "**It fails when:** Temperature is not finite.\n**Example:** 1 K gives 1 K.\n\n"
+            )
+        both += FOOTER + "\n"
+        (root / "docs/pages/functions.md").write_text(
+            both if reference is None else reference, "utf-8",
         )
-        (root / "docs/pages/functions.md").write_text(both, "utf-8")
         (root / rel).parent.mkdir(parents=True, exist_ok=True)
         (root / rel).write_text(page, "utf-8")
         return run(root)
@@ -240,6 +260,31 @@ def self_test() -> int:
         bad += not passed
     for label, (page, want) in cases.items():
         errors = [e for e in one_case(page) if e.startswith("README.md")]
+        passed = any(want in e for e in errors) if want else not errors
+        print(("ok   " if passed else "FAIL ") + label + ("" if passed else f": {errors}"))
+        bad += not passed
+    reference = f"# Functions\n\n{LANGUAGES}\n\n"
+    for name in ("alpha_fn", "beta_fn", "gamma_fn"):
+        reference += f"### {name}\n" + "\n".join(
+            f"{field} Content in K." for field in FUNCTION_FIELDS
+        ) + "\n\n"
+    reference += FOOTER + "\n"
+    reference_cases = {
+        "complete reference": (reference, ""),
+        "missing reference mark": (reference.replace(MARK, ""), "missing " + MARK),
+        "missing exported function": (reference.replace("### alpha_fn", "### other"), "alpha_fn"),
+        "reference frame": (reference.replace(LANGUAGES, ""), "Languages"),
+        "reference footer": (reference.replace(FOOTER, MARK), "footer"),
+    }
+    for field in FUNCTION_FIELDS:
+        reference_cases[f"missing {field}"] = (
+            reference.replace(f"{field} Content in K.\n", "", 1), field,
+        )
+        reference_cases[f"empty {field}"] = (
+            reference.replace(f"{field} Content in K.", f"{field}   ", 1), field,
+        )
+    for label, (page, want) in reference_cases.items():
+        errors = one_case("", reference=page)
         passed = any(want in e for e in errors) if want else not errors
         print(("ok   " if passed else "FAIL ") + label + ("" if passed else f": {errors}"))
         bad += not passed

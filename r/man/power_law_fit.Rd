@@ -21,5 +21,7 @@ Result: A \code{PowerLawFit} with \code{c} (flow at a pressure difference of 1),
 
 It fails when: There are fewer than 2 points, the lists differ in length, a value is not finite or not greater than 0, or all pressures are equal. It also fails when a result is not finite.
 
+Example: For the points (4, 4), (16, 8) and (64, 16), the fit gives \code{c} 2, \code{n} 0.5 and \code{r_squared} 1. The fitted \code{n} is not limited to 0 to 1, so check it before you call \code{power_law_flow}.
+
 Sources: Reducing wind sensitivity for blower door testing (read directly); 40 CFR 1065.602 (read directly). Method: \code{docs/methods/fit.md#power_law_fit}.
 }

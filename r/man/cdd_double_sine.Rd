@@ -23,5 +23,7 @@ Result: Degree days, in the unit of the inputs.
 
 It fails when: An input is not finite, \code{t_max} is below \code{t_min}, or \code{t_min_next} is above \code{t_max}. It also fails when the result is not finite.
 
+Example: For a day from 20 to 30 degrees, a next minimum of 22 and a base of 18, the two values are 7 and 8, and the result is 7.5. Both minimums must not be above \code{t_max}.
+
 Sources: A Modified Sine Wave Method for Calculating Degree Days 1 (not read; the formula is not yet traced to this work). Method: \code{docs/methods/sine.md#cdd_double_sine}.
 }
