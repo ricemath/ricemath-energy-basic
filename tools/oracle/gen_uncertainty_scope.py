@@ -117,6 +117,8 @@ def classify(sig: str, name: str, ret: str) -> tuple[str, str]:
     """Give the scope (yes or no) and the reason."""
     args = sig.split("->", maxsplit=1)[0]
     reason = "helper"
+    if name.endswith("_u") and "Measured<" in args:
+        return "yes", ""
     if name in RECORD_RESULT:
         reason = (
             "not in scope for the C forms: the result is a record; "
