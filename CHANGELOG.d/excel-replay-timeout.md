@@ -1,0 +1,1 @@
+- Excel: the replay test of every R line waits up to 180 seconds for the fixture generator, so a slow build no longer fails the gate.
