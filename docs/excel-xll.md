@@ -63,6 +63,9 @@ Coefficients must match the selected units; no handbook coefficient table is sup
 
 | Excel name | Arguments (units) | C function | Result |
 |---|---|---|---|
+| `ENERGYBASIC.HEATING_ENERGY_FROM_DEGREE_DAYS` | degree_days_year (K d), ua (W/K), efficiency (1, positive) | `rm_energybasic_heating_energy_from_degree_days` | Row: heat_kwh, energy_kwh |
+| `ENERGYBASIC.HEATING_ENERGY_YEAR` | means (12 temperatures), sigmas (12 positive temperature deviations), leap_year (0 or 1), t_set (T), gains (W), ua (W/K), efficiency (1) | `rm_energybasic_heating_energy_year` | Row: base temperature, 12 monthly degree days, yearly degree days, 12 monthly energies (kWh), yearly energy (kWh), yearly heat (kWh), mean power (W) |
+| `ENERGYBASIC.VERSION` | none | `rm_energybasic_version` | Version text |
 | `ENERGYBASIC.BALANCE_POINT` | t_set (T), gains (W), ua (W/K) | `rm_energybasic_balance_point` | T |
 | `ENERGYBASIC.DEGREE_DAY_ENERGY` | ua (W/K), degree_days (DD), efficiency (1) | `rm_energybasic_degree_day_energy` | Wh |
 | `ENERGYBASIC.UA_FROM_ENERGY` | energy (Wh), degree_days (DD), efficiency (1) | `rm_energybasic_ua_from_energy` | W/K |

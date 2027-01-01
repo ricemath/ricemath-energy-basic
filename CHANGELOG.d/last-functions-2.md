@@ -1,0 +1,1 @@
+- Add Perl and R bindings for yearly heating energy and energy from degree days, with whole-task oracle replay tests.

@@ -3,10 +3,12 @@ name: release-ci
 # Full platform matrix. It runs only on a version tag and on a manual start.
 # Library-specific names: only the env block below. See docs/ci-template.md.
 #
-# capi-test-exceptions: every test file of capi/tests/ runs in the native and Alpine jobs (all of
-# the C package, no --test list). A file that a job cannot run is named here with its reason;
+# capi-test-exceptions: native and Alpine run the full package; emulated names each Rust test target
+# it runs. A file that cannot run under emulation is named here with its reason;
 # tests/release_ci_capi_jobs.rs fails for a test file that is in neither place.
-#   (none)
+#   page_examples.rs: compiles C examples with the host C compiler
+#   soname.rs: uses host readelf and the host C compiler
+#   uncertain_header.rs: compiles C and C++ headers with host compilers
 
 on:
   push:
@@ -164,3 +166,6 @@ jobs:
           tar -xzf "${crates[0]}" -C "$RUNNER_TEMP/unpacked"
           cd "$RUNNER_TEMP"/unpacked/"$LIB_CRATE"-*
           cross test --release --target ${{ matrix.target }}
+      - name: Test the C package
+        run: |
+          CROSS_CONFIG="$GITHUB_WORKSPACE/.github/cross.toml" cross test --release --locked -p "$LIB_CAPI_PACKAGE" --target ${{ matrix.target }} --lib --test c_release_workflow --test measured --test mutants_1_slice_length --test propagate --test release_ci_unpacked --test replay --test threads --test whole_task --test x24

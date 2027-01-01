@@ -90,6 +90,7 @@ Every function works in one consistent set of units. The library does not conver
 **Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers.
 **Result:** Degree days, in the unit of the inputs. It is 0 when the day is warmer than the base.
 **It fails when:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is too large to hold.
+**Example:** For a day from 4 to 16 degrees against a base of 18, the mean is 10 and the result is 8 degree days. The method ignores the path of the temperature inside the day. A cold night with a warm afternoon can give 0. The result is never below 0.
 **Method:** It takes the mean of the lowest and highest temperature and counts how far it is below the base.
 **Sources:** definition (no outside source is named). Method: `docs/methods/daily.md#hdd_mean`.
 
@@ -100,6 +101,7 @@ Every function works in one consistent set of units. The library does not conver
 **Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers.
 **Result:** Degree days, in the unit of the inputs. It is 0 when the day is colder than the base.
 **It fails when:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is too large to hold.
+**Example:** For a day from 20 to 30 degrees against a base of 18, the mean is 25 and the result is 7 degree days. The method ignores the path of the temperature inside the day. The result is never below 0.
 **Method:** It takes the mean of the lowest and highest temperature and counts how far it is above the base.
 **Sources:** definition (no outside source is named). Method: `docs/methods/daily.md#cdd_mean`.
 
@@ -110,6 +112,7 @@ Every function works in one consistent set of units. The library does not conver
 **Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers.
 **Result:** Degree days, in the unit of the inputs. It is 0 when the whole day is at or above the base.
 **It fails when:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is too large to hold.
+**Example:** For `t_min` 5, `t_max` 20 and base 15.5, the result is 4.125.
 **Method:** It picks one of four cases, from the place of the base between the lowest and the highest temperature.
 **Sources:** algorithm (no outside source is named). Open gap: no source was read for this method. Method: `docs/methods/daily.md#hdd_met_office`.
 
@@ -120,6 +123,7 @@ Every function works in one consistent set of units. The library does not conver
 **Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers.
 **Result:** Degree days, in the unit of the inputs. It is 0 when the whole day is at or below the base.
 **It fails when:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is too large to hold.
+**Example:** For every day, heating minus cooling equals the base minus the mean.
 **Method:** It picks one of four cases, from the place of the base between the lowest and the highest temperature.
 **Sources:** algorithm (no outside source is named). Open gap: no source was read for this method. Method: `docs/methods/daily.md#cdd_met_office`.
 
@@ -130,6 +134,7 @@ Every function works in one consistent set of units. The library does not conver
 **Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers.
 **Result:** Degree days, in the unit of the inputs. It is 0 when the base is at or below `t_min`.
 **It fails when:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is not finite.
+**Example:** For a day from 4 to 16 degrees against a base of 18, the result is 8.
 **Method:** It averages the part of a sine wave that is below the base over one full period.
 **Sources:** Rapid Estimation of Heat Accumulation from Maximum and Minimum Temperatures (not read; the formula is not yet traced to this work). Method: `docs/methods/sine.md#hdd_single_sine`.
 
@@ -140,6 +145,7 @@ Every function works in one consistent set of units. The library does not conver
 **Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers.
 **Result:** Degree days, in the unit of the inputs. It is 0 when the base is at or above `t_max`.
 **It fails when:** An input is not finite, or `t_max` is below `t_min`. It also fails when the result is not finite.
+**Example:** For a day from 20 to 30 degrees against a base of 18, the result is 7.
 **Method:** It averages the part of a sine wave that is above the base over one full period.
 **Sources:** Rapid Estimation of Heat Accumulation from Maximum and Minimum Temperatures (not read; the formula is not yet traced to this work). Method: `docs/methods/sine.md#cdd_single_sine`.
 
@@ -150,6 +156,7 @@ Every function works in one consistent set of units. The library does not conver
 **Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day), `t_min_next` (lowest temperature of the next day) and `base` (base temperature). Both minimums must not be above `t_max`. All are in the same temperature unit and must be finite numbers.
 **Result:** Degree days, in the unit of the inputs.
 **It fails when:** An input is not finite, `t_max` is below `t_min`, or `t_min_next` is above `t_max`. It also fails when the result is not finite.
+**Example:** For a day from 4 to 16 degrees, a next minimum of 8 and a base of 18, the two values are 8 and 6, and the result is 7. Both minimums must not be above `t_max`.
 **Method:** It takes half of the single sine value for the day and half of the single sine value with the next minimum.
 **Sources:** A Modified Sine Wave Method for Calculating Degree Days 1 (not read; the formula is not yet traced to this work). Method: `docs/methods/sine.md#hdd_double_sine`.
 
@@ -160,6 +167,7 @@ Every function works in one consistent set of units. The library does not conver
 **Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day), `t_min_next` (lowest temperature of the next day) and `base` (base temperature). Both minimums must not be above `t_max`. All are in the same temperature unit and must be finite numbers.
 **Result:** Degree days, in the unit of the inputs.
 **It fails when:** An input is not finite, `t_max` is below `t_min`, or `t_min_next` is above `t_max`. It also fails when the result is not finite.
+**Example:** For a day from 20 to 30 degrees, a next minimum of 22 and a base of 18, the two values are 7 and 8, and the result is 7.5. Both minimums must not be above `t_max`.
 **Method:** It takes half of the single sine value for the day and half of the single sine value with the next minimum.
 **Sources:** A Modified Sine Wave Method for Calculating Degree Days 1 (not read; the formula is not yet traced to this work). Method: `docs/methods/sine.md#cdd_double_sine`.
 
@@ -172,6 +180,7 @@ Every function works in one consistent set of units. The library does not conver
 **Inputs:** `temps` (hourly temperatures, at least one, all finite) and `base` (base temperature, finite). Both are in the same temperature unit.
 **Result:** Degree days, in the unit of the inputs. It is the sum of the hourly shortfalls divided by 24.
 **It fails when:** The list is empty, or a temperature or the base is not finite. It also fails when the sum is too large to hold.
+**Example:** For 24 hours at 10 degrees against a base of 18, the result is 8. A list of 12 hours gives the value of half a day, so the list does not need to hold whole days.
 **Method:** It adds how far each hour is below the base and divides the total by 24.
 **Sources:** definition (no outside source is named). Method: `docs/methods/series.md#hdd_hourly`.
 
@@ -182,6 +191,7 @@ Every function works in one consistent set of units. The library does not conver
 **Inputs:** `temps` (hourly temperatures, at least one, all finite) and `base` (base temperature, finite). Both are in the same temperature unit.
 **Result:** Degree days, in the unit of the inputs. It is the sum of the hourly excesses divided by 24.
 **It fails when:** The list is empty, or a temperature or the base is not finite. It also fails when the sum is too large to hold.
+**Example:** For 12 hours at 22 degrees against a base of 18, the result is 12 × 4 / 24 = 2. The list does not need to hold whole days.
 **Method:** It adds how far each hour is above the base and divides the total by 24.
 **Sources:** definition (no outside source is named). Method: `docs/methods/series.md#cdd_hourly`.
 
@@ -192,6 +202,7 @@ Every function works in one consistent set of units. The library does not conver
 **Inputs:** `days` (a list of pairs `[t_min, t_max]`, at least one pair, `t_max` not below `t_min`), `base` (base temperature), `kind` (`Heating` or `Cooling`) and `method` (`Mean`, `MetOffice` or `SingleSine`). The temperatures are finite and in one unit.
 **Result:** The sum of the degree days of all days, in the unit of the inputs.
 **It fails when:** The list is empty. It also fails with the error of the daily function for the first day that is not valid. It fails when a sum is too large to hold.
+**Example:** For the two days `[0, 10]` and `[10, 20]` against a base of 15, with heating and the mean method, the daily means are 5 and 15. The results are 10 and 0, and the sum is 10. If one day is not valid, the error of that day comes back.
 **Method:** It calls the daily function that you chose for each day and adds the results.
 **Sources:** definition (no outside source is named). Method: `docs/methods/series.md#degree_day_sum`.
 
@@ -204,6 +215,7 @@ Every function works in one consistent set of units. The library does not conver
 **Inputs:** `t_mean` (mean temperature of the month, finite), `sigma` (standard deviation of the daily mean temperatures, greater than 0), `base` (base temperature, finite) and `days` (number of days in the month, greater than 0). The temperatures are in one unit.
 **Result:** Degree days for the whole month, in the unit of the temperatures.
 **It fails when:** `sigma` or `days` is not finite or not greater than 0, or `t_mean` or `base` is not finite. It also fails when the result is too large to hold.
+**Example:** For a mean of -12 degrees, `sigma` 1, a base of 18 and 30 days, the result is 900 within 1e-8 relative.
 **Method:** It uses the closed formula of Erbs, which assumes that the daily means follow a normal spread.
 **Sources:** Estimation of degree-days and ambient temperature bin data from monthly-average temperatures (not read; the formula is not yet traced to this work). Open gap: the named work was not read; the formula is not traced to it. Method: `docs/methods/monthly.md#hdd_monthly_erbs`.
 
@@ -214,6 +226,7 @@ Every function works in one consistent set of units. The library does not conver
 **Inputs:** `t_mean` (mean temperature of the month, finite), `sigma` (standard deviation of the daily mean temperatures, greater than 0), `base` (base temperature, finite) and `days` (number of days in the month, greater than 0). The temperatures are in one unit.
 **Result:** Degree days for the whole month, in the unit of the temperatures.
 **It fails when:** `sigma` or `days` is not finite or not greater than 0, or `t_mean` or `base` is not finite. It also fails when the result is too large to hold.
+**Example:** For a mean of 42 degrees, `sigma` 1, a base of 12 and 30 days, the result is 900 within 1e-8 relative.
 **Method:** It uses the closed formula of Erbs, with the sign of the temperature difference reversed.
 **Sources:** Estimation of degree-days and ambient temperature bin data from monthly-average temperatures (not read; the formula is not yet traced to this work). Open gap: the named work was not read; the formula is not traced to it. Method: `docs/methods/monthly.md#cdd_monthly_erbs`.
 
@@ -226,6 +239,7 @@ Every function works in one consistent set of units. The library does not conver
 **Inputs:** `t_set` (wanted indoor temperature, finite), `gains` (mean free heat from people, lights and sun, finite, for example in W) and `ua` (heat loss coefficient, greater than 0, for example in W/K).
 **Result:** The balance point, in the temperature unit of `t_set`.
 **It fails when:** `t_set` or `gains` is not finite, or `ua` is not finite or not greater than 0. It also fails when the result is not finite.
+**Example:** With a wanted 21 degrees, 600 W of free heat and a heat loss coefficient of 200 W/K, the result is 18 degrees. Give `gains` and `ua` in matching units, for example W and W/K.
 **Method:** It subtracts the free heat divided by the heat loss coefficient from the wanted temperature.
 **Sources:** derived (no outside source is named). Method: `docs/methods/balance.md#balance_point`.
 
@@ -236,6 +250,7 @@ Every function works in one consistent set of units. The library does not conver
 **Inputs:** `ua` (heat loss coefficient, at least 0, for example in W/K), `degree_days` (degree days of the period, at least 0) and `efficiency` (a plain number greater than 0, for example 0.9; it can be above 1).
 **Result:** Energy, in the power unit of `ua` times hours (watt hours for W/K and degree days in kelvin).
 **It fails when:** An input is not finite, `ua` or `degree_days` is below 0, or `efficiency` is not greater than 0. It also fails when the result is too large to hold.
+**Example:** For `ua` 200 W/K, 2000 kelvin days and an efficiency of 0.8, the result is 12 000 000 Wh, which is 12 MWh.
 **Method:** It multiplies 24 hours, the coefficient and the degree days, and divides by the efficiency.
 **Sources:** derived (no outside source is named). Method: `docs/methods/balance.md#degree_day_energy`.
 
@@ -246,12 +261,13 @@ Every function works in one consistent set of units. The library does not conver
 **Inputs:** `energy` (energy used, at least 0, for example in Wh), `degree_days` (degree days of the same period, greater than 0) and `efficiency` (a plain number greater than 0; it can be above 1).
 **Result:** The heat loss coefficient. Wh and kelvin days give W/K.
 **It fails when:** An input is not finite, `energy` is below 0, or `degree_days` or `efficiency` is not greater than 0. It also fails when the result is not finite.
+**Example:** For 12 MWh, 2000 kelvin days and an efficiency of 0.8, the result is 200 W/K. Use energy and degree days of the same period, and the same base temperature for the degree days.
 **Method:** It multiplies the energy by the efficiency and divides by 24 hours times the degree days.
 **Sources:** derived (no outside source is named). Method: `docs/methods/balance.md#ua_from_energy`.
 
 ## Whole tasks in one call
 
-These functions give a complete answer in one record. They are available in Rust and Ada; see the Ada calls below.
+These functions give a complete answer in one record. They are available in Rust, Ada (see the Ada calls below) and [COBOL](../../cobol/README.md#heating_energy_year).
 
 ### heating_energy_year
 
@@ -263,6 +279,7 @@ Ada call: `Whole_Task.Heating_Energy_Year`; see [Ada heating energy](../../ada/R
 **Inputs:** twelve monthly mean temperatures in degC (January first), twelve standard deviations of the daily means in K (above 0), `leap_year`, `t_set` in degC, `gains` in W (0 or more), `ua` in W/K (above 0) and `efficiency` (a fraction above 0; 0.9 for a boiler, about 3 for a heat pump).
 **Result:** A record with `base_temperature`, `degree_days`, `degree_days_year`, `energy_kwh_months`, `energy_kwh_year`, `heat_kwh_year` and `mean_power_w`.
 **It fails when:** An input is not finite or outside its range. The error names the argument; for the arrays it names the month number. Common mistakes: efficiency 90 for 0.9, and `ua` in kW/K.
+**Example:** The [whole-year example](https://github.com/ricemath/ricemath-energy-basic/blob/main/tests/whole_task.rs) calls `heating_energy_year(&MEAN, &SIGMA, false, 20.0, 500.0, 200.0, 0.9)` for a house with a boiler. It returns monthly and yearly energy in kWh; the test checks each result against the generated reference.
 **Method:** It calls the three functions above for each month and adds the months.
 **Sources:** derived (no outside source is named). Method: `docs/methods/whole_task.md#heating_energy_year`.
 
@@ -276,6 +293,7 @@ Ada call: `Whole_Task.Heating_Energy_From_Degree_Days`; see [Ada heating energy]
 **Inputs:** `degree_days_year` in K d (0 or more), `ua` in W/K (0 or more) and `efficiency` (above 0).
 **Result:** `(heat_kwh, energy_kwh)`.
 **It fails when:** An input is not finite or outside its range, or the result is not finite.
+**Example:** For 2000 K d, 200 W/K and an efficiency of 0.8 the result is 9600 kWh of heat and 12000 kWh of energy. `heating_energy_from_degree_days_u` takes a measured value for each input.
 **Method:** It calls [degree_day_energy](#degree_day_energy) with efficiency 1 and with the given efficiency, and divides by 1000.
 **Sources:** derived (no outside source is named). Method: `docs/methods/whole_task.md#heating_energy_from_degree_days`.
 
@@ -288,6 +306,7 @@ Ada call: `Whole_Task.Heating_Energy_From_Degree_Days`; see [Ada heating energy]
 **Inputs:** `rho_out` (outside air density, greater than 0, for example in kg/m^3), `g` (gravity, greater than 0, for example 9.81 m/s^2), `height` (height above the neutral level, finite, can be negative, for example in m), `t_in` and `t_out` (inside and outside absolute temperatures, greater than 0, for example in kelvin).
 **Result:** A pressure difference, in pascals when you use the units above.
 **It fails when:** An input is not finite, or `rho_out`, `g`, `t_in` or `t_out` is not greater than 0. It also fails when the result is too large to hold.
+**Example:** For air of 1.2 kg/m^3, a height of 2.5 m, 293.15 K inside and 273.15 K outside, the result is about 2.008 Pa. Use kelvin, not degrees Celsius.
 **Method:** It multiplies density, gravity and height by the relative temperature difference.
 **Sources:** derived (no outside source is named). Method: `docs/methods/power_law.md#stack_pressure`.
 
@@ -298,6 +317,7 @@ Ada call: `Whole_Task.Heating_Energy_From_Degree_Days`; see [Ada heating energy]
 **Inputs:** `rho` (air density, greater than 0, for example in kg/m^3), `cp` (wind pressure coefficient, a plain number that you choose; it can be negative) and `speed` (wind speed, at least 0, for example in m/s).
 **Result:** A pressure difference, in pascals when you use the units above.
 **It fails when:** An input is not finite, `rho` is not greater than 0, or `speed` is below 0. It also fails when the result is too large to hold.
+**Example:** For air of 1.2 kg/m^3, `cp` 0.5 and 4 m/s, the result is 4.8 Pa.
 **Method:** It takes half of the density times the coefficient times the square of the speed.
 **Sources:** definition (no outside source is named). Method: `docs/methods/power_law.md#wind_pressure`.
 
@@ -308,6 +328,7 @@ Ada call: `Whole_Task.Heating_Energy_From_Degree_Days`; see [Ada heating energy]
 **Inputs:** `c` (flow coefficient, at least 0), `n` (exponent, greater than 0 and at most 1) and `dp` (pressure difference, finite, can be negative, for example in Pa).
 **Result:** The air flow. It has the sign of `dp` and it is 0 when `dp` is 0.
 **It fails when:** An input is not finite, `c` is below 0, or `n` is not in the range 0 to 1 (0 excluded). It also fails when the flow is too large to hold.
+**Example:** For `c` 0.02, `n` 0.5 and `dp` -25, the result is -0.1.
 **Method:** It raises the size of the pressure difference to the power `n` and multiplies by `c`.
 **Sources:** definition (no outside source is named). Method: `docs/methods/power_law.md#power_law_flow`.
 
@@ -318,6 +339,7 @@ Ada call: `Whole_Task.Heating_Energy_From_Degree_Days`; see [Ada heating energy]
 **Inputs:** `c` (flow coefficient, at least 0), `n` (exponent, greater than 0 and at most 1), `dp_ref` (reference pressure difference, greater than 0, for example 4 Pa), `rho` (air density, greater than 0) and `cd` (discharge coefficient, greater than 0; use 1 for an effective leakage area).
 **Result:** An area, in square metres when flows are in m^3/s, pressures in Pa and density in kg/m^3.
 **It fails when:** An input is not finite, `c` is below 0, `n` is not in the range 0 to 1 (0 excluded), or `dp_ref`, `rho` or `cd` is not greater than 0. It also fails when the area is too large to hold.
+**Example:** For `c` 0.01, `n` 0.5, `dp_ref` 4 Pa, `rho` 1.2 kg/m^3 and `cd` 1, the result is about 0.0077 m^2.
 **Method:** It finds the flow at the reference pressure and divides it by the flow of an ideal hole of unit area.
 **Sources:** derived (no outside source is named). Method: `docs/methods/power_law.md#leakage_area`.
 
@@ -328,6 +350,7 @@ Ada call: `Whole_Task.Heating_Energy_From_Degree_Days`; see [Ada heating energy]
 **Inputs:** `q_stack` (flow from the stack effect, at least 0), `q_wind` (flow from the wind, at least 0, same unit), `n` (flow exponent, greater than 0 and at most 1) and `b` (interaction factor, finite, your own choice).
 **Result:** The combined flow, in the unit of the inputs. With no wind it equals `q_stack`.
 **It fails when:** An input is not finite, a flow is below 0, or `n` is not in the range 0 to 1 (0 excluded). It also fails when the sum inside the power is negative or the result is too large to hold.
+**Example:** For `n` 0.5, `b` 0 and flows of 0.03 and 0.04, the result is 0.05. A negative sum inside the power gives an error.
 **Method:** It adds the two flows and an interaction term, each raised to the power 1/n, and raises the sum to the power n.
 **Sources:** Field Validation of Algebraic Equations for Stack and Wind Driven Air Infiltration Calculations (not read; the formula is not yet traced to this work). Open gap: the named work was not read; the formula is not traced to it. Method: `docs/methods/power_law.md#superpose_flows`.
 
@@ -340,6 +363,7 @@ Ada call: `Whole_Task.Heating_Energy_From_Degree_Days`; see [Ada heating energy]
 **Inputs:** `ela` (effective leakage area, at least 0), `dt` (indoor minus outdoor temperature, can be negative), `wind` (wind speed, at least 0), `c_stack` and `c_wind` (your coefficients for the stack and the wind effect, at least 0). All are finite and in units that agree with your coefficients.
 **Result:** An air flow, in the flow unit of your coefficients.
 **It fails when:** An input is not finite, or `ela`, `wind`, `c_stack` or `c_wind` is below 0. It also fails when the result is not finite.
+**Example:** For `ela` 100, `dt` -16, wind 3 and both coefficients 1, the result is 500.
 **Method:** It multiplies the leakage area by the square root of the stack term plus the wind term.
 **Sources:** Infiltration-pressurization correlation: simplified physical modeling (not read; the formula is not yet traced to this work). Open gap: the named work was not read; the formula is not traced to it. Method: `docs/methods/infiltration.md#sherman_grimsrud_flow`.
 
@@ -350,6 +374,7 @@ Ada call: `Whole_Task.Heating_Energy_From_Degree_Days`; see [Ada heating energy]
 **Inputs:** `c` (flow coefficient, at least 0), `n` (exponent, greater than 0 and at most 1), `dt` (indoor minus outdoor temperature, can be negative), `wind` (wind speed, at least 0), `c_stack` and `c_wind` (your coefficients, at least 0) and `shelter` (how much nearby objects slow the wind, at least 0). All are finite.
 **Result:** An air flow, in the flow unit of `c`.
 **It fails when:** An input is not finite, `n` is not in the range 0 to 1 (0 excluded), or `c`, `wind`, `c_stack`, `c_wind` or `shelter` is below 0. It also fails when the result is not finite.
+**Example:** For `c` 0.05, `n` 0.5, `dt` 16, wind 3 and the other three inputs 1, `qs` is 0.2, `qw` is 0.15 and the result is 0.25.
 **Method:** It combines the stack flow and the wind flow as the square root of the sum of their squares.
 **Sources:** published (no outside source is named). Open gap: no source was read for this method. Method: `docs/methods/infiltration.md#enhanced_flow`.
 
@@ -360,6 +385,7 @@ Ada call: `Whole_Task.Heating_Energy_From_Degree_Days`; see [Ada heating energy]
 **Inputs:** `flow` (air flow per second, at least 0, for example in m^3/s) and `volume` (volume of the building, greater than 0, same volume unit, for example in m^3).
 **Result:** Air changes per hour.
 **It fails when:** `flow` or `volume` is not finite, `flow` is below 0, or `volume` is not greater than 0. It also fails when the result is not finite.
+**Example:** For a flow of 0.05 m^3/s in a house of 360 m^3, the result is 0.5 air changes per hour. Because the volume is in the divisor, you can compare leaks of buildings of different size.
 **Method:** It multiplies the flow by 3600 seconds and divides by the volume.
 **Sources:** definition (no outside source is named). Method: `docs/methods/infiltration.md#air_changes_per_hour`.
 
@@ -374,6 +400,7 @@ The batch functions are in the Rust library only. Each takes slices and writes o
 **Inputs:** `t_set`, `gains` and `ua` (slices of the same length) and `out` (a slice of results, same length).
 **Result:** Each lane of `out` holds the result or the error of `balance_point`.
 **It fails when:** A slice has the wrong length. A lane fails when the scalar function fails.
+**Example:** For one lane with 21 degrees, 600 W and 200 W/K, the lane holds 18.
 **Method:** Each lane calls `balance_point` in order, in chunks of at most 64 lanes.
 **Sources:** same method as [balance_point](#balance_point).
 
@@ -384,6 +411,7 @@ The batch functions are in the Rust library only. Each takes slices and writes o
 **Inputs:** `ua`, `degree_days` and `efficiency` (slices of the same length) and `out` (a slice of results, same length).
 **Result:** Each lane of `out` holds the result or the error of `degree_day_energy`.
 **It fails when:** A slice has the wrong length. A lane fails when the scalar function fails.
+**Example:** For one lane with 200 W/K, 2000 kelvin days and an efficiency of 0.8, the lane holds 12 000 000 Wh.
 **Method:** Each lane calls `degree_day_energy` in order, in chunks of at most 64 lanes.
 **Sources:** same method as [degree_day_energy](#degree_day_energy).
 
@@ -394,6 +422,7 @@ The batch functions are in the Rust library only. Each takes slices and writes o
 **Inputs:** `energy`, `degree_days` and `efficiency` (slices of the same length) and `out` (a slice of results, same length).
 **Result:** Each lane of `out` holds the result or the error of `ua_from_energy`.
 **It fails when:** A slice has the wrong length. A lane fails when the scalar function fails.
+**Example:** For one lane with 12 000 000 Wh, 2000 kelvin days and an efficiency of 0.8, the lane holds 200 W/K.
 **Method:** Each lane calls `ua_from_energy` in order, in chunks of at most 64 lanes.
 **Sources:** same method as [ua_from_energy](#ua_from_energy).
 
@@ -404,6 +433,7 @@ The batch functions are in the Rust library only. Each takes slices and writes o
 **Inputs:** `flow` and `volume` (slices of the same length) and `out` (a slice of results, same length).
 **Result:** Each lane of `out` holds the result or the error of `air_changes_per_hour`.
 **It fails when:** A slice has the wrong length. A lane fails when the scalar function fails.
+**Example:** For one lane with 0.05 m^3/s and 180 m^3, the lane holds 1 air change per hour.
 **Method:** Each lane calls `air_changes_per_hour` in order, in chunks of at most 64 lanes.
 **Sources:** same method as [air_changes_per_hour](#air_changes_per_hour).
 
@@ -414,6 +444,7 @@ The batch functions are in the Rust library only. Each takes slices and writes o
 **Inputs:** None.
 **Result:** `scalar` when the `simd` feature is disabled or no supported SIMD kernel is available; `neon` when the `simd` feature is enabled and available on AArch64; `avx2` when the `simd` feature is enabled and available on another supported architecture.
 **It fails when:** It does not fail.
+**Example:** `batch_kernel()` returns `scalar` in a build without the `simd` feature.
 **Method:** It reports the available SIMD kernel when the `simd` feature is enabled, or `scalar` otherwise.
 **Sources:** definition (no outside source is named). Method: `docs/methods/batch.md#batch_kernel`.
 
@@ -428,6 +459,7 @@ The batch functions are in the Rust library only. Each takes slices and writes o
 **Inputs:** `dp` (measured pressure differences, at least 2, all finite and greater than 0, not all equal) and `q` (measured flows in the same order, same length, all finite and greater than 0).
 **Result:** A `PowerLawFit` with `c` (flow at a pressure difference of 1), `n` (exponent) and `r_squared` (a number from 0 to 1; 1 is a perfect fit).
 **It fails when:** There are fewer than 2 points, the lists differ in length, a value is not finite or not greater than 0, or all pressures are equal. It also fails when a result is not finite.
+**Example:** For the points (4, 4), (16, 8) and (64, 16), the fit gives `c` 2, `n` 0.5 and `r_squared` 1. The fitted `n` is not limited to 0 to 1, so check it before you call `power_law_flow`.
 **Method:** It fits a straight line through the logarithms of the points by least squares.
 **Sources:** Reducing wind sensitivity for blower door testing (read directly); 40 CFR 1065.602 (read directly). Method: `docs/methods/fit.md#power_law_fit`.
 
@@ -442,6 +474,7 @@ The batch functions are in the Rust library only. Each takes slices and writes o
 **Inputs:** `r` (thermal resistance, greater than 0, for example in K/W) and `c` (heat capacity, greater than 0, for example in J/K).
 **Result:** A time, in seconds when you use the units above.
 **It fails when:** `r` or `c` is not finite or not greater than 0. It also fails when the product is too large to hold.
+**Example:** For `r` 0.005 K/W and `c` 2e6 J/K, the result is 10 000 s. A large resistance or a large capacity gives a slow node.
 **Method:** It multiplies the resistance by the heat capacity.
 **Sources:** definition (no outside source is named). Method: `docs/methods/rc1.md#rc1_time_constant`.
 
@@ -452,6 +485,7 @@ The batch functions are in the Rust library only. Each takes slices and writes o
 **Inputs:** `r` (thermal resistance, greater than 0, for example in K/W), `t_out` (outside temperature, finite) and `q` (heat input, finite, for example in W; negative means cooling).
 **Result:** A temperature, in the unit of `t_out`.
 **It fails when:** `r` is not finite or not greater than 0, or `t_out` or `q` is not finite. It also fails when the result is too large to hold.
+**Example:** For `r` 0.005 K/W, `t_out` -5 degrees and `q` 2000 W, the result is 5 degrees. The capacity `c` does not change the final value. It only changes the time to get there.
 **Method:** It adds the resistance times the heat input to the outside temperature.
 **Sources:** derived (no outside source is named). Method: `docs/methods/rc1.md#rc1_steady`.
 
@@ -462,6 +496,7 @@ The batch functions are in the Rust library only. Each takes slices and writes o
 **Inputs:** `r` (thermal resistance, greater than 0, for example in K/W), `c` (heat capacity, greater than 0, for example in J/K), `dt` (length of the step, at least 0, for example in s), `t0` (start temperature), `t_out` (outside temperature) and `q` (heat input, for example in W). All are finite.
 **Result:** The temperature at the end of the step, in the unit of `t0`.
 **It fails when:** An input is not finite, `r` or `c` is not greater than 0, or `dt` is below 0. It also fails when the result is not finite.
+**Example:** After one time constant (`dt = r × c`), a node of 20 degrees next to 0 degrees reaches 20 × exp(-1), about 7.36 degrees.
 **Method:** It moves the temperature from `t0` toward the steady temperature along an exponential curve.
 **Sources:** derived (no outside source is named). Method: `docs/methods/rc1.md#rc1_step`.
 
@@ -472,6 +507,7 @@ The batch functions are in the Rust library only. Each takes slices and writes o
 **Inputs:** `r` (thermal resistance, greater than 0, for example in K/W), `c` (heat capacity, greater than 0, for example in J/K), `dt` (length of the step, greater than 0, for example in s), `t0` (start temperature), `t_out` (outside temperature) and `t_set` (wanted temperature at the end). All are finite.
 **Result:** A constant heat input, for example in W. A negative value means cooling.
 **It fails when:** An input is not finite, or `r`, `c` or `dt` is not greater than 0. It also fails when the heat is too large to hold, for example when `dt` is very small.
+**Example:** For `r` 0.01 K/W, `c` 1e6 J/K, `dt` 600 s, `t0` 15 degrees, `t_out` 0 and `t_set` 20, a step with the result as `q` ends at 20 degrees.
 **Method:** It reverses the step formula to solve for the heat input.
 **Sources:** derived (no outside source is named). Method: `docs/methods/rc1.md#rc1_heat_for_setpoint`.
 
@@ -486,6 +522,7 @@ The three two-node functions use a `TwoNode` value. It has `c_air` and `c_mass` 
 **Inputs:** `net` (the `TwoNode` value), `t_out` (outside temperature), `q_air` (heat input to the air, for example in W) and `q_mass` (heat input to the mass, for example in W). All are finite.
 **Result:** A pair `[air, mass]` of temperatures, in the unit of `t_out`.
 **It fails when:** An input is not finite, a capacity is not greater than 0, or a conductance is below 0. It also fails when a node has no path to the outside, or a result is not finite.
+**Example:** With `g_air_out` 100 W/K, `g_air_mass` 500 W/K, `t_out` -5 degrees and 1000 W into the air, both temperatures are 5 degrees.
 **Method:** It solves the two heat balance equations of the nodes for the steady state.
 **Sources:** derived (no outside source is named). Method: `docs/methods/rc2.md#two_node_steady`.
 
@@ -496,6 +533,7 @@ The three two-node functions use a `TwoNode` value. It has `c_air` and `c_mass` 
 **Inputs:** `net` (the `TwoNode` value, all fields finite).
 **Result:** A pair `[long, short]` of times, in seconds when you use J/K and W/K.
 **It fails when:** A field is not finite, a capacity is not greater than 0, or a conductance is below 0. It also fails when a node has no path to the outside, or a result is not finite.
+**Example:** For two nodes that do not touch (`g_air_mass` 0) with 1e6 J/K and 100 W/K each, both times are 10 000 s. A heavy [thermal mass](https://en.wikipedia.org/wiki/Thermal_mass) gives a long time.
 **Method:** It finds the two eigenvalues of the model and gives the inverse of each.
 **Sources:** derived (no outside source is named). Method: `docs/methods/rc2.md#two_node_time_constants`.
 
@@ -506,6 +544,7 @@ The three two-node functions use a `TwoNode` value. It has `c_air` and `c_mass` 
 **Inputs:** `net` (the `TwoNode` value), `dt` (length of the step, at least 0, for example in s), `state` (the start temperatures `[air, mass]`), `t_out` (outside temperature), `q_air` and `q_mass` (heat inputs, for example in W). All are finite.
 **Result:** A pair `[air, mass]` of temperatures at the end of the step.
 **It fails when:** An input is not finite, a capacity is not greater than 0, a conductance is below 0, or `dt` is below 0. It also fails when a node has no path to the outside, or a result is not finite.
+**Example:** At equilibrium a step keeps the temperatures: in the example of the repository, `[5, 5]` stays `[5, 5]`. Each node must have a path to the outside, also when `dt` is 0.
 **Method:** It uses the exact solution of the two linked equations over the step.
 **Sources:** derived (no outside source is named). Method: `docs/methods/rc2.md#two_node_step`.
 
@@ -539,6 +578,10 @@ within 2 standard deviations of it, `_u` gives the near_limit warning that names
 ### balance_point_u
 
 **In plain words:** Carries input uncertainties through `balance_point`.
+**Inputs:** `t_set` (wanted indoor temperature, finite), `gains` (mean free heat from people, lights and sun, finite, for example in W) and `ua` (heat loss coefficient, greater than 0, for example in W/K). Wrap each input in `Measured`; its standard deviation is finite and nonnegative, in that input's unit. Temperature deviations are temperature differences.
+**Result:** The balance point, in the temperature unit of `t_set`. The result also holds the first-order standard deviation and any warning.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
+**Example:** With a wanted 21 degrees, 600 W of free heat and a heat loss coefficient of 200 W/K, the result is 18 degrees. Give `gains` and `ua` in matching units, for example W and W/K. Use `Measured::exact` for each of these scalar inputs: `value` keeps the plain result and `std_dev` is 0.
 
 Positive denominators and nonnegative energy inputs warn when two standard deviations reach zero. There are no formula seams or jumps.
 
@@ -550,6 +593,10 @@ Positive denominators and nonnegative energy inputs warn when two standard devia
 ### balance_point_propagate
 
 **In plain words:** Carries input uncertainties through `balance_point` and returns the complete gradient.
+**Inputs:** `t_set` (wanted indoor temperature, finite), `gains` (mean free heat from people, lights and sun, finite, for example in W) and `ua` (heat loss coefficient, greater than 0, for example in W/K). Supply nominal values and standard deviations as two arrays in this argument order, plus `None` for independent inputs or a dimensionless correlation matrix. Standard deviations are finite and nonnegative, in each input's unit.
+**Result:** The balance point, in the temperature unit of `t_set`. The result also holds the first-order standard deviation and any warning. `output` holds the measured result; `gradient` gives one derivative per input in result units divided by input units.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation, an invalid correlation matrix or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
+**Example:** With a wanted 21 degrees, 600 W of free heat and a heat loss coefficient of 200 W/K, the result is 18 degrees. Give `gains` and `ua` in matching units, for example W and W/K. Pass the same nominal inputs in the values array, a zero standard-deviation array and `None`: `output.value` keeps the plain result and `output.std_dev` is 0; the gradient is also returned.
 
 Positive denominators and nonnegative energy inputs warn when two standard deviations reach zero. There are no formula seams or jumps.
 
@@ -561,6 +608,10 @@ Positive denominators and nonnegative energy inputs warn when two standard devia
 ### degree_day_energy_u
 
 **In plain words:** Carries input uncertainties through `degree_day_energy`.
+**Inputs:** `ua` (heat loss coefficient, at least 0, for example in W/K), `degree_days` (degree days of the period, at least 0) and `efficiency` (a plain number greater than 0, for example 0.9; it can be above 1). Wrap each input in `Measured`; its standard deviation is finite and nonnegative, in that input's unit. Temperature deviations are temperature differences.
+**Result:** Energy, in the power unit of `ua` times hours (watt hours for W/K and degree days in kelvin). The result also holds the first-order standard deviation and any warning.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
+**Example:** For `ua` 200 W/K, 2000 kelvin days and an efficiency of 0.8, the result is 12 000 000 Wh, which is 12 MWh. Use `Measured::exact` for each of these scalar inputs: `value` keeps the plain result and `std_dev` is 0.
 
 Positive denominators and nonnegative energy inputs warn when two standard deviations reach zero. There are no formula seams or jumps.
 
@@ -572,6 +623,10 @@ Positive denominators and nonnegative energy inputs warn when two standard devia
 ### degree_day_energy_propagate
 
 **In plain words:** Carries input uncertainties through `degree_day_energy` and returns the complete gradient.
+**Inputs:** `ua` (heat loss coefficient, at least 0, for example in W/K), `degree_days` (degree days of the period, at least 0) and `efficiency` (a plain number greater than 0, for example 0.9; it can be above 1). Supply nominal values and standard deviations as two arrays in this argument order, plus `None` for independent inputs or a dimensionless correlation matrix. Standard deviations are finite and nonnegative, in each input's unit.
+**Result:** Energy, in the power unit of `ua` times hours (watt hours for W/K and degree days in kelvin). The result also holds the first-order standard deviation and any warning. `output` holds the measured result; `gradient` gives one derivative per input in result units divided by input units.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation, an invalid correlation matrix or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
+**Example:** For `ua` 200 W/K, 2000 kelvin days and an efficiency of 0.8, the result is 12 000 000 Wh, which is 12 MWh. Pass the same nominal inputs in the values array, a zero standard-deviation array and `None`: `output.value` keeps the plain result and `output.std_dev` is 0; the gradient is also returned.
 
 Positive denominators and nonnegative energy inputs warn when two standard deviations reach zero. There are no formula seams or jumps.
 
@@ -583,6 +638,10 @@ Positive denominators and nonnegative energy inputs warn when two standard devia
 ### ua_from_energy_u
 
 **In plain words:** Carries input uncertainties through `ua_from_energy`.
+**Inputs:** `energy` (energy used, at least 0, for example in Wh), `degree_days` (degree days of the same period, greater than 0) and `efficiency` (a plain number greater than 0; it can be above 1). Wrap each input in `Measured`; its standard deviation is finite and nonnegative, in that input's unit. Temperature deviations are temperature differences.
+**Result:** The heat loss coefficient. Wh and kelvin days give W/K. The result also holds the first-order standard deviation and any warning.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
+**Example:** For 12 MWh, 2000 kelvin days and an efficiency of 0.8, the result is 200 W/K. Use energy and degree days of the same period, and the same base temperature for the degree days. Use `Measured::exact` for each of these scalar inputs: `value` keeps the plain result and `std_dev` is 0.
 
 Positive denominators and nonnegative energy inputs warn when two standard deviations reach zero. There are no formula seams or jumps.
 
@@ -594,6 +653,10 @@ Positive denominators and nonnegative energy inputs warn when two standard devia
 ### ua_from_energy_propagate
 
 **In plain words:** Carries input uncertainties through `ua_from_energy` and returns the complete gradient.
+**Inputs:** `energy` (energy used, at least 0, for example in Wh), `degree_days` (degree days of the same period, greater than 0) and `efficiency` (a plain number greater than 0; it can be above 1). Supply nominal values and standard deviations as two arrays in this argument order, plus `None` for independent inputs or a dimensionless correlation matrix. Standard deviations are finite and nonnegative, in each input's unit.
+**Result:** The heat loss coefficient. Wh and kelvin days give W/K. The result also holds the first-order standard deviation and any warning. `output` holds the measured result; `gradient` gives one derivative per input in result units divided by input units.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation, an invalid correlation matrix or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
+**Example:** For 12 MWh, 2000 kelvin days and an efficiency of 0.8, the result is 200 W/K. Use energy and degree days of the same period, and the same base temperature for the degree days. Pass the same nominal inputs in the values array, a zero standard-deviation array and `None`: `output.value` keeps the plain result and `output.std_dev` is 0; the gradient is also returned.
 
 Positive denominators and nonnegative energy inputs warn when two standard deviations reach zero. There are no formula seams or jumps.
 
@@ -605,6 +668,10 @@ Positive denominators and nonnegative energy inputs warn when two standard devia
 ### hdd_single_triangle_u
 
 **In plain words:** Carries input uncertainties through `hdd_single_triangle`.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers. Wrap each input in `Measured`; its standard deviation is finite and nonnegative, in that input's unit. Temperature deviations are temperature differences.
+**Result:** Degree days, in the unit of the inputs. It is 0 when the base is at or below `t_min`. The result also holds the first-order standard deviation and any warning.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
+**Example:** For a day from 4 to 16 degrees against a base of 18, the result is 8. Use `Measured::exact` for each of these scalar inputs: `value` keeps the plain result and `std_dev` is 0.
 
 The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
 
@@ -616,6 +683,10 @@ The daily temperature ordering limit and formula seams warn. Mean methods join a
 ### hdd_single_triangle_propagate
 
 **In plain words:** Carries input uncertainties through `hdd_single_triangle` and returns the complete gradient.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers. Supply nominal values and standard deviations as two arrays in this argument order, plus `None` for independent inputs or a dimensionless correlation matrix. Standard deviations are finite and nonnegative, in each input's unit.
+**Result:** Degree days, in the unit of the inputs. It is 0 when the base is at or below `t_min`. The result also holds the first-order standard deviation and any warning. `output` holds the measured result; `gradient` gives one derivative per input in result units divided by input units.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation, an invalid correlation matrix or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
+**Example:** For a day from 4 to 16 degrees against a base of 18, the result is 8. Pass the same nominal inputs in the values array, a zero standard-deviation array and `None`: `output.value` keeps the plain result and `output.std_dev` is 0; the gradient is also returned.
 
 The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
 
@@ -627,6 +698,10 @@ The daily temperature ordering limit and formula seams warn. Mean methods join a
 ### cdd_single_triangle_u
 
 **In plain words:** Carries input uncertainties through `cdd_single_triangle`.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers. Wrap each input in `Measured`; its standard deviation is finite and nonnegative, in that input's unit. Temperature deviations are temperature differences.
+**Result:** Degree days, in the unit of the inputs. It is 0 when the base is at or above `t_max`. The result also holds the first-order standard deviation and any warning.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
+**Example:** For a day from 20 to 30 degrees against a base of 18, the result is 7. Use `Measured::exact` for each of these scalar inputs: `value` keeps the plain result and `std_dev` is 0.
 
 The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
 
@@ -638,6 +713,10 @@ The daily temperature ordering limit and formula seams warn. Mean methods join a
 ### cdd_single_triangle_propagate
 
 **In plain words:** Carries input uncertainties through `cdd_single_triangle` and returns the complete gradient.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers. Supply nominal values and standard deviations as two arrays in this argument order, plus `None` for independent inputs or a dimensionless correlation matrix. Standard deviations are finite and nonnegative, in each input's unit.
+**Result:** Degree days, in the unit of the inputs. It is 0 when the base is at or above `t_max`. The result also holds the first-order standard deviation and any warning. `output` holds the measured result; `gradient` gives one derivative per input in result units divided by input units.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation, an invalid correlation matrix or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
+**Example:** For a day from 20 to 30 degrees against a base of 18, the result is 7. Pass the same nominal inputs in the values array, a zero standard-deviation array and `None`: `output.value` keeps the plain result and `output.std_dev` is 0; the gradient is also returned.
 
 The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
 
@@ -649,6 +728,10 @@ The daily temperature ordering limit and formula seams warn. Mean methods join a
 ### hdd_double_triangle_u
 
 **In plain words:** Carries input uncertainties through `hdd_double_triangle`.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day), `t_min_next` (lowest temperature of the next day) and `base` (base temperature). Both minimums must not be above `t_max`. All are in the same temperature unit and must be finite numbers. Wrap each input in `Measured`; its standard deviation is finite and nonnegative, in that input's unit. Temperature deviations are temperature differences.
+**Result:** Degree days, in the unit of the inputs. The result also holds the first-order standard deviation and any warning.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
+**Example:** For a day from 4 to 16 degrees, a next minimum of 8 and a base of 18, the two values are 8 and 6, and the result is 7. Both minimums must not be above `t_max`. Use `Measured::exact` for each of these scalar inputs: `value` keeps the plain result and `std_dev` is 0.
 
 The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
 
@@ -660,6 +743,10 @@ The daily temperature ordering limit and formula seams warn. Mean methods join a
 ### hdd_double_triangle_propagate
 
 **In plain words:** Carries input uncertainties through `hdd_double_triangle` and returns the complete gradient.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day), `t_min_next` (lowest temperature of the next day) and `base` (base temperature). Both minimums must not be above `t_max`. All are in the same temperature unit and must be finite numbers. Supply nominal values and standard deviations as two arrays in this argument order, plus `None` for independent inputs or a dimensionless correlation matrix. Standard deviations are finite and nonnegative, in each input's unit.
+**Result:** Degree days, in the unit of the inputs. The result also holds the first-order standard deviation and any warning. `output` holds the measured result; `gradient` gives one derivative per input in result units divided by input units.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation, an invalid correlation matrix or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
+**Example:** For a day from 4 to 16 degrees, a next minimum of 8 and a base of 18, the two values are 8 and 6, and the result is 7. Both minimums must not be above `t_max`. Pass the same nominal inputs in the values array, a zero standard-deviation array and `None`: `output.value` keeps the plain result and `output.std_dev` is 0; the gradient is also returned.
 
 The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
 
@@ -671,6 +758,10 @@ The daily temperature ordering limit and formula seams warn. Mean methods join a
 ### cdd_double_triangle_u
 
 **In plain words:** Carries input uncertainties through `cdd_double_triangle`.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day), `t_min_next` (lowest temperature of the next day) and `base` (base temperature). Both minimums must not be above `t_max`. All are in the same temperature unit and must be finite numbers. Wrap each input in `Measured`; its standard deviation is finite and nonnegative, in that input's unit. Temperature deviations are temperature differences.
+**Result:** Degree days, in the unit of the inputs. The result also holds the first-order standard deviation and any warning.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
+**Example:** For a day from 20 to 30 degrees, a next minimum of 22 and a base of 18, the two values are 7 and 8, and the result is 7.5. Both minimums must not be above `t_max`. Use `Measured::exact` for each of these scalar inputs: `value` keeps the plain result and `std_dev` is 0.
 
 The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
 
@@ -682,6 +773,10 @@ The daily temperature ordering limit and formula seams warn. Mean methods join a
 ### cdd_double_triangle_propagate
 
 **In plain words:** Carries input uncertainties through `cdd_double_triangle` and returns the complete gradient.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day), `t_min_next` (lowest temperature of the next day) and `base` (base temperature). Both minimums must not be above `t_max`. All are in the same temperature unit and must be finite numbers. Supply nominal values and standard deviations as two arrays in this argument order, plus `None` for independent inputs or a dimensionless correlation matrix. Standard deviations are finite and nonnegative, in each input's unit.
+**Result:** Degree days, in the unit of the inputs. The result also holds the first-order standard deviation and any warning. `output` holds the measured result; `gradient` gives one derivative per input in result units divided by input units.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation, an invalid correlation matrix or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
+**Example:** For a day from 20 to 30 degrees, a next minimum of 22 and a base of 18, the two values are 7 and 8, and the result is 7.5. Both minimums must not be above `t_max`. Pass the same nominal inputs in the values array, a zero standard-deviation array and `None`: `output.value` keeps the plain result and `output.std_dev` is 0; the gradient is also returned.
 
 The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
 
@@ -693,6 +788,10 @@ The daily temperature ordering limit and formula seams warn. Mean methods join a
 ### hdd_mean_u
 
 **In plain words:** Carries input uncertainties through `hdd_mean`.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers. Wrap each input in `Measured`; its standard deviation is finite and nonnegative, in that input's unit. Temperature deviations are temperature differences.
+**Result:** Degree days, in the unit of the inputs. It is 0 when the day is warmer than the base. The result also holds the first-order standard deviation and any warning.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
+**Example:** For a day from 4 to 16 degrees against a base of 18, the mean is 10 and the result is 8 degree days. The method ignores the path of the temperature inside the day. A cold night with a warm afternoon can give 0. The result is never below 0. Use `Measured::exact` for each of these scalar inputs: `value` keeps the plain result and `std_dev` is 0.
 
 The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
 
@@ -704,6 +803,10 @@ The daily temperature ordering limit and formula seams warn. Mean methods join a
 ### hdd_mean_propagate
 
 **In plain words:** Carries input uncertainties through `hdd_mean` and returns the complete gradient.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers. Supply nominal values and standard deviations as two arrays in this argument order, plus `None` for independent inputs or a dimensionless correlation matrix. Standard deviations are finite and nonnegative, in each input's unit.
+**Result:** Degree days, in the unit of the inputs. It is 0 when the day is warmer than the base. The result also holds the first-order standard deviation and any warning. `output` holds the measured result; `gradient` gives one derivative per input in result units divided by input units.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation, an invalid correlation matrix or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
+**Example:** For a day from 4 to 16 degrees against a base of 18, the mean is 10 and the result is 8 degree days. The method ignores the path of the temperature inside the day. A cold night with a warm afternoon can give 0. The result is never below 0. Pass the same nominal inputs in the values array, a zero standard-deviation array and `None`: `output.value` keeps the plain result and `output.std_dev` is 0; the gradient is also returned.
 
 The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
 
@@ -715,6 +818,10 @@ The daily temperature ordering limit and formula seams warn. Mean methods join a
 ### cdd_mean_u
 
 **In plain words:** Carries input uncertainties through `cdd_mean`.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers. Wrap each input in `Measured`; its standard deviation is finite and nonnegative, in that input's unit. Temperature deviations are temperature differences.
+**Result:** Degree days, in the unit of the inputs. It is 0 when the day is colder than the base. The result also holds the first-order standard deviation and any warning.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
+**Example:** For a day from 20 to 30 degrees against a base of 18, the mean is 25 and the result is 7 degree days. The method ignores the path of the temperature inside the day. The result is never below 0. Use `Measured::exact` for each of these scalar inputs: `value` keeps the plain result and `std_dev` is 0.
 
 The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
 
@@ -726,6 +833,10 @@ The daily temperature ordering limit and formula seams warn. Mean methods join a
 ### cdd_mean_propagate
 
 **In plain words:** Carries input uncertainties through `cdd_mean` and returns the complete gradient.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers. Supply nominal values and standard deviations as two arrays in this argument order, plus `None` for independent inputs or a dimensionless correlation matrix. Standard deviations are finite and nonnegative, in each input's unit.
+**Result:** Degree days, in the unit of the inputs. It is 0 when the day is colder than the base. The result also holds the first-order standard deviation and any warning. `output` holds the measured result; `gradient` gives one derivative per input in result units divided by input units.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation, an invalid correlation matrix or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
+**Example:** For a day from 20 to 30 degrees against a base of 18, the mean is 25 and the result is 7 degree days. The method ignores the path of the temperature inside the day. The result is never below 0. Pass the same nominal inputs in the values array, a zero standard-deviation array and `None`: `output.value` keeps the plain result and `output.std_dev` is 0; the gradient is also returned.
 
 The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
 
@@ -737,6 +848,10 @@ The daily temperature ordering limit and formula seams warn. Mean methods join a
 ### hdd_met_office_u
 
 **In plain words:** Carries input uncertainties through `hdd_met_office`.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers. Wrap each input in `Measured`; its standard deviation is finite and nonnegative, in that input's unit. Temperature deviations are temperature differences.
+**Result:** Degree days, in the unit of the inputs. It is 0 when the whole day is at or above the base. The result also holds the first-order standard deviation and any warning.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
+**Example:** For `t_min` 5, `t_max` 20 and base 15.5, the result is 4.125. Use `Measured::exact` for each of these scalar inputs: `value` keeps the plain result and `std_dev` is 0.
 
 The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
 
@@ -748,6 +863,10 @@ The daily temperature ordering limit and formula seams warn. Mean methods join a
 ### hdd_met_office_propagate
 
 **In plain words:** Carries input uncertainties through `hdd_met_office` and returns the complete gradient.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers. Supply nominal values and standard deviations as two arrays in this argument order, plus `None` for independent inputs or a dimensionless correlation matrix. Standard deviations are finite and nonnegative, in each input's unit.
+**Result:** Degree days, in the unit of the inputs. It is 0 when the whole day is at or above the base. The result also holds the first-order standard deviation and any warning. `output` holds the measured result; `gradient` gives one derivative per input in result units divided by input units.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation, an invalid correlation matrix or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
+**Example:** For `t_min` 5, `t_max` 20 and base 15.5, the result is 4.125. Pass the same nominal inputs in the values array, a zero standard-deviation array and `None`: `output.value` keeps the plain result and `output.std_dev` is 0; the gradient is also returned.
 
 The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
 
@@ -759,6 +878,10 @@ The daily temperature ordering limit and formula seams warn. Mean methods join a
 ### cdd_met_office_u
 
 **In plain words:** Carries input uncertainties through `cdd_met_office`.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers. Wrap each input in `Measured`; its standard deviation is finite and nonnegative, in that input's unit. Temperature deviations are temperature differences.
+**Result:** Degree days, in the unit of the inputs. It is 0 when the whole day is at or below the base. The result also holds the first-order standard deviation and any warning.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
+**Example:** For every day, heating minus cooling equals the base minus the mean. Use `Measured::exact` for each of these scalar inputs: `value` keeps the plain result and `std_dev` is 0.
 
 The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
 
@@ -770,6 +893,10 @@ The daily temperature ordering limit and formula seams warn. Mean methods join a
 ### cdd_met_office_propagate
 
 **In plain words:** Carries input uncertainties through `cdd_met_office` and returns the complete gradient.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers. Supply nominal values and standard deviations as two arrays in this argument order, plus `None` for independent inputs or a dimensionless correlation matrix. Standard deviations are finite and nonnegative, in each input's unit.
+**Result:** Degree days, in the unit of the inputs. It is 0 when the whole day is at or below the base. The result also holds the first-order standard deviation and any warning. `output` holds the measured result; `gradient` gives one derivative per input in result units divided by input units.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation, an invalid correlation matrix or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
+**Example:** For every day, heating minus cooling equals the base minus the mean. Pass the same nominal inputs in the values array, a zero standard-deviation array and `None`: `output.value` keeps the plain result and `output.std_dev` is 0; the gradient is also returned.
 
 The daily temperature ordering limit and formula seams warn. Mean methods join at the daily mean; triangle methods join at each minimum and maximum; Met Office methods also join at the mean. Collapsed triangle or Met Office days can have unavailable direction-dependent slopes.
 
@@ -781,6 +908,10 @@ The daily temperature ordering limit and formula seams warn. Mean methods join a
 ### sherman_grimsrud_flow_u
 
 **In plain words:** Carries input uncertainties through `sherman_grimsrud_flow`.
+**Inputs:** `ela` (effective leakage area, at least 0), `dt` (indoor minus outdoor temperature, can be negative), `wind` (wind speed, at least 0), `c_stack` and `c_wind` (your coefficients for the stack and the wind effect, at least 0). All are finite and in units that agree with your coefficients. Wrap each input in `Measured`; its standard deviation is finite and nonnegative, in that input's unit. Temperature deviations are temperature differences.
+**Result:** An air flow, in the flow unit of your coefficients. The result also holds the first-order standard deviation and any warning.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
+**Example:** For `ela` 100, `dt` -16, wind 3 and both coefficients 1, the result is 500. Use `Measured::exact` for each of these scalar inputs: `value` keeps the plain result and `std_dev` is 0.
 
 Nonnegative inputs and positive denominators warn at zero; concentration differences warn at zero and the enhanced exponent also warns at one. Flow formulas have a seam at zero temperature difference, and unavailable infinite or direction-dependent slopes at zero driving flow. There are no jumps.
 
@@ -792,6 +923,10 @@ Nonnegative inputs and positive denominators warn at zero; concentration differe
 ### sherman_grimsrud_flow_propagate
 
 **In plain words:** Carries input uncertainties through `sherman_grimsrud_flow` and returns the complete gradient.
+**Inputs:** `ela` (effective leakage area, at least 0), `dt` (indoor minus outdoor temperature, can be negative), `wind` (wind speed, at least 0), `c_stack` and `c_wind` (your coefficients for the stack and the wind effect, at least 0). All are finite and in units that agree with your coefficients. Supply nominal values and standard deviations as two arrays in this argument order, plus `None` for independent inputs or a dimensionless correlation matrix. Standard deviations are finite and nonnegative, in each input's unit.
+**Result:** An air flow, in the flow unit of your coefficients. The result also holds the first-order standard deviation and any warning. `output` holds the measured result; `gradient` gives one derivative per input in result units divided by input units.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation, an invalid correlation matrix or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
+**Example:** For `ela` 100, `dt` -16, wind 3 and both coefficients 1, the result is 500. Pass the same nominal inputs in the values array, a zero standard-deviation array and `None`: `output.value` keeps the plain result and `output.std_dev` is 0; the gradient is also returned.
 
 Nonnegative inputs and positive denominators warn at zero; concentration differences warn at zero and the enhanced exponent also warns at one. Flow formulas have a seam at zero temperature difference, and unavailable infinite or direction-dependent slopes at zero driving flow. There are no jumps.
 
@@ -803,6 +938,10 @@ Nonnegative inputs and positive denominators warn at zero; concentration differe
 ### enhanced_flow_u
 
 **In plain words:** Carries input uncertainties through `enhanced_flow`.
+**Inputs:** `c` (flow coefficient, at least 0), `n` (exponent, greater than 0 and at most 1), `dt` (indoor minus outdoor temperature, can be negative), `wind` (wind speed, at least 0), `c_stack` and `c_wind` (your coefficients, at least 0) and `shelter` (how much nearby objects slow the wind, at least 0). All are finite. Wrap each input in `Measured`; its standard deviation is finite and nonnegative, in that input's unit. Temperature deviations are temperature differences.
+**Result:** An air flow, in the flow unit of `c`. The result also holds the first-order standard deviation and any warning.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
+**Example:** For `c` 0.05, `n` 0.5, `dt` 16, wind 3 and the other three inputs 1, `qs` is 0.2, `qw` is 0.15 and the result is 0.25. Use `Measured::exact` for each of these scalar inputs: `value` keeps the plain result and `std_dev` is 0.
 
 Nonnegative inputs and positive denominators warn at zero; concentration differences warn at zero and the enhanced exponent also warns at one. Flow formulas have a seam at zero temperature difference, and unavailable infinite or direction-dependent slopes at zero driving flow. There are no jumps.
 
@@ -814,6 +953,10 @@ Nonnegative inputs and positive denominators warn at zero; concentration differe
 ### enhanced_flow_propagate
 
 **In plain words:** Carries input uncertainties through `enhanced_flow` and returns the complete gradient.
+**Inputs:** `c` (flow coefficient, at least 0), `n` (exponent, greater than 0 and at most 1), `dt` (indoor minus outdoor temperature, can be negative), `wind` (wind speed, at least 0), `c_stack` and `c_wind` (your coefficients, at least 0) and `shelter` (how much nearby objects slow the wind, at least 0). All are finite. Supply nominal values and standard deviations as two arrays in this argument order, plus `None` for independent inputs or a dimensionless correlation matrix. Standard deviations are finite and nonnegative, in each input's unit.
+**Result:** An air flow, in the flow unit of `c`. The result also holds the first-order standard deviation and any warning. `output` holds the measured result; `gradient` gives one derivative per input in result units divided by input units.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation, an invalid correlation matrix or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
+**Example:** For `c` 0.05, `n` 0.5, `dt` 16, wind 3 and the other three inputs 1, `qs` is 0.2, `qw` is 0.15 and the result is 0.25. Pass the same nominal inputs in the values array, a zero standard-deviation array and `None`: `output.value` keeps the plain result and `output.std_dev` is 0; the gradient is also returned.
 
 Nonnegative inputs and positive denominators warn at zero; concentration differences warn at zero and the enhanced exponent also warns at one. Flow formulas have a seam at zero temperature difference, and unavailable infinite or direction-dependent slopes at zero driving flow. There are no jumps.
 
@@ -825,6 +968,10 @@ Nonnegative inputs and positive denominators warn at zero; concentration differe
 ### air_changes_per_hour_u
 
 **In plain words:** Carries input uncertainties through `air_changes_per_hour`.
+**Inputs:** `flow` (air flow per second, at least 0, for example in m^3/s) and `volume` (volume of the building, greater than 0, same volume unit, for example in m^3). Wrap each input in `Measured`; its standard deviation is finite and nonnegative, in that input's unit. Temperature deviations are temperature differences.
+**Result:** Air changes per hour. The result also holds the first-order standard deviation and any warning.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
+**Example:** For a flow of 0.05 m^3/s in a house of 360 m^3, the result is 0.5 air changes per hour. Because the volume is in the divisor, you can compare leaks of buildings of different size. Use `Measured::exact` for each of these scalar inputs: `value` keeps the plain result and `std_dev` is 0.
 
 Nonnegative inputs and positive denominators warn at zero; concentration differences warn at zero and the enhanced exponent also warns at one. Flow formulas have a seam at zero temperature difference, and unavailable infinite or direction-dependent slopes at zero driving flow. There are no jumps.
 
@@ -836,6 +983,10 @@ Nonnegative inputs and positive denominators warn at zero; concentration differe
 ### air_changes_per_hour_propagate
 
 **In plain words:** Carries input uncertainties through `air_changes_per_hour` and returns the complete gradient.
+**Inputs:** `flow` (air flow per second, at least 0, for example in m^3/s) and `volume` (volume of the building, greater than 0, same volume unit, for example in m^3). Supply nominal values and standard deviations as two arrays in this argument order, plus `None` for independent inputs or a dimensionless correlation matrix. Standard deviations are finite and nonnegative, in each input's unit.
+**Result:** Air changes per hour. The result also holds the first-order standard deviation and any warning. `output` holds the measured result; `gradient` gives one derivative per input in result units divided by input units.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation, an invalid correlation matrix or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
+**Example:** For a flow of 0.05 m^3/s in a house of 360 m^3, the result is 0.5 air changes per hour. Because the volume is in the divisor, you can compare leaks of buildings of different size. Pass the same nominal inputs in the values array, a zero standard-deviation array and `None`: `output.value` keeps the plain result and `output.std_dev` is 0; the gradient is also returned.
 
 Nonnegative inputs and positive denominators warn at zero; concentration differences warn at zero and the enhanced exponent also warns at one. Flow formulas have a seam at zero temperature difference, and unavailable infinite or direction-dependent slopes at zero driving flow. There are no jumps.
 
@@ -847,6 +998,10 @@ Nonnegative inputs and positive denominators warn at zero; concentration differe
 ### ach_from_decay_u
 
 **In plain words:** Carries input uncertainties through `ach_from_decay`.
+**Inputs:** `c0` and `c1` (start and end tracer concentrations), `c_out` (outdoor concentration, in the same unit) and `dt` (elapsed time in hours, greater than 0). Both indoor concentrations must exceed `c_out`. Wrap each input in `Measured`; its standard deviation is finite and nonnegative, in that input's unit. Temperature deviations are temperature differences.
+**Result:** Air changes per hour. The result also holds the first-order standard deviation and any warning.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
+**Example:** The scalar example in [the infiltration module](../../src/infiltration.rs) uses concentrations 1000, 500 and 0 over 2 hours. Its result is `ln(2) / 2` per hour. Use `Measured::exact` for each of these scalar inputs: `value` keeps the plain result and `std_dev` is 0.
 
 Nonnegative inputs and positive denominators warn at zero; concentration differences warn at zero and the enhanced exponent also warns at one. Flow formulas have a seam at zero temperature difference, and unavailable infinite or direction-dependent slopes at zero driving flow. There are no jumps.
 
@@ -858,6 +1013,10 @@ Nonnegative inputs and positive denominators warn at zero; concentration differe
 ### ach_from_decay_propagate
 
 **In plain words:** Carries input uncertainties through `ach_from_decay` and returns the complete gradient.
+**Inputs:** `c0` and `c1` (start and end tracer concentrations), `c_out` (outdoor concentration, in the same unit) and `dt` (elapsed time in hours, greater than 0). Both indoor concentrations must exceed `c_out`. Supply nominal values and standard deviations as two arrays in this argument order, plus `None` for independent inputs or a dimensionless correlation matrix. Standard deviations are finite and nonnegative, in each input's unit.
+**Result:** Air changes per hour. The result also holds the first-order standard deviation and any warning. `output` holds the measured result; `gradient` gives one derivative per input in result units divided by input units.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation, an invalid correlation matrix or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
+**Example:** The scalar example in [the infiltration module](../../src/infiltration.rs) uses concentrations 1000, 500 and 0 over 2 hours. Its result is `ln(2) / 2` per hour. Pass the same nominal inputs in the values array, a zero standard-deviation array and `None`: `output.value` keeps the plain result and `output.std_dev` is 0; the gradient is also returned.
 
 Nonnegative inputs and positive denominators warn at zero; concentration differences warn at zero and the enhanced exponent also warns at one. Flow formulas have a seam at zero temperature difference, and unavailable infinite or direction-dependent slopes at zero driving flow. There are no jumps.
 
@@ -869,6 +1028,10 @@ Nonnegative inputs and positive denominators warn at zero; concentration differe
 ### ach_from_constant_injection_u
 
 **In plain words:** Carries input uncertainties through `ach_from_constant_injection`.
+**Inputs:** `rate` (tracer amount per hour, greater than 0), `conc` and `c_out` (indoor and outdoor tracer amount per volume, with `conc` greater than `c_out`) and `volume` (room volume, greater than 0). Use matching tracer and volume units. Wrap each input in `Measured`; its standard deviation is finite and nonnegative, in that input's unit. Temperature deviations are temperature differences.
+**Result:** Air changes per hour. The result also holds the first-order standard deviation and any warning.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
+**Example:** The scalar example in [the infiltration module](../../src/infiltration.rs) uses `rate` 2, `conc` 5, `c_out` 1 and `volume` 100. Its result is 0.005 per hour. Use `Measured::exact` for each of these scalar inputs: `value` keeps the plain result and `std_dev` is 0.
 
 Nonnegative inputs and positive denominators warn at zero; concentration differences warn at zero and the enhanced exponent also warns at one. Flow formulas have a seam at zero temperature difference, and unavailable infinite or direction-dependent slopes at zero driving flow. There are no jumps.
 
@@ -880,6 +1043,10 @@ Nonnegative inputs and positive denominators warn at zero; concentration differe
 ### ach_from_constant_injection_propagate
 
 **In plain words:** Carries input uncertainties through `ach_from_constant_injection` and returns the complete gradient.
+**Inputs:** `rate` (tracer amount per hour, greater than 0), `conc` and `c_out` (indoor and outdoor tracer amount per volume, with `conc` greater than `c_out`) and `volume` (room volume, greater than 0). Use matching tracer and volume units. Supply nominal values and standard deviations as two arrays in this argument order, plus `None` for independent inputs or a dimensionless correlation matrix. Standard deviations are finite and nonnegative, in each input's unit.
+**Result:** Air changes per hour. The result also holds the first-order standard deviation and any warning. `output` holds the measured result; `gradient` gives one derivative per input in result units divided by input units.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation, an invalid correlation matrix or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
+**Example:** The scalar example in [the infiltration module](../../src/infiltration.rs) uses `rate` 2, `conc` 5, `c_out` 1 and `volume` 100. Its result is 0.005 per hour. Pass the same nominal inputs in the values array, a zero standard-deviation array and `None`: `output.value` keeps the plain result and `output.std_dev` is 0; the gradient is also returned.
 
 Nonnegative inputs and positive denominators warn at zero; concentration differences warn at zero and the enhanced exponent also warns at one. Flow formulas have a seam at zero temperature difference, and unavailable infinite or direction-dependent slopes at zero driving flow. There are no jumps.
 
@@ -949,3 +1116,10 @@ Nonnegative inputs and positive denominators warn at zero; concentration differe
 The R and Perl folders now have `iso13790_5r1c_demand_cn`, `iso13790_5r1c_step_cn`, `iso13790_5r1c_step_exact`, `iso13790_gain_split`, `rc_network_steady`, `rc_network_step_cn`, `rc_network_step_exact` and `rc_network_time_constants`. The Excel add-in has the three 5R1C functions as `FIVE_R1C_STEP_CN`, `FIVE_R1C_STEP_EXACT` and `FIVE_R1C_DEMAND_CN`. The Excel XLL has 21 more range functions (see `docs/excel-xll.md`): the tracer series, bin, regression, Hitchin month, neutral level, stack flow, series, two-node, 5R1C and RC network functions. Some functions of the XLL list in the work text were already there in the XLL under the same name: the tracer, triangle, Hitchin month and wind functions.
 
 Example (XLL, units in `docs/excel-xll.md`): `=ENERGYBASIC.DEGREE_DAYS_FROM_BINS({10;20},{24;24},18,0)` gives `8` temperature-days. Invalid input, for example a negative capacity in `ENERGYBASIC.RC_NETWORK_STEADY`, gives `#NUM!`.
+
+---
+**[justanyone.com](https://justanyone.com)** is the home page of Kevin J. Rice, who makes this library.
+
+Copyright (c) 2026 Kevin J. Rice. Licensed under the [MIT licence](https://github.com/ricemath/ricemath-energy-basic/blob/main/LICENSE-MIT) or the [Apache Licence 2.0](https://github.com/ricemath/ricemath-energy-basic/blob/main/LICENSE-APACHE), at your option.
+
+<!-- user-page -->

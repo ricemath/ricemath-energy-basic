@@ -78,18 +78,21 @@ await test("Excel gate requires tools and preserves Excel files", async (): Prom
   );
   const section = gate.slice(
     gate.indexOf("fail() {"),
-    gate.indexOf('step "gate prerequisite regression tests"'),
+    gate.indexOf("# AUnit is a project dependency"),
   );
   assert.ok(section.startsWith("fail() {"));
   for (const tool of ["tsc", "eslint", "prettier"]) {
-    const result = spawnSync("bash", ["-eu"], {
-      input: `command() { [ "$2" != "${tool}" ]; };\n${section}`,
+    const result = spawnSync("/bin/bash", ["-eu"], {
+      input: `${section}\nrequire_tool ${tool}\nprintf 'unexpected continuation\\n'`,
+      env: { ...process.env, PATH: "" },
       encoding: "utf8",
       timeout: 5000,
       cwd: new URL("../../", import.meta.url),
     });
+    assert.equal(result.error, undefined);
     assert.equal(result.status, 1, result.stderr);
-    assert.match(result.stderr, new RegExp(`required tool ${tool} is not installed`));
+    assert.equal(result.stderr, `MISSING TOOL: ${tool}\n`);
+    assert.equal(result.stdout, "");
     assert.doesNotMatch(result.stdout + result.stderr, /SKIPPED|GATE GREEN/);
   }
   const after = await Promise.all(

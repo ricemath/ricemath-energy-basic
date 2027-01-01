@@ -1,0 +1,1 @@
+- Tests only: `tests/sverif.rs` now checks module docs, citation read marks with a source note in `docs/`, and the `Float` impls for f32 and f64. No result of any function changes.

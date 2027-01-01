@@ -21,5 +21,7 @@ Result: Degree days, in the unit of the inputs. It is the sum of the hourly exce
 
 It fails when: The list is empty, or a temperature or the base is not finite. It also fails when the sum is too large to hold.
 
+Example: For 12 hours at 22 degrees against a base of 18, the result is 12 × 4 / 24 = 2. The list does not need to hold whole days.
+
 Sources: definition (no outside source is named). Method: \code{docs/methods/series.md#cdd_hourly}.
 }

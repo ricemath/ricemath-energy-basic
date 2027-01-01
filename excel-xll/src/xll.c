@@ -399,6 +399,8 @@ static XLOPER12 *rcstep(Core_rcstep fn, const XLOPER12 *cap, const XLOPER12 *g_o
     XLOPER12 *xll_##fn(const XLOPER12 *cap, const XLOPER12 *g_out, const XLOPER12 *g, double dt, const XLOPER12 *state, double t_out, const XLOPER12 *heat) { return rcstep(rm_energybasic_##fn, cap, g_out, g, dt, state, t_out, heat); }
 #define type_rcstep "QQQQBQBQ$"
 
+#include "heating.h"
+
 #define UDF(fn, id, shape, help) define_##shape(fn)
 #include "udf_list.h"
 #undef UDF

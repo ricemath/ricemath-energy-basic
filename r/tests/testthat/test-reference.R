@@ -85,3 +85,42 @@ test_that("bad input to the new functions is an error that R can catch", {
   expect_error(rc_network_steady(c(1, 1), c(1, 1, 1), g, 0, c(0, 0)), "wrong length")
   expect_error(rc_network_time_constants(c(1, -1), c(1, 1), g), class = "energybasic_error")
 })
+
+# Given whole-task oracle rows, when the heating functions run, then all record fields agree.
+test_that("whole-task heating records agree with whole_task.tsv", {
+  path <- file.path("..", "..", "..", "tests", "data", "whole_task.tsv")
+  rows <- utils::read.delim(path, comment.char = "#", header = FALSE,
+    col.names = c("function_name", "case", "field", "value"))
+  {
+    tol <- 1e-12
+    fn <- function(name) get(name, asNamespace("ricemath.energybasic"))
+    for (case in c("house_boiler", "heat_pump_leap")) {
+      pump <- case == "heat_pump_leap"
+      means <- if (pump) rep(5, 12) else c(0.5, 1.5, 5, 9, 14, 17, 19, 18.5, 14.5, 9.5, 4.5, 1.5)
+      sigmas <- rep(if (pump) 2 else 3, 12)
+      got <- fn("heating_energy_year")(means, sigmas, pump,
+        20, if (pump) 0 else 500, if (pump) 150 else 200, if (pump) 3 else 0.9)
+      expect_identical(names(got), c("base_temperature", "degree_days", "degree_days_year",
+        "energy_kwh_months", "energy_kwh_year", "heat_kwh_year", "mean_power_w"))
+      for (field in c("degree_days", "energy_kwh_months")) {
+        expect_length(got[[field]], 12)
+        names(got[[field]]) <- paste0("_", seq_len(12))
+      }
+      flat <- unlist(got)
+      names(flat) <- sub("._", "_", names(flat), fixed = TRUE)
+      want <- rows[rows$function_name == "heating_energy_year" & rows$case == case, ]
+      expect_setequal(names(flat), want$field)
+      close_to(unname(flat[want$field]), want$value, tol)
+    }
+    got <- fn("heating_energy_from_degree_days")(2000, 200, 0.8)
+    expect_identical(names(got), c("heat_kwh", "energy_kwh"))
+    want <- rows[rows$function_name == "heating_energy_from_degree_days", ]
+    close_to(unlist(got[want$field], use.names = FALSE), want$value, tol)
+    problem <- expect_error(fn("heating_energy_from_degree_days")(-1, 200, 0.8),
+      class = "energybasic_error")
+    expect_identical(problem$field, "degree_days_year")
+    problem <- expect_error(fn("heating_energy_year")(numeric(0), rep(2, 12), 0, 20, 0, 150, 3),
+      class = "energybasic_error")
+    expect_identical(problem$field, "mean_temperatures_len")
+  }
+})

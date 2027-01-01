@@ -1,0 +1,2 @@
+- Record existing Excel and Go 5R1C names and the documented C#/Go heating summary exclusions in language coverage.
+- Add Fortran yearly heating records and XLL heating summaries and version text, with generated-data replay and invalid-input checks.

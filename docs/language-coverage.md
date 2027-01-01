@@ -32,3 +32,13 @@ write it. The tool `tools/check_language_functions.py` checks both lists in the 
 | ada | two_node_steady | the name is F64_Rc.Two.Steady |
 | ada | two_node_step | the name is F64_Rc.Two.Step |
 | ada | two_node_time_constants | the name is F64_Rc.Two.Time_Constants |
+| csharp | heating_energy_from_degree_days | It gives a record of several results; the single functions that it joins are in this language (csharp/README.md, Functions not in C#). |
+| csharp | heating_energy_year | It gives a record of several results; the single functions that it joins are in this language (csharp/README.md, Functions not in C#). |
+| excel | iso13790_5r1c_demand_cn | the name is five_r1c_demand_cn |
+| excel | iso13790_5r1c_step_cn | the name is five_r1c_step_cn |
+| excel | iso13790_5r1c_step_exact | the name is five_r1c_step_exact |
+| go | heating_energy_from_degree_days | It gives a record of several results; the single functions that it joins are in this language (go/capi_coverage_test.go, capiExceptions). |
+| go | heating_energy_year | It gives a record of several results; the single functions that it joins are in this language (go/capi_coverage_test.go, capiExceptions). |
+| go | iso13790_5r1c_demand_cn | the name is Iso13790FiveRoneCDemandCn |
+| go | iso13790_5r1c_step_cn | the name is Iso13790FiveRoneCStepCn |
+| go | iso13790_5r1c_step_exact | the name is Iso13790FiveRoneCStepExact |
