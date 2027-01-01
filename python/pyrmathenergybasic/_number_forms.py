@@ -110,6 +110,8 @@ def _leaves(value: object) -> Iterator[object]:
     elif type(value).__name__ in _RECORD_FIELDS:
         for name in _RECORD_FIELDS[type(value).__name__]:
             yield from _leaves(getattr(value, name))
+    elif isinstance(value, getattr(sys.modules.get("numpy"), "ndarray", ())):
+        yield from value.flat
     elif isinstance(value, memoryview):
         yield from value
     else:

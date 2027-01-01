@@ -32,8 +32,7 @@ def generated() -> str:
             continue
         names = re.findall(r"rm_ratio (\w+)\s*,", params)
         example = [
-            re.sub(r"_f64|_f32|(?<=\d)_(?=\d)", "", v.strip())
-            for v in row["example"].split(",")
+            re.sub(r"_f64|_f32|(?<=\d)_(?=\d)", "", v.strip()) for v in row["example"].split(",")
         ]
         entry = [" ".join(names), row["ratio"], example]
         lines += [
@@ -60,6 +59,8 @@ def typed_stub() -> str:
         if "from fractions import Fraction" not in text
         else text
     )
+    if "SupportsFloat" not in text:
+        text = text.replace("TypeAlias, overload", "SupportsFloat, TypeAlias, overload")
     metadata = ast.literal_eval(ast.parse(generated()).body[1].value)
     lines = text.splitlines(keepends=True)
     edits = []
@@ -69,9 +70,8 @@ def typed_stub() -> str:
         start, end = node.lineno - 1, node.end_lineno
         segment = "".join(lines[start:end])
         segment = re.sub(r": float(?=[,\n)])", ": float | Fraction", segment)
-        segment = segment.replace(
-            "float | Measurement", "float | Fraction | Measurement"
-        )
+        segment = re.sub(r"Fraction(?! \| SupportsFloat)", "Fraction | SupportsFloat", segment)
+        segment = segment.replace("float | Measurement", "float | Fraction | Measurement")
         if metadata[node.name][1] == "exact":
             segment = segment.replace(") -> float:", ") -> float | Fraction:")
         edits.append((start, end, segment))
