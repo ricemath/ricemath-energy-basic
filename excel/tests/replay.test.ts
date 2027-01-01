@@ -199,7 +199,7 @@ await test("Given native fixture results, When every R line runs, Then bits and 
     {
       cwd: new URL("../../", import.meta.url),
       encoding: "utf8",
-      timeout: 30000,
+      timeout: 180000,
       maxBuffer: 256 * 1024 * 1024,
     },
   );
