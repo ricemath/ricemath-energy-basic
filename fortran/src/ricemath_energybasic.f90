@@ -5,6 +5,21 @@ module ricemath_energybasic
   use, intrinsic :: iso_c_binding
   implicit none
   private
+  type, bind(c), public :: heating_degree_days
+    real(c_double) :: heat_kwh
+    real(c_double) :: energy_kwh
+  end type heating_degree_days
+  type, bind(c), public :: heating_year
+    real(c_double) :: base_temperature
+    real(c_double) :: degree_days(12)
+    real(c_double) :: degree_days_year
+    real(c_double) :: energy_kwh_months(12)
+    real(c_double) :: energy_kwh_year
+    real(c_double) :: heat_kwh_year
+    real(c_double) :: mean_power_w
+  end type heating_year
+  public :: heating_energy_from_degree_days
+  public :: heating_energy_year
   public :: error_kind, error_kind_name, version
   integer, parameter, public :: RM_OK = 0, RM_INVALID_INPUT = 1, RM_NO_VALUE = 2
   integer, parameter, public :: RM_NULL_POINTER = 3, RM_PANIC = 4, RM_UNKNOWN_ERROR = 5
@@ -127,6 +142,48 @@ module ricemath_energybasic
       integer(c_int32_t), value :: code
       integer(c_int32_t) :: k
     end function c_error_kind
+    function c_heating_energy_from_degree_days( &
+        degree_days_year, &
+        ua, &
+        efficiency, &
+        out, &
+        detail) &
+        bind(c, name="rm_energybasic_heating_energy_from_degree_days") result(status)
+      import :: c_double, c_int32_t, c_size_t, c_ptr, heating_degree_days
+      real(c_double), value :: degree_days_year
+      real(c_double), value :: ua
+      real(c_double), value :: efficiency
+      type(heating_degree_days), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function c_heating_energy_from_degree_days
+    function c_heating_energy_year( &
+        mean_temperatures, &
+        mean_temperatures_len, &
+        daily_sigmas, &
+        daily_sigmas_len, &
+        leap_year, &
+        t_set, &
+        gains, &
+        ua, &
+        efficiency, &
+        out, &
+        detail) &
+        bind(c, name="rm_energybasic_heating_energy_year") result(status)
+      import :: c_double, c_int32_t, c_size_t, c_ptr, heating_year
+      real(c_double), intent(in) :: mean_temperatures(*)
+      integer(c_size_t), value :: mean_temperatures_len
+      real(c_double), intent(in) :: daily_sigmas(*)
+      integer(c_size_t), value :: daily_sigmas_len
+      integer(c_int32_t), value :: leap_year
+      real(c_double), value :: t_set
+      real(c_double), value :: gains
+      real(c_double), value :: ua
+      real(c_double), value :: efficiency
+      type(heating_year), intent(out) :: out
+      type(c_ptr), value :: detail
+      integer(c_int32_t) :: status
+    end function c_heating_energy_year
     function c_version() bind(c, name="rm_energybasic_version") result(p)
       import :: c_ptr
       type(c_ptr) :: p
@@ -5570,6 +5627,56 @@ contains
         c_null_ptr &
         ))
   end subroutine two_node_simulate_f32
+  subroutine heating_energy_from_degree_days( &
+      degree_days_year, &
+      ua, &
+      efficiency, &
+      out, &
+      status)
+    real(c_double), intent(in) :: degree_days_year
+    real(c_double), intent(in) :: ua
+    real(c_double), intent(in) :: efficiency
+    type(heating_degree_days), intent(out) :: out
+    integer, intent(out) :: status
+    status = int(c_heating_energy_from_degree_days( &
+        degree_days_year, &
+        ua, &
+        efficiency, &
+        out, &
+        c_null_ptr))
+  end subroutine heating_energy_from_degree_days
+  subroutine heating_energy_year( &
+      mean_temperatures, &
+      daily_sigmas, &
+      leap_year, &
+      t_set, &
+      gains, &
+      ua, &
+      efficiency, &
+      out, &
+      status)
+    real(c_double), intent(in) :: mean_temperatures(:)
+    real(c_double), intent(in) :: daily_sigmas(:)
+    logical, intent(in) :: leap_year
+    real(c_double), intent(in) :: t_set
+    real(c_double), intent(in) :: gains
+    real(c_double), intent(in) :: ua
+    real(c_double), intent(in) :: efficiency
+    type(heating_year), intent(out) :: out
+    integer, intent(out) :: status
+    status = int(c_heating_energy_year( &
+        mean_temperatures, &
+        size(mean_temperatures, kind=c_size_t), &
+        daily_sigmas, &
+        size(daily_sigmas, kind=c_size_t), &
+        merge(1_c_int32_t, 0_c_int32_t, leap_year), &
+        t_set, &
+        gains, &
+        ua, &
+        efficiency, &
+        out, &
+        c_null_ptr))
+  end subroutine heating_energy_year
   integer function error_kind(code)
     integer, intent(in) :: code
     error_kind = int(c_error_kind(int(code, c_int32_t)))
