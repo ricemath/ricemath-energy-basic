@@ -583,7 +583,9 @@ def outputs() -> dict[Path, str]:
     }
     for f in items:
         if f.name == f.base:
-            usage = f"{f.name}({r_signature(f)})\n{f.name}_f32({r_signature(f)})"
+            usage = f"{f.name}({r_signature(f)})"
+            if any(item.name == f"{f.name}_f32" for item in items):
+                usage += f"\n{f.name}_f32({r_signature(f)})"
             found[package / f"man/{f.name}.Rd"] = readme.rd(ROOT, f.name, usage, f.inputs)
     return found
 

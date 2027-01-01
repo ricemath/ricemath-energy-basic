@@ -92,7 +92,7 @@ R itself also stops you, with a plain error, when an input is not a number.
 
 ## Inputs and results
 
-- Each function also has a single precision form. Its name ends in `_f32`.
+- Functions other than `heating_energy_year` and `heating_energy_from_degree_days` also have a single precision form. Its name ends in `_f32`.
 - `kind` is `"heating"` or `"cooling"`. `method` is `"mean"`, `"met_office"` or `"single_sine"`.
 - Some lists have a fixed shape. `days` and `months` are matrices with 2 columns, and `leaks`
   is a matrix with 3 columns.
