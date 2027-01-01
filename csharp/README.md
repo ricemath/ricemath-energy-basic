@@ -493,6 +493,9 @@ Not in this language: air_changes_per_hour_batch, balance_point_batch, batch_ker
 
 ## Functions not in C#
 
+The `_ratio` and `_i64` forms whose plain function is in the C header are deferred:
+the forms of this language come with its own task. See `docs/language-coverage.md`.
+
 It gives a record of several results; the single functions that it joins are in this language.
 
 Not callable from C#: heating_energy_year, heating_energy_year_f32, heating_energy_from_degree_days, heating_energy_from_degree_days_f32

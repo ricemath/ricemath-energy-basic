@@ -1,85 +1,167 @@
 ach_from_constant_injection_f32_u	the Java package has no single precision form of this call
+ach_from_constant_injection_i64	the forms of this language come with its own task
 ach_from_constant_injection_propagate_f32	the Java package has no single precision form of this call
+ach_from_constant_injection_ratio	the forms of this language come with its own task
 ach_from_decay_f32_u	the Java package has no single precision form of this call
+ach_from_decay_i64	the forms of this language come with its own task
 ach_from_decay_propagate_f32	the Java package has no single precision form of this call
+ach_from_decay_ratio	the forms of this language come with its own task
 air_changes_per_hour_f32_u	the Java package has no single precision form of this call
+air_changes_per_hour_i64	the forms of this language come with its own task
 air_changes_per_hour_propagate_f32	the Java package has no single precision form of this call
+air_changes_per_hour_ratio	the forms of this language come with its own task
 balance_point_f32_u	the Java package has no single precision form of this call
+balance_point_i64	the forms of this language come with its own task
 balance_point_propagate_f32	the Java package has no single precision form of this call
+balance_point_ratio	the forms of this language come with its own task
 cdd_double_sine_f32_u	the Java package has no single precision form of this call
 cdd_double_sine_horizontal_f32_u	the Java package has no single precision form of this call
+cdd_double_sine_horizontal_i64	the forms of this language come with its own task
 cdd_double_sine_horizontal_propagate_f32	the Java package has no single precision form of this call
+cdd_double_sine_horizontal_ratio	the forms of this language come with its own task
+cdd_double_sine_i64	the forms of this language come with its own task
 cdd_double_sine_propagate_f32	the Java package has no single precision form of this call
+cdd_double_sine_ratio	the forms of this language come with its own task
 cdd_double_sine_vertical_f32_u	the Java package has no single precision form of this call
+cdd_double_sine_vertical_i64	the forms of this language come with its own task
 cdd_double_sine_vertical_propagate_f32	the Java package has no single precision form of this call
+cdd_double_sine_vertical_ratio	the forms of this language come with its own task
 cdd_double_triangle_f32_u	the Java package has no single precision form of this call
+cdd_double_triangle_i64	the forms of this language come with its own task
 cdd_double_triangle_propagate_f32	the Java package has no single precision form of this call
+cdd_double_triangle_ratio	the forms of this language come with its own task
 cdd_mean_f32_u	the Java package has no single precision form of this call
+cdd_mean_i64	the forms of this language come with its own task
 cdd_mean_propagate_f32	the Java package has no single precision form of this call
+cdd_mean_ratio	the forms of this language come with its own task
 cdd_met_office_f32_u	the Java package has no single precision form of this call
+cdd_met_office_i64	the forms of this language come with its own task
 cdd_met_office_propagate_f32	the Java package has no single precision form of this call
+cdd_met_office_ratio	the forms of this language come with its own task
 cdd_monthly_erbs_f32_u	the Java package has no single precision form of this call
+cdd_monthly_erbs_i64	the forms of this language come with its own task
 cdd_monthly_erbs_propagate_f32	the Java package has no single precision form of this call
+cdd_monthly_erbs_ratio	the forms of this language come with its own task
 cdd_monthly_hitchin_f32_u	the Java package has no single precision form of this call
+cdd_monthly_hitchin_i64	the forms of this language come with its own task
 cdd_monthly_hitchin_propagate_f32	the Java package has no single precision form of this call
+cdd_monthly_hitchin_ratio	the forms of this language come with its own task
 cdd_single_sine_f32_u	the Java package has no single precision form of this call
 cdd_single_sine_horizontal_f32_u	the Java package has no single precision form of this call
+cdd_single_sine_horizontal_i64	the forms of this language come with its own task
 cdd_single_sine_horizontal_propagate_f32	the Java package has no single precision form of this call
+cdd_single_sine_horizontal_ratio	the forms of this language come with its own task
+cdd_single_sine_i64	the forms of this language come with its own task
 cdd_single_sine_propagate_f32	the Java package has no single precision form of this call
+cdd_single_sine_ratio	the forms of this language come with its own task
 cdd_single_sine_vertical_f32_u	the Java package has no single precision form of this call
+cdd_single_sine_vertical_i64	the forms of this language come with its own task
 cdd_single_sine_vertical_propagate_f32	the Java package has no single precision form of this call
+cdd_single_sine_vertical_ratio	the forms of this language come with its own task
 cdd_single_triangle_f32_u	the Java package has no single precision form of this call
+cdd_single_triangle_i64	the forms of this language come with its own task
 cdd_single_triangle_propagate_f32	the Java package has no single precision form of this call
+cdd_single_triangle_ratio	the forms of this language come with its own task
 degree_day_energy_f32_u	the Java package has no single precision form of this call
+degree_day_energy_i64	the forms of this language come with its own task
 degree_day_energy_propagate_f32	the Java package has no single precision form of this call
+degree_day_energy_ratio	the forms of this language come with its own task
 enhanced_flow_f32_u	the Java package has no single precision form of this call
+enhanced_flow_i64	the forms of this language come with its own task
 enhanced_flow_propagate_f32	the Java package has no single precision form of this call
+enhanced_flow_ratio	the forms of this language come with its own task
 hdd_double_sine_f32_u	the Java package has no single precision form of this call
+hdd_double_sine_i64	the forms of this language come with its own task
 hdd_double_sine_propagate_f32	the Java package has no single precision form of this call
+hdd_double_sine_ratio	the forms of this language come with its own task
 hdd_double_triangle_f32_u	the Java package has no single precision form of this call
+hdd_double_triangle_i64	the forms of this language come with its own task
 hdd_double_triangle_propagate_f32	the Java package has no single precision form of this call
+hdd_double_triangle_ratio	the forms of this language come with its own task
 hdd_mean_f32_u	the Java package has no single precision form of this call
+hdd_mean_i64	the forms of this language come with its own task
 hdd_mean_propagate_f32	the Java package has no single precision form of this call
+hdd_mean_ratio	the forms of this language come with its own task
 hdd_met_office_f32_u	the Java package has no single precision form of this call
+hdd_met_office_i64	the forms of this language come with its own task
 hdd_met_office_propagate_f32	the Java package has no single precision form of this call
+hdd_met_office_ratio	the forms of this language come with its own task
 hdd_monthly_erbs_f32_u	the Java package has no single precision form of this call
+hdd_monthly_erbs_i64	the forms of this language come with its own task
 hdd_monthly_erbs_propagate_f32	the Java package has no single precision form of this call
+hdd_monthly_erbs_ratio	the forms of this language come with its own task
 hdd_monthly_hitchin_f32_u	the Java package has no single precision form of this call
+hdd_monthly_hitchin_i64	the forms of this language come with its own task
 hdd_monthly_hitchin_propagate_f32	the Java package has no single precision form of this call
+hdd_monthly_hitchin_ratio	the forms of this language come with its own task
 hdd_single_sine_f32_u	the Java package has no single precision form of this call
+hdd_single_sine_i64	the forms of this language come with its own task
 hdd_single_sine_propagate_f32	the Java package has no single precision form of this call
+hdd_single_sine_ratio	the forms of this language come with its own task
 hdd_single_triangle_f32_u	the Java package has no single precision form of this call
+hdd_single_triangle_i64	the forms of this language come with its own task
 hdd_single_triangle_propagate_f32	the Java package has no single precision form of this call
+hdd_single_triangle_ratio	the forms of this language come with its own task
 iso13790_gain_split_f32_u	the Java package has no single precision form of this call
 iso13790_gain_split_propagate_f32	the Java package has no single precision form of this call
 leakage_area_f32_u	the Java package has no single precision form of this call
+leakage_area_i64	the forms of this language come with its own task
 leakage_area_propagate_f32	the Java package has no single precision form of this call
+leakage_area_ratio	the forms of this language come with its own task
 note_text	the Java package has no call for this C function
 power_law_flow_f32_u	the Java package has no single precision form of this call
+power_law_flow_i64	the forms of this language come with its own task
 power_law_flow_propagate_f32	the Java package has no single precision form of this call
+power_law_flow_ratio	the forms of this language come with its own task
 rc1_heat_for_setpoint_f32_u	the Java package has no single precision form of this call
+rc1_heat_for_setpoint_i64	the forms of this language come with its own task
 rc1_heat_for_setpoint_propagate_f32	the Java package has no single precision form of this call
+rc1_heat_for_setpoint_ratio	the forms of this language come with its own task
 rc1_steady_f32_u	the Java package has no single precision form of this call
+rc1_steady_i64	the forms of this language come with its own task
 rc1_steady_propagate_f32	the Java package has no single precision form of this call
+rc1_steady_ratio	the forms of this language come with its own task
 rc1_step_f32_u	the Java package has no single precision form of this call
+rc1_step_i64	the forms of this language come with its own task
 rc1_step_propagate_f32	the Java package has no single precision form of this call
+rc1_step_ratio	the forms of this language come with its own task
 rc1_time_constant_f32_u	the Java package has no single precision form of this call
+rc1_time_constant_i64	the forms of this language come with its own task
 rc1_time_constant_propagate_f32	the Java package has no single precision form of this call
+rc1_time_constant_ratio	the forms of this language come with its own task
 sherman_grimsrud_flow_f32_u	the Java package has no single precision form of this call
+sherman_grimsrud_flow_i64	the forms of this language come with its own task
 sherman_grimsrud_flow_propagate_f32	the Java package has no single precision form of this call
+sherman_grimsrud_flow_ratio	the forms of this language come with its own task
 stack_pressure_f32_u	the Java package has no single precision form of this call
+stack_pressure_i64	the forms of this language come with its own task
 stack_pressure_propagate_f32	the Java package has no single precision form of this call
+stack_pressure_ratio	the forms of this language come with its own task
 superpose_flows_f32_u	the Java package has no single precision form of this call
+superpose_flows_i64	the forms of this language come with its own task
 superpose_flows_propagate_f32	the Java package has no single precision form of this call
+superpose_flows_ratio	the forms of this language come with its own task
 ua_from_energy_f32_u	the Java package has no single precision form of this call
+ua_from_energy_i64	the forms of this language come with its own task
 ua_from_energy_propagate_f32	the Java package has no single precision form of this call
+ua_from_energy_ratio	the forms of this language come with its own task
 wind_pressure_at_height_f32_u	the Java package has no single precision form of this call
+wind_pressure_at_height_i64	the forms of this language come with its own task
 wind_pressure_at_height_propagate_f32	the Java package has no single precision form of this call
+wind_pressure_at_height_ratio	the forms of this language come with its own task
 wind_pressure_f32_u	the Java package has no single precision form of this call
+wind_pressure_i64	the forms of this language come with its own task
 wind_pressure_propagate_f32	the Java package has no single precision form of this call
+wind_pressure_ratio	the forms of this language come with its own task
 wind_speed_log_law_f32_u	the Java package has no single precision form of this call
+wind_speed_log_law_i64	the forms of this language come with its own task
 wind_speed_log_law_propagate_f32	the Java package has no single precision form of this call
+wind_speed_log_law_ratio	the forms of this language come with its own task
 wind_speed_power_law_f32_u	the Java package has no single precision form of this call
+wind_speed_power_law_i64	the forms of this language come with its own task
 wind_speed_power_law_propagate_f32	the Java package has no single precision form of this call
+wind_speed_power_law_ratio	the forms of this language come with its own task
 wind_speed_site_f32_u	the Java package has no single precision form of this call
+wind_speed_site_i64	the forms of this language come with its own task
 wind_speed_site_propagate_f32	the Java package has no single precision form of this call
+wind_speed_site_ratio	the forms of this language come with its own task

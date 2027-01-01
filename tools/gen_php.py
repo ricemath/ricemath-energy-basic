@@ -196,6 +196,9 @@ def parse_headers() -> tuple[list[str], dict[str, Struct], list[Func]]:
         text = strip_header(header.read_text(encoding="utf-8"))
         for match in STATEMENT.finditer(text):
             statement = " ".join(match[0].split())
+            # The forms of this language come with its own task.
+            if re.search(r"\brm_energybasic_\w+_(ratio|i64)\(|\} rm_ratio;", statement):
+                continue
             if statement in statements:
                 continue
             statements.append(statement)
@@ -629,6 +632,13 @@ def sections_text(funcs: list[Func], structs: dict[str, Struct]) -> str:
         out.append(f"### {method_name(func)}\n\n`{sig}`\n\n" + "\n".join(lines) + "\n")
     missing = sorted(n for n in {*blocks, *public_names()} if norm(n) not in known)
     out.append("Not in this language: " + ", ".join(missing) + "\n")
+    excluded = (PHP_DIR / "not-in-this-package.tsv").read_text(encoding="utf-8")
+    reasons = [line.split("\t", 1) for line in excluded.splitlines()
+               if line and not line.startswith("#")]
+    if reasons:
+        out.append("### C functions not in this package\n")
+        out.extend(f"- `{name}`: {reason}" for name, reason in reasons)
+        out.append("")
     return "\n".join(out)
 
 

@@ -170,6 +170,8 @@ def functions() -> list[Function]:
         Function(name, parse_params(args))
         for name, args in PROTO.findall(text)
         if not name.removeprefix("rm_energybasic_").startswith(UNBOUND_RECORDS)
+        # The forms of this language come with its own task.
+        and not name.endswith(("_ratio", "_i64"))
     ]
 
 

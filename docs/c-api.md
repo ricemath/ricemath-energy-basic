@@ -139,6 +139,43 @@ int main(void)
 code=513 kind=invalid_input argument=1 field=t_max reason=must be at least t_min
 ```
 
+## Number types
+
+Each function with only real parameters has four forms. The name `rm_energybasic_NAME` takes `double`. The ending `_f32` takes `float`. The ending `_ratio` takes the struct `rm_ratio { int64_t num; int64_t den; }` for each real parameter. The ending `_i64` takes an `int64_t` for each real parameter.
+
+The `_i64` form is necessary because C changes an `int64_t` to `double` with no message, also above 2^53. The `_i64` form does not round: an integer that `double` cannot hold gives an error. An `int32_t` goes into `_i64` with no loss.
+
+A function with an exact formula (only `+`, `-`, `*`, `/`) gives its result as an `rm_ratio`. A result that does not fit in two `int64_t` values is an error (kind `no_value`). Any other function gives a `double` from its plain form, and the `_ratio` form rounds each ratio one time. A denominator of 0 is an error (kind `invalid_input`).
+
+```c
+rm_ratio exact;
+rm_energybasic_balance_point_ratio((rm_ratio){21, 1}, (rm_ratio){600, 1}, (rm_ratio){200, 1}, &exact, NULL);
+printf("balance_point_ratio=%lld/%lld\n", (long long)exact.num, (long long)exact.den);
+rm_energybasic_balance_point_i64(21, 600, 200, &exact, NULL);
+printf("balance_point_i64=%lld/%lld\n", (long long)exact.num, (long long)exact.den);
+double days;
+rm_energybasic_hdd_mean_i64(4, 16, 18, &days, NULL);
+printf("hdd_mean_i64=%.1f\n", days);
+int32_t code = rm_energybasic_hdd_mean_i64(9007199254740993, 16, 18, &days, NULL);
+printf("2^53+1 code=%d\n", (int)code);
+code = rm_energybasic_hdd_mean_ratio((rm_ratio){1, 0}, (rm_ratio){16, 1}, (rm_ratio){18, 1}, &days, NULL);
+printf("denominator 0 code=%d\n", (int)code);
+float single;
+rm_energybasic_balance_point_f32(21.0f, 600.0f, 200.0f, &single, NULL);
+printf("balance_point_f32=%.1f\n", (double)single);
+```
+
+```text
+balance_point_ratio=18/1
+balance_point_i64=18/1
+hdd_mean_i64=8.0
+2^53+1 code=257
+denominator 0 code=257
+balance_point_f32=18.0
+```
+
+These functions have no `_ratio` and `_i64` form here, because a list, an array, a structure or an output array needs memory that the library does not allocate: `power_law_fit`, `degree_day_regression`, `variable_base_fit`, `ach_from_decay_series`, `iso13790_5r1c_step_cn`, `iso13790_5r1c_step_exact`, `iso13790_5r1c_demand_cn`, `iso13790_gain_split`, `degree_days_hitchin_months`, `neutral_level`, `two_node_steady`, `two_node_step`, `two_node_simulate`, `hdd_hourly`, `cdd_hourly`, `degree_day_sum`, `degree_days_from_bins`, `bin_energy`, `heating_energy_year` and `heating_energy_from_degree_days`. The missing names are `power_law_fit_ratio` `power_law_fit_i64` `degree_day_regression_ratio` `degree_day_regression_i64` `variable_base_fit_ratio` `variable_base_fit_i64` `ach_from_decay_series_ratio` `ach_from_decay_series_i64` `iso13790_5r1c_step_cn_ratio` `iso13790_5r1c_step_cn_i64` `iso13790_5r1c_step_exact_ratio` `iso13790_5r1c_step_exact_i64` `iso13790_5r1c_demand_cn_ratio` `iso13790_5r1c_demand_cn_i64` `iso13790_gain_split_ratio` `iso13790_gain_split_i64` `degree_days_hitchin_months_ratio` `degree_days_hitchin_months_i64` `neutral_level_ratio` `neutral_level_i64` `two_node_steady_ratio` `two_node_steady_i64` `two_node_step_ratio` `two_node_step_i64` `two_node_simulate_ratio` `two_node_simulate_i64` `hdd_hourly_ratio` `hdd_hourly_i64` `cdd_hourly_ratio` `cdd_hourly_i64` `degree_day_sum_ratio` `degree_day_sum_i64` `degree_days_from_bins_ratio` `degree_days_from_bins_i64` `bin_energy_ratio` `bin_energy_i64` `heating_energy_year_ratio` `heating_energy_year_i64` `heating_energy_from_degree_days_ratio` `heating_energy_from_degree_days_i64`.
+
 ## Functions
 
 Each function has the name `rm_energybasic_<function>` for `double` values. Add `_f32` for `float` values. Every function returns an `int32_t` status: 0 is success. The result goes to the output pointers at the end of the argument list, before `detail`. The library does not convert units. Use one consistent set of units in each call. The index links each name to its section. The sections follow in the same order.

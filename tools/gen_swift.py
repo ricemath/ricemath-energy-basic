@@ -88,6 +88,9 @@ def parse_headers() -> list[Func]:
         previous = ""
         for line in (INCLUDE / header).read_text().splitlines():
             match = PROTO.match(line)
+            # The forms of this language come with its own task.
+            if match and match.group(1).endswith(("_ratio", "_i64")):
+                continue
             if match:
                 doc = previous[3:-3].strip() if previous.startswith("/* ") else ""
                 funcs.append(Func(match.group(1), parse_params(match.group(2)), doc))
@@ -108,7 +111,7 @@ def parse_structs() -> list[tuple[str, list[tuple[str, str, int]]]]:
     text = (INCLUDE / "ricemath_energybasic.h").read_text()
     found = []
     for name, body in re.findall(r"typedef struct (\w+) \{([^}]*)\}", text):
-        if name.endswith("error_detail"):
+        if name.endswith("error_detail") or name == "rm_ratio":
             continue
         fields = []
         for part in body.split(";"):

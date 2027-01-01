@@ -67,6 +67,13 @@ internal static class Program
         method.GetParameters().Select(p => p.ParameterType).Append(method.ReturnType)
             .Any(t => t.ToString().Contains("Single", StringComparison.Ordinal) || t.Name.EndsWith("F32", StringComparison.Ordinal));
 
+    private static bool DeferredNumberForm(string name, HashSet<string> names)
+    {
+        // The forms of this language come with its own task (docs/language-coverage.md).
+        return new[] { "_ratio", "_i64" }.Any(suffix =>
+            name.EndsWith(suffix, StringComparison.Ordinal) && names.Contains(name[..^suffix.Length]));
+    }
+
     private static void Coverage(string header, string readme)
     {
         string text = File.ReadAllText(header);
@@ -77,9 +84,21 @@ internal static class Program
         var methods = typeof(Lib).GetMethods(BindingFlags.Public | BindingFlags.Static);
         var names = Regex.Matches(text, @"[ *](rm_energybasic_\w+)\(").Select(m => m.Groups[1].Value).ToList();
         Check(names.Count > 130, "header lists the functions, found " + names.Count);
+        var shortNames = names.Select(n => n["rm_energybasic_".Length..]).ToHashSet();
+        Check(DeferredNumberForm("hdd_mean_ratio", shortNames), "ratio form exception");
+        Check(DeferredNumberForm("hdd_mean_i64", shortNames), "integer form exception");
+        Check(!DeferredNumberForm("hdd_mean_f32", shortNames), "float bindings remain required");
+        Check(!DeferredNumberForm("hdd_mean", shortNames), "plain bindings remain required");
+        Check(!DeferredNumberForm("unknown_ratio", shortNames), "orphan ratio binding remains required");
+        Check(!DeferredNumberForm("unknown_i64", shortNames), "orphan integer binding remains required");
         foreach (string full in names)
         {
             string name = full["rm_energybasic_".Length..];
+            if (DeferredNumberForm(name, shortNames))
+            {
+                continue;
+            }
+
             bool single = name.EndsWith("_f32", StringComparison.Ordinal);
             string baseName = single ? name[..^4] : name;
             bool found = methods.Any(m => m.Name == Pascal(baseName) && (!single || MentionsSingle(m)));

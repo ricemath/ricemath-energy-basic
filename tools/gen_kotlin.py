@@ -21,6 +21,7 @@ LIB_RS = ROOT / "src/lib.rs"
 KT_DIR = ROOT / "kotlin/src/main/kotlin/com/ricemath/energybasic/kotlin"
 WRAPPER = KT_DIR / "EnergyBasic.kt"
 TSV = ROOT / "kotlin/not-in-this-package.tsv"
+FORMS_LATER = "the forms of this language come with its own task"
 PAGE = ROOT / "kotlin/README.md"
 START = "<!-- functions:start -->"
 END = "<!-- functions:end -->"
@@ -225,7 +226,8 @@ def tsv_text(methods: list[Method]) -> str:
     for name in header_names():
         java_name, kind = c_to_java(name)
         if (java_name, kind) not in have:
-            rows.append(f"{name}\t{missing_reason(kind)}\n")
+            reason = FORMS_LATER if name.endswith(("_ratio", "_i64")) else missing_reason(kind)
+            rows.append(f"{name}\t{reason}\n")
     return "".join(rows)
 
 

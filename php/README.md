@@ -1025,6 +1025,91 @@ Each line holds the methods of one function. The `F32` method is the single prec
 
 Not in this language: air_changes_per_hour_batch, balance_point_batch, batch_kernel, degree_day_energy_batch, ua_from_energy_batch
 
+### C functions not in this package
+
+- `ach_from_constant_injection_i64`: the forms of this language come with its own task
+- `ach_from_constant_injection_ratio`: the forms of this language come with its own task
+- `ach_from_decay_i64`: the forms of this language come with its own task
+- `ach_from_decay_ratio`: the forms of this language come with its own task
+- `air_changes_per_hour_i64`: the forms of this language come with its own task
+- `air_changes_per_hour_ratio`: the forms of this language come with its own task
+- `balance_point_i64`: the forms of this language come with its own task
+- `balance_point_ratio`: the forms of this language come with its own task
+- `cdd_double_sine_horizontal_i64`: the forms of this language come with its own task
+- `cdd_double_sine_horizontal_ratio`: the forms of this language come with its own task
+- `cdd_double_sine_i64`: the forms of this language come with its own task
+- `cdd_double_sine_ratio`: the forms of this language come with its own task
+- `cdd_double_sine_vertical_i64`: the forms of this language come with its own task
+- `cdd_double_sine_vertical_ratio`: the forms of this language come with its own task
+- `cdd_double_triangle_i64`: the forms of this language come with its own task
+- `cdd_double_triangle_ratio`: the forms of this language come with its own task
+- `cdd_mean_i64`: the forms of this language come with its own task
+- `cdd_mean_ratio`: the forms of this language come with its own task
+- `cdd_met_office_i64`: the forms of this language come with its own task
+- `cdd_met_office_ratio`: the forms of this language come with its own task
+- `cdd_monthly_erbs_i64`: the forms of this language come with its own task
+- `cdd_monthly_erbs_ratio`: the forms of this language come with its own task
+- `cdd_monthly_hitchin_i64`: the forms of this language come with its own task
+- `cdd_monthly_hitchin_ratio`: the forms of this language come with its own task
+- `cdd_single_sine_horizontal_i64`: the forms of this language come with its own task
+- `cdd_single_sine_horizontal_ratio`: the forms of this language come with its own task
+- `cdd_single_sine_i64`: the forms of this language come with its own task
+- `cdd_single_sine_ratio`: the forms of this language come with its own task
+- `cdd_single_sine_vertical_i64`: the forms of this language come with its own task
+- `cdd_single_sine_vertical_ratio`: the forms of this language come with its own task
+- `cdd_single_triangle_i64`: the forms of this language come with its own task
+- `cdd_single_triangle_ratio`: the forms of this language come with its own task
+- `degree_day_energy_i64`: the forms of this language come with its own task
+- `degree_day_energy_ratio`: the forms of this language come with its own task
+- `enhanced_flow_i64`: the forms of this language come with its own task
+- `enhanced_flow_ratio`: the forms of this language come with its own task
+- `hdd_double_sine_i64`: the forms of this language come with its own task
+- `hdd_double_sine_ratio`: the forms of this language come with its own task
+- `hdd_double_triangle_i64`: the forms of this language come with its own task
+- `hdd_double_triangle_ratio`: the forms of this language come with its own task
+- `hdd_mean_i64`: the forms of this language come with its own task
+- `hdd_mean_ratio`: the forms of this language come with its own task
+- `hdd_met_office_i64`: the forms of this language come with its own task
+- `hdd_met_office_ratio`: the forms of this language come with its own task
+- `hdd_monthly_erbs_i64`: the forms of this language come with its own task
+- `hdd_monthly_erbs_ratio`: the forms of this language come with its own task
+- `hdd_monthly_hitchin_i64`: the forms of this language come with its own task
+- `hdd_monthly_hitchin_ratio`: the forms of this language come with its own task
+- `hdd_single_sine_i64`: the forms of this language come with its own task
+- `hdd_single_sine_ratio`: the forms of this language come with its own task
+- `hdd_single_triangle_i64`: the forms of this language come with its own task
+- `hdd_single_triangle_ratio`: the forms of this language come with its own task
+- `leakage_area_i64`: the forms of this language come with its own task
+- `leakage_area_ratio`: the forms of this language come with its own task
+- `power_law_flow_i64`: the forms of this language come with its own task
+- `power_law_flow_ratio`: the forms of this language come with its own task
+- `rc1_heat_for_setpoint_i64`: the forms of this language come with its own task
+- `rc1_heat_for_setpoint_ratio`: the forms of this language come with its own task
+- `rc1_steady_i64`: the forms of this language come with its own task
+- `rc1_steady_ratio`: the forms of this language come with its own task
+- `rc1_step_i64`: the forms of this language come with its own task
+- `rc1_step_ratio`: the forms of this language come with its own task
+- `rc1_time_constant_i64`: the forms of this language come with its own task
+- `rc1_time_constant_ratio`: the forms of this language come with its own task
+- `sherman_grimsrud_flow_i64`: the forms of this language come with its own task
+- `sherman_grimsrud_flow_ratio`: the forms of this language come with its own task
+- `stack_pressure_i64`: the forms of this language come with its own task
+- `stack_pressure_ratio`: the forms of this language come with its own task
+- `superpose_flows_i64`: the forms of this language come with its own task
+- `superpose_flows_ratio`: the forms of this language come with its own task
+- `ua_from_energy_i64`: the forms of this language come with its own task
+- `ua_from_energy_ratio`: the forms of this language come with its own task
+- `wind_pressure_at_height_i64`: the forms of this language come with its own task
+- `wind_pressure_at_height_ratio`: the forms of this language come with its own task
+- `wind_pressure_i64`: the forms of this language come with its own task
+- `wind_pressure_ratio`: the forms of this language come with its own task
+- `wind_speed_log_law_i64`: the forms of this language come with its own task
+- `wind_speed_log_law_ratio`: the forms of this language come with its own task
+- `wind_speed_power_law_i64`: the forms of this language come with its own task
+- `wind_speed_power_law_ratio`: the forms of this language come with its own task
+- `wind_speed_site_i64`: the forms of this language come with its own task
+- `wind_speed_site_ratio`: the forms of this language come with its own task
+
 <!-- END function sections -->
 
 ## Release notes

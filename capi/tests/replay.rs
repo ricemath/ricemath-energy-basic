@@ -1,6 +1,10 @@
 //! Replay the scoped fixtures through C and the core, including error details.
 #![cfg(test)]
 
+// Run generated number form checks on every platform that runs fixture replay.
+#[path = "replay/forms.rs"]
+mod forms;
+
 use core::ptr;
 use ricemath_energy_basic::{
     Error, Float, TwoNode, balance, daily, fit, infiltration, monthly, power_law, rc1, rc2, series,
