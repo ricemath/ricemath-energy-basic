@@ -7,6 +7,31 @@ write it. The tool `tools/check_language_functions.py` checks both lists in the 
 
 | language | function | reason |
 | --- | --- | --- |
+| ada | iso13790_5r1c_demand_cn | the name is F64_Iso13790.Model.Demand_Cn |
+| ada | iso13790_5r1c_step_cn | the name is F64_Iso13790.Model.Step_Cn |
+| ada | iso13790_5r1c_step_exact | the name is F64_Iso13790.Model.Step_Exact |
+| ada | iso13790_gain_split | the name is F64_Iso13790.Model.Gain_Split |
+| ada | iso13790_gain_split_propagate | the name is F64_Iso13790.Model.Gain_Split (measured overload; optional correlation matrix) |
+| ada | iso13790_gain_split_u | the name is F64_Iso13790.Model.Gain_Split (measured overload; optional correlation matrix) |
+| ada | rc1_heat_for_setpoint | the name is F64_Rc.One.Heat_For_Setpoint |
+| ada | rc1_heat_for_setpoint_propagate | the name is F64_Rc.One.Heat_For_Setpoint (measured overload; optional correlation matrix) |
+| ada | rc1_heat_for_setpoint_u | the name is F64_Rc.One.Heat_For_Setpoint (measured overload; optional correlation matrix) |
+| ada | rc1_steady | the name is F64_Rc.One.Steady |
+| ada | rc1_steady_propagate | the name is F64_Rc.One.Steady (measured overload; optional correlation matrix) |
+| ada | rc1_steady_u | the name is F64_Rc.One.Steady (measured overload; optional correlation matrix) |
+| ada | rc1_step | the name is F64_Rc.One.Step |
+| ada | rc1_step_propagate | the name is F64_Rc.One.Step (measured overload; optional correlation matrix) |
+| ada | rc1_step_u | the name is F64_Rc.One.Step (measured overload; optional correlation matrix) |
+| ada | rc1_time_constant | the name is F64_Rc.One.Time_Constant |
+| ada | rc1_time_constant_propagate | the name is F64_Rc.One.Time_Constant (measured overload; optional correlation matrix) |
+| ada | rc1_time_constant_u | the name is F64_Rc.One.Time_Constant (measured overload; optional correlation matrix) |
+| ada | rc_network_steady | the name is F64_Rc_Network.Net.Steady |
+| ada | rc_network_step_cn | the name is F64_Rc_Network.Net.Step_Cn |
+| ada | rc_network_step_exact | the name is F64_Rc_Network.Net.Step_Exact |
+| ada | rc_network_time_constants | the name is F64_Rc_Network.Net.Time_Constants |
+| ada | two_node_steady | the name is F64_Rc.Two.Steady |
+| ada | two_node_step | the name is F64_Rc.Two.Step |
+| ada | two_node_time_constants | the name is F64_Rc.Two.Time_Constants |
 | csharp | heating_energy_from_degree_days | It gives a record of several results; the single functions that it joins are in this language (csharp/README.md, Functions not in C#). |
 | csharp | heating_energy_year | It gives a record of several results; the single functions that it joins are in this language (csharp/README.md, Functions not in C#). |
 | excel | iso13790_5r1c_demand_cn | the name is five_r1c_demand_cn |

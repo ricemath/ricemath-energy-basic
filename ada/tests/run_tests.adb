@@ -13,6 +13,7 @@ with Infil_Monthly_Tests;
 with Power_Law_Tests;
 with Neutral_Level_Tests;
 with Rc_Tests;
+with Heating_Tests;
 with Sine_Series_Tests;
 with Uncertain_Tests;
 with Ada.Strings.Fixed;
@@ -232,6 +233,12 @@ procedure Run_Tests is
       Power_Law_Tests.Properties;
    end Test_Power_Law;
 
+   procedure Test_Heating (F : in out Fixture) is
+      pragma Unreferenced (F);
+   begin
+      Heating_Tests.Replay;
+   end Test_Heating;
+
    procedure Test_Rc (F : in out Fixture) is
       pragma Unreferenced (F);
    begin
@@ -294,6 +301,7 @@ procedure Run_Tests is
       S.Add_Test (Caller.Create ("Daily and fit", Test_Daily_Fit'Unrestricted_Access));
       S.Add_Test (Caller.Create ("Infiltration and monthly", Test_Infil_Monthly'Unrestricted_Access));
       S.Add_Test (Caller.Create ("Power law", Test_Power_Law'Unrestricted_Access));
+      S.Add_Test (Caller.Create ("Heating energy", Test_Heating'Unrestricted_Access));
       S.Add_Test (Caller.Create ("Rc1 and rc2", Test_Rc'Unrestricted_Access));
       S.Add_Test (Caller.Create ("Sine and series", Test_Sine_Series'Unrestricted_Access));
       S.Add_Test (Caller.Create ("Ada page, example and Alire fields", Test_Docs'Unrestricted_Access));
