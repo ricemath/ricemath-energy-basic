@@ -1,1 +1,2 @@
 - Added native Ada yearly and degree-day heating energy calls with generated-data replay tests; documented package-qualified RC and ISO coverage names.
+- Keep Ada heating call notes on the shared function page without adding them to generated R documentation.
