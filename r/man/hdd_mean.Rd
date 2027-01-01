@@ -22,5 +22,7 @@ Result: Degree days, in the unit of the inputs. It is 0 when the day is warmer t
 
 It fails when: An input is not finite, or \code{t_max} is below \code{t_min}. It also fails when the result is too large to hold.
 
+Example: For a day from 4 to 16 degrees against a base of 18, the mean is 10 and the result is 8 degree days. The method ignores the path of the temperature inside the day. A cold night with a warm afternoon can give 0. The result is never below 0.
+
 Sources: definition (no outside source is named). Method: \code{docs/methods/daily.md#hdd_mean}.
 }

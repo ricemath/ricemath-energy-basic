@@ -572,6 +572,9 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::balancePointU(Measured $tSet, Measured $gains, Measured $ua): MeasuredOut`
 
 **In plain words:** Carries input uncertainties through `balance_point`.
+**Inputs:** `t_set` (wanted indoor temperature, finite), `gains` (mean free heat from people, lights and sun, finite, for example in W) and `ua` (heat loss coefficient, greater than 0, for example in W/K). Wrap each input in `Measured`; its standard deviation is finite and nonnegative, in that input's unit. Temperature deviations are temperature differences.
+**Result:** The balance point, in the temperature unit of `t_set`. The result also holds the first-order standard deviation and any warning.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
 **Inputs:** Each input of `balance_point` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
 **Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
 **It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
@@ -581,6 +584,9 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::balancePointPropagate(array $value, array $stdDev, ?array $corr = null): Propagated`
 
 **In plain words:** Carries input uncertainties through `balance_point` and returns the complete gradient.
+**Inputs:** `t_set` (wanted indoor temperature, finite), `gains` (mean free heat from people, lights and sun, finite, for example in W) and `ua` (heat loss coefficient, greater than 0, for example in W/K). Supply nominal values and standard deviations as two arrays in this argument order, plus `None` for independent inputs or a dimensionless correlation matrix. Standard deviations are finite and nonnegative, in each input's unit.
+**Result:** The balance point, in the temperature unit of `t_set`. The result also holds the first-order standard deviation and any warning. `output` holds the measured result; `gradient` gives one derivative per input in result units divided by input units.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation, an invalid correlation matrix or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
 **Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
 **Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
 **It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
@@ -590,6 +596,9 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::degreeDayEnergyU(Measured $ua, Measured $degreeDays, Measured $efficiency): MeasuredOut`
 
 **In plain words:** Carries input uncertainties through `degree_day_energy`.
+**Inputs:** `ua` (heat loss coefficient, at least 0, for example in W/K), `degree_days` (degree days of the period, at least 0) and `efficiency` (a plain number greater than 0, for example 0.9; it can be above 1). Wrap each input in `Measured`; its standard deviation is finite and nonnegative, in that input's unit. Temperature deviations are temperature differences.
+**Result:** Energy, in the power unit of `ua` times hours (watt hours for W/K and degree days in kelvin). The result also holds the first-order standard deviation and any warning.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
 **Inputs:** Each input of `degree_day_energy` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
 **Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
 **It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
@@ -599,6 +608,9 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::degreeDayEnergyPropagate(array $value, array $stdDev, ?array $corr = null): Propagated`
 
 **In plain words:** Carries input uncertainties through `degree_day_energy` and returns the complete gradient.
+**Inputs:** `ua` (heat loss coefficient, at least 0, for example in W/K), `degree_days` (degree days of the period, at least 0) and `efficiency` (a plain number greater than 0, for example 0.9; it can be above 1). Supply nominal values and standard deviations as two arrays in this argument order, plus `None` for independent inputs or a dimensionless correlation matrix. Standard deviations are finite and nonnegative, in each input's unit.
+**Result:** Energy, in the power unit of `ua` times hours (watt hours for W/K and degree days in kelvin). The result also holds the first-order standard deviation and any warning. `output` holds the measured result; `gradient` gives one derivative per input in result units divided by input units.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation, an invalid correlation matrix or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
 **Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
 **Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
 **It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
@@ -608,6 +620,9 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::uaFromEnergyU(Measured $energy, Measured $degreeDays, Measured $efficiency): MeasuredOut`
 
 **In plain words:** Carries input uncertainties through `ua_from_energy`.
+**Inputs:** `energy` (energy used, at least 0, for example in Wh), `degree_days` (degree days of the same period, greater than 0) and `efficiency` (a plain number greater than 0; it can be above 1). Wrap each input in `Measured`; its standard deviation is finite and nonnegative, in that input's unit. Temperature deviations are temperature differences.
+**Result:** The heat loss coefficient. Wh and kelvin days give W/K. The result also holds the first-order standard deviation and any warning.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
 **Inputs:** Each input of `ua_from_energy` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
 **Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
 **It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
@@ -617,6 +632,9 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::uaFromEnergyPropagate(array $value, array $stdDev, ?array $corr = null): Propagated`
 
 **In plain words:** Carries input uncertainties through `ua_from_energy` and returns the complete gradient.
+**Inputs:** `energy` (energy used, at least 0, for example in Wh), `degree_days` (degree days of the same period, greater than 0) and `efficiency` (a plain number greater than 0; it can be above 1). Supply nominal values and standard deviations as two arrays in this argument order, plus `None` for independent inputs or a dimensionless correlation matrix. Standard deviations are finite and nonnegative, in each input's unit.
+**Result:** The heat loss coefficient. Wh and kelvin days give W/K. The result also holds the first-order standard deviation and any warning. `output` holds the measured result; `gradient` gives one derivative per input in result units divided by input units.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation, an invalid correlation matrix or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
 **Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
 **Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
 **It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
@@ -626,6 +644,9 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::hddSingleTriangleU(Measured $tMin, Measured $tMax, Measured $base): MeasuredOut`
 
 **In plain words:** Carries input uncertainties through `hdd_single_triangle`.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers. Wrap each input in `Measured`; its standard deviation is finite and nonnegative, in that input's unit. Temperature deviations are temperature differences.
+**Result:** Degree days, in the unit of the inputs. It is 0 when the base is at or below `t_min`. The result also holds the first-order standard deviation and any warning.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
 **Inputs:** Each input of `hdd_single_triangle` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
 **Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
 **It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
@@ -635,6 +656,9 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::hddSingleTrianglePropagate(array $value, array $stdDev, ?array $corr = null): Propagated`
 
 **In plain words:** Carries input uncertainties through `hdd_single_triangle` and returns the complete gradient.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers. Supply nominal values and standard deviations as two arrays in this argument order, plus `None` for independent inputs or a dimensionless correlation matrix. Standard deviations are finite and nonnegative, in each input's unit.
+**Result:** Degree days, in the unit of the inputs. It is 0 when the base is at or below `t_min`. The result also holds the first-order standard deviation and any warning. `output` holds the measured result; `gradient` gives one derivative per input in result units divided by input units.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation, an invalid correlation matrix or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
 **Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
 **Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
 **It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
@@ -644,6 +668,9 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::cddSingleTriangleU(Measured $tMin, Measured $tMax, Measured $base): MeasuredOut`
 
 **In plain words:** Carries input uncertainties through `cdd_single_triangle`.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers. Wrap each input in `Measured`; its standard deviation is finite and nonnegative, in that input's unit. Temperature deviations are temperature differences.
+**Result:** Degree days, in the unit of the inputs. It is 0 when the base is at or above `t_max`. The result also holds the first-order standard deviation and any warning.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
 **Inputs:** Each input of `cdd_single_triangle` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
 **Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
 **It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
@@ -653,6 +680,9 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::cddSingleTrianglePropagate(array $value, array $stdDev, ?array $corr = null): Propagated`
 
 **In plain words:** Carries input uncertainties through `cdd_single_triangle` and returns the complete gradient.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers. Supply nominal values and standard deviations as two arrays in this argument order, plus `None` for independent inputs or a dimensionless correlation matrix. Standard deviations are finite and nonnegative, in each input's unit.
+**Result:** Degree days, in the unit of the inputs. It is 0 when the base is at or above `t_max`. The result also holds the first-order standard deviation and any warning. `output` holds the measured result; `gradient` gives one derivative per input in result units divided by input units.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation, an invalid correlation matrix or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
 **Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
 **Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
 **It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
@@ -662,6 +692,9 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::hddDoubleTriangleU(Measured $tMin, Measured $tMax, Measured $tMinNext, Measured $base): MeasuredOut`
 
 **In plain words:** Carries input uncertainties through `hdd_double_triangle`.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day), `t_min_next` (lowest temperature of the next day) and `base` (base temperature). Both minimums must not be above `t_max`. All are in the same temperature unit and must be finite numbers. Wrap each input in `Measured`; its standard deviation is finite and nonnegative, in that input's unit. Temperature deviations are temperature differences.
+**Result:** Degree days, in the unit of the inputs. The result also holds the first-order standard deviation and any warning.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
 **Inputs:** Each input of `hdd_double_triangle` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
 **Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
 **It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
@@ -671,6 +704,9 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::hddDoubleTrianglePropagate(array $value, array $stdDev, ?array $corr = null): Propagated`
 
 **In plain words:** Carries input uncertainties through `hdd_double_triangle` and returns the complete gradient.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day), `t_min_next` (lowest temperature of the next day) and `base` (base temperature). Both minimums must not be above `t_max`. All are in the same temperature unit and must be finite numbers. Supply nominal values and standard deviations as two arrays in this argument order, plus `None` for independent inputs or a dimensionless correlation matrix. Standard deviations are finite and nonnegative, in each input's unit.
+**Result:** Degree days, in the unit of the inputs. The result also holds the first-order standard deviation and any warning. `output` holds the measured result; `gradient` gives one derivative per input in result units divided by input units.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation, an invalid correlation matrix or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
 **Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
 **Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
 **It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
@@ -680,6 +716,9 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::cddDoubleTriangleU(Measured $tMin, Measured $tMax, Measured $tMinNext, Measured $base): MeasuredOut`
 
 **In plain words:** Carries input uncertainties through `cdd_double_triangle`.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day), `t_min_next` (lowest temperature of the next day) and `base` (base temperature). Both minimums must not be above `t_max`. All are in the same temperature unit and must be finite numbers. Wrap each input in `Measured`; its standard deviation is finite and nonnegative, in that input's unit. Temperature deviations are temperature differences.
+**Result:** Degree days, in the unit of the inputs. The result also holds the first-order standard deviation and any warning.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
 **Inputs:** Each input of `cdd_double_triangle` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
 **Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
 **It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
@@ -689,6 +728,9 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::cddDoubleTrianglePropagate(array $value, array $stdDev, ?array $corr = null): Propagated`
 
 **In plain words:** Carries input uncertainties through `cdd_double_triangle` and returns the complete gradient.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day), `t_min_next` (lowest temperature of the next day) and `base` (base temperature). Both minimums must not be above `t_max`. All are in the same temperature unit and must be finite numbers. Supply nominal values and standard deviations as two arrays in this argument order, plus `None` for independent inputs or a dimensionless correlation matrix. Standard deviations are finite and nonnegative, in each input's unit.
+**Result:** Degree days, in the unit of the inputs. The result also holds the first-order standard deviation and any warning. `output` holds the measured result; `gradient` gives one derivative per input in result units divided by input units.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation, an invalid correlation matrix or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
 **Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
 **Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
 **It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
@@ -698,6 +740,9 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::hddMeanU(Measured $tMin, Measured $tMax, Measured $base): MeasuredOut`
 
 **In plain words:** Carries input uncertainties through `hdd_mean`.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers. Wrap each input in `Measured`; its standard deviation is finite and nonnegative, in that input's unit. Temperature deviations are temperature differences.
+**Result:** Degree days, in the unit of the inputs. It is 0 when the day is warmer than the base. The result also holds the first-order standard deviation and any warning.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
 **Inputs:** Each input of `hdd_mean` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
 **Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
 **It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
@@ -707,6 +752,9 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::hddMeanPropagate(array $value, array $stdDev, ?array $corr = null): Propagated`
 
 **In plain words:** Carries input uncertainties through `hdd_mean` and returns the complete gradient.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers. Supply nominal values and standard deviations as two arrays in this argument order, plus `None` for independent inputs or a dimensionless correlation matrix. Standard deviations are finite and nonnegative, in each input's unit.
+**Result:** Degree days, in the unit of the inputs. It is 0 when the day is warmer than the base. The result also holds the first-order standard deviation and any warning. `output` holds the measured result; `gradient` gives one derivative per input in result units divided by input units.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation, an invalid correlation matrix or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
 **Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
 **Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
 **It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
@@ -716,6 +764,9 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::cddMeanU(Measured $tMin, Measured $tMax, Measured $base): MeasuredOut`
 
 **In plain words:** Carries input uncertainties through `cdd_mean`.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers. Wrap each input in `Measured`; its standard deviation is finite and nonnegative, in that input's unit. Temperature deviations are temperature differences.
+**Result:** Degree days, in the unit of the inputs. It is 0 when the day is colder than the base. The result also holds the first-order standard deviation and any warning.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
 **Inputs:** Each input of `cdd_mean` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
 **Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
 **It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
@@ -725,6 +776,9 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::cddMeanPropagate(array $value, array $stdDev, ?array $corr = null): Propagated`
 
 **In plain words:** Carries input uncertainties through `cdd_mean` and returns the complete gradient.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers. Supply nominal values and standard deviations as two arrays in this argument order, plus `None` for independent inputs or a dimensionless correlation matrix. Standard deviations are finite and nonnegative, in each input's unit.
+**Result:** Degree days, in the unit of the inputs. It is 0 when the day is colder than the base. The result also holds the first-order standard deviation and any warning. `output` holds the measured result; `gradient` gives one derivative per input in result units divided by input units.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation, an invalid correlation matrix or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
 **Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
 **Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
 **It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
@@ -734,6 +788,9 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::hddMetOfficeU(Measured $tMin, Measured $tMax, Measured $base): MeasuredOut`
 
 **In plain words:** Carries input uncertainties through `hdd_met_office`.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers. Wrap each input in `Measured`; its standard deviation is finite and nonnegative, in that input's unit. Temperature deviations are temperature differences.
+**Result:** Degree days, in the unit of the inputs. It is 0 when the whole day is at or above the base. The result also holds the first-order standard deviation and any warning.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
 **Inputs:** Each input of `hdd_met_office` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
 **Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
 **It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
@@ -743,6 +800,9 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::hddMetOfficePropagate(array $value, array $stdDev, ?array $corr = null): Propagated`
 
 **In plain words:** Carries input uncertainties through `hdd_met_office` and returns the complete gradient.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers. Supply nominal values and standard deviations as two arrays in this argument order, plus `None` for independent inputs or a dimensionless correlation matrix. Standard deviations are finite and nonnegative, in each input's unit.
+**Result:** Degree days, in the unit of the inputs. It is 0 when the whole day is at or above the base. The result also holds the first-order standard deviation and any warning. `output` holds the measured result; `gradient` gives one derivative per input in result units divided by input units.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation, an invalid correlation matrix or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
 **Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
 **Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
 **It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
@@ -752,6 +812,9 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::cddMetOfficeU(Measured $tMin, Measured $tMax, Measured $base): MeasuredOut`
 
 **In plain words:** Carries input uncertainties through `cdd_met_office`.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers. Wrap each input in `Measured`; its standard deviation is finite and nonnegative, in that input's unit. Temperature deviations are temperature differences.
+**Result:** Degree days, in the unit of the inputs. It is 0 when the whole day is at or below the base. The result also holds the first-order standard deviation and any warning.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
 **Inputs:** Each input of `cdd_met_office` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
 **Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
 **It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
@@ -761,6 +824,9 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::cddMetOfficePropagate(array $value, array $stdDev, ?array $corr = null): Propagated`
 
 **In plain words:** Carries input uncertainties through `cdd_met_office` and returns the complete gradient.
+**Inputs:** `t_min` (lowest temperature of the day), `t_max` (highest temperature of the day, not below `t_min`) and `base` (base temperature). All three are in the same temperature unit and must be finite numbers. Supply nominal values and standard deviations as two arrays in this argument order, plus `None` for independent inputs or a dimensionless correlation matrix. Standard deviations are finite and nonnegative, in each input's unit.
+**Result:** Degree days, in the unit of the inputs. It is 0 when the whole day is at or below the base. The result also holds the first-order standard deviation and any warning. `output` holds the measured result; `gradient` gives one derivative per input in result units divided by input units.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation, an invalid correlation matrix or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
 **Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
 **Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
 **It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
@@ -770,6 +836,9 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::shermanGrimsrudFlowU(Measured $ela, Measured $dt, Measured $wind, Measured $cStack, Measured $cWind): MeasuredOut`
 
 **In plain words:** Carries input uncertainties through `sherman_grimsrud_flow`.
+**Inputs:** `ela` (effective leakage area, at least 0), `dt` (indoor minus outdoor temperature, can be negative), `wind` (wind speed, at least 0), `c_stack` and `c_wind` (your coefficients for the stack and the wind effect, at least 0). All are finite and in units that agree with your coefficients. Wrap each input in `Measured`; its standard deviation is finite and nonnegative, in that input's unit. Temperature deviations are temperature differences.
+**Result:** An air flow, in the flow unit of your coefficients. The result also holds the first-order standard deviation and any warning.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
 **Inputs:** Each input of `sherman_grimsrud_flow` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
 **Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
 **It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
@@ -779,6 +848,9 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::shermanGrimsrudFlowPropagate(array $value, array $stdDev, ?array $corr = null): Propagated`
 
 **In plain words:** Carries input uncertainties through `sherman_grimsrud_flow` and returns the complete gradient.
+**Inputs:** `ela` (effective leakage area, at least 0), `dt` (indoor minus outdoor temperature, can be negative), `wind` (wind speed, at least 0), `c_stack` and `c_wind` (your coefficients for the stack and the wind effect, at least 0). All are finite and in units that agree with your coefficients. Supply nominal values and standard deviations as two arrays in this argument order, plus `None` for independent inputs or a dimensionless correlation matrix. Standard deviations are finite and nonnegative, in each input's unit.
+**Result:** An air flow, in the flow unit of your coefficients. The result also holds the first-order standard deviation and any warning. `output` holds the measured result; `gradient` gives one derivative per input in result units divided by input units.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation, an invalid correlation matrix or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
 **Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
 **Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
 **It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
@@ -788,6 +860,9 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::enhancedFlowU(Measured $c, Measured $n, Measured $dt, Measured $wind, Measured $cStack, Measured $cWind, Measured $shelter): MeasuredOut`
 
 **In plain words:** Carries input uncertainties through `enhanced_flow`.
+**Inputs:** `c` (flow coefficient, at least 0), `n` (exponent, greater than 0 and at most 1), `dt` (indoor minus outdoor temperature, can be negative), `wind` (wind speed, at least 0), `c_stack` and `c_wind` (your coefficients, at least 0) and `shelter` (how much nearby objects slow the wind, at least 0). All are finite. Wrap each input in `Measured`; its standard deviation is finite and nonnegative, in that input's unit. Temperature deviations are temperature differences.
+**Result:** An air flow, in the flow unit of `c`. The result also holds the first-order standard deviation and any warning.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
 **Inputs:** Each input of `enhanced_flow` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
 **Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
 **It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
@@ -797,6 +872,9 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::enhancedFlowPropagate(array $value, array $stdDev, ?array $corr = null): Propagated`
 
 **In plain words:** Carries input uncertainties through `enhanced_flow` and returns the complete gradient.
+**Inputs:** `c` (flow coefficient, at least 0), `n` (exponent, greater than 0 and at most 1), `dt` (indoor minus outdoor temperature, can be negative), `wind` (wind speed, at least 0), `c_stack` and `c_wind` (your coefficients, at least 0) and `shelter` (how much nearby objects slow the wind, at least 0). All are finite. Supply nominal values and standard deviations as two arrays in this argument order, plus `None` for independent inputs or a dimensionless correlation matrix. Standard deviations are finite and nonnegative, in each input's unit.
+**Result:** An air flow, in the flow unit of `c`. The result also holds the first-order standard deviation and any warning. `output` holds the measured result; `gradient` gives one derivative per input in result units divided by input units.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation, an invalid correlation matrix or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
 **Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
 **Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
 **It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
@@ -806,6 +884,9 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::airChangesPerHourU(Measured $flow, Measured $volume): MeasuredOut`
 
 **In plain words:** Carries input uncertainties through `air_changes_per_hour`.
+**Inputs:** `flow` (air flow per second, at least 0, for example in m^3/s) and `volume` (volume of the building, greater than 0, same volume unit, for example in m^3). Wrap each input in `Measured`; its standard deviation is finite and nonnegative, in that input's unit. Temperature deviations are temperature differences.
+**Result:** Air changes per hour. The result also holds the first-order standard deviation and any warning.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
 **Inputs:** Each input of `air_changes_per_hour` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
 **Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
 **It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
@@ -815,6 +896,9 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::airChangesPerHourPropagate(array $value, array $stdDev, ?array $corr = null): Propagated`
 
 **In plain words:** Carries input uncertainties through `air_changes_per_hour` and returns the complete gradient.
+**Inputs:** `flow` (air flow per second, at least 0, for example in m^3/s) and `volume` (volume of the building, greater than 0, same volume unit, for example in m^3). Supply nominal values and standard deviations as two arrays in this argument order, plus `None` for independent inputs or a dimensionless correlation matrix. Standard deviations are finite and nonnegative, in each input's unit.
+**Result:** Air changes per hour. The result also holds the first-order standard deviation and any warning. `output` holds the measured result; `gradient` gives one derivative per input in result units divided by input units.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation, an invalid correlation matrix or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
 **Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
 **Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
 **It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
@@ -824,6 +908,9 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::achFromDecayU(Measured $c0, Measured $c1, Measured $cOut, Measured $dt): MeasuredOut`
 
 **In plain words:** Carries input uncertainties through `ach_from_decay`.
+**Inputs:** `c0` and `c1` (start and end tracer concentrations), `c_out` (outdoor concentration, in the same unit) and `dt` (elapsed time in hours, greater than 0). Both indoor concentrations must exceed `c_out`. Wrap each input in `Measured`; its standard deviation is finite and nonnegative, in that input's unit. Temperature deviations are temperature differences.
+**Result:** Air changes per hour. The result also holds the first-order standard deviation and any warning.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
 **Inputs:** Each input of `ach_from_decay` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
 **Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
 **It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
@@ -833,6 +920,9 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::achFromDecayPropagate(array $value, array $stdDev, ?array $corr = null): Propagated`
 
 **In plain words:** Carries input uncertainties through `ach_from_decay` and returns the complete gradient.
+**Inputs:** `c0` and `c1` (start and end tracer concentrations), `c_out` (outdoor concentration, in the same unit) and `dt` (elapsed time in hours, greater than 0). Both indoor concentrations must exceed `c_out`. Supply nominal values and standard deviations as two arrays in this argument order, plus `None` for independent inputs or a dimensionless correlation matrix. Standard deviations are finite and nonnegative, in each input's unit.
+**Result:** Air changes per hour. The result also holds the first-order standard deviation and any warning. `output` holds the measured result; `gradient` gives one derivative per input in result units divided by input units.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation, an invalid correlation matrix or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
 **Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
 **Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
 **It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
@@ -842,6 +932,9 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::achFromConstantInjectionU(Measured $rate, Measured $conc, Measured $cOut, Measured $volume): MeasuredOut`
 
 **In plain words:** Carries input uncertainties through `ach_from_constant_injection`.
+**Inputs:** `rate` (tracer amount per hour, greater than 0), `conc` and `c_out` (indoor and outdoor tracer amount per volume, with `conc` greater than `c_out`) and `volume` (room volume, greater than 0). Use matching tracer and volume units. Wrap each input in `Measured`; its standard deviation is finite and nonnegative, in that input's unit. Temperature deviations are temperature differences.
+**Result:** Air changes per hour. The result also holds the first-order standard deviation and any warning.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
 **Inputs:** Each input of `ach_from_constant_injection` as a `Measured` value (a number and its standard deviation), in the same order and units as the plain call.
 **Result:** An `Uncertain` value: the result, its standard deviation and any warnings, in the unit of the plain result.
 **It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.
@@ -851,6 +944,9 @@ Each line holds the methods of one function. The `F32` method is the single prec
 `EnergyBasic::achFromConstantInjectionPropagate(array $value, array $stdDev, ?array $corr = null): Propagated`
 
 **In plain words:** Carries input uncertainties through `ach_from_constant_injection` and returns the complete gradient.
+**Inputs:** `rate` (tracer amount per hour, greater than 0), `conc` and `c_out` (indoor and outdoor tracer amount per volume, with `conc` greater than `c_out`) and `volume` (room volume, greater than 0). Use matching tracer and volume units. Supply nominal values and standard deviations as two arrays in this argument order, plus `None` for independent inputs or a dimensionless correlation matrix. Standard deviations are finite and nonnegative, in each input's unit.
+**Result:** Air changes per hour. The result also holds the first-order standard deviation and any warning. `output` holds the measured result; `gradient` gives one derivative per input in result units divided by input units.
+**It fails when:** The plain input rules above still apply. An invalid standard deviation, an invalid correlation matrix or an unavailable finite linear uncertainty returns an error. A near-limit warning is returned with a usable result.
 **Inputs:** Arrays `values` and `std_dev` in plain argument order, and an optional correlation matrix (`None` means independent inputs). Units are those of the plain call.
 **Result:** A `Propagated` value: the result, its standard deviation, the warnings and the full gradient, one slope for each input.
 **It fails when:** A standard deviation is negative or not finite, the correlation matrix is not valid, or the plain function would reject the values. A missing slope makes the single output unavailable instead.

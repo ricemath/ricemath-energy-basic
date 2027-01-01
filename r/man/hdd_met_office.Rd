@@ -22,5 +22,7 @@ Result: Degree days, in the unit of the inputs. It is 0 when the whole day is at
 
 It fails when: An input is not finite, or \code{t_max} is below \code{t_min}. It also fails when the result is too large to hold.
 
+Example: For \code{t_min} 5, \code{t_max} 20 and base 15.5, the result is 4.125.
+
 Sources: algorithm (no outside source is named). Open gap: no source was read for this method. Method: \code{docs/methods/daily.md#hdd_met_office}.
 }

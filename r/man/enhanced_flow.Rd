@@ -26,5 +26,7 @@ Result: An air flow, in the flow unit of \code{c}.
 
 It fails when: An input is not finite, \code{n} is not in the range 0 to 1 (0 excluded), or \code{c}, \code{wind}, \code{c_stack}, \code{c_wind} or \code{shelter} is below 0. It also fails when the result is not finite.
 
+Example: For \code{c} 0.05, \code{n} 0.5, \code{dt} 16, wind 3 and the other three inputs 1, \code{qs} is 0.2, \code{qw} is 0.15 and the result is 0.25.
+
 Sources: published (no outside source is named). Open gap: no source was read for this method. Method: \code{docs/methods/infiltration.md#enhanced_flow}.
 }
