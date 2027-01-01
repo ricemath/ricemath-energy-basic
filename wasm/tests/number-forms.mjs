@@ -10,3 +10,37 @@ assert.throws(() => m.f64.hddMeanRatio(9007199254740993n, 16n, 18n), EnergyBasic
 assert.throws(() => m.f64.hddMeanRatio({ num: 1n, den: 0n }, 16n, 18n), EnergyBasicError);
 assert.throws(() => m.f64.hddMeanF32(1e40, 16, 18), EnergyBasicError);
 console.log('number forms: boundary checks passed');
+
+const { examples } = await import('./number-examples.mjs');
+const round = value => typeof value === 'number' ? Math.fround(value)
+  : Array.isArray(value) ? value.map(round)
+  : value && typeof value === 'object' ? Object.fromEntries(Object.entries(value).map(([k, v]) => [k, round(v)])) : value;
+function close(a, b, name) {
+  if (typeof a === 'number') assert.ok(Math.abs(a - b) <= 1e-12 * Math.max(1, Math.abs(b)), name);
+  else if (Array.isArray(a)) a.forEach((v, i) => close(v, b[i], name));
+  else for (const k of Object.keys(a)) close(a[k], b[k], name);
+}
+for (const [name, plain, exact] of examples) {
+  assert.deepEqual(m.f64[`${name}F32`](...structuredClone(plain)), round(m.f32[name](...structuredClone(plain))), `${name}F32`);
+  if (exact.length) {
+    const got = m.f64[`${name}Ratio`](...structuredClone(exact));
+    const want = m.f64[name](...structuredClone(plain));
+    close(got && typeof got.num === 'bigint' ? Number(got.num) / Number(got.den) : got, want, `${name}Ratio`);
+  }
+}
+const table = await readFile(new URL('../../docs/number-forms.tsv', import.meta.url), 'utf8');
+const page = await readFile(new URL('../js/README.md', import.meta.url), 'utf8');
+const aliases = name => name.replace('iso13790_5r1c_', 'five_r1c_').replace(/_([a-z0-9])/g, (_, c) => c.toUpperCase());
+for (const line of table.trimEnd().split('\n').slice(1)) {
+  const [, raw, , f32, , ratio] = line.split('\t');
+  const name = aliases(raw);
+  for (const [form, enabled] of [['F32', f32], ['Ratio', ratio]]) {
+    if (enabled === '-') assert.equal(m.f64[`${name}${form}`], undefined, `${name}${form} absent by table`);
+    else assert.ok(typeof m.f64[`${name}${form}`] === 'function' || page.includes(`\`${raw}\``), `${name}${form} coverage`);
+  }
+}
+assert.deepEqual(m.f64.rc1TimeConstantRatio(9007199254740993n, 1n), { num: 9007199254740993n, den: 1n });
+for (const value of [1n << 63n, -(1n << 63n) - 1n, { num: 1n, den: 1n << 63n }, 5]) {
+  assert.throws(() => m.f64.hddMeanRatio(value, 16n, 18n), EnergyBasicError);
+}
+console.log(`number forms: ${examples.length} table examples and full table coverage passed`);

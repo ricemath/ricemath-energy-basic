@@ -51,7 +51,7 @@ const forms = [
   ["twoNodeSteady", true, true, [false, false, false, false], null],
   ["twoNodeTimeConstants", true, false, [false], null],
   ["twoNodeStep", true, true, [false, false, false, false, false, false], null],
-  ["twoNodeSimulate", true, false, [false, false, false, false, false, false, false], null],
+  ["twoNodeSimulate", true, true, [false, false, false, false, false, false, false], null],
   ["rcNetworkSteady", true, false, [false, false, false], null],
   ["rcNetworkTimeConstants", true, false, [false], null],
   ["rcNetworkStepExact", true, false, [false, false, false, false, false], null],

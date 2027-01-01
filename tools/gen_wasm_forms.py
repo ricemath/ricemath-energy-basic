@@ -57,22 +57,27 @@ def example(text: str, *, exact: bool = False) -> str:
             + "}"
         )
     if "::" in text:
-        text = json.dumps(text.rsplit("::", 1)[1].lower())
-        return text
+        return json.dumps(text.rsplit("::", 1)[1].lower())
     if text in ("true", "false"):
         return text
     value = Fraction(text.replace("_f64", "").replace("_", ""))
-    if exact:
-        return (
-            f"{value.numerator}n"
-            if value.denominator == 1
-            else f"{{num: {value.numerator}n, den: {value.denominator}n}}"
-        )
-    return repr(float(value))
+    return (
+        f"{value.numerator}n"
+        if exact and value.denominator == 1
+        else f"{{num: {value.numerator}n, den: {value.denominator}n}}"
+        if exact
+        else repr(float(value))
+    )
 
 
-def append_types_examples(row, functions, args, result, member, mask, supported, types, examples):
+def append_types_examples(
+    row: dict, params: list, signature: tuple, mask: list, target: tuple
+) -> None:
     """Append declaration signatures and executable table examples."""
+    args, result = signature
+    types, examples = target
+    member = camel(row["function"])
+    supported = row["ratio"] != "-"
     if supported:
         real_args = re.sub(r"\bnumber\b", "ExactInput", args)
         for selector in ("kind", "method", "steps"):
@@ -98,7 +103,7 @@ def append_types_examples(row, functions, args, result, member, mask, supported,
         plain = [example(x) for x in values]
         exact = [example(x, exact=not mask[i]) for i, x in enumerate(values)] if supported else []
         # These ABI selectors use numeric discriminants rather than enum text.
-        for i, p in enumerate(functions[name].params):
+        for i, p in enumerate(params):
             if p.name == "kind" and name != "degree_day_sum":
                 plain[i] = "0"
                 if supported:
@@ -107,7 +112,7 @@ def append_types_examples(row, functions, args, result, member, mask, supported,
 
 
 def outputs() -> dict[Path, str]:
-    """Return all generated artifacts, including the declarations embedded in the public interface."""
+    """Return generated forms, declarations and examples."""
     declarations = (ROOT / "wasm/js/energy-basic.d.ts").read_text(encoding="utf-8")
     declarations = re.sub(
         r"// BEGIN NUMBER FORMS.*?// END NUMBER FORMS\n", "", declarations, flags=re.DOTALL
@@ -126,9 +131,7 @@ def outputs() -> dict[Path, str]:
     for row in table:
         name, member = row["function"], camel(row["function"])
         if member not in signatures:
-            missing.append(
-                f"- `{name}`: the present JavaScript ABI has no plain entry; its forms need that entry."
-            )
+            missing.append(f"- `{name}`: no plain JavaScript ABI entry can carry this input.")
             continue
         args, result = signatures[member]
         if row["f32"] != "-":
@@ -145,21 +148,30 @@ def outputs() -> dict[Path, str]:
             for p in functions[name].params
         ]
         rows.append(
-            f"  [{json.dumps(member)}, {json.dumps(row['f32'] != '-')}, {json.dumps(supported)}, {json.dumps(mask)}, "
+            f"  [{json.dumps(member)}, {json.dumps(row['f32'] != '-')}, "
+            f"{json.dumps(supported)}, {json.dumps(mask)}, "
             + (f"(q) => {formula}" if formula != "null" else "null")
             + "],"
         )
-        append_types_examples(
-            row, functions, args, result, member, mask, supported, types, examples
-        )
+        append_types_examples(row, functions[name].params, (args, result), mask, (types, examples))
     js = FIRST + 'import { add, sub, mul, div, ratio, install } from "./number-runtime.js";\n'
     js += (
         "/** @type {import('./number-runtime.js').Form[]} */\nconst forms = [\n"
         + "\n".join(rows)
         + "\n];\n"
     )
-    js += "/** @param {Record<string, (...args: any[]) => any>} wide @param {Record<string, (...args: any[]) => any>} single @param {any} ErrorType */\nexport function installNumberForms(wide, single, ErrorType) { install(wide, single, forms, ErrorType); }\n"
-    head = "// BEGIN NUMBER FORMS\n/** An exact signed 64-bit input, or a ratio of signed 64-bit integers. */\nexport interface Ratio { num: bigint; den: bigint; }\nexport type ExactInput = bigint | Ratio;\nexport type ExactFields<T> = { [K in keyof T]: T[K] extends number ? ExactInput : T[K] extends number[] ? ExactInput[] : T[K] };\nexport interface Functions {\n"
+    js += (
+        "/** @param {Record<string, (...args: any[]) => any>} wide @param {Record<string, (...args: any[]) => any>} single @param {any} ErrorType */\n"
+        "export function installNumberForms(wide, single, ErrorType) { install(wide, single, forms, ErrorType); }\n"
+    )
+    head = (
+        "// BEGIN NUMBER FORMS\n"
+        "/** An exact signed 64-bit input, or a ratio of signed 64-bit integers. */\n"
+        "export interface Ratio { num: bigint; den: bigint; }\n"
+        "export type ExactInput = bigint | Ratio;\n"
+        "export type ExactFields<T> = { [K in keyof T]: T[K] extends number ? ExactInput : T[K] extends number[] ? ExactInput[] : T[K] };\n"
+        "export interface Functions {\n"
+    )
     declarations += head + "\n".join(types) + "\n}\n// END NUMBER FORMS\n"
     data = FIRST + "export const examples = [\n" + "\n".join(examples) + "\n];\n"
     page = "<!-- @generated by tools/gen_wasm_forms.py. -->\n" + "\n".join(missing) + "\n"

@@ -270,6 +270,7 @@ export interface Functions {
   twoNodeStepF32(net: TwoNode, dt: number, state: [number, number], tOut: number, qAir: number, qMass: number): [number, number];
   twoNodeStepRatio(net: ExactFields<TwoNode>, dt: ExactInput, state: [ExactInput, ExactInput], tOut: ExactInput, qAir: ExactInput, qMass: ExactInput): [number, number];
   twoNodeSimulateF32(net: TwoNode, dt: number, state: [number, number], tOut: number[], qAir: number[], qMass: number[], out?: [number, number][]): [number, number][];
+  twoNodeSimulateRatio(net: ExactFields<TwoNode>, dt: ExactInput, state: [ExactInput, ExactInput], tOut: ExactInput[], qAir: ExactInput[], qMass: ExactInput[], out?: [ExactInput, ExactInput][]): [number, number][];
   rcNetworkSteadyF32(net: RcNetwork, tOut: number, heat: number[]): number[];
   rcNetworkTimeConstantsF32(net: RcNetwork): number[];
   rcNetworkStepExactF32(net: RcNetwork, dt: number, state: number[], tOut: number, heat: number[]): number[];
